@@ -19,7 +19,12 @@ splits the head into panels, flattens each panel and lays the pieces out on prin
   alignment diamonds on every page. Blank pages are skipped.
 * A **1:1 SVG** for plotters, projectors and cutting machines, plus the raw pieces as JSON.
 
-The 3D view renders the head with real-looking fur (**Fluffy**, on by default in Fur view). The
+The 3D view renders the head with fur: **Fluffy** (on by default in Fur view) is a quick preview
+that follows every slider; **Realistic** draws hundreds of thousands of individual hair strands and
+refines the picture over many frames while the view is still (moving the camera shows a lighter
+preview). Pick Draft, Standard or High quality in the panel that appears, and **Save image** to
+download a PNG. Realistic is slow on purpose: on a typical graphics card a Standard render takes a
+few seconds to settle, longer on integrated graphics. The
 pile length is saved with the design: set the base pile with the **Pile** slider in the toolbar or
 in the **Fur** section of the Colours tab. Each marking can have its own pile (**Own pile length**),
 e.g. a long cheek ruff on a short-pile head; ear tips use their marking's pile. With **Trim muzzle &
@@ -124,7 +129,7 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    mirrored pairs.
 5. **Printing.** The server adds seam allowance, packs the pieces, chooses the page grid with the
    fewest printed pages and renders the PDF or SVG.
-6. **Fur preview.** Shell texturing: each furred mesh is drawn about 10-32 times as an instanced
+6. **Fur preview (Fluffy).** Shell texturing: each furred mesh is drawn about 10-32 times as an instanced
    mesh. Each instance is pushed further out along the normal, bent along the fur flow and by
    gravity. A fragment shader keeps only the pixels inside strands; strands come from 3D cell noise
    on the surface, so there are no texture seams or pinching at the poles. A painted pile mask (same
@@ -134,7 +139,22 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    (t = E F⁻¹ d, with E the 3D edges, F the flat edges and d the arrow), mirrored for mirror
    pairs. A web worker does this and rasterises it into a grid over the head; the preview samples
    that grid per vertex. Until the result arrives, a general back-and-down flow is used.
-7. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
+7. **Realistic fur.** Strand roots are scattered at random over the head and ears in proportion to
+   area (any prefix of the list is an even subset, which the moving-camera preview uses). Each strand
+   takes its pile from the painted pile mask, its colour from the colour texture (holes and bare
+   skin get none), and its comb direction from the pattern's nap, turned a little at random. About
+   one strand in 14 is a clump guide; the others lean their tips toward the nearest guide, more so
+   for long pile. This runs in a web worker. On the GPU every strand is one instanced ribbon of 10
+   segments, bent in the vertex shader: it leaves the skin steeply and lies down along the comb
+   (longer pile lies flatter and sags under gravity), with a gentle wave, never dipping into the
+   skin, tapering to a fine tip and always facing the camera. Shading is Kajiya-Kay style hair
+   lighting with a white primary and a tinted secondary highlight, darkening toward the roots
+   (light reaches less deep into the coat), soft shading from the head on the side away from each
+   light, a shadow map of the head and ears from the key light, and some light through the tips
+   when back-lit. Strands are thinner than a pixel, so the picture is the average of many frames,
+   each with the camera nudged by a fraction of a pixel (Halton sequence), accumulated in a
+   half-float buffer: that gives smooth coverage instead of aliased lines.
+8. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
    (in any axis-aligned orientation). Every part is checked to be watertight.
