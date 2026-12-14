@@ -51,6 +51,9 @@ export function printZip(result: PrintResult, designName: string, settings: Prin
     'Print with 2-3 perimeters and 10-15% infill; PLA or PETG both work.',
     'The head parts are in their assembled position: lay each part on its largest flat cut face in your slicer.',
     'Glue parts edge to edge (CA + accelerator or epoxy), then reinforce the inside seams.',
+    ...(result.parts.some((p) => p.kind === 'socket')
+      ? ['Eye sockets: print standing on the sleeve end, push the lip into the eye opening from behind and glue the flange inside the shell, then glue the painted lens rim onto the seat.']
+      : []),
     '',
     'Parts:',
     ...result.parts.map(

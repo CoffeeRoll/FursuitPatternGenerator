@@ -51,22 +51,22 @@ describe('pile length', () => {
     const regions = buildRegions(model, d)
     const r = regions.fur.find((x) => x.marking?.id === cheeks.id)!
     // a point well inside the marking region
-    const ring = r.geom[0][0]
+    const outline = r.geom[0][0]
     let best: [number, number] | null = null
     for (let a = 0; a < 200 && !best; a++) {
-      const i = Math.floor((a * 7919) % ring.length)
-      const j = Math.floor((a * 104729 + ring.length / 2) % ring.length)
-      const u = (ring[i][0] + ring[j][0]) / 2
-      const v = (ring[i][1] + ring[j][1]) / 2
+      const i = Math.floor((a * 7919) % outline.length)
+      const j = Math.floor((a * 104729 + outline.length / 2) % outline.length)
+      const u = (outline[i][0] + outline[j][0]) / 2
+      const v = (outline[i][1] + outline[j][1]) / 2
       if (regions.fur.findLastIndex((x) => x.geom.some((poly) => pointIn(u, v, poly))) === regions.fur.indexOf(r)) best = [u, v]
     }
     expect(best).not.toBeNull()
     expect(pileAt(d, regions, best![0], best![1])).toBe(40)
-    // the nose is bare
-    const [nu, nv] = regions.nose[0][0][0]
-    const noseC = regions.nose[0][0].reduce((s, p) => [s[0] + p[0] / regions.nose[0][0].length, s[1] + p[1] / regions.nose[0][0].length], [0, 0])
-    expect(Number.isFinite(nu + nv)).toBe(true)
-    expect(trimmedPileAt(d, regions, noseC[0], noseC[1])).toBe(0)
+    // the nose is bare: halfway between the tip and the top of the nose outline
+    const ring = regions.nose[0][0]
+    const top = ring.filter(([u]) => Math.abs(u) < 0.2).reduce((m, [, v]) => Math.max(m, v), 0)
+    expect(top).toBeGreaterThan(0)
+    expect(trimmedPileAt(d, regions, 0, top / 2)).toBe(0)
   })
 
   it('prints the pile on fur pieces', () => {

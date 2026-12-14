@@ -175,6 +175,9 @@ export default function PrintView() {
           <Section title="Include">
             <Toggle label="Ears (solid)" checked={settings.includeEars} onChange={(v) => setSettings({ includeEars: v })} />
             <Toggle label="Eye lenses" checked={settings.includeEyes} onChange={(v) => setSettings({ includeEyes: v })} />
+            {settings.includeEyes && design.features.eyeStyle === 'followMe' && (
+              <p className="muted small">Follow-me eyes also get an eye socket each, which holds the lens behind the opening.</p>
+            )}
           </Section>
           <Section title="Download">
             <button type="button" className="btn primary wide" disabled={!job.result || job.busy} onClick={download}>

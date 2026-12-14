@@ -35,7 +35,8 @@ Features (Features tab):
 
 * **Base construction.** A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
   the 3D print page builds the shell with the chosen wall thickness and splits it into parts that
-  fit your printer. It also makes solid ears and eye lenses. Everything downloads as binary STL files in a ZIP.
+  fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a separate eye
+  socket per eye. Everything downloads as binary STL files in a ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
@@ -98,11 +99,16 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
   designs     saved designs stored as JSON files (Storage:DesignsPath, default App_Data/designs)
 ```
 
-1. **Head model.** The head is a loft of superellipse cross-sections along the front-to-back axis.
-   A cranium profile is blended with a muzzle profile using smooth min/max, so stop sharpness is
-   a single slider. Cheeks, brow, forehead dome, eye sockets, whisker pads, cheek tufts and the nose
-   are added as smooth bumps along the surface normal. All slider values are in millimetres of the
-   finished head.
+1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
+   cranium is an ellipsoid that can be pushed toward a rounded box; the muzzle is a tapered section
+   with a rounded front, flared where it meets the face; cheeks, cheek tufts and the nose are
+   ellipsoids. They are joined with a smooth union whose blend radius is largest at the stop, so the
+   muzzle grows out of the face instead of being stuck on. The volume is sampled into a table of
+   rays (angle around, position front to back) and read back with bicubic interpolation, so the
+   surface is smooth everywhere. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
+   along the surface normal on top of that. All slider values are in millimetres of the finished
+   head. Defaults follow modern toony heads: big, wide-set eyes, a rounded cranium and ears high on
+   the top corners of the head.
 2. **Panels and markings.** Every point on the surface has a 2D parameter (angle around, arc
    length front to back). Seams, markings and openings are polygons in that space. Boolean
    operations (polygon-clipping) cut the structural panels by the eye, nose and neck openings,
@@ -131,6 +137,11 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
    (in any axis-aligned orientation). Every part is checked to be watertight.
+   For follow-me eyes it also builds an **eye socket** per eye: a ring swept around the eye outline
+   with a thin lip that sits in the eye opening, a flat seat for the lens rim, a short sleeve
+   around the lens and a flange that follows the inside of the shell for gluing. The shell's
+   inside is found by casting rays along the eye's axis from inside the head, so a brow that
+   overhangs the eye is handled. Sockets print standing on the flat end of the sleeve.
 
 ## Design notes and assumptions
 
