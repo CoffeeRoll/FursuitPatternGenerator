@@ -1,0 +1,218 @@
+import { create } from 'zustand'
+import {
+  type Design,
+  type DesignColors,
+  type Marking,
+  type MarkingType,
+  createMarking,
+  defaultDesign,
+  sanitizeDesign,
+} from '../model/design'
+import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
+import type { PatternResult } from '../pattern/buildPattern'
+import type { PatternLayout } from '../api/client'
+
+export type Page = 'design' | 'pattern'
+export type SideTab = 'presets' | 'shape' | 'colors' | 'fit'
+export type ViewMode = 'fur' | 'foam'
+export type CameraView = 'three-quarter' | 'front' | 'side' | 'top' | 'back'
+
+export interface ViewOptions {
+  mode: ViewMode
+  showSeams: boolean
+  showWearer: boolean
+  wireframe: boolean
+}
+
+export interface PatternSettings {
+  seamAllowance: number
+  units: 'mm' | 'in'
+  paper: string
+  orientation: 'portrait' | 'landscape'
+  marginMm: number
+  overlapMm: number
+  groups: { fur: boolean; foam: boolean; template: boolean }
+  quality: 'draft' | 'normal' | 'fine'
+}
+
+const HISTORY_LIMIT = 80
+const LOCAL_KEY = 'fursuit-designer:current'
+
+function loadLocal(): Design {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY)
+    if (raw) return sanitizeDesign(JSON.parse(raw))
+  } catch {
+    /* ignore */
+  }
+  return defaultDesign()
+}
+
+interface State {
+  design: Design
+  savedId: string | null
+  dirty: boolean
+  past: Design[]
+  future: Design[]
+  page: Page
+  tab: SideTab
+  view: ViewOptions
+  camera: { view: CameraView; nonce: number }
+  pattern: {
+    settings: PatternSettings
+    result: PatternResult | null
+    designKey: string | null
+    layout: PatternLayout | null
+    busy: boolean
+    error: string | null
+  }
+  toast: string | null
+
+  checkpoint: () => void
+  undo: () => void
+  redo: () => void
+  setParam: (key: ParamKey, value: number) => void
+  setParams: (params: Partial<HeadParams>) => void
+  setColor: (key: keyof DesignColors, value: string) => void
+  setName: (name: string) => void
+  updateMarking: (id: string, patch: Partial<Marking>) => void
+  addMarking: (type: MarkingType) => void
+  removeMarking: (id: string) => void
+  moveMarking: (id: string, dir: -1 | 1) => void
+  loadDesign: (design: unknown, savedId?: string | null) => void
+  randomize: () => void
+  setPage: (p: Page) => void
+  setTab: (t: SideTab) => void
+  setView: (v: Partial<ViewOptions>) => void
+  setCamera: (v: CameraView) => void
+  setPatternSettings: (s: Partial<PatternSettings>) => void
+  setPatternState: (s: Partial<State['pattern']>) => void
+  markSaved: (id: string) => void
+  showToast: (msg: string | null) => void
+}
+
+function persist(design: Design) {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(design))
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+export const useStore = create<State>((set, get) => {
+  const edit = (fn: (d: Design) => Design) => {
+    const next = fn(get().design)
+    persist(next)
+    set({ design: next, dirty: true })
+  }
+  return {
+    design: loadLocal(),
+    savedId: null,
+    dirty: false,
+    past: [],
+    future: [],
+    page: 'design',
+    tab: 'presets',
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false },
+    camera: { view: 'three-quarter', nonce: 0 },
+    pattern: {
+      settings: {
+        seamAllowance: 6.35,
+        units: 'in',
+        paper: 'letter',
+        orientation: 'portrait',
+        marginMm: 10,
+        overlapMm: 0,
+        groups: { fur: true, foam: true, template: true },
+        quality: 'normal',
+      },
+      result: null,
+      designKey: null,
+      layout: null,
+      busy: false,
+      error: null,
+    },
+    toast: null,
+
+    checkpoint: () => {
+      const { design, past } = get()
+      const last = past[past.length - 1]
+      if (last && JSON.stringify(last) === JSON.stringify(design)) return
+      set({ past: [...past.slice(-HISTORY_LIMIT + 1), structuredClone(design)], future: [] })
+    },
+    undo: () => {
+      const { past, design, future } = get()
+      const prev = past[past.length - 1]
+      if (!prev) return
+      persist(prev)
+      set({ design: prev, past: past.slice(0, -1), future: [structuredClone(design), ...future], dirty: true })
+    },
+    redo: () => {
+      const { past, design, future } = get()
+      const next = future[0]
+      if (!next) return
+      persist(next)
+      set({ design: next, past: [...past, structuredClone(design)], future: future.slice(1), dirty: true })
+    },
+    setParam: (key, value) => edit((d) => ({ ...d, params: { ...d.params, [key]: value } })),
+    setParams: (params) => edit((d) => ({ ...d, params: { ...d.params, ...params } })),
+    setColor: (key, value) => edit((d) => ({ ...d, colors: { ...d.colors, [key]: value } })),
+    setName: (name) => edit((d) => ({ ...d, name })),
+    updateMarking: (id, patch) =>
+      edit((d) => ({ ...d, markings: d.markings.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
+    addMarking: (type) => {
+      get().checkpoint()
+      edit((d) => ({ ...d, markings: [...d.markings, createMarking(type, type === 'mask' ? '#2a2626' : '#f4efe6')] }))
+    },
+    removeMarking: (id) => {
+      get().checkpoint()
+      edit((d) => ({ ...d, markings: d.markings.filter((m) => m.id !== id) }))
+    },
+    moveMarking: (id, dir) => {
+      get().checkpoint()
+      edit((d) => {
+        const i = d.markings.findIndex((m) => m.id === id)
+        const j = i + dir
+        if (i < 0 || j < 0 || j >= d.markings.length) return d
+        const list = d.markings.slice()
+        ;[list[i], list[j]] = [list[j], list[i]]
+        return { ...d, markings: list }
+      })
+    },
+    loadDesign: (raw, savedId = null) => {
+      get().checkpoint()
+      const d = sanitizeDesign(raw)
+      persist(d)
+      set({ design: d, savedId, dirty: false })
+    },
+    randomize: () => {
+      get().checkpoint()
+      edit((d) => {
+        const params = { ...d.params }
+        for (const def of PARAM_DEFS) {
+          if (def.group === 'fit') continue
+          const span = def.max - def.min
+          const centre = (params[def.key] as number) ?? def.default
+          // Nudge around the current value so results stay plausible.
+          const v = centre + (Math.random() - 0.5) * span * 0.35
+          params[def.key] = Math.round(Math.min(def.max, Math.max(def.min, v)) / def.step) * def.step
+        }
+        return { ...d, params }
+      })
+    },
+    setPage: (page) => set({ page }),
+    setTab: (tab) => set({ tab }),
+    setView: (v) => set({ view: { ...get().view, ...v } }),
+    setCamera: (view) => set({ camera: { view, nonce: get().camera.nonce + 1 } }),
+    setPatternSettings: (s) =>
+      set({ pattern: { ...get().pattern, settings: { ...get().pattern.settings, ...s }, layout: null } }),
+    setPatternState: (s) => set({ pattern: { ...get().pattern, ...s } }),
+    markSaved: (id) => set({ savedId: id, dirty: false }),
+    showToast: (toast) => set({ toast }),
+  }
+})
+
+/** Stable key for "has the design changed since the pattern was generated". */
+export function designKey(d: Design): string {
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors })
+}

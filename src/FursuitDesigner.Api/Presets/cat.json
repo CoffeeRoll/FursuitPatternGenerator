@@ -1,0 +1,68 @@
+{
+  "id": "cat",
+  "name": "Cat",
+  "species": "Feline",
+  "order": 40,
+  "description": "Round head, short snout with whisker pads, big almond eyes and a pink nose.",
+  "design": {
+    "colors": {
+      "base": "#e0943a",
+      "earOuter": "#d9862f",
+      "innerEar": "#f2c4c4",
+      "nose": "#d98a8f",
+      "iris": "#7fb83a"
+    },
+    "params": {
+      "craniumRoundness": 0.85,
+      "foreheadBulge": 18,
+      "stopSharpness": 0.25,
+      "muzzleLength": 45,
+      "muzzleWidth": 110,
+      "muzzleHeight": 72,
+      "muzzleTaper": 0.85,
+      "muzzleVertical": -55,
+      "muzzleBoxiness": 0.35,
+      "muzzleTipRound": 0.7,
+      "chinRecede": 0.6,
+      "jawDrop": 5,
+      "whiskerPads": 0.8,
+      "noseWidth": 34,
+      "noseHeight": 24,
+      "noseProtrusion": 6,
+      "noseShape": 0.9,
+      "eyeSize": 56,
+      "eyeAspect": 0.85,
+      "eyeAlmond": 0.55,
+      "eyeTilt": 12,
+      "eyeSpacing": 105,
+      "eyeHeight": 25,
+      "browRidge": 4,
+      "cheekSize": 26,
+      "cheekSpread": 90,
+      "cheekTuft": 0.25,
+      "earHeight": 105,
+      "earWidth": 100,
+      "earPointiness": 0.75,
+      "earCup": 0.55,
+      "earSpread": 75,
+      "earTiltOut": 18,
+      "earRotation": 18
+    },
+    "markings": [
+      {
+        "type": "muzzle",
+        "name": "White muzzle",
+        "color": "#f6f1e8",
+        "size": 0.35,
+        "extent": 0.5
+      },
+      {
+        "type": "lowerFace",
+        "name": "White chin",
+        "color": "#f6f1e8",
+        "size": 0.25,
+        "extent": 0.2
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "rabbit",
+  "name": "Rabbit",
+  "species": "Lagomorph",
+  "order": 60,
+  "description": "Tiny button nose, puffy cheeks, wide-set eyes and long upright ears.",
+  "design": {
+    "colors": {
+      "base": "#c9b294",
+      "earOuter": "#c2aa8b",
+      "innerEar": "#f2a2b8",
+      "nose": "#e48aa0",
+      "iris": "#6b3a2a"
+    },
+    "params": {
+      "craniumRoundness": 0.9,
+      "foreheadBulge": 20,
+      "muzzleLength": 40,
+      "muzzleWidth": 100,
+      "muzzleHeight": 75,
+      "muzzleTaper": 0.85,
+      "muzzleVertical": -45,
+      "muzzleTipRound": 0.8,
+      "whiskerPads": 0.9,
+      "chinRecede": 0.5,
+      "noseWidth": 26,
+      "noseHeight": 20,
+      "noseProtrusion": 5,
+      "noseShape": 0.95,
+      "eyeSize": 50,
+      "eyeAspect": 0.95,
+      "eyeAlmond": 0.1,
+      "eyeSpacing": 122,
+      "eyeHeight": 20,
+      "eyeTilt": 0,
+      "cheekSize": 35,
+      "cheekSpread": 100,
+      "cheekHeight": -40,
+      "earHeight": 240,
+      "earWidth": 75,
+      "earPointiness": 0.15,
+      "earCup": 0.65,
+      "earSpread": 40,
+      "earTiltOut": 6,
+      "earTiltBack": 18,
+      "earRotation": 0
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "White chin",
+        "color": "#f6f4f0",
+        "size": 0.4,
+        "extent": 0.35
+      }
+    ]
+  }
+}

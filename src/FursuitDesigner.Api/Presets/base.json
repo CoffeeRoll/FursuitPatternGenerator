@@ -1,0 +1,26 @@
+{
+  "id": "base",
+  "name": "Generic base",
+  "species": "Base model",
+  "order": 0,
+  "description": "Neutral toony head base: a balanced starting point for any species.",
+  "design": {
+    "colors": {
+      "base": "#8a8f99",
+      "earOuter": "#8a8f99",
+      "innerEar": "#e9d9cf",
+      "nose": "#2b2523",
+      "iris": "#3f8fd1"
+    },
+    "params": {},
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "Lower face",
+        "color": "#efe9df",
+        "size": 0.45,
+        "extent": 0.5
+      }
+    ]
+  }
+}

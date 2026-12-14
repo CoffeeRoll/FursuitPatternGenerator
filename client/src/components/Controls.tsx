@@ -1,0 +1,91 @@
+import { useState, type ReactNode } from 'react'
+import type { ParamDef } from '../model/params'
+
+export function formatValue(def: Pick<ParamDef, 'unit' | 'step'>, value: number): string {
+  if (def.unit === 'mm') return `${Math.round(value)} mm`
+  if (def.unit === 'deg') return `${value.toFixed(def.step < 1 ? 1 : 0)}°`
+  return value.toFixed(2)
+}
+
+export function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  display,
+  hint,
+  onStart,
+  onChange,
+  onReset,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  display: string
+  hint?: string
+  onStart?: () => void
+  onChange: (v: number) => void
+  onReset?: () => void
+}) {
+  const pct = ((value - min) / (max - min)) * 100
+  return (
+    <label className="slider" title={hint}>
+      <span className="slider-head">
+        <span className="slider-label">{label}</span>
+        <span className="slider-value" onDoubleClick={onReset} title={onReset ? 'Double-click to reset' : undefined}>
+          {display}
+        </span>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        style={{ ['--pct' as string]: `${pct}%` }}
+        onPointerDown={onStart}
+        onKeyDown={onStart}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+      />
+    </label>
+  )
+}
+
+export function Section({ title, children, defaultOpen = true, right }: { title: string; children: ReactNode; defaultOpen?: boolean; right?: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <section className={`section ${open ? 'open' : ''}`}>
+      <header className="section-head">
+        <button type="button" className="section-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <span className="chev">{open ? '▾' : '▸'}</span>
+          {title}
+        </button>
+        {right}
+      </header>
+      {open && <div className="section-body">{children}</div>}
+    </section>
+  )
+}
+
+export function ColorField({ label, value, onStart, onChange }: { label: string; value: string; onStart?: () => void; onChange: (v: string) => void }) {
+  return (
+    <label className="color-field">
+      <input type="color" value={value} onPointerDown={onStart} onChange={(e) => onChange(e.target.value)} />
+      <span>{label}</span>
+      <code>{value}</code>
+    </label>
+  )
+}
+
+export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="toggle">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="toggle-track" aria-hidden />
+      <span>{label}</span>
+    </label>
+  )
+}

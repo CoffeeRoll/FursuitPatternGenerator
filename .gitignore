@@ -424,3 +424,9 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Fursuit designer
+src/FursuitDesigner.Api/wwwroot/
+src/FursuitDesigner.Api/App_Data/
+client/node_modules/
+client/dist/

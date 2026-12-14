@@ -1,0 +1,237 @@
+import { useEffect, useRef, useState } from 'react'
+import Viewport from './components/Viewport'
+import { ColorsPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
+import PatternView from './components/PatternView'
+import { useHeadScene } from './hooks/useHeadScene'
+import { useStore, type CameraView, type SideTab } from './state/store'
+import { api } from './api/client'
+import { sanitizeDesign } from './model/design'
+import './App.css'
+
+const TABS: { id: SideTab; label: string }[] = [
+  { id: 'presets', label: 'Presets' },
+  { id: 'shape', label: 'Shape' },
+  { id: 'colors', label: 'Colours' },
+  { id: 'fit', label: 'Fit' },
+]
+
+const CAMERAS: { id: CameraView; label: string }[] = [
+  { id: 'three-quarter', label: '¾' },
+  { id: 'front', label: 'Front' },
+  { id: 'side', label: 'Side' },
+  { id: 'top', label: 'Top' },
+  { id: 'back', label: 'Back' },
+]
+
+function TopBar() {
+  const design = useStore((s) => s.design)
+  const page = useStore((s) => s.page)
+  const setPage = useStore((s) => s.setPage)
+  const setName = useStore((s) => s.setName)
+  const undo = useStore((s) => s.undo)
+  const redo = useStore((s) => s.redo)
+  const canUndo = useStore((s) => s.past.length > 0)
+  const canRedo = useStore((s) => s.future.length > 0)
+  const randomize = useStore((s) => s.randomize)
+  const savedId = useStore((s) => s.savedId)
+  const dirty = useStore((s) => s.dirty)
+  const markSaved = useStore((s) => s.markSaved)
+  const loadDesign = useStore((s) => s.loadDesign)
+  const showToast = useStore((s) => s.showToast)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [saving, setSaving] = useState(false)
+
+  const save = async (asNew = false) => {
+    setSaving(true)
+    try {
+      const rec = savedId && !asNew ? await api.updateDesign(savedId, design) : await api.createDesign(design)
+      markSaved(rec.id)
+      showToast(`Saved “${rec.name}”`)
+    } catch (e) {
+      showToast(`Save failed: ${(e as Error).message}`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(design, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'design'}.fursuit.json`
+    a.click()
+  }
+
+  return (
+    <header className="topbar">
+      <div className="brand">
+        <span className="logo" aria-hidden>
+          ◆
+        </span>
+        Fursuit Head Designer
+      </div>
+      <input className="design-name" value={design.name} onChange={(e) => setName(e.target.value)} aria-label="Design name" />
+      {dirty && <span className="muted small">unsaved</span>}
+      <nav className="page-switch">
+        <button type="button" className={page === 'design' ? 'active' : ''} onClick={() => setPage('design')}>
+          1 · Design
+        </button>
+        <button type="button" className={page === 'pattern' ? 'active' : ''} onClick={() => setPage('pattern')}>
+          2 · Pattern
+        </button>
+      </nav>
+      <div className="spacer" />
+      <button type="button" className="btn ghost" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+        ↶
+      </button>
+      <button type="button" className="btn ghost" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+        ↷
+      </button>
+      <button type="button" className="btn ghost" onClick={randomize} title="Randomise shape around the current design">
+        🎲
+      </button>
+      <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()} title="Import a design file">
+        Import
+      </button>
+      <button type="button" className="btn ghost" onClick={exportJson} title="Download the design as JSON">
+        Export
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0]
+          if (!f) return
+          try {
+            loadDesign(sanitizeDesign(JSON.parse(await f.text())))
+            showToast(`Imported ${f.name}`)
+          } catch {
+            showToast('That file is not a valid design.')
+          }
+          e.target.value = ''
+        }}
+      />
+      {savedId && (
+        <button type="button" className="btn ghost" onClick={() => save(true)} disabled={saving}>
+          Save as new
+        </button>
+      )}
+      <button type="button" className="btn primary" onClick={() => save(false)} disabled={saving}>
+        {saving ? 'Saving…' : 'Save'}
+      </button>
+    </header>
+  )
+}
+
+function DesignPage() {
+  const design = useStore((s) => s.design)
+  const tab = useStore((s) => s.tab)
+  const setTab = useStore((s) => s.setTab)
+  const view = useStore((s) => s.view)
+  const setView = useStore((s) => s.setView)
+  const setCamera = useStore((s) => s.setCamera)
+  const setPage = useStore((s) => s.setPage)
+  const { scene, texture, eyeTexture, fit } = useHeadScene(design, view.mode, view.showSeams)
+
+  return (
+    <div className="design-page">
+      <aside className="sidebar">
+        <div className="tabs" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+              {t.label}
+              {t.id === 'fit' && fit && fit.status !== 'ok' && <span className={`dot ${fit.status}`} />}
+            </button>
+          ))}
+        </div>
+        <div className="sidebar-scroll">
+          {tab === 'presets' && <PresetsPanel />}
+          {tab === 'shape' && <ShapePanel />}
+          {tab === 'colors' && <ColorsPanel />}
+          {tab === 'fit' && <FitPanel fit={fit} />}
+        </div>
+      </aside>
+      <main className="viewport">
+        <Viewport scene={scene} texture={texture} eyeTexture={eyeTexture} />
+        <div className="view-toolbar">
+          <div className="seg">
+            <button type="button" className={view.mode === 'fur' ? 'active' : ''} onClick={() => setView({ mode: 'fur' })}>
+              Fur
+            </button>
+            <button type="button" className={view.mode === 'foam' ? 'active' : ''} onClick={() => setView({ mode: 'foam' })}>
+              Foam base
+            </button>
+          </div>
+          <div className="seg">
+            <button type="button" className={view.showSeams ? 'active' : ''} onClick={() => setView({ showSeams: !view.showSeams })}>
+              Seams
+            </button>
+            <button type="button" className={view.showWearer ? 'active' : ''} onClick={() => setView({ showWearer: !view.showWearer })}>
+              Wearer
+            </button>
+            <button type="button" className={view.wireframe ? 'active' : ''} onClick={() => setView({ wireframe: !view.wireframe })}>
+              Wire
+            </button>
+          </div>
+          <div className="seg">
+            {CAMERAS.map((c) => (
+              <button key={c.id} type="button" onClick={() => setCamera(c.id)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {fit && (
+          <div className={`fit-badge ${fit.status}`} onClick={() => setTab('fit')} role="button" tabIndex={0}>
+            {fit.status === 'ok' ? 'Fit OK' : fit.status === 'tight' ? 'Fit: tight' : 'Fit: too small'} · {Math.round(fit.head.width)} × {Math.round(fit.head.height)} ×{' '}
+            {Math.round(fit.head.length)} mm
+          </div>
+        )}
+        <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
+          Make pattern →
+        </button>
+      </main>
+    </div>
+  )
+}
+
+export default function App() {
+  const page = useStore((s) => s.page)
+  const toast = useStore((s) => s.toast)
+  const showToast = useStore((s) => s.showToast)
+  const undo = useStore((s) => s.undo)
+  const redo = useStore((s) => s.redo)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement
+      if (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'text') return
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        if (e.shiftKey) redo()
+        else undo()
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault()
+        redo()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
+
+  useEffect(() => {
+    if (!toast) return
+    const h = window.setTimeout(() => showToast(null), 3000)
+    return () => window.clearTimeout(h)
+  }, [toast, showToast])
+
+  return (
+    <div className="app">
+      <TopBar />
+      {page === 'design' ? <DesignPage /> : <PatternView />}
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  )
+}

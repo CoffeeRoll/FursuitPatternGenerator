@@ -1,0 +1,61 @@
+{
+  "id": "wolf",
+  "name": "Wolf",
+  "species": "Canine",
+  "order": 10,
+  "description": "Long, strong muzzle, almond amber eyes and swept cheek fluff.",
+  "design": {
+    "colors": {
+      "base": "#6f6a66",
+      "earOuter": "#5d5853",
+      "innerEar": "#d8cbc2",
+      "nose": "#1e1a19",
+      "iris": "#e3a82b"
+    },
+    "params": {
+      "muzzleLength": 150,
+      "muzzleWidth": 115,
+      "muzzleHeight": 100,
+      "muzzleTaper": 0.68,
+      "muzzleVertical": -50,
+      "muzzleSlope": -2,
+      "muzzleBoxiness": 0.4,
+      "muzzleTipRound": 0.45,
+      "chinRecede": 0.55,
+      "jawDrop": 20,
+      "stopSharpness": 0.35,
+      "whiskerPads": 0.25,
+      "noseWidth": 60,
+      "noseHeight": 40,
+      "noseShape": 0.85,
+      "eyeSize": 44,
+      "eyeAspect": 0.62,
+      "eyeAlmond": 0.6,
+      "eyeTilt": 14,
+      "eyeSpacing": 100,
+      "eyeHeight": 30,
+      "browRidge": 10,
+      "cheekSize": 30,
+      "cheekSpread": 85,
+      "cheekTuft": 0.35,
+      "earHeight": 120,
+      "earWidth": 82,
+      "earPointiness": 0.85,
+      "earCup": 0.6,
+      "earSpread": 65,
+      "earPosition": -0.2,
+      "earTiltOut": 12,
+      "earTiltBack": 8,
+      "earRotation": 15
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "Pale underside",
+        "color": "#e8e2d8",
+        "size": 0.45,
+        "extent": 0.6
+      }
+    ]
+  }
+}

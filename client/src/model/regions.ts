@@ -1,0 +1,556 @@
+import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
+import type { HeadModel, SurfaceParam } from './headModel'
+import type { Design, Marking } from './design'
+import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
+
+/**
+ * Seam layout, markings and openings, all expressed as polygons in the head's
+ * parameter space (u = theta, v = arc length along the head).
+ */
+
+export type Side = 'L' | 'R' | 'C'
+
+export interface PanelDef {
+  id: string
+  name: string
+  side: Side
+  poly: Polygon
+}
+
+export interface Region {
+  /** Stable id: panel-side[-marking] */
+  id: string
+  panelId: string
+  panelName: string
+  side: Side
+  marking?: Marking
+  name: string
+  color: string
+  geom: MultiPolygon
+}
+
+export interface HeadRegions {
+  panels: PanelDef[]
+  /** Fur pieces (after markings and openings). */
+  fur: Region[]
+  /** Foam pieces (structural panels minus eye and neck openings). */
+  foam: Region[]
+  eyes: { L: Ring; R: Ring }
+  nose: MultiPolygon
+  neck: MultiPolygon
+  /** Polylines (u, v) of every seam, for drawing on the 3D model. */
+  seamKey: SeamKey
+}
+
+export interface SeamKey {
+  thetaMuzzleTop: number
+  thetaMouth: number
+  thetaEyeLine: number
+  zSide: number
+  /** z of the seam where the muzzle panels start (kept in front of the eye openings). */
+  zStopSeam: number
+  /** Half-width (theta) of the head top strip where it meets the muzzle top. */
+  thetaTopAtStop: number
+}
+
+const TAU = Math.PI * 2
+
+// ---------------------------------------------------------------- helpers
+class PathBuilder {
+  pts: [number, number][] = []
+  private model: HeadModel
+  constructor(model: HeadModel) {
+    this.model = model
+  }
+
+  private push(theta: number, z: number) {
+    const v = this.model.vOfZ(z)
+    const last = this.pts[this.pts.length - 1]
+    if (last && Math.abs(last[0] - theta) < 1e-9 && Math.abs(last[1] - v) < 1e-9) return
+    this.pts.push([theta, v])
+  }
+
+  /** Follow theta = f(z) from z0 to z1, evenly in arc length. */
+  alongZ(f: (z: number) => number, z0: number, z1: number, spacing = 3): this {
+    const m = this.model
+    const v0 = m.vOfZ(z0)
+    const v1 = m.vOfZ(z1)
+    const n = Math.max(2, Math.ceil((Math.abs(v1 - v0) * m.meridianLength) / spacing))
+    for (let i = 0; i <= n; i++) {
+      const z = m.zOfV(lerp(v0, v1, i / n))
+      this.push(f(z), z)
+    }
+    return this
+  }
+
+  /** Follow z = const from theta0 to theta1. */
+  alongTheta(z: number, t0: number, t1: number, step = 0.025): this {
+    const n = Math.max(2, Math.ceil(Math.abs(t1 - t0) / step))
+    for (let i = 0; i <= n; i++) this.push(lerp(t0, t1, i / n), z)
+    return this
+  }
+
+  /** Straight line in (theta, z). */
+  line(t0: number, z0: number, t1: number, z1: number, n = 40): this {
+    for (let i = 0; i <= n; i++) this.push(lerp(t0, t1, i / n), lerp(z0, z1, i / n))
+    return this
+  }
+
+  curve(f: (t: number) => [number, number], n = 40): this {
+    for (let i = 0; i <= n; i++) {
+      const [th, z] = f(i / n)
+      this.push(th, z)
+    }
+    return this
+  }
+
+  ring(): Ring {
+    const r = this.pts.slice()
+    const a = r[0]
+    const b = r[r.length - 1]
+    if (Math.abs(a[0] - b[0]) > 1e-9 || Math.abs(a[1] - b[1]) > 1e-9) r.push([a[0], a[1]])
+    return r
+  }
+}
+
+export function mirrorRing(r: Ring): Ring {
+  return r.map(([u, v]) => [-u, v] as [number, number]).reverse()
+}
+
+export function mirrorPoly(p: Polygon): Polygon {
+  return p.map(mirrorRing)
+}
+
+export function ringArea(r: Ring): number {
+  let a = 0
+  for (let i = 0; i < r.length - 1; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]
+  return a / 2
+}
+
+export function pointInRing(x: number, y: number, r: Ring): boolean {
+  let inside = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const xi = r[i][0]
+    const yi = r[i][1]
+    const xj = r[j][0]
+    const yj = r[j][1]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
+export function pointInPoly(x: number, y: number, poly: Polygon): boolean {
+  if (!pointInRing(x, y, poly[0])) return false
+  for (let i = 1; i < poly.length; i++) if (pointInRing(x, y, poly[i])) return false
+  return true
+}
+
+/** Approximate surface area (mm^2) of a parameter-space polygon (grid integration). */
+export function polyArea3D(model: HeadModel, poly: Polygon, res = 20): number {
+  let minU = Infinity
+  let maxU = -Infinity
+  let minV = Infinity
+  let maxV = -Infinity
+  for (const [u, v] of poly[0]) {
+    if (u < minU) minU = u
+    if (u > maxU) maxU = u
+    if (v < minV) minV = v
+    if (v > maxV) maxV = v
+  }
+  const du = (maxU - minU) / res
+  const dv = (maxV - minV) / res
+  if (du <= 0 || dv <= 0) return 0
+  let area = 0
+  for (let j = 0; j < res; j++) {
+    const v = minV + (j + 0.5) * dv
+    const z = model.zOfV(v)
+    const zv = model.zOfV(Math.min(1, v + dv * 0.5))
+    for (let i = 0; i < res; i++) {
+      const u = minU + (i + 0.5) * du
+      if (!pointInPoly(u, v, poly)) continue
+      const p0 = model.point(z, u)
+      const Fu = scale(sub(model.point(z, u + du * 0.5), p0), 2 / du)
+      const Fv = scale(sub(model.point(zv, u), p0), 2 / dv)
+      area += len(cross(Fu, Fv)) * du * dv
+    }
+  }
+  return area
+}
+
+/** An ellipse drawn on the surface around a parameter point, as a ring in (u, v). */
+function surfaceEllipse(
+  model: HeadModel,
+  center: SurfaceParam,
+  e1: Vec3,
+  e2: Vec3,
+  origin: Vec3,
+  a: number,
+  b: number,
+  shape: (t: number) => [number, number] = (t) => [Math.cos(t), Math.sin(t)],
+  n = 72,
+): Ring {
+  const ring: Ring = []
+  const steps = 6
+  for (let i = 0; i < n; i++) {
+    const t = (TAU * i) / n
+    const [x, y] = shape(t)
+    // March out from the centre: Gauss-Newton only converges from a nearby start
+    // where the surface folds (e.g. at the stop between muzzle and forehead).
+    let guess = center
+    for (let k = 1; k <= steps; k++) {
+      const r = k / steps
+      const q = add(add(origin, scale(e1, a * x * r)), scale(e2, b * y * r))
+      guess = model.project(q, guess, k === steps ? 12 : 6)
+    }
+    ring.push([guess.theta, model.vOfZ(guess.z)])
+  }
+  ring.push([ring[0][0], ring[0][1]])
+  return ring
+}
+
+// ------------------------------------------------------------ layout
+export function buildSeamKey(model: HeadModel): SeamKey {
+  const thetaMT = 36 * DEG
+  const thetaMouth = 112 * DEG
+  const thetaEyeLine = clamp(model.eye.param.theta, thetaMT + 8 * DEG, thetaMouth - 14 * DEG)
+  const span = model.zFront - model.zBack
+  const zSide = clamp(
+    Math.min(model.ear.param.z - 12, model.eye.param.z - model.eye.a - 28),
+    model.zBack + 0.16 * span,
+    model.zMouthCorner - 25,
+  )
+  // Keep the eye openings inside the brow/cheek panels: push the stop seam in front
+  // of the eye and narrow the top strip so it passes between the eyes.
+  let eyeZMax = -Infinity
+  let eyeThetaMin = Infinity
+  for (const [t, v] of buildEyeRing(model)) {
+    eyeZMax = Math.max(eyeZMax, model.zOfV(v))
+    eyeThetaMin = Math.min(eyeThetaMin, Math.abs(t))
+  }
+  const zStopSeam = clamp(eyeZMax + 10, model.zStop, model.zFront - 0.5 * (model.zFront - model.zStop))
+  const thetaTopAtStop = clamp(eyeThetaMin - 5 * DEG, 12 * DEG, thetaMT)
+  return { thetaMuzzleTop: thetaMT, thetaMouth, thetaEyeLine, zSide, zStopSeam, thetaTopAtStop }
+}
+
+export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
+  const zT = model.zFront
+  const zB = model.zBack
+  const zS = key.zStopSeam
+  const zMC = model.zMouthCorner
+  const { thetaMuzzleTop: tMT, thetaMouth: tMo, thetaEyeLine: tEL, zSide } = key
+  const tTS = Math.min(22 * DEG, key.thetaTopAtStop)
+  const tts = (z: number) => tTS + (key.thetaTopAtStop - tTS) * smoothstep(zS - 0.45 * model.C, zS, z)
+  const seam = (t: number): [number, number] => [lerp(tMT, tMo, t), lerp(zS, zMC, Math.pow(t, 0.9))]
+  const tELs = (tEL - tMT) / (tMo - tMT)
+  const zSeamEL = seam(tELs)[1]
+  const P = () => new PathBuilder(model)
+
+  const muzzleTop = P()
+    .alongZ(() => tMT, zT, zS)
+    .alongTheta(zS, tMT, -tMT)
+    .alongZ(() => -tMT, zS, zT)
+    .alongTheta(zT, -tMT, tMT)
+    .ring()
+
+  const muzzleSide = P()
+    .alongZ(() => tMT, zS, zT)
+    .alongTheta(zT, tMT, tMo)
+    .alongZ(() => tMo, zT, zMC)
+    .curve((t) => seam(1 - t))
+    .ring()
+
+  const jaw = P()
+    .alongZ(() => tMo, zMC, zT)
+    .alongTheta(zT, tMo, Math.PI)
+    .alongZ(() => Math.PI, zT, zMC)
+    .alongTheta(zMC, Math.PI, tMo)
+    .ring()
+
+  const topStrip = P()
+    .alongZ((z) => tts(z), zB, zS)
+    .alongTheta(zS, tMT, -tMT)
+    .alongZ((z) => -tts(z), zS, zB)
+    .alongTheta(zB, -tts(zB), tts(zB))
+    .ring()
+
+  const brow = P()
+    .alongZ((z) => tts(z), zS, zSide)
+    .alongTheta(zSide, tts(zSide), tEL)
+    .alongZ(() => tEL, zSide, zSeamEL)
+    .curve((t) => seam(tELs * (1 - t)), 30)
+    .ring()
+
+  const cheek = P()
+    .alongZ(() => tEL, zSeamEL, zSide)
+    .alongTheta(zSide, tEL, Math.PI)
+    .alongZ(() => Math.PI, zSide, zMC)
+    .alongTheta(zMC, Math.PI, tMo)
+    .curve((t) => seam(1 - t * (1 - tELs)), 30)
+    .ring()
+
+  const back = P()
+    .alongZ((z) => tts(z), zSide, zB)
+    .alongTheta(zB, tts(zB), Math.PI)
+    .alongZ(() => Math.PI, zB, zSide)
+    .alongTheta(zSide, Math.PI, tts(zSide))
+    .ring()
+
+  const panels: PanelDef[] = [
+    { id: 'muzzleTop', name: 'Muzzle top', side: 'C', poly: [muzzleTop] },
+    { id: 'topStrip', name: 'Head top strip', side: 'C', poly: [topStrip] },
+  ]
+  const sided: [string, string, Ring][] = [
+    ['muzzleSide', 'Muzzle side', muzzleSide],
+    ['jaw', 'Lower jaw', jaw],
+    ['brow', 'Brow', brow],
+    ['cheek', 'Cheek', cheek],
+    ['back', 'Back of head', back],
+  ]
+  for (const [id, name, ring] of sided) {
+    panels.push({ id, name, side: 'L', poly: [ring] })
+    panels.push({ id, name, side: 'R', poly: [mirrorRing(ring)] })
+  }
+  return panels
+}
+
+// ---------------------------------------------------------- openings
+export function buildEyeRing(model: HeadModel): Ring {
+  const e = model.eye
+  return surfaceEllipse(model, e.param, e.e1, e.e2, e.center, e.a, e.b, (t) => model.eyeShape(t), 96)
+}
+
+export function buildNose(model: HeadModel): MultiPolygon {
+  const p = model.p
+  const W = p.noseWidth / 2
+  const H = p.noseHeight / 2
+  const s = p.noseShape
+  const pts: [number, number][] = []
+  const n = 48
+  for (let i = 0; i <= n; i++) {
+    const phi = (Math.PI * i) / n
+    const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
+    const y = model.noseY + H * Math.cos(phi) - H * 0.08 * s
+    const loc = i === 0 ? { theta: 0, z: model.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: model.frontLocate(0.01, y).z } : model.frontLocate(x, y)
+    const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
+    pts.push([theta, model.vOfZ(loc.z)])
+  }
+  pts.sort((a, b) => a[0] - b[0])
+  // Make theta strictly increasing.
+  const clean: [number, number][] = []
+  for (const q of pts) {
+    if (clean.length && q[0] - clean[clean.length - 1][0] < 1e-6) continue
+    clean.push(q)
+  }
+  const ring: Ring = [[-Math.PI, 0], [Math.PI, 0]]
+  for (let i = clean.length - 1; i >= 0; i--) ring.push([clean[i][0], clean[i][1]])
+  for (let i = 1; i < clean.length; i++) ring.push([-clean[i][0], clean[i][1]])
+  ring.push([-Math.PI, 0])
+  return [[ring]]
+}
+
+export function buildNeck(model: HeadModel): MultiPolygon {
+  const p = model.p
+  const wh = model.wearerHead()
+  const aN = wh.radii[0] + p.neckOpeningExtra / 2
+  const bN = wh.radii[2] + p.neckOpeningExtra / 2
+  const zc = wh.center[2]
+  const z0 = Math.max(zc - bN, model.zBack + 8)
+  const z1 = Math.min(zc + bN, model.zFront - 8)
+  if (z1 - z0 < 10) return []
+  const ring: Ring = []
+  const n = 60
+  ring.push([Math.PI, model.vOfZ(z0)])
+  for (let i = 0; i <= n; i++) {
+    const z = lerp(z0, z1, i / n)
+    const t = (z - zc) / bN
+    const hw = aN * Math.sqrt(Math.max(0, 1 - t * t))
+    const th = Math.max(model.bottomLocate(hw, z), Math.PI / 2 + 0.04)
+    ring.push([th, model.vOfZ(z)])
+  }
+  ring.push([Math.PI, model.vOfZ(z1)])
+  ring.push([Math.PI, model.vOfZ(z0)])
+  return [[ring], [mirrorRing(ring)]]
+}
+
+// ---------------------------------------------------------- markings
+function both(ring: Ring): MultiPolygon {
+  return [[ring], [mirrorRing(ring)]]
+}
+
+export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
+  const zT = model.zFront
+  const zB = model.zBack
+  const span = zT - zB
+  const muzLen = Math.max(10, zT - model.zFace)
+  const C = model.C
+  const P = () => new PathBuilder(model)
+  switch (m.type) {
+    case 'muzzle': {
+      const z0 = lerp(zT - 0.3 * muzLen - 10, model.zMouthCorner - 0.1 * C, m.size)
+      const zf = (th: number) => z0 - m.extent * 0.3 * C * (1 - Math.cos(th)) * 0.5
+      const ring = P()
+        .curve((t) => {
+          const th = lerp(-Math.PI, Math.PI, t)
+          return [th, zf(th)]
+        }, 120)
+        .alongTheta(zT, Math.PI, -Math.PI)
+        .ring()
+      return [[ring]]
+    }
+    case 'lowerFace': {
+      const ta = lerp(150, 62, m.size) * DEG
+      const tb = lerp(160, 70, m.size) * DEG
+      const zEnd = lerp(model.zMouthCorner - 0.05 * C, zB + 0.3 * span, m.extent)
+      const tail = 0.14 * C
+      const f = (z: number) => lerp(ta, tb, smoothstep(zT, zEnd, z))
+      const ring = P()
+        .alongZ(f, zT, zEnd)
+        .curve((t) => [lerp(tb, Math.PI, Math.sin((t * Math.PI) / 2)), zEnd - tail * (1 - Math.cos((t * Math.PI) / 2))], 24)
+        .alongZ(() => Math.PI, zEnd - tail, zT)
+        .alongTheta(zT, Math.PI, ta)
+        .ring()
+      return both(ring)
+    }
+    case 'mask': {
+      const e = model.eye
+      const a = e.a * (1.35 + m.size * 0.9) + 6
+      const b = e.b * (1.3 + m.size * 0.8) + 8
+      const origin = add(e.center, scale(e.e1, m.extent * a * 0.45))
+      const r = surfaceEllipse(model, e.param, e.e1, e.e2, origin, a, b, (t) => {
+        const [x, y] = [Math.cos(t), Math.sin(t)]
+        return [x, y * (1 - 0.25 * m.extent * x)]
+      })
+      return both(r)
+    }
+    case 'stripe': {
+      const w = lerp(3, 26, m.size) * DEG
+      const z2 = lerp(model.zStop - 0.2 * C, zB + 0.04 * span, m.extent)
+      const taper = Math.max(12, 0.25 * C)
+      const wf = (z: number) => w * Math.sqrt(smoothstep(z2, z2 + taper, z)) + 1e-4
+      const ring = P()
+        .alongZ(wf, zT, z2)
+        .alongZ((z) => -wf(z), z2, zT)
+        .alongTheta(zT, -wf(zT), wf(zT))
+        .ring()
+      return [[ring]]
+    }
+    case 'browSpots': {
+      const e = model.eye
+      const up: Vec3 = e.e2
+      const origin = add(e.center, scale(up, e.b + 10 + m.extent * 28))
+      const guess = model.project(origin, e.param)
+      const r = 7 + m.size * 20
+      const ring = surfaceEllipse(model, guess, e.e1, e.e2, origin, r * 1.15, r * 0.85, undefined, 48)
+      return both(ring)
+    }
+    case 'cheekPatch': {
+      const cp = model.cheekParam
+      const fr = model.tangentFrame(cp)
+      const base = model.p.cheekSpread
+      const b = base * (0.3 + 0.45 * m.size)
+      const a = b * (1 + m.extent * 0.8)
+      const ring = surfaceEllipse(model, cp, fr.e1, fr.e2, fr.center, a, b, undefined, 64)
+      return both(ring)
+    }
+    case 'earTips':
+      return []
+  }
+}
+
+// ---------------------------------------------------------- assembly
+const MIN_PIECE_AREA = 120 // mm^2
+
+function clean(geom: MultiPolygon, model: HeadModel): { big: MultiPolygon; small: MultiPolygon } {
+  const big: MultiPolygon = []
+  const small: MultiPolygon = []
+  for (const poly of geom) {
+    if (polyArea3D(model, poly) >= MIN_PIECE_AREA) big.push(poly)
+    else small.push(poly)
+  }
+  return { big, small }
+}
+
+export function buildRegions(model: HeadModel, design: Design): HeadRegions {
+  const key = buildSeamKey(model)
+  const panels = buildPanels(model, key)
+  const eyeL = buildEyeRing(model)
+  const eyeR = mirrorRing(eyeL)
+  const nose = buildNose(model)
+  const neck = buildNeck(model)
+  const eyes: MultiPolygon = [[eyeL], [eyeR]]
+
+  const furHoles = polygonClipping.union(eyes, nose, ...(neck.length ? [neck] : []))
+  const foamHoles = polygonClipping.union(eyes, ...(neck.length ? [neck] : []))
+
+  const foam: Region[] = []
+  let fur: Region[] = []
+  for (const pnl of panels) {
+    const foamGeom = clean(polygonClipping.difference(pnl.poly, foamHoles), model).big
+    if (foamGeom.length) {
+      foam.push({
+        id: `${pnl.id}-${pnl.side}`,
+        panelId: pnl.id,
+        panelName: pnl.name,
+        side: pnl.side,
+        name: pnl.name,
+        color: '#e8d36a',
+        geom: foamGeom,
+      })
+    }
+    const furGeom = clean(polygonClipping.difference(pnl.poly, furHoles), model).big
+    if (furGeom.length) {
+      fur.push({
+        id: `${pnl.id}-${pnl.side}`,
+        panelId: pnl.id,
+        panelName: pnl.name,
+        side: pnl.side,
+        name: pnl.name,
+        color: design.colors.base,
+        geom: furGeom,
+      })
+    }
+  }
+
+  for (const mk of design.markings) {
+    if (!mk.enabled || mk.type === 'earTips') continue
+    let mg: MultiPolygon
+    try {
+      mg = buildMarkingGeom(model, mk)
+    } catch {
+      continue
+    }
+    if (!mg.length) continue
+    const next: Region[] = []
+    for (const r of fur) {
+      let inter: MultiPolygon
+      try {
+        inter = polygonClipping.intersection(r.geom, mg)
+      } catch {
+        next.push(r)
+        continue
+      }
+      const { big } = clean(inter, model)
+      if (!big.length) {
+        next.push(r)
+        continue
+      }
+      const rest = clean(polygonClipping.difference(r.geom, big), model)
+      // Fold slivers of the remaining base colour into the marking.
+      const markGeom = rest.small.length ? polygonClipping.union(big, rest.small) : big
+      if (rest.big.length) next.push({ ...r, geom: rest.big })
+      next.push({
+        id: `${r.panelId}-${r.side}-${mk.id}`,
+        panelId: r.panelId,
+        panelName: r.panelName,
+        side: r.side,
+        marking: mk,
+        name: `${r.panelName} · ${mk.name}`,
+        color: mk.color,
+        geom: markGeom,
+      })
+    }
+    fur = next
+  }
+
+  return { panels, fur, foam, eyes: { L: eyeL, R: eyeR }, nose, neck, seamKey: key }
+}

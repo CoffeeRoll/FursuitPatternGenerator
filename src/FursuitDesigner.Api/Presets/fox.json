@@ -1,0 +1,67 @@
+{
+  "id": "fox",
+  "name": "Red fox",
+  "species": "Canine",
+  "order": 20,
+  "description": "Narrow pointed snout, big ears with dark backs and tips, white cheeks and chin.",
+  "design": {
+    "colors": {
+      "base": "#d9782d",
+      "earOuter": "#3b2b23",
+      "innerEar": "#f4efe6",
+      "nose": "#1c1716",
+      "iris": "#c9851f"
+    },
+    "params": {
+      "muzzleLength": 140,
+      "muzzleWidth": 95,
+      "muzzleHeight": 85,
+      "muzzleTaper": 0.55,
+      "muzzleVertical": -45,
+      "muzzleBoxiness": 0.25,
+      "muzzleTipRound": 0.35,
+      "chinRecede": 0.5,
+      "jawDrop": 10,
+      "stopSharpness": 0.4,
+      "noseWidth": 42,
+      "noseHeight": 30,
+      "noseShape": 0.7,
+      "eyeSize": 46,
+      "eyeAspect": 0.6,
+      "eyeAlmond": 0.7,
+      "eyeTilt": 18,
+      "eyeSpacing": 98,
+      "eyeHeight": 28,
+      "browRidge": 6,
+      "cheekSize": 28,
+      "cheekSpread": 80,
+      "cheekHeight": -50,
+      "cheekTuft": 0.7,
+      "earHeight": 145,
+      "earWidth": 96,
+      "earPointiness": 0.9,
+      "earCup": 0.6,
+      "earSpread": 58,
+      "earPosition": -0.15,
+      "earTiltOut": 10,
+      "earTiltBack": 6,
+      "earRotation": 12
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "White cheeks",
+        "color": "#f4efe6",
+        "size": 0.6,
+        "extent": 0.55
+      },
+      {
+        "type": "earTips",
+        "name": "Black ear tips",
+        "color": "#241c19",
+        "size": 0.3,
+        "extent": 0.8
+      }
+    ]
+  }
+}

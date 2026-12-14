@@ -1,0 +1,59 @@
+{
+  "id": "dragon",
+  "name": "Dragon",
+  "species": "Reptile",
+  "order": 100,
+  "description": "Long boxy snout, heavy brow, slit eyes and swept-back fin ears.",
+  "design": {
+    "colors": {
+      "base": "#3f9142",
+      "earOuter": "#2f7333",
+      "innerEar": "#d4a72c",
+      "nose": "#2b2523",
+      "iris": "#f5d33b",
+      "pupil": "#101010"
+    },
+    "params": {
+      "muzzleLength": 190,
+      "muzzleWidth": 120,
+      "muzzleHeight": 95,
+      "muzzleTaper": 0.7,
+      "muzzleBoxiness": 0.8,
+      "muzzleTipRound": 0.2,
+      "muzzleSlope": -4,
+      "chinRecede": 0.3,
+      "jawDrop": 25,
+      "stopSharpness": 0.65,
+      "noseWidth": 40,
+      "noseHeight": 20,
+      "noseShape": 0.2,
+      "noseProtrusion": 4,
+      "browRidge": 22,
+      "eyeSize": 46,
+      "eyeAspect": 0.55,
+      "eyeAlmond": 0.8,
+      "eyeTilt": 20,
+      "irisSize": 0.8,
+      "cheekSize": 10,
+      "cheekTuft": 0.9,
+      "earHeight": 150,
+      "earWidth": 65,
+      "earPointiness": 1,
+      "earCup": 0.25,
+      "earSpread": 55,
+      "earPosition": -0.4,
+      "earTiltOut": 35,
+      "earTiltBack": 45,
+      "earRotation": 50
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "Belly scales",
+        "color": "#d4a72c",
+        "size": 0.5,
+        "extent": 0.8
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "otter",
+  "name": "Otter",
+  "species": "Mustelid",
+  "order": 90,
+  "description": "Flat wide head, broad whiskery muzzle and tiny ears set low on the sides.",
+  "design": {
+    "colors": {
+      "base": "#6b4a32",
+      "earOuter": "#5f412b",
+      "innerEar": "#8a6a50",
+      "nose": "#1d1512",
+      "iris": "#241a12"
+    },
+    "params": {
+      "headWidth": 280,
+      "headHeight": 250,
+      "craniumRoundness": 0.7,
+      "upperHeadWidth": 0.85,
+      "muzzleLength": 60,
+      "muzzleWidth": 150,
+      "muzzleHeight": 85,
+      "muzzleTaper": 0.85,
+      "muzzleBoxiness": 0.6,
+      "muzzleTipRound": 0.85,
+      "whiskerPads": 1,
+      "muzzleVertical": -55,
+      "noseWidth": 52,
+      "noseHeight": 30,
+      "noseShape": 0.35,
+      "eyeSize": 36,
+      "eyeSpacing": 120,
+      "eyeHeight": 30,
+      "cheekSize": 25,
+      "earHeight": 45,
+      "earWidth": 55,
+      "earPointiness": 0.1,
+      "earSpread": 110,
+      "earPosition": -0.3,
+      "earTiltOut": 70,
+      "earRotation": 50
+    },
+    "markings": [
+      {
+        "type": "muzzle",
+        "name": "Pale muzzle",
+        "color": "#c9a57a",
+        "size": 0.6,
+        "extent": 0.6
+      }
+    ]
+  }
+}
