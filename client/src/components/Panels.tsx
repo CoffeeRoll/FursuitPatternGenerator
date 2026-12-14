@@ -1,0 +1,425 @@
+import { useEffect, useState } from 'react'
+import { api, type DesignSummary, type PresetDto } from '../api/client'
+import { MARKING_INFO, PILE_MAX, PILE_MIN, type DesignColors, type MarkingSide, type MarkingType } from '../model/design'
+import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
+import { EYE_RIM_LIMIT, type FitReport } from '../model/fit'
+import { FUR_LOFT, pileText } from '../model/fur'
+import { useStore } from '../state/store'
+import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
+
+function ParamSlider({ k }: { k: ParamKey }) {
+  const def = PARAM_DEF_MAP[k]
+  const value = useStore((s) => s.design.params[k])
+  const setParam = useStore((s) => s.setParam)
+  const checkpoint = useStore((s) => s.checkpoint)
+  return (
+    <Slider
+      label={def.label}
+      value={value}
+      min={def.min}
+      max={def.max}
+      step={def.step}
+      hint={def.hint}
+      display={formatValue(def, value)}
+      onStart={checkpoint}
+      onChange={(v) => setParam(k, v)}
+      onReset={() => {
+        checkpoint()
+        setParam(k, def.default)
+      }}
+    />
+  )
+}
+
+function GroupSliders({ group }: { group: ParamGroup }) {
+  return (
+    <>
+      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'eyeConcavity').map((d) => (
+        <ParamSlider key={d.key} k={d.key} />
+      ))}
+    </>
+  )
+}
+
+export function ShapePanel() {
+  return (
+    <div className="panel">
+      {PARAM_GROUPS.filter((g) => g.id !== 'fit' && g.id !== 'mouth').map((g, i) => (
+        <Section key={g.id} title={g.label} defaultOpen={i < 2}>
+          <GroupSliders group={g.id} />
+        </Section>
+      ))}
+    </div>
+  )
+}
+
+export function PresetsPanel() {
+  const [presets, setPresets] = useState<PresetDto[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState<DesignSummary[]>([])
+  const loadDesign = useStore((s) => s.loadDesign)
+  const currentPreset = useStore((s) => s.design.presetId)
+  const savedId = useStore((s) => s.savedId)
+  const showToast = useStore((s) => s.showToast)
+
+  const refreshSaved = () => api.listDesigns().then(setSaved).catch(() => setSaved([]))
+  useEffect(() => {
+    api.presets().then(setPresets).catch((e: Error) => setError(e.message))
+    refreshSaved()
+  }, [savedId])
+
+  return (
+    <div className="panel">
+      <Section title="Species presets">
+        {error && <p className="error">Could not load presets: {error}</p>}
+        {!presets && !error && <p className="muted">Loading…</p>}
+        <div className="preset-grid">
+          {presets?.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`preset-card ${currentPreset === p.id ? 'active' : ''}`}
+              onClick={() => {
+                loadDesign(p.design)
+                showToast(`Loaded preset: ${p.name}`)
+              }}
+              title={p.description}
+            >
+              <span className="swatch" style={{ background: p.baseColor }} />
+              <span className="preset-name">{p.name}</span>
+              <span className="preset-species">{p.species}</span>
+            </button>
+          ))}
+        </div>
+        <p className="muted small">Presets replace the current design. Use Undo (Ctrl+Z) to go back.</p>
+      </Section>
+      <Section title="Saved designs">
+        {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the top bar.</p>}
+        <ul className="saved-list">
+          {saved.map((d) => (
+            <li key={d.id} className={d.id === savedId ? 'active' : ''}>
+              <button
+                type="button"
+                className="link"
+                onClick={async () => {
+                  try {
+                    const rec = await api.getDesign(d.id)
+                    loadDesign(rec.design, rec.id)
+                    showToast(`Opened “${rec.name}”`)
+                  } catch (e) {
+                    showToast(`Could not open: ${(e as Error).message}`)
+                  }
+                }}
+              >
+                {d.name}
+              </button>
+              <span className="muted small">{new Date(d.updatedAt).toLocaleString()}</span>
+              <button
+                type="button"
+                className="icon-btn"
+                title="Delete"
+                onClick={async () => {
+                  if (!confirm(`Delete “${d.name}”?`)) return
+                  await api.deleteDesign(d.id)
+                  refreshSaved()
+                }}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  )
+}
+
+const COLOR_FIELDS: { key: keyof DesignColors; label: string; when?: (f: import('../model/design').DesignFeatures) => boolean }[] = [
+  { key: 'base', label: 'Main fur' },
+  { key: 'earOuter', label: 'Ear backs' },
+  { key: 'innerEar', label: 'Inner ears' },
+  { key: 'nose', label: 'Nose' },
+  { key: 'iris', label: 'Iris' },
+  { key: 'irisRight', label: 'Right iris', when: (f) => f.heterochromia },
+  { key: 'sclera', label: 'Eye white' },
+  { key: 'pupil', label: 'Pupil' },
+  { key: 'mouth', label: 'Mouth lining', when: (f) => f.movingJaw },
+  { key: 'tongue', label: 'Tongue', when: (f) => f.movingJaw && f.tongue },
+  { key: 'teeth', label: 'Teeth', when: (f) => f.teeth !== 'none' },
+]
+
+const SIDE_OPTIONS: { value: MarkingSide; label: string }[] = [
+  { value: 'both', label: 'Both sides' },
+  { value: 'left', label: 'Left only' },
+  { value: 'right', label: 'Right only' },
+]
+
+export function FeaturesPanel() {
+  const f = useStore((s) => s.design.features)
+  const setFeatures = useStore((s) => s.setFeatures)
+  const view = useStore((s) => s.view)
+  const setView = useStore((s) => s.setView)
+  return (
+    <div className="panel">
+      <Section title="Base construction">
+        <Choice
+          label="Head base"
+          value={f.baseType}
+          options={[
+            { value: 'foam', label: 'Foam', title: 'Patterned upholstery foam, butt-glued' },
+            { value: 'printed', label: '3D printed', title: 'A printed shell; download STL parts on the 3D print page' },
+          ]}
+          onChange={(v) => setFeatures({ baseType: v })}
+        />
+        <p className="muted small">
+          {f.baseType === 'foam'
+            ? 'The pattern includes foam base pieces. Fur is sewn over the foam.'
+            : 'The pattern page offers the base as STL files split to fit your printer. Fur is sewn over the printed shell.'}
+        </p>
+      </Section>
+      <Section title="Jaw & mouth">
+        <Toggle label="Moving jaw" checked={f.movingJaw} onChange={(v) => setFeatures({ movingJaw: v, ...(v ? {} : { tongue: false, teeth: f.teeth === 'full' ? 'fangs' : f.teeth }) })} />
+        <p className="muted small">The lower jaw is a separate part hinged at the cheeks. The pattern adds mouth lining pieces.</p>
+        {f.movingJaw && (
+          <Slider label="Preview opening" value={view.jawOpen} min={0} max={35} step={0.5} display={`${Math.round(view.jawOpen)}°`} onChange={(v) => setView({ jawOpen: v })} />
+        )}
+        <Choice
+          label="Teeth"
+          value={f.teeth}
+          options={[
+            { value: 'none', label: 'None' },
+            { value: 'fangs', label: 'Fangs' },
+            { value: 'full', label: 'Full set', title: 'Needs the moving jaw' },
+          ]}
+          onChange={(v) => setFeatures({ teeth: v, ...(v === 'full' ? { movingJaw: true } : {}) })}
+        />
+        <Toggle label="Tongue" checked={f.tongue} onChange={(v) => setFeatures({ tongue: v, ...(v ? { movingJaw: true } : {}) })} />
+        <GroupSliders group="mouth" />
+      </Section>
+      <Section title="Eyes">
+        <Choice
+          label="Eye style"
+          value={f.eyeStyle}
+          options={[
+            { value: 'domed', label: 'Domed' },
+            { value: 'flat', label: 'Flat' },
+            { value: 'followMe', label: 'Follow-me', title: 'Concave dish: the pupil seems to follow the viewer' },
+          ]}
+          onChange={(v) => setFeatures({ eyeStyle: v })}
+        />
+        {f.eyeStyle === 'followMe' && <ParamSlider k="eyeConcavity" />}
+        <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
+      </Section>
+    </div>
+  )
+}
+
+export function ColorsPanel() {
+  const colors = useStore((s) => s.design.colors)
+  const features = useStore((s) => s.design.features)
+  const markings = useStore((s) => s.design.markings)
+  const setColor = useStore((s) => s.setColor)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const updateMarking = useStore((s) => s.updateMarking)
+  const removeMarking = useStore((s) => s.removeMarking)
+  const moveMarking = useStore((s) => s.moveMarking)
+  const addMarking = useStore((s) => s.addMarking)
+  const fur = useStore((s) => s.design.fur)
+  const setFur = useStore((s) => s.setFur)
+  const [newType, setNewType] = useState<MarkingType>('mask')
+
+  return (
+    <div className="panel">
+      <Section title="Colours">
+        <div className="color-grid">
+          {COLOR_FIELDS.filter((f) => !f.when || f.when(features)).map((f) => (
+            <ColorField key={f.key} label={f.label} value={colors[f.key]} onStart={checkpoint} onChange={(v) => setColor(f.key, v)} />
+          ))}
+        </div>
+      </Section>
+      <Section title="Fur">
+        <Slider
+          label="Pile length"
+          value={fur.pile}
+          min={PILE_MIN}
+          max={PILE_MAX}
+          step={0.5}
+          display={pileText(fur.pile)}
+          hint="Length of the fur fibres. Markings can have their own pile."
+          onStart={checkpoint}
+          onChange={(v) => setFur({ pile: v })}
+        />
+        <Toggle
+          label="Trim muzzle & eyes"
+          checked={fur.trim}
+          onChange={(v) => {
+            checkpoint()
+            setFur({ trim: v })
+          }}
+        />
+        <p className="muted small">
+          Trimming shortens the fur on the muzzle, around the eyes and along the lips, as most makers do after sewing.
+        </p>
+      </Section>
+      <Section title="Markings">
+        <p className="muted small">
+          Every marking becomes its own fur piece in the pattern. Later markings sit on top of earlier ones.
+        </p>
+        {markings.map((m, i) => {
+          const info = MARKING_INFO[m.type]
+          return (
+            <div key={m.id} className={`marking ${m.enabled ? '' : 'disabled'}`}>
+              <div className="marking-head">
+                <Toggle
+                  label=""
+                  checked={m.enabled}
+                  onChange={(v) => {
+                    checkpoint()
+                    updateMarking(m.id, { enabled: v })
+                  }}
+                />
+                <input
+                  className="marking-name"
+                  value={m.name}
+                  onFocus={checkpoint}
+                  onChange={(e) => updateMarking(m.id, { name: e.target.value })}
+                />
+                <input type="color" value={m.color} onPointerDown={checkpoint} onChange={(e) => updateMarking(m.id, { color: e.target.value })} />
+                <button type="button" className="icon-btn" disabled={i === 0} onClick={() => moveMarking(m.id, -1)} title="Move down (under)">
+                  ↑
+                </button>
+                <button type="button" className="icon-btn" disabled={i === markings.length - 1} onClick={() => moveMarking(m.id, 1)} title="Move up (on top)">
+                  ↓
+                </button>
+                <button type="button" className="icon-btn" onClick={() => removeMarking(m.id)} title="Remove">
+                  ✕
+                </button>
+              </div>
+              <div className="muted small">{info.label}: {info.description}</div>
+              <select
+                className="marking-side"
+                value={m.side}
+                aria-label="Side"
+                onChange={(e) => {
+                  checkpoint()
+                  updateMarking(m.id, { side: e.target.value as MarkingSide })
+                }}
+              >
+                {SIDE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <Slider label={info.sizeLabel} value={m.size} min={0} max={1} step={0.01} display={m.size.toFixed(2)} onStart={checkpoint} onChange={(v) => updateMarking(m.id, { size: v })} />
+              <Slider label={info.extentLabel} value={m.extent} min={0} max={1} step={0.01} display={m.extent.toFixed(2)} onStart={checkpoint} onChange={(v) => updateMarking(m.id, { extent: v })} />
+              <div className="marking-pile">
+                <Toggle
+                  label="Own pile length"
+                  checked={m.pile !== null}
+                  onChange={(v) => {
+                    checkpoint()
+                    updateMarking(m.id, { pile: v ? fur.pile : null })
+                  }}
+                />
+                {m.pile !== null && (
+                  <Slider
+                    label="Pile"
+                    value={m.pile}
+                    min={PILE_MIN}
+                    max={PILE_MAX}
+                    step={0.5}
+                    display={pileText(m.pile)}
+                    onStart={checkpoint}
+                    onChange={(v) => updateMarking(m.id, { pile: v })}
+                  />
+                )}
+              </div>
+            </div>
+          )
+        })}
+        <div className="add-marking">
+          <select value={newType} onChange={(e) => setNewType(e.target.value as MarkingType)}>
+            {(Object.keys(MARKING_INFO) as MarkingType[]).map((t) => (
+              <option key={t} value={t}>
+                {MARKING_INFO[t].label}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="btn" onClick={() => addMarking(newType)}>
+            Add marking
+          </button>
+        </div>
+      </Section>
+    </div>
+  )
+}
+
+const mmIn = (mm: number) => `${Math.round(mm)} mm (${(mm / 25.4).toFixed(1)}")`
+
+export function FitPanel({ fit }: { fit: FitReport | null }) {
+  return (
+    <div className="panel">
+      <Section title="Wearer & foam">
+        <GroupSliders group="fit" />
+      </Section>
+      <Section title="Fit check">
+        {!fit && <p className="muted">Calculating…</p>}
+        {fit && (
+          <div className="fit">
+            <div className={`fit-status ${fit.status}`}>
+              {fit.status === 'ok' && 'Fits: the wearer’s head clears the foam.'}
+              {fit.status === 'tight' && 'Tight: less than 8 mm of room somewhere.'}
+              {fit.status === 'collision' && 'Too small: the foam would press into the wearer’s head.'}
+            </div>
+            <dl>
+              <dt>Smallest gap</dt>
+              <dd>
+                {mmIn(fit.minClearance)} <span className="muted">({fit.tightest})</span>
+              </dd>
+              <dt>Base size</dt>
+              <dd>
+                {mmIn(fit.head.width)} wide · {mmIn(fit.head.height)} tall · {mmIn(fit.head.length)} long
+              </dd>
+              {fit.fur && (
+                <>
+                  <dt>With fur</dt>
+                  <dd>
+                    {mmIn(fit.fur.finished.width)} wide · {mmIn(fit.fur.finished.height)} tall ·{' '}
+                    {mmIn(fit.fur.finished.length)} long
+                  </dd>
+                  <dt>Fur at the eyes</dt>
+                  <dd>
+                    {mmIn(fit.fur.eyeRim)} {fit.fur.visionBlocked ? '— may block your view' : '✓'}
+                  </dd>
+                </>
+              )}
+              <dt>Wearer head (est.)</dt>
+              <dd>
+                {mmIn(fit.wearer.width)} × {mmIn(fit.wearer.length)}
+              </dd>
+              <dt>Neck opening</dt>
+              <dd>
+                {mmIn(fit.opening.width)} × {mmIn(fit.opening.length)} {fit.openingOk ? '✓' : '— may be too small to pull on'}
+              </dd>
+            </dl>
+            {fit.fur?.visionBlocked && (
+              <p className="fit-warn small">
+                The fur around the eye openings is over {EYE_RIM_LIMIT} mm. Turn on “Trim muzzle &amp; eyes” in the
+                Colours tab or use a shorter pile there, or it will hang into your view.
+              </p>
+            )}
+            <p className="muted small">
+              Fur goes on the outside, so it does not change the inside fit. The size with fur assumes the fur lies at
+              about {Math.round(FUR_LOFT * 100)}% of its pile length once combed.
+            </p>
+            <p className="muted small">
+              Turn on “Wearer” in the view toolbar to see the estimated head inside the shell. Adjust head size or the
+              wearer offsets until the check passes.
+            </p>
+          </div>
+        )}
+      </Section>
+    </div>
+  )
+}

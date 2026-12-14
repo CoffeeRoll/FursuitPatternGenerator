@@ -1,0 +1,69 @@
+{
+  "id": "husky",
+  "name": "Husky",
+  "species": "Dog",
+  "order": 30,
+  "description": "Classic husky mask: white face, centre blaze, brow spots and icy blue eyes.",
+  "design": {
+    "colors": {
+      "base": "#5a5d63",
+      "earOuter": "#4d5056",
+      "innerEar": "#f0ece6",
+      "nose": "#1a1a1c",
+      "iris": "#6db3f2"
+    },
+    "params": {
+      "muzzleLength": 120,
+      "muzzleWidth": 120,
+      "muzzleHeight": 100,
+      "muzzleTaper": 0.75,
+      "muzzleVertical": -48,
+      "muzzleBoxiness": 0.45,
+      "noseWidth": 56,
+      "noseHeight": 38,
+      "noseShape": 0.75,
+      "eyeSize": 46,
+      "eyeAspect": 0.68,
+      "eyeAlmond": 0.55,
+      "eyeTilt": 12,
+      "eyeSpacing": 102,
+      "eyeHeight": 30,
+      "cheekSize": 26,
+      "cheekTuft": 0.3,
+      "earHeight": 115,
+      "earWidth": 86,
+      "earPointiness": 0.8,
+      "earCup": 0.55,
+      "earSpread": 62,
+      "earPosition": -0.2,
+      "earTiltOut": 8
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "White mask",
+        "color": "#f3f1ec",
+        "size": 0.62,
+        "extent": 0.7
+      },
+      {
+        "type": "stripe",
+        "name": "Blaze",
+        "color": "#f3f1ec",
+        "size": 0.3,
+        "extent": 0.3
+      },
+      {
+        "type": "browSpots",
+        "name": "Brow spots",
+        "color": "#f3f1ec",
+        "size": 0.35,
+        "extent": 0.35
+      }
+    ],
+    "fur": {
+      "pile": 32,
+      "trim": true
+    }
+  }
+}

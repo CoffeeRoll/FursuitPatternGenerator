@@ -1,0 +1,11 @@
+@host = http://localhost:5248
+
+GET {{host}}/api/health
+
+###
+
+GET {{host}}/api/presets
+
+###
+
+GET {{host}}/api/designs/

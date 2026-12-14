@@ -1,0 +1,70 @@
+{
+  "id": "raccoon",
+  "name": "Raccoon",
+  "species": "Procyonid",
+  "order": 70,
+  "description": "Bandit mask, pale muzzle and brows, rounded ears with white edges.",
+  "design": {
+    "colors": {
+      "base": "#8a8580",
+      "earOuter": "#5e5955",
+      "innerEar": "#ece7df",
+      "nose": "#151313",
+      "iris": "#2b1d14"
+    },
+    "params": {
+      "muzzleLength": 95,
+      "muzzleWidth": 95,
+      "muzzleHeight": 80,
+      "muzzleTaper": 0.6,
+      "muzzleTipRound": 0.4,
+      "noseWidth": 40,
+      "noseHeight": 28,
+      "eyeSize": 40,
+      "eyeAspect": 0.8,
+      "eyeSpacing": 96,
+      "cheekSize": 34,
+      "cheekTuft": 0.4,
+      "earHeight": 78,
+      "earWidth": 82,
+      "earPointiness": 0.25,
+      "earSpread": 80,
+      "earTiltOut": 25,
+      "earRotation": 15
+    },
+    "markings": [
+      {
+        "type": "muzzle",
+        "name": "Pale muzzle",
+        "color": "#ece7df",
+        "size": 0.3,
+        "extent": 0.6
+      },
+      {
+        "type": "mask",
+        "name": "Bandit mask",
+        "color": "#1e1c1c",
+        "size": 0.55,
+        "extent": 0.6
+      },
+      {
+        "type": "stripe",
+        "name": "Nose stripe",
+        "color": "#3a3633",
+        "size": 0.22,
+        "extent": 0.25
+      },
+      {
+        "type": "earTips",
+        "name": "White ear rims",
+        "color": "#ece7df",
+        "size": 0.18,
+        "extent": 0
+      }
+    ],
+    "fur": {
+      "pile": 26,
+      "trim": true
+    }
+  }
+}

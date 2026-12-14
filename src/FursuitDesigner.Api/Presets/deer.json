@@ -1,0 +1,63 @@
+{
+  "id": "deer",
+  "name": "Deer",
+  "species": "Cervid",
+  "order": 80,
+  "description": "Long gentle face, big sideways ears, dark nose and pale underside.",
+  "design": {
+    "colors": {
+      "base": "#b07a4a",
+      "earOuter": "#8a5a35",
+      "innerEar": "#efe6d2",
+      "nose": "#1c1512",
+      "iris": "#2b1b10"
+    },
+    "params": {
+      "muzzleLength": 135,
+      "muzzleWidth": 95,
+      "muzzleHeight": 95,
+      "muzzleTaper": 0.6,
+      "muzzleVertical": -55,
+      "muzzleSlope": -6,
+      "muzzleTipRound": 0.6,
+      "noseWidth": 48,
+      "noseHeight": 34,
+      "noseShape": 0.2,
+      "eyeSize": 48,
+      "eyeAspect": 0.7,
+      "eyeAlmond": 0.6,
+      "eyeSpacing": 125,
+      "eyeHeight": 20,
+      "eyeTilt": 8,
+      "cheekSize": 15,
+      "earHeight": 150,
+      "earWidth": 85,
+      "earPointiness": 0.7,
+      "earCup": 0.65,
+      "earSpread": 85,
+      "earTiltOut": 60,
+      "earTiltBack": 10,
+      "earRotation": 35
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "Pale underside",
+        "color": "#efe6d2",
+        "size": 0.35,
+        "extent": 0.5
+      },
+      {
+        "type": "earTips",
+        "name": "Dark ear tips",
+        "color": "#3b2b23",
+        "size": 0.15,
+        "extent": 0
+      }
+    ],
+    "fur": {
+      "pile": 14,
+      "trim": true
+    }
+  }
+}

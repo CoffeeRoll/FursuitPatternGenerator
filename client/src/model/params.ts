@@ -1,0 +1,210 @@
+/**
+ * Shape parameters for the parametric head. Every slider in the editor maps to
+ * one entry here. All lengths are millimetres, angles are degrees and the
+ * remaining values are unitless 0..1 style factors.
+ */
+export interface HeadParams {
+  // Head / cranium
+  headWidth: number
+  headHeight: number
+  headLength: number
+  craniumRoundness: number
+  upperHeadWidth: number
+  lowerHeadWidth: number
+  foreheadBulge: number
+  stopSharpness: number
+
+  // Muzzle
+  muzzleLength: number
+  muzzleWidth: number
+  muzzleHeight: number
+  muzzleTaper: number
+  muzzleVertical: number
+  muzzleSlope: number
+  muzzleBoxiness: number
+  muzzleTipRound: number
+  chinRecede: number
+  jawDrop: number
+  whiskerPads: number
+
+  // Nose
+  noseWidth: number
+  noseHeight: number
+  noseProtrusion: number
+  noseShape: number
+
+  // Eyes & brow
+  eyeSize: number
+  eyeAspect: number
+  eyeSpacing: number
+  eyeHeight: number
+  eyeTilt: number
+  eyeAlmond: number
+  eyeDepth: number
+  irisSize: number
+  browRidge: number
+  eyeConcavity: number
+
+  // Cheeks
+  cheekSize: number
+  cheekSpread: number
+  cheekHeight: number
+  cheekForward: number
+  cheekTuft: number
+
+  // Mouth (moving jaw, teeth, tongue)
+  mouthCornerOffset: number
+  mouthDepth: number
+  jawHingeBack: number
+  toothSize: number
+  fangSize: number
+  tongueLength: number
+  tongueWidth: number
+
+  // Ears
+  earHeight: number
+  earWidth: number
+  earPointiness: number
+  earCup: number
+  earSpread: number
+  earPosition: number
+  earTiltOut: number
+  earTiltBack: number
+  earRotation: number
+
+  // Fit / construction
+  foamThickness: number
+  wearerCircumference: number
+  wearerOffsetY: number
+  wearerOffsetZ: number
+  neckOpeningExtra: number
+}
+
+export type ParamKey = keyof HeadParams
+
+export interface ParamDef {
+  key: ParamKey
+  label: string
+  group: ParamGroup
+  min: number
+  max: number
+  step: number
+  default: number
+  unit?: 'mm' | 'deg' | '%'
+  hint?: string
+}
+
+export type ParamGroup = 'head' | 'muzzle' | 'nose' | 'eyes' | 'cheeks' | 'mouth' | 'ears' | 'fit'
+
+export const PARAM_GROUPS: { id: ParamGroup; label: string }[] = [
+  { id: 'head', label: 'Head' },
+  { id: 'muzzle', label: 'Muzzle & Jaw' },
+  { id: 'nose', label: 'Nose' },
+  { id: 'eyes', label: 'Eyes & Brow' },
+  { id: 'cheeks', label: 'Cheeks' },
+  { id: 'mouth', label: 'Mouth, Teeth & Tongue' },
+  { id: 'ears', label: 'Ears' },
+  { id: 'fit', label: 'Fit & Construction' },
+]
+
+const d = (
+  key: ParamKey,
+  label: string,
+  group: ParamGroup,
+  min: number,
+  max: number,
+  def: number,
+  step: number,
+  unit?: ParamDef['unit'],
+  hint?: string,
+): ParamDef => ({ key, label, group, min, max, default: def, step, unit, hint })
+
+export const PARAM_DEFS: ParamDef[] = [
+  d('headWidth', 'Width', 'head', 200, 340, 250, 1, 'mm', 'Widest side-to-side size of the skull'),
+  d('headHeight', 'Height', 'head', 220, 380, 285, 1, 'mm', 'Top of head to the bottom of the jaw line'),
+  d('headLength', 'Length (skull)', 'head', 220, 360, 275, 1, 'mm', 'Front-to-back length of the skull, muzzle excluded'),
+  d('craniumRoundness', 'Roundness', 'head', 0, 1, 0.55, 0.01, undefined, 'Low = boxy, high = round'),
+  d('upperHeadWidth', 'Crown width', 'head', 0.7, 1.15, 0.92, 0.01, undefined, 'Width of the upper head relative to the widest point'),
+  d('lowerHeadWidth', 'Jowl width', 'head', 0.7, 1.2, 0.95, 0.01, undefined, 'Width of the lower head / jowls'),
+  d('foreheadBulge', 'Forehead dome', 'head', -10, 40, 8, 1, 'mm', 'Toony domed forehead'),
+  d('stopSharpness', 'Stop sharpness', 'head', 0, 1, 0.45, 0.01, undefined, 'How sharply the forehead meets the muzzle'),
+
+  d('muzzleLength', 'Length', 'muzzle', 0, 240, 110, 1, 'mm', 'How far the muzzle sticks out from the face'),
+  d('muzzleWidth', 'Width', 'muzzle', 60, 210, 125, 1, 'mm'),
+  d('muzzleHeight', 'Height', 'muzzle', 50, 180, 105, 1, 'mm'),
+  d('muzzleTaper', 'Taper', 'muzzle', 0.3, 1.15, 0.72, 0.01, undefined, 'Tip size relative to the base'),
+  d('muzzleVertical', 'Vertical position', 'muzzle', -110, 30, -45, 1, 'mm'),
+  d('muzzleSlope', 'Nose bridge slope', 'muzzle', -25, 25, 0, 0.5, 'deg', 'Positive tips the nose up'),
+  d('muzzleBoxiness', 'Boxiness', 'muzzle', 0, 1, 0.45, 0.01),
+  d('muzzleTipRound', 'Tip roundness', 'muzzle', 0, 1, 0.5, 0.01, undefined, 'Blunt vs rounded front of the snout'),
+  d('chinRecede', 'Chin recede', 'muzzle', 0, 1, 0.45, 0.01, undefined, 'How far the chin sits behind the nose'),
+  d('jawDrop', 'Jaw depth', 'muzzle', -20, 70, 15, 1, 'mm', 'Deepens the lower jaw toward the throat'),
+  d('whiskerPads', 'Whisker pads', 'muzzle', 0, 1, 0.3, 0.01),
+
+  d('noseWidth', 'Width', 'nose', 20, 120, 58, 1, 'mm'),
+  d('noseHeight', 'Height', 'nose', 15, 90, 38, 1, 'mm'),
+  d('noseProtrusion', 'Protrusion', 'nose', 0, 35, 12, 1, 'mm'),
+  d('noseShape', 'Triangle ↔ round', 'nose', 0, 1, 0.6, 0.01, undefined, '0 = round button, 1 = canine triangle'),
+
+  d('eyeSize', 'Size', 'eyes', 20, 95, 50, 1, 'mm'),
+  d('eyeAspect', 'Height / width', 'eyes', 0.3, 1.4, 0.8, 0.01),
+  d('eyeSpacing', 'Spacing', 'eyes', 40, 180, 100, 1, 'mm', 'Distance between eye centres (front view)'),
+  d('eyeHeight', 'Height', 'eyes', -40, 100, 40, 1, 'mm', 'Eye centre height (front view)'),
+  d('eyeTilt', 'Tilt', 'eyes', -30, 45, 10, 0.5, 'deg', 'Positive raises the outer corner'),
+  d('eyeAlmond', 'Almond shape', 'eyes', 0, 1, 0.25, 0.01),
+  d('eyeDepth', 'Socket depth', 'eyes', -10, 20, 3, 0.5, 'mm'),
+  d('irisSize', 'Iris size', 'eyes', 0.2, 0.95, 0.6, 0.01),
+  d('browRidge', 'Brow ridge', 'eyes', 0, 30, 7, 0.5, 'mm'),
+  d('eyeConcavity', 'Follow-me depth', 'eyes', 3, 25, 9, 0.5, 'mm', 'How deep the concave eye dish is (follow-me eyes only)'),
+
+  d('cheekSize', 'Fullness', 'cheeks', 0, 70, 22, 1, 'mm'),
+  d('cheekSpread', 'Spread', 'cheeks', 40, 140, 80, 1, 'mm'),
+  d('cheekHeight', 'Height', 'cheeks', -120, 30, -45, 1, 'mm'),
+  d('cheekForward', 'Forward position', 'cheeks', 0, 1, 0.5, 0.01),
+  d('cheekTuft', 'Cheek tufts', 'cheeks', 0, 1, 0, 0.01, undefined, 'Swept-back points for fox / cat ruffs'),
+
+  d('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+)'),
+  d('mouthDepth', 'Mouth depth', 'mouth', 8, 70, 30, 1, 'mm', 'How deep the lower mouth lining sags (moving jaw)'),
+  d('jawHingeBack', 'Hinge position', 'mouth', 10, 140, 55, 1, 'mm', 'Distance of the jaw hinge behind the mouth corner'),
+  d('toothSize', 'Tooth size', 'mouth', 4, 25, 9, 0.5, 'mm'),
+  d('fangSize', 'Fang size', 'mouth', 8, 45, 20, 0.5, 'mm'),
+  d('tongueLength', 'Tongue length', 'mouth', 0.3, 1, 0.7, 0.01, undefined, 'Fraction of the mouth length'),
+  d('tongueWidth', 'Tongue width', 'mouth', 0.3, 0.95, 0.65, 0.01, undefined, 'Fraction of the mouth width'),
+
+  d('earHeight', 'Height', 'ears', 40, 280, 125, 1, 'mm'),
+  d('earWidth', 'Width', 'ears', 40, 170, 90, 1, 'mm'),
+  d('earPointiness', 'Pointiness', 'ears', 0, 1, 0.6, 0.01),
+  d('earCup', 'Cup depth', 'ears', 0, 1, 0.5, 0.01),
+  d('earSpread', 'Spread', 'ears', 15, 140, 70, 1, 'mm', 'Distance of each ear from the centre line'),
+  d('earPosition', 'Front / back', 'ears', -1, 1, -0.1, 0.01),
+  d('earTiltOut', 'Tilt outward', 'ears', -20, 100, 15, 0.5, 'deg'),
+  d('earTiltBack', 'Tilt back', 'ears', -30, 70, 8, 0.5, 'deg'),
+  d('earRotation', 'Turn outward', 'ears', -45, 90, 15, 0.5, 'deg'),
+
+  d('foamThickness', 'Foam thickness', 'fit', 6, 26, 12.7, 0.1, 'mm', 'Thickness of the foam base walls'),
+  d('wearerCircumference', 'Wearer head circumference', 'fit', 480, 660, 570, 1, 'mm', 'Measured around the forehead'),
+  d('wearerOffsetY', 'Wearer height offset', 'fit', -80, 80, 0, 1, 'mm'),
+  d('wearerOffsetZ', 'Wearer front/back offset', 'fit', -80, 80, 0, 1, 'mm'),
+  d('neckOpeningExtra', 'Neck opening ease', 'fit', 0, 80, 25, 1, 'mm', 'Extra room around the wearer’s head at the opening'),
+]
+
+export const PARAM_DEF_MAP: Record<ParamKey, ParamDef> = Object.fromEntries(
+  PARAM_DEFS.map((p) => [p.key, p]),
+) as Record<ParamKey, ParamDef>
+
+export function defaultParams(): HeadParams {
+  return Object.fromEntries(PARAM_DEFS.map((p) => [p.key, p.default])) as unknown as HeadParams
+}
+
+/** Fill in missing keys and clamp everything into its slider range. */
+export function sanitizeParams(input: Partial<Record<string, unknown>> | undefined): HeadParams {
+  const out = defaultParams()
+  if (!input) return out
+  for (const def of PARAM_DEFS) {
+    const raw = input[def.key]
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      out[def.key] = Math.min(def.max, Math.max(def.min, raw))
+    }
+  }
+  return out
+}

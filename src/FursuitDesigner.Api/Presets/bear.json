@@ -1,0 +1,58 @@
+{
+  "id": "bear",
+  "name": "Bear",
+  "species": "Ursine",
+  "order": 50,
+  "description": "Broad round skull, blunt tan muzzle, small eyes and little round ears.",
+  "design": {
+    "colors": {
+      "base": "#6b4a32",
+      "earOuter": "#5f412b",
+      "innerEar": "#8a6a50",
+      "nose": "#1d1512",
+      "iris": "#3b2414"
+    },
+    "params": {
+      "headWidth": 280,
+      "craniumRoundness": 0.9,
+      "lowerHeadWidth": 1.05,
+      "muzzleLength": 85,
+      "muzzleWidth": 130,
+      "muzzleHeight": 105,
+      "muzzleTaper": 0.8,
+      "muzzleBoxiness": 0.55,
+      "muzzleTipRound": 0.7,
+      "noseWidth": 62,
+      "noseHeight": 42,
+      "noseShape": 0.3,
+      "eyeSize": 32,
+      "eyeAspect": 0.9,
+      "eyeAlmond": 0,
+      "eyeSpacing": 110,
+      "eyeHeight": 28,
+      "cheekSize": 30,
+      "cheekSpread": 100,
+      "earHeight": 70,
+      "earWidth": 85,
+      "earPointiness": 0.05,
+      "earCup": 0.6,
+      "earSpread": 95,
+      "earPosition": 0.1,
+      "earTiltOut": 30,
+      "earRotation": 25
+    },
+    "markings": [
+      {
+        "type": "muzzle",
+        "name": "Tan muzzle",
+        "color": "#c9a57a",
+        "size": 0.55,
+        "extent": 0.3
+      }
+    ],
+    "fur": {
+      "pile": 28,
+      "trim": true
+    }
+  }
+}
