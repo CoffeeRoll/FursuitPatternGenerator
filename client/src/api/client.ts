@@ -37,6 +37,8 @@ export interface PatternRequest {
   seams: SeamInfo[]
   notes: string[]
   dimensions?: { width: number; height: number; length: number }
+  /** Foam thickness (mm) the foam pieces were made for. */
+  foamThickness?: number
 }
 
 export interface LayoutPage {

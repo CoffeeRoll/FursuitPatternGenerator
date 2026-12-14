@@ -181,7 +181,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('earTiltBack', 'Tilt back', 'ears', -30, 70, 12, 0.5, 'deg'),
   d('earRotation', 'Turn outward', 'ears', -45, 90, 18, 0.5, 'deg'),
 
-  d('foamThickness', 'Foam thickness', 'fit', 6, 26, 12.7, 0.1, 'mm', 'Thickness of the foam base walls'),
+  d('foamThickness', 'Foam thickness', 'fit', 6, 26, 12.7, 0.1, 'mm', 'Thickness of the foam base walls. Foam pattern pieces are sized for it.'),
   d('wearerCircumference', 'Wearer head circumference', 'fit', 480, 660, 570, 1, 'mm', 'Measured around the forehead'),
   d('wearerOffsetY', 'Wearer height offset', 'fit', -80, 80, 0, 1, 'mm'),
   d('wearerOffsetZ', 'Wearer front/back offset', 'fit', -80, 80, 0, 1, 'mm'),

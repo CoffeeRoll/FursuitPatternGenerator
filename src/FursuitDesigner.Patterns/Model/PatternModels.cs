@@ -45,7 +45,21 @@ public sealed class PatternPiece
     public List<string> Info { get; set; } = [];
 }
 
-public sealed record SeamInfo(string Label, string A, string B, double Length, string? Group = null);
+/// <summary>Angled cut for a foam seam: degrees from square per edge. Inside = a concave corner (inside face larger).</summary>
+public sealed record SeamBevel(double Min, double Max, bool Inside)
+{
+    public string Text
+    {
+        get
+        {
+            static string D(double v) => Math.Round(v).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var angle = Min == Max ? $"{D(Max)}\u00b0" : Min == 0 ? $"up to {D(Max)}\u00b0" : $"{D(Min)}-{D(Max)}\u00b0";
+            return $"bevel {angle}" + (Inside ? " in" : "");
+        }
+    }
+}
+
+public sealed record SeamInfo(string Label, string A, string B, double Length, string? Group = null, SeamBevel? Bevel = null);
 
 public sealed class PaperSettings
 {
@@ -68,6 +82,23 @@ public sealed class PatternRequest
     public List<SeamInfo> Seams { get; set; } = [];
     public List<string> Notes { get; set; } = [];
     public HeadDimensions? Dimensions { get; set; }
+    /// <summary>Foam thickness (mm) the foam pieces were made for.</summary>
+    public double? FoamThickness { get; set; }
+
+    /// <summary>"12.7 mm (1/2")": millimetres, plus the nearest sixteenth of an inch when it is one.</summary>
+    public static string FoamText(double mm)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string metric = $"{Math.Round(mm, 1).ToString("0.#", inv)} mm";
+        int sixteenths = (int)Math.Round(mm / 25.4 * 16);
+        if (sixteenths == 0 || Math.Abs(sixteenths * 25.4 / 16 - mm) > 0.25) return $"{metric} ({(mm / 25.4).ToString("0.00", inv)}\")";
+        int whole = sixteenths / 16, rest = sixteenths % 16;
+        static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
+        int g = rest == 0 ? 1 : Gcd(rest, 16);
+        string frac = rest == 0 ? "" : $"{rest / g}/{16 / g}";
+        string inch = whole > 0 ? (frac.Length > 0 ? $"{whole} {frac}" : $"{whole}") : frac;
+        return $"{metric} ({inch}\")";
+    }
 }
 
 public sealed record HeadDimensions(double Width, double Height, double Length);

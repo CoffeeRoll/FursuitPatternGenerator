@@ -9,7 +9,8 @@ splits the head into panels, flattens each panel and lays the pieces out on prin
 * **Fur pieces**: seam allowance included, seam letters, notches, nap (pile) direction arrows, a
   colour per marking and the pile length to buy (e.g. "22 mm (7/8") pile").
 * **Foam base pieces**: the same panels without seam allowance, for a butt-joined, contact-cemented
-  foam head. The eye and neck openings are cut out.
+  foam head. The eye and neck openings are cut out. They are sized for the foam thickness set under
+  Fit, and seams that have to turn a corner are marked with the bevel to cut (see below).
 * **Templates**: eye opening (mesh/buckram) with iris and pupil guides, ear inserts, tongue insert
   and teeth strips.
 * **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
@@ -148,6 +149,19 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
 * Units are millimetres internally. Labels can be shown in inches or millimetres.
 * The default seam allowance is 1/4" (6.35 mm), applied to fur only. Foam pieces are cut on the
   line and butt-glued.
+* The designed head surface is the **outside of the foam** (the fur goes on top of it). Bent foam
+  keeps its length along the middle of the wall while the outside stretches and the inside
+  squashes, so foam pieces are flattened from a surface half the foam thickness inside the head.
+  Cut to the outside size instead, ½" foam would come out about 6 mm bigger all round and the fur
+  would be tight. Foam pieces and the PDF name the thickness they were made for.
+* **Bevels.** Foam bends smoothly over long distances but not around a tight fillet or a crease, so
+  there the seam has to make the corner. Across each foam seam the turn of the surface over the
+  short span within 1.5× the foam thickness of the seam is compared with what the curvature just
+  beside it would give; the excess is the corner, and each edge is cut at half of it, rounded to
+  5°. Seams under 10° stay square. A plain bevel means an outside corner (tilt the blade so the
+  inside face is smaller); "in" means an inside corner, such as the stop (the inside face is
+  larger). A range or "up to" means the angle changes along the seam. Trace foam pieces on the
+  outside face.
 * The fit check compares the inside of the foam shell (shell minus foam thickness) with an
   ellipsoid sized from the wearer's head circumference, and checks the neck opening.
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.

@@ -122,6 +122,17 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var badSa = await client.PostAsJsonAsync("/api/patterns/pdf", req, Web);
         Assert.Equal(HttpStatusCode.BadRequest, badSa.StatusCode);
 
+        var badFoam = TestData.Request(1);
+        badFoam.FoamThickness = 0;
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/patterns/pdf", badFoam, Web)).StatusCode);
+
+        var foam = TestData.Request(1);
+        foam.FoamThickness = 12.7;
+        foam.Seams.Add(new FursuitDesigner.Patterns.Model.SeamInfo("A", "foam0", "foam0", 80, "foam", new(10, 10, true)));
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/patterns/pdf", foam, Web)).StatusCode);
+        var layout = await (await client.PostAsJsonAsync("/api/patterns/layout", foam, Web)).Content.ReadAsStringAsync();
+        Assert.Contains("12.7 mm", layout);
+
         var badPaper = TestData.Request(1, "napkin");
         var res = await client.PostAsJsonAsync("/api/patterns/pdf", badPaper, Web);
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);

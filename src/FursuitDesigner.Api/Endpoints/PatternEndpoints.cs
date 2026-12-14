@@ -67,6 +67,8 @@ public static class PatternEndpoints
             errors["paper.size"] = [$"Unknown paper size. Use one of: {string.Join(", ", Papers.All.Select(p => p.Id))}."];
         if (req.Paper.Orientation is not ("portrait" or "landscape"))
             errors["paper.orientation"] = ["Orientation must be portrait or landscape."];
+        if (req.FoamThickness is { } ft && (!double.IsFinite(ft) || ft is < 1 or > 60))
+            errors["foamThickness"] = ["Foam thickness must be between 1 and 60 mm."];
         req.Title ??= "Fursuit head pattern";
         if (req.Title.Length > 120) req.Title = req.Title[..120];
         return errors.Count > 0 ? Results.ValidationProblem(errors) : null;
