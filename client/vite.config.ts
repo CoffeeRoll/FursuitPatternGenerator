@@ -7,6 +7,9 @@ const apiTarget = process.env.API_URL ?? 'http://localhost:5248'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Fixed port: the API's SPA proxy (SpaProxyServerUrl in the .csproj) expects it here.
+    port: 5173,
+    strictPort: true,
     proxy: {
       '/api': { target: apiTarget, changeOrigin: true },
     },
