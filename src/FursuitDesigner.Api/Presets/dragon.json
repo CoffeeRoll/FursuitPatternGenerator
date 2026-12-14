@@ -29,8 +29,8 @@
       "noseShape": 0.2,
       "noseProtrusion": 4,
       "browRidge": 22,
-      "eyeSize": 62,
-      "eyeAspect": 0.6,
+      "eyeSize": 79,
+      "eyeAspect": 0.66,
       "eyeAlmond": 0.8,
       "eyeTilt": 20,
       "irisSize": 0.8,
@@ -45,7 +45,7 @@
       "earTiltOut": 35,
       "earTiltBack": 45,
       "earRotation": 50,
-      "eyeSpacing": 118
+      "eyeSpacing": 129
     },
     "markings": [
       {

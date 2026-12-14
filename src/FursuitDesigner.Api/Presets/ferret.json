@@ -1,0 +1,94 @@
+{
+  "id": "ferret",
+  "name": "Ferret",
+  "species": "Mustelid",
+  "order": 95,
+  "description": "Toony ferret / weasel: rounded head, short tapered snout, big eyes, small round ears and a sable mask.",
+  "design": {
+    "colors": {
+      "base": "#5e3d2c",
+      "earOuter": "#efe4cf",
+      "innerEar": "#e7a8a3",
+      "nose": "#e8a1a0",
+      "iris": "#3a2a20"
+    },
+    "params": {
+      "headWidth": 258,
+      "headHeight": 268,
+      "headLength": 285,
+      "craniumRoundness": 0.86,
+      "upperHeadWidth": 0.88,
+      "lowerHeadWidth": 0.9,
+      "foreheadBulge": 8,
+      "stopSharpness": 0.2,
+      "muzzleLength": 82,
+      "muzzleWidth": 112,
+      "muzzleHeight": 78,
+      "muzzleTaper": 0.7,
+      "muzzleVertical": -46,
+      "muzzleSlope": -3,
+      "muzzleBoxiness": 0.15,
+      "muzzleTipRound": 0.85,
+      "chinRecede": 0.6,
+      "jawDrop": 6,
+      "whiskerPads": 0.6,
+      "noseWidth": 46,
+      "noseHeight": 30,
+      "noseProtrusion": 10,
+      "noseShape": 0.5,
+      "eyeSize": 92,
+      "eyeAspect": 0.88,
+      "eyeSpacing": 138,
+      "eyeHeight": 30,
+      "eyeTilt": 4,
+      "eyeAlmond": 0.15,
+      "irisSize": 0.7,
+      "cheekSize": 30,
+      "cheekSpread": 90,
+      "cheekHeight": -50,
+      "earHeight": 62,
+      "earWidth": 80,
+      "earPointiness": 0,
+      "earCup": 0.7,
+      "earSpread": 100,
+      "earPosition": -0.3,
+      "earTiltOut": 42,
+      "earTiltBack": 10,
+      "earRotation": 30
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "Cream cheeks",
+        "color": "#efe4cf",
+        "size": 0.7,
+        "extent": 0.55
+      },
+      {
+        "type": "muzzle",
+        "name": "Cream muzzle",
+        "color": "#efe4cf",
+        "size": 0.55,
+        "extent": 0.5
+      },
+      {
+        "type": "stripe",
+        "name": "Blaze",
+        "color": "#efe4cf",
+        "size": 0.3,
+        "extent": 0.35
+      },
+      {
+        "type": "browSpots",
+        "name": "Brow spots",
+        "color": "#efe4cf",
+        "size": 0.35,
+        "extent": 0.3
+      }
+    ],
+    "fur": {
+      "pile": 18,
+      "trim": true
+    }
+  }
+}

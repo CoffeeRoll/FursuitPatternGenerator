@@ -350,7 +350,8 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
 
   // ---- ears: solid, printed standing on their base
   if (settings.includeEars) {
-    const ear = new EarModel(design.params)
+    // The base is shaped to the head's curve so the ear seats on it with no gap.
+    const ear = new EarModel(design.params).fitTo(model)
     const local = earSolid(ear)
     const T = ear.transform(model)
     const upright = ([x, y, z]: Vec3): Vec3 => [x, -z, y]
@@ -366,7 +367,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
       const pieces = fitToBed(transform(sideLocal, upright), `Ear ${side}`, settings.bed)
       for (const pc of pieces) {
         const world = transform(pc.solid, toWorld)
-        const note = pieces.length > 1 ? 'Glue the ear sections together, then onto the head.' : 'Glue onto the head; the base sits slightly into the surface.'
+        const note = pieces.length > 1 ? 'Glue the ear sections together, then onto the head.' : 'Glue onto the head: the base is curved to match it (print with supports under the base).'
         parts.push(toPart(slug(pc.name), pc.name, 'ear', world, pc.solid, settings.bed, note))
       }
     }

@@ -502,7 +502,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const q = QUALITY[options.quality]
   const model = new HeadModel(design.params)
   const regions = buildRegions(model, design)
-  const ear = new EarModel(design.params)
+  // The ear pieces' base edge follows the head's curve where it is sewn on.
+  const ear = new EarModel(design.params).fitTo(model)
   const warnings: string[] = []
   const hs = headSurface(model)
 

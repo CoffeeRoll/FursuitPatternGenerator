@@ -3,7 +3,7 @@
 A web app for designing a fursuit head in 3D and printing its **sewing pattern at 1:1 scale**.
 
 Start from a generic base head or a species preset (wolf, fox, husky, cat, bear, rabbit, raccoon,
-deer, otter, dragon). Shape it with character-creator style sliders, then paint markings. The app
+deer, otter, ferret, dragon). Shape it with character-creator style sliders, then paint markings. The app
 splits the head into panels, flattens each panel and lays the pieces out on printer pages. You get:
 
 * **Fur pieces**: seam allowance included, seam letters, notches, nap (pile) direction arrows, a
@@ -123,8 +123,15 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    rays (angle around, position front to back) and read back with bicubic interpolation, so the
    surface is smooth everywhere. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
    along the surface normal on top of that. All slider values are in millimetres of the finished
-   head. Defaults follow modern toony heads: big, wide-set eyes, a rounded cranium and ears high on
-   the top corners of the head.
+   head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
+   width), a rounded cranium and ears high on the top corners of the head.
+   Ears are shells (a cupped inner surface and a rounded back) placed by spread, position and tilt.
+   Their base is then fitted to the head: each point along the bottom of the ear moves along the
+   ear's own axis until it lands on the head's surface, and the change fades out over the lower 45%
+   of the ear. So the ear meets the head along its whole base, with no gap and no part sinking in,
+   whatever the angles. The 3D view buries the base 1.5 mm further so no seam shows; the pattern
+   and the printed ears use the fitted base as is (the printed ear's base is curved to seat on the
+   head).
 2. **Panels and markings.** Every point on the surface has a 2D parameter (angle around, arc
    length front to back). Seams, markings and openings are polygons in that space. Boolean
    operations (polygon-clipping) cut the structural panels by the eye, nose and neck openings,
@@ -196,7 +203,7 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
   ellipsoid sized from the wearer's head circumference, and checks the neck opening.
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.
 * Ears are built separately (outer back, inner ear and an insert template). They are not part of
-  the head shell pattern.
+  the head shell pattern. Their base edge is shaped to the head's curve where they are sewn on.
 * The moving jaw hinge sits *Hinge position* mm behind the mouth corners. The throat fur stretches
   when the jaw opens, so use a stretchy fur or add a gusset there.
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
