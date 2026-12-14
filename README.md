@@ -62,21 +62,31 @@ This version covers the head and face only.
 
 Requirements: .NET 10 SDK and Node 20+.
 
-```bash
-# 1. API (http://localhost:5248)
-dotnet run --project src/FursuitDesigner.Api --launch-profile http
+**Visual Studio / Rider:** open `FursuitDesigner.sln` and run the **FursuitDesigner.Api** project
+(F5, `http` or `https` profile). The API starts, installs the client's npm packages the first time,
+launches the Vite dev server (hot reload) and opens the browser at http://localhost:5173, which
+proxies `/api` to the API. Stopping the debugger stops both.
 
-# 2. Front end with hot reload (http://localhost:5173, proxies /api to the API)
-cd client
-npm install
-npm run dev
+**Command line:** the same in one command:
+
+```bash
+dotnet run --project src/FursuitDesigner.Api --launch-profile http
+# then open http://localhost:5248 (it forwards to the Vite dev server)
 ```
 
-For a single deployable app, build the client into the API's `wwwroot` and run only the API:
+To run the two separately instead, start the API with the `api-only` profile and Vite yourself:
+
+```bash
+dotnet run --project src/FursuitDesigner.Api --launch-profile api-only   # http://localhost:5248
+cd client && npm install && npm run dev                                   # http://localhost:5173
+```
+
+For a single deployable app, `dotnet publish src/FursuitDesigner.Api -c Release` builds the client
+into the API's `wwwroot` and includes it in the output. Or build it by hand and run only the API:
 
 ```bash
 cd client && npm run build      # writes to src/FursuitDesigner.Api/wwwroot
-dotnet run --project src/FursuitDesigner.Api --launch-profile http
+dotnet run --project src/FursuitDesigner.Api --launch-profile api-only
 ```
 
 Tests:
