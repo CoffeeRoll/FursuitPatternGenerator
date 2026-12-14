@@ -5,7 +5,7 @@ import { HeadModel } from '../model/headModel'
 import { buildRegions, type HeadRegions } from '../model/regions'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
 import { buildEarParts, buildEyeMesh, mirrorX, type EarPart } from '../render/featureGeometry'
-import { paintEyeTexture, paintHeadTexture, type ViewMode } from '../render/paintTexture'
+import { paintEyeTexture, paintFurMask, paintHeadTexture, type ViewMode } from '../render/paintTexture'
 import { computeFit, type FitReport } from '../model/fit'
 import { buildMouth, type MouthGeometry } from '../model/mouth'
 import { buildMouthParts, type MouthPart } from '../render/mouthGeometry'
@@ -71,6 +71,17 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
     t.anisotropy = 8
     return t
   }, [canvas])
+  const maskCanvas = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = 1024
+    c.height = 1024
+    return c
+  }, [])
+  const furMask = useMemo(() => {
+    const t = new CanvasTexture(maskCanvas)
+    t.flipY = false
+    return t
+  }, [maskCanvas])
   const eyeCanvas = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = 256
@@ -95,6 +106,8 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
         const r = buildRegions(s.model, d)
         paintHeadTexture(canvas, s.model, r, d, { mode: m, showSeams: seams })
         texture.needsUpdate = true
+        paintFurMask(maskCanvas, s.model, r, d)
+        furMask.needsUpdate = true
         setRegions(r)
         setPainted((x) => x + 1)
         setFit(computeFit(s.model, r))
@@ -109,7 +122,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
     }, painted === 0 ? 0 : 140)
     return () => window.clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, markingsKey, featuresKey, deferred.colors, mode, showSeams, canvas, texture])
+  }, [scene, markingsKey, featuresKey, deferred.colors, mode, showSeams, canvas, texture, maskCanvas, furMask])
 
   const eyeCanvasR = useMemo(() => {
     const c = document.createElement('canvas')
@@ -131,5 +144,5 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
     eyeTextureR.needsUpdate = true
   }, [eyeCanvas, eyeTexture, eyeCanvasR, eyeTextureR, deferred, scene.eyeSize.a, scene.eyeSize.b])
 
-  return { scene, regions, texture, eyeTexture, eyeTextureR, fit, mouthScene, ready: painted > 0 }
+  return { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, ready: painted > 0 }
 }

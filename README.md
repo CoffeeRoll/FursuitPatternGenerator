@@ -18,6 +18,11 @@ splits the head into panels, flattens each panel and lays the pieces out on prin
   alignment diamonds on every page. Blank pages are skipped.
 * A **1:1 SVG** for plotters, projectors and cutting machines, plus the raw pieces as JSON.
 
+The 3D view renders the head with real-looking fur (**Fluffy**, on by default in Fur view). A
+**Pile** slider sets the fur length, from short pile to long shag. The muzzle, eye rims and lip edges are
+trimmed shorter and the nose is left bare, the way fursuit heads are groomed. This is only a
+preview; it does not change the pattern. Turn Fluffy off to see the flat colours and seam lines.
+
 Features (Features tab):
 
 * **Base construction.** A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
@@ -104,7 +109,12 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    mirrored pairs.
 5. **Printing.** The server adds seam allowance, packs the pieces, chooses the page grid with the
    fewest printed pages and renders the PDF or SVG.
-6. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
+6. **Fur preview.** Shell texturing: each furred mesh is drawn about 10-32 times as an instanced
+   mesh. Each instance is pushed further out along the normal, bent along the fur flow and by
+   gravity. A fragment shader keeps only the pixels inside strands; strands come from 3D cell noise
+   on the surface, so there are no texture seams or pinching at the poles. A painted pile mask (same
+   layout as the colour texture) shortens the fur on the muzzle and around the eyes and mouth.
+7. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
    (in any axis-aligned orientation). Every part is checked to be watertight.

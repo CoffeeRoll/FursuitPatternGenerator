@@ -7,6 +7,8 @@ import {
   BufferGeometry,
   DoubleSide,
   FrontSide,
+  InstancedMesh,
+  Matrix4,
   type Texture,
   Vector3,
 } from 'three'
@@ -15,7 +17,41 @@ import type { MeshArrays } from '../render/headGeometry'
 import { useStore, type CameraView } from '../state/store'
 import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
 import { poseMesh } from '../render/splitHead'
-import { DEG } from '../geometry/vec'
+import { DEG, type Vec3 } from '../geometry/vec'
+import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
+
+/** Fur combs back from the nose and slightly down (matches the pattern's nap arrows). */
+const HEAD_FLOW: Vec3 = [0, -0.35, -1]
+const EAR_FLOW: Vec3 = [0, 1, -0.25]
+
+/** Shell-texture fur over a mesh: one instanced draw, one instance per shell. */
+function FurShells({ mesh, map, color, mask, flow, length }: { mesh: MeshArrays; map?: Texture; color?: string; mask?: Texture; flow: Vec3; length: number }) {
+  const geom = useMemo(() => {
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(mesh.positions, 3))
+    g.setAttribute('uv', new BufferAttribute(mesh.uvs, 2))
+    g.setIndex(new BufferAttribute(mesh.indices, 1))
+    if (mesh.normals.length) g.setAttribute('normal', new BufferAttribute(mesh.normals, 3))
+    else g.computeVertexNormals()
+    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow), 3))
+    return g
+  }, [mesh, flow])
+  useEffect(() => () => geom.dispose(), [geom])
+  const fur = useMemo(() => makeFurMaterial({ map, color, mask }), [map, color, mask])
+  useEffect(() => () => fur.material.dispose(), [fur])
+  const layers = furLayers(length)
+  fur.uniforms.uFurLen.value = length
+  fur.uniforms.uFurLayers.value = layers
+  const inst = useMemo(() => {
+    const m = new InstancedMesh(geom, fur.material, layers)
+    const id = new Matrix4()
+    for (let i = 0; i < layers; i++) m.setMatrixAt(i, id)
+    m.frustumCulled = false
+    return m
+  }, [geom, fur, layers])
+  useEffect(() => () => inst.dispose(), [inst])
+  return <primitive object={inst} />
+}
 
 function useGeometry(mesh: MeshArrays) {
   const geom = useMemo(() => new BufferGeometry(), [])
@@ -31,13 +67,21 @@ function useGeometry(mesh: MeshArrays) {
   return geom
 }
 
-function Head({ mesh, texture, wireframe, ghost }: { mesh: MeshArrays; texture: Texture; wireframe: boolean; ghost: boolean }) {
+interface FurView {
+  mask: Texture
+  length: number
+}
+
+function Head({ mesh, texture, wireframe, ghost, fur }: { mesh: MeshArrays; texture: Texture; wireframe: boolean; ghost: boolean; fur?: FurView | null }) {
   const geom = useGeometry(mesh)
+  const furry = !!fur && !wireframe && !ghost
   return (
     <group>
+      {furry && <FurShells mesh={mesh} map={texture} mask={fur.mask} flow={HEAD_FLOW} length={fur.length} />}
       <mesh geometry={geom} castShadow receiveShadow>
         <meshStandardMaterial
           map={texture}
+          color={furry ? '#6c6c6c' : '#ffffff'}
           alphaTest={0.5}
           side={FrontSide}
           roughness={0.92}
@@ -57,13 +101,44 @@ function Head({ mesh, texture, wireframe, ghost }: { mesh: MeshArrays; texture: 
   )
 }
 
-function Part({ mesh, color, map, roughness = 0.9, wireframe }: { mesh: MeshArrays; color?: string; map?: Texture; roughness?: number; wireframe?: boolean }) {
+function Part({
+  mesh,
+  color,
+  map,
+  roughness = 0.9,
+  wireframe,
+  furLength,
+}: {
+  mesh: MeshArrays
+  color?: string
+  map?: Texture
+  roughness?: number
+  wireframe?: boolean
+  /** Ear fur length (the ear surfaces are wound to face outward). */
+  furLength?: number
+}) {
   const geom = useGeometry(mesh)
+  const furry = !!furLength && !wireframe
   return (
-    <mesh geometry={geom} castShadow>
-      <meshStandardMaterial color={map ? '#ffffff' : color} map={map ?? null} side={DoubleSide} roughness={roughness} wireframe={wireframe} />
-    </mesh>
+    <>
+      {furry && <FurShells mesh={mesh} color={color} flow={EAR_FLOW} length={furLength * 0.8} />}
+      <mesh geometry={geom} castShadow>
+        <meshStandardMaterial
+          color={furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
+          map={map ?? null}
+          side={DoubleSide}
+          roughness={roughness}
+          wireframe={wireframe}
+        />
+      </mesh>
+    </>
   )
+}
+
+function shade(hex: string, k: number): string {
+  const n = parseInt(hex.slice(1), 16)
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k))
+  return `rgb(${c[0]},${c[1]},${c[2]})`
 }
 
 function Wearer({ scene }: { scene: HeadScene }) {
@@ -116,14 +191,28 @@ function MouthParts({ mouthScene, angle, wireframe }: { mouthScene: MouthScene; 
   )
 }
 
-function SplitHeadMeshes({ mouthScene, angle, texture, wireframe, ghost }: { mouthScene: MouthScene; angle: number; texture: Texture; wireframe: boolean; ghost: boolean }) {
+function SplitHeadMeshes({
+  mouthScene,
+  angle,
+  texture,
+  wireframe,
+  ghost,
+  fur,
+}: {
+  mouthScene: MouthScene
+  angle: number
+  texture: Texture
+  wireframe: boolean
+  ghost: boolean
+  fur: FurView | null
+}) {
   const split = mouthScene.split!
   const upper = useMemo(() => poseMesh(split.upper, mouthScene.mouth.hinge, angle, split.upperWeights), [split, mouthScene, angle])
   const jaw = useMemo(() => poseMesh(split.jaw, mouthScene.mouth.hinge, angle), [split, mouthScene, angle])
   return (
     <>
-      <Head mesh={upper} texture={texture} wireframe={wireframe} ghost={ghost} />
-      <Head mesh={jaw} texture={texture} wireframe={wireframe} ghost={ghost} />
+      <Head mesh={upper} texture={texture} wireframe={wireframe} ghost={ghost} fur={fur} />
+      <Head mesh={jaw} texture={texture} wireframe={wireframe} ghost={ghost} fur={fur} />
     </>
   )
 }
@@ -131,6 +220,7 @@ function SplitHeadMeshes({ mouthScene, angle, texture, wireframe, ghost }: { mou
 export default function Viewport({
   scene,
   texture,
+  furMask,
   eyeTexture,
   eyeTextureR,
   mouthScene,
@@ -138,6 +228,7 @@ export default function Viewport({
 }: {
   scene: HeadScene
   texture: Texture
+  furMask: Texture
   eyeTexture: Texture
   eyeTextureR: Texture
   mouthScene: MouthScene | null
@@ -146,10 +237,12 @@ export default function Viewport({
   const view = useStore((s) => s.view)
   const ghost = view.showWearer
   const angle = mouthScene?.split ? view.jawOpen * DEG : 0
+  const fur: FurView | null = view.mode === 'fur' && view.fluffy ? { mask: furMask, length: view.furLength } : null
+  const earFur = fur && !ghost ? fur.length : undefined
   return (
     <Canvas
       shadows
-      dpr={[1, 2]}
+      dpr={fur ? [1, 1.5] : [1, 2]}
       camera={{ position: VIEWS['three-quarter'], fov: 32, near: 5, far: 6000 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
     >
@@ -160,9 +253,9 @@ export default function Viewport({
       <directionalLight position={[0, -300, 500]} intensity={0.35} />
       <group>
         {angle > 0 && mouthScene?.split ? (
-          <SplitHeadMeshes mouthScene={mouthScene} angle={angle} texture={texture} wireframe={view.wireframe} ghost={ghost} />
+          <SplitHeadMeshes mouthScene={mouthScene} angle={angle} texture={texture} wireframe={view.wireframe} ghost={ghost} fur={fur} />
         ) : (
-          <Head mesh={scene.head} texture={texture} wireframe={view.wireframe} ghost={ghost} />
+          <Head mesh={scene.head} texture={texture} wireframe={view.wireframe} ghost={ghost} fur={fur} />
         )}
         {view.mode === 'fur' && (
           <>
@@ -172,10 +265,10 @@ export default function Viewport({
           </>
         )}
         {scene.earsL.map((e, i) => (
-          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} />
+          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furLength={earFur} />
         ))}
         {scene.earsR.map((e, i) => (
-          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} />
+          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furLength={earFur} />
         ))}
         {ghost && <Wearer scene={scene} />}
       </group>

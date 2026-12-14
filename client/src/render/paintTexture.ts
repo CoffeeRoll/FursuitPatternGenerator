@@ -151,3 +151,75 @@ function shade(hex: string, f: number): string {
   const ch = (s: number) => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)))
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`
 }
+
+/**
+ * Pile-length mask for the fur preview, in the same (u, v) layout as the head
+ * texture: white = full pile, black = no fur. Fursuit makers trim the muzzle
+ * and around the eyes and mouth; the nose is bare.
+ */
+export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model: HeadModel, regions: HeadRegions, design: Design) {
+  const W = canvas.width
+  const H = canvas.height
+  const src = new OffscreenCanvas(W, H)
+  const s = src.getContext('2d') as OffscreenCanvasRenderingContext2D
+  const grey = (v: number) => {
+    const c = Math.round(Math.max(0, Math.min(1, v)) * 255)
+    return `rgb(${c},${c},${c})`
+  }
+  s.fillStyle = grey(1)
+  s.fillRect(0, 0, W, H)
+  // trimmed muzzle
+  s.fillStyle = grey(0.55)
+  for (const p of regions.panels) {
+    if (p.id === 'muzzleTop' || p.id === 'muzzleSide' || p.id === 'jaw') fillGeom(s, [p.poly], W, H)
+  }
+  // short fur around the eyes, nose and along the mouth
+  s.lineJoin = 'round'
+  s.lineCap = 'round'
+  s.strokeStyle = grey(0.22)
+  s.lineWidth = W / 60
+  strokeGeom(s, [[regions.eyes.L], [regions.eyes.R]], W, H)
+  s.lineWidth = W / 90
+  strokeGeom(s, regions.nose, W, H)
+  // lip edges are shaved so the fur does not hang over the teeth
+  s.strokeStyle = grey(0.1)
+  s.lineWidth = W / 36
+  const toXY = (u: number, v: number): [number, number] => [((u + Math.PI) / (2 * Math.PI)) * W, v * H]
+  for (const side of [1, -1]) {
+    s.beginPath()
+    if (design.features.movingJaw) {
+      regions.lip.forEach(([u, v], i) => {
+        const [x, y] = toXY(side * u, v)
+        if (i === 0) s.moveTo(x, y)
+        else s.lineTo(x, y)
+      })
+    } else {
+      const tm = regions.seamKey.thetaMouth
+      const v1 = model.vOfZ(model.zMouthCorner + 6)
+      const [x0, y0] = toXY(side * tm, 0)
+      const [x1, y1] = toXY(side * tm, v1)
+      s.moveTo(x0, y0)
+      s.lineTo(x1, y1)
+    }
+    s.stroke()
+  }
+
+  const ctx = canvas.getContext('2d') as Ctx
+  ctx.save()
+  ctx.fillStyle = grey(1)
+  ctx.fillRect(0, 0, W, H)
+  // soften the transitions; draw the neighbours too so the blur wraps around the chin line
+  if ('filter' in ctx) ctx.filter = `blur(${Math.round(W / 140)}px)`
+  ctx.drawImage(src, 0, 0)
+  ctx.drawImage(src, -W, 0)
+  ctx.drawImage(src, W, 0)
+  ctx.restore()
+  // the nose stays bare with a crisp edge, plus a thin margin so strands at
+  // its edge do not pick up the nose colour
+  ctx.fillStyle = grey(0)
+  ctx.strokeStyle = grey(0)
+  ctx.lineWidth = W / 220
+  ctx.lineJoin = 'round'
+  fillGeom(ctx, regions.nose, W, H)
+  strokeGeom(ctx, regions.nose, W, H)
+}

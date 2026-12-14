@@ -237,3 +237,21 @@ describe.each(['wolf', 'bear', 'rabbit'])('printable base for %s', (id) => {
     }, 30000)
   }
 })
+
+describe('fur preview helpers', () => {
+  it('projects the fur flow onto the surface', async () => {
+    const { furDirections, furLayers } = await import('../src/render/furMaterial')
+    // normals: +z, +y, and one parallel to the flow
+    const d = furDirections([0, 0, 1, 0, 1, 0, 0, 0, -1], [0, -0.35, -1])
+    // on a front-facing point the comb points down
+    expect(d[0]).toBeCloseTo(0)
+    expect(d[1]).toBeCloseTo(-1)
+    expect(d[2]).toBeCloseTo(0)
+    // on top of the head it points back
+    expect(d[5]).toBeCloseTo(-1)
+    for (let i = 0; i < 2; i++) expect(Math.hypot(d[3 * i], d[3 * i + 1], d[3 * i + 2])).toBeCloseTo(1)
+    expect(furLayers(2)).toBe(10)
+    expect(furLayers(22)).toBe(24)
+    expect(furLayers(200)).toBe(32)
+  })
+})

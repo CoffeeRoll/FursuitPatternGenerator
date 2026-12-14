@@ -140,7 +140,8 @@ function DesignPage() {
   const setPage = useStore((s) => s.setPage)
   const printed = design.features.baseType === 'printed'
   const paintMode = view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
-  const { scene, texture, eyeTexture, eyeTextureR, fit, mouthScene } = useHeadScene(design, paintMode, view.showSeams)
+  const furry = view.mode === 'fur' && view.fluffy
+  const { scene, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene } = useHeadScene(design, paintMode, view.showSeams && !furry)
 
   return (
     <div className="design-page">
@@ -165,6 +166,7 @@ function DesignPage() {
         <Viewport
           scene={scene}
           texture={texture}
+          furMask={furMask}
           eyeTexture={eyeTexture}
           eyeTextureR={eyeTextureR}
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
@@ -179,8 +181,40 @@ function DesignPage() {
               {printed ? 'Printed base' : 'Foam base'}
             </button>
           </div>
+          {view.mode === 'fur' && (
+            <div className="seg">
+              <button
+                type="button"
+                className={view.fluffy ? 'active' : ''}
+                onClick={() => setView({ fluffy: !view.fluffy })}
+                title="Render the fur pile instead of flat colour"
+              >
+                Fluffy
+              </button>
+              {view.fluffy && (
+                <label className="pile-control" title="Preview only: fur pile length">
+                  <span>Pile</span>
+                  <input
+                    type="range"
+                    min={4}
+                    max={60}
+                    step={1}
+                    value={view.furLength}
+                    onChange={(e) => setView({ furLength: Number(e.target.value) })}
+                  />
+                  <span className="jaw-value">{view.furLength} mm</span>
+                </label>
+              )}
+            </div>
+          )}
           <div className="seg">
-            <button type="button" className={view.showSeams ? 'active' : ''} onClick={() => setView({ showSeams: !view.showSeams })}>
+            <button
+              type="button"
+              className={view.showSeams && !furry ? 'active' : ''}
+              disabled={furry}
+              title={furry ? 'Seams are hidden under the fur; turn off Fluffy to see them' : undefined}
+              onClick={() => setView({ showSeams: !view.showSeams })}
+            >
               Seams
             </button>
             <button type="button" className={view.showWearer ? 'active' : ''} onClick={() => setView({ showWearer: !view.showWearer })}>

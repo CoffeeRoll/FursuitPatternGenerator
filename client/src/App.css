@@ -549,6 +549,10 @@ input[type='color'] {
   background: var(--accent-soft);
   color: #a24d14;
 }
+.seg button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .fit-badge {
   position: absolute;
   left: 12px;
@@ -587,6 +591,18 @@ input[type='color'] {
 }
 .jaw-control input {
   width: 140px;
+  accent-color: var(--accent);
+}
+.pile-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pile-control input {
+  width: 90px;
   accent-color: var(--accent);
 }
 .jaw-value {

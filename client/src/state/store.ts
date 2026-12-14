@@ -27,6 +27,10 @@ export interface ViewOptions {
   wireframe: boolean
   /** Moving-jaw preview angle in degrees (view only, not part of the design). */
   jawOpen: number
+  /** Render the fur as real pile (shell fur) instead of flat colour. */
+  fluffy: boolean
+  /** Fur pile length for the preview (mm). */
+  furLength: number
 }
 
 export interface PrintSettings {
@@ -139,7 +143,7 @@ export const useStore = create<State>((set, get) => {
     future: [],
     page: 'design',
     tab: 'presets',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0 },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, furLength: 22 },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {
       settings: {
