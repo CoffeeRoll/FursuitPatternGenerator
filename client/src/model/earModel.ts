@@ -24,7 +24,7 @@ export class EarModel {
     this.W = p.earWidth
     this.point = p.earPointiness
     this.cup = p.earCup
-    this.thick = 5 + 0.07 * p.earWidth
+    this.thick = 6 + 0.13 * p.earWidth
   }
 
   halfWidth(s: number): number {
@@ -39,7 +39,7 @@ export class EarModel {
   }
 
   private thickness(s: number): number {
-    return this.thick * Math.pow(Math.max(0, 1 - s), 0.6)
+    return this.thick * Math.pow(Math.max(0, 1 - s), 0.5)
   }
 
   inner(w: number, s: number): Vec3 {

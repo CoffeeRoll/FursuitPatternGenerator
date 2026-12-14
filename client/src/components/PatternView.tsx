@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, type LayoutPlacement, type LayoutSection, type PatternRequest } from '../api/client'
-import type { PatternPiece, PatternResult } from '../pattern/buildPattern'
+import { bevelText, foamThicknessText, type PatternPiece, type PatternResult } from '../pattern/buildPattern'
 import { generatePattern } from '../pattern/runPattern'
 import { designKey, useStore, type PatternSettings } from '../state/store'
 import { Section, Slider, Toggle } from './Controls'
@@ -45,6 +45,7 @@ export function buildRequest(result: PatternResult, settings: PatternSettings, t
     seams: result.seams,
     notes: result.warnings,
     dimensions: result.dimensions,
+    foamThickness: groups.includes('foam') ? result.foamThickness : undefined,
   }
 }
 
@@ -359,6 +360,13 @@ export default function PatternView() {
                       ))}
                   </tbody>
                 </table>
+                {settings.groups.foam && pattern.result.foamThickness !== undefined && (
+                  <p className="muted small foam-note">
+                    Foam pieces are sized for <b>{foamThicknessText(pattern.result.foamThickness)}</b> foam (set it under Fit). Trace them
+                    on the outside face. Seams marked with a bevel turn a corner: tilt the blade by that angle so the inside face is
+                    the smaller one, or the larger one for seams marked “in”.
+                  </p>
+                )}
                 <h3>Seam key</h3>
                 <ul className="seam-list">
                   {pattern.result.seams
@@ -367,6 +375,7 @@ export default function PatternView() {
                       <li key={s.group + s.label}>
                         <b>{s.label}</b> <span className="tag">{s.group}</span> {s.a} ↔ {s.b}{' '}
                         <span className="muted">({fmtLen(s.length, u)})</span>
+                        {s.bevel && <span className="bevel"> · {bevelText(s.bevel)}</span>}
                       </li>
                     ))}
                 </ul>

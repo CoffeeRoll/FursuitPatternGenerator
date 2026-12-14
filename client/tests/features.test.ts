@@ -160,7 +160,8 @@ describe('automatic splitting', () => {
     const d = preset('cat')
     d.features = { ...d.features, movingJaw: true }
     const off = buildPattern(d, { ...draft, autoSplit: 0 })
-    const on = buildPattern(d, { ...draft, autoSplit: 0.12 })
+    // The smooth head needs little stretch, so ask for a strict limit to make it split.
+    const on = buildPattern(d, { ...draft, autoSplit: 0.06 })
     expect(on.pieces.length).toBeGreaterThan(off.pieces.length)
     expect(worst(on.pieces)).toBeLessThan(worst(off.pieces))
     expect(on.warnings.some((w) => /split/.test(w))).toBe(true)
@@ -254,4 +255,42 @@ describe('fur preview helpers', () => {
     expect(furLayers(22)).toBe(24)
     expect(furLayers(200)).toBe(32)
   })
+})
+
+describe('follow-me eye sockets', () => {
+  it('adds a closed socket per eye that sits behind the fur surface', () => {
+    for (const id of ['wolf', 'cat', 'rabbit']) {
+      const d = preset(id)
+      d.features = { ...d.features, eyeStyle: 'followMe' }
+      const r = buildPrint(d, { ...PRINT, split: false, includeEars: false })
+      const sockets = r.parts.filter((p) => p.kind === 'socket')
+      expect(sockets.map((p) => p.name)).toEqual(['Eye socket left', 'Eye socket right'])
+      const model = new HeadModel(d.params)
+      for (const s of sockets) {
+        expect(s.watertight, s.name).toBe(true)
+        expect(s.fits, s.name).toBe(true)
+        expect(s.volume, s.name).toBeGreaterThan(300)
+        // nothing pokes out through the fur surface
+        const sign = s.name.endsWith('left') ? 1 : -1
+        let worst = -Infinity
+        for (let i = 0; i < s.positions.length; i += 3) {
+          worst = Math.max(worst, model.radialOffset([sign * s.positions[i], s.positions[i + 1], s.positions[i + 2]]))
+        }
+        expect(worst, `${id} ${s.name}`).toBeLessThan(0)
+        // printed standing on its flat sleeve end
+        let onBed = 0
+        for (let i = 2; i < s.printPositions.length; i += 3) if (s.printPositions[i] < 1e-3) onBed++
+        expect(onBed).toBeGreaterThanOrEqual(2 * 96)
+      }
+    }
+  }, 30000)
+
+  it('is only made for follow-me eyes', () => {
+    const d = preset('wolf')
+    d.features = { ...d.features, eyeStyle: 'domed' }
+    const r = buildPrint(d, { ...PRINT, split: false, includeEars: false })
+    expect(r.parts.some((p) => p.kind === 'socket')).toBe(false)
+    d.features.eyeStyle = 'followMe'
+    expect(buildPrint(d, { ...PRINT, split: false, includeEars: false, includeEyes: false }).parts.some((p) => p.kind === 'socket')).toBe(false)
+  }, 30000)
 })

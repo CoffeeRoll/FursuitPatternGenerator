@@ -863,3 +863,13 @@ input[type='color'] {
     grid-template-columns: 1fr;
   }
 }
+
+.seam-list .bevel {
+  color: #9a4a12;
+  font-weight: 600;
+}
+
+.foam-note {
+  margin: 8px 0 4px;
+  line-height: 1.45;
+}

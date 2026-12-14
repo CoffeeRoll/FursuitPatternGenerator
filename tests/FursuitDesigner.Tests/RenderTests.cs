@@ -36,6 +36,30 @@ public class RenderTests
         Assert.Contains($"/Count {pageCount}", text);
     }
 
+    [Theory]
+    [InlineData(12.7, "12.7 mm (1/2\")")]
+    [InlineData(25.4, "25.4 mm (1\")")]
+    [InlineData(31.75, "31.8 mm (1 1/4\")")]
+    [InlineData(10, "10 mm (0.39\")")]
+    public void FoamThicknessIsShownInMillimetresAndInches(double mm, string expected) =>
+        Assert.Equal(expected, FursuitDesigner.Patterns.Model.PatternRequest.FoamText(mm));
+
+    [Fact]
+    public void FoamSectionNamesItsThicknessAndBevelsAreSpelledOut()
+    {
+        var req = TestData.Request(2);
+        req.FoamThickness = 12.7;
+        req.Seams.Add(new FursuitDesigner.Patterns.Model.SeamInfo("A", "foam0", "foam0", 90, "foam", new(5, 20, false)));
+        req.Seams.Add(new FursuitDesigner.Patterns.Model.SeamInfo("B", "foam0", "foam0", 90, "foam", new(15, 15, true)));
+        var layout = LayoutEngine.Compute(req);
+        Assert.Equal("Foam base - 12.7 mm (1/2\") foam", layout.Sections.Single(s => s.Group == "foam").Title);
+        Assert.Equal("bevel 5-20\u00b0", req.Seams[1].Bevel!.Text);
+        Assert.Equal("bevel 15\u00b0 in", req.Seams[2].Bevel!.Text);
+        Assert.Equal("bevel up to 10\u00b0", new FursuitDesigner.Patterns.Model.SeamBevel(0, 10, false).Text);
+        Assert.Contains("Foam base - 12.7 mm", PatternSvgRenderer.Render(req, layout));
+        Assert.StartsWith("%PDF", Latin1(PatternPdfRenderer.Render(req, layout)));
+    }
+
     [Fact]
     public void PdfPagesUseRequestedPaperSize()
     {

@@ -1,30 +1,20 @@
 import type { HeadParams } from './params'
-import {
-  type Vec3,
-  DEG,
-  add,
-  addScaled,
-  clamp,
-  cross,
-  dot,
-  lerp,
-  normalize,
-  scale,
-  smax,
-  smin,
-  smoothstep,
-  sub,
-} from '../geometry/vec'
+import { type Vec3, DEG, add, clamp, cross, dot, lerp, normalize, scale, smin, smoothstep, sub } from '../geometry/vec'
 
 /**
  * Parametric head surface.
  *
- * The head is a loft of cross-sections taken perpendicular to the forward (+Z)
- * axis. Every slice is a superellipse whose top, bottom and half-width come
- * from smoothly blended cranium and muzzle profiles, so the surface is always
- * a single closed shell with a pole at the nose tip (front) and one at the
- * back of the skull. Local features (cheeks, brow, eye sockets, whisker pads,
- * nose, forehead dome) are compact bumps added along the surface normal.
+ * The head is sculpted as a smooth volume: a rounded cranium, a tapered muzzle
+ * with the lower jaw, cheek masses and a nose, joined with generous fillets
+ * (smooth unions of signed distance fields). Small features (forehead dome,
+ * brow ridge, eye sockets, whisker pads) are smooth displacements of that
+ * field. Nothing is stuck on: every transition is rounded.
+ *
+ * The volume is then sampled back into a surface with the coordinates the
+ * seams, markings and pattern pieces use: for every slice at depth z, rays
+ * leave the slice centre and stop at the outer surface. The ray radius is
+ * stored in a table and interpolated (bicubic), so the surface is smooth and
+ * cheap to evaluate.
  *
  * Surface coordinates:
  *   z      : world Z of the slice (mm), zBack..zFront
@@ -38,24 +28,6 @@ import {
  *
  * World axes: +Y up, +Z forward (out of the face), +X the character's left.
  */
-
-export interface Slice {
-  z: number
-  top: number
-  bot: number
-  hw: number
-  n: number
-  uw: number
-  lw: number
-}
-
-interface Bump {
-  c: Vec3
-  r: Vec3
-  a: number
-  min: Vec3
-  max: Vec3
-}
 
 export interface SurfaceParam {
   z: number
@@ -80,8 +52,59 @@ export interface EarAnchor {
   param: SurfaceParam
 }
 
-const absPow = (x: number, p: number) => Math.pow(Math.abs(x), p)
-const cap = (d: number) => (d >= 1 ? 1 : d <= 0 ? 0 : Math.sqrt(1 - (1 - d) * (1 - d)))
+/** Smooth displacement: amplitude * (1 - d^2)^3 inside an ellipsoid. Mirrored ones use |x|. */
+interface Bump {
+  cx: number
+  cy: number
+  cz: number
+  rx: number
+  ry: number
+  rz: number
+  a: number
+  mirror: boolean
+}
+
+interface Ellipsoid {
+  cx: number
+  cy: number
+  cz: number
+  rx: number
+  ry: number
+  rz: number
+}
+
+type Field = (x: number, y: number, z: number) => number
+
+const h2 = (a: number, b: number) => Math.sqrt(a * a + b * b)
+const h3 = (a: number, b: number, c: number) => Math.sqrt(a * a + b * b + c * c)
+const softplus = (a: number, k: number) => (a > 8 * k ? a : a < -8 * k ? k * Math.exp(a / k) : k * Math.log1p(Math.exp(a / k)))
+
+/** Intersection of two fields with a circular fillet of radius r on the edge. */
+function roundMax(a: number, b: number, r: number): number {
+  if (r <= 0) return Math.max(a, b)
+  const u = Math.max(a + r, 0)
+  const v = Math.max(b + r, 0)
+  return Math.min(Math.max(a, b), -r) + h2(u, v)
+}
+
+/** Approximate signed distance to an axis-aligned ellipsoid. */
+function ellipsoid(x: number, y: number, z: number, rx: number, ry: number, rz: number): number {
+  const qx = x / rx
+  const qy = y / ry
+  const qz = z / rz
+  const k0 = Math.sqrt(qx * qx + qy * qy + qz * qz)
+  const k1 = Math.sqrt((qx / rx) ** 2 + (qy / ry) ** 2 + (qz / rz) ** 2)
+  if (k1 < 1e-12) return -Math.min(rx, ry, rz)
+  return (k0 * (k0 - 1)) / k1
+}
+
+/** Catmull-Rom interpolation. */
+const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
+  p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)))
+
+/** Table resolution: levels along the head (w) and ray angles over one half (theta 0..PI). */
+const NW = 220
+const NT = 121
 
 export class HeadModel {
   readonly p: HeadParams
@@ -89,27 +112,40 @@ export class HeadModel {
   readonly A: number
   readonly B: number
   readonly C: number
-  private readonly m: number
-  private readonly nCran: number
+  private readonly cranBox: number
+  private readonly cranR: number
   // Muzzle
   private readonly wm0: number
   private readonly hm0: number
   private readonly ycm: number
   private readonly slope: number
   private readonly taper: number
+  private readonly muzLen: number
+  private readonly zTip0: number
+  private readonly ycTip: number
+  private readonly recede: number
+  private readonly rTip: number
+  private readonly muzBox: number
   readonly zFace: number
   readonly zFront: number
   readonly zBack: number
   readonly noseY: number
   private readonly zM0: number
-  private readonly capBackLen: number
-  private readonly capT: number
-  private readonly capB: number
-  private readonly capW: number
-  private readonly nMuz: number
-  private readonly blendK: number
+  private readonly kStop: number
 
+  private cheek: Ellipsoid | null = null
+  private kCheek = 0
+  private tuft: Ellipsoid | null = null
+  private kTuft = 0
+  private nose: Ellipsoid | null = null
+  private noseTri = 0
   private bumps: Bump[] = []
+
+  // Ray table
+  private readonly rT: Float64Array
+  private readonly cyT: Float64Array
+  private readonly gwT: Float64Array
+  private readonly ghT: Float64Array
 
   // v <-> z tables
   private readonly zTable: Float64Array
@@ -131,40 +167,105 @@ export class HeadModel {
     this.A = p.headWidth / 2
     this.B = p.headHeight / 2
     this.C = p.headLength / 2
-    this.m = 2 + (1 - p.craniumRoundness) * 1.6
-    this.nCran = 2 + (1 - p.craniumRoundness) * 1.4
+    this.cranBox = (1 - p.craniumRoundness) * 0.8
+    this.cranR = 0.62 * Math.min(this.A, this.B, this.C)
 
     this.wm0 = p.muzzleWidth / 2
     this.hm0 = p.muzzleHeight / 2
     this.ycm = clamp(p.muzzleVertical, -0.68 * this.B, 0.35 * this.B)
     this.slope = Math.tan(p.muzzleSlope * DEG)
     this.taper = p.muzzleTaper
-    this.nMuz = 2 + p.muzzleBoxiness * 2.2
-    this.blendK = lerp(95, 12, p.stopSharpness)
+    this.muzBox = p.muzzleBoxiness * 0.85
+    this.kStop = lerp(120, 18, p.stopSharpness)
 
-    this.zFace = this.C * this.cranInv(Math.abs(this.ycm) / this.B)
+    // Front of the cranium at muzzle height, where the muzzle comes out of the face.
+    const cranOnly: Field = (x, y, z) => this.cran(x, y, z)
+    this.zFace = this.marchZ(cranOnly, 0, this.ycm, this.C + 50, -1) ?? 0.7 * this.C
     const tipCenter = this.ycm + this.slope * p.muzzleLength
-    const tipHalf = this.hm0 * this.taper
-    this.noseY = tipCenter + tipHalf * 0.3
-    const minTip = this.C * this.cranInv(Math.abs(this.noseY) / this.B) + 14 + p.noseProtrusion * 0.3
-    this.zFront = Math.max(this.zFace + p.muzzleLength, minTip)
-    this.zBack = -this.C
+    this.noseY = tipCenter + this.hm0 * this.taper * 0.3
+    const zCranAtNose = this.marchZ(cranOnly, 0, this.noseY, this.C + 50, -1) ?? this.zFace
+    this.zTip0 = Math.max(this.zFace + p.muzzleLength, zCranAtNose + 14 + p.noseProtrusion * 0.3)
+    this.muzLen = Math.max(1, this.zTip0 - this.zFace)
+    this.ycTip = this.ycm + this.slope * this.muzLen
     this.zM0 = this.zFace - 0.55 * this.C
-    this.capBackLen = 0.35 * this.C
-    const effLen = this.zFront - this.zFace
-    this.capT = clamp(lerp(8, 48, p.muzzleTipRound), 5, 0.85 * effLen + 12)
-    this.capB = this.capT + p.chinRecede * this.hm0 * 1.15
-    this.capW = this.capT * 1.05
+    this.recede = p.chinRecede * 1.25
+    const tipHalf = Math.min(this.wm0, this.hm0) * this.taper
+    this.rTip = clamp(lerp(6, 0.95 * tipHalf, p.muzzleTipRound), 3, Math.max(3, 0.8 * this.muzLen + 6))
 
-    // ----- Features located on the base surface -----
-    const eyeParam = this.frontLocate(p.eyeSpacing / 2, p.eyeHeight)
-    const eyeBase = this.basePoint(eyeParam.z, eyeParam.theta)
+    // ----- Cheeks, tufts and nose: placed on the cranium + muzzle -----
+    const baseField: Field = (x, y, z) => smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
     const zCheek = lerp(this.zFace - 0.6 * this.C, this.zFace + 0.05 * this.C, p.cheekForward)
-    const cheekTheta = this.sideLocate(zCheek, p.cheekHeight)
-    this.cheekCenter = this.basePoint(zCheek, cheekTheta)
-    this.cheekParam = { z: zCheek, theta: cheekTheta }
+    const cheekHit = this.marchX(baseField, p.cheekHeight, zCheek)
+    const cheekBase: Vec3 = [cheekHit ?? this.A, p.cheekHeight, zCheek]
+    if (p.cheekSize > 0.5) {
+      const cr0 = p.cheekSpread
+      const n = this.gradient(baseField, cheekBase)
+      const rx = 0.78 * cr0
+      const inset = rx - p.cheekSize
+      const cz = cheekBase[2] - n[2] * inset
+      // Cheeks fill out the sides; keep them well behind the end of the muzzle.
+      const rz = clamp(this.zTip0 - 25 - cz, 0.45 * cr0, 0.95 * cr0)
+      this.cheek = { cx: cheekBase[0] - n[0] * inset, cy: cheekBase[1] - n[1] * inset, cz, rx, ry: 0.7 * cr0, rz }
+      this.kCheek = Math.min(0.55 * cr0, 1.8 * p.cheekSize + 10)
+      if (p.cheekTuft > 0.01) {
+        const size = p.cheekSize * p.cheekTuft * 1.2 + 16 * p.cheekTuft
+        const tc = add(cheekBase, [0.1 * cr0, -0.3 * cr0, -0.8 * cr0])
+        const tr: Vec3 = [0.42 * cr0, 0.34 * cr0, 0.6 * cr0]
+        this.tuft = { cx: tc[0] - tr[0] + size, cy: tc[1], cz: tc[2], rx: tr[0], ry: tr[1], rz: tr[2] }
+        this.kTuft = Math.min(0.5 * cr0, 1.5 * size + 8)
+      }
+    }
+    this.cheekCenter = cheekBase
+    {
+      const W = p.noseWidth / 2
+      const H = p.noseHeight / 2
+      const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
+      const zn = this.marchZ(muzOnly, 0, this.noseY, this.zTip0 + 60, -1) ?? this.zTip0
+      const rz = Math.max(W, H) * 0.75 + 4
+      this.nose = { cx: 0, cy: this.noseY, cz: zn - rz + 2 + p.noseProtrusion * 0.9, rx: W * 1.05, ry: H * 1.05, rz }
+      this.noseTri = p.noseShape
+    }
 
-    this.buildBumps(eyeBase)
+    // ----- Whisker pads and forehead dome -----
+    const preEye: Field = (x, y, z) => this.volume(x, y, z)
+    if (this.muzLen > 20 && p.whiskerPads > 0.01) {
+      const zw = lerp(this.zFace, this.zTip0, 0.62)
+      const yw = this.ycm + this.slope * (zw - this.zFace) - 0.1 * this.hm0
+      const xw = this.marchX(preEye, yw, zw) ?? this.wm0
+      const len = Math.max(34, 0.45 * this.muzLen)
+      this.bumps.push({ cx: xw, cy: yw, cz: zw, rx: 0.75 * this.wm0, ry: 0.8 * this.hm0, rz: len, a: p.whiskerPads * 15, mirror: true })
+    }
+    this.bumps.push({ cx: 0, cy: 0.55 * this.B, cz: 0.5 * this.C, rx: 0.66 * this.A, ry: 0.52 * this.B, rz: 0.6 * this.C, a: p.foreheadBulge, mirror: false })
+
+    // ----- Eyes: brow ridge and socket around where the eye lands -----
+    const zEyeHit = this.marchZ(preEye, p.eyeSpacing / 2, p.eyeHeight, this.zTip0 + 80, -1)
+    const eyeBase: Vec3 = [p.eyeSpacing / 2, p.eyeHeight, zEyeHit ?? this.zFace]
+    const es = p.eyeSize
+    const eh = (es * p.eyeAspect) / 2
+    this.bumps.push({
+      cx: eyeBase[0],
+      cy: eyeBase[1] + eh + 0.14 * es,
+      cz: eyeBase[2] - 0.12 * es,
+      rx: 0.78 * es,
+      ry: 0.4 * es,
+      rz: 0.6 * es,
+      a: p.browRidge,
+      mirror: true,
+    })
+    this.bumps.push({ cx: eyeBase[0], cy: eyeBase[1], cz: eyeBase[2], rx: 0.8 * es, ry: Math.max(eh * 1.5, 0.3 * es), rz: 0.6 * es, a: -p.eyeDepth, mirror: true })
+
+    // ----- Extent along Z -----
+    const field: Field = (x, y, z) => this.field(x, y, z)
+    const ySpan = this.B + Math.max(0, p.jawDrop) + 160
+    this.zFront = this.extremeZ(field, this.zTip0 + p.noseProtrusion + 80, -1, this.noseY, ySpan)
+    this.zBack = this.extremeZ(field, -this.C - 80, 1, 0, ySpan)
+
+    // ----- Ray table -----
+    this.rT = new Float64Array(NW * NT)
+    this.cyT = new Float64Array(NW)
+    this.gwT = new Float64Array(NW)
+    this.ghT = new Float64Array(NW)
+    this.buildTable(field)
 
     // ----- Arc length table -----
     const N = 900
@@ -176,7 +277,6 @@ export class HeadModel {
     let acc = 0
     this.zTable[0] = this.zFront
     for (let i = 1; i <= N; i++) {
-      // Concentrate samples close to the poles where slices change fastest.
       const s = i / N
       const w = 0.5 - 0.5 * Math.cos(Math.PI * s)
       const z = lerp(this.zFront, this.zBack, lerp(s, w, 0.6))
@@ -185,7 +285,7 @@ export class HeadModel {
       for (let k = 0; k < cur.length; k++) {
         const a = cur[k]
         const b = prev[k]
-        const dd = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+        const dd = h3(a[0] - b[0], a[1] - b[1], a[2] - b[2])
         if (dd > dmax) dmax = dd
       }
       acc += dmax
@@ -197,8 +297,9 @@ export class HeadModel {
     for (let i = 0; i <= N; i++) this.vTable[i] /= acc
 
     // ----- Final feature frames -----
-    this.eye = this.computeEyeFrame(eyeParam)
-    const zEar = p.earPosition * 0.6 * this.C
+    this.cheekParam = this.paramOf(this.point(zCheek, this.sideLocate(zCheek, p.cheekHeight)))
+    this.eye = this.computeEyeFrame(this.frontLocate(p.eyeSpacing / 2, p.eyeHeight))
+    const zEar = clamp(p.earPosition * 0.6 * this.C, this.zBack + 20, this.zFront - 20)
     const earTheta = this.topLocate(p.earSpread, zEar)
     const earPoint = this.point(zEar, earTheta)
     this.ear = { point: earPoint, normal: this.normal(zEar, earTheta), param: { z: zEar, theta: earTheta } }
@@ -208,183 +309,401 @@ export class HeadModel {
     this.zMouthCorner = clamp(zm, this.zBack + 0.35 * (this.zFront - this.zBack), this.zStop - 12)
   }
 
-  // ---------------------------------------------------------------- profiles
-  private cranG(z: number): number {
-    const t = Math.abs(z / this.C)
-    if (t >= 1) return 0
-    return Math.pow(1 - Math.pow(t, this.m), 1 / this.m)
-  }
-
-  private cranInv(y: number): number {
-    if (y >= 1) return 0
-    return Math.pow(1 - Math.pow(y, this.m), 1 / this.m)
-  }
-
-  /** Muzzle profile at z or null when z is outside the muzzle. */
-  private muzzle(z: number): { top: number; bot: number; hw: number } | null {
-    if (z <= this.zM0 || z >= this.zFront) return null
+  // ------------------------------------------------------------ volumes
+  /** Cranium: an ellipsoid blended toward a rounded box, wider at the crown or jowls. */
+  private cran(x: number, y: number, z: number): number {
     const p = this.p
-    const tau = clamp((z - this.zFace) / Math.max(1, this.zFront - this.zFace), 0, 1)
-    let hw = this.wm0 * lerp(1, this.taper, tau)
-    const hh = this.hm0 * lerp(1, this.taper, tau)
-    const yc = this.ycm + this.slope * Math.max(0, z - this.zFace)
-    const topRaw = yc + hh
-    const botRaw = yc - hh - p.jawDrop * (1 - tau)
-    const dz = this.zFront - z
-    let top = this.noseY + (topRaw - this.noseY) * cap(dz / this.capT)
-    let bot = this.noseY - (this.noseY - botRaw) * cap(dz / this.capB)
-    hw *= cap(dz / this.capW)
-    const fb = cap((z - this.zM0) / this.capBackLen)
-    top = yc + (top - yc) * fb
-    bot = yc - (yc - bot) * fb
-    hw *= fb
-    return { top, bot, hw }
+    const yn = clamp(y / this.B, -1, 1)
+    const fac = 1 + (p.upperHeadWidth - 1) * (yn > 0 ? yn * yn : 0) + (p.lowerHeadWidth - 1) * (yn < 0 ? yn * yn : 0)
+    const xs = x / fac
+    const dE = ellipsoid(xs, y, z, this.A, this.B, this.C)
+    if (this.cranBox <= 0) return dE
+    const R = this.cranR
+    const bx = Math.abs(xs) - this.A + R
+    const by = Math.abs(y) - this.B + R
+    const bz = Math.abs(z) - this.C + R
+    const dB = h3(Math.max(bx, 0), Math.max(by, 0), Math.max(bz, 0)) + Math.min(Math.max(bx, by, bz), 0) - R
+    return dE + (dB - dE) * this.cranBox
   }
 
-  slice(z: number): Slice {
-    const p = this.p
-    if (z >= this.zFront) {
-      return { z, top: this.noseY, bot: this.noseY, hw: 0, n: this.nMuz, uw: 1, lw: 1 }
+  /** Muzzle and lower jaw: a tapered tube from inside the face to the nose, rounded at the tip. */
+  private muz(x: number, y: number, z: number): number {
+    const s = z - this.zFace
+    const tau = clamp(s / this.muzLen, 0, 1)
+    const yc = this.ycm + this.slope * softplus(s, 12)
+    // The muzzle widens where it runs into the face, so it flows into the cheeks.
+    const flare = s < 0 ? 1 + 0.32 * smoothstep(0, 0.4 * this.C, -s) : 1
+    const k = lerp(1, this.taper, tau) * flare
+    const hw = this.wm0 * k
+    // The nose bridge stays fairly straight; the jaw tapers up toward the chin.
+    const hhT = this.hm0 * lerp(1, lerp(1, this.taper, 0.45), tau) * flare
+    const hhB = Math.max(0.3 * hhT, this.hm0 * k + this.p.jawDrop * (1 - tau))
+    const dy = y - yc
+    const hh = dy > 0 ? hhT : hhB
+    const ex = x / hw
+    const ey = dy / hh
+    const k0 = h2(ex, ey)
+    const k1 = h2(ex / hw, ey / hh)
+    let d = k1 > 1e-12 ? (k0 * (k0 - 1)) / k1 : -Math.min(hw, hh)
+    if (this.muzBox > 0) {
+      const R = 0.5 * Math.min(hw, hh)
+      const qx = Math.abs(x) - hw + R
+      const qy = Math.abs(dy) - hh + R
+      const dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R
+      d += (dR - d) * this.muzBox
     }
-    const g = this.cranG(z)
-    const cT = g > 0 ? this.B * g : -1e4
-    const cB = g > 0 ? -this.B * g : 1e4
-    const cW = g > 0 ? this.A * g : -1e4
-    const mz = this.muzzle(z)
-    if (!mz) {
-      return { z, top: g > 0 ? cT : 0, bot: g > 0 ? cB : 0, hw: g > 0 ? cW : 0, n: this.nCran, uw: p.upperHeadWidth, lw: p.lowerHeadWidth }
-    }
-    const k = this.blendK
-    const top = smax(cT, mz.top, k)
-    const bot = smin(cB, mz.bot, k * 0.8)
-    const hw = smax(cW, mz.hw, k * 0.8)
-    const wM = g > 0 ? smoothstep(-25, 25, mz.hw - cW + (mz.top - cT) * 0.3) : 1
-    return {
-      z,
-      top,
-      bot,
-      hw,
-      n: lerp(this.nCran, this.nMuz, wM),
-      uw: lerp(p.upperHeadWidth, 1, wM),
-      lw: lerp(p.lowerHeadWidth, 1, wM),
-    }
+    // Front face, sloping back below the nose for the chin.
+    const rc = this.recede
+    const dF = (z - this.zTip0 + rc * softplus(this.ycTip - y, 8)) / Math.sqrt(1 + rc * rc)
+    d = roundMax(d, dF, this.rTip)
+    d = roundMax(d, this.zM0 - z, 0.4 * this.C)
+    return d
   }
 
-  static slicePoint(s: Slice, theta: number): Vec3 {
-    const sn = Math.sin(theta)
-    const cs = Math.cos(theta)
-    const r = Math.pow(absPow(sn, s.n) + absPow(cs, s.n), -1 / s.n)
-    const cp = cs > 0 ? cs : 0
-    const cm = cs < 0 ? -cs : 0
-    const fac = 1 + (s.uw - 1) * cp * cp + (s.lw - 1) * cm * cm
-    const cy = (s.top + s.bot) / 2
-    const hh = (s.top - s.bot) / 2
-    return [s.hw * r * sn * fac, cy + hh * r * cs, s.z]
+  private noseField(x: number, y: number, z: number): number {
+    const n = this.nose!
+    const yn = clamp((y - n.cy) / n.ry, -1, 1)
+    const wx = 1 + this.noseTri * 0.38 * yn
+    return ellipsoid(x / wx, y - n.cy, z - n.cz, n.rx, n.ry, n.rz)
   }
 
-  basePoint(z: number, theta: number): Vec3 {
-    return HeadModel.slicePoint(this.slice(z), theta)
+  /** Fillet between skull and muzzle: generous at the stop and cheeks, none toward the nose. */
+  private stopBlend(z: number): number {
+    const t = clamp((z - (this.zFace - 0.15 * this.C)) / (0.15 * this.C + 0.55 * this.muzLen), 0, 1)
+    return lerp(this.kStop, 4, t * t * (3 - 2 * t))
   }
 
-  // ------------------------------------------------------------------ bumps
-  private addBump(c: Vec3, r: Vec3, a: number) {
-    if (Math.abs(a) < 1e-3) return
-    this.bumps.push({ c, r, a, min: sub(c, r), max: add(c, r) })
+  private volume(x: number, y: number, z: number): number {
+    let d = smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
+    const ax = Math.abs(x)
+    const c = this.cheek
+    if (c) d = smin(d, ellipsoid(ax - c.cx, y - c.cy, z - c.cz, c.rx, c.ry, c.rz), this.kCheek)
+    const t = this.tuft
+    if (t) d = smin(d, ellipsoid(ax - t.cx, y - t.cy, z - t.cz, t.rx, t.ry, t.rz), this.kTuft)
+    if (this.nose) d = smin(d, this.noseField(x, y, z), 10)
+    return d
   }
 
-  private addMirroredBump(c: Vec3, r: Vec3, a: number) {
-    this.addBump(c, r, a)
-    this.addBump([-c[0], c[1], c[2]], r, a)
+  /** Signed distance (approximate) to the head volume before the small features: negative inside. */
+  field(x: number, y: number, z: number): number {
+    return this.volume(x, y, z)
   }
 
-  private buildBumps(eyeBase: Vec3) {
-    const p = this.p
-    // Cheeks (+ optional swept tufts)
-    const cr = p.cheekSpread
-    this.addMirroredBump(this.cheekCenter, [0.8 * cr, 0.72 * cr, cr], p.cheekSize)
-    if (p.cheekTuft > 0.01) {
-      const tc = add(this.cheekCenter, [0.12 * cr, -0.3 * cr, -0.85 * cr])
-      this.addMirroredBump(tc, [0.45 * cr, 0.4 * cr, 0.55 * cr], p.cheekSize * p.cheekTuft * 1.4 + 18 * p.cheekTuft)
-    }
-    // Brow ridge and eye socket
-    const eh = (p.eyeSize * p.eyeAspect) / 2
-    const browC = add(eyeBase, [0, eh + 0.18 * p.eyeSize, -0.1 * p.eyeSize])
-    this.addMirroredBump(browC, [0.8 * p.eyeSize, 0.42 * p.eyeSize, 0.6 * p.eyeSize], p.browRidge)
-    this.addMirroredBump(eyeBase, [0.85 * p.eyeSize, Math.max(eh * 1.6, 0.3 * p.eyeSize), 0.6 * p.eyeSize], -p.eyeDepth)
-    // Whisker pads on the muzzle sides
-    if (this.zFront - this.zFace > 20) {
-      const zw = lerp(this.zFace, this.zFront, 0.62)
-      const tw = this.sideLocate(zw, this.ycm - 0.15 * this.hm0)
-      const wc = this.basePoint(zw, tw)
-      const len = Math.max(28, 0.38 * (this.zFront - this.zFace))
-      this.addMirroredBump(wc, [0.55 * this.wm0, 0.6 * this.hm0, len], p.whiskerPads * 24)
-    }
-    // Forehead dome
-    this.addBump([0, 0.55 * this.B, 0.5 * this.C], [0.62 * this.A, 0.5 * this.B, 0.55 * this.C], p.foreheadBulge)
-    // Nose
-    const nr = Math.max(p.noseWidth, p.noseHeight) / 2
-    this.addBump([0, this.noseY, this.zFront], [p.noseWidth * 0.62, p.noseHeight * 0.62, nr + 10], p.noseProtrusion)
-  }
-
-  /** Base-surface outward normal via finite differences. */
-  private baseNormal(z: number, theta: number, p0?: Vec3): Vec3 {
-    const base = p0 ?? this.basePoint(z, theta)
-    const dz = z - this.zBack > 1 ? -0.4 : 0.4
-    const pz = this.basePoint(z + dz, theta)
-    const pt = this.basePoint(z, theta + 0.01)
-    let Fz = scale(sub(pz, base), 1 / dz)
-    const Ft = scale(sub(pt, base), 100)
-    if (Math.hypot(Ft[0], Ft[1], Ft[2]) < 1e-6) {
-      return z > 0 ? [0, 0, 1] : [0, 0, -1]
-    }
-    if (!Number.isFinite(Fz[0])) Fz = [0, 0, 1]
-    return normalize(cross(Fz, Ft), z > 0 ? [0, 0, 1] : [0, 0, -1])
-  }
-
-  /** Final surface point (with all bumps). */
-  point(z: number, theta: number): Vec3 {
-    const s0 = this.slice(z)
-    const b = HeadModel.slicePoint(s0, theta)
-    const disp = this.bumpAt(b)
-    if (disp === 0) return b
-    const n = this.baseNormal(z, theta, b)
-    return addScaled(b, n, disp)
-  }
-
-  private bumpAt(b: Vec3): number {
+  private bumpAt(x: number, y: number, z: number): number {
     let disp = 0
-    for (const bp of this.bumps) {
-      if (b[0] < bp.min[0] || b[0] > bp.max[0] || b[1] < bp.min[1] || b[1] > bp.max[1] || b[2] < bp.min[2] || b[2] > bp.max[2]) continue
-      const dx = (b[0] - bp.c[0]) / bp.r[0]
-      const dy = (b[1] - bp.c[1]) / bp.r[1]
-      const dz = (b[2] - bp.c[2]) / bp.r[2]
+    for (const b of this.bumps) {
+      const dx = ((b.mirror ? Math.abs(x) : x) - b.cx) / b.rx
+      if (dx <= -1 || dx >= 1) continue
+      const dy = (y - b.cy) / b.ry
+      if (dy <= -1 || dy >= 1) continue
+      const dz = (z - b.cz) / b.rz
       const d2 = dx * dx + dy * dy + dz * dz
       if (d2 >= 1) continue
       const f = 1 - d2
-      disp += bp.a * f * f * f
+      disp += b.a * f * f * f
     }
     return disp
   }
 
+  // ------------------------------------------------------------ marching
+  /** Sphere-trace from (x0, y0, z0) along unit (dx, dy, dz); distance to the first crossing or null. */
+  private march(f: Field, x0: number, y0: number, z0: number, dx: number, dy: number, dz: number, tMax: number): number | null {
+    let t = 0
+    let fo = f(x0, y0, z0)
+    if (fo <= 0) return 0
+    let to = 0
+    for (let i = 0; i < 200 && t < tMax; i++) {
+      const step = fo > 2 ? fo * 0.75 : Math.max(fo * 1.6, 0.25)
+      const tn = t + step
+      const fn = f(x0 + dx * tn, y0 + dy * tn, z0 + dz * tn)
+      if (fn <= 0) return this.refine(f, x0, y0, z0, dx, dy, dz, to, fo, tn, fn)
+      t = tn
+      to = tn
+      fo = fn
+    }
+    return null
+  }
+
+  /** Root between t0 (f0 > 0) and t1 (f1 <= 0) by the Illinois method. */
+  private refine(f: Field, x0: number, y0: number, z0: number, dx: number, dy: number, dz: number, t0: number, f0: number, t1: number, f1: number, tol = 1e-3): number {
+    let side = 0
+    for (let k = 0; k < 12 && Math.abs(t1 - t0) > tol; k++) {
+      const t = (t0 * f1 - t1 * f0) / (f1 - f0)
+      const ft = f(x0 + dx * t, y0 + dy * t, z0 + dz * t)
+      if (ft > 0) {
+        t0 = t
+        f0 = ft
+        if (side === 1) f1 /= 2
+        side = 1
+      } else {
+        t1 = t
+        f1 = ft
+        if (side === -1) f0 /= 2
+        side = -1
+      }
+    }
+    return (t0 * f1 - t1 * f0) / (f1 - f0)
+  }
+
+  /** Surface z on the line (x, y) marching from zStart in direction dir (+1/-1). */
+  private marchZ(f: Field, x: number, y: number, zStart: number, dir: 1 | -1): number | null {
+    const t = this.march(f, x, y, zStart, 0, 0, dir, 3 * (this.C + 300))
+    return t === null ? null : zStart + dir * t
+  }
+
+  /** Surface x (left side) on the line (y, z), marching in from the side. */
+  private marchX(f: Field, y: number, z: number): number | null {
+    const x0 = this.A * 1.6 + 200
+    const t = this.march(f, x0, y, z, -1, 0, 0, x0)
+    return t === null ? null : x0 - t
+  }
+
+  private gradient(f: Field, q: Vec3): Vec3 {
+    const h = 0.5
+    const gx = f(q[0] + h, q[1], q[2]) - f(q[0] - h, q[1], q[2])
+    const gy = f(q[0], q[1] + h, q[2]) - f(q[0], q[1] - h, q[2])
+    const gz = f(q[0], q[1], q[2] + h) - f(q[0], q[1], q[2] - h)
+    return normalize([gx, gy, gz], [1, 0, 0])
+  }
+
+  /** Front-most (dir = -1, marching backward from zStart) or back-most z of the centre plane. */
+  private extremeZ(f: Field, zStart: number, dir: 1 | -1, yGuess: number, ySpan: number): number {
+    let best = -Infinity
+    let bestY = yGuess
+    const n = 160
+    const hit = (y: number) => {
+      const z = this.marchZ(f, 0, y, zStart, dir)
+      return z === null ? -Infinity : -dir * z
+    }
+    const ys: number[] = []
+    for (let i = 0; i <= n; i++) ys.push(lerp(-ySpan, ySpan, i / n))
+    for (let k = -8; k <= 8; k++) ys.push(yGuess + k * 2)
+    for (const y of ys) {
+      const s = hit(y)
+      if (s > best) {
+        best = s
+        bestY = y
+      }
+    }
+    let step = (2 * ySpan) / n
+    for (let k = 0; k < 14; k++) {
+      step /= 2
+      for (const y of [bestY - step, bestY + step]) {
+        const s = hit(y)
+        if (s > best) {
+          best = s
+          bestY = y
+        }
+      }
+    }
+    return -dir * best
+  }
+
+  // ------------------------------------------------------------ ray table
+  private zOfW(w: number): number {
+    return this.zFront - (this.zFront - this.zBack) * 0.5 * (1 - Math.cos(Math.PI * w))
+  }
+
+  private wOfZ(z: number): number {
+    const c = clamp(1 - (2 * (this.zFront - z)) / (this.zFront - this.zBack), -1, 1)
+    return Math.acos(c) / Math.PI
+  }
+
+  private buildTable(f: Field) {
+    const yHi = this.B + 260
+    const yLo = -(this.B + Math.max(0, this.p.jawDrop) + 260)
+    const xHi = this.A * 1.6 + 200
+    const r = this.rT
+    let lastOk = -1
+    let lastOk2 = -1
+    let lastOk3 = -1
+    for (let i = 1; i < NW - 1; i++) {
+      const z = this.zOfW(i / (NW - 1))
+      const tTop = this.march(f, 0, yHi, z, 0, -1, 0, yHi - yLo)
+      const tBot = this.march(f, 0, yLo, z, 0, 1, 0, yHi - yLo)
+      if (tTop === null || tBot === null) {
+        // Too close to a pole to resolve: copy the neighbour, shrunk.
+        if (lastOk >= 0) {
+          this.cyT[i] = this.cyT[lastOk]
+          this.gwT[i] = this.gwT[lastOk]
+          this.ghT[i] = this.ghT[lastOk]
+        } else {
+          this.gwT[i] = this.ghT[i] = 1
+        }
+        continue
+      }
+      const top = yHi - tTop
+      const bot = yLo + tBot
+      let cy = (top + bot) / 2
+      if (f(0, cy, z) > 0) {
+        // The centre line leaves the head (e.g. a gap under a brow overhang): use the deepest point.
+        let bestF = Infinity
+        for (let k = 1; k < 40; k++) {
+          const y = lerp(bot, top, k / 40)
+          const fy = f(0, y, z)
+          if (fy < bestF) {
+            bestF = fy
+            cy = y
+          }
+        }
+      }
+      const gh = Math.max(0.5, (top - bot) / 2)
+      const tx = this.march(f, xHi, cy, z, -1, 0, 0, xHi)
+      const gw = tx === null ? gh : Math.max(0.5, xHi - tx)
+      this.cyT[i] = cy
+      this.gwT[i] = gw
+      this.ghT[i] = gh
+      lastOk3 = lastOk2 >= 0 && lastOk2 === i - 1 ? lastOk2 : -1
+      lastOk2 = i
+      lastOk = i
+      // Rays over theta in [0, PI] (the other half mirrors).
+      const prev1 = lastOk2
+      const prev2 = lastOk3
+      let rPrev = top - cy
+      const row = i * NT
+      for (let j = 0; j < NT; j++) {
+        const th = (Math.PI * j) / (NT - 1)
+        let dx = gw * Math.sin(th)
+        let dy = gh * Math.cos(th)
+        const l = h2(dx, dy)
+        dx /= l
+        dy /= l
+        if (j === 0) {
+          r[row] = top - cy
+          continue
+        }
+        if (j === NT - 1) {
+          r[row + j] = cy - bot
+          continue
+        }
+        // Predict from the two previous slices (smooth along the head), else from the previous ray.
+        const guess = prev2 >= 0 ? Math.max(0, 2 * r[prev1 * NT + j] - r[prev2 * NT + j]) : rPrev
+        r[row + j] = this.rayRadius(f, cy, z, dx, dy, guess, prev2 >= 0)
+        rPrev = r[row + j]
+      }
+    }
+    // Poles: zero radius; centre and guides from the neighbours.
+    for (const [i, n] of [
+      [0, 1],
+      [NW - 1, NW - 2],
+    ]) {
+      this.cyT[i] = this.cyT[n]
+      this.gwT[i] = this.gwT[n]
+      this.ghT[i] = this.ghT[n]
+      for (let j = 0; j < NT; j++) r[i * NT + j] = 0
+    }
+  }
+
+  /** Outermost surface crossing along a ray in the slice plane, warm-started near rGuess. */
+  private rayRadius(f: Field, cy: number, z: number, dx: number, dy: number, rGuess: number, close = false): number {
+    const at = (t: number) => f(dx * t, cy + dy * t, z)
+    let r = close ? rGuess + 1.5 : rGuess * 1.12 + 4
+    let fr = at(r)
+    for (let k = 0; k < 60 && fr <= 0; k++) {
+      // Inside: |f| is about the distance to the surface, so step just past it.
+      const rIn = r
+      const fIn = fr
+      r = r + Math.max(1, -fr * 1.3 + 1)
+      fr = at(r)
+      if (fr > 0) return this.refine(f, 0, cy, z, dx, dy, 0, r, fr, rIn, fIn, 0.02)
+    }
+    // Sphere-trace inward from outside.
+    for (let k = 0; k < 120; k++) {
+      const step = fr > 2 ? fr * 0.75 : Math.max(fr * 1.6, 0.25)
+      const rn = r - step
+      if (rn <= 0) return 0
+      const fn = at(rn)
+      if (fn <= 0) {
+        return this.refine(f, 0, cy, z, dx, dy, 0, r, fr, rn, fn, 0.02)
+      }
+      r = rn
+      fr = fn
+    }
+    return r
+  }
+
+  // ------------------------------------------------------------ surface
+  private guides(w: number): { cy: number; gw: number; gh: number } {
+    const fi = w * (NW - 1)
+    const i1 = clamp(Math.floor(fi), 0, NW - 2)
+    const t = fi - i1
+    const i0 = Math.max(0, i1 - 1)
+    const i2 = i1 + 1
+    const i3 = Math.min(NW - 1, i1 + 2)
+    const g = (T: Float64Array) => cr(T[i0], T[i1], T[i2], T[i3], t)
+    return { cy: g(this.cyT), gw: Math.max(0.1, g(this.gwT)), gh: Math.max(0.1, g(this.ghT)) }
+  }
+
+  /** Final surface point: the sculpted volume plus the small features along its normal. */
+  point(z: number, theta: number): Vec3 {
+    const b = this.hull(z, theta)
+    const disp = this.bumpAt(b[0], b[1], b[2])
+    if (disp === 0) return b
+    const dz = z - this.zBack > 1 ? -0.4 : 0.4
+    const pz = this.hull(z + dz, theta)
+    const pt = this.hull(z, theta + 0.01)
+    const Fz = scale(sub(pz, b), 1 / dz)
+    const Ft = scale(sub(pt, b), 100)
+    if (h3(Ft[0], Ft[1], Ft[2]) < 1e-6) return b
+    const n = normalize(cross(Fz, Ft), z > 0 ? [0, 0, 1] : [0, 0, -1])
+    return [b[0] + n[0] * disp, b[1] + n[1] * disp, b[2] + n[2] * disp]
+  }
+
+  /** Point on the sculpted volume (before the small features). */
+  private hull(z: number, theta: number): Vec3 {
+    const w = this.wOfZ(z)
+    const fi = w * (NW - 1)
+    const i1 = clamp(Math.floor(fi), 0, NW - 2)
+    const t = fi - i1
+    let th = theta % (2 * Math.PI)
+    if (th > Math.PI) th -= 2 * Math.PI
+    if (th < -Math.PI) th += 2 * Math.PI
+    const sign = th < 0 ? -1 : 1
+    const a = Math.abs(th)
+    const fj = (a / Math.PI) * (NT - 1)
+    const j1 = clamp(Math.floor(fj), 0, NT - 2)
+    const s = fj - j1
+    const jj = (j: number) => (j < 0 ? -j : j > NT - 1 ? 2 * (NT - 1) - j : j)
+    const j0 = jj(j1 - 1)
+    const j2 = j1 + 1
+    const j3 = jj(j1 + 2)
+    const R = this.rT
+    const row = (i: number) => {
+      const ii = clamp(i, 0, NW - 1) * NT
+      return cr(R[ii + j0], R[ii + j1], R[ii + j2], R[ii + j3], s)
+    }
+    const r = Math.max(0, cr(row(i1 - 1), row(i1), row(i1 + 1), row(i1 + 2), t))
+    const { cy, gw, gh } = this.guides(w)
+    let dx = gw * Math.sin(a)
+    let dy = gh * Math.cos(a)
+    const l = h2(dx, dy)
+    dx /= l
+    dy /= l
+    return [sign * r * dx, cy + r * dy, z]
+  }
+
+  /** Surface parameters of a point on (or near) the surface. */
+  /**
+   * Distance of q from the slice centre minus the surface's, along the same slice
+   * ray: negative inside the head, positive outside (not a true distance).
+   */
+  radialOffset(q: Vec3): number {
+    const z = clamp(q[2], this.zBack, this.zFront)
+    const { cy, gw, gh } = this.guides(this.wOfZ(z))
+    const p = this.point(z, Math.atan2(q[0] / gw, (q[1] - cy) / gh))
+    return h2(q[0], q[1] - cy) - h2(p[0], p[1] - cy)
+  }
+
+  paramOf(q: Vec3): SurfaceParam {
+    const z = clamp(q[2], this.zBack, this.zFront)
+    const { cy, gw, gh } = this.guides(this.wOfZ(z))
+    return { z, theta: Math.atan2(q[0] / gw, (q[1] - cy) / gh) }
+  }
+
   /** Fast evaluation of a whole ring of points at one z (used for render meshes). */
   ring(z: number, thetas: ArrayLike<number>, out: Float32Array, offset: number): void {
-    const s0 = this.slice(z)
-    const dz = z - this.zBack > 1 ? -0.4 : 0.4
-    let sdz: Slice | null = null
     for (let i = 0; i < thetas.length; i++) {
-      const th = thetas[i]
-      const b = HeadModel.slicePoint(s0, th)
-      const disp = this.bumpAt(b)
-      let q = b
-      if (disp !== 0) {
-        if (!sdz) sdz = this.slice(z + dz)
-        const pz = HeadModel.slicePoint(sdz, th)
-        const pt = HeadModel.slicePoint(s0, th + 0.01)
-        const Fz = scale(sub(pz, b), 1 / dz)
-        const Ft = scale(sub(pt, b), 100)
-        const n = Math.hypot(Ft[0], Ft[1], Ft[2]) < 1e-6 ? ([0, 0, z > 0 ? 1 : -1] as Vec3) : normalize(cross(Fz, Ft), [0, 0, z > 0 ? 1 : -1])
-        q = addScaled(b, n, disp)
-      }
+      const q = this.point(z, thetas[i])
       const o = offset + i * 3
       out[o] = q[0]
       out[o + 1] = q[1]
@@ -400,7 +719,7 @@ export class HeadModel {
     const pt = this.point(z, theta + 0.012)
     const Fz = scale(sub(pz, p0), 1 / dz)
     const Ft = sub(pt, p0)
-    if (Math.hypot(Ft[0], Ft[1], Ft[2]) < 1e-7) return z > 0 ? [0, 0, 1] : [0, 0, -1]
+    if (h3(Ft[0], Ft[1], Ft[2]) < 1e-7) return z > 0 ? [0, 0, 1] : [0, 0, -1]
     return normalize(cross(Fz, Ft), z > 0 ? [0, 0, 1] : [0, 0, -1])
   }
 
@@ -441,17 +760,15 @@ export class HeadModel {
   }
 
   // ----------------------------------------------------------- locators
-  /** Theta on the left half (0..PI) of the base slice at z where y equals target. */
+  /** Theta on the left half (0..PI) of the slice at z where y equals target. */
   sideLocate(z: number, y: number): number {
-    const s = this.slice(z)
-    if (y >= s.top) return 0
-    if (y <= s.bot) return Math.PI
+    if (y >= this.point(z, 0)[1]) return 0
+    if (y <= this.point(z, Math.PI)[1]) return Math.PI
     let lo = 0
     let hi = Math.PI
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2
-      const py = HeadModel.slicePoint(s, mid)[1]
-      if (py > y) lo = mid
+      if (this.point(z, mid)[1] > y) lo = mid
       else hi = mid
     }
     return (lo + hi) / 2
@@ -459,14 +776,13 @@ export class HeadModel {
 
   /** Theta on the upper-left quarter (0..PI/2) where x equals target. */
   topLocate(x: number, z: number): number {
-    const s = this.slice(z)
-    const xmax = HeadModel.slicePoint(s, Math.PI / 2)[0]
+    const xmax = this.point(z, Math.PI / 2)[0]
     if (x >= xmax) return Math.PI / 2
     let lo = 0
     let hi = Math.PI / 2
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2
-      if (HeadModel.slicePoint(s, mid)[0] < x) lo = mid
+      if (this.point(z, mid)[0] < x) lo = mid
       else hi = mid
     }
     return (lo + hi) / 2
@@ -474,59 +790,38 @@ export class HeadModel {
 
   /** Lower-left quarter (PI/2..PI) theta where x equals the target half width. */
   bottomLocate(x: number, z: number): number {
-    const s = this.slice(z)
-    const xmax = HeadModel.slicePoint(s, Math.PI / 2)[0]
+    const xmax = this.point(z, Math.PI / 2)[0]
     if (x >= xmax) return Math.PI / 2
     let lo = Math.PI / 2
     let hi = Math.PI
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2
-      if (HeadModel.slicePoint(s, mid)[0] > x) lo = mid
+      if (this.point(z, mid)[0] > x) lo = mid
       else hi = mid
     }
     return (lo + hi) / 2
   }
 
-  /** Half width of the base slice at height y (0 when y is outside the slice). */
-  private halfWidthAt(z: number, y: number): number {
-    const s = this.slice(z)
-    if (y >= s.top || y <= s.bot || s.hw <= 0) return 0
-    const th = this.sideLocate(z, y)
-    return HeadModel.slicePoint(s, th)[0]
-  }
-
   /**
-   * Front-most base surface point whose front-view projection is (x, y).
+   * Front-most surface point whose front-view projection is (x, y).
    * Falls back to the closest silhouette point when (x, y) misses the head.
    */
   frontLocate(x: number, y: number): SurfaceParam {
-    const ax = Math.abs(x)
-    const steps = 260
-    let prevZ = this.zFront
-    let prevG = -ax
-    let best = { z: this.zFront, g: -Infinity }
-    for (let i = 1; i <= steps; i++) {
-      const z = lerp(this.zFront, this.zBack, i / steps)
-      const g = this.halfWidthAt(z, y) - ax
-      if (g > best.g) best = { z, g }
-      if (g >= 0 && prevG < 0) {
-        let lo = prevZ
-        let hi = z
-        for (let k = 0; k < 40; k++) {
-          const mid = (lo + hi) / 2
-          if (this.halfWidthAt(mid, y) - ax >= 0) hi = mid
-          else lo = mid
-        }
-        const zz = hi
-        return { z: zz, theta: Math.sign(x || 1) * this.sideLocate(zz, y) }
+    const z0 = this.zFront + 40
+    const t = this.march((a, b, c) => this.field(a, b, c), x, y, z0, 0, 0, -1, z0 - this.zBack + 40)
+    if (t !== null) return this.paramOf([x, y, z0 - t])
+    // Missed: closest point of the front half in the front view.
+    let best = { z: this.zFront, theta: 0, d: Infinity }
+    for (let i = 1; i < 60; i++) {
+      const z = lerp(this.zFront, this.zBack, (i / 60) * 0.7)
+      for (let k = 0; k <= 64; k++) {
+        const th = -Math.PI + (2 * Math.PI * k) / 64
+        const q = this.point(z, th)
+        const d = h2(q[0] - x, q[1] - y)
+        if (d < best.d) best = { z, theta: th, d }
       }
-      prevZ = z
-      prevG = g
     }
-    // Missed: put it on the silhouette at the best z.
-    const s = this.slice(best.z)
-    const yy = clamp(y, s.bot + 1, s.top - 1)
-    return { z: best.z, theta: Math.sign(x || 1) * this.sideLocate(best.z, yy) }
+    return { z: best.z, theta: best.theta }
   }
 
   /**
@@ -551,7 +846,7 @@ export class HeadModel {
       let dzz = (e * d - b * f) / det
       let dth = (a * f - b * e) / det
       // Damp large steps
-      const stepLen = Math.hypot(dzz, dth * 100)
+      const stepLen = h2(dzz, dth * 100)
       if (stepLen > 40) {
         dzz *= 40 / stepLen
         dth *= 40 / stepLen
@@ -595,22 +890,30 @@ export class HeadModel {
     return [Math.cos(t), s * Math.pow(Math.abs(s), almond)]
   }
 
-  /** Find where the muzzle top line meets the forehead. */
+  /** Where the muzzle top line meets the forehead: the most concave point of the top profile. */
   private findStop(): number {
-    const steps = 200
-    let lastMuzzleZ = this.zFace
-    for (let i = 0; i <= steps; i++) {
-      const z = lerp(this.zFront - 5, this.zFace - 0.4 * this.C, i / steps)
-      const g = this.cranG(z)
-      const mz = this.muzzle(z)
-      if (!mz) break
-      const cT = g > 0 ? this.B * g : -1e4
-      if (cT > mz.top + this.blendK * 0.15) {
-        return z
-      }
-      lastMuzzleZ = z
+    const z0 = this.zFront - 0.25 * (this.zFront - this.zFace) - 5
+    const z1 = this.zFace - 0.45 * this.C
+    const n = 120
+    const ys: number[] = []
+    const zs: number[] = []
+    for (let i = 0; i <= n; i++) {
+      const z = lerp(z0, z1, i / n)
+      zs.push(z)
+      ys.push(this.point(z, 0)[1])
     }
-    return lastMuzzleZ
+    // Largest upward bend (second difference) along the top line.
+    let best = -Infinity
+    let zBest = this.zFace
+    for (let i = 1; i < n; i++) {
+      const bend = ys[i - 1] - 2 * ys[i] + ys[i + 1]
+      if (bend > best) {
+        best = bend
+        zBest = zs[i]
+      }
+    }
+    // A face without a real stop (no muzzle): fall back to the face line.
+    return best > 0.05 ? zBest : this.zFace
   }
 
   // ----------------------------------------------------- derived info

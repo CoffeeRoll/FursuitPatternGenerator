@@ -55,12 +55,21 @@ export interface PatternPiece {
   stats: { area: number; meanStretch: number; maxStretch: number }
 }
 
+/** Angled cut for a foam seam, in degrees from square, per edge. */
+export interface SeamBevel {
+  min: number
+  max: number
+  /** An inside (concave) corner: the inside face of the foam is the larger one. */
+  inside: boolean
+}
+
 export interface SeamInfo {
   group: PieceGroup
   label: string
   a: string
   b: string
   length: number
+  bevel?: SeamBevel
 }
 
 export interface PatternResult {
@@ -68,6 +77,8 @@ export interface PatternResult {
   seams: SeamInfo[]
   warnings: string[]
   dimensions: { width: number; height: number; length: number }
+  /** Foam thickness (mm) the foam pieces were made for, when there are any. */
+  foamThickness?: number
   millis: number
   /**
    * Nap direction of the sewn fur on the head, for the 3D preview (only with
@@ -140,6 +151,97 @@ const QUALITY = {
 
 function headSurface(model: HeadModel): ParamSurface {
   return { eval: (u, v) => model.evalUV(u, v), orientation: 1 }
+}
+
+/**
+ * The middle of the foam wall: the head surface is the outside of the foam, so
+ * this lies half the foam thickness inside it. Bent foam keeps its length along
+ * the middle (the outside stretches, the inside squashes), so foam pieces are
+ * flattened from here.
+ */
+function foamMidSurface(model: HeadModel, thickness: number): ParamSurface {
+  const h = thickness / 2
+  return {
+    eval: (u, v) => {
+      const z = model.zOfV(v)
+      const p = model.point(z, u)
+      const n = model.normal(z, u)
+      return [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h]
+    },
+    orientation: 1,
+  }
+}
+
+/** Foam thickness as millimetres and the nearest sixteenth of an inch when it is one. */
+export function foamThicknessText(mm: number): string {
+  const sixteenths = Math.round((mm / 25.4) * 16)
+  const g = (a: number, b: number): number => (b ? g(b, a % b) : a)
+  const metric = `${Number(mm.toFixed(1))} mm`
+  if (!sixteenths || Math.abs((sixteenths * 25.4) / 16 - mm) > 0.25) return `${metric} (${(mm / 25.4).toFixed(2)}")`
+  const whole = Math.floor(sixteenths / 16)
+  const rest = sixteenths % 16
+  const d = g(rest, 16) || 1
+  const frac = rest ? `${rest / d}/${16 / d}` : ''
+  return `${metric} (${whole ? `${whole}${frac ? ' ' + frac : ''}` : frac}")`
+}
+
+export function bevelText(b: SeamBevel): string {
+  const angle = b.min === b.max ? `${b.max}°` : b.min === 0 ? `up to ${b.max}°` : `${b.min}-${b.max}°`
+  return `bevel ${angle}${b.inside ? ' in' : ''}`
+}
+
+/** Bevels are rounded to this many degrees and left out below it. */
+const BEVEL_STEP = 5
+
+/**
+ * How much a foam seam has to turn the corner by itself. Foam bends smoothly
+ * over distances well beyond its thickness, but not around a tight fillet or a
+ * crease. Across the seam, compare the turn of the surface over the short span
+ * [-D, D] with what the curvature just beside it ([-2D, -D] and [D, 2D]) would
+ * give; the excess is the corner the two edges have to make. Each edge is cut
+ * at half of it.
+ */
+function measureBevel(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): SeamBevel | undefined {
+  const D = Math.max(8, 1.5 * thickness)
+  const angle = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))))
+  const walk = (start: { z: number; theta: number }, dir: Vec3, dist: number) => {
+    let param = start
+    let d = dir
+    const step = 3
+    for (let s = 0; s < dist - 1e-6; s += step) {
+      const len = Math.min(step, dist - s)
+      const p = model.point(param.z, param.theta)
+      const n = model.normal(param.z, param.theta)
+      d = normalize(tangentProject(d, n), d)
+      param = model.project([p[0] + d[0] * len, p[1] + d[1] * len, p[2] + d[2] * len], param, 6)
+    }
+    return { param, n: model.normal(param.z, param.theta) }
+  }
+  const creases: number[] = []
+  let inside = 0
+  for (const sm of samples) {
+    const start = { z: model.zOfV(sm.v), theta: sm.u }
+    const n0 = model.normal(start.z, start.theta)
+    const across = normalize(cross(sm.along, n0), [0, 1, 0])
+    const back: Vec3 = [-across[0], -across[1], -across[2]]
+    const p1 = walk(start, across, D)
+    const p2 = walk(p1.param, across, D)
+    const m1 = walk(start, back, D)
+    const m2 = walk(m1.param, back, D)
+    const middle = angle(m1.n, p1.n)
+    const beside = angle(m2.n, m1.n) + angle(p1.n, p2.n)
+    creases.push(Math.max(0, middle - beside))
+    // Normals that turn toward each other across the seam make an inside corner.
+    if (dot(sub(p1.n, m1.n), across) < 0) inside++
+  }
+  if (!creases.length) return undefined
+  creases.sort((a, b) => a - b)
+  const at = (q: number) => creases[Math.min(creases.length - 1, Math.floor(q * creases.length))]
+  const toBevel = (crease: number) => Math.round((crease * 90) / Math.PI / BEVEL_STEP) * BEVEL_STEP // half, in degrees
+  const max = toBevel(at(0.8))
+  // A seam is beveled when most of it turns a real corner (10° or more), or a good part of it a sharp one.
+  if (toBevel(at(0.5)) < BEVEL_STEP && max < 2 * BEVEL_STEP) return undefined
+  return { min: toBevel(at(0.2)), max, inside: inside * 2 > samples.length }
 }
 
 function tangentProject(d: Vec3, n: Vec3): Vec3 {
@@ -427,9 +529,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   // ---- automatic splitting of pieces that would need too much stretch
   const autoSplit = options.autoSplit ?? 0
   const draftQ = QUALITY.draft
-  const quickStretch = (poly: Polygon): number | null => {
+  const quickStretch = (surface: ParamSurface, poly: Polygon): number | null => {
     try {
-      const pm = meshPolygon(hs, poly, { boundary: draftQ.boundary, interior: draftQ.interior })
+      const pm = meshPolygon(surface, poly, { boundary: draftQ.boundary, interior: draftQ.interior })
       if (pm.mesh.triangles.length < 4 || !pm.rings.length) return null
       const flat = flattenMesh(pm.mesh, pm.rings[0], draftQ.arap)
       return stretchOf(pm, flat)
@@ -438,8 +540,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     }
   }
   type Piece = { poly: Polygon; res: NonNullable<ReturnType<typeof flatten>>; tags: string[] }
-  const flattenWithSplits = (poly: Polygon, depth = 0): Piece[] => {
-    const res = flatten(hs, poly)
+  const flattenWithSplits = (surface: ParamSurface, poly: Polygon, depth = 0): Piece[] => {
+    const res = flatten(surface, poly)
     if (!res) return []
     const st = stretchOf(res.pm, res.flat)
     const area = meshArea(res.pm)
@@ -457,7 +559,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         if (Math.min(...areas) < 0.15 * total) continue
         let score = 0
         for (const q of parts) {
-          const st2 = quickStretch(q)
+          const st2 = quickStretch(surface, q)
           if (st2 === null) {
             score = Infinity
             break
@@ -474,7 +576,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const names = best.axis === 'u' ? ['upper', 'lower', 'lowest'] : ['front', 'back', 'rear']
     const out: Piece[] = []
     ordered.forEach(({ q }, i) => {
-      for (const sub of flattenWithSplits(q, depth + 1)) out.push({ ...sub, tags: [names[i] ?? `${i + 1}`, ...sub.tags] })
+      for (const sub of flattenWithSplits(surface, q, depth + 1)) out.push({ ...sub, tags: [names[i] ?? `${i + 1}`, ...sub.tags] })
     })
     splitCount++
     return out
@@ -495,14 +597,16 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     )
   }
 
+  const foamT = design.params.foamThickness
   const addHeadRegions = (list: Region[], group: PieceGroup) => {
+    const surface = group === 'foam' ? foamMidSurface(model, foamT) : hs
     list.forEach((r, ri) => {
       const twin = r.side === 'C' ? undefined : mirrorTwin(list, r)
       if (r.side === 'R' && twin) return // cut as the mirror of the left piece
       const paired = r.side === 'L' && !!twin
       const sideName = r.side === 'C' || paired ? '' : r.side === 'L' ? ' (left)' : ' (right)'
       r.geom.forEach((poly, idx) => {
-        const pieces = flattenWithSplits(poly)
+        const pieces = flattenWithSplits(surface, poly)
         pieces.forEach((pc, k) => {
           const res = pc.res
           const markingKey = r.marking ? `-${r.marking.id}` : ''
@@ -517,7 +621,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             group,
             surfaceId: 'head',
             name: (group === 'foam' ? r.panelName : r.name) + suffix + splitName + sideName,
-            material: group === 'foam' ? 'Foam' : 'Fur',
+            material: group === 'foam' ? `Foam ${foamThicknessText(foamT)}` : 'Fur',
             color: group === 'foam' ? '#e8d36a' : r.color,
             quantity: paired ? 2 : 1,
             mirrored: paired,
@@ -525,6 +629,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             ...res,
             furDir: group === 'fur' ? () => HEAD_FUR_FLOW : null,
             pile: group === 'fur' ? regionPile(design, r) : undefined,
+            extraInfo: group === 'foam' ? ['Trace on the outside face of the foam'] : undefined,
             opening: headOpening,
             side: r.side,
             panelId: r.panelId,
@@ -723,6 +828,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     return l
   }
 
+  const bevels = new Map<string, SeamBevel | undefined>()
   const jawCut = design.features.movingJaw && regions.jaw ? makeJawCutter(model, regions) : null
 
   const pieces: PatternPiece[] = []
@@ -813,6 +919,32 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
           }
           const off = L < 70 ? at(L * 0.5) : at(L * (fr.length === 2 ? 0.5 : 0.375))
           labels.push({ x: off.x - off.nx * 7, y: off.y - off.ny * 7, text: label, size: 9 })
+          if (w.group === 'foam' && w.surfaceId === 'head') {
+            const seamKey = `${w.group}|${label}`
+            if (!bevels.has(seamKey)) {
+              // Sample the seam about every 15 mm, away from its ends.
+              const count = Math.max(3, Math.round(L / 15))
+              const samples: { u: number; v: number; along: Vec3 }[] = []
+              let acc = 0
+              let next = 0
+              for (const e of run.edges) {
+                const l = elen(e)
+                const target = (L * (next + 0.5)) / count
+                if (acc + l >= target && next < count) {
+                  const [u, v] = w.pm.param[ringV[e]]
+                  samples.push({ u, v, along: normalize(sub(pos3[(e + 1) % m], pos3[e]), [0, 0, 1]) })
+                  next++
+                }
+                acc += l
+              }
+              const bevel = measureBevel(model, foamT, samples)
+              bevels.set(seamKey, bevel)
+              const info = seams.find((sm) => sm.group === w.group && sm.label === label)
+              if (info && bevel) info.bevel = bevel
+            }
+            const bevel = bevels.get(seamKey)
+            if (bevel) labels.push({ x: off.x - off.nx * 12.5, y: off.y - off.ny * 12.5, text: bevelText(bevel), size: 6 })
+          }
         } else {
           // opening / free edge
           const mi = run.edges[Math.floor(run.edges.length / 2)]
@@ -881,7 +1013,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const area = triAreas.reduce((s, a) => s + a, 0)
     const maxStretch = percentile(w.flat.triStretch, triAreas, 0.97)
     const cut = w.mirrored ? `Cut ${w.quantity} (mirror pair)` : `Cut ${w.quantity}`
-    const info = [cut, `${w.material}: ${colorName(w.color)}${w.pile !== undefined ? ` · ${pileText(w.pile)}` : ''}`]
+    // Foam is cut from whatever colour it comes in, so only its thickness matters.
+    const info = [cut, w.group === 'foam' ? w.material : `${w.material}: ${colorName(w.color)}${w.pile !== undefined ? ` · ${pileText(w.pile)}` : ''}`]
     if (w.seamAllowance > 0) info.push(`Seam allowance ${formatMm(w.seamAllowance)} included`)
     if (maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
     if (w.extraInfo) info.push(...w.extraInfo)
@@ -892,7 +1025,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       group: w.group,
       material: w.material,
       color: w.color,
-      colorName: colorName(w.color),
+      colorName: w.group === 'foam' ? '' : colorName(w.color),
       quantity: w.quantity,
       mirrored: w.mirrored,
       seamAllowance: w.seamAllowance,
@@ -926,6 +1059,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     seams,
     warnings,
     dimensions: model.dimensions(),
+    foamThickness: pieces.some((p) => p.group === 'foam') ? foamT : undefined,
     millis: performance.now() - t0,
     flow,
   }

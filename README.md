@@ -9,7 +9,8 @@ splits the head into panels, flattens each panel and lays the pieces out on prin
 * **Fur pieces**: seam allowance included, seam letters, notches, nap (pile) direction arrows, a
   colour per marking and the pile length to buy (e.g. "22 mm (7/8") pile").
 * **Foam base pieces**: the same panels without seam allowance, for a butt-joined, contact-cemented
-  foam head. The eye and neck openings are cut out.
+  foam head. The eye and neck openings are cut out. They are sized for the foam thickness set under
+  Fit, and seams that have to turn a corner are marked with the bevel to cut (see below).
 * **Templates**: eye opening (mesh/buckram) with iris and pupil guides, ear inserts, tongue insert
   and teeth strips.
 * **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
@@ -35,7 +36,8 @@ Features (Features tab):
 
 * **Base construction.** A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
   the 3D print page builds the shell with the chosen wall thickness and splits it into parts that
-  fit your printer. It also makes solid ears and eye lenses. Everything downloads as binary STL files in a ZIP.
+  fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a separate eye
+  socket per eye. Everything downloads as binary STL files in a ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
@@ -98,11 +100,16 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
   designs     saved designs stored as JSON files (Storage:DesignsPath, default App_Data/designs)
 ```
 
-1. **Head model.** The head is a loft of superellipse cross-sections along the front-to-back axis.
-   A cranium profile is blended with a muzzle profile using smooth min/max, so stop sharpness is
-   a single slider. Cheeks, brow, forehead dome, eye sockets, whisker pads, cheek tufts and the nose
-   are added as smooth bumps along the surface normal. All slider values are in millimetres of the
-   finished head.
+1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
+   cranium is an ellipsoid that can be pushed toward a rounded box; the muzzle is a tapered section
+   with a rounded front, flared where it meets the face; cheeks, cheek tufts and the nose are
+   ellipsoids. They are joined with a smooth union whose blend radius is largest at the stop, so the
+   muzzle grows out of the face instead of being stuck on. The volume is sampled into a table of
+   rays (angle around, position front to back) and read back with bicubic interpolation, so the
+   surface is smooth everywhere. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
+   along the surface normal on top of that. All slider values are in millimetres of the finished
+   head. Defaults follow modern toony heads: big, wide-set eyes, a rounded cranium and ears high on
+   the top corners of the head.
 2. **Panels and markings.** Every point on the surface has a 2D parameter (angle around, arc
    length front to back). Seams, markings and openings are polygons in that space. Boolean
    operations (polygon-clipping) cut the structural panels by the eye, nose and neck openings,
@@ -131,12 +138,30 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
    (in any axis-aligned orientation). Every part is checked to be watertight.
+   For follow-me eyes it also builds an **eye socket** per eye: a ring swept around the eye outline
+   with a thin lip that sits in the eye opening, a flat seat for the lens rim, a short sleeve
+   around the lens and a flange that follows the inside of the shell for gluing. The shell's
+   inside is found by casting rays along the eye's axis from inside the head, so a brow that
+   overhangs the eye is handled. Sockets print standing on the flat end of the sleeve.
 
 ## Design notes and assumptions
 
 * Units are millimetres internally. Labels can be shown in inches or millimetres.
 * The default seam allowance is 1/4" (6.35 mm), applied to fur only. Foam pieces are cut on the
   line and butt-glued.
+* The designed head surface is the **outside of the foam** (the fur goes on top of it). Bent foam
+  keeps its length along the middle of the wall while the outside stretches and the inside
+  squashes, so foam pieces are flattened from a surface half the foam thickness inside the head.
+  Cut to the outside size instead, ½" foam would come out about 6 mm bigger all round and the fur
+  would be tight. Foam pieces and the PDF name the thickness they were made for.
+* **Bevels.** Foam bends smoothly over long distances but not around a tight fillet or a crease, so
+  there the seam has to make the corner. Across each foam seam the turn of the surface over the
+  short span within 1.5× the foam thickness of the seam is compared with what the curvature just
+  beside it would give; the excess is the corner, and each edge is cut at half of it, rounded to
+  5°. Seams under 10° stay square. A plain bevel means an outside corner (tilt the blade so the
+  inside face is smaller); "in" means an inside corner, such as the stop (the inside face is
+  larger). A range or "up to" means the angle changes along the seam. Trace foam pieces on the
+  outside face.
 * The fit check compares the inside of the foam shell (shell minus foam thickness) with an
   ellipsoid sized from the wearer's head circumference, and checks the neck opening.
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.

@@ -95,7 +95,8 @@ public static class LayoutEngine
             if (!groups.Contains(group, StringComparer.OrdinalIgnoreCase)) continue;
             var pieces = request.Pieces.Where(p => string.Equals(p.Group, group, StringComparison.OrdinalIgnoreCase) && p.Outline.Count >= 3).ToList();
             if (pieces.Count == 0) continue;
-            layout.Sections.Add(BuildSection(group, title, pieces, pw, ph, overlap));
+            var sectionTitle = group == "foam" && request.FoamThickness is { } ft ? $"{title} - {PatternRequest.FoamText(ft)} foam" : title;
+            layout.Sections.Add(BuildSection(group, sectionTitle, pieces, pw, ph, overlap));
         }
         return layout;
     }

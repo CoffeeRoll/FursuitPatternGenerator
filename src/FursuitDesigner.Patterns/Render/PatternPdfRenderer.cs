@@ -280,6 +280,13 @@ public static class PatternPdfRenderer
             Paragraph("3. Pieces are drawn fur side up. Trace them on the back of the fur flipped over. \"Cut 2 (mirror pair)\" means cut one as drawn and one flipped for the other side of the head.");
             Paragraph("4. Keep the NAP arrow pointing in the direction the pile lies. Cut fur from the back with a craft knife, only through the backing.");
             Paragraph("5. Match seam letters and notches: an edge marked B is sewn to the other edge marked B. Sew the head first, try it on the foam base, then attach ears by hand.");
+            if (layout.Sections.Any(s => s.Group == "foam"))
+            {
+                var foam = request.FoamThickness is { } ft
+                    ? $"6. Foam pieces are sized for {PatternRequest.FoamText(ft)} foam, measured along the middle of the foam wall; foam of another thickness gives a different head size."
+                    : "6. Foam pieces:";
+                Paragraph($"{foam} Trace them on the outside face. Where a seam is marked with a bevel, tilt the blade by that angle so the inside face ends up smaller; for seams marked \"in\" (inside corners) tilt it the other way so the inside face is larger. Unmarked seams are cut straight down.");
+            }
             _y += 3;
 
             // cut list
@@ -306,7 +313,7 @@ public static class PatternPdfRenderer
                     _page.Fill(0.08, 0.08, 0.1);
                     TextMm(_page, _m + cols[0], _y, Clip(p.Name, 40), 8, PdfFont.Helvetica, Align.Left);
                     TextMm(_page, _m + cols[1], _y, p.Mirrored ? $"{p.Quantity} (mirror)" : $"{p.Quantity}", 8, PdfFont.Helvetica, Align.Left);
-                    TextMm(_page, _m + cols[2] + 4.5, _y, Clip($"{p.Material} - {p.ColorName}", 34), 8, PdfFont.Helvetica, Align.Left);
+                    TextMm(_page, _m + cols[2] + 4.5, _y, Clip(string.IsNullOrEmpty(p.ColorName) ? p.Material : $"{p.Material} - {p.ColorName}", 34), 8, PdfFont.Helvetica, Align.Left);
                     TextMm(_page, _m + cols[3], _y, $"{Len(pp.Width)} x {Len(pp.Height)}", 8, PdfFont.Helvetica, Align.Left);
                 }
             }
@@ -328,7 +335,8 @@ public static class PatternPdfRenderer
                         _page.Fill(0.75, 0.05, 0.1);
                         TextMm(_page, _m + c * colW, _y, s.Label, 8, PdfFont.HelveticaBold, Align.Left);
                         _page.Fill(0.08, 0.08, 0.1);
-                        TextMm(_page, _m + c * colW + 8, _y, Clip($"{s.A} <-> {s.B} ({Len(s.Length)})", 52), 7.5, PdfFont.Helvetica, Align.Left);
+                        var bevel = s.Bevel is null ? "" : $" - {s.Bevel.Text}";
+                        TextMm(_page, _m + c * colW + 8, _y, Clip($"{s.A} <-> {s.B} ({Len(s.Length)})", 60 - bevel.Length) + bevel, 7.5, PdfFont.Helvetica, Align.Left);
                     }
                 }
                 _y += 4;
