@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api, type DesignSummary, type PresetDto } from '../api/client'
-import { MARKING_INFO, type MarkingType } from '../model/design'
+import { MARKING_INFO, type DesignColors, type MarkingSide, type MarkingType } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import type { FitReport } from '../model/fit'
 import { useStore } from '../state/store'
-import { ColorField, Section, Slider, Toggle, formatValue } from './Controls'
+import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 
 function ParamSlider({ k }: { k: ParamKey }) {
   const def = PARAM_DEF_MAP[k]
@@ -33,7 +33,7 @@ function ParamSlider({ k }: { k: ParamKey }) {
 function GroupSliders({ group }: { group: ParamGroup }) {
   return (
     <>
-      {PARAM_DEFS.filter((d) => d.group === group).map((d) => (
+      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'eyeConcavity').map((d) => (
         <ParamSlider key={d.key} k={d.key} />
       ))}
     </>
@@ -43,7 +43,7 @@ function GroupSliders({ group }: { group: ParamGroup }) {
 export function ShapePanel() {
   return (
     <div className="panel">
-      {PARAM_GROUPS.filter((g) => g.id !== 'fit').map((g, i) => (
+      {PARAM_GROUPS.filter((g) => g.id !== 'fit' && g.id !== 'mouth').map((g, i) => (
         <Section key={g.id} title={g.label} defaultOpen={i < 2}>
           <GroupSliders group={g.id} />
         </Section>
@@ -133,18 +133,89 @@ export function PresetsPanel() {
   )
 }
 
-const COLOR_FIELDS: { key: 'base' | 'earOuter' | 'innerEar' | 'nose' | 'iris' | 'sclera' | 'pupil'; label: string }[] = [
+const COLOR_FIELDS: { key: keyof DesignColors; label: string; when?: (f: import('../model/design').DesignFeatures) => boolean }[] = [
   { key: 'base', label: 'Main fur' },
   { key: 'earOuter', label: 'Ear backs' },
   { key: 'innerEar', label: 'Inner ears' },
   { key: 'nose', label: 'Nose' },
   { key: 'iris', label: 'Iris' },
+  { key: 'irisRight', label: 'Right iris', when: (f) => f.heterochromia },
   { key: 'sclera', label: 'Eye white' },
   { key: 'pupil', label: 'Pupil' },
+  { key: 'mouth', label: 'Mouth lining', when: (f) => f.movingJaw },
+  { key: 'tongue', label: 'Tongue', when: (f) => f.movingJaw && f.tongue },
+  { key: 'teeth', label: 'Teeth', when: (f) => f.teeth !== 'none' },
 ]
+
+const SIDE_OPTIONS: { value: MarkingSide; label: string }[] = [
+  { value: 'both', label: 'Both sides' },
+  { value: 'left', label: 'Left only' },
+  { value: 'right', label: 'Right only' },
+]
+
+export function FeaturesPanel() {
+  const f = useStore((s) => s.design.features)
+  const setFeatures = useStore((s) => s.setFeatures)
+  const view = useStore((s) => s.view)
+  const setView = useStore((s) => s.setView)
+  return (
+    <div className="panel">
+      <Section title="Base construction">
+        <Choice
+          label="Head base"
+          value={f.baseType}
+          options={[
+            { value: 'foam', label: 'Foam', title: 'Patterned upholstery foam, butt-glued' },
+            { value: 'printed', label: '3D printed', title: 'A printed shell; download STL parts on the 3D print page' },
+          ]}
+          onChange={(v) => setFeatures({ baseType: v })}
+        />
+        <p className="muted small">
+          {f.baseType === 'foam'
+            ? 'The pattern includes foam base pieces. Fur is sewn over the foam.'
+            : 'The pattern page offers the base as STL files split to fit your printer. Fur is sewn over the printed shell.'}
+        </p>
+      </Section>
+      <Section title="Jaw & mouth">
+        <Toggle label="Moving jaw" checked={f.movingJaw} onChange={(v) => setFeatures({ movingJaw: v, ...(v ? {} : { tongue: false, teeth: f.teeth === 'full' ? 'fangs' : f.teeth }) })} />
+        <p className="muted small">The lower jaw is a separate part hinged at the cheeks. The pattern adds mouth lining pieces.</p>
+        {f.movingJaw && (
+          <Slider label="Preview opening" value={view.jawOpen} min={0} max={35} step={0.5} display={`${Math.round(view.jawOpen)}°`} onChange={(v) => setView({ jawOpen: v })} />
+        )}
+        <Choice
+          label="Teeth"
+          value={f.teeth}
+          options={[
+            { value: 'none', label: 'None' },
+            { value: 'fangs', label: 'Fangs' },
+            { value: 'full', label: 'Full set', title: 'Needs the moving jaw' },
+          ]}
+          onChange={(v) => setFeatures({ teeth: v, ...(v === 'full' ? { movingJaw: true } : {}) })}
+        />
+        <Toggle label="Tongue" checked={f.tongue} onChange={(v) => setFeatures({ tongue: v, ...(v ? { movingJaw: true } : {}) })} />
+        <GroupSliders group="mouth" />
+      </Section>
+      <Section title="Eyes">
+        <Choice
+          label="Eye style"
+          value={f.eyeStyle}
+          options={[
+            { value: 'domed', label: 'Domed' },
+            { value: 'flat', label: 'Flat' },
+            { value: 'followMe', label: 'Follow-me', title: 'Concave dish: the pupil seems to follow the viewer' },
+          ]}
+          onChange={(v) => setFeatures({ eyeStyle: v })}
+        />
+        {f.eyeStyle === 'followMe' && <ParamSlider k="eyeConcavity" />}
+        <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
+      </Section>
+    </div>
+  )
+}
 
 export function ColorsPanel() {
   const colors = useStore((s) => s.design.colors)
+  const features = useStore((s) => s.design.features)
   const markings = useStore((s) => s.design.markings)
   const setColor = useStore((s) => s.setColor)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -158,7 +229,7 @@ export function ColorsPanel() {
     <div className="panel">
       <Section title="Colours">
         <div className="color-grid">
-          {COLOR_FIELDS.map((f) => (
+          {COLOR_FIELDS.filter((f) => !f.when || f.when(features)).map((f) => (
             <ColorField key={f.key} label={f.label} value={colors[f.key]} onStart={checkpoint} onChange={(v) => setColor(f.key, v)} />
           ))}
         </div>
@@ -198,6 +269,21 @@ export function ColorsPanel() {
                 </button>
               </div>
               <div className="muted small">{info.label}: {info.description}</div>
+              <select
+                className="marking-side"
+                value={m.side}
+                aria-label="Side"
+                onChange={(e) => {
+                  checkpoint()
+                  updateMarking(m.id, { side: e.target.value as MarkingSide })
+                }}
+              >
+                {SIDE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
               <Slider label={info.sizeLabel} value={m.size} min={0} max={1} step={0.01} display={m.size.toFixed(2)} onStart={checkpoint} onChange={(v) => updateMarking(m.id, { size: v })} />
               <Slider label={info.extentLabel} value={m.extent} min={0} max={1} step={0.01} display={m.extent.toFixed(2)} onStart={checkpoint} onChange={(v) => updateMarking(m.id, { extent: v })} />
             </div>

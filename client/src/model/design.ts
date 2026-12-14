@@ -9,6 +9,8 @@ export type MarkingType =
   | 'cheekPatch'
   | 'earTips'
 
+export type MarkingSide = 'both' | 'left' | 'right'
+
 export interface Marking {
   id: string
   type: MarkingType
@@ -19,6 +21,8 @@ export interface Marking {
   size: number
   /** Secondary control, 0..1 (extent / position / width). */
   extent: number
+  /** Which side of the head (the character's left/right) the marking appears on. */
+  side: MarkingSide
 }
 
 export interface DesignColors {
@@ -29,6 +33,25 @@ export interface DesignColors {
   iris: string
   sclera: string
   pupil: string
+  /** Iris colour of the right eye when heterochromia is on. */
+  irisRight: string
+  mouth: string
+  tongue: string
+  teeth: string
+}
+
+export type BaseType = 'foam' | 'printed'
+export type TeethStyle = 'none' | 'fangs' | 'full'
+export type EyeStyle = 'domed' | 'flat' | 'followMe'
+
+/** Construction options that are not continuous sliders. */
+export interface DesignFeatures {
+  baseType: BaseType
+  movingJaw: boolean
+  teeth: TeethStyle
+  tongue: boolean
+  eyeStyle: EyeStyle
+  heterochromia: boolean
 }
 
 export interface Design {
@@ -37,6 +60,7 @@ export interface Design {
   presetId?: string
   params: HeadParams
   colors: DesignColors
+  features: DesignFeatures
   markings: Marking[]
 }
 
@@ -103,6 +127,7 @@ export function createMarking(type: MarkingType, color = '#f4efe6'): Marking {
     color,
     size: 0.5,
     extent: 0.5,
+    side: 'both',
   }
 }
 
@@ -115,7 +140,20 @@ export function defaultColors(): DesignColors {
     iris: '#3f8fd1',
     sclera: '#ffffff',
     pupil: '#101010',
+    irisRight: '#7aa83f',
+    mouth: '#6e2a33',
+    tongue: '#d8707d',
+    teeth: '#f6f1e4',
   }
+}
+
+export function defaultFeatures(): DesignFeatures {
+  return { baseType: 'foam', movingJaw: false, teeth: 'none', tongue: false, eyeStyle: 'domed', heterochromia: false }
+}
+
+/** True when the left and right halves of the design are mirror images. */
+export function isSymmetric(design: Design): boolean {
+  return design.markings.every((m) => !m.enabled || m.side === 'both')
 }
 
 export function defaultDesign(): Design {
@@ -124,6 +162,7 @@ export function defaultDesign(): Design {
     name: 'Untitled head',
     params: defaultParams(),
     colors: defaultColors(),
+    features: defaultFeatures(),
     markings: [
       { ...createMarking('lowerFace', '#efe9df'), size: 0.45, extent: 0.5 },
     ],
@@ -153,6 +192,21 @@ export function sanitizeDesign(input: unknown): Design {
     iris: color(colorsIn.iris, dc.iris),
     sclera: color(colorsIn.sclera, dc.sclera),
     pupil: color(colorsIn.pupil, dc.pupil),
+    irisRight: color(colorsIn.irisRight, dc.irisRight),
+    mouth: color(colorsIn.mouth, dc.mouth),
+    tongue: color(colorsIn.tongue, dc.tongue),
+    teeth: color(colorsIn.teeth, dc.teeth),
+  }
+  const fIn = (src.features ?? {}) as Record<string, unknown>
+  const df = defaultFeatures()
+  const pick = <T extends string>(v: unknown, options: readonly T[], f: T): T => (options.includes(v as T) ? (v as T) : f)
+  const features: DesignFeatures = {
+    baseType: pick(fIn.baseType, ['foam', 'printed'] as const, df.baseType),
+    movingJaw: typeof fIn.movingJaw === 'boolean' ? fIn.movingJaw : df.movingJaw,
+    teeth: pick(fIn.teeth, ['none', 'fangs', 'full'] as const, df.teeth),
+    tongue: typeof fIn.tongue === 'boolean' ? fIn.tongue : df.tongue,
+    eyeStyle: pick(fIn.eyeStyle, ['domed', 'flat', 'followMe'] as const, df.eyeStyle),
+    heterochromia: typeof fIn.heterochromia === 'boolean' ? fIn.heterochromia : df.heterochromia,
   }
   const markings: Marking[] = Array.isArray(src.markings)
     ? (src.markings as unknown[])
@@ -170,6 +224,7 @@ export function sanitizeDesign(input: unknown): Design {
             color: color(m.color, '#f4efe6'),
             size: num(m.size, 0.5),
             extent: num(m.extent, 0.5),
+            side: pick(m.side, ['both', 'left', 'right'] as const, 'both'),
           }
         })
     : base.markings
@@ -179,6 +234,7 @@ export function sanitizeDesign(input: unknown): Design {
     presetId: typeof src.presetId === 'string' ? src.presetId : undefined,
     params: sanitizeParams(src.params as Record<string, unknown> | undefined),
     colors,
+    features,
     markings,
   }
 }

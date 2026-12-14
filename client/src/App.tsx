@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Viewport from './components/Viewport'
-import { ColorsPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
+import { ColorsPanel, FeaturesPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
 import PatternView from './components/PatternView'
+import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
 import { useStore, type CameraView, type SideTab } from './state/store'
 import { api } from './api/client'
@@ -11,6 +12,7 @@ import './App.css'
 const TABS: { id: SideTab; label: string }[] = [
   { id: 'presets', label: 'Presets' },
   { id: 'shape', label: 'Shape' },
+  { id: 'features', label: 'Features' },
   { id: 'colors', label: 'Colours' },
   { id: 'fit', label: 'Fit' },
 ]
@@ -79,6 +81,9 @@ function TopBar() {
         <button type="button" className={page === 'pattern' ? 'active' : ''} onClick={() => setPage('pattern')}>
           2 · Pattern
         </button>
+        <button type="button" className={page === 'print' ? 'active' : ''} onClick={() => setPage('print')}>
+          3 · 3D print
+        </button>
       </nav>
       <div className="spacer" />
       <button type="button" className="btn ghost" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
@@ -133,7 +138,9 @@ function DesignPage() {
   const setView = useStore((s) => s.setView)
   const setCamera = useStore((s) => s.setCamera)
   const setPage = useStore((s) => s.setPage)
-  const { scene, texture, eyeTexture, fit } = useHeadScene(design, view.mode, view.showSeams)
+  const printed = design.features.baseType === 'printed'
+  const paintMode = view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
+  const { scene, texture, eyeTexture, eyeTextureR, fit, mouthScene } = useHeadScene(design, paintMode, view.showSeams)
 
   return (
     <div className="design-page">
@@ -149,19 +156,27 @@ function DesignPage() {
         <div className="sidebar-scroll">
           {tab === 'presets' && <PresetsPanel />}
           {tab === 'shape' && <ShapePanel />}
+          {tab === 'features' && <FeaturesPanel />}
           {tab === 'colors' && <ColorsPanel />}
           {tab === 'fit' && <FitPanel fit={fit} />}
         </div>
       </aside>
       <main className="viewport">
-        <Viewport scene={scene} texture={texture} eyeTexture={eyeTexture} />
+        <Viewport
+          scene={scene}
+          texture={texture}
+          eyeTexture={eyeTexture}
+          eyeTextureR={eyeTextureR}
+          mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
+          baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
+        />
         <div className="view-toolbar">
           <div className="seg">
             <button type="button" className={view.mode === 'fur' ? 'active' : ''} onClick={() => setView({ mode: 'fur' })}>
               Fur
             </button>
-            <button type="button" className={view.mode === 'foam' ? 'active' : ''} onClick={() => setView({ mode: 'foam' })}>
-              Foam base
+            <button type="button" className={view.mode === 'base' ? 'active' : ''} onClick={() => setView({ mode: 'base' })}>
+              {printed ? 'Printed base' : 'Foam base'}
             </button>
           </div>
           <div className="seg">
@@ -183,6 +198,13 @@ function DesignPage() {
             ))}
           </div>
         </div>
+        {design.features.movingJaw && (
+          <label className="jaw-control" title="Preview only: how far the jaw is open">
+            <span>Jaw</span>
+            <input type="range" min={0} max={35} step={0.5} value={view.jawOpen} onChange={(e) => setView({ jawOpen: Number(e.target.value) })} />
+            <span className="jaw-value">{Math.round(view.jawOpen)}°</span>
+          </label>
+        )}
         {fit && (
           <div className={`fit-badge ${fit.status}`} onClick={() => setTab('fit')} role="button" tabIndex={0}>
             {fit.status === 'ok' ? 'Fit OK' : fit.status === 'tight' ? 'Fit: tight' : 'Fit: too small'} · {Math.round(fit.head.width)} × {Math.round(fit.head.height)} ×{' '}
@@ -230,7 +252,7 @@ export default function App() {
   return (
     <div className="app">
       <TopBar />
-      {page === 'design' ? <DesignPage /> : <PatternView />}
+      {page === 'design' ? <DesignPage /> : page === 'pattern' ? <PatternView /> : <PrintView />}
       {toast && <div className="toast">{toast}</div>}
     </div>
   )

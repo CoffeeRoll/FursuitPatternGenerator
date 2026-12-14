@@ -204,7 +204,7 @@ export class HeadModel {
     this.ear = { point: earPoint, normal: this.normal(zEar, earTheta), param: { z: zEar, theta: earTheta } }
 
     this.zStop = this.findStop()
-    const zm = this.eye.param.z + 0.04 * this.C
+    const zm = this.eye.param.z + 0.04 * this.C + p.mouthCornerOffset
     this.zMouthCorner = clamp(zm, this.zBack + 0.35 * (this.zFront - this.zBack), this.zStop - 12)
   }
 

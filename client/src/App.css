@@ -570,6 +570,30 @@ input[type='color'] {
 .fit-badge.collision {
   color: #9a2323;
 }
+.jaw-control {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+}
+.jaw-control input {
+  width: 140px;
+  accent-color: var(--accent);
+}
+.jaw-value {
+  min-width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .next-btn {
   position: absolute;
   right: 16px;
@@ -728,5 +752,98 @@ input[type='color'] {
   }
   .brand {
     display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- features */
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+.choice-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.choice-seg {
+  align-self: flex-start;
+  background: var(--bg, #f3f4f7);
+}
+.marking-side {
+  margin: 6px 0 2px;
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------- 3D print */
+.print-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+}
+.print-canvas {
+  position: relative;
+  height: min(68vh, 640px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.print-explode {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  width: 220px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.print-table th,
+.print-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.print-table td.num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.print-table tr.hl td {
+  background: #fff3e8;
+}
+.print-table .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-top: 3px;
+}
+.print-note {
+  background: #fff6e6;
+  border: 1px solid #f0d9a8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.print-note p {
+  margin: 0 0 8px;
+}
+@media (max-width: 1100px) {
+  .print-columns {
+    grid-template-columns: 1fr;
   }
 }

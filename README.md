@@ -10,11 +10,31 @@ splits the head into panels, flattens each panel and lays the pieces out on prin
   colour per marking.
 * **Foam base pieces**: the same panels without seam allowance, for a butt-joined, contact-cemented
   foam head. The eye and neck openings are cut out.
-* **Templates**: eye opening (mesh/buckram) and ear inserts.
+* **Templates**: eye opening (mesh/buckram) with iris and pupil guides, ear inserts, tongue insert
+  and teeth strips.
+* **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
 * A **tiled PDF** for home printers (Letter, Legal, Tabloid, A4, A3) or a single A0/plotter sheet.
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
 * A **1:1 SVG** for plotters, projectors and cutting machines, plus the raw pieces as JSON.
+
+Features (Features tab):
+
+* **Base construction.** A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
+  the 3D print page builds the shell with the chosen wall thickness and splits it into parts that
+  fit your printer. It also makes solid ears and eye lenses. Everything downloads as binary STL files in a ZIP.
+  The sewing pattern then leaves out the foam pieces.
+* **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
+  corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
+  and adds the mouth lining and tongue.
+* **Teeth** (none, fangs or a full set) and a **tongue**, sized by sliders.
+* **Eyes**: domed, flat or *follow-me* (a concave dish, painted on the inside). Optional
+  heterochromia (a different iris colour per eye).
+* **Asymmetry.** Each marking can sit on both sides, only the left or only the right. Mirror-image
+  pieces are still cut as pairs; anything else is cut once with a (left)/(right) label.
+* **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
+  cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
+  like any other.
 
 This version covers the head and face only.
 
@@ -51,9 +71,11 @@ cd client && npm test           # head model, regions, flattening, every preset 
 ```
 client/ (React 19 + three.js / react-three-fiber, Vite)
   model/      parametric head surface, ears, seam layout, markings, fit check
-  pattern/    meshing (cdt2d), LSCM + ARAP flattening, seam matching, piece annotation
-  render/     head/eye/ear meshes and painted textures for the viewport
-  workers/    pattern generation runs in a Web Worker
+  pattern/    meshing (Delaunator + Constrainautor), LSCM + ARAP flattening, seam matching,
+              piece annotation, auto-splitting, mouth/teeth pieces
+  print/      printable shell: thicken, plane split + capping, bed fitting, STL and ZIP writers
+  render/     head/eye/ear/mouth meshes, split head for the jaw, painted textures
+  workers/    pattern and print generation run in Web Workers
 src/FursuitDesigner.Patterns   (no web dependencies)
   Layout/     seam allowance (Clipper2), skyline packing, page tiling
   Pdf/        small dependency-free PDF 1.4 writer
@@ -82,6 +104,10 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    mirrored pairs.
 5. **Printing.** The server adds seam allowance, packs the pieces, chooses the page grid with the
    fewest printed pages and renders the PDF or SVG.
+6. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
+   It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
+   around every opening. Each part is cut by planes with flat caps until it fits the build volume
+   (in any axis-aligned orientation). Every part is checked to be watertight.
 
 ## Design notes and assumptions
 
@@ -93,3 +119,7 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.
 * Ears are built separately (outer back, inner ear and an insert template). They are not part of
   the head shell pattern.
+* The moving jaw hinge sits *Hinge position* mm behind the mouth corners. The throat fur stretches
+  when the jaw opens, so use a stretchy fur or add a gusset there.
+* Printed parts are exported in their assembled position. Lay each one on a flat cut face in
+  your slicer. The README in the ZIP lists the parts, their sizes and a rough PLA weight.

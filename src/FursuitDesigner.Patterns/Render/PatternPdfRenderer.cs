@@ -130,6 +130,20 @@ public static class PatternPdfRenderer
         page.Polygon(placed.CutOutline.Select(q => (q.X, q.Y))).StrokePath();
         foreach (var h in placed.CutHoles) page.Polygon(h.Select(q => (q.X, q.Y))).StrokePath();
 
+        // guide lines (dotted, thin)
+        if (p.Guides.Count > 0)
+        {
+            page.LineWidth(0.2).Stroke(0.35, 0.35, 0.55).Dash(0.8, 0.8);
+            foreach (var g in p.Guides.Where(g => g.Count > 1))
+            {
+                var first = placed.ToSheet(g[0]);
+                page.MoveTo(first.X, first.Y);
+                foreach (var q in g.Skip(1).Select(placed.ToSheet)) page.LineTo(q.X, q.Y);
+                page.StrokePath();
+            }
+            page.NoDash();
+        }
+
         // notches
         page.LineWidth(0.45).Stroke(0, 0, 0);
         foreach (var n in p.Notches)

@@ -23,7 +23,7 @@ public static class PatternSvgRenderer
         var sb = new StringBuilder();
         sb.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{N(width)}mm\" height=\"{N(height)}mm\" viewBox=\"0 0 {N(width)} {N(height)}\" font-family=\"Helvetica, Arial, sans-serif\">\n");
         sb.Append($"<title>{Esc(request.Title)}</title>\n");
-        sb.Append("<style>.cut{fill-rule:evenodd;stroke:#000;stroke-width:0.4;stroke-linejoin:round}.seam{fill:none;stroke:#444;stroke-width:0.25;stroke-dasharray:2 1.2}.notch{stroke:#000;stroke-width:0.45}.grid{fill:none;stroke:#3355bb;stroke-width:0.3;stroke-dasharray:4 3;opacity:.5}.lbl{font-size:3.2px;text-anchor:middle;fill:#111}.name{font-size:3.6px;font-weight:bold;text-anchor:middle}.seamlbl{font-size:3.4px;font-weight:bold;text-anchor:middle;fill:#c0101a}.edge{font-size:2.2px;text-anchor:middle;fill:#552255}</style>\n");
+        sb.Append("<style>.cut{fill-rule:evenodd;stroke:#000;stroke-width:0.4;stroke-linejoin:round}.seam{fill:none;stroke:#444;stroke-width:0.25;stroke-dasharray:2 1.2}.notch{stroke:#000;stroke-width:0.45}.guide{fill:none;stroke:#556;stroke-width:0.2;stroke-dasharray:0.8 0.8}.grid{fill:none;stroke:#3355bb;stroke-width:0.3;stroke-dasharray:4 3;opacity:.5}.lbl{font-size:3.2px;text-anchor:middle;fill:#111}.name{font-size:3.6px;font-weight:bold;text-anchor:middle}.seamlbl{font-size:3.4px;font-weight:bold;text-anchor:middle;fill:#c0101a}.edge{font-size:2.2px;text-anchor:middle;fill:#552255}</style>\n");
         sb.Append($"<text x=\"10\" y=\"12\" font-size=\"7\" font-weight=\"bold\">{Esc(request.Title)}</text>\n");
         double oy = 20;
         foreach (var section in layout.Sections)
@@ -78,6 +78,11 @@ public static class PatternSvgRenderer
         {
             var seam = PathD(p.Outline.Select(placed.ToSheet)) + string.Concat(p.Holes.Select(h => PathD(h.Select(placed.ToSheet))));
             sb.Append($"<path class=\"seam\" d=\"{seam}\"/>\n");
+        }
+        foreach (var guide in p.Guides.Where(gl => gl.Count > 1))
+        {
+            var d = string.Concat(guide.Select(placed.ToSheet).Select((q, i) => $"{(i == 0 ? "M" : "L")}{N(q.X)} {N(q.Y)}"));
+            sb.Append($"<path class=\"guide\" d=\"{d}\"/>\n");
         }
         foreach (var n in p.Notches)
         {

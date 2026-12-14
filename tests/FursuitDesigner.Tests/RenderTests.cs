@@ -84,4 +84,24 @@ public class RenderTests
         Assert.EndsWith("mm", root.Attribute("width")!.Value);
         Assert.EndsWith("mm", root.Attribute("height")!.Value);
     }
+
+    [Fact]
+    public void GuideLinesAreDrawnButNotCut()
+    {
+        var req = TestData.Request(2);
+        var piece = req.Pieces[0];
+        piece.Guides = [TestData.Circle(30, 30, 10, 24)];
+        var layout = LayoutEngine.Compute(req);
+        // guides never change the cut line
+        var cutBefore = LayoutEngine.CutPaths(piece).Outline.Count;
+        Assert.Equal(cutBefore, LayoutEngine.CutPaths(TestData.Piece(piece.Id, piece.Group, piece.Outline)).Outline.Count);
+
+        var svg = XDocument.Parse(PatternSvgRenderer.Render(req, layout));
+        var guides = svg.Descendants().Where(e => e.Name.LocalName == "path" && (string?)e.Attribute("class") == "guide").ToList();
+        Assert.Single(guides);
+        Assert.StartsWith("M", guides[0].Attribute("d")!.Value);
+
+        var pdf = PatternPdfRenderer.Render(req, layout);
+        Assert.StartsWith("%PDF", Latin1(pdf));
+    }
 }

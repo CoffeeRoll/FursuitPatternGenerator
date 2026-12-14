@@ -3,8 +3,10 @@ import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
 import type { HeadModel } from '../model/headModel'
 
+export type ViewMode = 'fur' | 'foam' | 'printed'
+
 export interface PaintOptions {
-  mode: 'fur' | 'foam'
+  mode: ViewMode
   showSeams: boolean
   size?: number
 }
@@ -54,8 +56,8 @@ export function paintHeadTexture(
   const H = canvas.height
   const ctx = canvas.getContext('2d') as Ctx
   ctx.clearRect(0, 0, W, H)
-  const list: Region[] = opts.mode === 'fur' ? regions.fur : regions.foam
-  const baseFill = opts.mode === 'fur' ? design.colors.base : '#e3cf6a'
+  const list: Region[] = opts.mode === 'fur' ? regions.fur : opts.mode === 'foam' ? regions.foam : []
+  const baseFill = opts.mode === 'fur' ? design.colors.base : opts.mode === 'foam' ? '#e3cf6a' : '#c3c8d1'
   ctx.fillStyle = baseFill
   ctx.fillRect(0, 0, W, H)
   for (const r of list) {
@@ -68,17 +70,23 @@ export function paintHeadTexture(
     // mouth line
     ctx.strokeStyle = 'rgba(20,14,12,0.55)'
     ctx.lineWidth = Math.max(2, W / 700)
-    const tm = regions.seamKey.thetaMouth
+    const toXY = (u: number, v: number): [number, number] => [((u + Math.PI) / (2 * Math.PI)) * W, v * H]
     for (const side of [1, -1]) {
       ctx.beginPath()
-      const steps = 40
-      const v0 = 0
-      const v1 = model.vOfZ(model.zMouthCorner + 6)
-      for (let i = 0; i <= steps; i++) {
-        const v = v0 + ((v1 - v0) * i) / steps
-        const x = ((side * tm + Math.PI) / (2 * Math.PI)) * W
-        if (i === 0) ctx.moveTo(x, v * H)
-        else ctx.lineTo(x, v * H)
+      if (design.features.movingJaw) {
+        regions.lip.forEach(([u, v], i) => {
+          const [x, y] = toXY(side * u, v)
+          if (i === 0) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        })
+      } else {
+        const tm = regions.seamKey.thetaMouth
+        const v1 = model.vOfZ(model.zMouthCorner + 6)
+        for (let i = 0; i <= 40; i++) {
+          const [x, y] = toXY(side * tm, (v1 * i) / 40)
+          if (i === 0) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        }
       }
       ctx.stroke()
     }
@@ -100,7 +108,13 @@ export function paintHeadTexture(
   }
 }
 
-export function paintEyeTexture(canvas: HTMLCanvasElement | OffscreenCanvas, design: Design, a: number, b: number) {
+export function paintEyeTexture(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  design: Design,
+  a: number,
+  b: number,
+  iris: string = design.colors.iris,
+) {
   const S = canvas.width
   const ctx = canvas.getContext('2d') as Ctx
   const R = Math.max(a, b)
@@ -112,9 +126,9 @@ export function paintEyeTexture(canvas: HTMLCanvasElement | OffscreenCanvas, des
   const cx = c
   const cy = c
   const g = ctx.createRadialGradient(cx, cy, ir * 0.2, cx, cy, ir)
-  g.addColorStop(0, shade(design.colors.iris, 1.25))
-  g.addColorStop(0.75, design.colors.iris)
-  g.addColorStop(1, shade(design.colors.iris, 0.55))
+  g.addColorStop(0, shade(iris, 1.25))
+  g.addColorStop(0.75, iris)
+  g.addColorStop(1, shade(iris, 0.55))
   ctx.fillStyle = g
   ctx.beginPath()
   ctx.arc(cx, cy, ir, 0, Math.PI * 2)
@@ -123,10 +137,13 @@ export function paintEyeTexture(canvas: HTMLCanvasElement | OffscreenCanvas, des
   ctx.beginPath()
   ctx.arc(cx, cy, ir * 0.48, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'
-  ctx.beginPath()
-  ctx.arc(cx - ir * 0.35, cy - ir * 0.38, ir * 0.18, 0, Math.PI * 2)
-  ctx.fill()
+  // Follow-me eyes get their highlight from the real lighting of the dish.
+  if (design.features.eyeStyle !== 'followMe') {
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'
+    ctx.beginPath()
+    ctx.arc(cx - ir * 0.35, cy - ir * 0.38, ir * 0.18, 0, Math.PI * 2)
+    ctx.fill()
+  }
 }
 
 function shade(hex: string, f: number): string {

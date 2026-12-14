@@ -13,7 +13,9 @@ import {
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { MeshArrays } from '../render/headGeometry'
 import { useStore, type CameraView } from '../state/store'
-import type { HeadScene } from '../hooks/useHeadScene'
+import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
+import { poseMesh } from '../render/splitHead'
+import { DEG } from '../geometry/vec'
 
 function useGeometry(mesh: MeshArrays) {
   const geom = useMemo(() => new BufferGeometry(), [])
@@ -100,9 +102,50 @@ function CameraRig() {
   return null
 }
 
-export default function Viewport({ scene, texture, eyeTexture }: { scene: HeadScene; texture: Texture; eyeTexture: Texture }) {
+function MouthParts({ mouthScene, angle, wireframe }: { mouthScene: MouthScene; angle: number; wireframe: boolean }) {
+  const posed = useMemo(
+    () => mouthScene.parts.map((p) => ({ ...p, mesh: p.jaw ? poseMesh(p.mesh, mouthScene.mouth.hinge, angle) : p.mesh })),
+    [mouthScene, angle],
+  )
+  return (
+    <>
+      {posed.map((p, i) => (
+        <Part key={i} mesh={p.mesh} color={p.color} roughness={0.7} wireframe={wireframe} />
+      ))}
+    </>
+  )
+}
+
+function SplitHeadMeshes({ mouthScene, angle, texture, wireframe, ghost }: { mouthScene: MouthScene; angle: number; texture: Texture; wireframe: boolean; ghost: boolean }) {
+  const split = mouthScene.split!
+  const upper = useMemo(() => poseMesh(split.upper, mouthScene.mouth.hinge, angle, split.upperWeights), [split, mouthScene, angle])
+  const jaw = useMemo(() => poseMesh(split.jaw, mouthScene.mouth.hinge, angle), [split, mouthScene, angle])
+  return (
+    <>
+      <Head mesh={upper} texture={texture} wireframe={wireframe} ghost={ghost} />
+      <Head mesh={jaw} texture={texture} wireframe={wireframe} ghost={ghost} />
+    </>
+  )
+}
+
+export default function Viewport({
+  scene,
+  texture,
+  eyeTexture,
+  eyeTextureR,
+  mouthScene,
+  baseColor,
+}: {
+  scene: HeadScene
+  texture: Texture
+  eyeTexture: Texture
+  eyeTextureR: Texture
+  mouthScene: MouthScene | null
+  baseColor: string
+}) {
   const view = useStore((s) => s.view)
   const ghost = view.showWearer
+  const angle = mouthScene?.split ? view.jawOpen * DEG : 0
   return (
     <Canvas
       shadows
@@ -116,18 +159,23 @@ export default function Viewport({ scene, texture, eyeTexture }: { scene: HeadSc
       <directionalLight position={[-500, 200, -300]} intensity={0.8} />
       <directionalLight position={[0, -300, 500]} intensity={0.35} />
       <group>
-        <Head mesh={scene.head} texture={texture} wireframe={view.wireframe} ghost={ghost} />
+        {angle > 0 && mouthScene?.split ? (
+          <SplitHeadMeshes mouthScene={mouthScene} angle={angle} texture={texture} wireframe={view.wireframe} ghost={ghost} />
+        ) : (
+          <Head mesh={scene.head} texture={texture} wireframe={view.wireframe} ghost={ghost} />
+        )}
         {view.mode === 'fur' && (
           <>
             <Part mesh={scene.eyeL} map={eyeTexture} roughness={0.25} wireframe={view.wireframe} />
-            <Part mesh={scene.eyeR} map={eyeTexture} roughness={0.25} wireframe={view.wireframe} />
+            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={0.25} wireframe={view.wireframe} />
+            {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}
         {scene.earsL.map((e, i) => (
-          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'foam' ? '#e3cf6a' : e.color} wireframe={view.wireframe} />
+          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} />
         ))}
         {scene.earsR.map((e, i) => (
-          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'foam' ? '#e3cf6a' : e.color} wireframe={view.wireframe} />
+          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} />
         ))}
         {ghost && <Wearer scene={scene} />}
       </group>

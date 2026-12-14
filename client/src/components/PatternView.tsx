@@ -63,6 +63,9 @@ function PieceSvg({ piece, place, highlight }: { piece: PatternPiece; place: Lay
     <g className={`pv-piece ${highlight ? 'hl' : ''}`}>
       <path d={cut} fill={fill} fillOpacity={piece.group === 'fur' ? 0.35 : 1} fillRule="evenodd" stroke="#111" strokeWidth={0.6} />
       {piece.seamAllowance > 0 && <path d={seam} fill="none" stroke="#333" strokeWidth={0.35} strokeDasharray="2 1.2" />}
+      {piece.guides?.map((g, i) => (
+        <path key={`g${i}`} d={g.map(([x, y], k) => { const [a, b] = T(x, y); return `${k ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}` }).join('')} fill="none" stroke="#556" strokeWidth={0.3} strokeDasharray="1 1" />
+      ))}
       {piece.notches.map((n, i) => {
         const [x, y] = T(n.x, n.y)
         const len = piece.seamAllowance + 2.5
@@ -143,7 +146,11 @@ export default function PatternView() {
     const { design: d, pattern: p } = useStore.getState()
     setPatternState({ busy: true, error: null })
     try {
-      const result = await generatePattern(d, { seamAllowance: p.settings.seamAllowance, quality: p.settings.quality })
+      const result = await generatePattern(d, {
+        seamAllowance: p.settings.seamAllowance,
+        quality: p.settings.quality,
+        autoSplit: p.settings.autoSplit,
+      })
       setPatternState({ result, designKey: designKey(d), busy: false, layout: null })
     } catch (e) {
       setPatternState({ busy: false, error: (e as Error).message })
@@ -219,6 +226,23 @@ export default function PatternView() {
                 <option value="fine">Fine (slow)</option>
               </select>
             </label>
+            <Toggle
+              label="Split pieces that need a lot of stretch"
+              checked={settings.autoSplit > 0}
+              onChange={(v) => setSettings({ autoSplit: v ? 0.12 : 0 })}
+            />
+            {settings.autoSplit > 0 && (
+              <Slider
+                label="Split above"
+                value={settings.autoSplit}
+                min={0.06}
+                max={0.3}
+                step={0.01}
+                display={`${Math.round(settings.autoSplit * 100)}% stretch`}
+                onChange={(v) => setSettings({ autoSplit: v })}
+              />
+            )}
+            <p className="muted small">Changes here apply when you regenerate.</p>
           </Section>
           <Section title="Printing">
             <label className="field">
@@ -259,8 +283,12 @@ export default function PatternView() {
           </Section>
           <Section title="Include">
             <Toggle label="Fur pieces" checked={settings.groups.fur} onChange={(v) => setSettings({ groups: { ...settings.groups, fur: v } })} />
-            <Toggle label="Foam base pieces" checked={settings.groups.foam} onChange={(v) => setSettings({ groups: { ...settings.groups, foam: v } })} />
-            <Toggle label="Templates (eyes, ear inserts)" checked={settings.groups.template} onChange={(v) => setSettings({ groups: { ...settings.groups, template: v } })} />
+            {design.features.baseType === 'foam' ? (
+              <Toggle label="Foam base pieces" checked={settings.groups.foam} onChange={(v) => setSettings({ groups: { ...settings.groups, foam: v } })} />
+            ) : (
+              <p className="muted small">3D-printed base: no foam pieces. Get the printable parts on the 3D print page.</p>
+            )}
+            <Toggle label="Templates (eyes, ear inserts, teeth)" checked={settings.groups.template} onChange={(v) => setSettings({ groups: { ...settings.groups, template: v } })} />
           </Section>
           <Section title="Download">
             <button type="button" className="btn primary wide" disabled={!request || !!downloading} onClick={() => download('pdf')}>

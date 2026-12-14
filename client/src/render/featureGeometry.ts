@@ -1,6 +1,6 @@
 import type { HeadModel } from '../model/headModel'
 import { EarModel } from '../model/earModel'
-import type { Design } from '../model/design'
+import type { Design, EyeStyle } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
 import { buildParamMesh, type MeshArrays } from './headGeometry'
 
@@ -10,8 +10,17 @@ export interface EyeMesh {
   b: number
 }
 
-/** Domed eye insert filling the eye opening (left eye; mirror for right). */
-export function buildEyeMesh(model: HeadModel): EyeMesh {
+/** Surface offset of the eye insert at radius r (0 centre .. 1 rim), mm along the normal. */
+export function eyeProfile(model: HeadModel, style: EyeStyle, r: number): number {
+  const e = model.eye
+  const rr = Math.min(1, r)
+  if (style === 'flat') return -1.2
+  if (style === 'followMe') return -model.p.eyeConcavity * (1 - rr * rr) - 1.2
+  return 0.14 * Math.min(e.a, e.b) * (1 - rr * rr) - 1.2
+}
+
+/** Eye insert filling the eye opening (left eye; mirror for right): domed, flat or a concave follow-me dish. */
+export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMesh {
   const e = model.eye
   const nt = 64
   const nr = 10
@@ -20,7 +29,6 @@ export function buildEyeMesh(model: HeadModel): EyeMesh {
   const R = Math.max(e.a, e.b)
   const positions = new Float32Array(cols * rows * 3)
   const uvs = new Float32Array(cols * rows * 2)
-  const dome = 0.14 * Math.min(e.a, e.b)
   for (let i = 0; i < cols; i++) {
     const t = (2 * Math.PI * i) / nt
     const [X, Y] = model.eyeShape(t)
@@ -33,7 +41,7 @@ export function buildEyeMesh(model: HeadModel): EyeMesh {
       const q = add(add(e.center, scale(e.e1, lx)), scale(e.e2, ly))
       guess = model.project(q, guess, 10)
       const sp = model.point(guess.z, guess.theta)
-      const p: Vec3 = add(sp, scale(e.normal, dome * (1 - r * r) - 1.2))
+      const p: Vec3 = add(sp, scale(e.normal, eyeProfile(model, style, r)))
       const o = (j * cols + i) * 3
       positions.set(p, o)
       uvs[(j * cols + i) * 2] = 0.5 + lx / (2 * R)
@@ -61,10 +69,10 @@ export interface EarPart {
 }
 
 /** Ear shells for the left ear in world space, split by colour. */
-export function buildEarParts(model: HeadModel, design: Design): EarPart[] {
+export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
   const ear = new EarModel(design.params)
   const T = ear.transform(model)
-  const tip = design.markings.find((m) => m.enabled && m.type === 'earTips')
+  const tip = earTipFor(design, side)
   const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
   const innerTip = !!tip && tip.extent >= 0.5
   const parts: EarPart[] = []
@@ -83,6 +91,11 @@ export function buildEarParts(model: HeadModel, design: Design): EarPart[] {
   add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar)
   if (innerTip && tip) add('inner', tipStart, 1, tip.color)
   return parts
+}
+
+/** The ear-tip marking that applies to one ear, if any. */
+export function earTipFor(design: Design, side: 'left' | 'right') {
+  return design.markings.find((m) => m.enabled && m.type === 'earTips' && (m.side === 'both' || m.side === side))
 }
 
 /** Mirror a mesh across X (for the right eye / ear), fixing triangle winding. */

@@ -89,3 +89,37 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
     </label>
   )
 }
+
+/** Segmented choice between a few labelled options. */
+export function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: T
+  options: { value: T; label: string; title?: string }[]
+  onChange: (v: T) => void
+}) {
+  return (
+    <div className="choice">
+      <span className="choice-label">{label}</span>
+      <div className="seg choice-seg" role="radiogroup" aria-label={label}>
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            className={value === o.value ? 'active' : ''}
+            title={o.title}
+            onClick={() => onChange(o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

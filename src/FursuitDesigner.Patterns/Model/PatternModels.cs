@@ -39,6 +39,8 @@ public sealed class PatternPiece
     public List<PatternNotch> Notches { get; set; } = [];
     public List<PatternLabel> Labels { get; set; } = [];
     public PatternArrow? Arrow { get; set; }
+    /// <summary>Reference lines drawn thin and dotted (iris, lip line); never cut.</summary>
+    public List<List<Pt>> Guides { get; set; } = [];
     public Pt Anchor { get; set; }
     public List<string> Info { get; set; } = [];
 }

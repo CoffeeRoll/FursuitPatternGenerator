@@ -1,4 +1,6 @@
 import cdt2d from 'cdt2d'
+import Delaunator from 'delaunator'
+import Constrainautor from '@kninnug/constrainautor'
 import type { Polygon } from 'polygon-clipping'
 import type { Vec3 } from '../geometry/vec'
 import { pointInPoly } from '../model/regions'
@@ -24,6 +26,73 @@ function median(xs: number[]): number {
   if (!xs.length) return 1
   const s = xs.slice().sort((a, b) => a - b)
   return s[Math.floor(s.length / 2)]
+}
+
+/**
+ * Constrained Delaunay triangulation keeping the triangles for which `inside`
+ * is true. Delaunator + Constrainautor is far faster than cdt2d on large
+ * inputs; cdt2d remains as a fallback for degenerate input.
+ */
+export function constrainedTriangles(
+  points: [number, number][],
+  edges: [number, number][],
+  inside: (i: number, j: number, k: number) => boolean,
+  /** Skip constraints that cannot be inserted (e.g. self-touching loops) instead of failing. */
+  lenient = false,
+): [number, number, number][] {
+  // Constrainautor needs unique points (and chokes on near-duplicates, so
+  // points closer than ~1e-6 of the coordinate scale are merged).
+  let span = 0
+  for (const [x, y] of points) span = Math.max(span, Math.abs(x), Math.abs(y))
+  const q = 1e6 / Math.max(span, 1e-9)
+  const uniq = new Map<string, number>()
+  const remap = new Int32Array(points.length)
+  const upts: [number, number][] = []
+  const back: number[] = []
+  points.forEach((p, i) => {
+    const key = `${Math.round(p[0] * q)},${Math.round(p[1] * q)}`
+    const e = uniq.get(key)
+    if (e === undefined) {
+      uniq.set(key, upts.length)
+      remap[i] = upts.length
+      back.push(i)
+      upts.push(p)
+    } else remap[i] = e
+  })
+  try {
+    const del = Delaunator.from(upts)
+    const con = new Constrainautor(del)
+    for (const [a, b] of edges) {
+      const ra = remap[a]
+      const rb = remap[b]
+      if (ra === rb) continue
+      if (!lenient) con.constrainOne(ra, rb)
+      else {
+        try {
+          con.constrainOne(ra, rb)
+        } catch {
+          // leave this edge unconstrained
+        }
+      }
+    }
+    const out: [number, number, number][] = []
+    const T = del.triangles
+    for (let t = 0; t < T.length; t += 3) {
+      const i = back[T[t]]
+      const j = back[T[t + 1]]
+      const k = back[T[t + 2]]
+      if (inside(i, j, k)) out.push([i, j, k])
+    }
+    return out
+  } catch {
+    try {
+      const uedges = edges.map(([a, b]) => [remap[a], remap[b]] as [number, number]).filter(([a, b]) => a !== b)
+      const tris = cdt2d(upts, uedges, { exterior: false }) as [number, number, number][]
+      return tris.map(([i, j, k]) => [back[i], back[j], back[k]] as [number, number, number]).filter(([i, j, k]) => inside(i, j, k))
+    } catch {
+      return []
+    }
+  }
 }
 
 export function meshPolygon(
@@ -101,7 +170,7 @@ export function meshPolygon(
   const rowStep = hi / Math.max(SV, 1e-6)
   let row = 0
   for (let v = minV + rowStep * 0.5; v < maxV; v += rowStep, row++) {
-    let u = minU + (row % 2 ? 0.5 : 0) * (hi / Math.max(SU, 1e-6))
+    let u = minU + (row % 2 ? 0.75 : 0.25) * (hi / Math.max(SU, 1e-6))
     let guard = 0
     while (u < maxU && guard++ < 4000) {
       const [lu, lv] = scaleAt(u, v)
@@ -110,10 +179,19 @@ export function meshPolygon(
         // distance to boundary in local metric
         let ok = true
         const thr2 = (0.6 * hi) ** 2
-        for (let k = 0; k < bnd.length; k++) {
-          const dx = (bnd[k][0] - u) * lu
-          const dy = (bnd[k][1] - v) * lv
-          if (dx * dx + dy * dy < thr2) {
+        for (const [ea, eb] of edges) {
+          // distance to the boundary segment, in the local metric
+          const ax = (bnd[ea][0] - u) * lu
+          const ay = (bnd[ea][1] - v) * lv
+          const bx = (bnd[eb][0] - u) * lu
+          const by = (bnd[eb][1] - v) * lv
+          const dx = bx - ax
+          const dy = by - ay
+          const l2 = dx * dx + dy * dy
+          const t = l2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0
+          const cx = ax + t * dx
+          const cy = ay + t * dy
+          if (cx * cx + cy * cy < thr2) {
             ok = false
             break
           }
@@ -126,7 +204,11 @@ export function meshPolygon(
 
   // 4. Constrained Delaunay in a roughly isotropic space
   const scaled = pts.map(([u, v]) => [u * SU, v * SV] as [number, number])
-  const tris = cdt2d(scaled, edges, { exterior: false })
+  const tris = constrainedTriangles(scaled, edges, (i, j, k) => {
+    const cu = (pts[i][0] + pts[j][0] + pts[k][0]) / 3
+    const cv = (pts[i][1] + pts[j][1] + pts[k][1]) / 3
+    return pointInPoly(cu, cv, poly)
+  })
 
   // 5. Orient + map to 3D + weld
   const pos3 = pts.map(([u, v]) => F(u, v))

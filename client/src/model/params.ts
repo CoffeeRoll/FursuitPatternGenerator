@@ -43,6 +43,7 @@ export interface HeadParams {
   eyeDepth: number
   irisSize: number
   browRidge: number
+  eyeConcavity: number
 
   // Cheeks
   cheekSize: number
@@ -50,6 +51,15 @@ export interface HeadParams {
   cheekHeight: number
   cheekForward: number
   cheekTuft: number
+
+  // Mouth (moving jaw, teeth, tongue)
+  mouthCornerOffset: number
+  mouthDepth: number
+  jawHingeBack: number
+  toothSize: number
+  fangSize: number
+  tongueLength: number
+  tongueWidth: number
 
   // Ears
   earHeight: number
@@ -84,7 +94,7 @@ export interface ParamDef {
   hint?: string
 }
 
-export type ParamGroup = 'head' | 'muzzle' | 'nose' | 'eyes' | 'cheeks' | 'ears' | 'fit'
+export type ParamGroup = 'head' | 'muzzle' | 'nose' | 'eyes' | 'cheeks' | 'mouth' | 'ears' | 'fit'
 
 export const PARAM_GROUPS: { id: ParamGroup; label: string }[] = [
   { id: 'head', label: 'Head' },
@@ -92,6 +102,7 @@ export const PARAM_GROUPS: { id: ParamGroup; label: string }[] = [
   { id: 'nose', label: 'Nose' },
   { id: 'eyes', label: 'Eyes & Brow' },
   { id: 'cheeks', label: 'Cheeks' },
+  { id: 'mouth', label: 'Mouth, Teeth & Tongue' },
   { id: 'ears', label: 'Ears' },
   { id: 'fit', label: 'Fit & Construction' },
 ]
@@ -144,12 +155,21 @@ export const PARAM_DEFS: ParamDef[] = [
   d('eyeDepth', 'Socket depth', 'eyes', -10, 20, 3, 0.5, 'mm'),
   d('irisSize', 'Iris size', 'eyes', 0.2, 0.95, 0.6, 0.01),
   d('browRidge', 'Brow ridge', 'eyes', 0, 30, 7, 0.5, 'mm'),
+  d('eyeConcavity', 'Follow-me depth', 'eyes', 3, 25, 9, 0.5, 'mm', 'How deep the concave eye dish is (follow-me eyes only)'),
 
   d('cheekSize', 'Fullness', 'cheeks', 0, 70, 22, 1, 'mm'),
   d('cheekSpread', 'Spread', 'cheeks', 40, 140, 80, 1, 'mm'),
   d('cheekHeight', 'Height', 'cheeks', -120, 30, -45, 1, 'mm'),
   d('cheekForward', 'Forward position', 'cheeks', 0, 1, 0.5, 0.01),
   d('cheekTuft', 'Cheek tufts', 'cheeks', 0, 1, 0, 0.01, undefined, 'Swept-back points for fox / cat ruffs'),
+
+  d('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+)'),
+  d('mouthDepth', 'Mouth depth', 'mouth', 8, 70, 30, 1, 'mm', 'How deep the lower mouth lining sags (moving jaw)'),
+  d('jawHingeBack', 'Hinge position', 'mouth', 10, 140, 55, 1, 'mm', 'Distance of the jaw hinge behind the mouth corner'),
+  d('toothSize', 'Tooth size', 'mouth', 4, 25, 9, 0.5, 'mm'),
+  d('fangSize', 'Fang size', 'mouth', 8, 45, 20, 0.5, 'mm'),
+  d('tongueLength', 'Tongue length', 'mouth', 0.3, 1, 0.7, 0.01, undefined, 'Fraction of the mouth length'),
+  d('tongueWidth', 'Tongue width', 'mouth', 0.3, 0.95, 0.65, 0.01, undefined, 'Fraction of the mouth width'),
 
   d('earHeight', 'Height', 'ears', 40, 280, 125, 1, 'mm'),
   d('earWidth', 'Width', 'ears', 40, 170, 90, 1, 'mm'),

@@ -40,6 +40,13 @@ export interface HeadRegions {
   neck: MultiPolygon
   /** Polylines (u, v) of every seam, for drawing on the 3D model. */
   seamKey: SeamKey
+  /** Moving jaw only: the lower jaw region (it separates from the head along the lip line). */
+  jaw: { L: Polygon; R: Polygon } | null
+  /**
+   * Upper lip line for the left side in (u, v), from the mouth corner to the
+   * centre under the nose. With a moving jaw this is where the head and jaw part.
+   */
+  lip: [number, number][]
 }
 
 export interface SeamKey {
@@ -178,7 +185,7 @@ export function polyArea3D(model: HeadModel, poly: Polygon, res = 20): number {
 }
 
 /** An ellipse drawn on the surface around a parameter point, as a ring in (u, v). */
-function surfaceEllipse(
+export function surfaceEllipse(
   model: HeadModel,
   center: SurfaceParam,
   e1: Vec3,
@@ -457,6 +464,58 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
   }
 }
 
+// ---------------------------------------------------------- mouth
+/** v of the nose outline at angle theta (0..pi), interpolated along the ring. */
+function noseOutlineV(nose: MultiPolygon, theta: number): number {
+  const pts = nose[0][0].filter(([u]) => u >= 0).slice().sort((a, b) => a[0] - b[0])
+  // drop the [pi, 0] corner of the band ring
+  const outline = pts.filter(([u, v]) => !(u >= Math.PI - 1e-9 && v === 0))
+  if (!outline.length) return 0.02
+  if (theta <= outline[0][0]) return outline[0][1]
+  for (let i = 1; i < outline.length; i++) {
+    const [u0, v0] = outline[i - 1]
+    const [u1, v1] = outline[i]
+    if (theta <= u1) return u1 - u0 > 1e-12 ? lerp(v0, v1, (theta - u0) / (u1 - u0)) : v1
+  }
+  return outline[outline.length - 1][1]
+}
+
+/** Upper lip line (left side) in (u, v): along the mouth seam, then under the nose. */
+export function buildLip(model: HeadModel, key: SeamKey, nose: MultiPolygon): [number, number][] {
+  const tMo = key.thetaMouth
+  const vCorner = model.vOfZ(model.zMouthCorner)
+  const vNoseAtMouth = noseOutlineV(nose, tMo)
+  const out: [number, number][] = []
+  const n = 24
+  for (let i = 0; i <= n; i++) out.push([tMo, lerp(vCorner, vNoseAtMouth, i / n)])
+  const under = nose[0][0]
+    .filter(([u, v]) => u > tMo + 1e-6 && u < Math.PI - 1e-9 && v > 0)
+    .slice()
+    .sort((a, b) => a[0] - b[0])
+  for (const p of under) out.push([p[0], p[1]])
+  out.push([Math.PI, noseOutlineV(nose, Math.PI)])
+  return out
+}
+
+/** Lower jaw region (left side): the jaw panel below the lip line. */
+function buildJawRegion(model: HeadModel, key: SeamKey, lip: [number, number][]): Polygon {
+  const vCorner = model.vOfZ(model.zMouthCorner)
+  const ring: Ring = lip.map(([u, v]) => [u, v] as [number, number])
+  ring.push([Math.PI, vCorner])
+  // (the ring closes back to lip[0], the mouth corner)
+  void key
+  // orient counter-clockwise like the other panels
+  const r = ringArea(ring.concat([ring[0]])) < 0 ? ring.slice().reverse() : ring
+  r.push([r[0][0], r[0][1]])
+  return [r]
+}
+
+function sideMask(side: 'left' | 'right'): MultiPolygon {
+  const u0 = side === 'left' ? 0 : -Math.PI - 0.01
+  const u1 = side === 'left' ? Math.PI + 0.01 : 0
+  return [[[[u0, -0.01], [u1, -0.01], [u1, 1.01], [u0, 1.01], [u0, -0.01]]]]
+}
+
 // ---------------------------------------------------------- assembly
 const MIN_PIECE_AREA = 120 // mm^2
 
@@ -477,6 +536,29 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
   const eyeR = mirrorRing(eyeL)
   const nose = buildNose(model)
   const neck = buildNeck(model)
+  const lip = buildLip(model, key, nose)
+
+  // Moving jaw: the jaw panel stops at the lip line under the nose; the part of
+  // the nose base it used to cover moves to the muzzle side panel.
+  let jaw: HeadRegions['jaw'] = null
+  if (design.features.movingJaw) {
+    const jL = buildJawRegion(model, key, lip)
+    jaw = { L: jL, R: mirrorPoly(jL) }
+    for (const pnl of panels) {
+      if (pnl.side === 'C') continue
+      const j = pnl.side === 'L' ? jL : jaw.R
+      if (pnl.id === 'muzzleSide') {
+        const jawPanel = panels.find((q) => q.id === 'jaw' && q.side === pnl.side)!
+        const extra = polygonClipping.difference(jawPanel.poly, j)
+        const merged = polygonClipping.union(pnl.poly, ...(extra.length ? [extra] : []))
+        pnl.poly = merged.reduce((best, p) => (Math.abs(ringArea(p[0])) > Math.abs(ringArea(best[0])) ? p : best), merged[0])
+      }
+    }
+    // muzzle side must be merged from the original jaw panel, so trim the jaw last
+    for (const pnl of panels) {
+      if (pnl.id === 'jaw' && pnl.side !== 'C') pnl.poly = pnl.side === 'L' ? jL : jaw.R
+    }
+  }
   const eyes: MultiPolygon = [[eyeL], [eyeR]]
 
   const furHoles = polygonClipping.union(eyes, nose, ...(neck.length ? [neck] : []))
@@ -519,6 +601,7 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     } catch {
       continue
     }
+    if (mk.side !== 'both') mg = polygonClipping.intersection(mg, sideMask(mk.side))
     if (!mg.length) continue
     const next: Region[] = []
     for (const r of fur) {
@@ -551,6 +634,23 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     }
     fur = next
   }
+  // Overlapping markings can leave two regions of one colour on the same panel
+  // (e.g. a chin patch cut from both the plain cheek and a muzzle marking):
+  // merge them so each is one piece.
+  const merged: Region[] = []
+  for (const r of fur) {
+    const same = merged.find((q) => q.id === r.id)
+    if (!same) {
+      merged.push(r)
+      continue
+    }
+    try {
+      same.geom = polygonClipping.union(same.geom, r.geom)
+    } catch {
+      merged.push({ ...r, id: `${r.id}~${merged.length}` })
+    }
+  }
+  fur = merged
 
-  return { panels, fur, foam, eyes: { L: eyeL, R: eyeR }, nose, neck, seamKey: key }
+  return { panels, fur, foam, eyes: { L: eyeL, R: eyeR }, nose, neck, seamKey: key, jaw, lip }
 }

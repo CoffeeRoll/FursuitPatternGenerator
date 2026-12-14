@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import {
   type Design,
   type DesignColors,
+  type DesignFeatures,
   type Marking,
   type MarkingType,
   createMarking,
@@ -10,11 +11,13 @@ import {
 } from '../model/design'
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { PatternResult } from '../pattern/buildPattern'
+import type { PrintResult } from '../print/buildPrint'
 import type { PatternLayout } from '../api/client'
 
-export type Page = 'design' | 'pattern'
-export type SideTab = 'presets' | 'shape' | 'colors' | 'fit'
-export type ViewMode = 'fur' | 'foam'
+export type Page = 'design' | 'pattern' | 'print'
+export type SideTab = 'presets' | 'shape' | 'features' | 'colors' | 'fit'
+/** 'base' shows the foam or printed base, whichever the design uses. */
+export type ViewMode = 'fur' | 'base'
 export type CameraView = 'three-quarter' | 'front' | 'side' | 'top' | 'back'
 
 export interface ViewOptions {
@@ -22,6 +25,22 @@ export interface ViewOptions {
   showSeams: boolean
   showWearer: boolean
   wireframe: boolean
+  /** Moving-jaw preview angle in degrees (view only, not part of the design). */
+  jawOpen: number
+}
+
+export interface PrintSettings {
+  /** Wall thickness of the printed shell (mm). */
+  wall: number
+  /** Printer build volume (mm). */
+  bed: [number, number, number]
+  /** Split the head into parts that fit the build volume. */
+  split: boolean
+  resolution: 'draft' | 'normal' | 'fine'
+  /** Inset of the shell below the finished surface, e.g. for padding (mm). */
+  inset: number
+  includeEars: boolean
+  includeEyes: boolean
 }
 
 export interface PatternSettings {
@@ -33,6 +52,8 @@ export interface PatternSettings {
   overlapMm: number
   groups: { fur: boolean; foam: boolean; template: boolean }
   quality: 'draft' | 'normal' | 'fine'
+  /** Split pieces whose stretch exceeds this fraction (0 = never). */
+  autoSplit: number
 }
 
 const HISTORY_LIMIT = 80
@@ -66,6 +87,8 @@ interface State {
     busy: boolean
     error: string | null
   }
+  print: PrintSettings
+  printJob: { result: PrintResult | null; designKey: string | null; busy: boolean; error: string | null }
   toast: string | null
 
   checkpoint: () => void
@@ -75,6 +98,8 @@ interface State {
   setParams: (params: Partial<HeadParams>) => void
   setColor: (key: keyof DesignColors, value: string) => void
   setName: (name: string) => void
+  setFeatures: (f: Partial<DesignFeatures>) => void
+  setPrintSettings: (s: Partial<PrintSettings>) => void
   updateMarking: (id: string, patch: Partial<Marking>) => void
   addMarking: (type: MarkingType) => void
   removeMarking: (id: string) => void
@@ -87,6 +112,7 @@ interface State {
   setCamera: (v: CameraView) => void
   setPatternSettings: (s: Partial<PatternSettings>) => void
   setPatternState: (s: Partial<State['pattern']>) => void
+  setPrintJob: (s: Partial<State['printJob']>) => void
   markSaved: (id: string) => void
   showToast: (msg: string | null) => void
 }
@@ -113,7 +139,7 @@ export const useStore = create<State>((set, get) => {
     future: [],
     page: 'design',
     tab: 'presets',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0 },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {
       settings: {
@@ -125,6 +151,7 @@ export const useStore = create<State>((set, get) => {
         overlapMm: 0,
         groups: { fur: true, foam: true, template: true },
         quality: 'normal',
+        autoSplit: 0.12,
       },
       result: null,
       designKey: null,
@@ -132,6 +159,8 @@ export const useStore = create<State>((set, get) => {
       busy: false,
       error: null,
     },
+    print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true },
+    printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
 
     checkpoint: () => {
@@ -158,6 +187,11 @@ export const useStore = create<State>((set, get) => {
     setParams: (params) => edit((d) => ({ ...d, params: { ...d.params, ...params } })),
     setColor: (key, value) => edit((d) => ({ ...d, colors: { ...d.colors, [key]: value } })),
     setName: (name) => edit((d) => ({ ...d, name })),
+    setFeatures: (f) => {
+      get().checkpoint()
+      edit((d) => ({ ...d, features: { ...d.features, ...f } }))
+    },
+    setPrintSettings: (s) => set({ print: { ...get().print, ...s } }),
     updateMarking: (id, patch) =>
       edit((d) => ({ ...d, markings: d.markings.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
     addMarking: (type) => {
@@ -207,6 +241,7 @@ export const useStore = create<State>((set, get) => {
     setPatternSettings: (s) =>
       set({ pattern: { ...get().pattern, settings: { ...get().pattern.settings, ...s }, layout: null } }),
     setPatternState: (s) => set({ pattern: { ...get().pattern, ...s } }),
+    setPrintJob: (s) => set({ printJob: { ...get().printJob, ...s } }),
     markSaved: (id) => set({ savedId: id, dirty: false }),
     showToast: (toast) => set({ toast }),
   }
@@ -214,5 +249,5 @@ export const useStore = create<State>((set, get) => {
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features })
 }
