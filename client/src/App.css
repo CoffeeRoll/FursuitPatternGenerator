@@ -873,3 +873,46 @@ input[type='color'] {
   margin: 8px 0 4px;
   line-height: 1.45;
 }
+
+/* ---------------------------------------------------------------- realistic fur */
+.render-panel {
+  position: absolute;
+  right: 16px;
+  top: 64px;
+  width: 250px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px rgba(20, 24, 40, 0.08);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.render-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.render-head select {
+  font-size: 11px;
+  max-width: 150px;
+}
+.render-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.render-bar div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+.render-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Viewport from './components/Viewport'
+import { RenderPanel } from './components/RenderPanel'
 import { ColorsPanel, FeaturesPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
 import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
@@ -143,8 +144,8 @@ function DesignPage() {
   const setPage = useStore((s) => s.setPage)
   const printed = design.features.baseType === 'printed'
   const paintMode = view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
-  const furry = view.mode === 'fur' && view.fluffy
-  const { scene, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene } = useHeadScene(design, paintMode, view.showSeams && !furry)
+  const furry = view.mode === 'fur' && (view.fluffy || view.realistic)
+  const { scene, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(design, paintMode, view.showSeams && !furry)
 
   return (
     <div className="design-page">
@@ -170,6 +171,7 @@ function DesignPage() {
           scene={scene}
           texture={texture}
           furMask={furMask}
+          paintVersion={paintVersion}
           eyeTexture={eyeTexture}
           eyeTextureR={eyeTextureR}
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
@@ -188,13 +190,21 @@ function DesignPage() {
             <div className="seg">
               <button
                 type="button"
-                className={view.fluffy ? 'active' : ''}
-                onClick={() => setView({ fluffy: !view.fluffy })}
-                title="Render the fur pile instead of flat colour"
+                className={view.fluffy && !view.realistic ? 'active' : ''}
+                onClick={() => setView({ fluffy: view.realistic ? true : !view.fluffy, realistic: false })}
+                title="Quick fur pile preview"
               >
                 Fluffy
               </button>
-              {view.fluffy && (
+              <button
+                type="button"
+                className={view.realistic ? 'active' : ''}
+                onClick={() => setView({ realistic: !view.realistic })}
+                title="Individual hair strands, refined while the view is still (slow)"
+              >
+                Realistic
+              </button>
+              {furry && (
                 <label className="pile-control" title="Base fur pile length (saved with the design; markings can differ in the Colours tab)">
                   <span>Pile</span>
                   <input
@@ -237,6 +247,7 @@ function DesignPage() {
             ))}
           </div>
         </div>
+        {view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
         {design.features.movingJaw && (
           <label className="jaw-control" title="Preview only: how far the jaw is open">
             <span>Jaw</span>

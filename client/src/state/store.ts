@@ -30,7 +30,19 @@ export interface ViewOptions {
   jawOpen: number
   /** Render the fur as real pile (shell fur) instead of flat colour. */
   fluffy: boolean
-  /** Fur pile length for the preview (mm). */
+  /** Render individual hair strands, refined over many frames (slow). */
+  realistic: boolean
+  realisticQuality: RealisticQuality
+}
+
+export type RealisticQuality = 'draft' | 'standard' | 'high'
+
+/** Progress of the realistic fur render (not saved). */
+export interface RenderStatus {
+  phase: 'idle' | 'building' | 'moving' | 'refining' | 'done'
+  samples: number
+  target: number
+  strands: number
 }
 
 export interface PrintSettings {
@@ -94,6 +106,7 @@ interface State {
   print: PrintSettings
   printJob: { result: PrintResult | null; designKey: string | null; busy: boolean; error: string | null }
   toast: string | null
+  render: RenderStatus
 
   checkpoint: () => void
   undo: () => void
@@ -115,6 +128,7 @@ interface State {
   setPage: (p: Page) => void
   setTab: (t: SideTab) => void
   setView: (v: Partial<ViewOptions>) => void
+  setRender: (r: Partial<RenderStatus>) => void
   setCamera: (v: CameraView) => void
   setPatternSettings: (s: Partial<PatternSettings>) => void
   setPatternState: (s: Partial<State['pattern']>) => void
@@ -145,7 +159,8 @@ export const useStore = create<State>((set, get) => {
     future: [],
     page: 'design',
     tab: 'presets',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: 'standard' },
+    render: { phase: 'idle', samples: 0, target: 0, strands: 0 },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {
       settings: {
@@ -244,6 +259,10 @@ export const useStore = create<State>((set, get) => {
     setPage: (page) => set({ page }),
     setTab: (tab) => set({ tab }),
     setView: (v) => set({ view: { ...get().view, ...v } }),
+    setRender: (r) => {
+      const cur = get().render
+      if ((Object.keys(r) as (keyof RenderStatus)[]).some((k) => r[k] !== cur[k])) set({ render: { ...cur, ...r } })
+    },
     setCamera: (view) => set({ camera: { view, nonce: get().camera.nonce + 1 } }),
     setPatternSettings: (s) =>
       set({ pattern: { ...get().pattern, settings: { ...get().pattern.settings, ...s }, layout: null } }),

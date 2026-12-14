@@ -145,5 +145,5 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
     eyeTextureR.needsUpdate = true
   }, [eyeCanvas, eyeTexture, eyeCanvasR, eyeTextureR, deferred, scene.eyeSize.a, scene.eyeSize.b])
 
-  return { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, ready: painted > 0 }
+  return { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, ready: painted > 0, paintVersion: painted }
 }
