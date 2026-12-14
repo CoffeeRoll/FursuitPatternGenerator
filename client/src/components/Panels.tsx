@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api, type DesignSummary, type PresetDto } from '../api/client'
-import { MARKING_INFO, type DesignColors, type MarkingSide, type MarkingType } from '../model/design'
+import { MARKING_INFO, PILE_MAX, PILE_MIN, type DesignColors, type MarkingSide, type MarkingType } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
-import type { FitReport } from '../model/fit'
+import { EYE_RIM_LIMIT, type FitReport } from '../model/fit'
+import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 
@@ -223,6 +224,8 @@ export function ColorsPanel() {
   const removeMarking = useStore((s) => s.removeMarking)
   const moveMarking = useStore((s) => s.moveMarking)
   const addMarking = useStore((s) => s.addMarking)
+  const fur = useStore((s) => s.design.fur)
+  const setFur = useStore((s) => s.setFur)
   const [newType, setNewType] = useState<MarkingType>('mask')
 
   return (
@@ -233,6 +236,30 @@ export function ColorsPanel() {
             <ColorField key={f.key} label={f.label} value={colors[f.key]} onStart={checkpoint} onChange={(v) => setColor(f.key, v)} />
           ))}
         </div>
+      </Section>
+      <Section title="Fur">
+        <Slider
+          label="Pile length"
+          value={fur.pile}
+          min={PILE_MIN}
+          max={PILE_MAX}
+          step={0.5}
+          display={pileText(fur.pile)}
+          hint="Length of the fur fibres. Markings can have their own pile."
+          onStart={checkpoint}
+          onChange={(v) => setFur({ pile: v })}
+        />
+        <Toggle
+          label="Trim muzzle & eyes"
+          checked={fur.trim}
+          onChange={(v) => {
+            checkpoint()
+            setFur({ trim: v })
+          }}
+        />
+        <p className="muted small">
+          Trimming shortens the fur on the muzzle, around the eyes and along the lips, as most makers do after sewing.
+        </p>
       </Section>
       <Section title="Markings">
         <p className="muted small">
@@ -286,6 +313,28 @@ export function ColorsPanel() {
               </select>
               <Slider label={info.sizeLabel} value={m.size} min={0} max={1} step={0.01} display={m.size.toFixed(2)} onStart={checkpoint} onChange={(v) => updateMarking(m.id, { size: v })} />
               <Slider label={info.extentLabel} value={m.extent} min={0} max={1} step={0.01} display={m.extent.toFixed(2)} onStart={checkpoint} onChange={(v) => updateMarking(m.id, { extent: v })} />
+              <div className="marking-pile">
+                <Toggle
+                  label="Own pile length"
+                  checked={m.pile !== null}
+                  onChange={(v) => {
+                    checkpoint()
+                    updateMarking(m.id, { pile: v ? fur.pile : null })
+                  }}
+                />
+                {m.pile !== null && (
+                  <Slider
+                    label="Pile"
+                    value={m.pile}
+                    min={PILE_MIN}
+                    max={PILE_MAX}
+                    step={0.5}
+                    display={pileText(m.pile)}
+                    onStart={checkpoint}
+                    onChange={(v) => updateMarking(m.id, { pile: v })}
+                  />
+                )}
+              </div>
             </div>
           )
         })}
@@ -328,10 +377,23 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
               <dd>
                 {mmIn(fit.minClearance)} <span className="muted">({fit.tightest})</span>
               </dd>
-              <dt>Finished head</dt>
+              <dt>Base size</dt>
               <dd>
                 {mmIn(fit.head.width)} wide · {mmIn(fit.head.height)} tall · {mmIn(fit.head.length)} long
               </dd>
+              {fit.fur && (
+                <>
+                  <dt>With fur</dt>
+                  <dd>
+                    {mmIn(fit.fur.finished.width)} wide · {mmIn(fit.fur.finished.height)} tall ·{' '}
+                    {mmIn(fit.fur.finished.length)} long
+                  </dd>
+                  <dt>Fur at the eyes</dt>
+                  <dd>
+                    {mmIn(fit.fur.eyeRim)} {fit.fur.visionBlocked ? '— may block your view' : '✓'}
+                  </dd>
+                </>
+              )}
               <dt>Wearer head (est.)</dt>
               <dd>
                 {mmIn(fit.wearer.width)} × {mmIn(fit.wearer.length)}
@@ -341,6 +403,16 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
                 {mmIn(fit.opening.width)} × {mmIn(fit.opening.length)} {fit.openingOk ? '✓' : '— may be too small to pull on'}
               </dd>
             </dl>
+            {fit.fur?.visionBlocked && (
+              <p className="fit-warn small">
+                The fur around the eye openings is over {EYE_RIM_LIMIT} mm. Turn on “Trim muzzle &amp; eyes” in the
+                Colours tab or use a shorter pile there, or it will hang into your view.
+              </p>
+            )}
+            <p className="muted small">
+              Fur goes on the outside, so it does not change the inside fit. The size with fur assumes the fur lies at
+              about {Math.round(FUR_LOFT * 100)}% of its pile length once combed.
+            </p>
             <p className="muted small">
               Turn on “Wearer” in the view toolbar to see the estimated head inside the shell. Adjust head size or the
               wearer offsets until the check passes.

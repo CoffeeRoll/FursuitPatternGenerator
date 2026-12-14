@@ -23,6 +23,8 @@ export interface Marking {
   extent: number
   /** Which side of the head (the character's left/right) the marking appears on. */
   side: MarkingSide
+  /** Fur pile length for this marking in mm, or null for the design's base pile. */
+  pile: number | null
 }
 
 export interface DesignColors {
@@ -54,6 +56,17 @@ export interface DesignFeatures {
   heterochromia: boolean
 }
 
+/** The fur fabric: pile length and grooming. */
+export interface DesignFur {
+  /** Base pile length (mm). */
+  pile: number
+  /** Trim the muzzle, eye rims and lip edges shorter, as fursuit makers usually do. */
+  trim: boolean
+}
+
+export const PILE_MIN = 3
+export const PILE_MAX = 80
+
 export interface Design {
   version: 1
   name: string
@@ -61,6 +74,7 @@ export interface Design {
   params: HeadParams
   colors: DesignColors
   features: DesignFeatures
+  fur: DesignFur
   markings: Marking[]
 }
 
@@ -128,6 +142,7 @@ export function createMarking(type: MarkingType, color = '#f4efe6'): Marking {
     size: 0.5,
     extent: 0.5,
     side: 'both',
+    pile: null,
   }
 }
 
@@ -147,6 +162,10 @@ export function defaultColors(): DesignColors {
   }
 }
 
+export function defaultFur(): DesignFur {
+  return { pile: 22, trim: true }
+}
+
 export function defaultFeatures(): DesignFeatures {
   return { baseType: 'foam', movingJaw: false, teeth: 'none', tongue: false, eyeStyle: 'domed', heterochromia: false }
 }
@@ -163,6 +182,7 @@ export function defaultDesign(): Design {
     params: defaultParams(),
     colors: defaultColors(),
     features: defaultFeatures(),
+    fur: defaultFur(),
     markings: [
       { ...createMarking('lowerFace', '#efe9df'), size: 0.45, extent: 0.5 },
     ],
@@ -208,6 +228,12 @@ export function sanitizeDesign(input: unknown): Design {
     eyeStyle: pick(fIn.eyeStyle, ['domed', 'flat', 'followMe'] as const, df.eyeStyle),
     heterochromia: typeof fIn.heterochromia === 'boolean' ? fIn.heterochromia : df.heterochromia,
   }
+  const furIn = (src.fur ?? {}) as Record<string, unknown>
+  const dfur = defaultFur()
+  const fur: DesignFur = {
+    pile: typeof furIn.pile === 'number' && Number.isFinite(furIn.pile) ? clampPile(furIn.pile) : dfur.pile,
+    trim: typeof furIn.trim === 'boolean' ? furIn.trim : dfur.trim,
+  }
   const markings: Marking[] = Array.isArray(src.markings)
     ? (src.markings as unknown[])
         .filter((m): m is Record<string, unknown> => !!m && typeof m === 'object')
@@ -225,6 +251,7 @@ export function sanitizeDesign(input: unknown): Design {
             size: num(m.size, 0.5),
             extent: num(m.extent, 0.5),
             side: pick(m.side, ['both', 'left', 'right'] as const, 'both'),
+            pile: typeof m.pile === 'number' && Number.isFinite(m.pile) ? clampPile(m.pile) : null,
           }
         })
     : base.markings
@@ -235,6 +262,11 @@ export function sanitizeDesign(input: unknown): Design {
     params: sanitizeParams(src.params as Record<string, unknown> | undefined),
     colors,
     features,
+    fur,
     markings,
   }
+}
+
+function clampPile(v: number): number {
+  return Math.round(Math.min(PILE_MAX, Math.max(PILE_MIN, v)) * 2) / 2
 }

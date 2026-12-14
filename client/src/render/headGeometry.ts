@@ -5,6 +5,8 @@ export interface MeshArrays {
   normals: Float32Array
   uvs: Float32Array
   indices: Uint32Array
+  /** Optional per-vertex fur nap (unit vectors, zero = none), posed with the mesh. */
+  flow?: Float32Array
 }
 
 /**

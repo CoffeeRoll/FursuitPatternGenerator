@@ -61,6 +61,10 @@
         "size": 0.18,
         "extent": 0
       }
-    ]
+    ],
+    "fur": {
+      "pile": 26,
+      "trim": true
+    }
   }
 }

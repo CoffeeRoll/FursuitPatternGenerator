@@ -38,6 +38,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
   const paramsKey = JSON.stringify(deferred.params)
   const markingsKey = JSON.stringify(deferred.markings)
   const featuresKey = JSON.stringify(deferred.features)
+  const furKey = JSON.stringify(deferred.fur)
 
   const scene = useMemo<HeadScene>(() => {
     const model = new HeadModel(deferred.params)
@@ -53,7 +54,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
       earsR: buildEarParts(model, deferred, 'right').map((e) => ({ ...e, mesh: mirrorX(e.mesh) })),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramsKey, markingsKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
+  }, [paramsKey, markingsKey, furKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
 
   const [regions, setRegions] = useState<HeadRegions | null>(null)
   const [mouthScene, setMouthScene] = useState<MouthScene | null>(null)
@@ -110,7 +111,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
         furMask.needsUpdate = true
         setRegions(r)
         setPainted((x) => x + 1)
-        setFit(computeFit(s.model, r))
+        setFit(computeFit(s.model, r, d))
         const f = d.features
         if (f.movingJaw || f.teeth === 'fangs') {
           const mouth = buildMouth(s.model, r)
@@ -122,7 +123,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
     }, painted === 0 ? 0 : 140)
     return () => window.clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, markingsKey, featuresKey, deferred.colors, mode, showSeams, canvas, texture, maskCanvas, furMask])
+  }, [scene, markingsKey, featuresKey, furKey, deferred.colors, mode, showSeams, canvas, texture, maskCanvas, furMask])
 
   const eyeCanvasR = useMemo(() => {
     const c = document.createElement('canvas')

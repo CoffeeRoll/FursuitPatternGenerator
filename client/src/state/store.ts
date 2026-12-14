@@ -3,6 +3,7 @@ import {
   type Design,
   type DesignColors,
   type DesignFeatures,
+  type DesignFur,
   type Marking,
   type MarkingType,
   createMarking,
@@ -30,7 +31,6 @@ export interface ViewOptions {
   /** Render the fur as real pile (shell fur) instead of flat colour. */
   fluffy: boolean
   /** Fur pile length for the preview (mm). */
-  furLength: number
 }
 
 export interface PrintSettings {
@@ -103,6 +103,8 @@ interface State {
   setColor: (key: keyof DesignColors, value: string) => void
   setName: (name: string) => void
   setFeatures: (f: Partial<DesignFeatures>) => void
+  /** Fur pile settings; slider drags call checkpoint() on start themselves. */
+  setFur: (f: Partial<DesignFur>) => void
   setPrintSettings: (s: Partial<PrintSettings>) => void
   updateMarking: (id: string, patch: Partial<Marking>) => void
   addMarking: (type: MarkingType) => void
@@ -143,7 +145,7 @@ export const useStore = create<State>((set, get) => {
     future: [],
     page: 'design',
     tab: 'presets',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, furLength: 22 },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {
       settings: {
@@ -195,6 +197,7 @@ export const useStore = create<State>((set, get) => {
       get().checkpoint()
       edit((d) => ({ ...d, features: { ...d.features, ...f } }))
     },
+    setFur: (f) => edit((d) => ({ ...d, fur: { ...d.fur, ...f } })),
     setPrintSettings: (s) => set({ print: { ...get().print, ...s } }),
     updateMarking: (id, patch) =>
       edit((d) => ({ ...d, markings: d.markings.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
@@ -253,5 +256,5 @@ export const useStore = create<State>((set, get) => {
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur })
 }

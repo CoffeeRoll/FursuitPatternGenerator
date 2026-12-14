@@ -1,6 +1,11 @@
 import type { HeadModel } from './headModel'
 import type { HeadRegions } from './regions'
 import { pointInPoly } from './regions'
+import type { Design } from './design'
+import { FUR_LOFT, TRIM, pileAt, trimmedPileAt } from './fur'
+
+/** Fur around the eyes longer than this (mm) gets in the way of the wearer's view. */
+export const EYE_RIM_LIMIT = 8
 
 export interface FitReport {
   status: 'ok' | 'tight' | 'collision'
@@ -13,6 +18,17 @@ export interface FitReport {
   head: { width: number; height: number; length: number }
   /** True when the neck opening is big enough for the head to pass through. */
   openingOk: boolean
+  /** Fur allowance; absent when no design was given. */
+  fur?: {
+    /** Base pile (mm). */
+    pile: number
+    /** Finished outside size with the fur combed down. */
+    finished: { width: number; height: number; length: number }
+    /** Longest fur at the edge of an eye opening (mm, after trimming). */
+    eyeRim: number
+    /** True when the fur around the eyes may block the wearer's view. */
+    visionBlocked: boolean
+  }
 }
 
 function describe(x: number, y: number, z: number, cy: number, cz: number): string {
@@ -25,7 +41,7 @@ function describe(x: number, y: number, z: number, cy: number, cz: number): stri
   return parts.length ? parts.join(' / ') : 'around the face'
 }
 
-export function computeFit(model: HeadModel, regions: HeadRegions): FitReport {
+export function computeFit(model: HeadModel, regions: HeadRegions, design?: Design): FitReport {
   const p = model.p
   const wh = model.wearerHead()
   const [cx, cy, cz] = wh.center
@@ -72,5 +88,68 @@ export function computeFit(model: HeadModel, regions: HeadRegions): FitReport {
     opening: { width: 2 * aN, length: 2 * bN },
     head: dims,
     openingOk: 2 * aN >= 2 * rx + 6 && 2 * bN >= 2 * rz + 6,
+    fur: design ? furAllowance(model, regions, design) : undefined,
+  }
+}
+
+/**
+ * Outside size with the fur on, and the fur length around the eye openings.
+ * Fur does not change the inside fit: it goes on the outside of the base.
+ */
+function furAllowance(model: HeadModel, regions: HeadRegions, design: Design): NonNullable<FitReport['fur']> {
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
+  let minZ = Infinity
+  let maxZ = -Infinity
+  const nu = 64
+  const nv = 64
+  for (let j = 0; j <= nv; j++) {
+    const v = j / nv
+    const z = model.zOfV(v)
+    for (let i = 0; i < nu; i++) {
+      const u = -Math.PI + (2 * Math.PI * i) / nu
+      const q = model.point(z, u)
+      const n = model.normal(z, u)
+      const open = regions.neck.some((poly) => pointInPoly(u, v, poly))
+      const t = open ? 0 : trimmedPileAt(design, regions, u, v) * FUR_LOFT
+      const x = q[0] + n[0] * t
+      const y = q[1] + n[1] * t
+      const w = q[2] + n[2] * t
+      minX = Math.min(minX, x)
+      maxX = Math.max(maxX, x)
+      minY = Math.min(minY, y)
+      maxY = Math.max(maxY, y)
+      minZ = Math.min(minZ, w)
+      maxZ = Math.max(maxZ, w)
+    }
+  }
+  // Fur just outside each eye opening.
+  let eyeRim = 0
+  for (const ring of [regions.eyes.L, regions.eyes.R]) {
+    let cu = 0
+    let cv = 0
+    for (const [u, v] of ring) {
+      cu += u
+      cv += v
+    }
+    cu /= ring.length
+    cv /= ring.length
+    for (const [u, v] of ring) {
+      const du = u - cu
+      const dv = v - cv
+      const l = Math.hypot(du, dv) || 1
+      const pu = u + (du / l) * 0.01
+      const pv = v + (dv / l) * 0.01
+      const pile = pileAt(design, regions, pu, pv) * (design.fur.trim ? TRIM.eyeRim : 1)
+      eyeRim = Math.max(eyeRim, pile)
+    }
+  }
+  return {
+    pile: design.fur.pile,
+    finished: { width: maxX - minX, height: maxY - minY, length: maxZ - minZ },
+    eyeRim,
+    visionBlocked: eyeRim > EYE_RIM_LIMIT,
   }
 }

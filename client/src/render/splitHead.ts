@@ -110,6 +110,7 @@ export function poseMesh(
   if (angle === 0) return mesh
   const positions = new Float32Array(mesh.positions.length)
   const normals = new Float32Array(mesh.normals.length)
+  const flow = mesh.flow ? new Float32Array(mesh.flow.length) : undefined
   const n = mesh.positions.length / 3
   for (let i = 0; i < n; i++) {
     const w = weights ? weights[i] : 1
@@ -120,6 +121,10 @@ export function poseMesh(
       const q = rotateJaw([mesh.normals[3 * i], mesh.normals[3 * i + 1], mesh.normals[3 * i + 2]], { y: 0, z: 0 }, a)
       normals.set(q, 3 * i)
     }
+    if (flow && mesh.flow) {
+      const f = rotateJaw([mesh.flow[3 * i], mesh.flow[3 * i + 1], mesh.flow[3 * i + 2]], { y: 0, z: 0 }, a)
+      flow.set(f, 3 * i)
+    }
   }
-  return { positions, normals, uvs: mesh.uvs, indices: mesh.indices }
+  return { positions, normals, uvs: mesh.uvs, indices: mesh.indices, flow }
 }

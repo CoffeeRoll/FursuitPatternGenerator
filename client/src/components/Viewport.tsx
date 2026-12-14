@@ -19,13 +19,36 @@ import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
 import { poseMesh } from '../render/splitHead'
 import { DEG, type Vec3 } from '../geometry/vec'
 import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
+import { sampleFlow, type FlowField } from '../render/furFlow'
+import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
+import { PILE_MAX } from '../model/design'
+import { useFurFlow } from '../hooks/useFurFlow'
 
-/** Fur combs back from the nose and slightly down (matches the pattern's nap arrows). */
-const HEAD_FLOW: Vec3 = [0, -0.35, -1]
+/** Fallback comb directions until the pattern's nap is known. */
+const HEAD_FLOW: Vec3 = HEAD_FUR_FLOW
 const EAR_FLOW: Vec3 = [0, 1, -0.25]
 
-/** Shell-texture fur over a mesh: one instanced draw, one instance per shell. */
-function FurShells({ mesh, map, color, mask, flow, length }: { mesh: MeshArrays; map?: Texture; color?: string; mask?: Texture; flow: Vec3; length: number }) {
+/**
+ * Shell-texture fur over a mesh: one instanced draw, one instance per shell.
+ * `length` is the pile at mask value 1; `pile` is the longest pile drawn (sets the shell count).
+ */
+function FurShells({
+  mesh,
+  map,
+  color,
+  mask,
+  flow,
+  length,
+  pile,
+}: {
+  mesh: MeshArrays
+  map?: Texture
+  color?: string
+  mask?: Texture
+  flow: Vec3
+  length: number
+  pile: number
+}) {
   const geom = useMemo(() => {
     const g = new BufferGeometry()
     g.setAttribute('position', new BufferAttribute(mesh.positions, 3))
@@ -33,13 +56,13 @@ function FurShells({ mesh, map, color, mask, flow, length }: { mesh: MeshArrays;
     g.setIndex(new BufferAttribute(mesh.indices, 1))
     if (mesh.normals.length) g.setAttribute('normal', new BufferAttribute(mesh.normals, 3))
     else g.computeVertexNormals()
-    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow), 3))
+    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow), 3))
     return g
   }, [mesh, flow])
   useEffect(() => () => geom.dispose(), [geom])
   const fur = useMemo(() => makeFurMaterial({ map, color, mask }), [map, color, mask])
   useEffect(() => () => fur.material.dispose(), [fur])
-  const layers = furLayers(length)
+  const layers = furLayers(pile)
   fur.uniforms.uFurLen.value = length
   fur.uniforms.uFurLayers.value = layers
   const inst = useMemo(() => {
@@ -69,15 +92,25 @@ function useGeometry(mesh: MeshArrays) {
 
 interface FurView {
   mask: Texture
-  length: number
+  /** Longest pile on the head (mm). */
+  pile: number
+  /** Nap from the pattern, if worked out yet. */
+  field: FlowField | null
+}
+
+/** Attach the pattern's nap to a head-layout mesh (before posing). */
+function withFlow(mesh: MeshArrays, field: FlowField | null | undefined): MeshArrays {
+  return field ? { ...mesh, flow: sampleFlow(field, mesh.uvs) } : mesh
 }
 
 function Head({ mesh, texture, wireframe, ghost, fur }: { mesh: MeshArrays; texture: Texture; wireframe: boolean; ghost: boolean; fur?: FurView | null }) {
   const geom = useGeometry(mesh)
   const furry = !!fur && !wireframe && !ghost
+  const field = furry ? fur.field : null
+  const furMesh = useMemo(() => (mesh.flow ? mesh : withFlow(mesh, field)), [mesh, field])
   return (
     <group>
-      {furry && <FurShells mesh={mesh} map={texture} mask={fur.mask} flow={HEAD_FLOW} length={fur.length} />}
+      {furry && <FurShells mesh={furMesh} map={texture} mask={fur.mask} flow={HEAD_FLOW} length={PILE_MAX} pile={fur.pile} />}
       <mesh geometry={geom} castShadow receiveShadow>
         <meshStandardMaterial
           map={texture}
@@ -107,21 +140,21 @@ function Part({
   map,
   roughness = 0.9,
   wireframe,
-  furLength,
+  furPile,
 }: {
   mesh: MeshArrays
   color?: string
   map?: Texture
   roughness?: number
   wireframe?: boolean
-  /** Ear fur length (the ear surfaces are wound to face outward). */
-  furLength?: number
+  /** Ear fur pile (the ear surfaces are wound to face outward). */
+  furPile?: number
 }) {
   const geom = useGeometry(mesh)
-  const furry = !!furLength && !wireframe
+  const furry = !!furPile && !wireframe
   return (
     <>
-      {furry && <FurShells mesh={mesh} color={color} flow={EAR_FLOW} length={furLength * 0.8} />}
+      {furry && <FurShells mesh={mesh} color={color} flow={EAR_FLOW} length={furPile} pile={furPile} />}
       <mesh geometry={geom} castShadow>
         <meshStandardMaterial
           color={furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
@@ -207,8 +240,11 @@ function SplitHeadMeshes({
   fur: FurView | null
 }) {
   const split = mouthScene.split!
-  const upper = useMemo(() => poseMesh(split.upper, mouthScene.mouth.hinge, angle, split.upperWeights), [split, mouthScene, angle])
-  const jaw = useMemo(() => poseMesh(split.jaw, mouthScene.mouth.hinge, angle), [split, mouthScene, angle])
+  const field = fur && !ghost && !wireframe ? fur.field : null
+  const upperRest = useMemo(() => withFlow(split.upper, field), [split, field])
+  const jawRest = useMemo(() => withFlow(split.jaw, field), [split, field])
+  const upper = useMemo(() => poseMesh(upperRest, mouthScene.mouth.hinge, angle, split.upperWeights), [upperRest, split, mouthScene, angle])
+  const jaw = useMemo(() => poseMesh(jawRest, mouthScene.mouth.hinge, angle), [jawRest, mouthScene, angle])
   return (
     <>
       <Head mesh={upper} texture={texture} wireframe={wireframe} ghost={ghost} fur={fur} />
@@ -237,8 +273,13 @@ export default function Viewport({
   const view = useStore((s) => s.view)
   const ghost = view.showWearer
   const angle = mouthScene?.split ? view.jawOpen * DEG : 0
-  const fur: FurView | null = view.mode === 'fur' && view.fluffy ? { mask: furMask, length: view.furLength } : null
-  const earFur = fur && !ghost ? fur.length : undefined
+  const design = useStore((s) => s.design)
+  const fluffy = view.mode === 'fur' && view.fluffy
+  const field = useFurFlow(fluffy)
+  const pile = maxPile(design)
+  const fur = useMemo<FurView | null>(() => (fluffy ? { mask: furMask, pile, field } : null), [fluffy, furMask, pile, field])
+  const earScale = design.fur.trim ? 0.8 : 1
+  const earFur = (p: number) => (fur && !ghost ? p * earScale : undefined)
   return (
     <Canvas
       shadows
@@ -265,10 +306,10 @@ export default function Viewport({
           </>
         )}
         {scene.earsL.map((e, i) => (
-          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furLength={earFur} />
+          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} />
         ))}
         {scene.earsR.map((e, i) => (
-          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furLength={earFur} />
+          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} />
         ))}
         {ghost && <Wearer scene={scene} />}
       </group>

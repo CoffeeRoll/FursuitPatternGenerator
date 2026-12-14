@@ -2,6 +2,8 @@ import type { MultiPolygon, Ring } from 'polygon-clipping'
 import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
 import type { HeadModel } from '../model/headModel'
+import { PILE_MAX } from '../model/design'
+import { TRIM, regionPile } from '../model/fur'
 
 export type ViewMode = 'fur' | 'foam' | 'printed'
 
@@ -153,9 +155,10 @@ function shade(hex: string, f: number): string {
 }
 
 /**
- * Pile-length mask for the fur preview, in the same (u, v) layout as the head
- * texture: white = full pile, black = no fur. Fursuit makers trim the muzzle
- * and around the eyes and mouth; the nose is bare.
+ * Pile-length map for the fur preview, in the same (u, v) layout as the head
+ * texture: grey level = pile length / PILE_MAX, black = no fur. Each marking
+ * can have its own pile. With trimming on, the muzzle, eye rims and lip edges
+ * are shorter, as fursuit makers groom them; the nose is always bare.
  */
 export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model: HeadModel, regions: HeadRegions, design: Design) {
   const W = canvas.width
@@ -166,23 +169,32 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
     const c = Math.round(Math.max(0, Math.min(1, v)) * 255)
     return `rgb(${c},${c},${c})`
   }
-  s.fillStyle = grey(1)
+  s.fillStyle = grey(design.fur.pile / PILE_MAX)
   s.fillRect(0, 0, W, H)
-  // trimmed muzzle
-  s.fillStyle = grey(0.55)
+  for (const r of regions.fur) {
+    s.fillStyle = grey(regionPile(design, r) / PILE_MAX)
+    fillGeom(s, r.geom, W, H)
+  }
+  if (!design.fur.trim) {
+    finishFurMask(canvas, src, regions, design.fur.pile / PILE_MAX)
+    return
+  }
+  // Trims multiply the local pile.
+  s.globalCompositeOperation = 'multiply'
+  s.fillStyle = grey(TRIM.muzzle)
   for (const p of regions.panels) {
     if (p.id === 'muzzleTop' || p.id === 'muzzleSide' || p.id === 'jaw') fillGeom(s, [p.poly], W, H)
   }
   // short fur around the eyes, nose and along the mouth
   s.lineJoin = 'round'
   s.lineCap = 'round'
-  s.strokeStyle = grey(0.22)
+  s.strokeStyle = grey(TRIM.eyeRim)
   s.lineWidth = W / 60
   strokeGeom(s, [[regions.eyes.L], [regions.eyes.R]], W, H)
   s.lineWidth = W / 90
   strokeGeom(s, regions.nose, W, H)
   // lip edges are shaved so the fur does not hang over the teeth
-  s.strokeStyle = grey(0.1)
+  s.strokeStyle = grey(TRIM.lip)
   s.lineWidth = W / 36
   const toXY = (u: number, v: number): [number, number] => [((u + Math.PI) / (2 * Math.PI)) * W, v * H]
   for (const side of [1, -1]) {
@@ -203,10 +215,20 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
     }
     s.stroke()
   }
+  s.globalCompositeOperation = 'source-over'
+  finishFurMask(canvas, src, regions, design.fur.pile / PILE_MAX)
+}
 
+function finishFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, src: OffscreenCanvas, regions: HeadRegions, base: number) {
+  const W = canvas.width
+  const H = canvas.height
+  const grey = (v: number) => {
+    const c = Math.round(Math.max(0, Math.min(1, v)) * 255)
+    return `rgb(${c},${c},${c})`
+  }
   const ctx = canvas.getContext('2d') as Ctx
   ctx.save()
-  ctx.fillStyle = grey(1)
+  ctx.fillStyle = grey(base)
   ctx.fillRect(0, 0, W, H)
   // soften the transitions; draw the neighbours too so the blur wraps around the chin line
   if ('filter' in ctx) ctx.filter = `blur(${Math.round(W / 140)}px)`

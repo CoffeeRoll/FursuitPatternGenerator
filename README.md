@@ -6,8 +6,8 @@ Start from a generic base head or a species preset (wolf, fox, husky, cat, bear,
 deer, otter, dragon). Shape it with character-creator style sliders, then paint markings. The app
 splits the head into panels, flattens each panel and lays the pieces out on printer pages. You get:
 
-* **Fur pieces**: seam allowance included, seam letters, notches, nap (pile) direction arrows and a
-  colour per marking.
+* **Fur pieces**: seam allowance included, seam letters, notches, nap (pile) direction arrows, a
+  colour per marking and the pile length to buy (e.g. "22 mm (7/8") pile").
 * **Foam base pieces**: the same panels without seam allowance, for a butt-joined, contact-cemented
   foam head. The eye and neck openings are cut out.
 * **Templates**: eye opening (mesh/buckram) with iris and pupil guides, ear inserts, tongue insert
@@ -18,10 +18,18 @@ splits the head into panels, flattens each panel and lays the pieces out on prin
   alignment diamonds on every page. Blank pages are skipped.
 * A **1:1 SVG** for plotters, projectors and cutting machines, plus the raw pieces as JSON.
 
-The 3D view renders the head with real-looking fur (**Fluffy**, on by default in Fur view). A
-**Pile** slider sets the fur length, from short pile to long shag. The muzzle, eye rims and lip edges are
-trimmed shorter and the nose is left bare, the way fursuit heads are groomed. This is only a
-preview; it does not change the pattern. Turn Fluffy off to see the flat colours and seam lines.
+The 3D view renders the head with real-looking fur (**Fluffy**, on by default in Fur view). The
+pile length is saved with the design: set the base pile with the **Pile** slider in the toolbar or
+in the **Fur** section of the Colours tab. Each marking can have its own pile (**Own pile length**),
+e.g. a long cheek ruff on a short-pile head; ear tips use their marking's pile. With **Trim muzzle &
+eyes** on, the muzzle, eye rims and lip edges are drawn shorter, the way heads are groomed after
+sewing; the nose is always bare. The fur is combed the way the pattern's nap arrows point: each sewn
+piece has one nap direction, so you can see where the nap changes at the seams. Turn Fluffy off to
+see the flat colours and seam lines.
+
+The Fit tab also gives the finished size with the fur on (assuming combed fur stands at about 60% of
+its pile length) and the fur length at the edge of the eye openings, with a warning above 8 mm,
+where it starts to hang into the wearer's view. Fur does not change the inside fit.
 
 Features (Features tab):
 
@@ -113,7 +121,12 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    mesh. Each instance is pushed further out along the normal, bent along the fur flow and by
    gravity. A fragment shader keeps only the pixels inside strands; strands come from 3D cell noise
    on the surface, so there are no texture seams or pinching at the poles. A painted pile mask (same
-   layout as the colour texture) shortens the fur on the muzzle and around the eyes and mouth.
+   layout as the colour texture) holds the pile length of each marking and the trimmed areas.
+   The comb direction comes from the pattern: for every triangle of every head fur piece, the
+   piece's nap arrow is mapped back onto the 3D surface through that triangle's flattening
+   (t = E F⁻¹ d, with E the 3D edges, F the flat edges and d the arrow), mirrored for mirror
+   pairs. A web worker does this and rasterises it into a grid over the head; the preview samples
+   that grid per vertex. Until the result arrives, a general back-and-down flow is used.
 7. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume

@@ -6,7 +6,7 @@ import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
 import { useStore, type CameraView, type SideTab } from './state/store'
 import { api } from './api/client'
-import { sanitizeDesign } from './model/design'
+import { PILE_MAX, PILE_MIN, sanitizeDesign } from './model/design'
 import './App.css'
 
 const TABS: { id: SideTab; label: string }[] = [
@@ -136,6 +136,9 @@ function DesignPage() {
   const setTab = useStore((s) => s.setTab)
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
+  const furPile = design.fur.pile
+  const setFur = useStore((s) => s.setFur)
+  const checkpoint = useStore((s) => s.checkpoint)
   const setCamera = useStore((s) => s.setCamera)
   const setPage = useStore((s) => s.setPage)
   const printed = design.features.baseType === 'printed'
@@ -192,17 +195,19 @@ function DesignPage() {
                 Fluffy
               </button>
               {view.fluffy && (
-                <label className="pile-control" title="Preview only: fur pile length">
+                <label className="pile-control" title="Base fur pile length (saved with the design; markings can differ in the Colours tab)">
                   <span>Pile</span>
                   <input
                     type="range"
-                    min={4}
-                    max={60}
-                    step={1}
-                    value={view.furLength}
-                    onChange={(e) => setView({ furLength: Number(e.target.value) })}
+                    min={PILE_MIN}
+                    max={PILE_MAX}
+                    step={0.5}
+                    value={furPile}
+                    onPointerDown={checkpoint}
+                    onKeyDown={checkpoint}
+                    onChange={(e) => setFur({ pile: Number(e.target.value) })}
                   />
-                  <span className="jaw-value">{view.furLength} mm</span>
+                  <span className="jaw-value">{Math.round(furPile)} mm</span>
                 </label>
               )}
             </div>
@@ -243,6 +248,10 @@ function DesignPage() {
           <div className={`fit-badge ${fit.status}`} onClick={() => setTab('fit')} role="button" tabIndex={0}>
             {fit.status === 'ok' ? 'Fit OK' : fit.status === 'tight' ? 'Fit: tight' : 'Fit: too small'} · {Math.round(fit.head.width)} × {Math.round(fit.head.height)} ×{' '}
             {Math.round(fit.head.length)} mm
+            {fit.fur && (
+              <span className="muted"> · with fur {Math.round(fit.fur.finished.width)} × {Math.round(fit.fur.finished.height)} × {Math.round(fit.fur.finished.length)}</span>
+            )}
+            {fit.fur?.visionBlocked && <span title="Fur around the eyes may block the view"> · ⚠ eye fur</span>}
           </div>
         )}
         <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>

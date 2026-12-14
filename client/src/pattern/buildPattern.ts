@@ -11,6 +11,7 @@ import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
 import { colorName } from './colorNames'
+import { HEAD_FUR_FLOW, pileText, regionPile } from '../model/fur'
 
 export type PieceGroup = 'fur' | 'foam' | 'template'
 
@@ -68,6 +69,12 @@ export interface PatternResult {
   warnings: string[]
   dimensions: { width: number; height: number; length: number }
   millis: number
+  /**
+   * Nap direction of the sewn fur on the head, for the 3D preview (only with
+   * options.flow). Nine numbers per triangle: u0 v0 u1 v1 u2 v2 in head
+   * parameter space, then the unit 3D direction the piece's arrow points to.
+   */
+  flow?: Float32Array
 }
 
 export interface PatternOptions {
@@ -75,6 +82,10 @@ export interface PatternOptions {
   quality: 'draft' | 'normal' | 'fine'
   /** Split head pieces whose stretch exceeds this fraction into two (0 = off). */
   autoSplit?: number
+  /** Also return the fur nap per head triangle (see PatternResult.flow). */
+  flow?: boolean
+  /** Return only the flow: skip ears, foam, templates, seams and layout. */
+  flowOnly?: boolean
 }
 
 export const DEFAULT_PATTERN_OPTIONS: PatternOptions = { seamAllowance: 6.35, quality: 'normal', autoSplit: 0.12 }
@@ -102,6 +113,8 @@ interface Work {
   /** Reference lines in the surface's parameter space, mapped onto the flat piece. */
   guidesParam?: [number, number][][]
   extraInfo?: string[]
+  /** Fur pile (mm), printed on the piece. */
+  pile?: number
 }
 
 interface Ghost {
@@ -128,8 +141,6 @@ const QUALITY = {
 function headSurface(model: HeadModel): ParamSurface {
   return { eval: (u, v) => model.evalUV(u, v), orientation: 1 }
 }
-
-const HEAD_FUR_FLOW: Vec3 = [0, -0.35, -1]
 
 function tangentProject(d: Vec3, n: Vec3): Vec3 {
   const k = dot(d, n)
@@ -513,6 +524,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             seamAllowance: group === 'fur' ? options.seamAllowance : 0,
             ...res,
             furDir: group === 'fur' ? () => HEAD_FUR_FLOW : null,
+            pile: group === 'fur' ? regionPile(design, r) : undefined,
             opening: headOpening,
             side: r.side,
             panelId: r.panelId,
@@ -534,6 +546,10 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   }
 
   addHeadRegions(regions.fur, 'fur')
+  const flow = options.flow || options.flowOnly ? headFlow(works) : undefined
+  if (options.flowOnly) {
+    return { pieces: [], seams: [], warnings, dimensions: model.dimensions(), millis: performance.now() - t0, flow }
+  }
   if (design.features.baseType === 'foam') addHeadRegions(regions.foam, 'foam')
   if (splitCount) warnings.push(`${splitCount} high-stretch piece${splitCount > 1 ? 's were' : ' was'} split into smaller pieces to lie flat.`)
 
@@ -567,13 +583,14 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const tip = es.tip
     const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
     const innerTips = !!tip && tip.extent >= 0.5
-    const earPieces: { surface: ParamSurface; id: string; name: string; color: string; poly: Polygon }[] = []
+    const tipPile = tip?.pile ?? design.fur.pile
+    const earPieces: { surface: ParamSurface; id: string; name: string; color: string; poly: Polygon; pile?: number }[] = []
     if (tip && tipStart < 0.98) {
       earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, tipStart) })
-      earPieces.push({ surface: earOuter, id: 'earOuterTip', name: `Ear back · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1) })
+      earPieces.push({ surface: earOuter, id: 'earOuterTip', name: `Ear back · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
       if (innerTips) {
         earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, tipStart) })
-        earPieces.push({ surface: earInner, id: 'earInnerTip', name: `Inner ear · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1) })
+        earPieces.push({ surface: earInner, id: 'earInnerTip', name: `Inner ear · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
       } else {
         earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1) })
       }
@@ -599,6 +616,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         seamAllowance: options.seamAllowance,
         ...res,
         furDir: () => [0, 1, 0],
+        pile: ep.pile ?? design.fur.pile,
         opening: (_u, v) => (v < 0.02 ? 'Ear base · sew to head' : ''),
         side: right ? 'R' : 'L',
       })
@@ -863,7 +881,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const area = triAreas.reduce((s, a) => s + a, 0)
     const maxStretch = percentile(w.flat.triStretch, triAreas, 0.97)
     const cut = w.mirrored ? `Cut ${w.quantity} (mirror pair)` : `Cut ${w.quantity}`
-    const info = [cut, `${w.material}: ${colorName(w.color)}`]
+    const info = [cut, `${w.material}: ${colorName(w.color)}${w.pile !== undefined ? ` · ${pileText(w.pile)}` : ''}`]
     if (w.seamAllowance > 0) info.push(`Seam allowance ${formatMm(w.seamAllowance)} included`)
     if (maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
     if (w.extraInfo) info.push(...w.extraInfo)
@@ -909,7 +927,47 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     warnings,
     dimensions: model.dimensions(),
     millis: performance.now() - t0,
+    flow,
   }
+}
+
+/**
+ * Where the nap of each sewn head piece points on the 3D head. A piece of fur
+ * has one nap direction (its arrow); the flattening maps that arrow back onto
+ * every triangle, so neighbouring pieces can disagree at the seams just as
+ * they will on the real costume.
+ */
+function headFlow(works: Work[]): Float32Array {
+  const out: number[] = []
+  for (const w of works) {
+    if (w.group !== 'fur' || w.surfaceId !== 'head') continue
+    const dir = averageDirection2D(w)
+    if (!dir) continue
+    const { positions, triangles } = w.pm.mesh
+    const uv = w.flat.uv
+    const param = w.pm.param
+    for (const [i, j, k] of triangles) {
+      // 3D edges E = [P1-P0, P2-P0], flat edges F = [f1-f0, f2-f0]; t = E F^-1 dir
+      const f1x = uv[2 * j] - uv[2 * i]
+      const f1y = uv[2 * j + 1] - uv[2 * i + 1]
+      const f2x = uv[2 * k] - uv[2 * i]
+      const f2y = uv[2 * k + 1] - uv[2 * i + 1]
+      const det = f1x * f2y - f2x * f1y
+      if (Math.abs(det) < 1e-12) continue
+      const a = (f2y * dir[0] - f2x * dir[1]) / det
+      const b = (-f1y * dir[0] + f1x * dir[1]) / det
+      const E1 = sub(positions[j], positions[i])
+      const E2 = sub(positions[k], positions[i])
+      const t: Vec3 = [a * E1[0] + b * E2[0], a * E1[1] + b * E2[1], a * E1[2] + b * E2[2]]
+      const l = Math.hypot(t[0], t[1], t[2])
+      if (l < 1e-9) continue
+      const [p0, p1, p2] = [param[i], param[j], param[k]]
+      out.push(p0[0], p0[1], p1[0], p1[1], p2[0], p2[1], t[0] / l, t[1] / l, t[2] / l)
+      // The mirror twin is cut from the flipped piece: same arrow, mirrored on the head.
+      if (w.mirrored) out.push(-p0[0], p0[1], -p1[0], p1[1], -p2[0], p2[1], -t[0] / l, t[1] / l, t[2] / l)
+    }
+  }
+  return new Float32Array(out)
 }
 
 /** Edges that are cut open for a moving jaw: the lip line and the foam hinge line. */

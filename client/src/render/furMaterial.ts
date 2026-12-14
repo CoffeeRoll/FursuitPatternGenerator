@@ -91,7 +91,7 @@ float furStrand(vec3 p, float h) {
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-if (diffuseColor.a < 0.5 || vFurMask < 0.04) discard;
+if (diffuseColor.a < 0.5 || vFurMask < 0.012) discard;
 vec3 furP = vFurBase / uFurSpacing;
 if (furStrand(furP, vFurH) + furStrand(furP * 1.37 + vec3(0.5, 0.37, 0.71), vFurH) < 0.5) discard;
 diffuseColor.rgb *= mix(0.45, 1.1, vFurH);
@@ -102,18 +102,34 @@ diffuseColor.a = 1.0;`,
   return { material, uniforms }
 }
 
-/** Per-vertex comb direction: the flow vector projected onto the surface. */
-export function furDirections(normals: ArrayLike<number>, flow: Vec3): Float32Array {
+/**
+ * Per-vertex comb direction projected onto the surface: the pattern's nap
+ * where the vertex has one (perVertex, non-zero), else the general flow.
+ */
+export function furDirections(normals: ArrayLike<number>, flow: Vec3, perVertex?: ArrayLike<number>): Float32Array {
   const n = normals.length / 3
   const out = new Float32Array(n * 3)
   for (let i = 0; i < n; i++) {
     const nx = normals[3 * i]
     const ny = normals[3 * i + 1]
     const nz = normals[3 * i + 2]
-    const k = flow[0] * nx + flow[1] * ny + flow[2] * nz
-    let x = flow[0] - k * nx
-    let y = flow[1] - k * ny
-    let z = flow[2] - k * nz
+    let fx = flow[0]
+    let fy = flow[1]
+    let fz = flow[2]
+    if (perVertex) {
+      const px = perVertex[3 * i]
+      const py = perVertex[3 * i + 1]
+      const pz = perVertex[3 * i + 2]
+      if (px * px + py * py + pz * pz > 0.09) {
+        fx = px
+        fy = py
+        fz = pz
+      }
+    }
+    const k = fx * nx + fy * ny + fz * nz
+    let x = fx - k * nx
+    let y = fy - k * ny
+    let z = fz - k * nz
     const l = Math.hypot(x, y, z)
     if (l > 1e-6) {
       x /= l

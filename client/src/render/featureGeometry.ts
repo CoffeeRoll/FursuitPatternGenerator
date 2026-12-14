@@ -66,6 +66,8 @@ export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMe
 export interface EarPart {
   mesh: MeshArrays
   color: string
+  /** Fur pile on this part (mm). */
+  pile: number
 }
 
 /** Ear shells for the left ear in world space, split by colour. */
@@ -76,20 +78,30 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
   const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
   const innerTip = !!tip && tip.extent >= 0.5
   const parts: EarPart[] = []
-  const add = (surf: 'inner' | 'outer', s0: number, s1: number, color: string) => {
+  const basePile = design.fur.pile
+  const tipPile = tip?.pile ?? basePile
+  // The pattern's ear nap points up the ear (local +y); carry it through the transform.
+  const o = T([0, 0, 0])
+  const up = T([0, 100, 0])
+  const l = Math.hypot(up[0] - o[0], up[1] - o[1], up[2] - o[2]) || 1
+  const nap: [number, number, number] = [(up[0] - o[0]) / l, (up[1] - o[1]) / l, (up[2] - o[2]) / l]
+  const add = (surf: 'inner' | 'outer', s0: number, s1: number, color: string, pile = basePile) => {
     if (s1 - s0 < 1e-3) return
     const f =
       surf === 'inner'
         ? (u: number, v: number) => T(ear.inner(u, v))
         : (u: number, v: number) => T(ear.outer(u, v))
     const nv = Math.max(4, Math.round(36 * (s1 - s0)))
-    parts.push({ mesh: buildParamMesh(f, -1, 1, s0, s1, 28, nv, surf === 'outer'), color })
+    const mesh = buildParamMesh(f, -1, 1, s0, s1, 28, nv, surf === 'outer')
+    const flow = new Float32Array(mesh.positions.length)
+    for (let i = 0; i < flow.length; i += 3) flow.set(nap, i)
+    parts.push({ mesh: { ...mesh, flow }, color, pile })
   }
   const base = -0.12
   add('outer', base, tipStart, design.colors.earOuter)
-  if (tip) add('outer', tipStart, 1, tip.color)
+  if (tip) add('outer', tipStart, 1, tip.color, tipPile)
   add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar)
-  if (innerTip && tip) add('inner', tipStart, 1, tip.color)
+  if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile)
   return parts
 }
 
@@ -110,5 +122,10 @@ export function mirrorX(m: MeshArrays): MeshArrays {
   }
   const normals = m.normals.slice()
   for (let i = 0; i < normals.length; i += 3) normals[i] = -normals[i]
-  return { positions, normals, uvs: m.uvs, indices }
+  let flow: Float32Array | undefined
+  if (m.flow) {
+    flow = m.flow.slice()
+    for (let i = 0; i < flow.length; i += 3) flow[i] = -flow[i]
+  }
+  return { positions, normals, uvs: m.uvs, indices, flow }
 }
