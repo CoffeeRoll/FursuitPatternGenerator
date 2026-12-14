@@ -37,7 +37,7 @@ export function RenderPanel() {
         >
           {(Object.keys(QUALITY) as RealisticQuality[]).map((q) => (
             <option key={q} value={q}>
-              {QUALITY[q].label} · {Math.round(QUALITY[q].strands / 1000)}k strands
+              {QUALITY[q].label} ({Math.round(QUALITY[q].strands / 1000)}k)
             </option>
           ))}
         </select>

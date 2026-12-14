@@ -896,9 +896,11 @@ input[type='color'] {
   justify-content: space-between;
   gap: 8px;
 }
+.render-head strong {
+  white-space: nowrap;
+}
 .render-head select {
   font-size: 11px;
-  max-width: 150px;
 }
 .render-bar {
   height: 5px;
