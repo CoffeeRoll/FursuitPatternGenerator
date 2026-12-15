@@ -174,9 +174,16 @@ export default function PrintView() {
           </Section>
           <Section title="Include">
             <Toggle label="Ears (solid)" checked={settings.includeEars} onChange={(v) => setSettings({ includeEars: v })} />
-            <Toggle label="Eye lenses" checked={settings.includeEyes} onChange={(v) => setSettings({ includeEyes: v })} />
+            <Toggle
+              label={design.features.eyeStyle === 'followMe' ? 'Eye sockets and plates' : 'Eye lenses'}
+              checked={settings.includeEyes}
+              onChange={(v) => setSettings({ includeEyes: v })}
+            />
             {settings.includeEyes && design.features.eyeStyle === 'followMe' && (
-              <p className="muted small">Follow-me eyes also get an eye socket each, which holds the lens behind the opening.</p>
+              <p className="muted small">
+                Follow-me eyes: each eye gets a socket and a flat plate. Glue the eye artwork (from the pattern) to the plate and the plate to the back
+                of the socket; it sits {design.params.followMeDepth} mm behind the opening.
+              </p>
             )}
           </Section>
           <Section title="Download">

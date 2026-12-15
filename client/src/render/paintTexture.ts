@@ -139,13 +139,11 @@ export function paintEyeTexture(
   ctx.beginPath()
   ctx.arc(cx, cy, ir * 0.48, 0, Math.PI * 2)
   ctx.fill()
-  // Follow-me eyes get their highlight from the real lighting of the dish.
-  if (design.features.eyeStyle !== 'followMe') {
-    ctx.fillStyle = 'rgba(255,255,255,0.9)'
-    ctx.beginPath()
-    ctx.arc(cx - ir * 0.35, cy - ir * 0.38, ir * 0.18, 0, Math.PI * 2)
-    ctx.fill()
-  }
+  // Highlight, painted (or printed, on follow-me eye artwork).
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'
+  ctx.beginPath()
+  ctx.arc(cx - ir * 0.35, cy - ir * 0.38, ir * 0.18, 0, Math.PI * 2)
+  ctx.fill()
 }
 
 function shade(hex: string, f: number): string {

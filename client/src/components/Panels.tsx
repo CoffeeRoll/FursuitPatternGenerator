@@ -34,7 +34,7 @@ function ParamSlider({ k }: { k: ParamKey }) {
 function GroupSliders({ group }: { group: ParamGroup }) {
   return (
     <>
-      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'eyeConcavity').map((d) => (
+      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth').map((d) => (
         <ParamSlider key={d.key} k={d.key} />
       ))}
     </>
@@ -143,6 +143,7 @@ const COLOR_FIELDS: { key: keyof DesignColors; label: string; when?: (f: import(
   { key: 'irisRight', label: 'Right iris', when: (f) => f.heterochromia },
   { key: 'sclera', label: 'Eye white' },
   { key: 'pupil', label: 'Pupil' },
+  { key: 'eyeSocket', label: 'Eye socket wall', when: (f) => f.eyeStyle === 'followMe' },
   { key: 'mouth', label: 'Mouth lining', when: (f) => f.movingJaw },
   { key: 'tongue', label: 'Tongue', when: (f) => f.movingJaw && f.tongue },
   { key: 'teeth', label: 'Teeth', when: (f) => f.teeth !== 'none' },
@@ -203,11 +204,11 @@ export function FeaturesPanel() {
           options={[
             { value: 'domed', label: 'Domed' },
             { value: 'flat', label: 'Flat' },
-            { value: 'followMe', label: 'Follow-me', title: 'Concave dish: the pupil seems to follow the viewer' },
+            { value: 'followMe', label: 'Follow-me', title: 'Flat eye set back in a printed socket: the pupil seems to follow the viewer' },
           ]}
           onChange={(v) => setFeatures({ eyeStyle: v })}
         />
-        {f.eyeStyle === 'followMe' && <ParamSlider k="eyeConcavity" />}
+        {f.eyeStyle === 'followMe' && <ParamSlider k="followMeDepth" />}
         <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
       </Section>
     </div>

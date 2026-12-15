@@ -385,8 +385,11 @@ export default function Viewport({
         {realistic && <RealisticFur surfaces={surfaces} texture={texture} furMask={furMask} version={paintVersion} quality={view.realisticQuality} />}
         {view.mode === 'fur' && (
           <>
-            <Part mesh={scene.eyeL} map={eyeTexture} roughness={0.25} wireframe={view.wireframe} />
-            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={0.25} wireframe={view.wireframe} />
+            {/* Follow-me eyes are printed artwork (matte); domed and flat eyes are glossy. */}
+            <Part mesh={scene.eyeL} map={eyeTexture} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} />
+            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} />
+            {scene.socketL && <Part mesh={scene.socketL} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
+            {scene.socketR && <Part mesh={scene.socketR} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
             {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}

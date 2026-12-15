@@ -43,7 +43,7 @@ export interface HeadParams {
   eyeDepth: number
   irisSize: number
   browRidge: number
-  eyeConcavity: number
+  followMeDepth: number
 
   // Cheeks
   cheekSize: number
@@ -155,7 +155,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('eyeDepth', 'Socket depth', 'eyes', -10, 20, 3, 0.5, 'mm'),
   d('irisSize', 'Iris size', 'eyes', 0.2, 0.95, 0.66, 0.01),
   d('browRidge', 'Brow ridge', 'eyes', 0, 30, 5, 0.5, 'mm'),
-  d('eyeConcavity', 'Follow-me depth', 'eyes', 3, 25, 9, 0.5, 'mm', 'How deep the concave eye dish is (follow-me eyes only)'),
+  d('followMeDepth', 'Follow-me depth', 'eyes', 4, 30, 10, 0.5, 'mm', 'How far the flat eye sits behind the eye opening, in its socket. Deeper gives a stronger effect; about 10 mm is typical (follow-me eyes only)'),
 
   d('cheekSize', 'Fullness', 'cheeks', 0, 70, 24, 1, 'mm'),
   d('cheekSpread', 'Spread', 'cheeks', 40, 140, 80, 1, 'mm'),
@@ -197,11 +197,14 @@ export function defaultParams(): HeadParams {
 }
 
 /** Fill in missing keys and clamp everything into its slider range. */
+/** Parameters that were renamed: new key -> the key older saved designs use. */
+const LEGACY_KEYS: Partial<Record<keyof HeadParams, string>> = { followMeDepth: 'eyeConcavity' }
+
 export function sanitizeParams(input: Partial<Record<string, unknown>> | undefined): HeadParams {
   const out = defaultParams()
   if (!input) return out
   for (const def of PARAM_DEFS) {
-    const raw = input[def.key]
+    const raw = input[def.key] ?? input[LEGACY_KEYS[def.key] ?? '']
     if (typeof raw === 'number' && Number.isFinite(raw)) {
       out[def.key] = Math.min(def.max, Math.max(def.min, raw))
     }

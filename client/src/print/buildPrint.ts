@@ -5,7 +5,8 @@ import { EarModel } from '../model/earModel'
 import { buildRegions } from '../model/regions'
 import { HALF_DOMAIN, meshMirrored } from '../render/splitHead'
 import { eyeProfile } from '../render/featureGeometry'
-import { type Vec3, add, dot, scale } from '../geometry/vec'
+import { RHO_HOLE, RHO_PLATE, RHO_TUBE, RHO_WALL, SOCKET, SOCKET_SEGMENTS, eyeOutlineXY, eyeSurfaceHeight, followMeEye } from '../model/followMe'
+import type { Vec3 } from '../geometry/vec'
 import {
   type Solid,
   boundaryLoops,
@@ -128,11 +129,13 @@ function eyeSolid(model: HeadModel, style: Design['features']['eyeStyle'], flang
   const e = model.eye
   const nt = 72
   const nr = 12
-  const rmax = 1 + flange / Math.min(e.a, e.b)
+  // A follow-me eye is a flat plate glued over the back of its socket.
+  const followMe = style === 'followMe'
+  const rmax = 1 + (followMe ? RHO_PLATE : flange) / Math.min(e.a, e.b)
   const positions: number[] = []
   const indices: number[] = []
-  const top = (r: number) => eyeProfile(model, style, r) + 1.2
-  const bottom = (r: number) => (style === 'followMe' ? top(r) - thickness : -thickness)
+  const top = (r: number) => (followMe ? 0 : eyeProfile(model, style, r) + 1.2)
+  const bottom = (_r: number) => (followMe ? -SOCKET.plate : -thickness)
   // vertex layout: [top centre, bottom centre, rings: top(nt) bottom(nt)]
   positions.push(0, 0, top(0), 0, 0, bottom(0))
   const ringBase = (j: number) => 2 + (j - 1) * 2 * nt
@@ -165,111 +168,87 @@ const LENS_FLANGE = 2.5
 const LENS_THICKNESS = 1.6
 
 /**
- * Socket that holds a follow-me lens behind the eye opening, in the eye's frame
- * (x to the outer corner, y up, z out of the face). It is swept around the eye
- * outline: a thin lip that sits in the opening, a flat seat the lens rim rests
- * on, a short sleeve around the lens, and a flange that follows the inside of
- * the shell so it can be glued there. Returns the solid and the seat height.
+ * Follow-me eye socket, in the eye's frame (x to the outer corner, y up, z out of the face),
+ * swept around the eye outline. A tube passes through the eye opening, its front edge flush with
+ * the outside of the base, and runs back to an end wall `followMeDepth` mm behind the opening.
+ * The flat eye is glued over the back of the end wall and shows through its hole. When the eye
+ * sits deep enough behind the shell, a flange around the tube is glued to the inside of the head;
+ * otherwise (a thick foam wall) the tube is glued into the opening.
  */
-function eyeSocketSolid(model: HeadModel, wall: number, inset: number): { solid: Solid; seat: number } {
-  const e = model.eye
-  const m = Math.min(e.a, e.b)
-  const clearance = 0.6 // between the lip and the edge of the opening
-  const lip = 1.6
-  const plate = 2 // flange thickness under the shell
-  const sleeve = 1.8
-  const rhoSeat = LENS_FLANGE + 0.4 // inner face of the sleeve
-  const rhoOut = rhoSeat + sleeve + 5 // outer edge of the flange
-  const nt = 96
-
-  // Height above the eye plane where a line along the eye's axis first meets the
-  // fur surface coming from inside the head. With big eyes under a heavy brow the
-  // surface can overhang the eye plane, so this is a ray cast, not a projection.
-  const surface = (x: number, y: number): { h: number; cos: number } => {
-    const base = add(add(e.center, scale(e.e1, x)), scale(e.e2, y))
-    const at = (t: number) => add(base, scale(e.normal, t))
-    let t0 = -40
-    let f0 = model.radialOffset(at(t0))
-    let t1 = t0
-    for (let step = 0.75; t1 < 60; ) {
-      t1 = t0 + step
-      const f1 = model.radialOffset(at(t1))
-      if (f0 < 0 && f1 >= 0) break
-      t0 = t1
-      f0 = f1
-    }
-    for (let it = 0; it < 24; it++) {
-      const tm = (t0 + t1) / 2
-      if (model.radialOffset(at(tm)) < 0) t0 = tm
-      else t1 = tm
-    }
-    const h = (t0 + t1) / 2
-    const hit = model.paramOf(at(h))
-    const n = model.normal(hit.z, hit.theta)
-    return { h, cos: Math.max(0.5, Math.abs(dot(n, e.normal))) }
-  }
-
-  const rhoTop = [rhoOut, rhoOut - 2.5, rhoSeat + sleeve + 1, rhoSeat + sleeve, rhoSeat, LENS_FLANGE / 2, 0, -clearance]
-  const rhoAll = [-clearance - lip, ...rhoTop]
+function eyeSocketSolid(model: HeadModel, wall: number, inset: number): { solid: Solid; zEye: number; flange: boolean; depth: number } {
+  const nt = SOCKET_SEGMENTS
+  // Distances out from the tube (every mm) where the inside of the shell is sampled for the flange.
+  const offs = Array.from({ length: SOCKET.flangeReach + 1 }, (_, k) => k)
   const samples = Array.from({ length: nt }, (_, i) => {
-    const [X, Y] = model.eyeShape((2 * Math.PI * i) / nt)
-    const h = new Map<number, { outer: number; inner: number }>()
-    for (const rho of rhoAll) {
-      const s = 1 + rho / m
-      const r = surface(e.a * s * X, e.b * s * Y)
-      // Inside of the shell (thicken offsets along the surface normal) and a little air
-      // for the faceted shell mesh.
-      h.set(rho, { outer: r.h - inset - 0.4, inner: r.h - (inset + wall) / r.cos - 0.8 })
+    const t = (2 * Math.PI * i) / nt
+    const at = (rho: number) => {
+      const [x, y] = eyeOutlineXY(model, t, rho)
+      const r = eyeSurfaceHeight(model, x, y)
+      // Outside and inside of the shell (thicken offsets along the surface normal), with a
+      // little air for the faceted shell mesh.
+      return { outer: r.h - inset - 0.4, inner: r.h - (inset + wall) / r.cos - 0.8 }
     }
-    return { X, Y, h }
+    return { t, wall: at(RHO_WALL), shell: offs.map((o) => at(RHO_TUBE + o)) }
   })
-  let seat = Infinity
-  for (const smp of samples) {
-    for (const r of rhoTop) if (r <= rhoSeat + sleeve) seat = Math.min(seat, smp.h.get(r)!.inner - plate)
+  const fm = followMeEye(model)
+  // The tube needs some length in front of the end wall, even under a deep inset.
+  let front = Infinity
+  for (const smp of samples) front = Math.min(front, smp.wall.outer)
+  const zEye = Math.min(fm.zEye, front - SOCKET.endWall - 2)
+  // The flange follows the inside of the shell as far out as it stays in front of the end
+  // wall; where the face falls away (usually the outer corner) it narrows, down to nothing.
+  const floor = zEye + 0.5
+  const widths = samples.map((smp) => {
+    let w = -1
+    for (let k = 0; k < offs.length && smp.shell[k].inner - SOCKET.flange >= floor; k++) w = offs[k]
+    return Math.max(0, w)
+  })
+  const flange = widths.reduce((a, b) => a + b, 0) / nt >= 2
+  const inner = (shell: { inner: number }[], o: number) => {
+    const k = Math.min(offs.length - 2, Math.floor(o))
+    return shell[k].inner + (shell[k + 1].inner - shell[k].inner) * (o - k)
   }
-  const back = seat - LENS_THICKNESS - 3
 
   // Cross-section (rho, z), the same number of points for every angle.
-  const section = (smp: (typeof samples)[number]): [number, number][] => {
-    const H = (r: number) => smp.h.get(r)!
-    const rhoLip = -clearance - lip
-    const lipTop = H(rhoLip).outer
-    const chamfer = Math.min(seat + clearance + lip, lipTop - 0.5) // keeps the seat overhang short
-    const rs = rhoSeat + sleeve
-    const under = Math.min(H(rhoOut).inner - plate - (rhoOut - rs), H(rs).inner - plate)
+  const section = (smp: (typeof samples)[number], w: number): [number, number][] => {
+    const ledge = zEye + SOCKET.endWall
     const pts: [number, number][] = [
-      [rhoLip, lipTop],
-      [rhoLip, Math.max(chamfer, seat)],
-      [0, seat],
-      [rhoSeat, seat],
-      [rhoSeat, back],
-      [rs, back],
-      [rs, Math.max(under, back + 1)],
-      [rhoOut, H(rhoOut).inner - plate],
+      [RHO_WALL, smp.wall.outer],
+      [RHO_WALL, ledge],
+      [RHO_HOLE, ledge],
+      [RHO_HOLE, zEye],
+      [RHO_TUBE, zEye],
     ]
-    for (const r of rhoTop) pts.push([r, H(r).inner])
-    pts.push([-clearance, H(-clearance).outer])
+    if (flange) {
+      // 45-degree underside so the flange prints without supports; z never decreases
+      // along the tube so a zero-width flange folds flat onto it.
+      const under = Math.max(floor, inner(smp.shell, w) - SOCKET.flange)
+      const start = Math.max(floor, under - w)
+      pts.push([RHO_TUBE, start], [RHO_TUBE + w, under])
+      for (const f of [1, 2 / 3, 1 / 3, 0]) pts.push([RHO_TUBE + w * f, Math.max(under, inner(smp.shell, w * f))])
+    }
+    pts.push([RHO_TUBE, smp.shell[0].outer])
     return pts
   }
 
   const positions: number[] = []
   const indices: number[] = []
   let ns = 0
-  for (const smp of samples) {
-    const sec = section(smp)
+  samples.forEach((smp, i) => {
+    const sec = section(smp, widths[i])
     ns = sec.length
     for (const [rho, z] of sec) {
-      const s = 1 + rho / m
-      positions.push(e.a * s * smp.X, e.b * s * smp.Y, z)
+      const [x, y] = eyeOutlineXY(model, smp.t, rho)
+      positions.push(x, y, z)
     }
-  }
+  })
   const V = (i: number, k: number) => (i % nt) * ns + (k % ns)
   for (let i = 0; i < nt; i++) {
     for (let k = 0; k < ns; k++) {
       indices.push(V(i, k), V(i + 1, k), V(i + 1, k + 1), V(i, k), V(i + 1, k + 1), V(i, k + 1))
     }
   }
-  return { solid: orientOutward({ positions, indices }), seat }
+  return { solid: orientOutward({ positions, indices }), zEye, flange, depth: fm.zEye + model.p.followMeDepth - zEye }
 }
 
 function toPart(
@@ -377,7 +356,14 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   if (settings.includeEyes) {
     const e = model.eye
     const style = design.features.eyeStyle
-    const socket = style === 'followMe' ? eyeSocketSolid(model, wall, settings.inset) : null
+    // Sockets fit the wall they go through: the printed shell, or the foam of a foam base.
+    const foam = design.features.baseType === 'foam'
+    const socket =
+      style === 'followMe'
+        ? foam
+          ? eyeSocketSolid(model, design.params.foamThickness, 0)
+          : eyeSocketSolid(model, wall, settings.inset)
+        : null
     const frame =
       (lift: number) =>
       (p: Vec3): Vec3 => {
@@ -389,19 +375,24 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
         ]
       }
     const local = eyeSolid(model, style)
-    // A socketed lens sits on the socket's seat, behind the shell.
-    const worldL = transform(local, frame(socket ? socket.seat : 0))
+    // A follow-me eye plate is glued over the back of its socket's end wall.
+    const worldL = transform(local, frame(socket ? socket.zEye : 0))
     const note = socket
-      ? 'Follow-me dish: paint the iris inside the dish, then glue its rim onto the seat of the eye socket.'
-      : style === 'followMe'
-        ? 'Follow-me dish: paint the iris inside the dish, glue from behind.'
-        : 'Glue in from behind; the flange overlaps the shell.'
-    parts.push(toPart('eye-left', 'Eye left', 'eye', worldL, local, settings.bed, note))
-    parts.push(toPart('eye-right', 'Eye right', 'eye', mirrorSolidX(worldL), mirrorSolidX(local), settings.bed, note))
+      ? 'Flat eye plate: glue the eye artwork (eye template on the pattern) on its front, then glue it over the back of the eye socket.'
+      : 'Glue in from behind; the flange overlaps the shell.'
+    const eyeName = socket ? 'Eye plate' : 'Eye'
+    parts.push(toPart('eye-left', `${eyeName} left`, 'eye', worldL, local, settings.bed, note))
+    parts.push(toPart('eye-right', `${eyeName} right`, 'eye', mirrorSolidX(worldL), mirrorSolidX(local), settings.bed, note))
     if (socket) {
+      if (socket.depth < model.p.followMeDepth - 0.5) {
+        warnings.push(
+          `The shell inset leaves room for eye sockets only ${socket.depth.toFixed(1)} mm deep (follow-me depth is ${model.p.followMeDepth} mm).`,
+        )
+      }
       const worldS = transform(socket.solid, frame(0))
-      const sNote =
-        'Print standing on the sleeve end. Push the lip into the eye opening from behind and glue the flange to the inside of the shell.'
+      const sNote = socket.flange
+        ? 'Print standing on its back end. Glue the flat eye over the back, push the tube into the eye opening from behind and glue the flange to the inside of the head.'
+        : 'Print standing on its back end. Glue the flat eye over the back, then push the tube into the eye opening from behind and glue it to the edge of the opening.'
       parts.push(toPart('eye-socket-left', 'Eye socket left', 'socket', worldS, socket.solid, settings.bed, sNote))
       parts.push(toPart('eye-socket-right', 'Eye socket right', 'socket', mirrorSolidX(worldS), mirrorSolidX(socket.solid), settings.bed, sNote))
     }

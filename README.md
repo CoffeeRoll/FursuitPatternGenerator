@@ -41,15 +41,22 @@ Features (Features tab):
 
 * **Base construction.** A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
   the 3D print page builds the shell with the chosen wall thickness and splits it into parts that
-  fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a separate eye
-  socket per eye. Everything downloads as binary STL files in a ZIP.
+  fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a socket and a
+  flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
+  binary STL files in a ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
   and adds the mouth lining and tongue.
 * **Teeth** (none, fangs or a full set) and a **tongue**, sized by sliders.
-* **Eyes**: domed, flat or *follow-me* (a concave dish, painted on the inside). Optional
-  heterochromia (a different iris colour per eye).
+* **Eyes**: domed, flat or *follow-me*. Follow-me eyes are built the usual way: a 3D printed
+  socket (a short tube) sits in the eye opening and a flat eye is glued to its back, set back by
+  the *Follow-me depth* (10 mm by default; deeper gives a stronger effect). As you move, the rim
+  hides more or less of the eye, so the pupil seems to follow you; the 3D view shows the real
+  recess, so you can judge the effect before building. The pattern's *Follow-me eye* template is
+  the eye artwork at true size (print or paint it, glue it to 1 mm plastic sheet), with guides for
+  the part that shows through the socket, the iris and the pupil. The socket wall colour is a
+  design colour. Optional heterochromia (a different iris colour per eye).
 * **Asymmetry.** Each marking can sit on both sides, only the left or only the right. Mirror-image
   pieces are still cut as pairs; anything else is cut once with a (left)/(right) label.
 * **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
@@ -175,11 +182,18 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
    (in any axis-aligned orientation). Every part is checked to be watertight.
-   For follow-me eyes it also builds an **eye socket** per eye: a ring swept around the eye outline
-   with a thin lip that sits in the eye opening, a flat seat for the lens rim, a short sleeve
-   around the lens and a flange that follows the inside of the shell for gluing. The shell's
-   inside is found by casting rays along the eye's axis from inside the head, so a brow that
-   overhangs the eye is handled. Sockets print standing on the flat end of the sleeve.
+   For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat
+   eye lies in the eye's own plane, *Follow-me depth* below the shallowest point of the socket's
+   rim (on a curved face the rim is 4-15 mm higher at the inner corner than at the outer corner,
+   so most of the eye sits deeper than that). The socket is swept around the eye outline: a tube
+   through the eye opening, its front edge flush with the outside of the base, an end wall with a
+   hole for the visible part of the eye, and a flange glued to the inside of the head. The flange
+   follows the inside of the shell (a printed shell, or the foam for a foam base) as far as it can
+   while staying in front of the end wall, so it narrows where the face falls away, usually at the
+   outer corner, and is left off when the wall is thicker than the eye is deep. Heights on the
+   head are found by casting rays along the eye's axis from inside the head, so a brow that
+   overhangs the eye is handled. Sockets print standing on their flat back end; the 3D view, the
+   print and the pattern share the same socket dimensions.
 
 ## Design notes and assumptions
 

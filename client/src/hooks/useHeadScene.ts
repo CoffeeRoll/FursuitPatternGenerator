@@ -16,6 +16,9 @@ export interface HeadScene {
   head: MeshArrays
   eyeL: MeshArrays
   eyeR: MeshArrays
+  /** Follow-me eyes: socket walls around the recessed eyes. */
+  socketL: MeshArrays | null
+  socketR: MeshArrays | null
   eyeSize: { a: number; b: number }
   earsL: EarPart[]
   earsR: EarPart[]
@@ -49,6 +52,8 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
       head,
       eyeL: eye.mesh,
       eyeR: mirrorX(eye.mesh),
+      socketL: eye.socket,
+      socketR: eye.socket && mirrorX(eye.socket),
       eyeSize: { a: eye.a, b: eye.b },
       earsL: buildEarParts(model, deferred, 'left'),
       earsR: buildEarParts(model, deferred, 'right').map((e) => ({ ...e, mesh: mirrorX(e.mesh) })),
