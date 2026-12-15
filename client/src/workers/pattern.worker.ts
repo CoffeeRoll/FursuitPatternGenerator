@@ -2,10 +2,15 @@
 import { buildPattern, checkFurPieces, type PatternOptions } from '../pattern/buildPattern'
 import { sanitizeDesign } from '../model/design'
 import { rasterizeFlow } from '../render/furFlow'
+import { scaleToFit } from '../model/scaleToFit'
 
-self.onmessage = (e: MessageEvent<{ id: number; design: unknown; options: PatternOptions; check?: boolean }>) => {
+self.onmessage = (e: MessageEvent<{ id: number; design: unknown; options: PatternOptions; check?: boolean; fitTarget?: number }>) => {
   const { id, design, options } = e.data
   try {
+    if (e.data.fitTarget !== undefined) {
+      ;(self as unknown as Worker).postMessage({ id, result: scaleToFit(sanitizeDesign(design).params, e.data.fitTarget) })
+      return
+    }
     if (e.data.check) {
       ;(self as unknown as Worker).postMessage({ id, result: checkFurPieces(sanitizeDesign(design)) })
       return

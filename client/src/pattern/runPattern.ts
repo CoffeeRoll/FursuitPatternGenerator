@@ -1,6 +1,7 @@
 import type { Design } from '../model/design'
 import type { FurCheck, PatternOptions, PatternResult } from './buildPattern'
 import type { FlowField } from '../render/furFlow'
+import type { ScaleToFit } from '../model/scaleToFit'
 
 let worker: Worker | null = null
 let seq = 0
@@ -42,10 +43,15 @@ export function checkFurSeams(design: Design): Promise<FurCheck> {
   return post(design, { seamAllowance: 0, quality: 'draft' }, true)
 }
 
-function post<T>(design: Design, options: PatternOptions, check = false): Promise<T> {
+/** The even scale that leaves `target` mm of room around the wearer (see `scaleToFit`). */
+export function findScaleToFit(design: Design, target: number): Promise<ScaleToFit> {
+  return post(design, { seamAllowance: 0, quality: 'draft' }, false, target)
+}
+
+function post<T>(design: Design, options: PatternOptions, check = false, fitTarget?: number): Promise<T> {
   const id = ++seq
   return new Promise<T>((resolve, reject) => {
     pending.set(id, { resolve, reject })
-    getWorker().postMessage({ id, design, options, check })
+    getWorker().postMessage({ id, design, options, check, fitTarget })
   })
 }

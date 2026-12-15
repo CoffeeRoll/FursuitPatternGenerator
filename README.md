@@ -38,6 +38,17 @@ The Fit tab also gives the finished size with the fur on (assuming combed fur st
 its pile length) and the fur length at the edge of the eye openings, with a warning above 8 mm,
 where it starts to hang into the wearer's view. Fur does not change the inside fit.
 
+**Wearer and Scale to fit (Fit tab).** Enter your head circumference (measured around the forehead)
+and the fit check measures the room between the inside of the foam and a mannequin of that size.
+Turn on **Wearer** in the view toolbar to see the mannequin (head, neck and shoulders) inside the
+see-through shell; its head turns amber where the foam is closer than 8 mm and red where the foam
+would press in. The wearer rests 14 mm under the inside of the foam above and behind the head (the
+height and front/back offsets move it from there). The fit check only measures; it does not change
+the head. **Scale to fit** does: pick the room to leave (4-14 mm) and press **Enlarge to fit** or
+**Shrink to fit** to scale every size of the head evenly (eyes, muzzle and ears included; the fit
+settings and follow-me depth stay as they are) to the smallest size that leaves that much room. It
+tells you if a size hit its slider limit. Undo puts the old size back.
+
 Features (Features tab):
 
 * **Base construction.** A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
@@ -246,8 +257,11 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
   inside face is smaller); "in" means an inside corner, such as the stop (the inside face is
   larger). A range or "up to" means the angle changes along the seam. Trace foam pieces on the
   outside face.
-* The fit check compares the inside of the foam shell (shell minus foam thickness) with an
-  ellipsoid sized from the wearer's head circumference, and checks the neck opening.
+* The fit check compares the inside of the foam shell (shell minus foam thickness) with a
+  mannequin head scaled from the wearer's head circumference (a smooth signed-distance model,
+  meshed with surface nets for the Wearer view), and checks the neck opening. The muzzle in front
+  of the wearer's face is not counted. Scale to fit searches the scale (0.7-1.5x) by bisection in
+  the pattern worker.
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.
 * Ears are built separately (outer back, inner ear and an insert template). They are not part of
   the head shell pattern. Their base edge is shaped to the head's curve where they are sewn on.

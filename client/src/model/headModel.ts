@@ -1,4 +1,5 @@
 import type { HeadParams } from './params'
+import { TEMPLATE_RADII, headSdf } from './mannequin'
 import { type Vec3, DEG, add, clamp, cross, dot, lerp, normalize, scale, smin, smoothstep, sub } from '../geometry/vec'
 
 /**
@@ -74,6 +75,11 @@ interface Ellipsoid {
 }
 
 type Field = (x: number, y: number, z: number) => number
+
+/** Gap (mm) the wearer's head rests at from the inside of the foam, above and behind. */
+export const WEARER_PADDING = 14
+/** How far (mm) the wearer may settle from straight under the top / in front of the back. */
+const WEARER_SETTLE = 40
 
 const h2 = (a: number, b: number) => Math.sqrt(a * a + b * b)
 const h3 = (a: number, b: number, c: number) => Math.sqrt(a * a + b * b + c * c)
@@ -936,15 +942,105 @@ export class HeadModel {
     return { width: maxX - minX, height: maxY - minY, length: this.zFront - this.zBack }
   }
 
-  /** Approximate dimensions of the wearer's head, from circumference. */
+  private wearer?: { center: Vec3; radii: Vec3 }
+
+  /**
+   * Approximate size of the wearer's head, from circumference, and where it
+   * sits: the wearer's head rests with a fixed padding gap to the inside of
+   * the foam above it and behind it (then moved by the wearer offsets).
+   */
   wearerHead(): { center: Vec3; radii: Vec3 } {
+    if (this.wearer) return this.wearer
     const p = this.p
     const W = p.wearerCircumference / 3.5452
     const L = 1.25 * W
     const H = 1.45 * W
-    const clearance = p.foamThickness + 14
-    const cy = this.B - clearance - H / 2 + p.wearerOffsetY
-    const cz = this.zBack + clearance + L / 2 + p.wearerOffsetZ
-    return { center: [0, cy, cz], radii: [W / 2, H / 2, L / 2] }
+    const radii: Vec3 = [W / 2, H / 2, L / 2]
+    const k = radii[0] / TEMPLATE_RADII[0]
+    // Start straight under the top and in front of the back...
+    let cy = this.topAt(this.zBack + WEARER_PADDING + p.foamThickness + L / 2) - p.foamThickness - WEARER_PADDING - H / 2
+    let cz = this.backAt(cy) + p.foamThickness + WEARER_PADDING + L / 2
+    // ...then settle so the closest foam above and behind is exactly the padding away.
+    const cy0 = cy
+    const cz0 = cz
+    const inner = this.innerSamples()
+    for (let it = 0; it < 8; it++) {
+      let up = Infinity
+      let back = Infinity
+      for (let i = 0; i < inner.length; i += 3) {
+        const lx = (inner[i] - 0) / k
+        const ly = (inner[i + 1] - cy) / k
+        const lz = (inner[i + 2] - cz) / k
+        const r = Math.hypot(lx, ly, lz)
+        if (r < 1e-6) continue
+        const isUp = ly > 0.55 * r
+        const isBack = -lz > 0.55 * r && ly > -0.3 * r
+        if (!isUp && !isBack) continue
+        const d = headSdf(lx, ly, lz) * k
+        if (isUp) up = Math.min(up, d)
+        if (isBack) back = Math.min(back, d)
+      }
+      if (!Number.isFinite(up) || !Number.isFinite(back)) break
+      // Small steps, and never far from the first guess: a head too small for
+      // the wearer has no resting place and must show up as a collision.
+      const dy = clamp(up - WEARER_PADDING, -15, 15)
+      const dz = clamp(back - WEARER_PADDING, -15, 15)
+      cy = clamp(cy + dy, cy0 - WEARER_SETTLE, cy0 + WEARER_SETTLE)
+      cz = clamp(cz - dz, cz0 - WEARER_SETTLE, cz0 + WEARER_SETTLE)
+      if (Math.abs(dy) < 0.05 && Math.abs(dz) < 0.05) break
+    }
+    this.wearer = { center: [0, cy + p.wearerOffsetY, cz + p.wearerOffsetZ], radii }
+    return this.wearer
   }
+
+  /** Points on the inside of the foam (x, y, z), for placing the wearer. */
+  private innerSamples(): Float32Array {
+    const t = this.p.foamThickness
+    const nv = 36
+    const nu = 40
+    const out: number[] = []
+    for (let j = 1; j < nv; j++) {
+      const z = this.zOfV(j / nv)
+      for (let i = 0; i <= nu; i++) {
+        // The upper part of each slice is enough to find the top and back.
+        const u = -0.65 * Math.PI + (1.3 * Math.PI * i) / nu
+        const q = this.point(z, u)
+        const n = this.normal(z, u)
+        out.push(q[0] - n[0] * t, q[1] - n[1] * t, q[2] - n[2] * t)
+      }
+    }
+    return new Float32Array(out)
+  }
+
+
+  /** Height of the top of the head (on the centre line) at z. */
+  private topAt(z: number): number {
+    return this.point(clamp(z, this.zBack, this.zFront), 0)[1]
+  }
+
+  /** The rearmost point of the head's centre-line profile at height y. */
+  private backAt(y: number): number {
+    const n = 120
+    let prev = this.zBack
+    for (let i = 1; i <= n; i++) {
+      const z = lerp(this.zBack, this.zFront, i / n)
+      const top = this.point(z, 0)[1]
+      const bottom = this.point(z, Math.PI)[1]
+      if (y <= top && y >= bottom) {
+        // Refine between the last slice that missed and this one.
+        let a = prev
+        let b = z
+        for (let k = 0; k < 12; k++) {
+          const m = (a + b) / 2
+          const inside = y <= this.point(m, 0)[1] && y >= this.point(m, Math.PI)[1]
+          if (inside) b = m
+          else a = m
+        }
+        return b
+      }
+      prev = z
+    }
+    return this.zBack
+  }
+
 }
