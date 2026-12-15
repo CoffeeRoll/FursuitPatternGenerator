@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Viewport from './components/Viewport'
 import { RenderPanel } from './components/RenderPanel'
 import { ColorsPanel, FeaturesPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
+import { SeamsPanel } from './components/SeamsPanel'
+import { CHECK_TINT } from './state/seamActions'
+import { useFurCheck } from './hooks/useFurCheck'
+import type { PieceTint } from './render/paintTexture'
 import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
@@ -15,6 +19,7 @@ const TABS: { id: SideTab; label: string }[] = [
   { id: 'shape', label: 'Shape' },
   { id: 'features', label: 'Features' },
   { id: 'colors', label: 'Colours' },
+  { id: 'seams', label: 'Seams' },
   { id: 'fit', label: 'Fit' },
 ]
 
@@ -143,9 +148,31 @@ function DesignPage() {
   const setCamera = useStore((s) => s.setCamera)
   const setPage = useStore((s) => s.setPage)
   const printed = design.features.baseType === 'printed'
-  const paintMode = view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
-  const furry = view.mode === 'fur' && (view.fluffy || view.realistic)
-  const { scene, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(design, paintMode, view.showSeams && !furry)
+  // The seam editor works on the flat fur colours.
+  const seamMode = tab === 'seams'
+  const paintMode = view.mode === 'fur' || seamMode ? 'fur' : printed ? 'printed' : 'foam'
+  const furry = !seamMode && view.mode === 'fur' && (view.fluffy || view.realistic)
+  useFurCheck(seamMode)
+  const furCheck = useStore((s) => s.furCheck.result)
+  const showCheck = useStore((s) => s.seamEditor.showCheck)
+  const seamTool = useStore((s) => s.seamEditor.tool)
+  const tint = useMemo<PieceTint | null>(() => {
+    if (!seamMode || !showCheck || !furCheck) return null
+    const m: PieceTint = new Map()
+    for (const p of furCheck.pieces) {
+      const c = CHECK_TINT[p.status]
+      if (!c) continue
+      m.set(p.key, c)
+      if (p.pair) m.set(p.key.replace('-L', '-R'), c)
+    }
+    return m
+  }, [seamMode, showCheck, furCheck])
+  const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
+    design,
+    paintMode,
+    seamMode || (view.showSeams && !furry),
+    tint,
+  )
 
   return (
     <div className="design-page">
@@ -163,6 +190,7 @@ function DesignPage() {
           {tab === 'shape' && <ShapePanel />}
           {tab === 'features' && <FeaturesPanel />}
           {tab === 'colors' && <ColorsPanel />}
+          {tab === 'seams' && <SeamsPanel model={scene.model} regions={regions} />}
           {tab === 'fit' && <FitPanel fit={fit} />}
         </div>
       </aside>
@@ -176,17 +204,25 @@ function DesignPage() {
           eyeTextureR={eyeTextureR}
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
+          seamEditor={seamMode ? { regions, check: furCheck } : null}
         />
-        <div className="view-toolbar">
-          <div className="seg">
-            <button type="button" className={view.mode === 'fur' ? 'active' : ''} onClick={() => setView({ mode: 'fur' })}>
-              Fur
-            </button>
-            <button type="button" className={view.mode === 'base' ? 'active' : ''} onClick={() => setView({ mode: 'base' })}>
-              {printed ? 'Printed base' : 'Foam base'}
-            </button>
+        {seamMode && (
+          <div className="seam-mode-badge">
+            Editing fur seams · {seamTool === 'draw' ? 'click to place points, drag to orbit' : seamTool === 'fill' ? 'click a piece to fill it' : 'drag handles to move seams'}
           </div>
-          {view.mode === 'fur' && (
+        )}
+        <div className="view-toolbar">
+          {!seamMode && (
+            <div className="seg">
+              <button type="button" className={view.mode === 'fur' ? 'active' : ''} onClick={() => setView({ mode: 'fur' })}>
+                Fur
+              </button>
+              <button type="button" className={view.mode === 'base' ? 'active' : ''} onClick={() => setView({ mode: 'base' })}>
+                {printed ? 'Printed base' : 'Foam base'}
+              </button>
+            </div>
+          )}
+          {view.mode === 'fur' && !seamMode && (
             <div className="seg">
               <button
                 type="button"
@@ -222,23 +258,25 @@ function DesignPage() {
               )}
             </div>
           )}
-          <div className="seg">
-            <button
-              type="button"
-              className={view.showSeams && !furry ? 'active' : ''}
-              disabled={furry}
-              title={furry ? 'Seams are hidden under the fur; turn off Fluffy to see them' : undefined}
-              onClick={() => setView({ showSeams: !view.showSeams })}
-            >
-              Seams
-            </button>
-            <button type="button" className={view.showWearer ? 'active' : ''} onClick={() => setView({ showWearer: !view.showWearer })}>
-              Wearer
-            </button>
-            <button type="button" className={view.wireframe ? 'active' : ''} onClick={() => setView({ wireframe: !view.wireframe })}>
-              Wire
-            </button>
-          </div>
+          {!seamMode && (
+            <div className="seg">
+              <button
+                type="button"
+                className={view.showSeams && !furry ? 'active' : ''}
+                disabled={furry}
+                title={furry ? 'Seams are hidden under the fur; turn off Fluffy to see them' : undefined}
+                onClick={() => setView({ showSeams: !view.showSeams })}
+              >
+                Seams
+              </button>
+              <button type="button" className={view.showWearer ? 'active' : ''} onClick={() => setView({ showWearer: !view.showWearer })}>
+                Wearer
+              </button>
+              <button type="button" className={view.wireframe ? 'active' : ''} onClick={() => setView({ wireframe: !view.wireframe })}>
+                Wire
+              </button>
+            </div>
+          )}
           <div className="seg">
             {CAMERAS.map((c) => (
               <button key={c.id} type="button" onClick={() => setCamera(c.id)}>
@@ -247,8 +285,8 @@ function DesignPage() {
             ))}
           </div>
         </div>
-        {view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
-        {design.features.movingJaw && (
+        {!seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
+        {design.features.movingJaw && !seamMode && (
           <label className="jaw-control" title="Preview only: how far the jaw is open">
             <span>Jaw</span>
             <input type="range" min={0} max={35} step={0.5} value={view.jawOpen} onChange={(e) => setView({ jawOpen: Number(e.target.value) })} />

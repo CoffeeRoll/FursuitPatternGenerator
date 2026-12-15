@@ -1,7 +1,11 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import type { HeadModel, SurfaceParam } from './headModel'
-import type { Design, Marking } from './design'
+import type { Design, FurFill, Marking } from './design'
+import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type FurFace, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
+import { PathBuilder, mirrorPoly, mirrorRing, panelGeometry, pointInPoly, ringArea } from './paramPath'
+
+export { mirrorPoly, mirrorRing, pointInPoly, pointInRing, ringArea } from './paramPath'
 
 /**
  * Seam layout, markings and openings, all expressed as polygons in the head's
@@ -24,6 +28,10 @@ export interface Region {
   panelName: string
   side: Side
   marking?: Marking
+  /** The user's fill colour for this piece. */
+  fill?: FurFill
+  /** Moving jaw: the piece is on the lower jaw (below the lip line). */
+  lowerJaw?: boolean
   name: string
   color: string
   geom: MultiPolygon
@@ -47,6 +55,12 @@ export interface HeadRegions {
    * centre under the nose. With a moving jaw this is where the head and jaw part.
    */
   lip: [number, number][]
+  /** The fur seams as evaluated for this head (built-in plus the user's). */
+  furSeams: SeamLayout
+  /** Fur seams with an end that meets no other seam, so they divide nothing there. */
+  danglingSeams: string[]
+  /** The fur seam layout could not be resolved and the built-in panels were used. */
+  furLayoutFailed: boolean
 }
 
 export interface SeamKey {
@@ -61,96 +75,6 @@ export interface SeamKey {
 }
 
 const TAU = Math.PI * 2
-
-// ---------------------------------------------------------------- helpers
-class PathBuilder {
-  pts: [number, number][] = []
-  private model: HeadModel
-  constructor(model: HeadModel) {
-    this.model = model
-  }
-
-  private push(theta: number, z: number) {
-    const v = this.model.vOfZ(z)
-    const last = this.pts[this.pts.length - 1]
-    if (last && Math.abs(last[0] - theta) < 1e-9 && Math.abs(last[1] - v) < 1e-9) return
-    this.pts.push([theta, v])
-  }
-
-  /** Follow theta = f(z) from z0 to z1, evenly in arc length. */
-  alongZ(f: (z: number) => number, z0: number, z1: number, spacing = 3): this {
-    const m = this.model
-    const v0 = m.vOfZ(z0)
-    const v1 = m.vOfZ(z1)
-    const n = Math.max(2, Math.ceil((Math.abs(v1 - v0) * m.meridianLength) / spacing))
-    for (let i = 0; i <= n; i++) {
-      const z = m.zOfV(lerp(v0, v1, i / n))
-      this.push(f(z), z)
-    }
-    return this
-  }
-
-  /** Follow z = const from theta0 to theta1. */
-  alongTheta(z: number, t0: number, t1: number, step = 0.025): this {
-    const n = Math.max(2, Math.ceil(Math.abs(t1 - t0) / step))
-    for (let i = 0; i <= n; i++) this.push(lerp(t0, t1, i / n), z)
-    return this
-  }
-
-  /** Straight line in (theta, z). */
-  line(t0: number, z0: number, t1: number, z1: number, n = 40): this {
-    for (let i = 0; i <= n; i++) this.push(lerp(t0, t1, i / n), lerp(z0, z1, i / n))
-    return this
-  }
-
-  curve(f: (t: number) => [number, number], n = 40): this {
-    for (let i = 0; i <= n; i++) {
-      const [th, z] = f(i / n)
-      this.push(th, z)
-    }
-    return this
-  }
-
-  ring(): Ring {
-    const r = this.pts.slice()
-    const a = r[0]
-    const b = r[r.length - 1]
-    if (Math.abs(a[0] - b[0]) > 1e-9 || Math.abs(a[1] - b[1]) > 1e-9) r.push([a[0], a[1]])
-    return r
-  }
-}
-
-export function mirrorRing(r: Ring): Ring {
-  return r.map(([u, v]) => [-u, v] as [number, number]).reverse()
-}
-
-export function mirrorPoly(p: Polygon): Polygon {
-  return p.map(mirrorRing)
-}
-
-export function ringArea(r: Ring): number {
-  let a = 0
-  for (let i = 0; i < r.length - 1; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]
-  return a / 2
-}
-
-export function pointInRing(x: number, y: number, r: Ring): boolean {
-  let inside = false
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const xi = r[i][0]
-    const yi = r[i][1]
-    const xj = r[j][0]
-    const yj = r[j][1]
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
-  }
-  return inside
-}
-
-export function pointInPoly(x: number, y: number, poly: Polygon): boolean {
-  if (!pointInRing(x, y, poly[0])) return false
-  for (let i = 1; i < poly.length; i++) if (pointInRing(x, y, poly[i])) return false
-  return true
-}
 
 /** Approximate surface area (mm^2) of a parameter-space polygon (grid integration). */
 export function polyArea3D(model: HeadModel, poly: Polygon, res = 20): number {
@@ -245,11 +169,7 @@ export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
   const zS = key.zStopSeam
   const zMC = model.zMouthCorner
   const { thetaMuzzleTop: tMT, thetaMouth: tMo, thetaEyeLine: tEL, zSide } = key
-  const tTS = Math.min(22 * DEG, key.thetaTopAtStop)
-  const tts = (z: number) => tTS + (key.thetaTopAtStop - tTS) * smoothstep(zS - 0.45 * model.C, zS, z)
-  const seam = (t: number): [number, number] => [lerp(tMT, tMo, t), lerp(zS, zMC, Math.pow(t, 0.9))]
-  const tELs = (tEL - tMT) / (tMo - tMT)
-  const zSeamEL = seam(tELs)[1]
+  const { tts, seam, tELs, zSeamEL } = panelGeometry(model, key)
   const P = () => new PathBuilder(model)
 
   const muzzleTop = P()
@@ -565,7 +485,6 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
   const foamHoles = polygonClipping.union(eyes, ...(neck.length ? [neck] : []))
 
   const foam: Region[] = []
-  let fur: Region[] = []
   for (const pnl of panels) {
     const foamGeom = clean(polygonClipping.difference(pnl.poly, foamHoles), model).big
     if (foamGeom.length) {
@@ -579,14 +498,43 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
         geom: foamGeom,
       })
     }
-    const furGeom = clean(polygonClipping.difference(pnl.poly, furHoles), model).big
+  }
+
+  // Fur pieces come from the fur seam layout (the built-in seams follow the panels).
+  const furSeams = evaluateSeams(model, key, design, design.features.movingJaw ? (lip as UV[]) : null)
+  let faces: FurFace[]
+  let danglingSeams: string[] = []
+  let furLayoutFailed = false
+  try {
+    const res = furFaces(model, furSeams, panels)
+    faces = res.faces
+    danglingSeams = res.dangling
+  } catch {
+    furLayoutFailed = true
+    faces = panels.map((p) => ({ id: p.id, name: p.name, side: p.side, poly: p.poly }))
+  }
+  const inJaw = (poly: Polygon) => {
+    if (!jaw) return false
+    const pts = samplePoly(poly, 8)
+    const n = pts.filter(([u, v]) => pointInPoly(u, v, u >= 0 ? jaw!.L : jaw!.R)).length
+    return n > pts.length / 2
+  }
+  let fur: Region[] = []
+  for (const f of faces) {
+    let furGeom: MultiPolygon
+    try {
+      furGeom = clean(polygonClipping.difference(f.poly, furHoles), model).big
+    } catch {
+      continue
+    }
     if (furGeom.length) {
       fur.push({
-        id: `${pnl.id}-${pnl.side}`,
-        panelId: pnl.id,
-        panelName: pnl.name,
-        side: pnl.side,
-        name: pnl.name,
+        id: `${f.id}-${f.side}`,
+        panelId: f.id,
+        panelName: f.name,
+        side: f.side,
+        lowerJaw: inJaw(f.poly),
+        name: f.name,
         color: design.colors.base,
         geom: furGeom,
       })
@@ -650,7 +598,95 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
       merged.push({ ...r, id: `${r.id}~${merged.length}` })
     }
   }
-  fur = merged
+  fur = applyFills(merged, design.furLayout.fills)
 
-  return { panels, fur, foam, eyes: { L: eyeL, R: eyeR }, nose, neck, seamKey: key, jaw, lip }
+  return {
+    panels,
+    fur,
+    foam,
+    eyes: { L: eyeL, R: eyeR },
+    nose,
+    neck,
+    seamKey: key,
+    jaw,
+    lip,
+    furSeams,
+    danglingSeams,
+    furLayoutFailed,
+  }
+}
+
+/** Smallest fur piece kept on its own (mm^2); smaller faces join a neighbour. */
+const MIN_FACE_AREA = 150
+
+/** Pieces of the parameter map between the fur seams, named after the panels they cover. */
+export function furFaces(
+  model: HeadModel,
+  layout: SeamLayout,
+  panels: PanelDef[],
+): { faces: FurFace[]; dangling: string[] } {
+  const res = seamFaces(layout)
+  let polys = res.faces
+  const total = polys.reduce((a, p) => a + paramArea(p), 0)
+  if (!polys.length || Math.abs(total - 2 * Math.PI) > 2e-3) throw new Error('Fur seams do not cover the head')
+  // Slivers (e.g. two seams drawn almost on top of each other) join the neighbour they share most with.
+  for (let guard = 0; guard < 50; guard++) {
+    const areas = polys.map((p) => polyArea3D(model, p, 12))
+    const i = areas.findIndex((a) => a < MIN_FACE_AREA)
+    if (i < 0 || polys.length < 2) break
+    const key = (p: [number, number]) => `${p[0].toFixed(9)},${p[1].toFixed(9)}`
+    const mine = new Set(polys[i][0].map(key))
+    let best = -1
+    let bestShared = 0
+    polys.forEach((p, j) => {
+      if (j === i) return
+      let shared = 0
+      for (const ring of p) for (const q of ring) if (mine.has(key(q))) shared++
+      if (shared > bestShared) {
+        bestShared = shared
+        best = j
+      }
+    })
+    if (best < 0) {
+      polys = polys.filter((_, j) => j !== i)
+      continue
+    }
+    const merged = polygonClipping.union([polys[i]], [polys[best]])
+    const big = merged.reduce((a, p) => (paramArea(p) > paramArea(a) ? p : a), merged[0])
+    polys = polys.filter((_, j) => j !== i && j !== best)
+    polys.push(big)
+  }
+  return { faces: nameFaces(polys, panels), dangling: [...res.dangling] }
+}
+
+/** The user's fills: the piece under each fill point takes its colour (and pile). */
+function applyFills(fur: Region[], fills: FurFill[]): Region[] {
+  let out = fur
+  for (const f of fills) {
+    const points: [number, number][] = [[f.u, f.v]]
+    if (f.mirror && Math.abs(f.u) > 1e-6) points.push([-f.u, f.v])
+    for (const [u, v] of points) {
+      const ri = out.findIndex((r) => r.geom.some((poly) => pointInPoly(u, v, poly)))
+      if (ri < 0) continue
+      const r = out[ri]
+      const pi = r.geom.findIndex((poly) => pointInPoly(u, v, poly))
+      const filled: Region = {
+        ...r,
+        id: `${r.id}-${f.id}`,
+        fill: f,
+        color: f.color,
+        geom: [r.geom[pi]],
+      }
+      const rest = r.geom.filter((_, j) => j !== pi)
+      out = [...out.slice(0, ri), ...(rest.length ? [{ ...r, geom: rest }] : []), filled, ...out.slice(ri + 1)]
+    }
+  }
+  return out
+}
+
+/** The fur seams of a design on a head (what buildRegions uses), for the seam editor. */
+export function evaluateFurSeams(model: HeadModel, design: Design): SeamLayout {
+  const key = buildSeamKey(model)
+  const lip = design.features.movingJaw ? (buildLip(model, key, buildNose(model)) as UV[]) : null
+  return evaluateSeams(model, key, design, lip)
 }

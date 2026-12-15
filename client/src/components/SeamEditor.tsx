@@ -1,0 +1,661 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useThree } from '@react-three/fiber'
+import { Line } from '@react-three/drei'
+import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import type { HeadModel } from '../model/headModel'
+import { evaluateFurSeams, type HeadRegions } from '../model/regions'
+import { pointInPoly } from '../model/paramPath'
+import {
+  BOUNDARY_SEAMS,
+  polyProject,
+  seamLines,
+  splineThrough,
+  type EvalSeam,
+  type SeamHandle,
+  type SeamLayout,
+  type UV,
+} from '../model/furSeams'
+import { newSeamId, type Design, type FurSeam, type SeamEnd } from '../model/design'
+import { useStore } from '../state/store'
+import type { Vec3 } from '../geometry/vec'
+import type { FurCheck } from '../pattern/buildPattern'
+import { removeSeamById } from '../state/seamActions'
+
+/** Lift of the drawn seam lines off the head surface (mm). */
+const LIFT = 1.4
+const SNAP_PX = 12
+const PICK_PX = 9
+const HANDLE_PX = 12
+
+const COLORS = {
+  builtin: '#2f6fd6',
+  custom: '#e8590c',
+  fixed: '#555555',
+  hidden: '#9aa3b2',
+  dangling: '#e03131',
+  selected: '#f5b400',
+  draft: '#e8590c',
+}
+
+const mirrorUV = (p: UV): UV => [-p[0], p[1]]
+
+interface ScreenLine {
+  seam: string
+  /** The mirror copy of the seam (or the right-hand edge for '@bottom'). */
+  flip: boolean
+  uv: UV[]
+  xy: (Vector2 | null)[]
+}
+
+interface Drag {
+  seam: EvalSeam
+  handle: SeamHandle
+  copy: boolean
+}
+
+interface Draft {
+  pts: UV[]
+  start: SeamEnd | null
+}
+
+function surfacePoint(model: HeadModel, [u, v]: UV, lift = LIFT): Vec3 {
+  const z = model.zOfV(v)
+  const p = model.point(z, u)
+  if (lift === 0) return p
+  const n = model.normal(z, u)
+  return [p[0] + n[0] * lift, p[1] + n[1] * lift, p[2] + n[2] * lift]
+}
+
+/** The runs of a polyline outside the head's openings. */
+function splitAtOpenings(line: UV[], regions: HeadRegions | null): UV[][] {
+  if (!regions) return [line]
+  const holes = [[regions.eyes.L], [regions.eyes.R], ...regions.nose, ...regions.neck]
+  const out: UV[][] = []
+  let cur: UV[] = []
+  for (const p of line) {
+    if (holes.some((h) => pointInPoly(p[0], p[1], h))) {
+      if (cur.length > 1) out.push(cur)
+      cur = []
+    } else cur.push(p)
+  }
+  if (cur.length > 1) out.push(cur)
+  return out
+}
+
+/** Does drawn seam `id` (transitively) end on seam `target`? */
+function dependsOn(design: Design, id: string, target: string, seen = new Set<string>()): boolean {
+  if (id === target) return true
+  if (seen.has(id)) return false
+  seen.add(id)
+  const s = design.furLayout.seams.find((x) => x.id === id)
+  if (!s) return false
+  return [s.start?.seam, s.end?.seam].some((t) => !!t && dependsOn(design, t, target, seen))
+}
+
+/**
+ * Editing the fur seams on the 3D head: drag a seam's handles, draw new seams
+ * (click points, starting and ending on seams), and fill pieces with colour.
+ */
+export function SeamEditor({ model, regions, check }: { model: HeadModel; regions: HeadRegions | null; check: FurCheck | null }) {
+  const design = useStore((s) => s.design)
+  const editor = useStore((s) => s.seamEditor)
+  const layout = useMemo<SeamLayout>(() => evaluateFurSeams(model, design), [model, design])
+  const dangling = useMemo(() => new Set(regions?.danglingSeams ?? []), [regions])
+  const { gl, camera, scene } = useThree()
+  const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
+
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [hover, setHover] = useState<{ uv: UV; snap: boolean } | null>(null)
+  const [hoverSeam, setHoverSeam] = useState<string | null>(null)
+
+  // 3D polylines for every seam (both sides)
+  const lines3D = useMemo(() => {
+    const out: { seam: EvalSeam; flip: boolean; uv: UV[]; pts: Vec3[]; nrm: Vec3[] }[] = []
+    for (const s of layout.seams) {
+      if (s.hidden && editor.selected !== s.id && editor.tool !== 'select') continue
+      seamLines(s).forEach((line, i) => {
+        // not drawn across the eye, nose and neck openings
+        for (const uv of splitAtOpenings(line, regions)) {
+          const pts: Vec3[] = []
+          const nrm: Vec3[] = []
+          for (const p of uv) {
+            const z = model.zOfV(p[1])
+            const n = model.normal(z, p[0])
+            const q = model.point(z, p[0])
+            pts.push([q[0] + n[0] * LIFT, q[1] + n[1] * LIFT, q[2] + n[2] * LIFT])
+            nrm.push(n)
+          }
+          out.push({ seam: s, flip: i === 1, uv, pts, nrm })
+        }
+      })
+    }
+    return out
+  }, [layout, model, regions, editor.selected, editor.tool])
+
+  // latest values for the DOM handlers
+  const activeDraft = editor.tool === 'draw' ? draft : null
+  const live = useRef({ layout, lines3D, design, editor, draft: activeDraft, regions, model, controls })
+  useLayoutEffect(() => {
+    live.current = { layout, lines3D, design, editor, draft: activeDraft, regions, model, controls }
+  })
+  const drag = useRef<Drag | null>(null)
+
+  useEffect(() => {
+    const el = gl.domElement
+    const host = el.parentElement ?? el
+    const ray = new Raycaster()
+    const ndc = new Vector2()
+    const camPos = new Vector3()
+
+    const toNdc = (e: PointerEvent | MouseEvent) => {
+      const r = el.getBoundingClientRect()
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+      return r
+    }
+    const project = (p: Vec3, n: Vec3 | null, rect: DOMRect): Vector2 | null => {
+      camera.getWorldPosition(camPos)
+      if (n) {
+        // facing the camera, or only just turned away at the silhouette
+        const dx = camPos.x - p[0]
+        const dy = camPos.y - p[1]
+        const dz = camPos.z - p[2]
+        if ((dx * n[0] + dy * n[1] + dz * n[2]) / Math.hypot(dx, dy, dz) < -0.2) return null
+      }
+      const v = new Vector3(p[0], p[1], p[2]).project(camera)
+      if (v.z > 1) return null
+      return new Vector2(((v.x + 1) / 2) * rect.width, ((1 - v.y) / 2) * rect.height)
+    }
+    const cursor = (e: PointerEvent | MouseEvent, rect: DOMRect) => new Vector2(e.clientX - rect.left, e.clientY - rect.top)
+
+    /** The head point under the cursor, as (u, v), unless an ear or eye is in front. */
+    const hitHead = (e: PointerEvent | MouseEvent): UV | null => {
+      toNdc(e)
+      ray.setFromCamera(ndc, camera)
+      const targets: Object3D[] = []
+      scene.traverse((o) => {
+        if (o.userData.skin) targets.push(o)
+      })
+      const hit = ray.intersectObjects(targets, false)[0]
+      if (!hit || !hit.object.userData.headSurface || !hit.uv) return null
+      return [hit.uv.x * 2 * Math.PI - Math.PI, Math.max(0, Math.min(1, hit.uv.y))]
+    }
+
+    const screenLines = (rect: DOMRect, include: (seam: string) => boolean): ScreenLine[] => {
+      const { lines3D: L, model: m, editor: ed } = live.current
+      const out: ScreenLine[] = []
+      for (const l of L) {
+        if (l.seam.hidden || !include(l.seam.id)) continue
+        out.push({ seam: l.seam.id, flip: l.flip, uv: l.uv, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
+      }
+      // the bottom centre line, and the top centre line for mirrored seams
+      const extra: [string, boolean][] = [['@bottom', false]]
+      if (ed.tool === 'draw' ? ed.mirror : true) extra.push(['@centre', false])
+      for (const [id, flip] of extra) {
+        if (!include(id)) continue
+        const uv: UV[] = []
+        for (let i = 0; i <= 60; i++) uv.push(id === '@bottom' ? [Math.PI, i / 60] : [0, i / 60])
+        out.push({
+          seam: id,
+          flip,
+          uv,
+          xy: uv.map((p) => {
+            const z = m.zOfV(p[1])
+            return project(surfacePoint(m, p), m.normal(z, p[0]), rect)
+          }),
+        })
+      }
+      return out
+    }
+
+    /** Nearest seam line to the cursor within `px`: the point on it (u, v) and the attachment. */
+    const nearestLine = (c: Vector2, lines: ScreenLine[], px: number) => {
+      let best: { line: ScreenLine; uv: UV; d: number } | null = null
+      for (const l of lines) {
+        for (let i = 1; i < l.xy.length; i++) {
+          const a = l.xy[i - 1]
+          const b = l.xy[i]
+          if (!a || !b) continue
+          const dx = b.x - a.x
+          const dy = b.y - a.y
+          const l2 = dx * dx + dy * dy
+          const t = l2 > 0 ? Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / l2)) : 0
+          const d = Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y)
+          if (d < px && (!best || d < best.d)) {
+            const ua = l.uv[i - 1]
+            const ub = l.uv[i]
+            best = { line: l, uv: [ua[0] + (ub[0] - ua[0]) * t, ua[1] + (ub[1] - ua[1]) * t], d }
+          }
+        }
+      }
+      return best
+    }
+
+    /** Attachment for a point on a seam line (t along the target's own polyline). */
+    const attachTo = (line: ScreenLine, uv: UV, fromRight: boolean): { end: SeamEnd; uv: UV } => {
+      const { layout: lay } = live.current
+      if (line.seam === '@bottom' || line.seam === '@centre') {
+        const b = BOUNDARY_SEAMS[line.seam]
+        const flip = line.seam === '@bottom' && fromRight
+        const pr = polyProject(b.pts, [Math.abs(uv[0]), uv[1]])
+        const end: SeamEnd = { seam: line.seam, t: pr.t }
+        if (flip) end.flip = true
+        return { end, uv: flip ? mirrorUV(pr.uv) : pr.uv }
+      }
+      const target = lay.byId.get(line.seam)!
+      const pts = target.closed ? [...target.pts, target.pts[0]] : target.pts
+      const pr = polyProject(pts, line.flip ? mirrorUV(uv) : uv)
+      const end: SeamEnd = { seam: line.seam, t: pr.t }
+      if (line.flip) end.flip = true
+      return { end, uv: line.flip ? mirrorUV(pr.uv) : pr.uv }
+    }
+
+    const handlesOnScreen = (rect: DOMRect) => {
+      const { layout: lay, editor: ed, model: m } = live.current
+      const sel = ed.selected ? lay.byId.get(ed.selected) : null
+      if (!sel || sel.hidden) return []
+      const out: { handle: SeamHandle; copy: boolean; xy: Vector2 }[] = []
+      for (const h of sel.handles) {
+        for (const copy of sel.mirror ? [false, true] : [false]) {
+          const uv = copy ? mirrorUV(h.uv) : h.uv
+          const z = m.zOfV(uv[1])
+          const xy = project(surfacePoint(m, uv), m.normal(z, uv[0]), rect)
+          if (xy) out.push({ handle: h, copy, xy })
+        }
+      }
+      return out
+    }
+
+    const pickHandle = (e: PointerEvent | MouseEvent) => {
+      const rect = el.getBoundingClientRect()
+      const c = cursor(e, rect)
+      let best: { handle: SeamHandle; copy: boolean; d: number } | null = null
+      for (const h of handlesOnScreen(rect)) {
+        const d = h.xy.distanceTo(c)
+        if (d < HANDLE_PX && (!best || d < best.d)) best = { handle: h.handle, copy: h.copy, d }
+      }
+      return best
+    }
+
+    const pickSeam = (e: PointerEvent | MouseEvent): string | null => {
+      const rect = el.getBoundingClientRect()
+      const c = cursor(e, rect)
+      const { lines3D: L } = live.current
+      const lines: ScreenLine[] = L.map((l) => ({
+        seam: l.seam.id,
+        flip: l.flip,
+        uv: l.uv,
+        xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)),
+      }))
+      return nearestLine(c, lines, PICK_PX)?.line.seam ?? null
+    }
+
+    // ---- dragging a handle
+    const applyDrag = (e: PointerEvent) => {
+      const d = drag.current
+      if (!d) return
+      const { design: des } = live.current
+      const P0 = hitHead(e)
+      if (!P0) return
+      const P: UV = d.copy ? mirrorUV(P0) : P0
+      const st = useStore.getState()
+      const { seam, handle } = d
+      if (seam.kind === 'builtin') {
+        if (handle.role === 'mid') {
+          const b = handle.base!
+          st.editBuiltinSeam(seam.id, (ed) => {
+            const offsets = [0, 1, 2].map((k) => ed.offsets[k] ?? [0, 0]) as [number, number][]
+            offsets[handle.index] = [P[0] - b[0], P[1] - b[1]]
+            return { ...ed, offsets }
+          })
+        } else {
+          const att = handle.role === 'start' ? seam.start : seam.end
+          if (att) {
+            // slide along the seam it sits on
+            const target = att.seam.startsWith('@')
+              ? { pts: BOUNDARY_SEAMS[att.seam].pts, closed: false }
+              : live.current.layout.byId.get(att.seam)
+            if (!target) return
+            const pts = target.closed ? [...target.pts, target.pts[0]] : target.pts
+            const t = polyProject(pts, att.flip ? mirrorUV(P) : P).t
+            const next = { ...att, t }
+            st.editBuiltinSeam(seam.id, (ed) => (handle.role === 'start' ? { ...ed, start: next } : { ...ed, end: next }))
+          } else {
+            const b = handle.base!
+            const off: [number, number] = [P[0] - b[0], P[1] - b[1]]
+            st.editBuiltinSeam(seam.id, (ed) => (handle.role === 'start' ? { ...ed, startOffset: off } : { ...ed, endOffset: off }))
+          }
+        }
+        return
+      }
+      if (seam.kind !== 'custom') return
+      const isEnd = !seam.closed && (handle.role === 'start' || handle.role === 'end')
+      let point = P
+      let end: SeamEnd | null = null
+      if (isEnd) {
+        const rect = el.getBoundingClientRect()
+        const lines = screenLines(rect, (id) => id !== seam.id && !dependsOn(des, id, seam.id))
+        const near = nearestLine(cursor(e, rect), lines, SNAP_PX)
+        if (near) {
+          const a = attachTo(near.line, near.uv, near.uv[0] < 0)
+          end = a.end
+          point = a.uv
+          if (d.copy) {
+            point = mirrorUV(point)
+            if (end.flip) delete end.flip
+            else end.flip = true
+          }
+        }
+      }
+      st.updateSeam(seam.id, (s) => {
+        const points = s.points.slice()
+        points[handle.index] = point
+        const out: FurSeam = { ...s, points }
+        if (isEnd && handle.role === 'start') out.start = end
+        if (isEnd && handle.role === 'end') out.end = end
+        return out
+      })
+    }
+
+    // ---- drawing
+    /** Where a click puts a seam point: snapped onto a nearby seam (even at the silhouette), else on the head. */
+    const draftPoint = (e: PointerEvent | MouseEvent) => {
+      const P = hitHead(e)
+      const rect = el.getBoundingClientRect()
+      const lines = screenLines(rect, () => true)
+      const near = nearestLine(cursor(e, rect), lines, SNAP_PX)
+      if (near) {
+        const a = attachTo(near.line, near.uv, (P ?? near.uv)[0] < 0)
+        return { uv: a.uv, end: a.end }
+      }
+      return P ? { uv: P, end: null as SeamEnd | null } : null
+    }
+
+    const commitDraft = (pts: UV[], start: SeamEnd | null, end: SeamEnd | null, closed: boolean) => {
+      const { editor: ed } = live.current
+      if (pts.length < (closed ? 3 : 2)) {
+        setDraft(null)
+        return
+      }
+      let points = pts
+      let s0 = start
+      let s1 = end
+      // mirrored seams are stored for the left side
+      if (ed.mirror && points.reduce((a, p) => a + p[0], 0) < 0) {
+        points = points.map(mirrorUV)
+        const flipEnd = (x: SeamEnd | null): SeamEnd | null => {
+          if (!x) return null
+          const y = { ...x }
+          if (y.flip) delete y.flip
+          else y.flip = true
+          return y
+        }
+        s0 = flipEnd(s0)
+        s1 = flipEnd(s1)
+      }
+      const seam: FurSeam = { id: newSeamId(), points, mirror: ed.mirror, closed, start: closed ? null : s0, end: closed ? null : s1 }
+      useStore.getState().addSeam(seam)
+      useStore.getState().setSeamEditor({ selected: seam.id })
+      setDraft(null)
+    }
+
+    const clickDraw = (e: PointerEvent) => {
+      const cur = live.current.draft
+      const rect = el.getBoundingClientRect()
+      const c = cursor(e, rect)
+      if (cur && cur.pts.length >= 3) {
+        const first = project(surfacePoint(model, cur.pts[0]), null, rect)
+        if (first && first.distanceTo(c) < SNAP_PX && !cur.start) {
+          commitDraft(cur.pts, null, null, true)
+          return
+        }
+      }
+      if (cur && cur.pts.length) {
+        const last = project(surfacePoint(model, cur.pts[cur.pts.length - 1]), null, rect)
+        if (last && last.distanceTo(c) < 4) {
+          // a double click: finish here
+          commitDraft(cur.pts, cur.start, null, false)
+          return
+        }
+      }
+      const p = draftPoint(e)
+      if (!p) return
+      if (!cur) {
+        setDraft({ pts: [p.uv], start: p.end })
+        return
+      }
+      if (p.end && cur.pts.length >= 1) {
+        commitDraft([...cur.pts, p.uv], cur.start, p.end, false)
+        return
+      }
+      setDraft({ ...cur, pts: [...cur.pts, p.uv] })
+    }
+
+    // ---- filling
+    const clickFill = (e: PointerEvent) => {
+      const P = hitHead(e)
+      const { regions: rg, editor: ed, design: des } = live.current
+      if (!P || !rg) return
+      const region = rg.fur.find((r) => r.geom.some((poly) => pointInPoly(P[0], P[1], poly)))
+      if (!region) return
+      const poly = region.geom.find((p) => pointInPoly(P[0], P[1], p))!
+      const inside = (f: { u: number; v: number; mirror: boolean }) =>
+        pointInPoly(f.u, f.v, poly) || (f.mirror && pointInPoly(-f.u, f.v, poly))
+      const hits = des.furLayout.fills.filter(inside).map((f) => f.id)
+      const st = useStore.getState()
+      if (ed.erase) st.removeFills(hits)
+      else st.addFill({ id: newSeamId('f'), u: P[0], v: P[1], color: ed.fillColor, mirror: ed.fillMirror, pile: null }, hits)
+    }
+
+    // ---- pointer plumbing
+    let down: { x: number; y: number; id: number } | null = null
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return
+      down = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      const { editor: ed, layout: lay } = live.current
+      if (ed.tool === 'select') {
+        const h = pickHandle(e)
+        if (h) {
+          const seam = lay.byId.get(ed.selected!)!
+          if (seam.kind === 'fixed') return
+          useStore.getState().checkpoint()
+          drag.current = { seam, handle: h.handle, copy: h.copy }
+          const c = live.current.controls
+          if (c) c.enabled = false
+          host.setPointerCapture?.(e.pointerId)
+          e.stopPropagation()
+        }
+      }
+    }
+    const onMove = (e: PointerEvent) => {
+      if (drag.current) {
+        applyDrag(e)
+        return
+      }
+      if (e.buttons) return
+      const { editor: ed } = live.current
+      if (ed.tool === 'draw') {
+        const p = draftPoint(e)
+        setHover(p ? { uv: p.uv, snap: !!p.end } : null)
+        el.style.cursor = 'crosshair'
+      } else if (ed.tool === 'fill') {
+        el.style.cursor = 'cell'
+      } else {
+        const h = pickHandle(e)
+        const s = h ? null : pickSeam(e)
+        setHoverSeam(s)
+        el.style.cursor = h ? 'grab' : s ? 'pointer' : ''
+      }
+    }
+    const onUp = (e: PointerEvent) => {
+      if (drag.current) {
+        drag.current = null
+        const c = live.current.controls
+        if (c) c.enabled = true
+        host.releasePointerCapture?.(e.pointerId)
+        down = null
+        return
+      }
+      if (!down || e.button !== 0) return
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y)
+      down = null
+      if (moved > 5) return
+      const { editor: ed } = live.current
+      if (ed.tool === 'draw') clickDraw(e)
+      else if (ed.tool === 'fill') clickFill(e)
+      else useStore.getState().setSeamEditor({ selected: pickSeam(e) })
+    }
+    const onDouble = (e: MouseEvent) => {
+      const { editor: ed, layout: lay, design: des } = live.current
+      if (ed.tool !== 'select' || !ed.selected) return
+      const seam = lay.byId.get(ed.selected)
+      const custom = des.furLayout.seams.find((s) => s.id === ed.selected)
+      if (!seam || !custom) return
+      const h = pickHandle(e)
+      const st = useStore.getState()
+      if (h && h.handle.role === 'mid') {
+        if (custom.points.length <= (custom.closed ? 3 : 2)) return
+        st.checkpoint()
+        st.updateSeam(custom.id, (s) => ({ ...s, points: s.points.filter((_, i) => i !== h.handle.index) }))
+        return
+      }
+      if (h) return
+      const P0 = hitHead(e)
+      if (!P0) return
+      // insert a point where the cursor is on the seam
+      const P = custom.mirror && P0[0] < 0 && custom.points.reduce((a, p) => a + p[0], 0) > 0 ? mirrorUV(P0) : P0
+      const pts = seam.handles.map((x) => x.uv)
+      const n = custom.closed ? pts.length : pts.length - 1
+      let best = 0
+      let bestCost = Infinity
+      const dd = (a: UV, b: UV) => Math.hypot((a[0] - b[0]) * 0.35, a[1] - b[1])
+      for (let i = 0; i < n; i++) {
+        const a = pts[i]
+        const b = pts[(i + 1) % pts.length]
+        const cost = dd(a, P) + dd(P, b) - dd(a, b)
+        if (cost < bestCost) {
+          bestCost = cost
+          best = i
+        }
+      }
+      st.checkpoint()
+      st.updateSeam(custom.id, (s) => {
+        const points = s.points.slice()
+        points.splice(best + 1, 0, P)
+        return { ...s, points }
+      })
+    }
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return
+      const { editor: ed, draft: dr, layout: lay } = live.current
+      if (ed.tool === 'draw' && dr) {
+        if (e.key === 'Escape') setDraft(null)
+        else if (e.key === 'Enter') commitDraft(dr.pts, dr.start, null, false)
+        else if (e.key === 'Backspace') {
+          e.preventDefault()
+          setDraft(dr.pts.length > 1 ? { ...dr, pts: dr.pts.slice(0, -1) } : null)
+        }
+        return
+      }
+      if (e.key === 'Escape') useStore.getState().setSeamEditor({ selected: null })
+      if ((e.key === 'Delete' || e.key === 'Backspace') && ed.selected) {
+        e.preventDefault()
+        removeSeamById(ed.selected, lay)
+      }
+    }
+    host.addEventListener('pointerdown', onDown, { capture: true })
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    el.addEventListener('dblclick', onDouble)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      host.removeEventListener('pointerdown', onDown, { capture: true })
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      el.removeEventListener('dblclick', onDouble)
+      window.removeEventListener('keydown', onKey)
+      el.style.cursor = ''
+      const c = live.current.controls
+      if (c) c.enabled = true
+    }
+  }, [gl, camera, scene, model])
+
+  const selected = editor.selected ? layout.byId.get(editor.selected) : null
+  const draft_ = activeDraft
+  const hover_ = editor.tool === 'draw' ? hover : null
+  const draftLine = useMemo(() => {
+    if (!draft_) return null
+    const pts = hover_ ? [...draft_.pts, hover_.uv] : draft_.pts
+    if (pts.length < 2) return null
+    return splineThrough(pts, false).map((p) => surfacePoint(model, p, LIFT + 0.3))
+  }, [draft_, hover_, model])
+
+  const hotspots = useMemo(() => {
+    if (!check || !editor.showCheck) return []
+    const out: Vec3[] = []
+    for (const p of check.pieces) {
+      if (p.status !== 'stretch') continue
+      out.push(surfacePoint(model, p.hotspot, 3))
+      if (p.pair) out.push(surfacePoint(model, mirrorUV(p.hotspot), 3))
+    }
+    return out
+  }, [check, editor.showCheck, model])
+
+  return (
+    <group>
+      {lines3D.map((l, i) => {
+        const s = l.seam
+        const isSel = s.id === editor.selected
+        const color = isSel
+          ? COLORS.selected
+          : s.hidden
+            ? COLORS.hidden
+            : dangling.has(s.id)
+              ? COLORS.dangling
+              : s.kind === 'custom'
+                ? COLORS.custom
+                : s.kind === 'fixed'
+                  ? COLORS.fixed
+                  : COLORS.builtin
+        const width = isSel ? 4 : hoverSeam === s.id ? 3.5 : s.hidden ? 1.5 : 2.4
+        return <Line key={`${s.id}-${i}`} points={l.pts} color={color} lineWidth={width} dashed={s.hidden} dashSize={4} gapSize={3} />
+      })}
+      {selected &&
+        !selected.hidden &&
+        selected.handles.flatMap((h, i) =>
+          (selected.mirror ? [false, true] : [false]).map((copy) => {
+            const uv = copy ? mirrorUV(h.uv) : h.uv
+            const p = surfacePoint(model, uv, 2)
+            const color = h.attached ? '#ffffff' : h.role === 'mid' ? COLORS.selected : '#ffd8a8'
+            return (
+              <mesh key={`h${i}${copy ? 'm' : ''}`} position={p}>
+                <sphereGeometry args={[h.role === 'mid' ? 3.6 : 4.2, 16, 12]} />
+                <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.25} roughness={0.4} />
+              </mesh>
+            )
+          }),
+        )}
+      {draftLine && <Line points={draftLine} color={COLORS.draft} lineWidth={3} dashed dashSize={5} gapSize={3} />}
+      {draft_ &&
+        draft_.pts.map((p, i) => (
+          <mesh key={`d${i}`} position={surfacePoint(model, p, 2)}>
+            <sphereGeometry args={[i === 0 ? 4.2 : 3.2, 14, 10]} />
+            <meshStandardMaterial color={i === 0 && draft_.start ? '#ffffff' : COLORS.draft} />
+          </mesh>
+        ))}
+      {hover_ && (
+        <mesh position={surfacePoint(model, hover_.uv, 2)}>
+          <sphereGeometry args={[hover_.snap ? 4.6 : 2.6, 14, 10]} />
+          <meshStandardMaterial color={hover_.snap ? '#ffffff' : COLORS.draft} transparent opacity={0.85} />
+        </mesh>
+      )}
+      {hotspots.map((p, i) => (
+        <mesh key={`x${i}`} position={p}>
+          <sphereGeometry args={[5, 16, 12]} />
+          <meshStandardMaterial color="#e03131" emissive="#e03131" emissiveIntensity={0.5} />
+        </mesh>
+      ))}
+    </group>
+  )
+}

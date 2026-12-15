@@ -24,6 +24,9 @@ import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
+import { SeamEditor } from './SeamEditor'
+import type { HeadRegions } from '../model/regions'
+import type { FurCheck } from '../pattern/buildPattern'
 
 /** Fallback comb directions until the pattern's nap is known. */
 const HEAD_FLOW: Vec3 = HEAD_FUR_FLOW
@@ -160,7 +163,7 @@ function Head({
   return (
     <group>
       {furry && <FurShells mesh={furMesh} map={texture} mask={fur.mask} flow={HEAD_FLOW} length={PILE_MAX} pile={fur.pile} />}
-      <mesh geometry={geom} castShadow receiveShadow userData={{ skin: true }}>
+      <mesh geometry={geom} castShadow receiveShadow userData={{ skin: true, headSurface: true }}>
         <meshStandardMaterial
           map={texture}
           onBeforeCompile={skinShade}
@@ -324,6 +327,7 @@ export default function Viewport({
   mouthScene,
   baseColor,
   paintVersion,
+  seamEditor,
 }: {
   scene: HeadScene
   texture: Texture
@@ -334,8 +338,11 @@ export default function Viewport({
   eyeTextureR: Texture
   mouthScene: MouthScene | null
   baseColor: string
+  /** Fur seam editing: the flat fur colours with the seams drawn on top. */
+  seamEditor?: { regions: HeadRegions | null; check: FurCheck | null } | null
 }) {
-  const view = useStore((s) => s.view)
+  const storeView = useStore((s) => s.view)
+  const view = seamEditor ? { ...storeView, mode: 'fur' as const, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false } : storeView
   const ghost = view.showWearer
   const angle = mouthScene?.split ? view.jawOpen * DEG : 0
   const design = useStore((s) => s.design)
@@ -400,6 +407,7 @@ export default function Viewport({
           <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
         ))}
         {ghost && <Wearer scene={scene} />}
+        {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
       </group>
       <ContactShadows position={[0, -scene.model.B - 40, 0]} opacity={0.35} scale={900} blur={2.6} far={400} resolution={512} />
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={250} maxDistance={2500} target={[0, 10, 40]} />

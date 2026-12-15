@@ -7,10 +7,14 @@ import { TRIM, regionPile } from '../model/fur'
 
 export type ViewMode = 'fur' | 'foam' | 'printed'
 
+/** Colours laid over fur pieces (e.g. the seam check), by piece key `${region.id}#${polygon index}`. */
+export type PieceTint = Map<string, string>
+
 export interface PaintOptions {
   mode: ViewMode
   showSeams: boolean
   size?: number
+  tint?: PieceTint | null
 }
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -65,6 +69,16 @@ export function paintHeadTexture(
   for (const r of list) {
     ctx.fillStyle = opts.mode === 'fur' ? r.color : r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f'
     fillGeom(ctx, r.geom, W, H)
+  }
+  if (opts.mode === 'fur' && opts.tint) {
+    for (const r of list) {
+      r.geom.forEach((poly, i) => {
+        const c = opts.tint!.get(`${r.id}#${i}`)
+        if (!c) return
+        ctx.fillStyle = c
+        fillGeom(ctx, [poly], W, H)
+      })
+    }
   }
   if (opts.mode === 'fur') {
     ctx.fillStyle = design.colors.nose

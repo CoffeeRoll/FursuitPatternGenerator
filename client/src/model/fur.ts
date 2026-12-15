@@ -1,4 +1,4 @@
-import type { Design, Marking } from './design'
+import type { Design, FurFill, Marking } from './design'
 import type { Vec3 } from '../geometry/vec'
 import { pointInPoly, type HeadRegions } from './regions'
 
@@ -13,15 +13,16 @@ export const HEAD_FUR_FLOW: Vec3 = [0, -0.35, -1]
 /** Pile multipliers where fursuit makers trim the fur (when trimming is on). */
 export const TRIM = { muzzle: 0.55, eyeRim: 0.22, lip: 0.1 }
 
-/** Pile length (mm) of a fur region: its marking's pile or the base pile. */
-export function regionPile(design: Design, region: { marking?: Marking }): number {
-  return region.marking?.pile ?? design.fur.pile
+/** Pile length (mm) of a fur region: its fill's or marking's pile, or the base pile. */
+export function regionPile(design: Design, region: { marking?: Marking; fill?: FurFill }): number {
+  return region.fill?.pile ?? region.marking?.pile ?? design.fur.pile
 }
 
 /** Longest pile anywhere on the design (mm). */
 export function maxPile(design: Design): number {
   let m = design.fur.pile
   for (const mk of design.markings) if (mk.enabled && mk.pile !== null) m = Math.max(m, mk.pile)
+  for (const f of design.furLayout.fills) if (f.pile !== null) m = Math.max(m, f.pile)
   return m
 }
 

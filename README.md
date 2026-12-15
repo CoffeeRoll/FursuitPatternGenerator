@@ -3,8 +3,9 @@
 A web app for designing a fursuit head in 3D and printing its **sewing pattern at 1:1 scale**.
 
 Start from a generic base head or a species preset (wolf, fox, husky, cat, bear, rabbit, raccoon,
-deer, otter, ferret, dragon). Shape it with character-creator style sliders, then paint markings. The app
-splits the head into panels, flattens each panel and lays the pieces out on printer pages. You get:
+deer, otter, ferret, dragon). Shape it with character-creator style sliders, then paint markings and
+arrange the fur seams. The app splits the head into panels, flattens each panel and lays the pieces
+out on printer pages. You get:
 
 * **Fur pieces**: seam allowance included, seam letters, notches, nap (pile) direction arrows, a
   colour per marking and the pile length to buy (e.g. "22 mm (7/8") pile").
@@ -62,6 +63,33 @@ Features (Features tab):
 * **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.
+
+Fur seams (Seams tab):
+
+The fur has its own seams, separate from the foam or printed base. They start out matching the
+base panels; the Seams tab shows them on the head (with flat colours) and lets you change them:
+
+* **Move**: click a seam, then drag its handles. Handles in the middle bend the seam; white end
+  handles slide along the seam they meet, and seams that end on a moved seam follow it. Moved
+  built-in seams are stored as offsets from where the head shape puts them, so they keep following
+  the head when you reshape it later. **Delete** removes a seam (the pieces on both sides become
+  one), or toggle *Seam in use* back on. Each seam and the whole layout can be reset.
+* **Draw seam**: click points on the head. Start on a seam and finish on a seam (the point snaps
+  when it is close) to split a piece in two, or click the first point again to close a loop into a
+  patch, which becomes its own piece. Seams are mirrored onto the other side unless *Both sides* is
+  off. Double-click a drawn seam to add a point, or a point to remove it.
+* **Fill colour**: click any piece (markings included) to give it a fur colour, on one side or
+  both, with its own pile length if you like. Together with drawn seams this is how to add colours
+  that the marking shapes do not cover.
+
+The **Check** section grades every fur piece as you edit: how far it has to stretch to lie on the
+head once flattened, and how narrow it is. Faux fur only gives a little, so a piece over 15 % is
+shown red as *Too curved* (with a red dot where it is worst: put a seam through it), 8–15 % is
+yellow (*Snug*: it fits if the fur's stretch runs the right way) and pieces narrower than 14 mm
+are flagged as hard to sew. A seam with an end that meets nothing is shown red and listed, because
+it does not divide the fur there. With a moving jaw the lip line is a fixed seam, since the jaw
+opens there. Piece names come from the panels they cover ("Cheek · front", "Cheek + Brow",
+"Back of head · patch").
 
 This version covers the head and face only.
 
@@ -139,10 +167,15 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    whatever the angles. The 3D view buries the base 1.5 mm further so no seam shows; the pattern
    and the printed ears use the fitted base as is (the printed ear's base is curved to seat on the
    head).
-2. **Panels and markings.** Every point on the surface has a 2D parameter (angle around, arc
-   length front to back). Seams, markings and openings are polygons in that space. Boolean
-   operations (polygon-clipping) cut the structural panels by the eye, nose and neck openings,
-   then split them by marking colour to make the fur pieces.
+2. **Panels, seams and markings.** Every point on the surface has a 2D parameter (angle around,
+   arc length front to back). Seams, markings and openings are polygons and polylines in that
+   space. Boolean operations (polygon-clipping) cut the structural panels by the eye and neck
+   openings to make the foam pieces. The fur seams (built-in plus the user's edits) are cut where
+   they cross each other and the faces of that planar graph are traced to give the fur pieces;
+   loose seam ends are pruned and reported, slivers under 150 mm² join a neighbour, and the faces
+   are named after the panels they mostly cover. Those pieces are then cut by the eye, nose and
+   neck openings, split by marking colour and recoloured by fills. If the seams ever fail to
+   resolve into pieces that cover the head, the built-in panels are used instead.
 3. **Flattening.** Each piece is triangulated on the 3D surface. It is flattened with Least Squares
    Conformal Maps, then As-Rigid-As-Possible iterations that preserve edge lengths. Matching seam
    lengths matter more than angles in a sewing pattern. Pieces that need more than 15 % stretch
