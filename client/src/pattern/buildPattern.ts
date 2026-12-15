@@ -190,7 +190,9 @@ export function foamThicknessText(mm: number): string {
 }
 
 export function bevelText(b: SeamBevel): string {
-  const angle = b.min === b.max ? `${b.max}°` : b.min === 0 ? `up to ${b.max}°` : `${b.min}-${b.max}°`
+  const min = Math.round(b.min)
+  const max = Math.round(b.max)
+  const angle = min === max ? `${max}°` : min === 0 ? `up to ${max}°` : `${min}-${max}°`
   return `bevel ${angle}${b.inside ? ' in' : ''}`
 }
 

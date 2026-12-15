@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, type LayoutPlacement, type LayoutSection, type PatternRequest } from '../api/client'
+import type { LayoutPlacement, LayoutSection, PatternRequest } from '../printout'
+import { downloadPdf, downloadSvg, requestLayout } from '../printout/runPrintout'
 import { bevelText, foamThicknessText, type PatternPiece, type PatternResult } from '../pattern/buildPattern'
 import { generatePattern } from '../pattern/runPattern'
 import { designKey, useStore, type PatternSettings } from '../state/store'
@@ -173,8 +174,7 @@ export default function PatternView() {
     if (!request || pattern.layout) return
     let cancelled = false
     const h = window.setTimeout(() => {
-      api
-        .layout(request)
+      requestLayout(request)
         .then((layout) => !cancelled && setPatternState({ layout }))
         .catch((e: Error) => !cancelled && setPatternState({ error: `Layout failed: ${e.message}` }))
     }, 150)
@@ -190,8 +190,8 @@ export default function PatternView() {
     if (!request) return
     setDownloading(kind)
     try {
-      if (kind === 'pdf') await api.downloadPdf(request)
-      else await api.downloadSvg(request)
+      if (kind === 'pdf') await downloadPdf(request)
+      else await downloadSvg(request)
     } catch (e) {
       showToast(`Download failed: ${(e as Error).message}`)
     } finally {

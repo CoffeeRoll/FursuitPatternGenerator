@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@countertype/clipper2-ts": "1.5.4-3.9a869ba",
     "@kninnug/constrainautor": "^4.1.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
