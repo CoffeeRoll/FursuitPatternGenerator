@@ -166,6 +166,8 @@ export class HeadModel {
   readonly cheekParam: SurfaceParam
   readonly zStop: number
   readonly zMouthCorner: number
+  /** Where the seam behind the muzzle meets the mouth line (at or behind the mouth corner). */
+  readonly zSeamCorner: number
 
   constructor(params: HeadParams) {
     const p = params
@@ -311,8 +313,14 @@ export class HeadModel {
     this.ear = { point: earPoint, normal: this.normal(zEar, earTheta), param: { z: zEar, theta: earTheta } }
 
     this.zStop = this.findStop()
-    const zm = this.eye.param.z + 0.04 * this.C + p.mouthCornerOffset
-    this.zMouthCorner = clamp(zm, this.zBack + 0.35 * (this.zFront - this.zBack), this.zStop - 12)
+    // The mouth ends at the corners of the snout, a little way along the muzzle (not back
+    // under the eye, where it would run into the cheeks).
+    const zLow = this.zBack + 0.35 * (this.zFront - this.zBack)
+    const zm = this.zFace + Math.min(0.3 * this.muzLen, 40) + p.mouthCornerOffset
+    this.zMouthCorner = clamp(zm, zLow, Math.max(zLow, this.zTip0 - 0.45 * this.muzLen))
+    // The seam behind the muzzle comes down to the side of the mouth further back, where
+    // the muzzle meets the cheek.
+    this.zSeamCorner = Math.min(clamp(this.eye.param.z + 0.04 * this.C + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
   }
 
   // ------------------------------------------------------------ volumes

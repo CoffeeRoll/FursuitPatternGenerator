@@ -4,7 +4,7 @@ import type { Design, Marking } from '../model/design'
 import { earTipFor } from '../render/featureGeometry'
 import { HeadModel } from '../model/headModel'
 import { EarModel } from '../model/earModel'
-import { buildRegions, mirrorPoly, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
+import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
@@ -889,6 +889,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const labels: PatternLabel[] = []
 
     const rings2D: [number, number][][] = []
+    const outerParam = w.pm.rings[0].map((i) => w.pm.param[i] as [number, number])
     w.pm.rings.forEach((ring, ri) => {
       let pts = ring.map(P2)
       let ringV = ring.slice()
@@ -907,7 +908,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         const a = pos3[e]
         const b = pos3[(e + 1) % m]
         const cut =
-          jawCut && w.surfaceId === 'head' ? jawCut(w.group, !!w.lowerJaw, w.pm.param[ringV[e]], w.pm.param[ringV[(e + 1) % m]]) : null
+          jawCut && w.surfaceId === 'head'
+            ? jawCut(w.group, !!w.lowerJaw, w.pm.param[ringV[e]], w.pm.param[ringV[(e + 1) % m]], outerParam)
+            : null
         if (cut) {
           // A pseudo-neighbour keeps each cut edge kind in its own run.
           nb.push(CUT + cut)
@@ -1158,7 +1161,7 @@ function headFlow(works: Work[]): Float32Array {
 function makeJawCutter(
   model: HeadModel,
   regions: HeadRegions,
-): (group: PieceGroup, jaw: boolean, a: [number, number], b: [number, number]) => string | null {
+): (group: PieceGroup, jaw: boolean, a: [number, number], b: [number, number], outline: [number, number][]) => string | null {
   const lip = regions.lip
   const tMo = regions.seamKey.thetaMouth
   const vC = model.vOfZ(model.zMouthCorner)
@@ -1177,10 +1180,25 @@ function makeJawCutter(
     return false
   }
   const onHinge = (u: number, v: number) => Math.abs(v - vC) < tol && Math.abs(u) >= tMo - tol
-  return (group, jaw, a, b) => {
+  // Which lip an edge is: the piece lies below it (on the jaw) or above it. The fur pieces
+  // run on past the mouth corner, so the piece as a whole can be mostly off the jaw.
+  const jawSide = (a: [number, number], b: [number, number], outline: [number, number][], fallback: boolean) => {
     const mu = (a[0] + b[0]) / 2
     const mv = (a[1] + b[1]) / 2
-    if (onLip(a[0], a[1]) && onLip(b[0], b[1]) && onLip(mu, mv)) return jaw ? 'Lower lip edge' : 'Upper lip edge'
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (!regions.jaw || l < 1e-9) return fallback
+    for (const s of [1, -1]) {
+      const d = (0.004 * s) / l
+      const u = mu - (b[1] - a[1]) * d
+      const v = mv + (b[0] - a[0]) * d
+      if (pointInRing(u, v, outline)) return pointInPoly(u, v, u >= 0 ? regions.jaw.L : regions.jaw.R)
+    }
+    return fallback
+  }
+  return (group, jaw, a, b, outline) => {
+    const mu = (a[0] + b[0]) / 2
+    const mv = (a[1] + b[1]) / 2
+    if (onLip(a[0], a[1]) && onLip(b[0], b[1]) && onLip(mu, mv)) return jawSide(a, b, outline, jaw) ? 'Lower lip edge' : 'Upper lip edge'
     if (group === 'foam' && onHinge(a[0], a[1]) && onHinge(b[0], b[1])) return jaw ? 'Jaw back · hinge' : 'Jaw opening'
     return null
   }

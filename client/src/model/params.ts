@@ -163,7 +163,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('cheekForward', 'Forward position', 'cheeks', 0, 1, 0.5, 0.01),
   d('cheekTuft', 'Cheek tufts', 'cheeks', 0, 1, 0, 0.01, undefined, 'Swept-back points for fox / cat ruffs'),
 
-  d('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+)'),
+  d('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+) along the muzzle'),
   d('mouthDepth', 'Mouth depth', 'mouth', 8, 70, 30, 1, 'mm', 'How deep the lower mouth lining sags (moving jaw)'),
   d('jawHingeBack', 'Hinge position', 'mouth', 10, 140, 55, 1, 'mm', 'Distance of the jaw hinge behind the mouth corner'),
   d('toothSize', 'Tooth size', 'mouth', 4, 25, 9, 0.5, 'mm'),

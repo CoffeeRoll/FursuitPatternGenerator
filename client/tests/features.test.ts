@@ -74,6 +74,33 @@ describe('asymmetric designs', () => {
   })
 })
 
+describe('mouth corner', () => {
+  it('ends the mouth at the corners of the snout, ahead of the eyes, with the muzzle seam further back', () => {
+    for (const { id, design } of loadPresets()) {
+      const m = new HeadModel(design.params)
+      const muzzle = m.zFront - m.zFace
+      // On the muzzle, ahead of where it joins the face and of the eyes, but well behind the nose.
+      expect(m.zMouthCorner, id).toBeGreaterThan(m.zFace + Math.min(0.2 * muzzle, 20))
+      expect(m.zMouthCorner, id).toBeGreaterThan(m.eye.param.z + 5)
+      expect(m.zMouthCorner, id).toBeLessThan(m.zFront - 0.4 * muzzle)
+      expect(m.zSeamCorner, id).toBeLessThanOrEqual(m.zMouthCorner)
+    }
+    // The slider still moves it, and the seam follows it back.
+    const p = preset('wolf').params
+    const back = new HeadModel({ ...p, mouthCornerOffset: -60 })
+    expect(back.zMouthCorner).toBeLessThan(new HeadModel(p).zMouthCorner - 40)
+    expect(back.zSeamCorner).toBeLessThanOrEqual(back.zMouthCorner)
+  })
+
+  it('starts the lip line at the mouth corner', () => {
+    const d = preset('wolf')
+    d.features = { ...d.features, movingJaw: true }
+    const m = new HeadModel(d.params)
+    const regions = buildRegions(m, d)
+    expect(m.zOfV(regions.lip[0][1])).toBeCloseTo(m.zMouthCorner, 0)
+  })
+})
+
 describe('moving jaw, mouth and teeth', () => {
   const d = preset('wolf')
   d.features = { ...d.features, movingJaw: true, teeth: 'full', tongue: true }

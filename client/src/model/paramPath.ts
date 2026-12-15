@@ -109,12 +109,12 @@ export interface SeamKeyLike {
 
 export function panelGeometry(model: HeadModel, key: SeamKeyLike) {
   const zS = key.zStopSeam
-  const zMC = model.zMouthCorner
+  const zMC = model.zSeamCorner
   const { thetaMuzzleTop: tMT, thetaMouth: tMo, thetaEyeLine: tEL } = key
   const tTS = Math.min(22 * DEG, key.thetaTopAtStop)
   /** Half-width of the head top strip at depth z. */
   const tts = (z: number) => tTS + (key.thetaTopAtStop - tTS) * smoothstep(zS - 0.45 * model.C, zS, z)
-  /** The seam behind the muzzle, from the stop (t = 0) to the mouth corner (t = 1), as (theta, z). */
+  /** The seam behind the muzzle, from the stop (t = 0) down to the mouth line (t = 1), as (theta, z). */
   const seam = (t: number): [number, number] => [lerp(tMT, tMo, t), lerp(zS, zMC, Math.pow(t, 0.9))]
   const tELs = (tEL - tMT) / (tMo - tMT)
   const zSeamEL = seam(tELs)[1]
