@@ -1,5 +1,5 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
-import type { HeadModel, SurfaceParam } from './headModel'
+import { THETA_MOUTH, type HeadModel, type SurfaceParam } from './headModel'
 import type { Design, FurFill, Marking } from './design'
 import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type FurFace, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
@@ -142,7 +142,7 @@ export function surfaceEllipse(
 // ------------------------------------------------------------ layout
 export function buildSeamKey(model: HeadModel): SeamKey {
   const thetaMT = 36 * DEG
-  const thetaMouth = 112 * DEG
+  const thetaMouth = THETA_MOUTH
   const thetaEyeLine = clamp(model.eye.param.theta, thetaMT + 8 * DEG, thetaMouth - 14 * DEG)
   const span = model.zFront - model.zBack
   const zSide = clamp(

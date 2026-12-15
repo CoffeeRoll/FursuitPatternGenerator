@@ -3,7 +3,7 @@ import { buildPattern, type PatternPiece } from '../src/pattern/buildPattern'
 import { buildPrint } from '../src/print/buildPrint'
 import { crc32, toStl, zip } from '../src/print/files'
 import { type Solid, isWatertight, signedVolume, splitByPlane, thicken, weld } from '../src/print/solid'
-import { HeadModel } from '../src/model/headModel'
+import { HeadModel, THETA_MOUTH } from '../src/model/headModel'
 import { buildRegions } from '../src/model/regions'
 import { buildMouth } from '../src/model/mouth'
 import { defaultFeatures, sanitizeDesign, type Design } from '../src/model/design'
@@ -75,12 +75,15 @@ describe('asymmetric designs', () => {
 })
 
 describe('mouth corner', () => {
-  it('ends the mouth at the corners of the snout, ahead of the eyes, with the muzzle seam further back', () => {
+  it('ends the mouth about under the centre of the eye (seen from the front), with the muzzle seam further back', () => {
     for (const { id, design } of loadPresets()) {
       const m = new HeadModel(design.params)
       const muzzle = m.zFront - m.zFace
-      // On the muzzle, ahead of where it joins the face and of the eyes, but well behind the nose.
-      expect(m.zMouthCorner, id).toBeGreaterThan(m.zFace + Math.min(0.2 * muzzle, 20))
+      const x = Math.abs(m.point(m.zMouthCorner, THETA_MOUTH)[0])
+      const eyeX = Math.abs(m.eye.center[0])
+      expect(x, id).toBeGreaterThan(eyeX - 6)
+      // Very wide muzzles stop short of it: the mouth never runs further than this along the muzzle.
+      expect(x, id).toBeLessThan(eyeX + 16)
       expect(m.zMouthCorner, id).toBeGreaterThan(m.eye.param.z + 5)
       expect(m.zMouthCorner, id).toBeLessThan(m.zFront - 0.4 * muzzle)
       expect(m.zSeamCorner, id).toBeLessThanOrEqual(m.zMouthCorner)

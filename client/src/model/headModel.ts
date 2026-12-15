@@ -77,6 +77,9 @@ interface Ellipsoid {
 type Field = (x: number, y: number, z: number) => number
 
 /** Gap (mm) the wearer's head rests at from the inside of the foam, above and behind. */
+/** Angle of the mouth line around the head (from the top). */
+export const THETA_MOUTH = 112 * DEG
+
 export const WEARER_PADDING = 14
 /** How far (mm) the wearer may settle from straight under the top / in front of the back. */
 const WEARER_SETTLE = 40
@@ -313,14 +316,18 @@ export class HeadModel {
     this.ear = { point: earPoint, normal: this.normal(zEar, earTheta), param: { z: zEar, theta: earTheta } }
 
     this.zStop = this.findStop()
-    // The mouth ends at the corners of the snout, a little way along the muzzle (not back
-    // under the eye, where it would run into the cheeks).
+    // Seen from the front, the mouth ends about under the centre of the eye: walk forward
+    // along the mouth line from where the muzzle meets the cheek until it is that far out.
     const zLow = this.zBack + 0.35 * (this.zFront - this.zBack)
-    const zm = this.zFace + Math.min(0.3 * this.muzLen, 40) + p.mouthCornerOffset
-    this.zMouthCorner = clamp(zm, zLow, Math.max(zLow, this.zTip0 - 0.45 * this.muzLen))
-    // The seam behind the muzzle comes down to the side of the mouth further back, where
-    // the muzzle meets the cheek.
-    this.zSeamCorner = Math.min(clamp(this.eye.param.z + 0.04 * this.C + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
+    const zHigh = Math.max(zLow, this.zTip0 - 0.45 * this.muzLen)
+    const zSeam = clamp(this.eye.param.z + 0.04 * this.C, zLow, this.zStop - 12)
+    const eyeX = Math.abs(this.eye.center[0])
+    let zm = zSeam
+    while (zm < zHigh && Math.abs(this.point(zm, THETA_MOUTH)[0]) > eyeX) zm += 1
+    this.zMouthCorner = clamp(zm + p.mouthCornerOffset, zLow, zHigh)
+    // The seam behind the muzzle comes down to the mouth line further back, where the
+    // muzzle meets the cheek.
+    this.zSeamCorner = Math.min(clamp(zSeam + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
   }
 
   // ------------------------------------------------------------ volumes

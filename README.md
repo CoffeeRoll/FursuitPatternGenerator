@@ -281,10 +281,12 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.
 * Ears are built separately (outer back, inner ear and an insert template). They are not part of
   the head shell pattern. Their base edge is shaped to the head's curve where they are sewn on.
-* The mouth ends at the corners of the snout: 30% of the way along the muzzle from where it
-  joins the face (at most 40 mm), ahead of the eyes; *Mouth corner* moves it from there. The seam
-  behind the muzzle comes down to the mouth line further back, where the muzzle meets the cheek,
-  and the cheek panel runs forward under the snout to the mouth corner.
+* The mouth ends about under the centre of the eye, seen from the front: the mouth corner is
+  the first point along the mouth line, from where the muzzle meets the cheek, that is no further
+  out than the eye's centre (on very wide muzzles it stops 45% of the muzzle length behind the
+  nose). *Mouth corner* moves it from there. The seam behind the muzzle comes down to the mouth
+  line further back, where the muzzle meets the cheek, and the cheek panel runs forward under the
+  snout to the mouth corner.
 * The moving jaw hinge sits *Hinge position* mm behind the mouth corners. The throat fur stretches
   when the jaw opens, so use a stretchy fur or add a gusset there.
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
