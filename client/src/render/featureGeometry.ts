@@ -199,9 +199,35 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
         ? (u: number, v: number) => T(ear.inner(u, v))
         : (u: number, v: number) => T(ear.outer(u, v))
     const nv = Math.max(4, Math.round(36 * (s1 - s0)))
-    const mesh = buildParamMesh(f, -1, 1, s0, s1, 28, nv, surf === 'outer')
-    const flow = new Float32Array(mesh.positions.length)
-    for (let i = 0; i < flow.length; i += 3) flow.set(nap, i)
+    const nu = 28
+    const mesh = buildParamMesh(f, -1, 1, s0, s1, nu, nv, surf === 'outer')
+    // The nap runs up the ear, turning out over the rim towards the edges so long fur
+    // fringes past the outline (as it does on a real ear) rather than only standing off the faces.
+    const P = mesh.positions
+    const flow = new Float32Array(P.length)
+    for (let j = 0; j <= nv; j++) {
+      for (let i = 0; i <= nu; i++) {
+        const o = (j * (nu + 1) + i) * 3
+        const w = -1 + (2 * i) / nu
+        const t = Math.min(1, Math.max(0, (Math.abs(w) - 0.5) / 0.5))
+        const a = t * t * (3 - 2 * t)
+        // Across the ear, towards the nearer edge.
+        const i0 = (j * (nu + 1) + Math.max(0, i - 1)) * 3
+        const i1 = (j * (nu + 1) + Math.min(nu, i + 1)) * 3
+        const sgn = Math.sign(w)
+        const sx = (P[i1] - P[i0]) * sgn
+        const sy = (P[i1 + 1] - P[i0 + 1]) * sgn
+        const sz = (P[i1 + 2] - P[i0 + 2]) * sgn
+        const sl = Math.hypot(sx, sy, sz) || 1
+        const fx = nap[0] * (1 - a) + (sx / sl) * a
+        const fy = nap[1] * (1 - a) + (sy / sl) * a
+        const fz = nap[2] * (1 - a) + (sz / sl) * a
+        const fl = Math.hypot(fx, fy, fz) || 1
+        flow[o] = fx / fl
+        flow[o + 1] = fy / fl
+        flow[o + 2] = fz / fl
+      }
+    }
     parts.push({ mesh: { ...mesh, flow }, color, pile })
   }
   const base = -0.06
