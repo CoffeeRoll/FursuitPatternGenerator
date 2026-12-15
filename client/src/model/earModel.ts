@@ -9,6 +9,10 @@ import { type Vec3, DEG, add, clamp, lerp, normalize, rotateAround, scale } from
  * The inner (front) surface is the cup, the outer (back) surface bulges
  * backwards; they meet along the rim (w = +-1) and at the tip.
  */
+/** Base-fit table resolution across the ear, and how far up the ear (fraction of height) it fades out. */
+const FIT_N = 48
+const FIT_FADE = 0.45
+
 export class EarModel {
   readonly H: number
   readonly W: number
@@ -17,6 +21,13 @@ export class EarModel {
   private readonly thick: number
 
   readonly p: HeadParams
+
+  /**
+   * Base fit: for each of FIT_N + 1 positions across the ear, how far (mm, along the ear's
+   * up axis) the bottom of the inner and outer surfaces moves to land on the head.
+   */
+  private fitInner: Float64Array | null = null
+  private fitOuter: Float64Array | null = null
 
   constructor(p: HeadParams) {
     this.p = p
@@ -42,15 +53,78 @@ export class EarModel {
     return this.thick * Math.pow(Math.max(0, 1 - s), 0.5)
   }
 
-  inner(w: number, s: number): Vec3 {
+  private rawInner(w: number, s: number): Vec3 {
     const hw = this.halfWidth(s)
     return [hw * w, this.H * s, -this.depth(s) * (1 - w * w) - this.curl(s)]
   }
 
-  outer(w: number, s: number): Vec3 {
+  private rawOuter(w: number, s: number): Vec3 {
     const hw = this.halfWidth(s)
     const r = Math.sqrt(Math.max(0, 1 - w * w))
     return [hw * w, this.H * s, -this.depth(s) * (1 - w * w) - this.thickness(s) * r - this.curl(s)]
+  }
+
+  /** Inner (cupped, front) surface; s below 0 continues the base straight down into the head. */
+  inner(w: number, s: number): Vec3 {
+    const q = this.rawInner(w, Math.max(0, s))
+    q[1] += this.H * Math.min(0, s) + this.lift(this.fitInner, w, s)
+    return q
+  }
+
+  /** Outer (back) surface. */
+  outer(w: number, s: number): Vec3 {
+    const q = this.rawOuter(w, Math.max(0, s))
+    q[1] += this.H * Math.min(0, s) + this.lift(this.fitOuter, w, s)
+    return q
+  }
+
+  private lift(table: Float64Array | null, w: number, s: number): number {
+    if (!table) return 0
+    const f = s <= 0 ? 1 : s >= FIT_FADE ? 0 : (1 - s / FIT_FADE) ** 2
+    if (f === 0) return 0
+    const x = ((clamp(w, -1, 1) + 1) / 2) * FIT_N
+    const i = Math.min(FIT_N - 1, Math.floor(x))
+    return lerp(table[i], table[i + 1], x - i) * f
+  }
+
+  /**
+   * Shape the bottom of the ear to the head: each point of the base moves along the ear's
+   * up axis until it is `inset` mm inside the head's surface (0 = exactly on it). The change
+   * fades out over the lower part of the ear, so the base follows the head's curve with no
+   * gap and no part of the ear above it sinking in.
+   */
+  fitTo(head: HeadModel, inset = 0): this {
+    const T = this.transform(head)
+    const o = T([0, 0, 0])
+    const u = T([0, 1, 0])
+    const up: Vec3 = [u[0] - o[0], u[1] - o[1], u[2] - o[2]]
+    const solve = (base: Vec3): number => {
+      const g = (t: number) => head.radialOffset([base[0] + up[0] * t, base[1] + up[1] * t, base[2] + up[2] * t]) + inset
+      let lo = -0.6 * this.H
+      let hi = 0.4 * this.H
+      if (g(lo) > 0) return lo
+      if (g(hi) < 0) return hi
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2
+        if (g(mid) < 0) lo = mid
+        else hi = mid
+      }
+      return (lo + hi) / 2
+    }
+    const fit = (raw: (w: number, s: number) => Vec3) => {
+      const t = new Float64Array(FIT_N + 1)
+      for (let i = 0; i <= FIT_N; i++) t[i] = solve(T(raw(-1 + (2 * i) / FIT_N, 0)))
+      return t
+    }
+    this.fitInner = fit((w, s) => this.rawInner(w, s))
+    this.fitOuter = fit((w, s) => this.rawOuter(w, s))
+    // Inner and outer meet at the rim; keep them meeting.
+    for (const i of [0, FIT_N]) {
+      const m = (this.fitInner[i] + this.fitOuter[i]) / 2
+      this.fitInner[i] = m
+      this.fitOuter[i] = m
+    }
+    return this
   }
 
   /** Slight backward curl of the upper ear. */
@@ -67,9 +141,8 @@ export class EarModel {
     const yaw = p.earRotation * DEG
     const back = p.earTiltBack * DEG
     const out = p.earTiltOut * DEG
-    const sink = this.thick * 0.6 + 4
-    // Push the base slightly into the head along the surface normal so it sits flush.
-    const base = add(anchor, scale(normalize(n), -sink * 0.5))
+    // The ear stands on the head's surface; fitTo shapes its base to the head's curve.
+    const base = add(anchor, scale(normalize(n), -1))
     return (q: Vec3) => {
       let v: Vec3 = q
       v = rotateAround(v, [0, 1, 0], yaw)

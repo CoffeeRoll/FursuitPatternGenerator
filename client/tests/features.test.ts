@@ -8,6 +8,7 @@ import { buildRegions } from '../src/model/regions'
 import { buildMouth } from '../src/model/mouth'
 import { defaultFeatures, sanitizeDesign, type Design } from '../src/model/design'
 import { loadPresets } from './presetLoader'
+import { EarModel } from '../src/model/earModel'
 
 const preset = (id: string): Design => structuredClone(loadPresets().find((p) => p.id === id)!.design)
 const draft = { seamAllowance: 6.35, quality: 'draft' as const }
@@ -293,4 +294,29 @@ describe('follow-me eye sockets', () => {
     d.features.eyeStyle = 'followMe'
     expect(buildPrint(d, { ...PRINT, split: false, includeEars: false, includeEyes: false }).parts.some((p) => p.kind === 'socket')).toBe(false)
   }, 30000)
+})
+
+describe('ears', () => {
+  it.each(loadPresets().map((p) => [p.id, p.design] as const))('%s ears sit on the head with no gap and no clipping', (_id, design) => {
+    const model = new HeadModel(design.params)
+    const ear = new EarModel(design.params).fitTo(model)
+    const T = ear.transform(model)
+    for (const surf of ['inner', 'outer'] as const) {
+      for (let i = 0; i <= 24; i++) {
+        const w = -1 + i / 12
+        // The base lies on the head's surface...
+        expect(Math.abs(model.radialOffset(T(ear[surf](w, 0))))).toBeLessThan(0.5)
+        // ...and nothing above it dips into the head.
+        for (let j = 1; j <= 12; j++) expect(model.radialOffset(T(ear[surf](w, 0.02 + j * 0.05)))).toBeGreaterThan(-0.5)
+      }
+    }
+  })
+
+  it('the 3D view buries the base slightly so no seam shows', () => {
+    const design = preset('wolf')
+    const model = new HeadModel(design.params)
+    const ear = new EarModel(design.params).fitTo(model, 1.5)
+    const T = ear.transform(model)
+    for (let i = 0; i <= 10; i++) expect(model.radialOffset(T(ear.inner(-1 + i / 5, 0)))).toBeLessThan(-1)
+  })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import {
@@ -104,9 +104,39 @@ function withFlow(mesh: MeshArrays, field: FlowField | null | undefined): MeshAr
   return field ? { ...mesh, flow: sampleFlow(field, mesh.uvs) } : mesh
 }
 
+/**
+ * Skin shading under the fur: furred areas (by the pile mask) are darkened so gaps between the
+ * hairs read as depth, while bare areas such as the nose keep their painted colour.
+ */
+function useSkinShade(mask: Texture, shade: number) {
+  const uniforms = useRef({ uFurMask: { value: mask }, uFurShade: { value: shade } })
+  useEffect(() => {
+    uniforms.current.uFurMask.value = mask
+    uniforms.current.uFurShade.value = shade
+  }, [mask, shade])
+  return useCallback(
+    (shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string }) => {
+      shader.uniforms.uFurMask = uniforms.current.uFurMask
+      shader.uniforms.uFurShade = uniforms.current.uFurShade
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uFurMask;\nuniform float uFurShade;')
+        .replace(
+          '#include <map_fragment>',
+          '#include <map_fragment>\n  diffuseColor.rgb *= mix(1.0, uFurShade, smoothstep(0.0, 0.03, texture2D(uFurMask, vMapUv).r));',
+        )
+    },
+    [],
+  )
+}
+
+/** Linear-light multipliers for the skin under strands (Realistic) and under shells (Fluffy). */
+const SKIN_UNDER_STRANDS = 0.045
+const SKIN_UNDER_SHELLS = 0.153
+
 function Head({
   mesh,
   texture,
+  furMask,
   wireframe,
   ghost,
   fur,
@@ -114,6 +144,8 @@ function Head({
 }: {
   mesh: MeshArrays
   texture: Texture
+  /** Pile mask: where the head has fur. */
+  furMask: Texture
   wireframe: boolean
   ghost: boolean
   fur?: FurView | null
@@ -122,6 +154,7 @@ function Head({
 }) {
   const geom = useGeometry(mesh)
   const furry = !!fur && !wireframe && !ghost
+  const skinShade = useSkinShade(furMask, strands ? SKIN_UNDER_STRANDS : furry ? SKIN_UNDER_SHELLS : 1)
   const field = furry ? fur.field : null
   const furMesh = useMemo(() => (mesh.flow ? mesh : withFlow(mesh, field)), [mesh, field])
   return (
@@ -130,7 +163,7 @@ function Head({
       <mesh geometry={geom} castShadow receiveShadow userData={{ skin: true }}>
         <meshStandardMaterial
           map={texture}
-          color={strands ? '#3c3c3c' : furry ? '#6c6c6c' : '#ffffff'}
+          onBeforeCompile={skinShade}
           alphaTest={0.5}
           side={FrontSide}
           roughness={0.92}
@@ -245,6 +278,7 @@ function MouthParts({ mouthScene, angle, wireframe }: { mouthScene: MouthScene; 
 
 function SplitHeadMeshes({
   texture,
+  furMask,
   wireframe,
   ghost,
   fur,
@@ -252,6 +286,7 @@ function SplitHeadMeshes({
   strands,
 }: {
   texture: Texture
+  furMask: Texture
   wireframe: boolean
   ghost: boolean
   fur: FurView | null
@@ -260,8 +295,8 @@ function SplitHeadMeshes({
 }) {
   return (
     <>
-      <Head mesh={posed.upper} texture={texture} wireframe={wireframe} ghost={ghost} fur={fur} strands={strands} />
-      <Head mesh={posed.jaw} texture={texture} wireframe={wireframe} ghost={ghost} fur={fur} strands={strands} />
+      <Head mesh={posed.upper} texture={texture} furMask={furMask} wireframe={wireframe} ghost={ghost} fur={fur} strands={strands} />
+      <Head mesh={posed.jaw} texture={texture} furMask={furMask} wireframe={wireframe} ghost={ghost} fur={fur} strands={strands} />
     </>
   )
 }
@@ -337,6 +372,7 @@ export default function Viewport({
         {posed ? (
           <SplitHeadMeshes
             texture={texture}
+            furMask={furMask}
             wireframe={view.wireframe}
             ghost={ghost}
             fur={fur}
@@ -344,7 +380,7 @@ export default function Viewport({
             strands={realistic}
           />
         ) : (
-          <Head mesh={scene.head} texture={texture} wireframe={view.wireframe} ghost={ghost} fur={fur} strands={realistic} />
+          <Head mesh={scene.head} texture={texture} furMask={furMask} wireframe={view.wireframe} ghost={ghost} fur={fur} strands={realistic} />
         )}
         {realistic && <RealisticFur surfaces={surfaces} texture={texture} furMask={furMask} version={paintVersion} quality={view.realisticQuality} />}
         {view.mode === 'fur' && (

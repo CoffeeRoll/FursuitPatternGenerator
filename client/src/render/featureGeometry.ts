@@ -72,7 +72,8 @@ export interface EarPart {
 
 /** Ear shells for the left ear in world space, split by colour. */
 export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
-  const ear = new EarModel(design.params)
+  // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
+  const ear = new EarModel(design.params).fitTo(model, 1.5)
   const T = ear.transform(model)
   const tip = earTipFor(design, side)
   const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
@@ -97,7 +98,7 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
     for (let i = 0; i < flow.length; i += 3) flow.set(nap, i)
     parts.push({ mesh: { ...mesh, flow }, color, pile })
   }
-  const base = -0.12
+  const base = -0.06
   add('outer', base, tipStart, design.colors.earOuter)
   if (tip) add('outer', tipStart, 1, tip.color, tipPile)
   add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar)

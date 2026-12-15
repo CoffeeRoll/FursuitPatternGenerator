@@ -146,9 +146,9 @@ export const PARAM_DEFS: ParamDef[] = [
   d('noseProtrusion', 'Protrusion', 'nose', 0, 35, 12, 1, 'mm'),
   d('noseShape', 'Triangle ↔ round', 'nose', 0, 1, 0.6, 0.01, undefined, '0 = round button, 1 = canine triangle'),
 
-  d('eyeSize', 'Size', 'eyes', 20, 110, 70, 1, 'mm'),
+  d('eyeSize', 'Size', 'eyes', 20, 150, 88, 1, 'mm', 'Eye width'),
   d('eyeAspect', 'Height / width', 'eyes', 0.3, 1.4, 0.88, 0.01),
-  d('eyeSpacing', 'Spacing', 'eyes', 40, 200, 116, 1, 'mm', 'Distance between eye centres (front view)'),
+  d('eyeSpacing', 'Spacing', 'eyes', 40, 220, 134, 1, 'mm', 'Distance between eye centres (front view)'),
   d('eyeHeight', 'Height', 'eyes', -40, 100, 32, 1, 'mm', 'Eye centre height (front view)'),
   d('eyeTilt', 'Tilt', 'eyes', -30, 45, 6, 0.5, 'deg', 'Positive raises the outer corner'),
   d('eyeAlmond', 'Almond shape', 'eyes', 0, 1, 0.15, 0.01),
