@@ -11,7 +11,9 @@ function area(g: MultiPolygon): number {
 }
 
 function snap(g: MultiPolygon): MultiPolygon {
-  return g.map((poly) => poly.map((ring) => ring.map(([u, v]) => [Math.round(u * 1e9) / 1e9, Math.round(v * 1e9) / 1e9] as [number, number])))
+  return g.map((poly) =>
+    poly.map((ring) => ring.map(([u, v]) => [Math.round(u * 1e9) / 1e9, Math.round(v * 1e9) / 1e9] as [number, number])),
+  )
 }
 
 function withLayout(d: Design, layout: unknown): Design {

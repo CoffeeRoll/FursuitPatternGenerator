@@ -72,7 +72,8 @@
   "variants": {
     "toony": {
       "params": {
-        "muzzleLength": 45
+        "muzzleLength": 45,
+        "lowerTaper": 0.6
       }
     }
   }

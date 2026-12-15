@@ -60,5 +60,14 @@
       "pile": 6,
       "trim": true
     }
+  },
+  "variants": {
+    "toony": {
+      "params": {
+        "cheekSize": 16,
+        "cheekTuft": 0.7,
+        "cheekHeight": -20
+      }
+    }
   }
 }

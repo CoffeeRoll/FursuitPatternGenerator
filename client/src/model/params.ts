@@ -128,7 +128,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('craniumRoundness', 'Roundness', 'head', 0, 1, 0.75, 0.01, undefined, 'Low = boxy, high = round'),
   d('upperHeadWidth', 'Crown width', 'head', 0.7, 1.15, 0.92, 0.01, undefined, 'Width of the upper head relative to the widest point'),
   d('lowerHeadWidth', 'Jowl width', 'head', 0.7, 1.2, 0.95, 0.01, undefined, 'Width of the lower head / jowls'),
-  d('lowerTaper', 'Lower taper', 'head', 0, 1, 0.45, 0.01, undefined, 'Tucks the head in below the cheeks toward the neck opening, instead of a wide flat bottom'),
+  d('lowerTaper', 'Lower taper', 'head', 0, 1, 0.45, 0.01, undefined, 'Tucks the head in below the cheeks toward the neck opening instead of a wide, flat bottom. Above about 0.5 it also lifts the underside toward the chin for a clean jaw line'),
   d('foreheadBulge', 'Forehead dome', 'head', -10, 40, 10, 1, 'mm', 'Toony domed forehead'),
   d('stopSharpness', 'Stop sharpness', 'head', 0, 1, 0.35, 0.01, undefined, 'How sharply the forehead meets the muzzle'),
 

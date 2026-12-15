@@ -15,7 +15,11 @@ import type { Design } from './design'
 export type BaseStyle = 'toony' | 'realistic'
 
 export const BASE_STYLES: { id: BaseStyle; label: string; hint: string }[] = [
-  { id: 'toony', label: 'Toony', hint: 'Cartoon proportions: round domed head, defined cheeks tucking in to the base, big eyes, short round snout' },
+  {
+    id: 'toony',
+    label: 'Toony',
+    hint: 'Cartoon proportions: round domed head, defined cheeks tucking in to the base, big eyes, short round snout',
+  },
   { id: 'realistic', label: 'Realistic', hint: 'Closer to the animal: longer snout, smaller eyes, fuller lower head' },
 ]
 

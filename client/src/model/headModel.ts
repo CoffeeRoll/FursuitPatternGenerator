@@ -83,6 +83,8 @@ export const THETA_MOUTH = 112 * DEG
 export const WEARER_PADDING = 14
 /** Largest narrowing (fraction of the width) of the lower head at full lower taper. */
 const LOWER_TAPER = 0.3
+/** How much full lower taper lifts the front of the underside (fraction of the half height). */
+const UNDERSIDE_LIFT = 0.5
 /** Fillet of fully defined cheeks, as a fraction of the soft one. */
 const CHEEK_CRISP = 0.35
 /** Up to this cheek definition the cheeks may run along the snout as before. */
@@ -350,11 +352,15 @@ export class HeadModel {
     // Lower taper: the sides tuck in below the cheek line toward the neck opening.
     if (yn < 0) fac *= 1 - LOWER_TAPER * p.lowerTaper * smoothstep(0.05, 0.8, -yn)
     const xs = x / fac
-    const dE = ellipsoid(xs, y, z, this.A, this.B, this.C)
+    // Strong taper also lifts the underside toward the chin, so the jaw line runs up from the
+    // neck to the snout instead of the skull's round bottom hanging below the jaw.
+    const lift = UNDERSIDE_LIFT * smoothstep(0.45, 1, p.lowerTaper)
+    const ys = lift > 0 && yn < 0 ? y * (1 + lift * smoothstep(-0.3 * this.C, this.C, z) * smoothstep(0, 0.5, -yn)) : y
+    const dE = ellipsoid(xs, ys, z, this.A, this.B, this.C)
     if (this.cranBox <= 0) return dE
     const R = this.cranR
     const bx = Math.abs(xs) - this.A + R
-    const by = Math.abs(y) - this.B + R
+    const by = Math.abs(ys) - this.B + R
     const bz = Math.abs(z) - this.C + R
     const dB = h3(Math.max(bx, 0), Math.max(by, 0), Math.max(bz, 0)) + Math.min(Math.max(bx, by, bz), 0) - R
     return dE + (dB - dE) * this.cranBox
