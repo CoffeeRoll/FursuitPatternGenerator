@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, type DesignSummary, type PresetDto } from '../api/client'
-import { MARKING_INFO, PILE_MAX, PILE_MIN, type DesignColors, type MarkingSide, type MarkingType } from '../model/design'
+import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, type DesignColors, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
@@ -213,7 +213,74 @@ export function FeaturesPanel() {
         {f.eyeStyle === 'followMe' && <ParamSlider k="followMeDepth" />}
         <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
       </Section>
+      <NeckSkirtSection />
     </div>
+  )
+}
+
+function NeckSkirtSection() {
+  const skirt = useStore((s) => s.design.skirt)
+  const base = useStore((s) => s.design.colors.base)
+  // A throat panel usually matches the muzzle or chest marking.
+  const cream = useStore((s) => s.design.markings.find((m) => m.enabled && (m.type === 'lowerFace' || m.type === 'muzzle'))?.color)
+  const setSkirt = useStore((s) => s.setSkirt)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const change = (k: Partial<NeckSkirt>) => {
+    checkpoint()
+    setSkirt(k)
+  }
+  const slider = (key: 'front' | 'back' | 'shoulder' | 'upper' | 'ease', label: string, hint: string) => (
+    <Slider
+      label={label}
+      value={skirt[key]}
+      min={SKIRT_LIMITS[key].min}
+      max={SKIRT_LIMITS[key].max}
+      step={SKIRT_LIMITS[key].step}
+      display={`${Math.round(skirt[key])} mm`}
+      hint={hint}
+      onStart={checkpoint}
+      onChange={(v) => setSkirt({ [key]: v })}
+      onReset={() => change({ [key]: defaultSkirt()[key] })}
+    />
+  )
+  return (
+    <Section title="Fur neck">
+      <Toggle label="Fur neck" checked={skirt.enabled} onChange={(v) => change({ enabled: v })} />
+      <p className="muted small">
+        Fur sewn to the neck opening that covers your neck and runs down onto the shoulders, chest and back. It is shaped
+        to the wearer from the Fit tab, and the pattern adds its pieces.
+      </p>
+      {skirt.enabled && (
+        <>
+          {slider('front', 'Front length', 'Down the chest at the centre front, measured along the fur from the neck opening')}
+          {slider('back', 'Back length', 'Down the back at the centre back')}
+          {slider('shoulder', 'Shoulder length', 'Over the shoulders at the sides')}
+          {slider('ease', 'Ease', 'Room between the fur and your neck and shoulders')}
+          <Choice
+            label="Pieces"
+            value={skirt.layout}
+            options={[
+              { value: 'tiered', label: 'Upper & lower', title: 'An upper neck band sewn to the head and a flared lower neck: the usual fursuit neck' },
+              { value: 'simple', label: 'Front & back', title: 'One front and one back piece, seams at the sides' },
+            ]}
+            onChange={(v) => change({ layout: v })}
+          />
+          {skirt.layout === 'tiered' && slider('upper', 'Upper neck', 'Depth of the band sewn to the head, above the seam to the lower neck')}
+          <Toggle label="Same colour as the head" checked={skirt.color === null} onChange={(v) => change({ color: v ? null : base })} />
+          {skirt.color !== null && (
+            <ColorField label="Neck colour" value={skirt.color} onStart={checkpoint} onChange={(v) => setSkirt({ color: v })} />
+          )}
+          <Toggle
+            label="Throat & chest colour"
+            checked={skirt.throat !== null}
+            onChange={(v) => change({ throat: v ? (cream ?? '#f2e6d0') : null })}
+          />
+          {skirt.throat !== null && (
+            <ColorField label="Throat colour" value={skirt.throat} onStart={checkpoint} onChange={(v) => setSkirt({ throat: v })} />
+          )}
+        </>
+      )}
+    </Section>
   )
 }
 

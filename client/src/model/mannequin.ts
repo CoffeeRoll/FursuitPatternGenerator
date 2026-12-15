@@ -14,7 +14,7 @@ import type { HeadModel } from './headModel'
 export const TEMPLATE_RADII: Vec3 = [80, 116, 100]
 
 /** Height of the flat cut under the chest, template frame. */
-export const TEMPLATE_FLOOR = -390
+export const TEMPLATE_FLOOR = -350
 
 /** Where the mannequin sits for a head: template frame → head frame is p · scale + center. */
 export function wearerFrame(model: HeadModel): { center: Vec3; scale: number } {
@@ -90,10 +90,12 @@ export function headSdf(x: number, y: number, z: number): number {
 export function mannequinSdf(x: number, y: number, z: number): number {
   const head = headSdf(x, y, z)
   const ax = Math.abs(x)
-  let body = capsule(x, y, z, [0, -60, -22], [0, -250, -14], 54)
-  const shoulders = capsule(ax, y, z, [40, -258, -20], [160, -280, -22], 46)
-  body = smin(body, shoulders, 60)
-  body = smin(body, ellipsoid(x, y, z, 0, -340, -10, 165, 105, 92), 50)
+  // Neck: the trapezius meets it about 50 mm under the jaw at the sides, and
+  // the notch at the top of the chest is about 85 mm under the chin.
+  let body = capsule(x, y, z, [0, -60, -22], [0, -215, -14], 55)
+  const shoulders = capsule(ax, y, z, [40, -205, -20], [165, -232, -22], 44)
+  body = smin(body, shoulders, 50)
+  body = smin(body, ellipsoid(x, y, z, 0, -300, -10, 160, 100, 92), 45)
   body = smax(body, TEMPLATE_FLOOR - y, 6)
   return smin(head, body, 22)
 }

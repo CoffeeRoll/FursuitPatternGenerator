@@ -8,6 +8,7 @@ import { buildRegions, mirrorPoly, ringArea, surfaceEllipse, type HeadRegions, t
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
+import { buildSkirt, skirtPanels } from '../model/neckSkirt'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
 import { colorName } from './colorNames'
@@ -510,7 +511,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const warnings: string[] = []
   const hs = headSurface(model)
 
-  const headOpening = makeHeadOpeningClassifier(regions)
+  const headOpening = makeHeadOpeningClassifier(regions, design.skirt.enabled)
   const works: Work[] = []
   const ghosts: Ghost[] = []
 
@@ -732,6 +733,50 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         opening: (_u, v) => (v < 0.02 ? 'Ear base · sew to head' : ''),
         side: right ? 'R' : 'L',
       })
+    }
+  }
+
+  // ---------------- neck skirt
+  if (design.skirt.enabled) {
+    const surface = buildSkirt(model, design.skirt)
+    if (!surface) warnings.push('The fur neck could not be built: the head has no neck opening.')
+    else {
+      const skirtSurface: ParamSurface = { eval: surface.eval, orientation: -1 }
+      const color = design.skirt.color ?? design.colors.base
+      for (const panel of skirtPanels(design.skirt)) {
+        const res = flatten(skirtSurface, [panel.ring])
+        if (!res) continue
+        const paired = panel.side === 'L'
+        const key = `fur:skirt-${panel.id}`
+        const top = panel.tier === 'lower' ? 'the upper neck' : 'the neck opening of the head'
+        works.push({
+          key,
+          baseKey: key,
+          group: 'fur',
+          surfaceId: 'skirt',
+          name: panel.name,
+          material: 'Fur',
+          color: panel.throat && design.skirt.throat ? design.skirt.throat : color,
+          quantity: paired ? 2 : 1,
+          mirrored: paired,
+          seamAllowance: options.seamAllowance,
+          ...res,
+          furDir: () => [0, -1, 0],
+          pile: design.fur.pile,
+          opening: (_u, v) => (v < 0.02 ? 'Sew to the head' : v > 0.98 ? 'Hem' : ''),
+          side: paired ? 'L' : 'C',
+          extraInfo: [`Fur neck: the top edge is sewn to ${top}`],
+        })
+        if (paired)
+          ghosts.push({
+            key: `${key}~mirror`,
+            baseKey: key,
+            surfaceId: 'skirt',
+            group: 'fur',
+            name: panel.name,
+            rings: res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
+          })
+      }
     }
   }
 
@@ -1044,7 +1089,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       stats: { area, meanStretch: w.flat.meanDistortion, maxStretch },
     })
     if (maxStretch > 0.15) {
-      warnings.push(`${w.name} (${w.group}) needs up to ${Math.round(maxStretch * 100)}% stretch to fit; consider adding a dart or a marking seam.`)
+      const advice = w.surfaceId === 'skirt' ? 'use the upper & lower neck layout, shorten it or use a stretchy fur' : 'consider adding a dart or a marking seam'
+      warnings.push(`${w.name} (${w.group}) needs up to ${Math.round(maxStretch * 100)}% stretch to fit; ${advice}.`)
     }
   }
 
@@ -1281,13 +1327,13 @@ function minBoxAngle(ring: [number, number][]): number {
   return best
 }
 
-function makeHeadOpeningClassifier(regions: HeadRegions): (u: number, v: number) => string {
+function makeHeadOpeningClassifier(regions: HeadRegions, skirt = false): (u: number, v: number) => string {
   const candidates: { name: string; ring: Ring }[] = [
     { name: 'Eye opening', ring: regions.eyes.L },
     { name: 'Eye opening', ring: regions.eyes.R },
   ]
   for (const p of regions.nose) candidates.push({ name: 'Nose · glue to nose', ring: p[0] })
-  for (const p of regions.neck) candidates.push({ name: 'Neck opening · hem', ring: p[0] })
+  for (const p of regions.neck) candidates.push({ name: skirt ? 'Neck opening · sew fur neck here' : 'Neck opening · hem', ring: p[0] })
   return (u, v) => {
     let best = ''
     let bestD = 0.05

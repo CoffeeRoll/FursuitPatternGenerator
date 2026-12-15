@@ -15,6 +15,8 @@ out on printer pages. You get:
 * **Templates**: eye opening (mesh/buckram) with iris and pupil guides, ear inserts, tongue insert
   and teeth strips.
 * **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
+* **Fur neck pieces** (optional): the upper and lower neck (or a front and a back) that run from
+  the neck opening over the neck and shoulders, with an optional throat panel.
 * A **tiled PDF** for home printers (Letter, Legal, Tabloid, A4, A3) or a single A0/plotter sheet.
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
@@ -71,6 +73,20 @@ Features (Features tab):
   design colour. Optional heterochromia (a different iris colour per eye).
 * **Asymmetry.** Each marking can sit on both sides, only the left or only the right. Mirror-image
   pieces are still cut as pairs; anything else is cut once with a (left)/(right) label.
+* **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
+  onto the shoulders, chest and back. It is shaped to the wearer from the Fit tab: from the edge of
+  the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to
+  move). So it goes straight out to the shoulders at the sides, the triangle shape seen from the
+  front, and hangs down the chest and back. *Front*, *Back* and *Shoulder length* are measured
+  along the fur from the neck opening and blend around the neck. The usual layout is an *upper
+  neck* band sewn to the head (its depth is set by *Upper neck*) and a flared *lower neck* below
+  it, both split at the centre front, the sides (a little behind the shoulders, so the front pieces
+  are the wider ones) and the centre back. That makes four pieces, each cut twice, mirrored. *Front
+  & back* cuts it in just two. A *throat & chest colour* adds a seam down each side of the throat
+  and chest for a panel in its own colour (it starts as the muzzle marking's colour). The rest takes
+  the head's base colour or its own, and the base pile; the nap points down. The pieces are lettered
+  and notched like the head's. The top edge is marked "Sew to the head" (and the head's neck edge
+  "sew fur neck here") and the bottom edge "Hem".
 * **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.

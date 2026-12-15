@@ -125,6 +125,50 @@ export interface FurLayout {
   fills: FurFill[]
 }
 
+/**
+ * How the fur neck is cut. 'tiered': the usual fursuit neck, an upper neck
+ * band sewn to the head and a flared lower neck below it, both split at the
+ * centre front, the centre back and the sides (four pieces, each cut twice,
+ * mirrored). 'simple': one front and one back piece, seams at the sides.
+ */
+export type NeckLayout = 'tiered' | 'simple'
+
+/**
+ * A fur neck sewn to the head's neck opening. It runs taut from the opening
+ * down to the shoulders and on down the chest and back, so it widens like a
+ * triangle towards the shoulders.
+ */
+export interface NeckSkirt {
+  enabled: boolean
+  /** Length down the chest at the centre front, along the fur from the neck opening (mm). */
+  front: number
+  /** Length down the back at the centre back (mm). */
+  back: number
+  /** Length over the shoulders at the sides (mm). */
+  shoulder: number
+  /** Depth of the upper neck band in the tiered layout, along the fur (mm). */
+  upper: number
+  /** Room between the neck and the wearer's neck and shoulders (mm). */
+  ease: number
+  layout: NeckLayout
+  /** Fur colour; null = the head's base colour. */
+  color: string | null
+  /** A throat and chest panel down the front in its own colour; null = none. */
+  throat: string | null
+}
+
+export const SKIRT_LIMITS = {
+  front: { min: 80, max: 400, step: 5 },
+  back: { min: 80, max: 400, step: 5 },
+  shoulder: { min: 60, max: 300, step: 5 },
+  upper: { min: 30, max: 150, step: 5 },
+  ease: { min: 5, max: 40, step: 1 },
+} as const
+
+export function defaultSkirt(): NeckSkirt {
+  return { enabled: false, front: 220, back: 200, shoulder: 150, upper: 70, ease: 12, layout: 'tiered', color: null, throat: null }
+}
+
 export interface Design {
   version: 1
   name: string
@@ -135,6 +179,7 @@ export interface Design {
   fur: DesignFur
   markings: Marking[]
   furLayout: FurLayout
+  skirt: NeckSkirt
 }
 
 export const MARKING_INFO: Record<
@@ -264,6 +309,7 @@ export function defaultDesign(): Design {
       { ...createMarking('lowerFace', '#efe9df'), size: 0.45, extent: 0.5 },
     ],
     furLayout: defaultFurLayout(),
+    skirt: defaultSkirt(),
   }
 }
 
@@ -344,7 +390,29 @@ export function sanitizeDesign(input: unknown): Design {
     fur,
     markings,
     furLayout: sanitizeFurLayout(src.furLayout),
+    skirt: sanitizeSkirt(src.skirt),
   }
+}
+
+export function sanitizeSkirt(input: unknown): NeckSkirt {
+  const d = defaultSkirt()
+  if (!input || typeof input !== 'object') return d
+  const o = input as Record<string, unknown>
+  const num = (v: unknown, lim: { min: number; max: number }, f: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(lim.max, Math.max(lim.min, v)) : f
+  const hex = (v: unknown) => (typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : null)
+  return {
+    enabled: o.enabled === true,
+    front: num(o.front, SKIRT_LIMITS.front, d.front),
+    back: num(o.back, SKIRT_LIMITS.back, d.back),
+    shoulder: num(o.shoulder, SKIRT_LIMITS.shoulder, d.shoulder),
+    upper: num(o.upper, SKIRT_LIMITS.upper, d.upper),
+    ease: num(o.ease, SKIRT_LIMITS.ease, d.ease),
+    layout: o.layout === 'simple' || o.layout === 'tiered' ? o.layout : d.layout,
+    color: hex(o.color),
+    throat: hex(o.throat),
+  }
+
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
