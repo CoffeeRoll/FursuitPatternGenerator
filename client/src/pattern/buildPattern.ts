@@ -122,6 +122,8 @@ interface Work {
   opening: (u: number, v: number) => string
   side: Side
   panelId?: string
+  /** Moving jaw: the piece is on the lower jaw. */
+  lowerJaw?: boolean
   /** Reference lines in the surface's parameter space, mapped onto the flat piece. */
   guidesParam?: [number, number][][]
   extraInfo?: string[]
@@ -595,6 +597,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         q.side === want &&
         q.panelId === r.panelId &&
         (q.marking?.id ?? '') === (r.marking?.id ?? '') &&
+        (q.fill?.id ?? '') === (r.fill?.id ?? '') &&
+        q.color === r.color &&
         sameGeom(mirrored, q.geom),
     )
   }
@@ -611,7 +615,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         const pieces = flattenWithSplits(surface, poly)
         pieces.forEach((pc, k) => {
           const res = pc.res
-          const markingKey = r.marking ? `-${r.marking.id}` : ''
+          const markingKey = (r.marking ? `-${r.marking.id}` : '') + (r.fill ? `-${r.fill.id}` : '')
           const suffix = r.geom.length > 1 ? ` (${idx + 1})` : ''
           const splitKey = pc.tags.length ? `.${k}` : ''
           const splitName = pc.tags.length ? ` · ${pc.tags.join(' ')}` : ''
@@ -635,6 +639,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             opening: headOpening,
             side: r.side,
             panelId: r.panelId,
+            lowerJaw: group === 'fur' ? !!r.lowerJaw : r.panelId === 'jaw',
           }
           works.push(w)
           if (paired) {
@@ -857,7 +862,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         const a = pos3[e]
         const b = pos3[(e + 1) % m]
         const cut =
-          jawCut && w.surfaceId === 'head' ? jawCut(w.group, w.panelId, w.pm.param[ringV[e]], w.pm.param[ringV[(e + 1) % m]]) : null
+          jawCut && w.surfaceId === 'head' ? jawCut(w.group, !!w.lowerJaw, w.pm.param[ringV[e]], w.pm.param[ringV[(e + 1) % m]]) : null
         if (cut) {
           // A pseudo-neighbour keeps each cut edge kind in its own run.
           nb.push(CUT + cut)
@@ -1107,7 +1112,7 @@ function headFlow(works: Work[]): Float32Array {
 function makeJawCutter(
   model: HeadModel,
   regions: HeadRegions,
-): (group: PieceGroup, panelId: string | undefined, a: [number, number], b: [number, number]) => string | null {
+): (group: PieceGroup, jaw: boolean, a: [number, number], b: [number, number]) => string | null {
   const lip = regions.lip
   const tMo = regions.seamKey.thetaMouth
   const vC = model.vOfZ(model.zMouthCorner)
@@ -1126,8 +1131,7 @@ function makeJawCutter(
     return false
   }
   const onHinge = (u: number, v: number) => Math.abs(v - vC) < tol && Math.abs(u) >= tMo - tol
-  return (group, panelId, a, b) => {
-    const jaw = panelId === 'jaw'
+  return (group, jaw, a, b) => {
     const mu = (a[0] + b[0]) / 2
     const mv = (a[1] + b[1]) / 2
     if (onLip(a[0], a[1]) && onLip(b[0], b[1]) && onLip(mu, mv)) return jaw ? 'Lower lip edge' : 'Upper lip edge'
@@ -1347,4 +1351,88 @@ function followMeTemplate(
       extraInfo: info,
     },
   ]
+}
+
+// ---------------------------------------------------------------------------
+// Fur seam check
+
+/** Stretch (97th percentile) a fur piece can take before it needs another seam. */
+export const STRETCH_SNUG = 0.08
+export const STRETCH_LIMIT = 0.15
+/** Pieces narrower than this (widest inscribed circle, mm) are hard to sew. */
+export const NARROW_PIECE = 14
+
+export type PieceStatus = 'ok' | 'snug' | 'stretch' | 'narrow' | 'failed'
+
+export interface PieceCheck {
+  /** `${region.id}#${polygon index}`, as in PieceTint. */
+  key: string
+  name: string
+  side: Side
+  color: string
+  /** Also cut as the mirror image for the other side. */
+  pair: boolean
+  area: number
+  stretch: number
+  /** Width of the widest circle that fits in the flat piece (mm). */
+  width: number
+  status: PieceStatus
+  /** Where the stretch is worst, in head parameter space. */
+  hotspot: [number, number]
+}
+
+export interface FurCheck {
+  pieces: PieceCheck[]
+  dangling: string[]
+  layoutFailed: boolean
+  millis: number
+}
+
+/**
+ * Quick check of every fur piece as laid out by the seams: how much it would
+ * have to stretch to lie on the head, and whether it is too narrow to sew.
+ * Uses draft flattening and no automatic splitting.
+ */
+export function checkFurPieces(design: Design): FurCheck {
+  const t0 = performance.now()
+  const model = new HeadModel(design.params)
+  const regions = buildRegions(model, design)
+  const hs = headSurface(model)
+  const q = QUALITY.draft
+  const pieces: PieceCheck[] = []
+  for (const r of regions.fur) {
+    let pair = false
+    if (r.side === 'R') {
+      const twin = regions.fur.find(
+        (o) =>
+          o.side === 'L' &&
+          o.panelId === r.panelId &&
+          (o.marking?.id ?? '') === (r.marking?.id ?? '') &&
+          (o.fill?.id ?? '') === (r.fill?.id ?? '') &&
+          o.color === r.color &&
+          o.geom.length === r.geom.length,
+      )
+      if (twin) continue
+    } else if (r.side === 'L') {
+      pair = regions.fur.some((o) => o.side === 'R' && o.panelId === r.panelId && (o.fill?.id ?? '') === (r.fill?.id ?? '') && o.color === r.color)
+    }
+    r.geom.forEach((poly, i) => {
+      const key = `${r.id}#${i}`
+      const base = { key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), side: r.side, color: r.color, pair }
+      try {
+        const pm = meshPolygon(hs, poly, { boundary: q.boundary, interior: q.interior })
+        if (pm.mesh.triangles.length < 4 || !pm.rings.length) throw new Error('empty')
+        const flat = flattenMesh(pm.mesh, pm.rings[0], q.arap)
+        const stretch = stretchOf(pm, flat)
+        const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
+        const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))
+        const width = 2 * (polylabel([ring, ...holes], 0.5) as unknown as { distance: number }).distance
+        const status: PieceStatus = stretch > STRETCH_LIMIT ? 'stretch' : width < NARROW_PIECE ? 'narrow' : stretch > STRETCH_SNUG ? 'snug' : 'ok'
+        pieces.push({ ...base, area: meshArea(pm), stretch, width, status, hotspot: stretchHotspot(pm, flat) })
+      } catch {
+        pieces.push({ ...base, area: 0, stretch: 0, width: 0, status: 'failed', hotspot: polyCentroid(poly) })
+      }
+    })
+  }
+  return { pieces, dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
 }

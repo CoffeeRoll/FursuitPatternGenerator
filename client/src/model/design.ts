@@ -69,6 +69,62 @@ export interface DesignFur {
 export const PILE_MIN = 3
 export const PILE_MAX = 80
 
+/**
+ * Where one end of a seam sits on another seam: the seam id and the fraction
+ * of the way along it (0..1). Ids starting with '@' are the edges of the head's
+ * parameter map (see furSeams.ts). `flip` uses the mirror image of the target.
+ */
+export interface SeamEnd {
+  seam: string
+  t: number
+  flip?: boolean
+}
+
+/** Changes to one of the built-in fur seams. */
+export interface SeamEdit {
+  /** Removed: the pieces on both sides become one. */
+  hidden: boolean
+  /** Offsets (du, dv) of the seam's middle handles, in parameter space. */
+  offsets: [number, number][]
+  /** Where each end sits on the seam it meets (null: the built-in place). */
+  start: SeamEnd | null
+  end: SeamEnd | null
+  /** Offsets of free ends (ends that do not meet another seam). */
+  startOffset: [number, number] | null
+  endOffset: [number, number] | null
+}
+
+/** A seam drawn by the user, as control points in (u, v) parameter space. */
+export interface FurSeam {
+  id: string
+  points: [number, number][]
+  /** Also on the other side of the head (stored for the character's left, u >= 0). */
+  mirror: boolean
+  /** A closed loop (a patch) rather than a line between two seams. */
+  closed: boolean
+  start: SeamEnd | null
+  end: SeamEnd | null
+}
+
+/** A fur colour for the piece that contains a point (like a paint bucket). */
+export interface FurFill {
+  id: string
+  u: number
+  v: number
+  color: string
+  /** Also fill the matching piece on the other side. */
+  mirror: boolean
+  /** Pile for this piece in mm, or null to keep the base or marking pile. */
+  pile: number | null
+}
+
+/** How the fur is divided into pieces, on top of the built-in seams. */
+export interface FurLayout {
+  edits: Record<string, SeamEdit>
+  seams: FurSeam[]
+  fills: FurFill[]
+}
+
 export interface Design {
   version: 1
   name: string
@@ -78,6 +134,7 @@ export interface Design {
   features: DesignFeatures
   fur: DesignFur
   markings: Marking[]
+  furLayout: FurLayout
 }
 
 export const MARKING_INFO: Record<
@@ -175,7 +232,24 @@ export function defaultFeatures(): DesignFeatures {
 
 /** True when the left and right halves of the design are mirror images. */
 export function isSymmetric(design: Design): boolean {
-  return design.markings.every((m) => !m.enabled || m.side === 'both')
+  return (
+    design.markings.every((m) => !m.enabled || m.side === 'both') &&
+    design.furLayout.seams.every((s) => s.mirror) &&
+    design.furLayout.fills.every((f) => f.mirror)
+  )
+}
+
+export function defaultFurLayout(): FurLayout {
+  return { edits: {}, seams: [], fills: [] }
+}
+
+export function emptySeamEdit(): SeamEdit {
+  return { hidden: false, offsets: [], start: null, end: null, startOffset: null, endOffset: null }
+}
+
+export function newSeamId(prefix = 's'): string {
+  idCounter += 1
+  return `${prefix}${Date.now().toString(36)}${idCounter}`
 }
 
 export function defaultDesign(): Design {
@@ -189,6 +263,7 @@ export function defaultDesign(): Design {
     markings: [
       { ...createMarking('lowerFace', '#efe9df'), size: 0.45, extent: 0.5 },
     ],
+    furLayout: defaultFurLayout(),
   }
 }
 
@@ -268,7 +343,79 @@ export function sanitizeDesign(input: unknown): Design {
     features,
     fur,
     markings,
+    furLayout: sanitizeFurLayout(src.furLayout),
   }
+}
+
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const UV_LIMIT = 4
+
+function pt(v: unknown): [number, number] | null {
+  if (!Array.isArray(v) || v.length < 2 || !finite(v[0]) || !finite(v[1])) return null
+  return [Math.max(-UV_LIMIT, Math.min(UV_LIMIT, v[0])), Math.max(-1, Math.min(2, v[1]))]
+}
+
+function seamEnd(v: unknown): SeamEnd | null {
+  if (!v || typeof v !== 'object') return null
+  const o = v as Record<string, unknown>
+  if (typeof o.seam !== 'string' || !o.seam || !finite(o.t)) return null
+  const end: SeamEnd = { seam: o.seam.slice(0, 40), t: Math.max(0, Math.min(1, o.t)) }
+  if (o.flip === true) end.flip = true
+  return end
+}
+
+export function sanitizeFurLayout(input: unknown): FurLayout {
+  const out = defaultFurLayout()
+  if (!input || typeof input !== 'object') return out
+  const src = input as Record<string, unknown>
+  if (src.edits && typeof src.edits === 'object') {
+    for (const [id, raw] of Object.entries(src.edits as Record<string, unknown>)) {
+      if (!raw || typeof raw !== 'object' || id.length > 40) continue
+      const e = raw as Record<string, unknown>
+      out.edits[id] = {
+        hidden: e.hidden === true,
+        offsets: Array.isArray(e.offsets) ? e.offsets.slice(0, 16).map((o) => pt(o) ?? [0, 0]) : [],
+        start: seamEnd(e.start),
+        end: seamEnd(e.end),
+        startOffset: pt(e.startOffset),
+        endOffset: pt(e.endOffset),
+      }
+    }
+  }
+  if (Array.isArray(src.seams)) {
+    for (const raw of src.seams.slice(0, 200)) {
+      if (!raw || typeof raw !== 'object') continue
+      const s = raw as Record<string, unknown>
+      const points = Array.isArray(s.points) ? s.points.slice(0, 200).map(pt).filter((p): p is [number, number] => !!p) : []
+      const closed = s.closed === true
+      if (points.length < (closed ? 3 : 2)) continue
+      out.seams.push({
+        id: typeof s.id === 'string' && s.id ? s.id.slice(0, 40) : newSeamId(),
+        points,
+        mirror: s.mirror !== false,
+        closed,
+        start: closed ? null : seamEnd(s.start),
+        end: closed ? null : seamEnd(s.end),
+      })
+    }
+  }
+  if (Array.isArray(src.fills)) {
+    for (const raw of src.fills.slice(0, 200)) {
+      if (!raw || typeof raw !== 'object') continue
+      const f = raw as Record<string, unknown>
+      const p = pt([f.u, f.v])
+      if (!p) continue
+      out.fills.push({
+        id: typeof f.id === 'string' && f.id ? f.id.slice(0, 40) : newSeamId('f'),
+        u: p[0],
+        v: p[1],
+        color: color(f.color, '#f4efe6'),
+        mirror: f.mirror !== false,
+        pile: finite(f.pile) ? clampPile(f.pile) : null,
+      })
+    }
+  }
+  return out
 }
 
 function clampPile(v: number): number {

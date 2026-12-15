@@ -17,6 +17,7 @@ export function useFurFlow(enabled: boolean): FlowField | null {
     p: design.params,
     m: design.markings.map((m) => ({ ...m, name: '', color: '' })),
     f: design.features,
+    l: { e: design.furLayout.edits, s: design.furLayout.seams },
     q: settings.quality,
     a: settings.autoSplit,
   })

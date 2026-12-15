@@ -1,11 +1,15 @@
 /// <reference lib="webworker" />
-import { buildPattern, type PatternOptions } from '../pattern/buildPattern'
+import { buildPattern, checkFurPieces, type PatternOptions } from '../pattern/buildPattern'
 import { sanitizeDesign } from '../model/design'
 import { rasterizeFlow } from '../render/furFlow'
 
-self.onmessage = (e: MessageEvent<{ id: number; design: unknown; options: PatternOptions }>) => {
+self.onmessage = (e: MessageEvent<{ id: number; design: unknown; options: PatternOptions; check?: boolean }>) => {
   const { id, design, options } = e.data
   try {
+    if (e.data.check) {
+      ;(self as unknown as Worker).postMessage({ id, result: checkFurPieces(sanitizeDesign(design)) })
+      return
+    }
     const result = buildPattern(sanitizeDesign(design), options)
     if (options.flowOnly) {
       const field = rasterizeFlow(result.flow ?? new Float32Array(0))

@@ -4,19 +4,41 @@ import {
   type DesignColors,
   type DesignFeatures,
   type DesignFur,
+  type FurFill,
+  type FurSeam,
   type Marking,
+  type SeamEdit,
   type MarkingType,
   createMarking,
   defaultDesign,
+  defaultFurLayout,
+  emptySeamEdit,
   sanitizeDesign,
 } from '../model/design'
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
-import type { PatternResult } from '../pattern/buildPattern'
+import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
 import type { PatternLayout } from '../api/client'
 
 export type Page = 'design' | 'pattern' | 'print'
-export type SideTab = 'presets' | 'shape' | 'features' | 'colors' | 'fit'
+export type SideTab = 'presets' | 'shape' | 'features' | 'colors' | 'seams' | 'fit'
+
+export type SeamTool = 'select' | 'draw' | 'fill'
+
+/** Fur seam editor state (not saved with the design). */
+export interface SeamEditorState {
+  tool: SeamTool
+  /** Selected seam id. */
+  selected: string | null
+  /** New seams are mirrored onto the other side. */
+  mirror: boolean
+  fillColor: string
+  fillMirror: boolean
+  /** Fill tool removes fills instead of adding them. */
+  erase: boolean
+  /** Tint the pieces by the seam check. */
+  showCheck: boolean
+}
 /** 'base' shows the foam or printed base, whichever the design uses. */
 export type ViewMode = 'fur' | 'base'
 export type CameraView = 'three-quarter' | 'front' | 'side' | 'top' | 'back'
@@ -107,6 +129,8 @@ interface State {
   printJob: { result: PrintResult | null; designKey: string | null; busy: boolean; error: string | null }
   toast: string | null
   render: RenderStatus
+  seamEditor: SeamEditorState
+  furCheck: { result: FurCheck | null; key: string | null; busy: boolean }
 
   checkpoint: () => void
   undo: () => void
@@ -135,6 +159,21 @@ interface State {
   setPrintJob: (s: Partial<State['printJob']>) => void
   markSaved: (id: string) => void
   showToast: (msg: string | null) => void
+  setSeamEditor: (s: Partial<SeamEditorState>) => void
+  setFurCheck: (s: Partial<State['furCheck']>) => void
+  /** Change a built-in seam (callers checkpoint before a drag). */
+  editBuiltinSeam: (id: string, fn: (e: SeamEdit) => SeamEdit) => void
+  resetBuiltinSeam: (id: string) => void
+  addSeam: (seam: FurSeam) => void
+  /** Change a drawn seam (callers checkpoint before a drag). */
+  updateSeam: (id: string, fn: (s: FurSeam) => FurSeam) => void
+  /** Remove drawn seams; `detach` gives seams whose ends sat on them their current end points. */
+  removeSeam: (id: string, detach: Record<string, { start?: [number, number]; end?: [number, number] }>) => void
+  addFill: (fill: FurFill, replace: string[]) => void
+  removeFills: (ids: string[]) => void
+  /** Change a fill (callers checkpoint first). */
+  updateFill: (id: string, patch: Partial<FurFill>) => void
+  resetFurLayout: () => void
 }
 
 function persist(design: Design) {
@@ -183,6 +222,8 @@ export const useStore = create<State>((set, get) => {
     print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true },
     printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
+    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, erase: false, showCheck: true },
+    furCheck: { result: null, key: null, busy: false },
 
     checkpoint: () => {
       const { design, past } = get()
@@ -270,10 +311,74 @@ export const useStore = create<State>((set, get) => {
     setPrintJob: (s) => set({ printJob: { ...get().printJob, ...s } }),
     markSaved: (id) => set({ savedId: id, dirty: false }),
     showToast: (toast) => set({ toast }),
+    setSeamEditor: (e) => set({ seamEditor: { ...get().seamEditor, ...e } }),
+    setFurCheck: (c) => set({ furCheck: { ...get().furCheck, ...c } }),
+    editBuiltinSeam: (id, fn) =>
+      edit((d) => {
+        const cur = d.furLayout.edits[id] ?? emptySeamEdit()
+        return { ...d, furLayout: { ...d.furLayout, edits: { ...d.furLayout.edits, [id]: fn(structuredClone(cur)) } } }
+      }),
+    resetBuiltinSeam: (id) => {
+      get().checkpoint()
+      edit((d) => {
+        const edits = { ...d.furLayout.edits }
+        delete edits[id]
+        return { ...d, furLayout: { ...d.furLayout, edits } }
+      })
+    },
+    addSeam: (seam) => {
+      get().checkpoint()
+      edit((d) => ({ ...d, furLayout: { ...d.furLayout, seams: [...d.furLayout.seams, seam] } }))
+    },
+    updateSeam: (id, fn) =>
+      edit((d) => ({ ...d, furLayout: { ...d.furLayout, seams: d.furLayout.seams.map((s) => (s.id === id ? fn(structuredClone(s)) : s)) } })),
+    removeSeam: (id, detach) => {
+      get().checkpoint()
+      edit((d) => ({
+        ...d,
+        furLayout: {
+          ...d.furLayout,
+          seams: d.furLayout.seams
+            .filter((s) => s.id !== id)
+            .map((s) => {
+              const dt = detach[s.id]
+              if (!dt) return s
+              const points = s.points.slice()
+              const out = { ...s, points }
+              if (dt.start) {
+                points[0] = dt.start
+                out.start = null
+              }
+              if (dt.end) {
+                points[points.length - 1] = dt.end
+                out.end = null
+              }
+              return out
+            }),
+        },
+      }))
+      if (get().seamEditor.selected === id) get().setSeamEditor({ selected: null })
+    },
+    addFill: (fill, replace) => {
+      get().checkpoint()
+      edit((d) => ({ ...d, furLayout: { ...d.furLayout, fills: [...d.furLayout.fills.filter((f) => !replace.includes(f.id)), fill] } }))
+    },
+    removeFills: (ids) => {
+      if (!ids.length) return
+      get().checkpoint()
+      edit((d) => ({ ...d, furLayout: { ...d.furLayout, fills: d.furLayout.fills.filter((f) => !ids.includes(f.id)) } }))
+    },
+    updateFill: (id, patch) =>
+      edit((d) => ({ ...d, furLayout: { ...d.furLayout, fills: d.furLayout.fills.map((f) => (f.id === id ? { ...f, ...patch } : f)) } })),
+    resetFurLayout: () => {
+      get().checkpoint()
+      edit((d) => ({ ...d, furLayout: defaultFurLayout() }))
+      get().setSeamEditor({ selected: null })
+    },
   }
 })
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout })
 }

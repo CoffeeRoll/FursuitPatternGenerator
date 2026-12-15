@@ -1,5 +1,5 @@
 import type { Design } from '../model/design'
-import type { PatternOptions, PatternResult } from './buildPattern'
+import type { FurCheck, PatternOptions, PatternResult } from './buildPattern'
 import type { FlowField } from '../render/furFlow'
 
 let worker: Worker | null = null
@@ -37,10 +37,15 @@ export function generateFurFlow(design: Design, options: PatternOptions): Promis
   return post(design, { ...options, flowOnly: true })
 }
 
-function post<T>(design: Design, options: PatternOptions): Promise<T> {
+/** Stretch and width of every fur piece as the seams divide it (draft quality). */
+export function checkFurSeams(design: Design): Promise<FurCheck> {
+  return post(design, { seamAllowance: 0, quality: 'draft' }, true)
+}
+
+function post<T>(design: Design, options: PatternOptions, check = false): Promise<T> {
   const id = ++seq
   return new Promise<T>((resolve, reject) => {
     pending.set(id, { resolve, reject })
-    getWorker().postMessage({ id, design, options })
+    getWorker().postMessage({ id, design, options, check })
   })
 }

@@ -5,7 +5,7 @@ import { HeadModel } from '../model/headModel'
 import { buildRegions, type HeadRegions } from '../model/regions'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
 import { buildEarParts, buildEyeMesh, mirrorX, type EarPart } from '../render/featureGeometry'
-import { paintEyeTexture, paintFurMask, paintHeadTexture, type ViewMode } from '../render/paintTexture'
+import { paintEyeTexture, paintFurMask, paintHeadTexture, type PieceTint, type ViewMode } from '../render/paintTexture'
 import { computeFit, type FitReport } from '../model/fit'
 import { buildMouth, type MouthGeometry } from '../model/mouth'
 import { buildMouthParts, type MouthPart } from '../render/mouthGeometry'
@@ -36,12 +36,13 @@ export interface MouthScene {
  * the painted texture (seams, markings) is rebuilt shortly after edits settle
  * because the polygon work is heavier.
  */
-export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean) {
+export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null) {
   const deferred = useDeferredValue(design)
   const paramsKey = JSON.stringify(deferred.params)
   const markingsKey = JSON.stringify(deferred.markings)
   const featuresKey = JSON.stringify(deferred.features)
   const furKey = JSON.stringify(deferred.fur)
+  const layoutKey = JSON.stringify(deferred.furLayout)
 
   const scene = useMemo<HeadScene>(() => {
     const model = new HeadModel(deferred.params)
@@ -102,15 +103,15 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
   }, [eyeCanvas])
 
   // Regions + head texture: debounced.
-  const latest = useRef({ scene, deferred, mode, showSeams })
-  latest.current = { scene, deferred, mode, showSeams }
+  const latest = useRef({ scene, deferred, mode, showSeams, tint })
+  latest.current = { scene, deferred, mode, showSeams, tint }
   const [painted, setPainted] = useState(0)
   useEffect(() => {
     const handle = window.setTimeout(() => {
-      const { scene: s, deferred: d, mode: m, showSeams: seams } = latest.current
+      const { scene: s, deferred: d, mode: m, showSeams: seams, tint: tt } = latest.current
       try {
         const r = buildRegions(s.model, d)
-        paintHeadTexture(canvas, s.model, r, d, { mode: m, showSeams: seams })
+        paintHeadTexture(canvas, s.model, r, d, { mode: m, showSeams: seams, tint: tt })
         texture.needsUpdate = true
         paintFurMask(maskCanvas, s.model, r, d)
         furMask.needsUpdate = true
@@ -128,7 +129,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean)
     }, painted === 0 ? 0 : 140)
     return () => window.clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, markingsKey, featuresKey, furKey, deferred.colors, mode, showSeams, canvas, texture, maskCanvas, furMask])
+  }, [scene, markingsKey, featuresKey, furKey, layoutKey, deferred.colors, mode, showSeams, tint, canvas, texture, maskCanvas, furMask])
 
   const eyeCanvasR = useMemo(() => {
     const c = document.createElement('canvas')
