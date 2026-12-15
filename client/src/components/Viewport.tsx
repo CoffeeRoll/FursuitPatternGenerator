@@ -26,7 +26,7 @@ import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
 import { Mannequin } from './Mannequin'
-import { buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
+import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import type { HeadRegions } from '../model/regions'
@@ -248,26 +248,54 @@ function shade(hex: string, k: number): string {
 }
 
 /** Seam lines between the neck skirt pieces, just off the surface. */
-function SkirtSeams({ surface, pieces }: { surface: SkirtSurface; pieces: NeckSkirt['pieces'] }) {
+function SkirtSeams({ surface, skirt }: { surface: SkirtSurface; skirt: NeckSkirt }) {
   const lines = useMemo(() => {
     const off = (u: number, v: number): Vec3 => {
       const p = surface.eval(u, v)
       const a = surface.eval(u + 0.01, v)
       const b = surface.eval(u, Math.min(1, v + 0.01))
       const c = surface.eval(u, Math.max(0, v - 0.01))
-      const du = sub(a, p)
-      const n = normalize(cross(sub(b, c), du), [0, 0, 1])
+      const n = normalize(cross(sub(b, c), sub(a, p)), [0, 0, 1])
       return [p[0] + n[0] * 1.2, p[1] + n[1] * 1.2, p[2] + n[2] * 1.2]
     }
-    // Every seam angle, the mirrored side pieces' included, once each.
-    const angles = new Map<number, number>()
-    for (const panel of skirtPanels(pieces))
-      for (const u of [panel.u0, panel.u1, -panel.u0, -panel.u1]) {
-        const w = Math.atan2(Math.sin(u), Math.cos(u))
-        angles.set(Math.round(w * 1000), w)
+    // Every run of edges between pieces (not the top or the hem), the mirrored pieces' included, once each.
+    const wrap = (u: number) => Math.atan2(Math.sin(u), Math.cos(u))
+    const key = (p: [number, number]) => `${Math.round(wrap(p[0]) * 100)},${Math.round(p[1] * 100)}`
+    const runs = new Map<string, [number, number][]>()
+    for (const panel of skirtPanels(skirt))
+      for (const sign of panel.side === 'L' ? [1, -1] : [1]) {
+        let run: [number, number][] = []
+        const flush = () => {
+          if (run.length > 1) {
+            const k = [key(run[0]), key(run[run.length - 1]), key(run[run.length >> 1])].sort().join('|')
+            runs.set(k, run)
+          }
+          run = []
+        }
+        const ring = panel.ring
+        for (let i = 0; i + 1 < ring.length; i++) {
+          const a = ring[i]
+          const b = ring[i + 1]
+          if ((a[1] === 0 && b[1] === 0) || (a[1] === 1 && b[1] === 1)) {
+            flush()
+            continue
+          }
+          if (run.length === 0) run.push([sign * a[0], a[1]])
+          run.push([sign * b[0], b[1]])
+        }
+        flush()
       }
-    return [...angles.values()].map((u) => Array.from({ length: 41 }, (_, j) => off(u, j / 40)))
-  }, [surface, pieces])
+    // Each run in short steps so it follows the surface.
+    return [...runs.values()].map((run) => {
+      const pts: Vec3[] = []
+      for (let i = 0; i + 1 < run.length; i++) {
+        const [a, b] = [run[i], run[i + 1]]
+        const steps = Math.max(1, Math.ceil(Math.abs(b[1] - a[1]) * 30))
+        for (let j = i === 0 ? 0 : 1; j <= steps; j++) pts.push(off(a[0] + ((b[0] - a[0]) * j) / steps, a[1] + ((b[1] - a[1]) * j) / steps))
+      }
+      return pts
+    })
+  }, [surface, skirt])
   return (
     <>
       {lines.map((pts, i) => (
@@ -412,10 +440,19 @@ export default function Viewport({
   const skirt = useMemo(() => {
     if (!design.skirt.enabled || editingSeams) return null
     const surface = buildSkirt(scene.model, design.skirt)
-    return surface && { surface, mesh: buildSkirtMesh(surface), hemY: surface.hemY }
+    if (!surface) return null
+    // With a throat colour the front is its own mesh.
+    const split = design.skirt.throat !== null
+    return {
+      surface,
+      mesh: split ? buildSkirtMesh(surface, THROAT_U, 2 * Math.PI - THROAT_U) : buildSkirtMesh(surface),
+      throat: split ? buildSkirtMesh(surface, -THROAT_U, THROAT_U) : null,
+      hemY: surface.hemY,
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene.model, skirtKey, editingSeams])
   const skirtColor = design.skirt.color ?? design.colors.base
+  const throatColor = design.skirt.throat ?? skirtColor
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -423,8 +460,9 @@ export default function Viewport({
       ...heads.map((mesh) => ({ mesh, flow: HEAD_FLOW, textured: true })),
       ...[...scene.earsL, ...scene.earsR].map((e) => ({ mesh: e.mesh, flow: EAR_FLOW, color: e.color, pile: e.pile * earScale })),
       ...(skirt ? [{ mesh: skirt.mesh, flow: SKIRT_FLOW, color: skirtColor, pile: design.fur.pile }] : []),
+      ...(skirt?.throat ? [{ mesh: skirt.throat, flow: SKIRT_FLOW, color: throatColor, pile: design.fur.pile }] : []),
     ]
-  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, design.fur.pile])
+  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile])
   // Frame the skirt too: look lower and stand back (rounded so small edits do not move the camera).
   const framing = useMemo<Framing>(() => {
     if (!skirt) return { drop: 0, zoom: 1 }
@@ -486,8 +524,19 @@ export default function Viewport({
             ghost={ghost}
           />
         )}
+        {skirt?.throat && view.mode === 'fur' && (
+          <Part
+            mesh={skirt.throat}
+            color={throatColor}
+            wireframe={view.wireframe}
+            furPile={fur && !ghost ? design.fur.pile : undefined}
+            strands={realistic}
+            flow={SKIRT_FLOW}
+            ghost={ghost}
+          />
+        )}
         {skirt && view.mode === 'fur' && view.showSeams && !fur && !realistic && !ghost && (
-          <SkirtSeams surface={skirt.surface} pieces={design.skirt.pieces} />
+          <SkirtSeams surface={skirt.surface} skirt={design.skirt} />
         )}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}

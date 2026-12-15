@@ -1,61 +1,129 @@
 /**
- * The neck skirt: fur sewn to the head's neck opening that hangs down over the
- * wearer's neck and drapes onto the shoulders.
+ * The fur neck: sewn to the head's neck opening, it runs taut down to the
+ * shoulders and on down the chest and back.
  *
- * Built as one profile per angle around the neck: from the edge of the neck
- * opening it falls straight down, and wherever the wearer (the mannequin plus
- * the ease) is in the way it is pushed out over them. Like cloth, it never
- * comes back in once pushed out. Each profile is then cut to the skirt length
- * along the fur, longer at the front for a bib.
+ * Built as one profile per angle around the neck, in the half-plane through
+ * the neck's axis: the profile is the taut line (the outer hull) from the edge
+ * of the neck opening around the wearer (the mannequin plus the ease). So it
+ * goes straight from the opening to where it meets the shoulders and follows
+ * them from there, which makes the triangle shape from the front. Where
+ * nothing is in the way (e.g. down the back) it hangs straight down. Each
+ * profile is cut to its length along the fur: the front, back and shoulder
+ * lengths, blended around the neck.
  */
 import type { Vec3 } from '../geometry/vec'
 import type { HeadModel } from './headModel'
 import type { NeckSkirt } from './design'
-import { mannequinSdf, wearerFrame } from './mannequin'
+import { TEMPLATE_FLOOR, mannequinSdf, wearerFrame } from './mannequin'
 import type { MeshArrays } from '../render/headGeometry'
 
 /** Profiles around the neck. */
-const N_AROUND = 128
+const N_AROUND = 96
 /** Samples down each profile. */
 const N_DOWN = 48
 /** Vertical step while building a profile (mm). */
-const STEP = 3
+const STEP = 5
 
 export interface SkirtSurface {
   /** u: angle around the neck (0 = centre front, +π/2 = the +x side; periodic). v: 0 at the head, 1 at the hem. */
   eval(u: number, v: number): Vec3
   /** Lowest point of the hem (mm). */
   hemY: number
-  /** Length along the fur at the back and at the centre front (mm). */
-  lengths: { back: number; front: number }
 }
 
-/** Length of the skirt at angle u (0 = front): the bib adds length towards the front. */
+/** Length of the neck along the fur at angle u (0 = centre front, ±π/2 = the shoulders). */
 export function skirtLength(skirt: NeckSkirt, u: number): number {
-  const f = (1 + Math.cos(u)) / 2
-  return skirt.length + skirt.bib * f * f
+  const c = Math.cos(u)
+  const f = Math.max(0, c) ** 2
+  const b = Math.max(0, -c) ** 2
+  return skirt.front * f + skirt.back * b + skirt.shoulder * (1 - f - b)
 }
 
-/** Seam angles (u) between the pieces, and each piece's span. */
-export function skirtPanels(pieces: NeckSkirt['pieces']): { id: string; name: string; u0: number; u1: number; side: 'C' | 'L' }[] {
+/** Side seams: a little behind the shoulders, so the front pieces are the wider ones (as is usual). */
+export const SIDE_U = 0.55 * Math.PI
+/** The throat panel's seams, either side of the centre front. */
+export const THROAT_U = Math.PI / 4
+
+export interface SkirtPanel {
+  id: string
+  name: string
+  /** Outline in (u, v), counter-clockwise, closed. u may run past ±π (it wraps). */
+  ring: [number, number][]
+  /** 'L' pieces are cut as a mirror pair (the other one sits at -u). */
+  side: 'C' | 'L'
+  /** Which neck band it belongs to. */
+  tier: 'upper' | 'lower' | 'full'
+  /** Part of the throat panel (its own colour). */
+  throat: boolean
+}
+
+/** Where the upper neck meets the lower neck at angle u (v). */
+export function tierV(skirt: NeckSkirt, u: number): number {
+  return Math.min(0.8, skirt.upper / skirtLength(skirt, u))
+}
+
+/**
+ * The pieces in (u, v). Tiered (the usual fursuit neck): an upper neck band
+ * and a lower neck, each cut at the centre front, the sides and the centre
+ * back, every piece cut twice, mirrored. Simple: one front and one back piece.
+ * A throat colour adds a seam down each side of the throat and chest.
+ */
+export function skirtPanels(skirt: NeckSkirt): SkirtPanel[] {
   const P = Math.PI
-  if (pieces === 2)
-    return [
-      { id: 'front', name: 'Neck skirt front', u0: -P / 2, u1: P / 2, side: 'C' },
-      { id: 'back', name: 'Neck skirt back', u0: P / 2, u1: (3 * P) / 2, side: 'C' },
-    ]
-  if (pieces === 4)
-    return [
-      { id: 'front', name: 'Neck skirt front', u0: -P / 4, u1: P / 4, side: 'C' },
-      { id: 'side', name: 'Neck skirt side', u0: P / 4, u1: (3 * P) / 4, side: 'L' },
-      { id: 'back', name: 'Neck skirt back', u0: (3 * P) / 4, u1: (5 * P) / 4, side: 'C' },
-    ]
-  return [
-    { id: 'front', name: 'Neck skirt front', u0: -P / 6, u1: P / 6, side: 'C' },
-    { id: 'frontSide', name: 'Neck skirt front side', u0: P / 6, u1: P / 2, side: 'L' },
-    { id: 'backSide', name: 'Neck skirt back side', u0: P / 2, u1: (5 * P) / 6, side: 'L' },
-    { id: 'back', name: 'Neck skirt back', u0: (5 * P) / 6, u1: (7 * P) / 6, side: 'C' },
-  ]
+  const tiered = skirt.layout === 'tiered'
+  const throat = skirt.throat !== null
+  // Cuts around one half of the neck (0 = centre front .. π = centre back).
+  const cuts = throat ? [0, THROAT_U, SIDE_U, P] : [0, SIDE_U, P]
+  const bands: { tier: SkirtPanel['tier']; top: (u: number) => number; bottom: (u: number) => number }[] = tiered
+    ? [
+        { tier: 'upper', top: () => 0, bottom: (u) => tierV(skirt, u) },
+        { tier: 'lower', top: (u) => tierV(skirt, u), bottom: () => 1 },
+      ]
+    : [{ tier: 'full', top: () => 0, bottom: () => 1 }]
+  const out: SkirtPanel[] = []
+  for (const band of bands)
+    for (let c = 0; c + 1 < cuts.length; c++) {
+      let u0 = cuts[c]
+      let u1 = cuts[c + 1]
+      const isThroat = throat && c === 0
+      const where = isThroat ? 'throat' : c === cuts.length - 2 ? 'back' : throat ? 'side' : 'front'
+      // Without centre seams the pieces on the centre line are cut whole.
+      let side: SkirtPanel['side'] = 'L'
+      if (!tiered && u0 === 0) {
+        u0 = -u1
+        side = 'C'
+      } else if (!tiered && u1 === P) {
+        u1 = 2 * P - u0
+        side = 'C'
+      }
+      const label = band.tier === 'upper' ? 'Upper neck' : band.tier === 'lower' ? 'Lower neck' : 'Neck'
+      const what = band.tier === 'lower' && where === 'throat' ? 'chest' : where
+      out.push({
+        id: `${band.tier}-${what}`,
+        name: `${label} ${what}`,
+        ring: cell(u0, u1, band.top, band.bottom),
+        side,
+        tier: band.tier,
+        throat: isThroat,
+      })
+    }
+  return out
+}
+
+/** Counter-clockwise outline of u0..u1 between two curves down the neck. */
+function cell(u0: number, u1: number, top: (u: number) => number, bottom: (u: number) => number): [number, number][] {
+  const n = Math.max(4, Math.ceil(((u1 - u0) / Math.PI) * 24))
+  const ring: [number, number][] = []
+  for (let i = 0; i <= n; i++) {
+    const u = u0 + ((u1 - u0) * i) / n
+    ring.push([u, top(u)])
+  }
+  for (let i = n; i >= 0; i--) {
+    const u = u0 + ((u1 - u0) * i) / n
+    ring.push([u, bottom(u)])
+  }
+  ring.push(ring[0])
+  return ring
 }
 
 /**
@@ -119,6 +187,7 @@ export function buildSkirt(model: HeadModel, skirt: NeckSkirt): SkirtSurface | n
   const room = (x: number, y: number, z: number) =>
     mannequinSdf((x - center[0]) / k, (y - center[1]) / k, (z - center[2]) / k) * k - skirt.ease
 
+  const floorY = center[1] + (TEMPLATE_FLOOR + 5) * k
   const cols = N_AROUND
   const grid = new Float64Array(cols * (N_DOWN + 1) * 3)
   let hemY = Infinity
@@ -127,36 +196,57 @@ export function buildSkirt(model: HeadModel, skirt: NeckSkirt): SkirtSurface | n
     const sx = Math.sin(phi)
     const cz = Math.cos(phi)
     const free = (r: number, y: number) => room(r * sx, y, zc + r * cz)
-    const pushOut = (r: number, y: number) => {
-      for (let it = 0; it < 200; it++) {
-        const d = free(r, y)
-        if (d >= 0) break
-        r += Math.max(0.5, -d + 0.5)
-      }
-      return r
-    }
     const length = skirtLength(skirt, phi)
-    const top = edgeAt(edge, phi)
-    let r = pushOut(top.r, top.y)
-    let y = top.y
+    let top = edgeAt(edge, phi)
+    // Start outside the wearer even if the face reaches past the opening.
+    for (let it = 0; it < 200 && free(top.r, top.y) < 0; it++) top = { r: top.r + Math.max(0.5, -free(top.r, top.y) + 0.5), y: top.y }
+    // The wearer's outline below the opening in this half-plane: outermost radius per height.
+    const yEnd = Math.max(top.y - length - 40, floorY)
+    const sy: number[] = []
+    const sr: number[] = []
+    let guess = top.r
+    for (let y = top.y - STEP; y >= yEnd; y -= STEP) {
+      const R = outerRadius(free, y, guess)
+      sy.push(y)
+      sr.push(R)
+      if (R >= 0) guess = R
+    }
+    // Taut line around it (gift wrapping the outer hull from the top).
     const pr: number[] = [top.r]
     const py: number[] = [top.y]
-    if (r > top.r + 0.5) {
-      pr.push(r)
-      py.push(y)
+    let cr = top.r
+    let cy = top.y
+    let from = 0
+    for (;;) {
+      let best = 0
+      let at = -1
+      for (let j = from; j < sy.length; j++) {
+        if (sr[j] < 0) continue
+        const slope = (sr[j] - cr) / (cy - sy[j])
+        if (slope >= best) {
+          best = slope
+          at = j
+        }
+      }
+      if (at < 0 || best <= 1e-6) {
+        // Nothing further out below: hang straight down.
+        pr.push(cr)
+        py.push(Math.min(cy - STEP, top.y - length - 40))
+        break
+      }
+      cr = sr[at]
+      cy = sy[at]
+      pr.push(cr)
+      py.push(cy)
+      from = at + 1
+      if (from >= sy.length) {
+        pr.push(cr)
+        py.push(top.y - length - 40)
+        break
+      }
     }
-    let s = 0
-    for (let it = 0; it < 1000 && s < length + 4 * STEP; it++) {
-      const yn = y - STEP
-      const rn = pushOut(r, yn)
-      s += Math.hypot(rn - r, STEP)
-      r = rn
-      y = yn
-      pr.push(r)
-      py.push(y)
-    }
-    // Let the fabric round over the shoulders instead of folding sharply.
-    for (let it = 0; it < 12; it++) {
+    // Round the corners a little, like cloth.
+    for (let it = 0; it < 3; it++) {
       for (let j = 1; j < pr.length - 1; j++) {
         pr[j] = 0.25 * pr[j - 1] + 0.5 * pr[j] + 0.25 * pr[j + 1]
         py[j] = 0.25 * py[j - 1] + 0.5 * py[j] + 0.25 * py[j + 1]
@@ -199,17 +289,57 @@ export function buildSkirt(model: HeadModel, skirt: NeckSkirt): SkirtSurface | n
     }
     return out
   }
-  return { eval: evalUV, hemY, lengths: { back: skirtLength(skirt, Math.PI), front: skirtLength(skirt, 0) } }
+  return { eval: evalUV, hemY }
 }
 
-/** Render mesh of the skirt (outward normals; uv = (around, down)). */
-export function buildSkirtMesh(surface: SkirtSurface, nu = 160, nv = 40): MeshArrays {
+/**
+ * Outermost distance from the neck axis at which the wearer (plus ease) is in
+ * the way at height y, or -1 when nothing is. `free` is the room left at a
+ * radius (negative inside). Starts from a nearby guess.
+ */
+function outerRadius(free: (r: number, y: number) => number, y: number, guess: number): number {
+  const R_MAX = 600
+  let inside: number
+  let outside: number
+  let r = Math.max(1, guess + 40)
+  if (free(r, y) < 0) {
+    // Already inside: step out until clear.
+    inside = r
+    while (r < R_MAX && free(r, y) < 0) {
+      inside = r
+      r += Math.max(1, -free(r, y))
+    }
+    if (r >= R_MAX) return R_MAX
+    outside = r
+  } else {
+    // Outside: walk in (the room is about the distance to the wearer) until something is hit.
+    outside = r
+    for (;;) {
+      const d = free(r, y)
+      if (d < 0) break
+      outside = r
+      r -= Math.max(1, d)
+      if (r <= 0) return -1
+    }
+    inside = r
+  }
+  for (let i = 0; i < 8; i++) {
+    const m = (inside + outside) / 2
+    if (free(m, y) < 0) inside = m
+    else outside = m
+  }
+  return outside
+}
+
+/** Render mesh of the skirt from u0 to u1 around the neck (outward normals; uv = (around, down)). */
+export function buildSkirtMesh(surface: SkirtSurface, u0 = -Math.PI, u1 = Math.PI, nv = 40): MeshArrays {
+  const nu = Math.max(8, Math.round(((u1 - u0) / (2 * Math.PI)) * 160))
   const cols = nu + 1
   const rows = nv + 1
   const positions = new Float32Array(cols * rows * 3)
   const normals = new Float32Array(cols * rows * 3)
   const uvs = new Float32Array(cols * rows * 2)
-  const at = (i: number, j: number) => surface.eval(-Math.PI + (2 * Math.PI * i) / nu, j / nv)
+  const at = (i: number, j: number) => surface.eval(u0 + ((u1 - u0) * i) / nu, j / nv)
   for (let i = 0; i < cols; i++)
     for (let j = 0; j < rows; j++) {
       const o = j * cols + i

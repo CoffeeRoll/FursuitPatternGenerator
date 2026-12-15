@@ -739,23 +739,16 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   // ---------------- neck skirt
   if (design.skirt.enabled) {
     const surface = buildSkirt(model, design.skirt)
-    if (!surface) warnings.push('The neck skirt could not be built: the head has no neck opening.')
+    if (!surface) warnings.push('The fur neck could not be built: the head has no neck opening.')
     else {
       const skirtSurface: ParamSurface = { eval: surface.eval, orientation: -1 }
       const color = design.skirt.color ?? design.colors.base
-      for (const panel of skirtPanels(design.skirt.pieces)) {
-        const res = flatten(skirtSurface, [
-          [
-            [panel.u0, 0],
-            [panel.u1, 0],
-            [panel.u1, 1],
-            [panel.u0, 1],
-            [panel.u0, 0],
-          ],
-        ])
+      for (const panel of skirtPanels(design.skirt)) {
+        const res = flatten(skirtSurface, [panel.ring])
         if (!res) continue
         const paired = panel.side === 'L'
         const key = `fur:skirt-${panel.id}`
+        const top = panel.tier === 'lower' ? 'the upper neck' : 'the neck opening of the head'
         works.push({
           key,
           baseKey: key,
@@ -763,16 +756,16 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
           surfaceId: 'skirt',
           name: panel.name,
           material: 'Fur',
-          color,
+          color: panel.throat && design.skirt.throat ? design.skirt.throat : color,
           quantity: paired ? 2 : 1,
           mirrored: paired,
           seamAllowance: options.seamAllowance,
           ...res,
           furDir: () => [0, -1, 0],
           pile: design.fur.pile,
-          opening: (_u, v) => (v < 0.02 ? 'Sew to neck opening' : v > 0.98 ? 'Hem' : ''),
+          opening: (_u, v) => (v < 0.02 ? 'Sew to the head' : v > 0.98 ? 'Hem' : ''),
           side: paired ? 'L' : 'C',
-          extraInfo: ['Neck skirt: the top edge is sewn to the neck opening of the head'],
+          extraInfo: [`Fur neck: the top edge is sewn to ${top}`],
         })
         if (paired)
           ghosts.push({
@@ -1096,7 +1089,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       stats: { area, meanStretch: w.flat.meanDistortion, maxStretch },
     })
     if (maxStretch > 0.15) {
-      const advice = w.surfaceId === 'skirt' ? 'cut the neck skirt in more pieces or use a stretchy fur' : 'consider adding a dart or a marking seam'
+      const advice = w.surfaceId === 'skirt' ? 'use the upper & lower neck layout, shorten it or use a stretchy fur' : 'consider adding a dart or a marking seam'
       warnings.push(`${w.name} (${w.group}) needs up to ${Math.round(maxStretch * 100)}% stretch to fit; ${advice}.`)
     }
   }
@@ -1340,7 +1333,7 @@ function makeHeadOpeningClassifier(regions: HeadRegions, skirt = false): (u: num
     { name: 'Eye opening', ring: regions.eyes.R },
   ]
   for (const p of regions.nose) candidates.push({ name: 'Nose · glue to nose', ring: p[0] })
-  for (const p of regions.neck) candidates.push({ name: skirt ? 'Neck opening · sew skirt here' : 'Neck opening · hem', ring: p[0] })
+  for (const p of regions.neck) candidates.push({ name: skirt ? 'Neck opening · sew fur neck here' : 'Neck opening · hem', ring: p[0] })
   return (u, v) => {
     let best = ''
     let bestD = 0.05
