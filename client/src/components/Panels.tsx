@@ -7,6 +7,7 @@ import { WEARER_PADDING } from '../model/headModel'
 import { findScaleToFit } from '../pattern/runPattern'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
+import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/earStyles'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 
 function ParamSlider({ k }: { k: ParamKey }) {
@@ -48,10 +49,146 @@ export function ShapePanel() {
     <div className="panel">
       {PARAM_GROUPS.filter((g) => g.id !== 'fit' && g.id !== 'mouth').map((g, i) => (
         <Section key={g.id} title={g.label} defaultOpen={i < 2}>
+          {g.id === 'ears' && <EarStylePicker />}
           <GroupSliders group={g.id} />
+          {g.id === 'ears' && <EarFurSliders />}
         </Section>
       ))}
     </div>
+  )
+}
+
+/**
+ * Ear previews: bigger ears draw bigger, on a softened scale (so nubs are still
+ * readable next to rabbit ears). Long fur draws as a fringe of hairs around the
+ * edge, inner fluff as a tuft of pale hairs.
+ */
+function EarPreview({ style, back, inner }: { style: EarStyle; back: string; inner: string }) {
+  const outline = earOutline(style.shape)
+  const H = style.shape.earHeight
+  const size = 50 * Math.pow(H / 240, 0.6)
+  const k = size / H
+  const X = (x: number, scale = 1) => 40 + x * k * scale
+  const Y = (y: number, scale = 1, lift = 0) => 62 - lift - y * k * scale
+  const pts = (scale: number, lift = 0) => outline.map(([x, y]) => `${X(x, scale).toFixed(1)},${Y(y, scale, lift).toFixed(1)}`).join(' ')
+  const fluff = (style.fur.back ?? 0) * k
+  const floof = (style.fur.inner ?? 0) * k
+  return (
+    <svg viewBox="0 0 80 66" className="ear-preview" aria-hidden="true">
+      {fluff > 0 && <path d={fringe(outline, X, Y, fluff)} stroke={back} strokeWidth="1.1" strokeLinecap="round" />}
+      <polygon points={pts(1)} fill={back} stroke={fluff > 0 ? back : 'rgba(0,0,0,0.25)'} strokeWidth="0.8" strokeLinejoin="round" />
+      <polygon points={pts(0.68, 2)} fill={inner} />
+      {floof > 0 && <path d={tuft(outline, X, Y, floof)} stroke="#fbf8f2" strokeWidth="1" strokeLinecap="round" opacity="0.95" />}
+    </svg>
+  )
+}
+
+/** Hairs standing out from the ear's edge (not along its base), as one path. */
+function fringe(outline: [number, number][], X: (x: number) => number, Y: (y: number) => number, len: number): string {
+  let d = ''
+  const n = outline.length
+  for (let i = 1; i < n - 1; i++) {
+    const [x, y] = outline[i]
+    if (y < 1) continue
+    const [ax, ay] = outline[i - 1]
+    const [bx, by] = outline[i + 1]
+    const px = X(x)
+    const py = Y(y)
+    // outward normal on screen, with a little upward sweep
+    let nx = -(Y(by) - Y(ay))
+    let ny = X(bx) - X(ax)
+    const l = Math.hypot(nx, ny) || 1
+    nx /= l
+    ny /= l
+    if (nx * (px - 40) < 0) {
+      nx = -nx
+      ny = -ny
+    }
+    const L = len * (0.75 + 0.35 * Math.abs(Math.sin(i * 2.3)))
+    d += `M${px.toFixed(1)},${py.toFixed(1)}l${(nx * L).toFixed(1)},${(ny * L - 0.3 * L).toFixed(1)}`
+  }
+  return d
+}
+
+/** Pale hairs rising out of the inner ear. */
+function tuft(outline: [number, number][], X: (x: number, s?: number) => number, Y: (y: number, s?: number, l?: number) => number, len: number): string {
+  let d = ''
+  const half = Math.floor(outline.length / 2)
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10
+    // roots across the lower inner ear, fanning out and up
+    const [ox, oy] = outline[Math.round(t * half * 0.35)]
+    const side = i % 2 ? 1 : -1
+    const rx = X(side * ox * 0.45, 0.68)
+    const ry = Y(oy + 0.15 * (1 - t) * 40, 0.68, 2)
+    const L = len * (0.7 + 0.3 * Math.abs(Math.cos(i * 1.7)))
+    d += `M${rx.toFixed(1)},${ry.toFixed(1)}l${(side * 0.35 * L).toFixed(1)},${(-L).toFixed(1)}`
+  }
+  return d
+}
+
+function EarStylePicker() {
+  const design = useStore((s) => s.design)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const setParams = useStore((s) => s.setParams)
+  const setEarFur = useStore((s) => s.setEarFur)
+  const active = activeEarStyle(design)
+  return (
+    <div className="ear-styles">
+      <span className="choice-label">Ear style</span>
+      <div className="ear-grid">
+        {EAR_STYLES.map((st) => (
+          <button
+            key={st.id}
+            type="button"
+            className={`ear-card ${active?.id === st.id ? 'active' : ''}`}
+            title={st.hint}
+            onClick={() => {
+              checkpoint()
+              setParams(st.shape)
+              setEarFur(st.fur)
+            }}
+          >
+            <EarPreview style={st} back={design.colors.earOuter} inner={design.colors.innerEar} />
+            <span>{st.name}</span>
+          </button>
+        ))}
+      </div>
+      <p className="muted small">Sets the ears' shape and fur; where they sit stays the same. Fine-tune with the sliders below.</p>
+    </div>
+  )
+}
+
+function EarFurSliders() {
+  const earFur = useStore((s) => s.design.earFur)
+  const pile = useStore((s) => s.design.fur.pile)
+  const setEarFur = useStore((s) => s.setEarFur)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const slider = (key: 'back' | 'inner', label: string, hint: string) => {
+    const v = earFur[key]
+    return (
+      <Slider
+        label={label}
+        value={v ?? pile}
+        min={PILE_MIN}
+        max={PILE_MAX}
+        step={0.5}
+        display={v === null ? `${pileText(pile)} · head` : pileText(v)}
+        hint={hint}
+        onStart={checkpoint}
+        onChange={(x) => setEarFur({ [key]: x })}
+        onReset={() => {
+          checkpoint()
+          setEarFur({ [key]: null })
+        }}
+      />
+    )
+  }
+  return (
+    <>
+      {slider('back', 'Ear fur', 'Pile on the back of the ears (reset: same as the head)')}
+      {slider('inner', 'Inner ear fluff', 'Pile inside the ears (reset: same as the head)')}
+    </>
   )
 }
 

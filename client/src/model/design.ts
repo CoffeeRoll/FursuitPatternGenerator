@@ -69,6 +69,18 @@ export interface DesignFur {
 export const PILE_MIN = 3
 export const PILE_MAX = 80
 
+/** Pile on the ears; null = the head's base pile. */
+export interface EarFur {
+  /** Back of the ears (mm). */
+  back: number | null
+  /** Inner ear fluff (mm). */
+  inner: number | null
+}
+
+export function defaultEarFur(): EarFur {
+  return { back: null, inner: null }
+}
+
 /**
  * Where one end of a seam sits on another seam: the seam id and the fraction
  * of the way along it (0..1). Ids starting with '@' are the edges of the head's
@@ -180,6 +192,7 @@ export interface Design {
   markings: Marking[]
   furLayout: FurLayout
   skirt: NeckSkirt
+  earFur: EarFur
 }
 
 export const MARKING_INFO: Record<
@@ -310,6 +323,7 @@ export function defaultDesign(): Design {
     ],
     furLayout: defaultFurLayout(),
     skirt: defaultSkirt(),
+    earFur: defaultEarFur(),
   }
 }
 
@@ -391,6 +405,7 @@ export function sanitizeDesign(input: unknown): Design {
     markings,
     furLayout: sanitizeFurLayout(src.furLayout),
     skirt: sanitizeSkirt(src.skirt),
+    earFur: sanitizeEarFur(src.earFur),
   }
 }
 
@@ -484,6 +499,12 @@ export function sanitizeFurLayout(input: unknown): FurLayout {
     }
   }
   return out
+}
+
+export function sanitizeEarFur(input: unknown): EarFur {
+  const o = input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
+  const pile = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? clampPile(v) : null)
+  return { back: pile(o.back), inner: pile(o.inner) }
 }
 
 function clampPile(v: number): number {

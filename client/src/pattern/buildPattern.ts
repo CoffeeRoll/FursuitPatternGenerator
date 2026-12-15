@@ -696,20 +696,22 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const tip = es.tip
     const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
     const innerTips = !!tip && tip.extent >= 0.5
-    const tipPile = tip?.pile ?? design.fur.pile
+    const backPile = design.earFur.back ?? design.fur.pile
+    const innerPile = design.earFur.inner ?? design.fur.pile
+    const tipPile = tip?.pile ?? backPile
     const earPieces: { surface: ParamSurface; id: string; name: string; color: string; poly: Polygon; pile?: number }[] = []
     if (tip && tipStart < 0.98) {
-      earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, tipStart) })
+      earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, tipStart), pile: backPile })
       earPieces.push({ surface: earOuter, id: 'earOuterTip', name: `Ear back · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
       if (innerTips) {
-        earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, tipStart) })
+        earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, tipStart), pile: innerPile })
         earPieces.push({ surface: earInner, id: 'earInnerTip', name: `Inner ear · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
       } else {
-        earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1) })
+        earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1), pile: innerPile })
       }
     } else {
-      earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, 1) })
-      earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1) })
+      earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, 1), pile: backPile })
+      earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1), pile: innerPile })
     }
     const both = es.side === 'both'
     const sideKey = both ? '' : right ? 'R' : 'L'

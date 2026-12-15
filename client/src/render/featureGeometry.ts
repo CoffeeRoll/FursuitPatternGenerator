@@ -3,6 +3,7 @@ import { EarModel } from '../model/earModel'
 import type { Design, EyeStyle } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
 import { buildParamMesh, type MeshArrays } from './headGeometry'
+import { vertexNormals } from './strands'
 import {
   RHO_HOLE,
   RHO_WALL,
@@ -170,6 +171,11 @@ export interface EarPart {
 }
 
 /** Ear shells for the left ear in world space, split by colour. */
+/** How far up the ear (fraction of its height) the 3D ear is built. */
+const EAR_TIP_END = 0.995
+/** How far the surface normal turns out across the rim at the ear's edge (0 = flat sheet). */
+const RIM_ROLL = 0.75
+
 export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
   // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
   const ear = new EarModel(design.params).fitTo(model, 1.5)
@@ -178,29 +184,75 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
   const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
   const innerTip = !!tip && tip.extent >= 0.5
   const parts: EarPart[] = []
-  const basePile = design.fur.pile
-  const tipPile = tip?.pile ?? basePile
+  const backPile = design.earFur.back ?? design.fur.pile
+  const innerPile = design.earFur.inner ?? design.fur.pile
+  const tipPile = tip?.pile ?? backPile
   // The pattern's ear nap points up the ear (local +y); carry it through the transform.
   const o = T([0, 0, 0])
   const up = T([0, 100, 0])
   const l = Math.hypot(up[0] - o[0], up[1] - o[1], up[2] - o[2]) || 1
   const nap: [number, number, number] = [(up[0] - o[0]) / l, (up[1] - o[1]) / l, (up[2] - o[2]) / l]
-  const add = (surf: 'inner' | 'outer', s0: number, s1: number, color: string, pile = basePile) => {
+  const add = (surf: 'inner' | 'outer', s0: number, s1In: number, color: string, pile: number) => {
+    // Stop a hair short of the tip, where the ear closes to a point: the vertices there all
+    // coincide, have no normal, and render (and grow fur) black.
+    const s1 = Math.min(s1In, EAR_TIP_END)
     if (s1 - s0 < 1e-3) return
     const f =
       surf === 'inner'
         ? (u: number, v: number) => T(ear.inner(u, v))
         : (u: number, v: number) => T(ear.outer(u, v))
     const nv = Math.max(4, Math.round(36 * (s1 - s0)))
-    const mesh = buildParamMesh(f, -1, 1, s0, s1, 28, nv, surf === 'outer')
-    const flow = new Float32Array(mesh.positions.length)
-    for (let i = 0; i < flow.length; i += 3) flow.set(nap, i)
-    parts.push({ mesh: { ...mesh, flow }, color, pile })
+    const nu = 28
+    const mesh = buildParamMesh(f, -1, 1, s0, s1, nu, nv, surf === 'outer')
+    // The nap runs up the ear and turns out over the rim towards the edges, and the surface rolls
+    // outward there like a padded ear edge, so long fur fringes past the outline (as on a real ear)
+    // rather than only standing off the two faces.
+    const P = mesh.positions
+    const normals = vertexNormals(P, mesh.indices)
+    const flow = new Float32Array(P.length)
+    const smooth = (x: number) => {
+      const t = Math.min(1, Math.max(0, x))
+      return t * t * (3 - 2 * t)
+    }
+    for (let j = 0; j <= nv; j++) {
+      for (let i = 0; i <= nu; i++) {
+        const o = (j * (nu + 1) + i) * 3
+        const w = -1 + (2 * i) / nu
+        // Across the ear, towards the nearer edge.
+        const i0 = (j * (nu + 1) + Math.max(0, i - 1)) * 3
+        const i1 = (j * (nu + 1) + Math.min(nu, i + 1)) * 3
+        const sgn = Math.sign(w)
+        let sx = (P[i1] - P[i0]) * sgn
+        let sy = (P[i1 + 1] - P[i0 + 1]) * sgn
+        let sz = (P[i1 + 2] - P[i0 + 2]) * sgn
+        const sl = Math.hypot(sx, sy, sz) || 1
+        sx /= sl
+        sy /= sl
+        sz /= sl
+        const a = smooth((Math.abs(w) - 0.5) / 0.5)
+        const fx = nap[0] * (1 - a) + sx * a
+        const fy = nap[1] * (1 - a) + sy * a
+        const fz = nap[2] * (1 - a) + sz * a
+        const fl = Math.hypot(fx, fy, fz) || 1
+        flow[o] = fx / fl
+        flow[o + 1] = fy / fl
+        flow[o + 2] = fz / fl
+        const r = RIM_ROLL * smooth((Math.abs(w) - 0.65) / 0.35)
+        const nx = normals[o] * (1 - r) + sx * r
+        const ny = normals[o + 1] * (1 - r) + sy * r
+        const nz = normals[o + 2] * (1 - r) + sz * r
+        const nl = Math.hypot(nx, ny, nz) || 1
+        normals[o] = nx / nl
+        normals[o + 1] = ny / nl
+        normals[o + 2] = nz / nl
+      }
+    }
+    parts.push({ mesh: { ...mesh, normals, flow }, color, pile })
   }
   const base = -0.06
-  add('outer', base, tipStart, design.colors.earOuter)
+  add('outer', base, tipStart, design.colors.earOuter, backPile)
   if (tip) add('outer', tipStart, 1, tip.color, tipPile)
-  add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar)
+  add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar, innerPile)
   if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile)
   return parts
 }

@@ -338,6 +338,40 @@ select {
   transform: translateX(13px);
 }
 
+/* ---------------------------------------------------------------- ear styles */
+.ear-styles {
+  margin-bottom: 10px;
+}
+.ear-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 6px 0;
+}
+.ear-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+.ear-card:hover {
+  border-color: var(--accent);
+}
+.ear-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ear-preview {
+  width: 100%;
+  height: 54px;
+}
+
 /* ---------------------------------------------------------------- presets */
 .preset-grid {
   display: grid;

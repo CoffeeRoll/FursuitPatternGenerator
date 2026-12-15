@@ -73,6 +73,13 @@ Features (Features tab):
   design colour. Optional heterochromia (a different iris colour per eye).
 * **Asymmetry.** Each marking can sit on both sides, only the left or only the right. Mirror-image
   pieces are still cut as pairs; anything else is cut once with a (left)/(right) label.
+* **Ear styles.** The Ears section of the Shape tab opens with a gallery of ear styles to start
+  from, smallest to largest: *Nubs*, *Round*, *Soft point*, *Feline*, *Canine*, *Tall & sharp*,
+  *Big & wide* and *Long*, then two fluffy ones, *Fluffy round* and *Big fluffy*, with long fur on
+  the back and long inner-ear fluff. A style sets the ears' height, width, pointiness and cup, and
+  their fur; where the ears sit and how they tilt stay as they are. The sliders below fine-tune it,
+  and *Ear fur* and *Inner ear fluff* set the ears' pile (reset either to use the head's pile). The
+  ear pieces carry that pile on the pattern.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
   onto the shoulders, chest and back. It is shaped to the wearer from the Fit tab: from the edge of
   the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to

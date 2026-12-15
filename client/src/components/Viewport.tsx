@@ -319,6 +319,9 @@ const VIEWS: Record<CameraView, [number, number, number]> = {
   back: [-120, 160, -820],
 }
 
+/** How high ears can reach before the camera stands back to keep them in view. */
+const EAR_ROOM = 240
+
 /** Where the camera looks, and how far back it sits (1 = the head alone). */
 interface Framing {
   drop: number
@@ -463,12 +466,22 @@ export default function Viewport({
       ...(skirt?.throat ? [{ mesh: skirt.throat, flow: SKIRT_FLOW, color: throatColor, pile: design.fur.pile }] : []),
     ]
   }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile])
-  // Frame the skirt too: look lower and stand back (rounded so small edits do not move the camera).
+  // Frame the skirt and tall ears too: shift the view and stand back (rounded so small edits do not move the camera).
+  const earTop = useMemo(() => {
+    let top = -Infinity
+    for (const e of [...scene.earsL, ...scene.earsR]) {
+      const pos = e.mesh.positions
+      for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i] + e.pile)
+    }
+    return top
+  }, [scene.earsL, scene.earsR])
   const framing = useMemo<Framing>(() => {
-    if (!skirt) return { drop: 0, zoom: 1 }
-    const below = Math.max(0, -scene.model.B - skirt.hemY)
-    return { drop: Math.round(below / 2 / 20) * 20, zoom: Math.round((1 + below / 600) * 10) / 10 }
-  }, [skirt, scene.model.B])
+    const below = skirt ? Math.max(0, -scene.model.B - skirt.hemY) : 0
+    const above = Math.max(0, earTop - EAR_ROOM)
+    if (!below && !above) return { drop: 0, zoom: 1 }
+    const zoom = 1 + below / 600 + above / 400
+    return { drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }
+  }, [skirt, scene.model.B, earTop])
   const floor = Math.min(ghost ? floorUnderWearer(scene) : -scene.model.B - 40, skirt ? skirt.hemY - 30 : Infinity)
   return (
     <Canvas
