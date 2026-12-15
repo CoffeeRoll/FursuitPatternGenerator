@@ -170,6 +170,9 @@ export interface EarPart {
 }
 
 /** Ear shells for the left ear in world space, split by colour. */
+/** How far up the ear (fraction of its height) the 3D ear is built. */
+const EAR_TIP_END = 0.995
+
 export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
   // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
   const ear = new EarModel(design.params).fitTo(model, 1.5)
@@ -178,14 +181,18 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
   const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
   const innerTip = !!tip && tip.extent >= 0.5
   const parts: EarPart[] = []
-  const basePile = design.fur.pile
-  const tipPile = tip?.pile ?? basePile
+  const backPile = design.earFur.back ?? design.fur.pile
+  const innerPile = design.earFur.inner ?? design.fur.pile
+  const tipPile = tip?.pile ?? backPile
   // The pattern's ear nap points up the ear (local +y); carry it through the transform.
   const o = T([0, 0, 0])
   const up = T([0, 100, 0])
   const l = Math.hypot(up[0] - o[0], up[1] - o[1], up[2] - o[2]) || 1
   const nap: [number, number, number] = [(up[0] - o[0]) / l, (up[1] - o[1]) / l, (up[2] - o[2]) / l]
-  const add = (surf: 'inner' | 'outer', s0: number, s1: number, color: string, pile = basePile) => {
+  const add = (surf: 'inner' | 'outer', s0: number, s1In: number, color: string, pile: number) => {
+    // Stop a hair short of the tip, where the ear closes to a point: the vertices there all
+    // coincide, have no normal, and render (and grow fur) black.
+    const s1 = Math.min(s1In, EAR_TIP_END)
     if (s1 - s0 < 1e-3) return
     const f =
       surf === 'inner'
@@ -198,9 +205,9 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
     parts.push({ mesh: { ...mesh, flow }, color, pile })
   }
   const base = -0.06
-  add('outer', base, tipStart, design.colors.earOuter)
+  add('outer', base, tipStart, design.colors.earOuter, backPile)
   if (tip) add('outer', tipStart, 1, tip.color, tipPile)
-  add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar)
+  add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar, innerPile)
   if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile)
   return parts
 }
