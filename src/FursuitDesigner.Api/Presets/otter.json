@@ -53,5 +53,12 @@
       "pile": 12,
       "trim": true
     }
+  },
+  "variants": {
+    "toony": {
+      "params": {
+        "lowerTaper": 0.6
+      }
+    }
   }
 }

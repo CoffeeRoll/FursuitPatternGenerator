@@ -10,6 +10,12 @@ function area(g: MultiPolygon): number {
   return g.reduce((a, p) => a + paramArea(p), 0)
 }
 
+function snap(g: MultiPolygon): MultiPolygon {
+  return g.map((poly) =>
+    poly.map((ring) => ring.map(([u, v]) => [Math.round(u * 1e9) / 1e9, Math.round(v * 1e9) / 1e9] as [number, number])),
+  )
+}
+
 function withLayout(d: Design, layout: unknown): Design {
   return sanitizeDesign({ ...d, furLayout: layout })
 }
@@ -26,12 +32,13 @@ describe('fur seam layout', () => {
         for (const f of r.fur) {
           const p = r.panels.find((q) => q.id === f.panelId && q.side === f.side)
           expect(p, `${id} ${f.id}`).toBeTruthy()
-          const diff = polygonClipping.xor(f.geom, [p!.poly])
+          // Snapped to a fine grid: shared edges that differ in the last bits trip the clipper.
+          const diff = area(polygonClipping.xor(snap(f.geom), snap([p!.poly])))
           const holes = polygonClipping.intersection(
             [p!.poly],
             polygonClipping.union([[r.eyes.L]], [[r.eyes.R]], r.nose, ...(r.neck.length ? [r.neck] : [])),
           )
-          expect(Math.abs(area(diff) - area(holes)), `${id} ${f.id} jaw=${movingJaw}`).toBeLessThan(2e-3)
+          expect(Math.abs(diff - area(holes)), `${id} ${f.id} jaw=${movingJaw}`).toBeLessThan(2e-3)
         }
       }
     }

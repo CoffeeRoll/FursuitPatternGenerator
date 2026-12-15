@@ -22,6 +22,19 @@ out on printer pages. You get:
   alignment diamonds on every page. Blank pages are skipped.
 * A **1:1 SVG** for plotters, projectors and cutting machines, plus the raw pieces as JSON.
 
+Every preset comes in two **base styles**, picked at the top of the Presets tab:
+
+* **Toony** (the default): a cartoon furry base. Rounder, fuller cranium, a shorter snout with a
+  rounded tip, bigger eyes and nose, and defined cheek pads under the eyes. Below the cheeks the
+  head tucks in toward the neck, and the underside rises to the chin for a clean jaw line.
+* **Realistic**: the species proportions: longer snouts, smaller eyes and soft cheeks.
+
+Both are made from the same preset. The toony version is derived from the realistic one, and a
+preset can adjust either style where the general rule doesn't suit it (the dragon keeps small
+cheeks so its tufts don't turn into jowls). The style only sets the starting sliders. Everything
+can still be changed afterwards. **Lower taper** (Head) and **Definition** (Cheeks) are the two
+sliders that make the most difference between them.
+
 The 3D view renders the head with fur: **Fluffy** (on by default in Fur view) is a quick preview
 that follows every slider; **Realistic** draws hundreds of thousands of individual hair strands and
 refines the picture over many frames while the view is still (moving the camera shows a lighter
@@ -285,6 +298,12 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
   meshed with surface nets for the Wearer view), and checks the neck opening. The muzzle in front
   of the wearer's face is not counted. Scale to fit searches the scale (0.7-1.5x) by bisection in
   the pattern worker.
+* **Lower taper** narrows the head below the cheeks, most strongly just above the neck opening, so
+  the base doesn't flare out at the bottom. Above about 0.5 it also lifts the underside of the head
+  toward the chin. **Cheek definition** sharpens the blend between the cheek pads and the head;
+  as it rises, the front of the pad is held back behind the face so it doesn't form a ledge along
+  the snout (which would make the muzzle side piece stretch). Designs saved before these sliders
+  existed load with both at 0 and keep their old shape.
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.
 * Ears are built separately (outer back, inner ear and an insert template). They are not part of
   the head shell pattern. Their base edge is shaped to the head's curve where they are sewn on.

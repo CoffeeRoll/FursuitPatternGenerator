@@ -3,6 +3,7 @@ import { HeadModel, WEARER_PADDING } from '../src/model/headModel'
 import { buildRegions } from '../src/model/regions'
 import { computeFit } from '../src/model/fit'
 import { defaultDesign } from '../src/model/design'
+import { defaultParams } from '../src/model/params'
 import { TEMPLATE_RADII, headSdf, mannequinMesh, mannequinSdf, wearerFrame } from '../src/model/mannequin'
 import { clearanceFor, scaleParams, scaleToFit } from '../src/model/scaleToFit'
 
@@ -52,7 +53,9 @@ describe('wearer mannequin', () => {
   })
 
   it('rests the wearer the padding gap under the top and in front of the back', () => {
-    const d = defaultDesign()
+    // The realistic generic head: its fullest lower head leaves the top and back as the closest
+    // foam. (The toony default tucks in below the cheeks, so its sides come a little closer.)
+    const d = { ...defaultDesign(), params: defaultParams() }
     const model = new HeadModel(d.params)
     const fit = computeFit(model, buildRegions(model, d))
     expect(fit.status).toBe('ok')
