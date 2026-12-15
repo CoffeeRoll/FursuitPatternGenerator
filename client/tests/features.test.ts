@@ -3,7 +3,7 @@ import { buildPattern, type PatternPiece } from '../src/pattern/buildPattern'
 import { buildPrint } from '../src/print/buildPrint'
 import { crc32, toStl, zip } from '../src/print/files'
 import { type Solid, isWatertight, signedVolume, splitByPlane, thicken, weld } from '../src/print/solid'
-import { HeadModel } from '../src/model/headModel'
+import { HeadModel, THETA_MOUTH } from '../src/model/headModel'
 import { buildRegions } from '../src/model/regions'
 import { buildMouth } from '../src/model/mouth'
 import { defaultFeatures, sanitizeDesign, type Design } from '../src/model/design'
@@ -71,6 +71,36 @@ describe('asymmetric designs', () => {
     expect(ears.some((p) => p.name.includes(tip!.name) && p.name.endsWith('(right)'))).toBe(true)
     expect(ears.some((p) => p.name.includes(tip!.name) && p.name.endsWith('(left)'))).toBe(false)
     for (const p of ears) expect(p.quantity).toBe(1)
+  })
+})
+
+describe('mouth corner', () => {
+  it('ends the mouth about under the centre of the eye (seen from the front), with the muzzle seam further back', () => {
+    for (const { id, design } of loadPresets()) {
+      const m = new HeadModel(design.params)
+      const muzzle = m.zFront - m.zFace
+      const x = Math.abs(m.point(m.zMouthCorner, THETA_MOUTH)[0])
+      const eyeX = Math.abs(m.eye.center[0])
+      expect(x, id).toBeGreaterThan(eyeX - 6)
+      // Very wide muzzles stop short of it: the mouth never runs further than this along the muzzle.
+      expect(x, id).toBeLessThan(eyeX + 16)
+      expect(m.zMouthCorner, id).toBeGreaterThan(m.eye.param.z + 5)
+      expect(m.zMouthCorner, id).toBeLessThan(m.zFront - 0.4 * muzzle)
+      expect(m.zSeamCorner, id).toBeLessThanOrEqual(m.zMouthCorner)
+    }
+    // The slider still moves it, and the seam follows it back.
+    const p = preset('wolf').params
+    const back = new HeadModel({ ...p, mouthCornerOffset: -60 })
+    expect(back.zMouthCorner).toBeLessThan(new HeadModel(p).zMouthCorner - 40)
+    expect(back.zSeamCorner).toBeLessThanOrEqual(back.zMouthCorner)
+  })
+
+  it('starts the lip line at the mouth corner', () => {
+    const d = preset('wolf')
+    d.features = { ...d.features, movingJaw: true }
+    const m = new HeadModel(d.params)
+    const regions = buildRegions(m, d)
+    expect(m.zOfV(regions.lip[0][1])).toBeCloseTo(m.zMouthCorner, 0)
   })
 })
 

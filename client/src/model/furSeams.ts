@@ -226,11 +226,16 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
   const zB = model.zBack
   const zS = key.zStopSeam
   const zMC = model.zMouthCorner
+  const zSC = model.zSeamCorner
   const { thetaMuzzleTop: tMT, thetaMouth: tMo, thetaEyeLine: tEL, zSide } = key
   const { tts, seam, zSeamEL } = panelGeometry(model, key)
   const P = () => new PathBuilder(model)
   const defs: BuiltinDef[] = []
-  if (lip) defs.push({ id: 'lip', pts: lip, start: null, end: { target: '@bottom' }, fixed: true })
+  // The lip seam starts where the seam behind the muzzle comes down, and is cut open from the mouth corner on.
+  if (lip) {
+    const lead = zSC < zMC - 0.5 ? P().alongZ(() => tMo, zSC, zMC).pts.slice(0, -1) : []
+    defs.push({ id: 'lip', pts: [...lead, ...lip], start: null, end: { target: '@bottom' }, fixed: true })
+  }
   defs.push(
     { id: 'stop', pts: P().alongTheta(zS, 0, tMT).pts, start: { target: '@centre' }, end: null },
     {
@@ -244,9 +249,9 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
     { id: 'muzzleTop', pts: P().alongZ(() => tMT, zT, zS).pts, start: { target: '@front' }, end: { target: 'stop', t: 1 } },
   )
   if (!lip)
-    defs.push({ id: 'mouth', pts: P().alongZ(() => tMo, zT, zMC).pts, start: { target: '@front' }, end: { target: 'muzzleBack', t: 1 } })
+    defs.push({ id: 'mouth', pts: P().alongZ(() => tMo, zT, zSC).pts, start: { target: '@front' }, end: { target: 'muzzleBack', t: 1 } })
   defs.push(
-    { id: 'jawBack', pts: P().alongTheta(zMC, tMo, Math.PI).pts, start: { target: 'muzzleBack', t: 1 }, end: { target: '@bottom' } },
+    { id: 'jawBack', pts: P().alongTheta(zMC, tMo, Math.PI).pts, start: { target: lip ? 'lip' : 'mouth' }, end: { target: '@bottom' } },
     { id: 'eyeLine', pts: P().alongZ(() => tEL, zSide, zSeamEL).pts, start: { target: 'side' }, end: { target: 'muzzleBack' } },
   )
   return defs

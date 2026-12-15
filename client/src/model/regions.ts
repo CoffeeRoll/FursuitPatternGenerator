@@ -1,5 +1,5 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
-import type { HeadModel, SurfaceParam } from './headModel'
+import { THETA_MOUTH, type HeadModel, type SurfaceParam } from './headModel'
 import type { Design, FurFill, Marking } from './design'
 import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type FurFace, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
@@ -142,13 +142,13 @@ export function surfaceEllipse(
 // ------------------------------------------------------------ layout
 export function buildSeamKey(model: HeadModel): SeamKey {
   const thetaMT = 36 * DEG
-  const thetaMouth = 112 * DEG
+  const thetaMouth = THETA_MOUTH
   const thetaEyeLine = clamp(model.eye.param.theta, thetaMT + 8 * DEG, thetaMouth - 14 * DEG)
   const span = model.zFront - model.zBack
   const zSide = clamp(
     Math.min(model.ear.param.z - 12, model.eye.param.z - model.eye.a - 28),
     model.zBack + 0.16 * span,
-    model.zMouthCorner - 25,
+    model.zSeamCorner - 25,
   )
   // Keep the eye openings inside the brow/cheek panels: push the stop seam in front
   // of the eye and narrow the top strip so it passes between the eyes.
@@ -168,6 +168,7 @@ export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
   const zB = model.zBack
   const zS = key.zStopSeam
   const zMC = model.zMouthCorner
+  const zSC = model.zSeamCorner
   const { thetaMuzzleTop: tMT, thetaMouth: tMo, thetaEyeLine: tEL, zSide } = key
   const { tts, seam, tELs, zSeamEL } = panelGeometry(model, key)
   const P = () => new PathBuilder(model)
@@ -182,7 +183,7 @@ export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
   const muzzleSide = P()
     .alongZ(() => tMT, zS, zT)
     .alongTheta(zT, tMT, tMo)
-    .alongZ(() => tMo, zT, zMC)
+    .alongZ(() => tMo, zT, zSC)
     .curve((t) => seam(1 - t))
     .ring()
 
@@ -212,6 +213,8 @@ export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
     .alongTheta(zSide, tEL, Math.PI)
     .alongZ(() => Math.PI, zSide, zMC)
     .alongTheta(zMC, Math.PI, tMo)
+    // under the snout, from the mouth corner back to the seam behind the muzzle
+    .alongZ(() => tMo, zMC, zSC)
     .curve((t) => seam(1 - t * (1 - tELs)), 30)
     .ring()
 
@@ -313,7 +316,7 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
   const P = () => new PathBuilder(model)
   switch (m.type) {
     case 'muzzle': {
-      const z0 = lerp(zT - 0.3 * muzLen - 10, model.zMouthCorner - 0.1 * C, m.size)
+      const z0 = lerp(zT - 0.3 * muzLen - 10, model.zSeamCorner - 0.1 * C, m.size)
       const zf = (th: number) => z0 - m.extent * 0.3 * C * (1 - Math.cos(th)) * 0.5
       const ring = P()
         .curve((t) => {
@@ -327,7 +330,7 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
     case 'lowerFace': {
       const ta = lerp(150, 62, m.size) * DEG
       const tb = lerp(160, 70, m.size) * DEG
-      const zEnd = lerp(model.zMouthCorner - 0.05 * C, zB + 0.3 * span, m.extent)
+      const zEnd = lerp(model.zSeamCorner - 0.05 * C, zB + 0.3 * span, m.extent)
       const tail = 0.14 * C
       const f = (z: number) => lerp(ta, tb, smoothstep(zT, zEnd, z))
       const ring = P()
@@ -513,11 +516,20 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     furLayoutFailed = true
     faces = panels.map((p) => ({ id: p.id, name: p.name, side: p.side, poly: p.poly }))
   }
+  // Mostly on the jaw, by area (points on the piece's edge can all lie on the jaw's edge
+  // when a marking covers the whole jaw).
   const inJaw = (poly: Polygon) => {
     if (!jaw) return false
-    const pts = samplePoly(poly, 8)
-    const n = pts.filter(([u, v]) => pointInPoly(u, v, u >= 0 ? jaw!.L : jaw!.R)).length
-    return n > pts.length / 2
+    const total = paramArea(poly)
+    if (total <= 0) return false
+    let on = 0
+    try {
+      for (const q of polygonClipping.intersection(poly, [jaw.L, jaw.R])) on += paramArea(q)
+    } catch {
+      const pts = samplePoly(poly, 8)
+      return pts.filter(([u, v]) => pointInPoly(u, v, u >= 0 ? jaw!.L : jaw!.R)).length > pts.length / 2
+    }
+    return on > 0.5 * total
   }
   let fur: Region[] = []
   for (const f of faces) {
