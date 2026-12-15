@@ -11,6 +11,7 @@ export interface HeadParams {
   craniumRoundness: number
   upperHeadWidth: number
   lowerHeadWidth: number
+  lowerTaper: number
   foreheadBulge: number
   stopSharpness: number
 
@@ -51,6 +52,7 @@ export interface HeadParams {
   cheekHeight: number
   cheekForward: number
   cheekTuft: number
+  cheekDefinition: number
 
   // Mouth (moving jaw, teeth, tongue)
   mouthCornerOffset: number
@@ -126,6 +128,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('craniumRoundness', 'Roundness', 'head', 0, 1, 0.75, 0.01, undefined, 'Low = boxy, high = round'),
   d('upperHeadWidth', 'Crown width', 'head', 0.7, 1.15, 0.92, 0.01, undefined, 'Width of the upper head relative to the widest point'),
   d('lowerHeadWidth', 'Jowl width', 'head', 0.7, 1.2, 0.95, 0.01, undefined, 'Width of the lower head / jowls'),
+  d('lowerTaper', 'Lower taper', 'head', 0, 1, 0.45, 0.01, undefined, 'Tucks the head in below the cheeks toward the neck opening, instead of a wide flat bottom'),
   d('foreheadBulge', 'Forehead dome', 'head', -10, 40, 10, 1, 'mm', 'Toony domed forehead'),
   d('stopSharpness', 'Stop sharpness', 'head', 0, 1, 0.35, 0.01, undefined, 'How sharply the forehead meets the muzzle'),
 
@@ -162,6 +165,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('cheekHeight', 'Height', 'cheeks', -120, 30, -45, 1, 'mm'),
   d('cheekForward', 'Forward position', 'cheeks', 0, 1, 0.5, 0.01),
   d('cheekTuft', 'Cheek tufts', 'cheeks', 0, 1, 0, 0.01, undefined, 'Swept-back points for fox / cat ruffs'),
+  d('cheekDefinition', 'Definition', 'cheeks', 0, 1, 0.25, 0.01, undefined, 'Low = cheeks blend softly into the head, high = distinct, rounded cheek pads'),
 
   d('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+) along the muzzle'),
   d('mouthDepth', 'Mouth depth', 'mouth', 8, 70, 30, 1, 'mm', 'How deep the lower mouth lining sags (moving jaw)'),

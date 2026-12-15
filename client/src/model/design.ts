@@ -1,4 +1,8 @@
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
+import { toonify } from './baseStyle'
+
+/** Version 2 added the lower taper and cheek definition shape parameters. */
+export const DESIGN_VERSION = 2
 
 export type MarkingType =
   | 'muzzle'
@@ -182,9 +186,11 @@ export function defaultSkirt(): NeckSkirt {
 }
 
 export interface Design {
-  version: 1
+  version: typeof DESIGN_VERSION
   name: string
   presetId?: string
+  /** Which set of base models the preset came from (toony or realistic). */
+  baseStyle?: 'toony' | 'realistic'
   params: HeadParams
   colors: DesignColors
   features: DesignFeatures
@@ -312,9 +318,11 @@ export function newSeamId(prefix = 's'): string {
 
 export function defaultDesign(): Design {
   return {
-    version: 1,
+    version: DESIGN_VERSION,
     name: 'Untitled head',
-    params: defaultParams(),
+    // New heads start from the toony set of base models.
+    params: toonify(defaultParams()),
+    baseStyle: 'toony',
     colors: defaultColors(),
     features: defaultFeatures(),
     fur: defaultFur(),
@@ -328,6 +336,21 @@ export function defaultDesign(): Design {
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/
+
+/**
+ * Shape parameters added in version 2, with the value that reproduces the version 1 shape:
+ * designs saved before then keep the shape they were saved with.
+ */
+const V1_PARAMS: Partial<HeadParams> = { lowerTaper: 0, cheekDefinition: 0 }
+
+function sanitizeDesignParams(src: Record<string, unknown>): HeadParams {
+  const raw = src.params && typeof src.params === 'object' ? (src.params as Record<string, unknown>) : undefined
+  const params = sanitizeParams(raw)
+  if (src.version === 1 && raw) {
+    for (const [k, v] of Object.entries(V1_PARAMS) as [keyof HeadParams, number][]) if (!(k in raw)) params[k] = v
+  }
+  return params
+}
 
 function color(value: unknown, fallback: string): string {
   return typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : fallback
@@ -395,10 +418,11 @@ export function sanitizeDesign(input: unknown): Design {
         })
     : base.markings
   return {
-    version: 1,
+    version: DESIGN_VERSION,
     name: typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 80) : base.name,
     presetId: typeof src.presetId === 'string' ? src.presetId : undefined,
-    params: sanitizeParams(src.params as Record<string, unknown> | undefined),
+    baseStyle: src.baseStyle === 'toony' || src.baseStyle === 'realistic' ? src.baseStyle : undefined,
+    params: sanitizeDesignParams(src),
     colors,
     features,
     fur,

@@ -17,10 +17,11 @@ public static class DesignEndpoints
             p.Description,
             BaseColor = PresetStore.BaseColorOf(p),
             p.Design,
+            p.Variants,
         })).WithName("GetPresets");
 
         api.MapGet("/presets/{id}", (string id, PresetStore store) =>
-            store.Find(id) is { } p ? Results.Ok(new { p.Id, p.Name, p.Species, p.Description, p.Design }) : Results.NotFound())
+            store.Find(id) is { } p ? Results.Ok(new { p.Id, p.Name, p.Species, p.Description, p.Design, p.Variants }) : Results.NotFound())
             .WithName("GetPreset");
 
         var g = api.MapGroup("/designs");

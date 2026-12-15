@@ -81,6 +81,12 @@ type Field = (x: number, y: number, z: number) => number
 export const THETA_MOUTH = 112 * DEG
 
 export const WEARER_PADDING = 14
+/** Largest narrowing (fraction of the width) of the lower head at full lower taper. */
+const LOWER_TAPER = 0.3
+/** Fillet of fully defined cheeks, as a fraction of the soft one. */
+const CHEEK_CRISP = 0.35
+/** Up to this cheek definition the cheeks may run along the snout as before. */
+const CHEEK_DEF_FREE = 0.25
 /** How far (mm) the wearer may settle from straight under the top / in front of the back. */
 const WEARER_SETTLE = 40
 
@@ -215,9 +221,14 @@ export class HeadModel {
       const inset = rx - p.cheekSize
       const cz = cheekBase[2] - n[2] * inset
       // Cheeks fill out the sides; keep them well behind the end of the muzzle.
-      const rz = clamp(this.zTip0 - 25 - cz, 0.45 * cr0, 0.95 * cr0)
+      // Defined cheeks are pads beside the root of the snout: they stop just behind the face,
+      // since a crisp pad running along the snout leaves a ledge the snout pieces cannot cover.
+      const tDef = smoothstep(CHEEK_DEF_FREE, CHEEK_DEF_FREE + 0.3, p.cheekDefinition)
+      const zFrontCheek = lerp(this.zTip0 - 25, this.zFace - 10, tDef)
+      const rz = clamp(zFrontCheek - cz, 0.45 * cr0, lerp(0.95, 0.75, tDef) * cr0)
       this.cheek = { cx: cheekBase[0] - n[0] * inset, cy: cheekBase[1] - n[1] * inset, cz, rx, ry: 0.7 * cr0, rz }
-      this.kCheek = Math.min(0.55 * cr0, 1.8 * p.cheekSize + 10)
+      // Definition tightens the fillet, so the cheeks read as pads rather than a wide jowl.
+      this.kCheek = Math.min(0.55 * cr0, 1.8 * p.cheekSize + 10) * lerp(1, CHEEK_CRISP, p.cheekDefinition)
       if (p.cheekTuft > 0.01) {
         const size = p.cheekSize * p.cheekTuft * 1.2 + 16 * p.cheekTuft
         const tc = add(cheekBase, [0.1 * cr0, -0.3 * cr0, -0.8 * cr0])
@@ -335,7 +346,9 @@ export class HeadModel {
   private cran(x: number, y: number, z: number): number {
     const p = this.p
     const yn = clamp(y / this.B, -1, 1)
-    const fac = 1 + (p.upperHeadWidth - 1) * (yn > 0 ? yn * yn : 0) + (p.lowerHeadWidth - 1) * (yn < 0 ? yn * yn : 0)
+    let fac = 1 + (p.upperHeadWidth - 1) * (yn > 0 ? yn * yn : 0) + (p.lowerHeadWidth - 1) * (yn < 0 ? yn * yn : 0)
+    // Lower taper: the sides tuck in below the cheek line toward the neck opening.
+    if (yn < 0) fac *= 1 - LOWER_TAPER * p.lowerTaper * smoothstep(0.05, 0.8, -yn)
     const xs = x / fac
     const dE = ellipsoid(xs, y, z, this.A, this.B, this.C)
     if (this.cranBox <= 0) return dE

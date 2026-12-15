@@ -5,7 +5,9 @@ namespace FursuitDesigner.Api.Services;
 
 public sealed record PresetSummary(string Id, string Name, string Species, string Description, string BaseColor, int Order);
 
-public sealed record Preset(string Id, string Name, string Species, string Description, int Order, JsonObject Design);
+/// <param name="Variants">Optional per-style changes, e.g. <c>{ "toony": { "params": { ... } } }</c>,
+/// applied by the client on top of <paramref name="Design"/> for that set of base models.</param>
+public sealed record Preset(string Id, string Name, string Species, string Description, int Order, JsonObject Design, JsonObject? Variants = null);
 
 /// <summary>
 /// Species presets loaded from <c>Presets/*.json</c>. Each file holds an id,
@@ -42,7 +44,8 @@ public sealed class PresetStore
                         node["species"]?.GetValue<string>() ?? "",
                         node["description"]?.GetValue<string>() ?? "",
                         node["order"]?.GetValue<int>() ?? 100,
-                        design));
+                        design,
+                        node["variants"] as JsonObject));
                 }
                 catch (Exception ex)
                 {

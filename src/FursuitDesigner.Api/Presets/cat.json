@@ -68,5 +68,12 @@
       "pile": 18,
       "trim": true
     }
+  },
+  "variants": {
+    "toony": {
+      "params": {
+        "muzzleLength": 45
+      }
+    }
   }
 }

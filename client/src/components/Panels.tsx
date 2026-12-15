@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, type DesignSummary, type PresetDto } from '../api/client'
-import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, type DesignColors, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
+import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
@@ -8,6 +8,7 @@ import { findScaleToFit } from '../pattern/runPattern'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
 import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/earStyles'
+import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 
 function ParamSlider({ k }: { k: ParamKey }) {
@@ -198,8 +199,14 @@ export function PresetsPanel() {
   const [saved, setSaved] = useState<DesignSummary[]>([])
   const loadDesign = useStore((s) => s.loadDesign)
   const currentPreset = useStore((s) => s.design.presetId)
+  const currentStyle = useStore((s) => s.design.baseStyle)
   const savedId = useStore((s) => s.savedId)
   const showToast = useStore((s) => s.showToast)
+  const [style, setStyleState] = useState<BaseStyle>(loadBaseStyle)
+  const setStyle = (s: BaseStyle) => {
+    setStyleState(s)
+    saveBaseStyle(s)
+  }
 
   const refreshSaved = () => api.listDesigns().then(setSaved).catch(() => setSaved([]))
   useEffect(() => {
@@ -210,6 +217,17 @@ export function PresetsPanel() {
   return (
     <div className="panel">
       <Section title="Species presets">
+        <div className="base-style">
+          <span className="choice-label">Base style</span>
+          <div className="seg">
+            {BASE_STYLES.map((b) => (
+              <button key={b.id} type="button" className={style === b.id ? 'active' : ''} title={b.hint} onClick={() => setStyle(b.id)}>
+                {b.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="muted small">{BASE_STYLES.find((b) => b.id === style)?.hint}.</p>
         {error && <p className="error">Could not load presets: {error}</p>}
         {!presets && !error && <p className="muted">Loading…</p>}
         <div className="preset-grid">
@@ -217,10 +235,10 @@ export function PresetsPanel() {
             <button
               key={p.id}
               type="button"
-              className={`preset-card ${currentPreset === p.id ? 'active' : ''}`}
+              className={`preset-card ${currentPreset === p.id && (currentStyle ?? 'realistic') === style ? 'active' : ''}`}
               onClick={() => {
-                loadDesign(p.design)
-                showToast(`Loaded preset: ${p.name}`)
+                loadDesign(styledPreset(sanitizeDesign(p.design), style, p.variants ?? undefined))
+                showToast(`Loaded preset: ${p.name} (${style})`)
               }}
               title={p.description}
             >

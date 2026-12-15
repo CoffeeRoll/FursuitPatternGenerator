@@ -1,4 +1,5 @@
 import type { Design } from '../model/design'
+import type { PresetVariants } from '../model/baseStyle'
 import type { PatternPiece, SeamInfo } from '../pattern/buildPattern'
 
 export interface PresetDto {
@@ -8,6 +9,8 @@ export interface PresetDto {
   description: string
   baseColor: string
   design: unknown
+  /** Per-style changes for the toony / realistic set of base models. */
+  variants?: PresetVariants | null
 }
 
 export interface DesignSummary {
