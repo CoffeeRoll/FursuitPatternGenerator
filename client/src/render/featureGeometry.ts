@@ -3,24 +3,40 @@ import { EarModel } from '../model/earModel'
 import type { Design, EyeStyle } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
 import { buildParamMesh, type MeshArrays } from './headGeometry'
+import {
+  RHO_HOLE,
+  RHO_WALL,
+  SOCKET,
+  SOCKET_SEGMENTS,
+  eyeFrameToWorld,
+  eyeOutlineXY,
+  eyeSurfaceHeight,
+  followMeEye,
+} from '../model/followMe'
 
 export interface EyeMesh {
+  /** The eye itself (textured with the eye artwork). */
   mesh: MeshArrays
+  /** Follow-me eyes: the socket's wall around the recessed eye. */
+  socket: MeshArrays | null
   a: number
   b: number
 }
 
-/** Surface offset of the eye insert at radius r (0 centre .. 1 rim), mm along the normal. */
+/** Surface offset of a domed or flat eye insert at radius r (0 centre .. 1 rim), mm along the normal. */
 export function eyeProfile(model: HeadModel, style: EyeStyle, r: number): number {
   const e = model.eye
   const rr = Math.min(1, r)
-  if (style === 'flat') return -1.2
-  if (style === 'followMe') return -model.p.eyeConcavity * (1 - rr * rr) - 1.2
+  if (style !== 'domed') return -1.2
   return 0.14 * Math.min(e.a, e.b) * (1 - rr * rr) - 1.2
 }
 
-/** Eye insert filling the eye opening (left eye; mirror for right): domed, flat or a concave follow-me dish. */
+/**
+ * Eye for the left eye opening (mirror for the right). Domed and flat eyes fill the opening;
+ * a follow-me eye is a flat eye set back in its socket.
+ */
 export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMesh {
+  if (style === 'followMe') return buildFollowMeEye(model)
   const e = model.eye
   const nt = 64
   const nr = 10
@@ -60,7 +76,90 @@ export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMe
       k += 6
     }
   }
-  return { mesh: { positions, normals: new Float32Array(0), uvs, indices }, a: e.a, b: e.b }
+  return { mesh: { positions, normals: new Float32Array(0), uvs, indices }, socket: null, a: e.a, b: e.b }
+}
+
+/**
+ * Follow-me eye: the flat eye `followMeDepth` mm behind the opening, seen through the hole in
+ * the socket's end wall, and the socket's wall from the head surface down to it. The wall starts
+ * a little outside the opening and just under the surface, so no gap shows at the edge.
+ */
+function buildFollowMeEye(model: HeadModel): EyeMesh {
+  const e = model.eye
+  const nt = SOCKET_SEGMENTS
+  const { zEye, rim } = followMeEye(model)
+  const R = Math.max(e.a, e.b)
+  const uv = (x: number, y: number): [number, number] => [0.5 + x / (2 * R), 0.5 - y / (2 * R)]
+
+  // Socket wall: rings from the head surface inward and down to the eye.
+  const ringsXYZ = (t: number, i: number): [number, number, number][] => {
+    const [xo, yo] = eyeOutlineXY(model, t, 1.5)
+    const [xw, yw] = eyeOutlineXY(model, t, RHO_WALL)
+    const [xh, yh] = eyeOutlineXY(model, t, RHO_HOLE)
+    const ledge = zEye + SOCKET.endWall
+    return [
+      [xo, yo, eyeSurfaceHeight(model, xo, yo).h - 0.8],
+      [xw, yw, rim[i] - 0.4],
+      [xw, yw, ledge],
+      [xh, yh, ledge],
+      [xh, yh, zEye],
+    ]
+  }
+  const nRings = 5
+  const cols = nt + 1
+  const wallPos = new Float32Array(cols * nRings * 3)
+  const wallUv = new Float32Array(cols * nRings * 2)
+  for (let i = 0; i < cols; i++) {
+    const t = (2 * Math.PI * (i % nt)) / nt
+    ringsXYZ(t, i % nt).forEach(([x, y, z], j) => {
+      wallPos.set(eyeFrameToWorld(model, x, y, z), (j * cols + i) * 3)
+      wallUv.set(uv(x, y), (j * cols + i) * 2)
+    })
+  }
+  const wallIdx = new Uint32Array(nt * (nRings - 1) * 6)
+  let k = 0
+  for (let j = 0; j < nRings - 1; j++) {
+    for (let i = 0; i < nt; i++) {
+      const a = j * cols + i
+      const b = a + 1
+      const c = a + cols
+      const d = c + 1
+      wallIdx.set([a, d, b, a, c, d], k)
+      k += 6
+    }
+  }
+
+  // The flat eye: a disc filling the hole in the end wall.
+  const nr = 8
+  const pos = new Float32Array(cols * (nr + 1) * 3)
+  const uvs = new Float32Array(cols * (nr + 1) * 2)
+  for (let i = 0; i < cols; i++) {
+    const t = (2 * Math.PI * (i % nt)) / nt
+    const [xh, yh] = eyeOutlineXY(model, t, RHO_HOLE)
+    for (let j = 0; j <= nr; j++) {
+      const f = j / nr
+      pos.set(eyeFrameToWorld(model, xh * f, yh * f, zEye), (j * cols + i) * 3)
+      uvs.set(uv(xh * f, yh * f), (j * cols + i) * 2)
+    }
+  }
+  const idx = new Uint32Array(nt * nr * 6)
+  k = 0
+  for (let j = 0; j < nr; j++) {
+    for (let i = 0; i < nt; i++) {
+      const a = j * cols + i
+      const b = a + 1
+      const c = a + cols
+      const d = c + 1
+      idx.set([a, b, d, a, d, c], k)
+      k += 6
+    }
+  }
+  return {
+    mesh: { positions: pos, normals: new Float32Array(0), uvs, indices: idx },
+    socket: { positions: wallPos, normals: new Float32Array(0), uvs: wallUv, indices: wallIdx },
+    a: e.a,
+    b: e.b,
+  }
 }
 
 export interface EarPart {

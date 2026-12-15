@@ -38,6 +38,8 @@ export interface DesignColors {
   /** Iris colour of the right eye when heterochromia is on. */
   irisRight: string
   mouth: string
+  /** Inside wall of the follow-me eye sockets. */
+  eyeSocket: string
   tongue: string
   teeth: string
 }
@@ -157,6 +159,7 @@ export function defaultColors(): DesignColors {
     pupil: '#101010',
     irisRight: '#7aa83f',
     mouth: '#6e2a33',
+    eyeSocket: '#1c1a1a',
     tongue: '#d8707d',
     teeth: '#f6f1e4',
   }
@@ -214,6 +217,7 @@ export function sanitizeDesign(input: unknown): Design {
     pupil: color(colorsIn.pupil, dc.pupil),
     irisRight: color(colorsIn.irisRight, dc.irisRight),
     mouth: color(colorsIn.mouth, dc.mouth),
+    eyeSocket: color(colorsIn.eyeSocket, dc.eyeSocket),
     tongue: color(colorsIn.tongue, dc.tongue),
     teeth: color(colorsIn.teeth, dc.teeth),
   }

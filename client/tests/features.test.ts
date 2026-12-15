@@ -9,6 +9,9 @@ import { buildMouth } from '../src/model/mouth'
 import { defaultFeatures, sanitizeDesign, type Design } from '../src/model/design'
 import { loadPresets } from './presetLoader'
 import { EarModel } from '../src/model/earModel'
+import { RHO_PLATE, SOCKET, eyeOutlineXY, followMeEye } from '../src/model/followMe'
+import { defaultParams, sanitizeParams } from '../src/model/params'
+import { buildEyeMesh } from '../src/render/featureGeometry'
 
 const preset = (id: string): Design => structuredClone(loadPresets().find((p) => p.id === id)!.design)
 const draft = { seamAllowance: 6.35, quality: 'draft' as const }
@@ -126,10 +129,20 @@ describe('moving jaw, mouth and teeth', () => {
   })
 })
 
+const area = (pts: [number, number][]) => {
+  let a = 0
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i]
+    const [x1, y1] = pts[(i + 1) % pts.length]
+    a += x0 * y1 - x1 * y0
+  }
+  return Math.abs(a / 2)
+}
+
 describe('eyes', () => {
   it('draws iris and pupil guides inside the eye template', () => {
     const d = preset('cat')
-    d.features = { ...d.features, eyeStyle: 'followMe' }
+    d.features = { ...d.features, eyeStyle: 'domed' }
     const r = buildPattern(d, draft)
     const eye = r.pieces.find((p) => p.id === 'template:eye')!
     expect(eye.guides.length).toBe(2)
@@ -141,7 +154,58 @@ describe('eyes', () => {
     }
     // pupil inside the iris
     expect(bbox(eye.guides[1]).maxX - bbox(eye.guides[1]).minX).toBeLessThan(bbox(eye.guides[0]).maxX - bbox(eye.guides[0]).minX)
-    expect(eye.info.some((l) => /Follow-me/.test(l))).toBe(true)
+  })
+
+  it('gives follow-me eyes a flat artwork template the size of the eye plate', () => {
+    const d = preset('cat')
+    d.features = { ...d.features, eyeStyle: 'followMe' }
+    const r = buildPattern(d, draft)
+    const eye = r.pieces.find((p) => p.id === 'template:eye')!
+    expect(eye.name).toBe('Follow-me eye')
+    expect(eye.info.some((l) => /socket/.test(l))).toBe(true)
+    // the visible area, then iris and pupil, nested inside the outline
+    expect(eye.guides.length).toBe(3)
+    const outer = bbox(eye.outline)
+    const widths = eye.guides.map((g) => bbox(g).maxX - bbox(g).minX)
+    expect(widths[0]).toBeLessThan(outer.maxX - outer.minX)
+    expect(widths[1]).toBeLessThan(widths[0])
+    expect(widths[2]).toBeLessThan(widths[1])
+    // true size: the eye plate's outline, flat (same area as the outline in the eye's plane)
+    const model = new HeadModel(d.params)
+    const ring = Array.from({ length: 96 }, (_, i) => eyeOutlineXY(model, (2 * Math.PI * i) / 96, RHO_PLATE))
+    expect(Math.abs(area(eye.outline) / area(ring) - 1)).toBeLessThan(0.01)
+  })
+})
+
+describe('follow-me eyes', () => {
+  it('sets a flat eye the follow-me depth behind the opening', () => {
+    for (const id of ['wolf', 'cat', 'ferret']) {
+      const d = preset(id)
+      const model = new HeadModel(d.params)
+      const e = model.eye
+      const eye = buildEyeMesh(model, 'followMe')
+      expect(eye.socket).not.toBeNull()
+      const zs: number[] = []
+      for (let i = 0; i < eye.mesh.positions.length; i += 3) {
+        const p: [number, number, number] = [eye.mesh.positions[i], eye.mesh.positions[i + 1], eye.mesh.positions[i + 2]]
+        zs.push((p[0] - e.center[0]) * e.normal[0] + (p[1] - e.center[1]) * e.normal[1] + (p[2] - e.center[2]) * e.normal[2])
+      }
+      // flat
+      expect(Math.max(...zs) - Math.min(...zs)).toBeLessThan(1e-3)
+      // depth below the shallowest point of the socket's rim
+      const fm = followMeEye(model)
+      expect(Math.min(...fm.rim) - zs[0]).toBeCloseTo(d.params.followMeDepth, 3)
+      // and behind the head surface everywhere
+      for (let i = 0; i < eye.mesh.positions.length; i += 3) {
+        expect(model.radialOffset([eye.mesh.positions[i], eye.mesh.positions[i + 1], eye.mesh.positions[i + 2]])).toBeLessThan(0)
+      }
+    }
+  })
+
+  it('reads the old follow-me dish depth from saved designs', () => {
+    expect(sanitizeParams({ eyeConcavity: 14 }).followMeDepth).toBe(14)
+    expect(sanitizeParams({ eyeConcavity: 14, followMeDepth: 12 }).followMeDepth).toBe(12)
+    expect(defaultParams().followMeDepth).toBe(10)
   })
 })
 
@@ -284,6 +348,38 @@ describe('follow-me eye sockets', () => {
         expect(onBed).toBeGreaterThanOrEqual(2 * 96)
       }
     }
+  }, 30000)
+
+  it('holds a flat eye plate at the follow-me depth, deeper for a deeper setting', () => {
+    const lengths: number[] = []
+    for (const depth of [8, 16]) {
+      const d = preset('wolf')
+      d.features = { ...d.features, eyeStyle: 'followMe', baseType: 'printed' }
+      d.params.followMeDepth = depth
+      const r = buildPrint(d, { ...PRINT, split: false, includeEars: false })
+      const plate = r.parts.find((p) => p.name === 'Eye plate left')!
+      const socket = r.parts.find((p) => p.name === 'Eye socket left')!
+      expect(plate.watertight).toBe(true)
+      // a flat plate
+      expect(Math.min(...plate.size)).toBeCloseTo(SOCKET.plate, 3)
+      expect(socket.note).toMatch(/flange/)
+      lengths.push(socket.size[2])
+    }
+    expect(lengths[1] - lengths[0]).toBeGreaterThan(7)
+  }, 30000)
+
+  it('fits a foam base: a plain tube when the foam leaves no room behind it for a flange', () => {
+    // the bear's eyes sit on a flat face, so 12.7 mm foam is thicker than the 10 mm depth all round
+    const d = preset('bear')
+    d.features = { ...d.features, eyeStyle: 'followMe', baseType: 'foam' }
+    const r = buildPrint(d, { ...PRINT, split: false, includeEars: false })
+    const socket = r.parts.find((p) => p.name === 'Eye socket left')!
+    expect(socket.watertight).toBe(true)
+    expect(socket.note).not.toMatch(/flange/)
+    d.params.followMeDepth = 24
+    const deep = buildPrint(d, { ...PRINT, split: false, includeEars: false }).parts.find((p) => p.name === 'Eye socket left')!
+    expect(deep.watertight).toBe(true)
+    expect(deep.note).toMatch(/flange/)
   }, 30000)
 
   it('is only made for follow-me eyes', () => {

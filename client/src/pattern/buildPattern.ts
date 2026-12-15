@@ -11,6 +11,7 @@ import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
 import { colorName } from './colorNames'
+import { RHO_HOLE, RHO_PLATE, SOCKET_SEGMENTS, eyeFrameToWorld, eyeOutlineXY } from '../model/followMe'
 import { HEAD_FUR_FLOW, pileText, regionPile } from '../model/fur'
 
 export type PieceGroup = 'fur' | 'foam' | 'template'
@@ -730,7 +731,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   }
 
   // ---------------- templates
-  const eyeRes = flatten(hs, [regions.eyes.L])
+  const followMe = design.features.eyeStyle === 'followMe'
+  if (followMe) works.push(...followMeTemplate(model, design, flatten))
+  const eyeRes = followMe ? null : flatten(hs, [regions.eyes.L])
   if (eyeRes) {
     const e = model.eye
     const ir = design.params.irisSize * Math.min(e.a, e.b)
@@ -740,14 +743,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     }
     const style = design.features.eyeStyle
     const eyeInfo =
-      style === 'followMe'
-        ? [
-            `Follow-me eye: form a dish ${formatMm(design.params.eyeConcavity)} deep`,
-            'Paint the iris inside the dish; no highlight',
-          ]
-        : style === 'flat'
-          ? ['Flat eye: cut from plastic sheet', 'Paint iris and pupil to the guide lines']
-          : ['Domed eye: shape over a dome or use a cabochon', 'Paint iris and pupil to the guide lines']
+      style === 'flat'
+        ? ['Flat eye: cut from plastic sheet', 'Paint iris and pupil to the guide lines']
+        : ['Domed eye: shape over a dome or use a cabochon', 'Paint iris and pupil to the guide lines']
     if (design.features.heterochromia) {
       eyeInfo.push(`Left iris ${colorName(design.colors.iris)}, right iris ${colorName(design.colors.irisRight)}`)
     }
@@ -757,7 +755,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       group: 'template',
       surfaceId: 'eye',
       name: 'Eye opening',
-      material: style === 'followMe' ? 'Eye blank (plastic sheet)' : 'Eye mesh / buckram',
+      material: 'Eye mesh / buckram',
       color: design.colors.sclera,
       quantity: 2,
       mirrored: true,
@@ -1298,4 +1296,55 @@ function makeHeadOpeningClassifier(regions: HeadRegions): (u: number, v: number)
     }
     return best
   }
+}
+
+/**
+ * Follow-me eye artwork: the flat eye that is glued over the back of the printed socket, drawn
+ * true size in the eye's plane. The dashed line is the part that shows through the socket.
+ */
+function followMeTemplate(
+  model: HeadModel,
+  design: Design,
+  flatten: (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null,
+): Work[] {
+  const e = model.eye
+  const plane: ParamSurface = { eval: (u, v) => eyeFrameToWorld(model, u, v, 0), orientation: 1 }
+  const ring = (rho: number, n = SOCKET_SEGMENTS): [number, number][] => {
+    const pts: [number, number][] = []
+    for (let i = 0; i <= n; i++) pts.push(eyeOutlineXY(model, (2 * Math.PI * (i % n)) / n, rho))
+    return pts
+  }
+  const circle = (r: number, n = 72): [number, number][] =>
+    Array.from({ length: n + 1 }, (_, i) => [r * Math.cos((2 * Math.PI * i) / n), r * Math.sin((2 * Math.PI * i) / n)] as [number, number])
+  const res = flatten(plane, [ring(RHO_PLATE)])
+  if (!res) return []
+  const ir = design.params.irisSize * Math.min(e.a, e.b)
+  const info = [
+    'Follow-me eye: print or paint this artwork, glue it onto 1 mm plastic sheet and cut to the outline',
+    `Glue it over the back of the eye socket (3D print page); it sits ${formatMm(design.params.followMeDepth)} behind the opening`,
+    'Guides: the part that shows through the socket, then iris and pupil',
+  ]
+  if (design.features.heterochromia) {
+    info.push(`Left iris ${colorName(design.colors.iris)}, right iris ${colorName(design.colors.irisRight)}`)
+  }
+  return [
+    {
+      key: 'template:eye',
+      baseKey: 'template:eye',
+      group: 'template',
+      surfaceId: 'eye',
+      name: 'Follow-me eye',
+      material: 'Eye artwork on plastic sheet',
+      color: design.colors.sclera,
+      quantity: 2,
+      mirrored: true,
+      seamAllowance: 0,
+      ...res,
+      furDir: null,
+      opening: () => '',
+      side: 'L',
+      guidesParam: [ring(RHO_HOLE), circle(ir), circle(ir * 0.48)],
+      extraInfo: info,
+    },
+  ]
 }
