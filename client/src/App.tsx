@@ -205,6 +205,7 @@ function DesignPage() {
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
           seamEditor={seamMode ? { regions, check: furCheck } : null}
+          wearerSamples={fit?.samples ?? null}
         />
         {seamMode && (
           <div className="seam-mode-badge">

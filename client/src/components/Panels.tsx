@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { api, type DesignSummary, type PresetDto } from '../api/client'
 import { MARKING_INFO, PILE_MAX, PILE_MIN, type DesignColors, type MarkingSide, type MarkingType } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
-import { EYE_RIM_LIMIT, type FitReport } from '../model/fit'
+import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
+import { WEARER_PADDING } from '../model/headModel'
+import { findScaleToFit } from '../pattern/runPattern'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
@@ -357,6 +359,67 @@ export function ColorsPanel() {
 }
 
 const mmIn = (mm: number) => `${Math.round(mm)} mm (${(mm / 25.4).toFixed(1)}")`
+const mmText = (mm: number) => `${Math.round(mm)} mm`
+
+function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
+  const [target, setTarget] = useState(10)
+  const [busy, setBusy] = useState(false)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const setParams = useStore((s) => s.setParams)
+  const showToast = useStore((s) => s.showToast)
+  const run = async () => {
+    const before = useStore.getState().design
+    setBusy(true)
+    try {
+      const r = await findScaleToFit(before, target)
+      if (useStore.getState().design.params !== before.params) {
+        showToast('The head changed while sizing it. Try again.')
+        return
+      }
+      const pct = Math.round((r.scale - 1) * 1000) / 10
+      if (Math.abs(pct) < 0.5) {
+        showToast(`Already the right size: ${mmText(r.clearance)} of room.`)
+        return
+      }
+      checkpoint()
+      setParams(r.params)
+      const parts = [`${pct > 0 ? 'Enlarged' : 'Shrunk'} the head by ${Math.abs(pct)}%: ${mmText(r.clearance)} of room now.`]
+      if (!r.reached) parts.push(`${mmText(target)} is not reachable by scaling.`)
+      if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => PARAM_DEF_MAP[k].label.toLowerCase()).join(', ')}.`)
+      showToast(parts.join(' '))
+    } catch (e) {
+      showToast(`Could not size the head: ${(e as Error).message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const room = fit?.minClearance
+  const grow = room !== undefined && room < target
+  // Already within a couple of millimetres over the target: nothing to do.
+  const settled = room !== undefined && room >= target && room < target + 2
+  return (
+    <Section title="Scale to fit">
+      <p className="muted small">
+        Grows or shrinks the whole head evenly (every size, the eyes, muzzle and ears included) until the wearer has this much
+        room inside the foam at the tightest spot.
+      </p>
+      <Slider
+        label="Room to leave"
+        value={target}
+        min={4}
+        max={WEARER_PADDING}
+        step={1}
+        display={mmText(target)}
+        hint={`The wearer rests ${WEARER_PADDING} mm under the top and in front of the back, so more room than that needs the wearer offsets instead`}
+        onChange={setTarget}
+      />
+      <button type="button" className="btn primary scale-fit" disabled={busy || !fit || settled} onClick={run}>
+        {busy ? 'Sizing…' : settled ? 'Fits with that room' : grow ? 'Enlarge to fit' : 'Shrink to fit'}
+      </button>
+      <p className="muted small">Undo (Ctrl+Z) puts the old size back.</p>
+    </Section>
+  )
+}
 
 export function FitPanel({ fit }: { fit: FitReport | null }) {
   return (
@@ -364,13 +427,14 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
       <Section title="Wearer & foam">
         <GroupSliders group="fit" />
       </Section>
+      <ScaleToFitSection fit={fit} />
       <Section title="Fit check">
         {!fit && <p className="muted">Calculating…</p>}
         {fit && (
           <div className="fit">
             <div className={`fit-status ${fit.status}`}>
               {fit.status === 'ok' && 'Fits: the wearer’s head clears the foam.'}
-              {fit.status === 'tight' && 'Tight: less than 8 mm of room somewhere.'}
+              {fit.status === 'tight' && `Tight: less than ${TIGHT} mm of room somewhere.`}
               {fit.status === 'collision' && 'Too small: the foam would press into the wearer’s head.'}
             </div>
             <dl>
@@ -415,8 +479,9 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
               about {Math.round(FUR_LOFT * 100)}% of its pile length once combed.
             </p>
             <p className="muted small">
-              Turn on “Wearer” in the view toolbar to see the estimated head inside the shell. Adjust head size or the
-              wearer offsets until the check passes.
+              Turn on “Wearer” in the view toolbar to see a mannequin of your size inside the shell: its head turns amber
+              where the foam is closer than {TIGHT} mm and red where it would press in. Adjust the head size (or use Scale to
+              fit) or the wearer offsets until the check passes.
             </p>
           </div>
         )}

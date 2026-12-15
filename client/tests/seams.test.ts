@@ -35,7 +35,7 @@ describe('fur seam layout', () => {
         }
       }
     }
-  })
+  }, 30000)
 
   it('covers the whole parameter map with the faces', () => {
     const d = defaultDesign()

@@ -25,6 +25,8 @@ import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
+import { Mannequin } from './Mannequin'
+import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import type { HeadRegions } from '../model/regions'
 import type { FurCheck } from '../pattern/buildPattern'
 
@@ -164,10 +166,12 @@ function Head({
     <group>
       {furry && <FurShells mesh={furMesh} map={texture} mask={fur.mask} flow={HEAD_FLOW} length={PILE_MAX} pile={fur.pile} />}
       <mesh geometry={geom} castShadow receiveShadow userData={{ skin: true, headSurface: true }}>
+        {/* Keyed: switching to see-through needs a new shader (three bakes opacity in). */}
         <meshStandardMaterial
+          key={ghost ? 'ghost' : 'solid'}
           map={texture}
           onBeforeCompile={skinShade}
-          alphaTest={0.5}
+          alphaTest={ghost ? 0.1 : 0.5}
           side={FrontSide}
           roughness={0.92}
           metalness={0}
@@ -229,14 +233,10 @@ function shade(hex: string, k: number): string {
   return `rgb(${c[0]},${c[1]},${c[2]})`
 }
 
-function Wearer({ scene }: { scene: HeadScene }) {
-  const w = scene.model.wearerHead()
-  return (
-    <mesh position={w.center} scale={w.radii}>
-      <sphereGeometry args={[1, 48, 32]} />
-      <meshStandardMaterial color="#4aa3ff" transparent opacity={0.45} roughness={0.5} />
-    </mesh>
-  )
+/** The floor under the mannequin's cut-off chest. */
+function floorUnderWearer(scene: HeadScene): number {
+  const { center, scale } = wearerFrame(scene.model)
+  return center[1] + (TEMPLATE_FLOOR - 2) * scale
 }
 
 const VIEWS: Record<CameraView, [number, number, number]> = {
@@ -328,6 +328,7 @@ export default function Viewport({
   baseColor,
   paintVersion,
   seamEditor,
+  wearerSamples,
 }: {
   scene: HeadScene
   texture: Texture
@@ -340,6 +341,8 @@ export default function Viewport({
   baseColor: string
   /** Fur seam editing: the flat fur colours with the seams drawn on top. */
   seamEditor?: { regions: HeadRegions | null; check: FurCheck | null } | null
+  /** Fit check gap samples, to colour the wearer mannequin. */
+  wearerSamples?: Float32Array | null
 }) {
   const storeView = useStore((s) => s.view)
   const view = seamEditor ? { ...storeView, mode: 'fur' as const, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false } : storeView
@@ -406,10 +409,10 @@ export default function Viewport({
         {scene.earsR.map((e, i) => (
           <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
         ))}
-        {ghost && <Wearer scene={scene} />}
+        {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
       </group>
-      <ContactShadows position={[0, -scene.model.B - 40, 0]} opacity={0.35} scale={900} blur={2.6} far={400} resolution={512} />
+      <ContactShadows position={[0, ghost ? floorUnderWearer(scene) : -scene.model.B - 40, 0]} opacity={0.35} scale={900} blur={2.6} far={400} resolution={512} />
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={250} maxDistance={2500} target={[0, 10, 40]} />
       <CameraRig />
     </Canvas>

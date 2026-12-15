@@ -1030,3 +1030,8 @@ input[type='color'] {
 .seam-edit-list li.active .link {
   font-weight: 700;
 }
+
+.btn.scale-fit {
+  width: 100%;
+  margin-top: 6px;
+}
