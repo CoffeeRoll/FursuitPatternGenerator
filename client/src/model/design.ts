@@ -125,6 +125,36 @@ export interface FurLayout {
   fills: FurFill[]
 }
 
+export type SkirtPieces = 2 | 4 | 6
+
+/**
+ * A fur skirt sewn to the head's neck opening that hangs down over the
+ * wearer's neck and onto the shoulders.
+ */
+export interface NeckSkirt {
+  enabled: boolean
+  /** Length below the neck opening at the back, measured along the fur (mm). */
+  length: number
+  /** Extra length at the front, for a bib (mm). */
+  bib: number
+  /** Room between the skirt and the wearer's neck and shoulders (mm). */
+  ease: number
+  /** How many pieces it is cut in: 2 = front and back, 4 adds sides, 6 splits the sides. */
+  pieces: SkirtPieces
+  /** Fur colour; null = the head's base colour. */
+  color: string | null
+}
+
+export const SKIRT_LIMITS = {
+  length: { min: 60, max: 350, step: 5 },
+  bib: { min: 0, max: 200, step: 5 },
+  ease: { min: 5, max: 40, step: 1 },
+} as const
+
+export function defaultSkirt(): NeckSkirt {
+  return { enabled: false, length: 150, bib: 60, ease: 15, pieces: 4, color: null }
+}
+
 export interface Design {
   version: 1
   name: string
@@ -135,6 +165,7 @@ export interface Design {
   fur: DesignFur
   markings: Marking[]
   furLayout: FurLayout
+  skirt: NeckSkirt
 }
 
 export const MARKING_INFO: Record<
@@ -264,6 +295,7 @@ export function defaultDesign(): Design {
       { ...createMarking('lowerFace', '#efe9df'), size: 0.45, extent: 0.5 },
     ],
     furLayout: defaultFurLayout(),
+    skirt: defaultSkirt(),
   }
 }
 
@@ -344,6 +376,23 @@ export function sanitizeDesign(input: unknown): Design {
     fur,
     markings,
     furLayout: sanitizeFurLayout(src.furLayout),
+    skirt: sanitizeSkirt(src.skirt),
+  }
+}
+
+export function sanitizeSkirt(input: unknown): NeckSkirt {
+  const d = defaultSkirt()
+  if (!input || typeof input !== 'object') return d
+  const o = input as Record<string, unknown>
+  const num = (v: unknown, lim: { min: number; max: number }, f: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(lim.max, Math.max(lim.min, v)) : f
+  return {
+    enabled: o.enabled === true,
+    length: num(o.length, SKIRT_LIMITS.length, d.length),
+    bib: num(o.bib, SKIRT_LIMITS.bib, d.bib),
+    ease: num(o.ease, SKIRT_LIMITS.ease, d.ease),
+    pieces: o.pieces === 2 || o.pieces === 4 || o.pieces === 6 ? o.pieces : d.pieces,
+    color: typeof o.color === 'string' && HEX.test(o.color) ? o.color.toLowerCase() : null,
   }
 }
 

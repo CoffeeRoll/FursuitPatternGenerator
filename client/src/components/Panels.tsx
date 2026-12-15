@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, type DesignSummary, type PresetDto } from '../api/client'
-import { MARKING_INFO, PILE_MAX, PILE_MIN, type DesignColors, type MarkingSide, type MarkingType } from '../model/design'
+import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, type DesignColors, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
@@ -213,7 +213,63 @@ export function FeaturesPanel() {
         {f.eyeStyle === 'followMe' && <ParamSlider k="followMeDepth" />}
         <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
       </Section>
+      <NeckSkirtSection />
     </div>
+  )
+}
+
+function NeckSkirtSection() {
+  const skirt = useStore((s) => s.design.skirt)
+  const base = useStore((s) => s.design.colors.base)
+  const setSkirt = useStore((s) => s.setSkirt)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const change = (k: Partial<NeckSkirt>) => {
+    checkpoint()
+    setSkirt(k)
+  }
+  const slider = (key: 'length' | 'bib' | 'ease', label: string, hint: string) => (
+    <Slider
+      label={label}
+      value={skirt[key]}
+      min={SKIRT_LIMITS[key].min}
+      max={SKIRT_LIMITS[key].max}
+      step={SKIRT_LIMITS[key].step}
+      display={`${Math.round(skirt[key])} mm`}
+      hint={hint}
+      onStart={checkpoint}
+      onChange={(v) => setSkirt({ [key]: v })}
+      onReset={() => change({ [key]: defaultSkirt()[key] })}
+    />
+  )
+  return (
+    <Section title="Neck skirt">
+      <Toggle label="Neck skirt" checked={skirt.enabled} onChange={(v) => change({ enabled: v })} />
+      <p className="muted small">
+        A fur skirt sewn to the neck opening that covers your neck and drapes onto the shoulders. It is shaped to the
+        wearer from the Fit tab, and the pattern adds its pieces.
+      </p>
+      {skirt.enabled && (
+        <>
+          {slider('length', 'Length', 'How far it hangs below the neck opening at the back, measured along the fur')}
+          {slider('bib', 'Bib', 'Extra length at the front')}
+          {slider('ease', 'Ease', 'Room between the skirt and your neck and shoulders')}
+          <Choice
+            label="Pieces"
+            value={String(skirt.pieces) as '2' | '4' | '6'}
+            options={[
+              { value: '2', label: '2', title: 'Front and back, seams at the sides' },
+              { value: '4', label: '4', title: 'Front, back and two sides: drapes better over the shoulders' },
+              { value: '6', label: '6', title: 'Front, back and four side pieces: the closest fit' },
+            ]}
+            onChange={(v) => change({ pieces: Number(v) as NeckSkirt['pieces'] })}
+          />
+          <Toggle label="Same colour as the head" checked={skirt.color === null} onChange={(v) => change({ color: v ? null : base })} />
+          {skirt.color !== null && (
+            <ColorField label="Skirt colour" value={skirt.color} onStart={checkpoint} onChange={(v) => setSkirt({ color: v })} />
+          )}
+        </>
+      )}
+    </Section>
   )
 }
 

@@ -3,6 +3,7 @@ import {
   type Design,
   type DesignColors,
   type DesignFeatures,
+  type NeckSkirt,
   type DesignFur,
   type FurFill,
   type FurSeam,
@@ -140,6 +141,8 @@ interface State {
   setColor: (key: keyof DesignColors, value: string) => void
   setName: (name: string) => void
   setFeatures: (f: Partial<DesignFeatures>) => void
+  /** Neck skirt settings (callers checkpoint first; slider drags do it on start). */
+  setSkirt: (s: Partial<NeckSkirt>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
   setFur: (f: Partial<DesignFur>) => void
   setPrintSettings: (s: Partial<PrintSettings>) => void
@@ -254,6 +257,7 @@ export const useStore = create<State>((set, get) => {
       edit((d) => ({ ...d, features: { ...d.features, ...f } }))
     },
     setFur: (f) => edit((d) => ({ ...d, fur: { ...d.fur, ...f } })),
+    setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
     setPrintSettings: (s) => set({ print: { ...get().print, ...s } }),
     updateMarking: (id, patch) =>
       edit((d) => ({ ...d, markings: d.markings.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
@@ -380,5 +384,5 @@ export const useStore = create<State>((set, get) => {
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt })
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { ContactShadows, OrbitControls } from '@react-three/drei'
+import { ContactShadows, Line, OrbitControls } from '@react-three/drei'
 import {
   BackSide,
   BufferAttribute,
@@ -17,7 +17,7 @@ import type { MeshArrays } from '../render/headGeometry'
 import { useStore, type CameraView } from '../state/store'
 import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
 import { poseMesh } from '../render/splitHead'
-import { DEG, type Vec3 } from '../geometry/vec'
+import { DEG, type Vec3, cross, normalize, sub } from '../geometry/vec'
 import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
 import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
@@ -26,6 +26,8 @@ import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
 import { Mannequin } from './Mannequin'
+import { buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
+import type { NeckSkirt } from '../model/design'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import type { HeadRegions } from '../model/regions'
 import type { FurCheck } from '../pattern/buildPattern'
@@ -33,6 +35,8 @@ import type { FurCheck } from '../pattern/buildPattern'
 /** Fallback comb directions until the pattern's nap is known. */
 const HEAD_FLOW: Vec3 = HEAD_FUR_FLOW
 const EAR_FLOW: Vec3 = [0, 1, -0.25]
+/** The neck skirt's fur is combed down. */
+const SKIRT_FLOW: Vec3 = [0, -1, 0]
 
 /**
  * Shell-texture fur over a mesh: one instanced draw, one instance per shell.
@@ -198,29 +202,39 @@ function Part({
   wireframe,
   furPile,
   strands,
+  flow = EAR_FLOW,
+  ghost = false,
 }: {
   mesh: MeshArrays
   color?: string
   map?: Texture
   roughness?: number
   wireframe?: boolean
-  /** Ear fur pile (the ear surfaces are wound to face outward). */
+  /** Fur pile (the surface is wound to face outward). */
   furPile?: number
   /** Hair strands are drawn over this part: darken it. */
   strands?: boolean
+  /** Direction the fur is combed. */
+  flow?: Vec3
+  /** See-through, like the head in the Wearer view. */
+  ghost?: boolean
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
   return (
     <>
-      {furry && <FurShells mesh={mesh} color={color} flow={EAR_FLOW} length={furPile} pile={furPile} />}
+      {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} />}
       <mesh geometry={geom} castShadow userData={{ skin: true }}>
         <meshStandardMaterial
+          key={ghost ? 'ghost' : 'solid'}
           color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
           map={map ?? null}
           side={DoubleSide}
           roughness={roughness}
           wireframe={wireframe}
+          transparent={ghost}
+          opacity={ghost ? 0.38 : 1}
+          depthWrite={!ghost}
         />
       </mesh>
     </>
@@ -231,6 +245,36 @@ function shade(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16)
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k))
   return `rgb(${c[0]},${c[1]},${c[2]})`
+}
+
+/** Seam lines between the neck skirt pieces, just off the surface. */
+function SkirtSeams({ surface, pieces }: { surface: SkirtSurface; pieces: NeckSkirt['pieces'] }) {
+  const lines = useMemo(() => {
+    const off = (u: number, v: number): Vec3 => {
+      const p = surface.eval(u, v)
+      const a = surface.eval(u + 0.01, v)
+      const b = surface.eval(u, Math.min(1, v + 0.01))
+      const c = surface.eval(u, Math.max(0, v - 0.01))
+      const du = sub(a, p)
+      const n = normalize(cross(sub(b, c), du), [0, 0, 1])
+      return [p[0] + n[0] * 1.2, p[1] + n[1] * 1.2, p[2] + n[2] * 1.2]
+    }
+    // Every seam angle, the mirrored side pieces' included, once each.
+    const angles = new Map<number, number>()
+    for (const panel of skirtPanels(pieces))
+      for (const u of [panel.u0, panel.u1, -panel.u0, -panel.u1]) {
+        const w = Math.atan2(Math.sin(u), Math.cos(u))
+        angles.set(Math.round(w * 1000), w)
+      }
+    return [...angles.values()].map((u) => Array.from({ length: 41 }, (_, j) => off(u, j / 40)))
+  }, [surface, pieces])
+  return (
+    <>
+      {lines.map((pts, i) => (
+        <Line key={i} points={pts} color="#2b2b33" lineWidth={1.2} dashed dashSize={4} gapSize={3} />
+      ))}
+    </>
+  )
 }
 
 /** The floor under the mannequin's cut-off chest. */
@@ -247,21 +291,26 @@ const VIEWS: Record<CameraView, [number, number, number]> = {
   back: [-120, 160, -820],
 }
 
-function CameraRig() {
+/** Where the camera looks, and how far back it sits (1 = the head alone). */
+interface Framing {
+  drop: number
+  zoom: number
+}
+
+function CameraRig({ framing }: { framing: Framing }) {
   const { camera } = useThree()
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
   const cam = useStore((s) => s.camera)
-  const first = useRef(true)
+  const { drop, zoom } = framing
   useEffect(() => {
     const [x, y, z] = VIEWS[cam.view]
-    camera.position.set(x, y, z)
-    const target = new Vector3(0, 10, 40)
+    const target = new Vector3(0, 10 - drop, 40)
+    camera.position.set(x * zoom, (y - 10) * zoom + target.y, (z - 40) * zoom + 40)
     if (controls) {
       controls.target.copy(target)
       controls.update()
     } else camera.lookAt(target)
-    first.current = false
-  }, [cam, camera, controls])
+  }, [cam, camera, controls, drop, zoom])
   return null
 }
 
@@ -358,14 +407,31 @@ export default function Viewport({
   const earFur = (p: number) => (fur && !ghost ? p * earScale : undefined)
   const posed = usePosedSplit(mouthScene, angle, fluffy || realistic ? field : null)
   const headRest = useMemo(() => (realistic ? withFlow(scene.head, field) : null), [realistic, scene.head, field])
+  const skirtKey = JSON.stringify(design.skirt)
+  const editingSeams = !!seamEditor
+  const skirt = useMemo(() => {
+    if (!design.skirt.enabled || editingSeams) return null
+    const surface = buildSkirt(scene.model, design.skirt)
+    return surface && { surface, mesh: buildSkirtMesh(surface), hemY: surface.hemY }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene.model, skirtKey, editingSeams])
+  const skirtColor = design.skirt.color ?? design.colors.base
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
     return [
       ...heads.map((mesh) => ({ mesh, flow: HEAD_FLOW, textured: true })),
       ...[...scene.earsL, ...scene.earsR].map((e) => ({ mesh: e.mesh, flow: EAR_FLOW, color: e.color, pile: e.pile * earScale })),
+      ...(skirt ? [{ mesh: skirt.mesh, flow: SKIRT_FLOW, color: skirtColor, pile: design.fur.pile }] : []),
     ]
-  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale])
+  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, design.fur.pile])
+  // Frame the skirt too: look lower and stand back (rounded so small edits do not move the camera).
+  const framing = useMemo<Framing>(() => {
+    if (!skirt) return { drop: 0, zoom: 1 }
+    const below = Math.max(0, -scene.model.B - skirt.hemY)
+    return { drop: Math.round(below / 2 / 20) * 20, zoom: Math.round((1 + below / 600) * 10) / 10 }
+  }, [skirt, scene.model.B])
+  const floor = Math.min(ghost ? floorUnderWearer(scene) : -scene.model.B - 40, skirt ? skirt.hemY - 30 : Infinity)
   return (
     <Canvas
       shadows
@@ -409,12 +475,26 @@ export default function Viewport({
         {scene.earsR.map((e, i) => (
           <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
         ))}
+        {skirt && view.mode === 'fur' && (
+          <Part
+            mesh={skirt.mesh}
+            color={skirtColor}
+            wireframe={view.wireframe}
+            furPile={fur && !ghost ? design.fur.pile : undefined}
+            strands={realistic}
+            flow={SKIRT_FLOW}
+            ghost={ghost}
+          />
+        )}
+        {skirt && view.mode === 'fur' && view.showSeams && !fur && !realistic && !ghost && (
+          <SkirtSeams surface={skirt.surface} pieces={design.skirt.pieces} />
+        )}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
       </group>
-      <ContactShadows position={[0, ghost ? floorUnderWearer(scene) : -scene.model.B - 40, 0]} opacity={0.35} scale={900} blur={2.6} far={400} resolution={512} />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={250} maxDistance={2500} target={[0, 10, 40]} />
-      <CameraRig />
+      <ContactShadows position={[0, floor, 0]} opacity={0.35} scale={900} blur={2.6} far={400} resolution={512} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={250} maxDistance={2500} target={[0, 10 - framing.drop, 40]} />
+      <CameraRig framing={framing} />
     </Canvas>
   )
 }
