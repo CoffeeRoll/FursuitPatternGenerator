@@ -87,7 +87,12 @@ Face and Eyes only also bring the eyes closer together when the openings' inner 
 the wearer's eyes, and pick the change that gives the widest clear view straight ahead. They never
 pull an opening onto the muzzle or into the other eye (a bridge of at least 20 mm is kept between
 them): when moving the whole face would do that to large eyes, as on the toony ferret and otter,
-only the eyes move, and if nothing works the head is left as it is and the message says why. With
+only the eyes move, and if nothing works the head is left as it is and the message says why. A
+centre stripe (blaze) follows the eyes: when they move closer together it narrows (further apart,
+it widens), so seen from the front at the inner corners of the eyes it keeps its share of the
+space between them. It never changes by more than the eye spacing does, since a stripe has one
+width from nose to crown: eyes lowered beside a narrow muzzle would otherwise widen it over the
+forehead. The new width shows on the blaze's Width slider, and Undo puts it back with the eyes. With
 **Wearer** on, the straight-ahead sight lines are drawn in green (out through an opening) or red
 (stopped by the foam). The **Eyes** camera looks out of the head from between the wearer's eyes,
 with the eyes drawn as faint mesh; drag to look around. The check only looks through the eye

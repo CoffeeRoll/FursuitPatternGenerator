@@ -303,6 +303,19 @@ export function buildNeck(model: HeadModel): MultiPolygon {
 }
 
 // ---------------------------------------------------------- markings
+/** Half-width (degrees around the head) of a centre stripe at sizes 0 and 1. */
+export const STRIPE_WIDTH: readonly [number, number] = [3, 26]
+
+/** Centre stripe half-width (degrees) for a marking size. */
+export function stripeWidth(size: number): number {
+  return lerp(STRIPE_WIDTH[0], STRIPE_WIDTH[1], size)
+}
+
+/** The marking size that gives a centre stripe this half-width (degrees), within 0..1. */
+export function stripeSize(width: number): number {
+  return clamp((width - STRIPE_WIDTH[0]) / (STRIPE_WIDTH[1] - STRIPE_WIDTH[0]), 0, 1)
+}
+
 function both(ring: Ring): MultiPolygon {
   return [[ring], [mirrorRing(ring)]]
 }
@@ -353,7 +366,7 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
       return both(r)
     }
     case 'stripe': {
-      const w = lerp(3, 26, m.size) * DEG
+      const w = stripeWidth(m.size) * DEG
       const z2 = lerp(model.zStop - 0.2 * C, zB + 0.04 * span, m.extent)
       const taper = Math.max(12, 0.25 * C)
       const wf = (z: number) => w * Math.sqrt(smoothstep(z2, z2 + taper, z)) + 1e-4

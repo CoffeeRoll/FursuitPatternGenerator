@@ -712,6 +712,7 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
   const setParams = useStore((s) => s.setParams)
+  const updateMarking = useStore((s) => s.updateMarking)
   const showToast = useStore((s) => s.showToast)
   const v = fit?.vision
   const run = async () => {
@@ -752,11 +753,16 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
       checkpoint()
       const p = r.params
       setParams({ eyeHeight: p.eyeHeight, eyeSpacing: p.eyeSpacing, muzzleVertical: p.muzzleVertical, cheekHeight: p.cheekHeight })
+      for (const b of r.blaze) updateMarking(b.id, { size: b.size })
       const what = r.mode === 'face' ? 'face' : 'eyes'
       const parts: string[] = []
       if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
       if (r.spacing) parts.push(`${parts.length ? 'and set' : 'Set'} the eyes ${mmText(Math.abs(r.spacing))} ${r.spacing < 0 ? 'closer together' : 'further apart'}`)
       let msg = `${parts.join(' ')}.`
+      if (r.blaze.length) {
+        const was = before.markings.find((m) => m.id === r.blaze[0].id)?.size ?? r.blaze[0].size
+        msg += ` The blaze ${r.blaze[0].size < was ? 'narrowed' : 'widened'} to keep its place between the eyes.`
+      }
       if (mode === 'face' && r.mode === 'eyes') msg += ' Moving the whole face would have crowded the eyes onto the muzzle, so only the eyes moved.'
       msg += r.reached ? ' The wearer sees straight ahead now.' : ' The wearer still can’t see straight ahead; try larger eyes or moving the wearer.'
       if (r.limited) msg += ' A slider limit held it back.'
