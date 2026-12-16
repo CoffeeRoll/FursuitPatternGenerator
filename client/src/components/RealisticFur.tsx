@@ -5,6 +5,7 @@ import {
   Color,
   DoubleSide,
   DepthTexture,
+  Group,
   HalfFloatType,
   Matrix4,
   Mesh,
@@ -27,19 +28,31 @@ import type { Vec3 } from '../geometry/vec'
 import type { MeshArrays } from '../render/headGeometry'
 import type { ImageLike, StrandSet, StrandSource } from '../render/strands'
 import { generateStrandsAsync } from '../render/runStrands'
-import { buildStrandGeometry, makeStrandMaterial, type StrandLights } from '../render/strandMaterial'
-import { useStore, type RealisticQuality } from '../state/store'
+import { buildStrandChunks, makeStrandMaterial, type StrandLights } from '../render/strandMaterial'
+import { useStore, type RealisticQuality, type RenderStatus } from '../state/store'
 import { PILE_MAX } from '../model/design'
 
+/**
+ * Strand counts and refining passes. The render is a preview of the finished fur, not a
+ * photograph: these are enough to judge colour, length and nap.
+ */
 export const QUALITY: Record<RealisticQuality, { strands: number; samples: number; label: string }> = {
-  draft: { strands: 150_000, samples: 24, label: 'Draft' },
-  standard: { strands: 400_000, samples: 64, label: 'Standard' },
-  high: { strands: 1_000_000, samples: 128, label: 'High' },
+  draft: { strands: 75_000, samples: 16, label: 'Draft' },
+  standard: { strands: 150_000, samples: 32, label: 'Standard' },
+  high: { strands: 300_000, samples: 64, label: 'High' },
 }
-/** Strands drawn while the camera moves. */
-const PREVIEW_STRANDS = 120_000
+/** Strands drawn while the camera moves or the design is being edited. */
+const PREVIEW_STRANDS = 40_000
+/** Strands per draw call: a frame draws as many chunks as its time budget allows. */
+const CHUNK = 10_000
 /** Milliseconds the view must rest before refining starts. */
 const SETTLE_MS = 220
+/** Milliseconds after the last edit before refining starts again. */
+const EDIT_PAUSE_MS = 450
+/** Frame interval to aim for while refining (ms): the page keeps painting smoothly around it. */
+const FRAME_TARGET_MS = 30
+/** Size of the texture snapshot the strands take their colour and pile from. */
+const SNAPSHOT = 1024
 
 /** Same lights as the viewport's three.js lights, for the strand shader. */
 export const STRAND_LIGHTS: StrandLights = {
@@ -61,12 +74,22 @@ export interface FurSurface {
   lift?: number
 }
 
+/**
+ * A copy of a canvas texture for the strand worker, scaled down to at most SNAPSHOT pixels a
+ * side: strands only look up their root's colour and pile, and a smaller copy is much quicker
+ * to read back and hand over.
+ */
 function imageOf(tex: Texture): ImageLike | null {
   const img = tex.image as HTMLCanvasElement | undefined
-  if (!img || !('getContext' in img)) return null
-  const ctx = img.getContext('2d')
+  if (!img || !('getContext' in img) || !img.width || !img.height) return null
+  const k = Math.min(1, SNAPSHOT / Math.max(img.width, img.height))
+  const w = Math.max(1, Math.round(img.width * k))
+  const h = Math.max(1, Math.round(img.height * k))
+  const small = new OffscreenCanvas(w, h)
+  const ctx = small.getContext('2d', { willReadFrequently: true })
   if (!ctx) return null
-  const d = ctx.getImageData(0, 0, img.width, img.height)
+  ctx.drawImage(img, 0, 0, w, h)
+  const d = ctx.getImageData(0, 0, w, h)
   return { width: d.width, height: d.height, data: d.data }
 }
 
@@ -96,13 +119,19 @@ export function RealisticFur({
   quality: RealisticQuality
 }) {
   const setRender = useStore((s) => s.setRender)
-  const [set, setSet] = useState<StrandSet | null>(null)
   const q = QUALITY[quality]
+  // One request per change of the head, textures or quality; the strands are out of date
+  // (preview only) until a set grown for the current request arrives.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const request = useMemo(() => ({}), [surfaces, texture, furMask, version, q.strands, q.samples])
+  const [grown, setGrown] = useState<{ set: StrandSet; request: object } | null>(null)
+  const set = grown?.set ?? null
+  const stale = grown?.request !== request
 
-  // Build the strands in the background whenever the head, textures or quality change.
+  // Build the strands in the background whenever the head, textures or quality change,
+  // once the edits pause.
   useEffect(() => {
     let cancelled = false
-    setRender({ phase: 'building', samples: 0, target: q.samples })
     const h = window.setTimeout(() => {
       const color = imageOf(texture)
       const mask = imageOf(furMask)
@@ -112,38 +141,48 @@ export function RealisticFur({
           ? { mesh: s.mesh, flow: s.flow, colorImage: color, maskImage: mask, maskScale: PILE_MAX }
           : { mesh: s.mesh, flow: s.flow, color: hexToRgb(s.color ?? '#888888'), pile: s.pile ?? 0, lift: s.lift },
       )
-      generateStrandsAsync(sources, { maxStrands: q.strands, density: 12, seed: 7 })
+      generateStrandsAsync(sources, { maxStrands: q.strands, density: 12, seed: 7 }, [color.data.buffer, mask.data.buffer])
         .then((r) => {
-          if (!cancelled) setSet(r)
+          if (!cancelled && r) setGrown({ set: r, request })
         })
         .catch((e) => console.error('Strand build failed', e))
-    }, 250)
+    }, 300)
     return () => {
       cancelled = true
       window.clearTimeout(h)
     }
-  }, [surfaces, texture, furMask, version, q.strands, q.samples, setRender])
+  }, [request, surfaces, texture, furMask, q.strands])
+  useEffect(() => {
+    if (!set) setRender({ phase: 'building', samples: 0, target: q.samples })
+  }, [set, q.samples, setRender])
 
   useEffect(() => () => setRender({ phase: 'idle', samples: 0, strands: 0 }), [setRender])
 
   const strand = useMemo(() => makeStrandMaterial(STRAND_LIGHTS), [])
   useEffect(() => () => strand.material.dispose(), [strand])
-  const mesh = useMemo(() => {
+  const group = useMemo(() => {
     if (!set || !set.count) return null
-    const m = new Mesh(buildStrandGeometry(set), strand.material)
-    m.frustumCulled = false
-    m.userData.strands = set.count
-    return m
+    const g = new Group()
+    for (const geom of buildStrandChunks(set, CHUNK)) {
+      const m = new Mesh(geom, strand.material)
+      m.frustumCulled = false
+      // Kept out of the contact shadow and anything else that renders the scene's default layer.
+      m.layers.set(STRAND_LAYER)
+      m.visible = false
+      g.add(m)
+    }
+    g.userData.strands = set.count
+    return g
   }, [set, strand])
-  useEffect(() => () => mesh?.geometry.dispose(), [mesh])
+  useEffect(() => () => group?.children.forEach((m) => (m as Mesh).geometry.dispose()), [group])
   useEffect(() => {
-    if (mesh) setRender({ strands: mesh.userData.strands as number })
-  }, [mesh, setRender])
+    if (group) setRender({ strands: group.userData.strands as number })
+  }, [group, setRender])
 
   return (
     <>
-      {mesh && <primitive object={mesh} />}
-      {mesh && <Accumulator strands={mesh} uniforms={strand.uniforms} samples={q.samples} />}
+      {group && <primitive object={group} />}
+      {group && <Accumulator strands={group} uniforms={strand.uniforms} samples={q.samples} stale={stale} />}
     </>
   )
 }
@@ -189,9 +228,30 @@ void main() {
 }
 `
 
-function Accumulator({ strands, uniforms, samples }: { strands: Mesh; uniforms: ReturnType<typeof makeStrandMaterial>['uniforms']; samples: number }) {
+/** three.js layer of the strand meshes: drawn by the viewport camera, skipped by the contact shadow. */
+export const STRAND_LAYER = 1
+
+/**
+ * Progressive render: each pass draws every strand with a slightly jittered camera into a
+ * multisampled frame, and the passes are averaged. A pass is spread over as many frames as it
+ * takes to stay within FRAME_TARGET_MS a frame (a few chunks of strands each), so the page and
+ * its controls keep painting smoothly while the fur refines. While the camera moves, the
+ * design is being edited or new strands are on their way, a light preview is drawn instead.
+ */
+function Accumulator({
+  strands,
+  uniforms,
+  samples,
+  stale,
+}: {
+  strands: Group
+  uniforms: ReturnType<typeof makeStrandMaterial>['uniforms']
+  samples: number
+  /** The strands are out of date and new ones are being grown: preview only. */
+  stale: boolean
+}) {
   const setRender = useStore((s) => s.setRender)
-  const { gl } = useThree()
+  const { gl, invalidate } = useThree()
   const tools = useMemo(() => {
     const make = (msaa: number) =>
       new WebGLRenderTarget(1, 1, { type: HalfFloatType, format: RGBAFormat, samples: msaa, depthBuffer: msaa > 0 })
@@ -242,21 +302,56 @@ function Accumulator({ strands, uniforms, samples }: { strands: Mesh; uniforms: 
     [tools],
   )
 
+  // three.js tells the GPU it may discard a multisampled frame's colour once it has been
+  // resolved; a pass drawn over several frames needs it kept, so skip that hint meanwhile.
+  const keepFrame = useRef(false)
+  useEffect(() => {
+    const ctx = gl.getContext() as WebGL2RenderingContext
+    if (typeof ctx.invalidateFramebuffer !== 'function') return
+    const original = ctx.invalidateFramebuffer
+    ctx.invalidateFramebuffer = function (target: GLenum, attachments: Iterable<GLenum>) {
+      if (keepFrame.current) return
+      original.call(this, target, attachments)
+    }
+    return () => {
+      ctx.invalidateFramebuffer = original
+    }
+  }, [gl])
+
+  // Design edits pause the refining until they settle.
+  const lastEdit = useRef(0)
+  useEffect(
+    () =>
+      useStore.subscribe((now, prev) => {
+        if (now.design !== prev.design) lastEdit.current = performance.now()
+      }),
+    [],
+  )
+
   const st = useRef({
+    /** Passes averaged so far. */
     n: 0,
+    /** Chunks of the current pass drawn so far. */
+    c: 0,
+    /** Strands to draw a frame (adapts to the frame rate). */
+    budget: 30_000,
+    lastWorkAt: 0,
     view: new Matrix4(),
     proj: new Matrix4(),
     w: 0,
     h: 0,
     changedAt: 0,
-    shadowFor: null as Mesh | null,
+    shadowFor: null as Group | null,
     statusAt: 0,
+    wake: 0,
   })
-  // new strands: start again
+  // new strands or settings: start again
   useEffect(() => {
     st.current.n = 0
-    st.current.changedAt = performance.now()
-  }, [strands, samples])
+    st.current.c = 0
+    invalidate()
+  }, [strands, samples, stale, invalidate])
+  useEffect(() => () => window.clearTimeout(st.current.wake), [])
 
   useFrame(({ scene, camera }) => {
     const s = st.current
@@ -264,18 +359,30 @@ function Accumulator({ strands, uniforms, samples }: { strands: Mesh; uniforms: 
     const w = size.x
     const h = size.y
     const now = performance.now()
+    camera.layers.enable(STRAND_LAYER)
     if (w !== s.w || h !== s.h || !s.view.equals(camera.matrixWorld) || !s.proj.equals(camera.projectionMatrix)) {
       s.w = w
       s.h = h
       s.view.copy(camera.matrixWorld)
       s.proj.copy(camera.projectionMatrix)
       s.n = 0
+      s.c = 0
       s.changedAt = now
       for (const t of [tools.frame, ...tools.acc]) t.setSize(w, h)
     }
-    const geom = strands.geometry as unknown as { instanceCount: number }
-    const total = strands.userData.strands as number
+    const chunks = strands.children as Mesh[]
+    const show = (from: number, to: number) => chunks.forEach((m, i) => (m.visible = i >= from && i < to))
     uniforms.uPixel.value = 2 / (camera.projectionMatrix.elements[5] * h)
+    const status = (phase: RenderStatus['phase'], force = false) => {
+      if (force || now - s.statusAt > 200) {
+        setRender({ phase, samples: s.n, target: samples })
+        s.statusAt = now
+      }
+    }
+    const wakeAt = (t: number) => {
+      window.clearTimeout(s.wake)
+      s.wake = window.setTimeout(() => invalidate(), Math.max(0, t - performance.now()) + 5)
+    }
 
     // key-light shadow of the head, ears and muzzle, redrawn for new strands
     if (s.shadowFor !== strands) {
@@ -284,39 +391,71 @@ function Accumulator({ strands, uniforms, samples }: { strands: Mesh; uniforms: 
     }
 
     const moving = now - s.changedAt < SETTLE_MS
-    if (moving) {
-      geom.instanceCount = Math.min(total, PREVIEW_STRANDS)
+    const editing = now - lastEdit.current < EDIT_PAUSE_MS
+    if (moving || editing || stale) {
+      // A light preview straight to the screen; refining starts again once things settle.
+      show(0, Math.ceil(PREVIEW_STRANDS / CHUNK))
       uniforms.uMinPx.value = 1
       gl.setRenderTarget(null)
       gl.render(scene, camera)
-      if (now - s.statusAt > 200) {
-        setRender({ phase: 'moving', samples: 0, target: samples })
-        s.statusAt = now
-      }
+      show(0, 0)
+      s.n = 0
+      s.c = 0
+      s.lastWorkAt = 0
+      status(editing ? 'editing' : stale ? 'building' : 'moving', true)
+      // look again once the edit or move is over (new strands wake us themselves)
+      if (editing || moving) wakeAt(Math.max(s.changedAt + SETTLE_MS, lastEdit.current + EDIT_PAUSE_MS))
       return
     }
+    if (s.n >= samples) return // done: the average stays on screen
 
-    if (s.n < samples) {
-      geom.instanceCount = total
-      uniforms.uMinPx.value = 0.35
-      const persp = camera as { setViewOffset?: (...a: number[]) => void; clearViewOffset?: () => void }
-      const jx = s.n === 0 ? 0 : halton(s.n + 1, 2) - 0.5
-      const jy = s.n === 0 ? 0 : halton(s.n + 1, 3) - 0.5
-      persp.setViewOffset?.(w, h, jx, jy, w, h)
-      // render with a transparent background so the average can be laid over the page colour
+    // Adapt the work per frame to the frame rate.
+    if (s.lastWorkAt) {
+      const dt = now - s.lastWorkAt
+      if (dt > FRAME_TARGET_MS * 1.5) s.budget = Math.max(CHUNK, s.budget * 0.7)
+      else if (dt < FRAME_TARGET_MS * 0.8) s.budget = Math.min(chunks.length * CHUNK, s.budget * 1.25)
+    }
+    s.lastWorkAt = now
+    const k = Math.max(1, Math.round(s.budget / CHUNK))
+    const from = s.c
+    const to = Math.min(chunks.length, from + k)
+
+    uniforms.uMinPx.value = 0.35
+    const persp = camera as { setViewOffset?: (...a: number[]) => void; clearViewOffset?: () => void }
+    const jx = s.n === 0 ? 0 : halton(s.n + 1, 2) - 0.5
+    const jy = s.n === 0 ? 0 : halton(s.n + 1, 3) - 0.5
+    persp.setViewOffset?.(w, h, jx, jy, w, h)
+    keepFrame.current = true
+    gl.setRenderTarget(tools.frame)
+    if (from === 0) {
+      // first slice: the head and everything else, with a transparent background so the
+      // average can be laid over the page colour
+      show(0, to)
       const bg = scene.background
       scene.background = null
       const clear = gl.getClearAlpha()
       gl.setClearAlpha(0)
-      gl.setRenderTarget(tools.frame)
       gl.clear()
       gl.render(scene, camera)
       gl.setClearAlpha(clear)
       scene.background = bg
-      persp.clearViewOffset?.()
-      // keep the unjittered matrix for change detection
-      s.proj.copy(camera.projectionMatrix)
+    } else {
+      // later slices: just more strands over what is there
+      show(from, to)
+      const auto = gl.autoClear
+      gl.autoClear = false
+      gl.render(strands, camera)
+      gl.autoClear = auto
+    }
+    show(0, 0)
+    keepFrame.current = false
+    persp.clearViewOffset?.()
+    // keep the unjittered matrix for change detection
+    s.proj.copy(camera.projectionMatrix)
+    s.c = to
 
+    if (s.c >= chunks.length) {
+      // the pass is complete: fold it into the average and show that
       const [prev, next] = tools.acc
       tools.blend.uniforms.tPrev.value = prev.texture
       tools.blend.uniforms.tCur.value = tools.frame.texture
@@ -326,19 +465,18 @@ function Accumulator({ strands, uniforms, samples }: { strands: Mesh; uniforms: 
       gl.render(tools.quadScene, tools.quadCam)
       tools.acc = [next, prev]
       s.n++
-      if (now - s.statusAt > 150 || s.n === samples) {
-        setRender({ phase: s.n === samples ? 'done' : 'refining', samples: s.n, target: samples })
-        s.statusAt = now
-      }
+      s.c = 0
+      const bgColor = scene.background instanceof Color ? scene.background : new Color('#eef0f4')
+      tools.display.uniforms.tAcc.value = tools.acc[0].texture
+      ;(tools.display.uniforms.uBackground.value as Color).copy(bgColor).convertSRGBToLinear()
+      tools.quad.material = tools.display
+      gl.setRenderTarget(null)
+      gl.render(tools.quadScene, tools.quadCam)
     }
-
-    // show the average
-    const bgColor = scene.background instanceof Color ? scene.background : new Color('#eef0f4')
-    tools.display.uniforms.tAcc.value = tools.acc[0].texture
-    ;(tools.display.uniforms.uBackground.value as Color).copy(bgColor).convertSRGBToLinear()
-    tools.quad.material = tools.display
+    // Until the first pass is complete the preview stays on screen (the canvas keeps its image).
     gl.setRenderTarget(null)
-    gl.render(tools.quadScene, tools.quadCam)
+    status(s.n >= samples ? 'done' : 'refining', s.n >= samples)
+    if (s.n < samples) invalidate()
   }, 1)
 
   return null

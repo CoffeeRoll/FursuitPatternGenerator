@@ -127,6 +127,19 @@ const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
 const NW = 220
 const NT = 121
 
+/**
+ * The ray-marched part of a head model: the costly bit of building one. Built in a worker and
+ * passed back, it lets the main thread rebuild the same model in a fraction of the time.
+ */
+export interface HeadTables {
+  zFront: number
+  zBack: number
+  rT: Float64Array
+  cyT: Float64Array
+  gwT: Float64Array
+  ghT: Float64Array
+}
+
 export class HeadModel {
   readonly p: HeadParams
   // Cranium
@@ -186,7 +199,8 @@ export class HeadModel {
   /** Where the seam behind the muzzle meets the mouth line (at or behind the mouth corner). */
   readonly zSeamCorner: number
 
-  constructor(params: HeadParams) {
+  /** `tables`, when given, must come from a model with the same params (see `tables`). */
+  constructor(params: HeadParams, tables?: HeadTables) {
     const p = params
     this.p = p
     this.A = p.headWidth / 2
@@ -286,16 +300,26 @@ export class HeadModel {
 
     // ----- Extent along Z -----
     const field: Field = (x, y, z) => this.field(x, y, z)
-    const ySpan = this.B + Math.max(0, p.jawDrop) + 160
-    this.zFront = this.extremeZ(field, this.zTip0 + p.noseProtrusion + 80, -1, this.noseY, ySpan)
-    this.zBack = this.extremeZ(field, -this.C - 80, 1, 0, ySpan)
+    if (tables) {
+      if (tables.rT.length !== NW * NT || tables.cyT.length !== NW) throw new Error('Head tables do not match this build')
+      this.zFront = tables.zFront
+      this.zBack = tables.zBack
+      this.rT = tables.rT
+      this.cyT = tables.cyT
+      this.gwT = tables.gwT
+      this.ghT = tables.ghT
+    } else {
+      const ySpan = this.B + Math.max(0, p.jawDrop) + 160
+      this.zFront = this.extremeZ(field, this.zTip0 + p.noseProtrusion + 80, -1, this.noseY, ySpan)
+      this.zBack = this.extremeZ(field, -this.C - 80, 1, 0, ySpan)
 
-    // ----- Ray table -----
-    this.rT = new Float64Array(NW * NT)
-    this.cyT = new Float64Array(NW)
-    this.gwT = new Float64Array(NW)
-    this.ghT = new Float64Array(NW)
-    this.buildTable(field)
+      // ----- Ray table -----
+      this.rT = new Float64Array(NW * NT)
+      this.cyT = new Float64Array(NW)
+      this.gwT = new Float64Array(NW)
+      this.ghT = new Float64Array(NW)
+      this.buildTable(field)
+    }
 
     // ----- Arc length table -----
     const N = 900
@@ -348,6 +372,11 @@ export class HeadModel {
     // The seam behind the muzzle comes down to the mouth line further back, where the
     // muzzle meets the cheek.
     this.zSeamCorner = Math.min(clamp(zSeam + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
+  }
+
+  /** The ray-marched tables, to rebuild this model elsewhere with `new HeadModel(params, tables)`. */
+  get tables(): HeadTables {
+    return { zFront: this.zFront, zBack: this.zBack, rT: this.rT, cyT: this.cyT, gwT: this.gwT, ghT: this.ghT }
   }
 
   // ------------------------------------------------------------ volumes

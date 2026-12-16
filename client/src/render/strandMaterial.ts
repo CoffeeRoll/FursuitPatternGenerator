@@ -14,12 +14,8 @@ import type { StrandSet } from './strands'
 /** Segments per strand ribbon. */
 export const STRAND_SEGMENTS = 10
 
-/**
- * One ribbon template (a strip of STRAND_SEGMENTS quads) drawn once per
- * strand. aT runs from root (0) to tip (1); aSide is the ribbon edge.
- */
-export function buildStrandGeometry(set: StrandSet): InstancedBufferGeometry {
-  const g = new InstancedBufferGeometry()
+/** The ribbon template shared by every strand chunk: a strip of STRAND_SEGMENTS quads. */
+function ribbonTemplate() {
   const rows = STRAND_SEGMENTS + 1
   const t = new Float32Array(rows * 2)
   const side = new Float32Array(rows * 2)
@@ -33,19 +29,42 @@ export function buildStrandGeometry(set: StrandSet): InstancedBufferGeometry {
     const a = i * 2
     index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
   }
-  g.setIndex(index)
-  g.setAttribute('aT', new BufferAttribute(t, 1))
-  g.setAttribute('aSide', new BufferAttribute(side, 1))
-  // A position attribute is required by three.js (bounds, draw range); the shader ignores it.
-  g.setAttribute('position', new BufferAttribute(new Float32Array(rows * 2 * 3), 3))
-  g.setAttribute('iRoot', new InstancedBufferAttribute(set.root, 3))
-  g.setAttribute('iNormal', new InstancedBufferAttribute(set.normal, 3))
-  g.setAttribute('iComb', new InstancedBufferAttribute(set.comb, 3))
-  g.setAttribute('iColor', new InstancedBufferAttribute(set.color, 3))
-  g.setAttribute('iClump', new InstancedBufferAttribute(set.clump, 3))
-  g.setAttribute('iParams', new InstancedBufferAttribute(set.params, 4))
-  g.instanceCount = set.count
-  return g
+  return {
+    index: new BufferAttribute(new Uint16Array(index), 1),
+    aT: new BufferAttribute(t, 1),
+    aSide: new BufferAttribute(side, 1),
+    // A position attribute is required by three.js (bounds, draw range); the shader ignores it.
+    position: new BufferAttribute(new Float32Array(rows * 2 * 3), 3),
+  }
+}
+
+/**
+ * The strands, drawn as one ribbon template (a strip of STRAND_SEGMENTS quads; aT runs from
+ * root (0) to tip (1), aSide is the ribbon edge) per strand, split into geometries of at most `chunk` strands each, so a frame can draw
+ * part of them. Strands are in random order, so every chunk (and any run of chunks from the
+ * first) is an even sample of the whole coat. The ribbon template is shared.
+ */
+export function buildStrandChunks(set: StrandSet, chunk: number): InstancedBufferGeometry[] {
+  const tpl = ribbonTemplate()
+  const out: InstancedBufferGeometry[] = []
+  for (let a = 0; a < set.count; a += chunk) {
+    const b = Math.min(set.count, a + chunk)
+    const g = new InstancedBufferGeometry()
+    g.setIndex(tpl.index)
+    g.setAttribute('aT', tpl.aT)
+    g.setAttribute('aSide', tpl.aSide)
+    g.setAttribute('position', tpl.position)
+    const part = (arr: Float32Array, k: number) => new InstancedBufferAttribute(arr.subarray(a * k, b * k), k)
+    g.setAttribute('iRoot', part(set.root, 3))
+    g.setAttribute('iNormal', part(set.normal, 3))
+    g.setAttribute('iComb', part(set.comb, 3))
+    g.setAttribute('iColor', part(set.color, 3))
+    g.setAttribute('iClump', part(set.clump, 3))
+    g.setAttribute('iParams', part(set.params, 4))
+    g.instanceCount = b - a
+    out.push(g)
+  }
+  return out
 }
 
 const vertexShader = /* glsl */ `

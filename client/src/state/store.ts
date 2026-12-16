@@ -67,7 +67,7 @@ export type RealisticQuality = 'draft' | 'standard' | 'high'
 
 /** Progress of the realistic fur render (not saved). */
 export interface RenderStatus {
-  phase: 'idle' | 'building' | 'moving' | 'refining' | 'done'
+  phase: 'idle' | 'building' | 'moving' | 'editing' | 'refining' | 'done'
   samples: number
   target: number
   strands: number

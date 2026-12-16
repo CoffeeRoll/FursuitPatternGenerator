@@ -1,34 +1,17 @@
+import { latestWins } from '../workers/latestWins'
 import type { StrandOptions, StrandSet, StrandSource } from './strands'
 
-let worker: Worker | null = null
-let seq = 0
-const pending = new Map<number, { resolve: (s: StrandSet) => void; reject: (e: Error) => void }>()
+const run = latestWins<{ sources: StrandSource[]; opts: StrandOptions }, StrandSet>(
+  () => new Worker(new URL('../workers/strands.worker.ts', import.meta.url), { type: 'module' }),
+  'Strand',
+)
 
-function getWorker(): Worker {
-  if (!worker) {
-    worker = new Worker(new URL('../workers/strands.worker.ts', import.meta.url), { type: 'module' })
-    worker.onmessage = (e: MessageEvent<{ id: number; set?: StrandSet; error?: string }>) => {
-      const p = pending.get(e.data.id)
-      if (!p) return
-      pending.delete(e.data.id)
-      if (e.data.error) p.reject(new Error(e.data.error))
-      else p.resolve(e.data.set!)
-    }
-    worker.onerror = (e) => {
-      for (const p of pending.values()) p.reject(new Error(e.message || 'Strand worker failed'))
-      pending.clear()
-      worker?.terminate()
-      worker = null
-    }
-  }
-  return worker
-}
-
-/** Builds the hair strands in a web worker. */
-export function generateStrandsAsync(sources: StrandSource[], opts: StrandOptions): Promise<StrandSet> {
-  const id = ++seq
-  return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject })
-    getWorker().postMessage({ id, sources, opts })
-  })
+/**
+ * Builds the hair strands in a web worker. Only the newest request matters: one still waiting
+ * when another comes in is dropped (it resolves to null), and a result that is already out of
+ * date when it arrives resolves to null too. `transfer` lists buffers to hand to the worker
+ * without copying (the caller must not use them afterwards).
+ */
+export function generateStrandsAsync(sources: StrandSource[], opts: StrandOptions, transfer: Transferable[] = []): Promise<StrandSet | null> {
+  return run({ sources, opts }, transfer)
 }

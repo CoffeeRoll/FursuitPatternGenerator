@@ -10,6 +10,7 @@ import { computeFit, type FitReport } from '../model/fit'
 import { buildMouth, type MouthGeometry } from '../model/mouth'
 import { buildMouthParts, type MouthPart } from '../render/mouthGeometry'
 import { buildSplitHead, type SplitHead } from '../render/splitHead'
+import { buildHeadAsync } from '../render/runHead'
 
 export interface HeadScene {
   model: HeadModel
@@ -31,10 +32,22 @@ export interface MouthScene {
   split: SplitHead | null
 }
 
+interface BuiltHead {
+  key: string
+  model: HeadModel
+  head: MeshArrays
+}
+
+function buildHeadNow(key: string, params: Design['params']): BuiltHead {
+  const model = new HeadModel(params)
+  return { key, model, head: buildHeadMesh(model) }
+}
+
 /**
- * Builds everything the 3D view needs. Geometry follows every slider tick;
- * the painted texture (seams, markings) is rebuilt shortly after edits settle
- * because the polygon work is heavier.
+ * Builds everything the 3D view needs. The head itself is ray-marched in a web worker (the
+ * newest settings win), so dragging a slider never waits on it; the main thread only rebuilds
+ * the model from the worker's tables. The painted texture (seams, markings) is rebuilt shortly
+ * after edits settle because the polygon work is heavier.
  */
 export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null, colors = false) {
   const deferred = useDeferredValue(design)
@@ -47,9 +60,31 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const { enabled: hairOn, style: hairStyle, size: hairSize, width: hairWidth, offset: hairOffset, side: hairSide } = deferred.hair
   const hairKey = hairOn ? JSON.stringify([hairStyle, hairSize, hairWidth, hairOffset, hairSide]) : ''
 
+  const [built, setBuilt] = useState<BuiltHead>(() => buildHeadNow(paramsKey, deferred.params))
+  const wanted = useRef(paramsKey)
+  useEffect(() => {
+    wanted.current = paramsKey
+    if (built.key === paramsKey) return
+    const params = deferred.params
+    const fallback = () => {
+      if (wanted.current === paramsKey) setBuilt(buildHeadNow(paramsKey, params))
+    }
+    if (typeof Worker === 'undefined') {
+      fallback()
+      return
+    }
+    buildHeadAsync(params).then(
+      (r) => r && wanted.current === paramsKey && setBuilt({ key: paramsKey, model: new HeadModel(params, r.tables), head: r.head }),
+      (e) => {
+        console.error('Head worker failed, building here', e)
+        fallback()
+      },
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramsKey])
+
   const scene = useMemo<HeadScene>(() => {
-    const model = new HeadModel(deferred.params)
-    const head = buildHeadMesh(model)
+    const { model, head } = built
     const eye = buildEyeMesh(model, deferred.features.eyeStyle)
     return {
       model,
@@ -63,7 +98,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
       earsR: buildEarParts(model, deferred, 'right').map((e) => ({ ...e, mesh: mirrorX(e.mesh) })),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramsKey, markingsKey, furKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
+  }, [built, markingsKey, furKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
 
   const [regions, setRegions] = useState<HeadRegions | null>(null)
   const [mouthScene, setMouthScene] = useState<MouthScene | null>(null)

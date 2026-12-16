@@ -38,11 +38,13 @@ can still be changed afterwards. **Lower taper** (Head) and **Definition** (Chee
 sliders that make the most difference between them.
 
 The 3D view renders the head with fur: **Fluffy** (on by default in Fur view) is a quick preview
-that follows every slider; **Realistic** draws hundreds of thousands of individual hair strands and
-refines the picture over many frames while the view is still (moving the camera shows a lighter
-preview). Pick Draft, Standard or High quality in the panel that appears, and **Save image** to
-download a PNG. Realistic is slow on purpose: on a typical graphics card a Standard render takes a
-few seconds to settle, longer on integrated graphics. The
+that follows every slider; **Realistic** draws individual hair strands and refines the picture over
+many frames while the view is still. Moving the camera or editing the design shows a lighter
+preview, and refining starts again once you stop. Pick Draft (75,000 strands), Standard (150,000)
+or High (300,000) in the panel that appears, and **Save image** to download a PNG. It is meant to
+give an idea of the finished head, not a photo: on a typical graphics card a Standard render takes
+a few seconds to settle, longer on integrated graphics. The page stays responsive while it
+refines. The
 pile length is saved with the design: set the base pile with the **Pile** slider in the toolbar or
 in the **Fur** section of the Colours tab. Each marking can have its own pile (**Own pile length**),
 e.g. a long cheek ruff on a short-pile head; ear tips use their marking's pile. With **Trim muzzle &
@@ -259,7 +261,7 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
   state/      editor state (zustand) and saved designs (browser local storage)
-  workers/    pattern, printout, print and fit jobs run in Web Workers
+  workers/    head, strand, pattern, printout, print and fit jobs run in Web Workers
 ```
 
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
@@ -268,7 +270,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    ellipsoids. They are joined with a smooth union whose blend radius is largest at the stop, so the
    muzzle grows out of the face instead of being stuck on. The volume is sampled into a table of
    rays (angle around, position front to back) and read back with bicubic interpolation, so the
-   surface is smooth everywhere. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
+   surface is smooth everywhere. Ray-marching that table is most of the work, so in the editor a
+   web worker does it (only the newest slider value counts) and the page rebuilds the model from
+   the finished table. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
    along the surface normal on top of that. All slider values are in millimetres of the finished
    head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
    width), a rounded cranium and ears high on the top corners of the head.
@@ -320,9 +324,14 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    lighting with a white primary and a tinted secondary highlight, darkening toward the roots
    (light reaches less deep into the coat), soft shading from the head on the side away from each
    light, a shadow map of the head and ears from the key light, and some light through the tips
-   when back-lit. Strands are thinner than a pixel, so the picture is the average of many frames,
+   when back-lit. Strands are thinner than a pixel, so the picture is the average of many passes,
    each with the camera nudged by a fraction of a pixel (Halton sequence), accumulated in a
-   half-float buffer: that gives smooth coverage instead of aliased lines.
+   half-float buffer: that gives smooth coverage instead of aliased lines. The strands are split
+   into chunks of 10,000, and each frame draws only as many chunks as fit in about 30 ms (adjusted
+   to the frame rate), so a pass may take several frames and the page keeps responding. The view
+   is only redrawn when something changes (camera, design, refining), not every frame.
+   While the design is being edited, and until the new strands arrive, the first 40,000 strands
+   are drawn straight to the screen and refining waits.
 8. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume

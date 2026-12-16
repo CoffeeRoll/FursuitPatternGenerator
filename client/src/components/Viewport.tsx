@@ -348,7 +348,7 @@ const FOV = 32
 const EYES_FOV = 80
 
 function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
-  const { camera } = useThree()
+  const { camera, invalidate } = useThree()
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
   const cam = useStore((s) => s.camera)
   const { drop, zoom } = framing
@@ -372,7 +372,19 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
       controls.target.copy(target)
       controls.update()
     } else camera.lookAt(target)
-  }, [cam, camera, controls, drop, zoom, ex, ey, ez])
+    invalidate()
+  }, [cam, camera, controls, drop, zoom, ex, ey, ez, invalidate])
+  return null
+}
+
+/**
+ * The canvas draws on demand: three.js objects that React updates ask for a frame themselves,
+ * but painted textures and meshes refilled in place do not, so ask for one after every render
+ * of the viewport.
+ */
+function RedrawOnChange() {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => invalidate())
   return null
 }
 
@@ -565,7 +577,9 @@ export default function Viewport({
   return (
     <Canvas
       shadows
-      dpr={realistic ? [1, 2] : fur ? [1, 1.5] : [1, 2]}
+      dpr={realistic || fur ? [1, 1.5] : [1, 2]}
+      // Draw only when something changed (the camera, the design, a texture), not every frame.
+      frameloop="demand"
       camera={{ position: VIEWS['three-quarter'], fov: FOV, near: 5, far: 6000 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
     >
@@ -661,6 +675,7 @@ export default function Viewport({
         target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40]}
       />
       <CameraRig framing={framing} eyes={eyesAt} />
+      <RedrawOnChange />
     </Canvas>
   )
 }

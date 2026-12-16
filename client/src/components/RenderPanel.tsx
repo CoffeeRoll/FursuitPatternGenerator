@@ -13,11 +13,13 @@ export function RenderPanel() {
       ? 'Growing strands…'
       : render.phase === 'moving'
         ? 'Preview — hold still to refine'
-        : render.phase === 'refining'
-          ? `Refining ${render.samples} / ${render.target}`
-          : render.phase === 'done'
-            ? 'Done'
-            : ''
+        : render.phase === 'editing'
+          ? 'Preview — refines when you stop editing'
+          : render.phase === 'refining'
+            ? `Refining ${render.samples} / ${render.target}`
+            : render.phase === 'done'
+              ? 'Done'
+              : ''
   const save = () => {
     const canvas = document.querySelector<HTMLCanvasElement>('.viewport canvas')
     if (!canvas) return
