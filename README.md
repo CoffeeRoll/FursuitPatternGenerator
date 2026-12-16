@@ -156,13 +156,19 @@ npm run dev          # http://localhost:5173 with hot reload
 ```
 
 Build the static site with the build script. It installs the packages, lints, runs the tests and
-builds into `client/dist`; add `--skip-tests` (`-SkipTests` on Windows) to only install and build:
+builds into `client/dist`. Add `--skip-tests` (`-SkipTests` on Windows) to only install and build,
+and `--serve` (`-Serve`) to then serve the built site at http://localhost:4173 and open it:
 
 ```bash
 ./build.sh                       # macOS, Linux, Git Bash
+./build.sh --serve
 .\build.ps1                      # Windows PowerShell
-cd client && npm run preview     # serve client/dist locally to try it
+.\build.ps1 -Serve
 ```
+
+The built site has to be opened through a web server (`--serve`, `cd client && npm run preview`,
+or a static host). Opening `client/dist/index.html` straight from disk shows a blank page, because
+browsers block the app's scripts on `file://` pages.
 
 If Windows refuses to run the script ("running scripts is disabled on this system"), run it as
 `powershell -ExecutionPolicy Bypass -File .\build.ps1`.

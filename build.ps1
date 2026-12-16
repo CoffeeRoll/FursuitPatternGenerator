@@ -2,10 +2,11 @@
 #
 #   .\build.ps1             install packages, lint, test and build
 #   .\build.ps1 -SkipTests  install packages and build only
+#   .\build.ps1 -Serve      build, then serve the site locally and open it in the browser
 #
-# Requires Node 20+. Serve client/dist from any static host, or preview it with
-# `cd client; npm run preview`.
-param([switch]$SkipTests)
+# Requires Node 20+. Serve client/dist from any static host. Opening client\dist\index.html
+# straight from disk does not work: browsers block the app's scripts on file:// pages.
+param([switch]$SkipTests, [switch]$Serve)
 $ErrorActionPreference = 'Stop'
 
 function Invoke-Step([string]$Title, [string[]]$NpmArgs) {
@@ -27,6 +28,10 @@ try {
   }
   Invoke-Step 'Building' @('run', 'build')
   Write-Host '==> Done: the site is in client\dist'
+  if ($Serve) {
+    Write-Host '==> Serving at http://localhost:4173 (Ctrl+C to stop)'
+    & npm run preview -- --port 4173 --open
+  }
 }
 finally {
   Pop-Location
