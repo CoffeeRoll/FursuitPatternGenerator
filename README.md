@@ -155,19 +155,23 @@ npm install
 npm run dev          # http://localhost:5173 with hot reload
 ```
 
-Build and preview the static site:
+Build the static site with the build script. It installs the packages, lints, runs the tests and
+builds into `client/dist`; add `--skip-tests` (`-SkipTests` on Windows) to only install and build:
 
 ```bash
-cd client
-npm run build        # writes client/dist
-npm run preview      # serves client/dist locally
+./build.sh                       # macOS, Linux, Git Bash
+.\build.ps1                      # Windows PowerShell
+cd client && npm run preview     # serve client/dist locally to try it
 ```
+
+If Windows refuses to run the script ("running scripts is disabled on this system"), run it as
+`powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 
 `client/dist` can be served from any static host and from any folder, since asset paths are
 relative. In Visual Studio or VS Code, open the `client` folder and run the `dev` script.
 
-**GitHub Pages:** `.github/workflows/pages.yml` lints, tests, builds and deploys the site on every
-push to `main`. Turn it on once in the repository's **Settings > Pages > Build and deployment >
+**GitHub Pages:** `.github/workflows/pages.yml` runs `build.sh` and deploys the site on every push
+to `main`. Turn it on once in the repository's **Settings > Pages > Build and deployment >
 Source: GitHub Actions**. The site is then at `https://<owner>.github.io/<repository>/`.
 
 Tests:
