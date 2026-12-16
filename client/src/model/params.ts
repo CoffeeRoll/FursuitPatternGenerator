@@ -41,6 +41,13 @@ export interface HeadParams {
   eyeHeight: number
   eyeTilt: number
   eyeAlmond: number
+  eyeTeardrop: number
+  eyeInnerCorner: number
+  eyeOuterCorner: number
+  eyeUpperLid: number
+  eyeLowerLid: number
+  eyeUpperPeak: number
+  eyeLowerPeak: number
   eyeDepth: number
   irisSize: number
   browRidge: number
@@ -154,7 +161,14 @@ export const PARAM_DEFS: ParamDef[] = [
   d('eyeSpacing', 'Spacing', 'eyes', 40, 220, 134, 1, 'mm', 'Distance between eye centres (front view)'),
   d('eyeHeight', 'Height', 'eyes', -40, 100, 32, 1, 'mm', 'Eye centre height (front view)'),
   d('eyeTilt', 'Tilt', 'eyes', -30, 45, 6, 0.5, 'deg', 'Positive raises the outer corner'),
-  d('eyeAlmond', 'Almond shape', 'eyes', 0, 1, 0.15, 0.01),
+  d('eyeAlmond', 'Corners', 'eyes', -0.6, 1, 0.15, 0.01, undefined, 'Low = rounded-square, 0 = oval, high = pointed almond'),
+  d('eyeTeardrop', 'Teardrop', 'eyes', -1, 1, 0, 0.01, undefined, 'Positive points the inner corner and rounds the outer one; negative the other way round'),
+  d('eyeInnerCorner', 'Inner corner height', 'eyes', -0.8, 0.8, 0, 0.01, undefined, 'Raises (+) or lowers (−) the corner by the nose, as a fraction of the eye’s half-height'),
+  d('eyeOuterCorner', 'Outer corner height', 'eyes', -0.8, 0.8, 0, 0.01, undefined, 'Raises (+) or lowers (−) the outer corner'),
+  d('eyeUpperLid', 'Upper lid', 'eyes', 0, 1.4, 1, 0.01, undefined, 'How far the upper lid arches above the corners: 0 is a straight lid'),
+  d('eyeLowerLid', 'Lower lid', 'eyes', 0, 1.4, 1, 0.01, undefined, 'How far the lower lid dips below the corners: 0 is a straight lid'),
+  d('eyeUpperPeak', 'Upper lid peak', 'eyes', -0.8, 0.8, 0, 0.01, undefined, 'Where the upper lid is highest: − toward the nose, + toward the outer corner'),
+  d('eyeLowerPeak', 'Lower lid peak', 'eyes', -0.8, 0.8, 0, 0.01, undefined, 'Where the lower lid is lowest: − toward the nose, + toward the outer corner'),
   d('eyeDepth', 'Socket depth', 'eyes', -10, 20, 3, 0.5, 'mm'),
   d('irisSize', 'Iris size', 'eyes', 0.2, 0.95, 0.66, 0.01),
   d('browRidge', 'Brow ridge', 'eyes', 0, 30, 5, 0.5, 'mm'),

@@ -12,6 +12,7 @@ import { useStore } from '../state/store'
 import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/earStyles'
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
+import { EyeShapeEditor } from './EyeShapeEditor'
 
 function ParamSlider({ k }: { k: ParamKey }) {
   const def = PARAM_DEF_MAP[k]
@@ -37,12 +38,29 @@ function ParamSlider({ k }: { k: ParamKey }) {
   )
 }
 
+/** Eye-shape values set by dragging in the eye shape editor (listed under "Exact values" there). */
+const EYE_HANDLE_KEYS: ParamKey[] = ['eyeInnerCorner', 'eyeOuterCorner', 'eyeUpperLid', 'eyeLowerLid', 'eyeUpperPeak', 'eyeLowerPeak']
+
 function GroupSliders({ group }: { group: ParamGroup }) {
   return (
     <>
-      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth').map((d) => (
+      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth' && !EYE_HANDLE_KEYS.includes(d.key)).map((d) => (
         <ParamSlider key={d.key} k={d.key} />
       ))}
+    </>
+  )
+}
+
+function EyeShapeSection() {
+  return (
+    <>
+      <EyeShapeEditor />
+      <details className="exact-values">
+        <summary>Exact values</summary>
+        {EYE_HANDLE_KEYS.map((k) => (
+          <ParamSlider key={k} k={k} />
+        ))}
+      </details>
     </>
   )
 }
@@ -53,6 +71,7 @@ export function ShapePanel() {
       {PARAM_GROUPS.filter((g) => g.id !== 'fit' && g.id !== 'mouth').map((g, i) => (
         <Section key={g.id} title={g.label} defaultOpen={i < 2}>
           {g.id === 'ears' && <EarStylePicker />}
+          {g.id === 'eyes' && <EyeShapeSection />}
           <GroupSliders group={g.id} />
           {g.id === 'ears' && <EarFurSliders />}
         </Section>

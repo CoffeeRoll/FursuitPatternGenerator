@@ -120,6 +120,15 @@ Features (Features tab):
   design colour. Optional heterochromia (a different iris colour per eye).
 * **Asymmetry.** Each marking can sit on both sides, only the left or only the right. Mirror-image
   pieces are still cut as pairs; anything else is cut once with a (left)/(right) label.
+* **Eye shapes.** The Eyes & Brow section of the Shape tab opens with an eye shape editor: a
+  gallery of shapes to start from (*Round*, *Almond*, *Toony*, *Angry*, *Sad*, *Sleepy*, *Cat*,
+  *Anime* and *Teardrop*) and the pair of eyes as seen from the front, with handles to drag. Each
+  eye is an upper and a lower lid meeting at an inner and an outer corner: drag a corner up or
+  down, or a lid up or down for its height and sideways for where it peaks (*Exact values* has
+  the same as sliders). *Corners* goes from rounded-square through oval to a pointed almond, and
+  *Teardrop* points one corner and rounds the other. Size, height/width and tilt still scale and
+  turn the whole shape. The openings are always convex, so the eye, the follow-me socket, the
+  print parts and the pattern's eye pieces follow any shape. Designs from before keep their eyes.
 * **Ear styles.** The Ears section of the Shape tab opens with a gallery of ear styles to start
   from, smallest to largest: *Nubs*, *Round*, *Soft point*, *Feline*, *Canine*, *Tall & sharp*,
   *Big & wide* and *Long*, then two fluffy ones, *Fluffy round* and *Big fluffy*, with long fur on

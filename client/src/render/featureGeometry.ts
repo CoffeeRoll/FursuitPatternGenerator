@@ -22,6 +22,8 @@ export interface EyeMesh {
   socket: MeshArrays | null
   a: number
   b: number
+  /** Texture half-extent (mm): the eye artwork spans ±R around the centre. */
+  R: number
 }
 
 /** Surface offset of a domed or flat eye insert at radius r (0 centre .. 1 rim), mm along the normal. */
@@ -43,7 +45,7 @@ export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMe
   const nr = 10
   const cols = nt + 1
   const rows = nr + 1
-  const R = Math.max(e.a, e.b)
+  const R = e.reach
   const positions = new Float32Array(cols * rows * 3)
   const uvs = new Float32Array(cols * rows * 2)
   for (let i = 0; i < cols; i++) {
@@ -77,7 +79,7 @@ export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMe
       k += 6
     }
   }
-  return { mesh: { positions, normals: new Float32Array(0), uvs, indices }, socket: null, a: e.a, b: e.b }
+  return { mesh: { positions, normals: new Float32Array(0), uvs, indices }, socket: null, a: e.a, b: e.b, R }
 }
 
 /**
@@ -89,7 +91,7 @@ function buildFollowMeEye(model: HeadModel): EyeMesh {
   const e = model.eye
   const nt = SOCKET_SEGMENTS
   const { zEye, rim } = followMeEye(model)
-  const R = Math.max(e.a, e.b)
+  const R = e.reach
   const uv = (x: number, y: number): [number, number] => [0.5 + x / (2 * R), 0.5 - y / (2 * R)]
 
   // Socket wall: rings from the head surface inward and down to the eye.
@@ -160,6 +162,7 @@ function buildFollowMeEye(model: HeadModel): EyeMesh {
     socket: { positions: wallPos, normals: new Float32Array(0), uvs: wallUv, indices: wallIdx },
     a: e.a,
     b: e.b,
+    R,
   }
 }
 

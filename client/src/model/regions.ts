@@ -380,7 +380,7 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
     case 'browSpots': {
       const e = model.eye
       const up: Vec3 = e.e2
-      const origin = add(e.center, scale(up, e.b + 10 + m.extent * 28))
+      const origin = add(e.center, scale(up, e.b * model.eyeOutline.top + 10 + m.extent * 28))
       const guess = model.project(origin, e.param)
       const r = 7 + m.size * 20
       const ring = surfaceEllipse(model, guess, e.e1, e.e2, origin, r * 1.15, r * 0.85, undefined, 48)
