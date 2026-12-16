@@ -86,6 +86,12 @@ void main() {
   float lenN = clamp(L / 60.0, 0.0, 1.0);
   float th0 = uLift * (mix(1.2, 0.62, lenN) + (rnd - 0.5) * 0.35);
   float th1 = uLift * mix(0.38, 0.12, lenN);
+  // Fur that stands up (a hair tuft) carries its lift as the comb's length beyond one:
+  // it leaves the skin almost upright, stays up and hardly sags.
+  float stand = clamp(length(iComb) - 1.0, 0.0, 1.0);
+  th0 = mix(th0, 1.4 + (rnd - 0.5) * 0.25, stand);
+  th1 = mix(th1, 1.05 + (rnd - 0.5) * 0.3, stand);
+  float sag = uGravity * (1.0 - 0.8 * stand);
   vec3 down = vec3(0.0, -1.0, 0.0);
   vec3 p = vec3(0.0);
   vec3 d = N;
@@ -93,7 +99,7 @@ void main() {
   for (int i = 0; i < STEPS; i++) {
     float s = (float(i) + 0.5) / float(STEPS) * aT;
     float th = mix(th0, th1, smoothstep(0.0, 0.85, s));
-    d = cos(th) * C + sin(th) * N + down * (uGravity * lenN * s);
+    d = cos(th) * C + sin(th) * N + down * (sag * lenN * s);
     float h = dot(d, N);
     if (h < 0.05) d += N * (0.05 - h);
     d = normalize(d);

@@ -1,4 +1,5 @@
 import type { MultiPolygon, Ring } from 'polygon-clipping'
+import { HairModel } from '../model/hair'
 import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
 import type { HeadModel } from '../model/headModel'
@@ -196,6 +197,11 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
   for (const r of regions.fur) {
     s.fillStyle = grey(regionPile(design, r) / PILE_MAX)
     fillGeom(s, r.geom, W, H)
+  }
+  // The hair puff has its own fur; the head fur under it is hidden so it does not poke through.
+  if (design.hair.enabled) {
+    s.fillStyle = grey(0)
+    fillGeom(s, [[new HairModel(model, design.hair).outlineUV]], W, H)
   }
   if (!design.fur.trim) {
     finishFurMask(canvas, src, regions, design.fur.pile / PILE_MAX)

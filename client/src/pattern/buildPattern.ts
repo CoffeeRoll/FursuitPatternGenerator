@@ -9,6 +9,7 @@ import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { buildSkirt, skirtPanels } from '../model/neckSkirt'
+import { HairModel } from '../model/hair'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
 import { colorName } from './colorNames'
@@ -127,6 +128,8 @@ interface Work {
   lowerJaw?: boolean
   /** Reference lines in the surface's parameter space, mapped onto the flat piece. */
   guidesParam?: [number, number][][]
+  /** Optional text printed along each of guidesParam's lines. */
+  guideNames?: string[]
   extraInfo?: string[]
   /** Fur pile (mm), printed on the piece. */
   pile?: number
@@ -784,6 +787,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     }
   }
 
+  // ---------------- hair puff
+  if (design.hair.enabled) works.push(...hairWorks(model, design, options, flatten, ghosts, works, warnings))
+
   // ---------------- templates
   const followMe = design.features.eyeStyle === 'followMe'
   if (followMe) works.push(...followMeTemplate(model, design, flatten))
@@ -1044,14 +1050,23 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       return { ...l, x, y }
     })
     const guidesT: [number, number][][] = []
-    for (const g of w.guidesParam ?? []) {
-      const line: [number, number][] = []
+    ;(w.guidesParam ?? []).forEach((g, gi) => {
+      // A line that leaves the piece is broken there, not joined across the gap.
+      const runs: [number, number][][] = [[]]
       for (const [u, v] of g) {
         const f = paramToFlat(w, u, v)
-        if (f) line.push(tr(rot(f[0], f[1])))
+        if (f) runs[runs.length - 1].push(tr(rot(f[0], f[1])))
+        else if (runs[runs.length - 1].length) runs.push([])
       }
-      if (line.length > 1) guidesT.push(line)
-    }
+      const lines = runs.filter((r) => r.length > 1)
+      guidesT.push(...lines)
+      const name = w.guideNames?.[gi]
+      const longest = lines.reduce<[number, number][] | null>((a, r) => (!a || polylineLength(r) > polylineLength(a) ? r : a), null)
+      if (name && longest && polylineLength(longest) > 40) {
+        const [x, y] = longest[Math.floor(longest.length / 2)]
+        labelsT.push({ x, y: y - 3, text: name, size: 6 })
+      }
+    })
     const anchor = polylabel([outlineT, ...holesT], 0.5)
     let arrow: PatternPiece['arrow'] = null
     if (dir) {
@@ -1503,4 +1518,133 @@ export function checkFurPieces(design: Design): FurCheck {
     })
   }
   return { pieces, dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
+}
+
+function polylineLength(line: [number, number][]): number {
+  let L = 0
+  for (let i = 1; i < line.length; i++) L += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])
+  return L
+}
+
+type Flattener = (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null
+
+/**
+ * The hair puff's fur pieces, flattened from its stuffed dome. A dome that would need too much
+ * stretch is cut in gores like a hat crown: left and right halves (a mirror pair when the style
+ * is symmetric), then front and back. The hair line is also drawn on the head fur pieces it
+ * covers, as the placement line the hair is sewn along.
+ */
+function hairWorks(
+  model: HeadModel,
+  design: Design,
+  options: PatternOptions,
+  flatten: Flattener,
+  ghosts: Ghost[],
+  headWorks: Work[],
+  warnings: string[],
+): Work[] {
+  const hair = new HairModel(model, design.hair)
+  const st = hair.style
+  const surface = hair.surface()
+  const outline: Ring = [...hair.outlineUV, hair.outlineUV[0]]
+  const whole: Polygon = [outline]
+  const limit = options.autoSplit ? options.autoSplit : Infinity
+  const symmetric = st.turn === 0
+  const B = 10
+  const box = (u0: number, u1: number, v0: number, v1: number): Polygon => [[[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]]]
+  const [, vc] = hair.toParam(hair.center[0], 0)
+  const halves: { tag: string; side: Side; clip: Polygon }[] = [{ tag: symmetric ? '' : 'left', side: 'L', clip: box(0, B, -B, B) }]
+  if (!symmetric) halves.push({ tag: 'right', side: 'R', clip: box(-B, 0, -B, B) })
+  const ends = [
+    { tag: 'front', clip: box(-B, B, -B, vc) },
+    { tag: 'back', clip: box(-B, B, vc, B) },
+  ]
+  type Cut = { tag: string; side: Side; res: NonNullable<ReturnType<Flattener>> }
+  const clip = (a: Polygon, b: Polygon): Polygon[] => {
+    try {
+      return polygonClipping.intersection(a, b).filter((p) => Math.abs(ringArea(p[0])) > 1e-6)
+    } catch {
+      return []
+    }
+  }
+  const cutsOf = (polys: Polygon[], tag: string, side: Side): Cut[] =>
+    polys.flatMap((p) => {
+      const res = flatten(surface, p)
+      return res ? [{ tag, side, res }] : []
+    })
+  const tooCurved = (c: Cut) => stretchOf(c.res.pm, c.res.flat) > limit
+
+  let cuts = cutsOf([whole], '', 'C')
+  if (!cuts.length) {
+    warnings.push('The hair could not be flattened into a pattern piece.')
+    return []
+  }
+  if (tooCurved(cuts[0])) {
+    let gores = halves.flatMap((h) => cutsOf(clip(whole, h.clip), h.tag, h.side))
+    if (gores.some(tooCurved)) {
+      const quarters = halves.flatMap((h) =>
+        ends.flatMap((e) => cutsOf(clip(whole, h.clip).flatMap((p) => clip(p, e.clip)), [e.tag, h.tag].filter(Boolean).join(' '), h.side)),
+      )
+      if (quarters.length) gores = quarters
+    }
+    if (gores.length) cuts = gores
+  }
+  const split = cuts[0].side !== 'C'
+
+  const color = design.hair.color ?? design.colors.base
+  // A symmetric style is cut as left gores, each a mirror pair.
+  const paired = symmetric && split
+  const together = split
+  const info = ['Hair: sew it onto the head fur along the hair line marked on the head pieces']
+  if (together) info.push('Sew the hair pieces to each other first, fur side in')
+  if (design.hair.puff >= 3) info.push(`Stuff it about ${Math.round(design.hair.puff)} mm high with fiberfill before closing the last of the edge`)
+  const out: Work[] = []
+  const seen = new Map<string, number>()
+  for (const c of cuts) {
+    const n = (seen.get(c.tag) ?? 0) + 1
+    seen.set(c.tag, n)
+    const id = (c.tag || (split ? 'half' : 'whole')).replace(/ /g, '-') + (n > 1 ? `-${n}` : '')
+    const key = `fur:hair-${id}`
+    const name = `Hair (${st.name})` + (c.tag ? ` · ${c.tag}` : '') + (n > 1 ? ` (${n})` : '')
+    out.push({
+      key,
+      baseKey: key,
+      group: 'fur',
+      surfaceId: 'hair',
+      name,
+      material: 'Fur',
+      color,
+      quantity: paired ? 2 : 1,
+      mirrored: paired,
+      seamAllowance: options.seamAllowance,
+      ...c.res,
+      furDir: (p) => hair.combAt(p),
+      pile: design.hair.pile,
+      opening: () => 'Sew to the head fur · hair line',
+      side: c.side,
+      extraInfo: info,
+    })
+    if (paired)
+      ghosts.push({
+        key: `${key}~mirror`,
+        baseKey: key,
+        surfaceId: 'hair',
+        group: 'fur',
+        name,
+        rings: c.res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
+      })
+  }
+
+  // The placement line on the head fur under the hair.
+  const line: [number, number][] = outline.map(([u, v]) => [u, v])
+  for (const w of headWorks) {
+    if (w.group !== 'fur' || w.surfaceId !== 'head') continue
+    if (!line.some(([u, v]) => paramToFlat(w, u, v) !== null)) continue
+    const names = w.guideNames ?? []
+    w.guidesParam = [...(w.guidesParam ?? []), line]
+    w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), 'Hair line']
+    if (w.mirrored && !symmetric)
+      w.extraInfo = [...(w.extraInfo ?? []), 'The hair line is drawn for the left piece; the hair is not symmetric, so mark the right piece from the 3D view']
+  }
+  return out
 }

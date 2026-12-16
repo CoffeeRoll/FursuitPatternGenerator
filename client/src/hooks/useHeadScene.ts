@@ -43,6 +43,9 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const featuresKey = JSON.stringify(deferred.features)
   const furKey = JSON.stringify(deferred.fur)
   const layoutKey = JSON.stringify(deferred.furLayout)
+  // Only the hair's footprint changes the head's fur mask.
+  const { enabled: hairOn, style: hairStyle, size: hairSize, width: hairWidth, offset: hairOffset, side: hairSide } = deferred.hair
+  const hairKey = hairOn ? JSON.stringify([hairStyle, hairSize, hairWidth, hairOffset, hairSide]) : ''
 
   const scene = useMemo<HeadScene>(() => {
     const model = new HeadModel(deferred.params)
@@ -129,7 +132,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
     }, painted === 0 ? 0 : 140)
     return () => window.clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, markingsKey, featuresKey, furKey, layoutKey, deferred.colors, mode, showSeams, tint, colors, canvas, texture, maskCanvas, furMask])
+  }, [scene, markingsKey, featuresKey, furKey, layoutKey, hairKey, deferred.colors, mode, showSeams, tint, colors, canvas, texture, maskCanvas, furMask])
 
   const eyeCanvasR = useMemo(() => {
     const c = document.createElement('canvas')

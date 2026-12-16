@@ -13,6 +13,7 @@ import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
+import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
 
 function ParamSlider({ k }: { k: ParamKey }) {
   const def = PARAM_DEF_MAP[k]
@@ -393,6 +394,7 @@ export function FeaturesPanel() {
         {f.eyeStyle === 'followMe' && <ParamSlider k="followMeDepth" />}
         <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
       </Section>
+      <HairSection />
       <NeckSkirtSection />
     </div>
   )
@@ -458,6 +460,106 @@ function NeckSkirtSection() {
           {skirt.throat !== null && (
             <ColorField label="Throat colour" value={skirt.throat} onStart={checkpoint} onChange={(v) => setSkirt({ throat: v })} />
           )}
+        </>
+      )}
+    </Section>
+  )
+}
+
+/** Top view of the head (front to the left) with a hair style's outline and comb. */
+function HairPreview({ style, hair, head, color }: { style: HairStyleDef; hair: Hair; head: string; color: string }) {
+  const h: Hair = { ...hair, ...hairStyleSettings(style.id), size: 1, width: 1, offset: 0 }
+  const pts = hairOutline(h)
+  const outline = pts.map(([s, w], i) => `${i ? 'L' : 'M'}${s.toFixed(1)},${w.toFixed(1)}`).join('') + 'Z'
+  // comb strokes on a few rings inside the outline
+  let strokes = ''
+  const [cs] = pts.reduce(([a], [s]) => [a + s / pts.length], [0])
+  for (const k of [0.35, 0.75])
+    for (let i = 0; i < pts.length; i += 8) {
+      const s = cs + (pts[i][0] - cs) * k
+      const w = pts[i][1] * k
+      const [ds, dw] = hairComb(h, s, w)
+      const L = 7 + 14 * (1 - style.lift)
+      strokes += `M${s.toFixed(1)},${w.toFixed(1)}l${(ds * L).toFixed(1)},${(dw * L).toFixed(1)}`
+    }
+  return (
+    <svg className="ear-preview" viewBox="-85 -95 330 190" aria-hidden="true">
+      <ellipse cx="80" cy="0" rx="155" ry="82" fill={head} stroke="#0003" />
+      <path d={outline} fill={color} stroke="#0006" strokeWidth={2} />
+      <path d={strokes} stroke="#0008" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+    </svg>
+  )
+}
+
+function HairSection() {
+  const hair = useStore((s) => s.design.hair)
+  const base = useStore((s) => s.design.colors.base)
+  const setHair = useStore((s) => s.setHair)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const change = (k: Partial<Hair>) => {
+    checkpoint()
+    setHair(k)
+  }
+  const color = hair.color ?? base
+  const slider = (key: 'size' | 'width' | 'offset' | 'pile' | 'puff' | 'lift', label: string, display: string, hint: string, reset: number) => (
+    <Slider
+      label={label}
+      value={hair[key]}
+      min={HAIR_LIMITS[key].min}
+      max={HAIR_LIMITS[key].max}
+      step={HAIR_LIMITS[key].step}
+      display={display}
+      hint={hint}
+      onStart={checkpoint}
+      onChange={(v) => setHair({ [key]: v })}
+      onReset={() => change({ [key]: reset })}
+    />
+  )
+  const preset = hairStyleSettings(hair.style)
+  return (
+    <Section title="Hair">
+      <Toggle label="Hair puff" checked={hair.enabled} onChange={(v) => change({ enabled: v })} />
+      <p className="muted small">
+        A patch of long fur sewn on top of the head fur, like a tuft, fringe or mohawk. It gets its own pattern piece, and
+        the hair line is marked on the head pieces under it.
+      </p>
+      {hair.enabled && (
+        <>
+          <span className="choice-label">Style</span>
+          <div className="ear-grid">
+            {HAIR_STYLES.map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                className={`ear-card ${hair.style === st.id ? 'active' : ''}`}
+                title={st.description}
+                onClick={() => change(hairStyleSettings(st.id))}
+              >
+                <HairPreview style={st} hair={hair} head={base} color={color} />
+                <span>{st.name}</span>
+              </button>
+            ))}
+          </div>
+          <p className="muted small">A style also sets the pile, puff and lift below.</p>
+          {hair.style === 'swept' && (
+            <Choice
+              label="Swept to the"
+              value={hair.side}
+              options={[
+                { value: 'left', label: 'Left', title: "The character's left" },
+                { value: 'right', label: 'Right', title: "The character's right" },
+              ]}
+              onChange={(v) => change({ side: v })}
+            />
+          )}
+          {slider('size', 'Size', `${Math.round(hair.size * 100)}%`, 'Scales the whole patch', 1)}
+          {slider('width', 'Width', `${Math.round(hair.width * 100)}%`, 'Makes the patch wider or narrower across the head', 1)}
+          {slider('offset', 'Forward / back', `${hair.offset > 0 ? '+' : ''}${Math.round(hair.offset)} mm`, 'Moves it toward the forehead (−) or the back of the head (+)', 0)}
+          {slider('pile', 'Pile', pileText(hair.pile), 'Length of the hair fur; it can be longer than the head fur', preset.pile)}
+          {slider('puff', 'Puff', hair.puff < 1 ? 'Flat' : `${Math.round(hair.puff)} mm`, 'Height of the stuffing under the hair; a puffy patch is cut bigger and may be cut in gores', preset.puff)}
+          {slider('lift', 'Stand up', `${Math.round(hair.lift * 100)}%`, 'How much the fur stands up instead of lying along its comb (brush it up when sewn)', preset.lift)}
+          <Toggle label="Same colour as the head" checked={hair.color === null} onChange={(v) => change({ color: v ? null : base })} />
+          {hair.color !== null && <ColorField label="Hair colour" value={hair.color} onStart={checkpoint} onChange={(v) => setHair({ color: v })} />}
         </>
       )}
     </Section>

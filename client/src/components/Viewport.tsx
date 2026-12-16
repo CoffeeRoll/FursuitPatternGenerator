@@ -29,6 +29,7 @@ import { SeamEditor } from './SeamEditor'
 import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
+import { buildHairMesh } from '../render/hairGeometry'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
@@ -38,6 +39,8 @@ import type { VisionReport } from '../model/vision'
 /** Fallback comb directions until the pattern's nap is known. */
 const HEAD_FLOW: Vec3 = HEAD_FUR_FLOW
 const EAR_FLOW: Vec3 = [0, 1, -0.25]
+/** Fallback comb for the hair puff (it has its own per vertex). */
+const HAIR_FLOW: Vec3 = [0, 0, -1]
 /** The neck skirt's fur is combed down. */
 const SKIRT_FLOW: Vec3 = [0, -1, 0]
 
@@ -53,6 +56,7 @@ function FurShells({
   flow,
   length,
   pile,
+  lift = 0,
 }: {
   mesh: MeshArrays
   map?: Texture
@@ -61,6 +65,8 @@ function FurShells({
   flow: Vec3
   length: number
   pile: number
+  /** Fur that stands up (0..1). */
+  lift?: number
 }) {
   const geom = useMemo(() => {
     const g = new BufferGeometry()
@@ -69,9 +75,9 @@ function FurShells({
     g.setIndex(new BufferAttribute(mesh.indices, 1))
     if (mesh.normals.length) g.setAttribute('normal', new BufferAttribute(mesh.normals, 3))
     else g.computeVertexNormals()
-    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow), 3))
+    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow, lift), 3))
     return g
-  }, [mesh, flow])
+  }, [mesh, flow, lift])
   useEffect(() => () => geom.dispose(), [geom])
   const fur = useMemo(() => makeFurMaterial({ map, color, mask }), [map, color, mask])
   useEffect(() => () => fur.material.dispose(), [fur])
@@ -208,6 +214,7 @@ function Part({
   flow = EAR_FLOW,
   ghost = false,
   ghostOpacity = 0.38,
+  lift,
 }: {
   mesh: MeshArrays
   color?: string
@@ -224,12 +231,14 @@ function Part({
   ghost?: boolean
   /** Opacity when see-through. */
   ghostOpacity?: number
+  /** Fur that stands up (0..1). */
+  lift?: number
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
   return (
     <>
-      {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} />}
+      {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} />}
       <mesh geometry={geom} castShadow userData={{ skin: true }}>
         <meshStandardMaterial
           key={ghost ? 'ghost' : 'solid'}
@@ -513,6 +522,13 @@ export default function Viewport({
   }, [scene.model, skirtKey, editingSeams])
   const skirtColor = design.skirt.color ?? design.colors.base
   const throatColor = design.skirt.throat ?? skirtColor
+  const hairKey = JSON.stringify(design.hair)
+  const hair = useMemo(
+    () => (design.hair.enabled && !editingSeams ? buildHairMesh(scene.model, design.hair) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, hairKey, editingSeams],
+  )
+  const hairColor = design.hair.color ?? design.colors.base
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -521,8 +537,9 @@ export default function Viewport({
       ...[...scene.earsL, ...scene.earsR].map((e) => ({ mesh: e.mesh, flow: EAR_FLOW, color: e.color, pile: e.pile * earScale })),
       ...(skirt ? [{ mesh: skirt.mesh, flow: SKIRT_FLOW, color: skirtColor, pile: design.fur.pile }] : []),
       ...(skirt?.throat ? [{ mesh: skirt.throat, flow: SKIRT_FLOW, color: throatColor, pile: design.fur.pile }] : []),
+      ...(hair ? [{ mesh: hair.mesh, flow: HAIR_FLOW, color: hairColor, pile: design.hair.pile, lift: design.hair.lift }] : []),
     ]
-  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile])
+  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile, hair, hairColor, design.hair.pile, design.hair.lift])
   // Frame the skirt and tall ears too: shift the view and stand back (rounded so small edits do not move the camera).
   const earTop = useMemo(() => {
     let top = -Infinity
@@ -530,8 +547,13 @@ export default function Viewport({
       const pos = e.mesh.positions
       for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i] + e.pile)
     }
+    if (hair) {
+      const pos = hair.mesh.positions
+      const up = design.hair.pile * (0.3 + 0.7 * design.hair.lift)
+      for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i] + up)
+    }
     return top
-  }, [scene.earsL, scene.earsR])
+  }, [scene.earsL, scene.earsR, hair, design.hair.pile, design.hair.lift])
   const framing = useMemo<Framing>(() => {
     const below = skirt ? Math.max(0, -scene.model.B - skirt.hemY) : 0
     const above = Math.max(0, earTop - EAR_ROOM)
@@ -602,6 +624,18 @@ export default function Viewport({
             furPile={fur && !ghost ? design.fur.pile : undefined}
             strands={realistic}
             flow={SKIRT_FLOW}
+            ghost={ghost}
+          />
+        )}
+        {hair && view.mode === 'fur' && (
+          <Part
+            mesh={hair.mesh}
+            color={hairColor}
+            wireframe={view.wireframe}
+            furPile={fur && !ghost ? design.hair.pile : undefined}
+            strands={realistic}
+            flow={HAIR_FLOW}
+            lift={design.hair.lift}
             ghost={ghost}
           />
         )}

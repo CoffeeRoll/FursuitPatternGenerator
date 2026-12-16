@@ -17,6 +17,8 @@ out on printer pages. You get:
 * **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
 * **Fur neck pieces** (optional): the upper and lower neck (or a front and a back) that run from
   the neck opening over the neck and shoulders, with an optional throat panel.
+* **Hair pieces** (optional): the hair puff, cut as one piece or in gores when it is stuffed high,
+  with its nap and pile, and the hair line to sew it along marked on the head fur pieces under it.
 * A **tiled PDF** for home printers (Letter, Legal, Tabloid, A4, A3) or a single A0/plotter sheet.
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
@@ -150,6 +152,20 @@ Features (Features tab):
   the head's base colour or its own, and the base pile; the nap points down. The pieces are lettered
   and notched like the head's. The top edge is marked "Sew to the head" (and the head's neck edge
   "sew fur neck here") and the bottom edge "Hem".
+* **Hair.** A hair puff in the Features tab: a patch of long fur sewn on top of the head fur. Pick
+  a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
+  the forehead, a *Mohawk* crest to the back of the head, a swept-back *Pompadour*, or a *Swept*
+  fringe that falls to the left or right. A style sets its outline, which way the fur is combed and
+  how much it stands up, and its pile, puff and lift; *Size*, *Width* and *Forward / back* move
+  and scale the patch, *Pile* can go well past the head fur's (up to 150 mm), *Puff* stuffs it into
+  a dome that rises off the head, and *Stand up* sets how upright the fur is (in the Realistic view
+  the strands rise off the base; brush it up when sewn). It takes the head's colour or its own. The
+  pattern cuts it from the dome, so a puffy patch comes out bigger than the area it covers and is
+  stuffed with fiberfill before the last of the edge is closed. A dome too round to lie flat is cut
+  in gores like a hat crown: left and right halves (a mirror pair when the style is symmetric),
+  then front and back. The pieces carry the hair's pile and nap arrow, their free edge is marked
+  "Sew to the head fur · hair line", and that hair line is drawn on the head fur pieces under it.
+  The head fur under the hair is hidden in the 3D view so it does not poke through.
 * **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.

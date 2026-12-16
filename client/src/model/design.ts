@@ -1,5 +1,8 @@
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
+import { defaultHair, sanitizeHair, type Hair } from './hair'
+
+export type { Hair } from './hair'
 
 /** Version 2 added the lower taper and cheek definition shape parameters. */
 export const DESIGN_VERSION = 2
@@ -199,6 +202,8 @@ export interface Design {
   furLayout: FurLayout
   skirt: NeckSkirt
   earFur: EarFur
+  /** A hair puff sewn on top of the head. */
+  hair: Hair
 }
 
 export const MARKING_INFO: Record<
@@ -332,6 +337,7 @@ export function defaultDesign(): Design {
     furLayout: defaultFurLayout(),
     skirt: defaultSkirt(),
     earFur: defaultEarFur(),
+    hair: defaultHair(),
   }
 }
 
@@ -430,6 +436,7 @@ export function sanitizeDesign(input: unknown): Design {
     furLayout: sanitizeFurLayout(src.furLayout),
     skirt: sanitizeSkirt(src.skirt),
     earFur: sanitizeEarFur(src.earFur),
+    hair: sanitizeHair(src.hair),
   }
 }
 

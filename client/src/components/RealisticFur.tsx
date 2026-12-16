@@ -57,6 +57,8 @@ export interface FurSurface {
   textured?: boolean
   color?: string
   pile?: number
+  /** Fur that stands up (0..1), like a hair tuft. */
+  lift?: number
 }
 
 function imageOf(tex: Texture): ImageLike | null {
@@ -108,7 +110,7 @@ export function RealisticFur({
       const sources: StrandSource[] = surfaces.map((s) =>
         s.textured
           ? { mesh: s.mesh, flow: s.flow, colorImage: color, maskImage: mask, maskScale: PILE_MAX }
-          : { mesh: s.mesh, flow: s.flow, color: hexToRgb(s.color ?? '#888888'), pile: s.pile ?? 0 },
+          : { mesh: s.mesh, flow: s.flow, color: hexToRgb(s.color ?? '#888888'), pile: s.pile ?? 0, lift: s.lift },
       )
       generateStrandsAsync(sources, { maxStrands: q.strands, density: 12, seed: 7 })
         .then((r) => {

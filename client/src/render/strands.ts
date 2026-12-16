@@ -28,6 +28,8 @@ export interface StrandSource {
   /** Constant colour (sRGB, 0..1) and pile (mm), for surfaces without textures (ears). */
   color?: [number, number, number]
   pile?: number
+  /** How much the fur stands up (0..1): carried as the comb's length beyond one, for the shader. */
+  lift?: number
 }
 
 export interface StrandOptions {
@@ -45,7 +47,7 @@ export interface StrandSet {
   root: Float32Array
   /** Surface normal at the root. */
   normal: Float32Array
-  /** Comb direction: unit, in the surface's tangent plane. */
+  /** Comb direction in the surface's tangent plane: unit length, or 1 + lift for fur that stands up. */
   comb: Float32Array
   /** Linear RGB colour. */
   color: Float32Array
@@ -180,6 +182,7 @@ export function generateStrands(sources: StrandSource[], opts: StrandOptions): S
 
     // pile and colour
     let pile = s.pile ?? 0
+    const combLen = 1 + Math.min(1, Math.max(0, s.lift ?? 0))
     let cr: number
     let cg: number
     let cb: number
@@ -251,9 +254,9 @@ export function generateStrands(sources: StrandSource[], opts: StrandOptions): S
     normal[o3] = nx
     normal[o3 + 1] = ny
     normal[o3 + 2] = nz
-    comb[o3] = fx * ct + bx * st
-    comb[o3 + 1] = fy * ct + by * st
-    comb[o3 + 2] = fz * ct + bz * st
+    comb[o3] = (fx * ct + bx * st) * combLen
+    comb[o3 + 1] = (fy * ct + by * st) * combLen
+    comb[o3 + 2] = (fz * ct + bz * st) * combLen
     // a little variation in shade from strand to strand
     const shade = 0.86 + 0.24 * random()
     color[o3] = cr * shade
