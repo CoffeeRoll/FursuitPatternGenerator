@@ -1,9 +1,11 @@
 import type { MultiPolygon, Ring } from 'polygon-clipping'
+import { HairModel } from '../model/hair'
 import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
 import type { HeadModel } from '../model/headModel'
 import { PILE_MAX } from '../model/design'
 import { TRIM, regionPile } from '../model/fur'
+import { PUPIL_SHARE } from '../model/picking'
 
 export type ViewMode = 'fur' | 'foam' | 'printed'
 
@@ -161,7 +163,7 @@ export function paintEyeTexture(
   ctx.fill()
   ctx.fillStyle = design.colors.pupil
   ctx.beginPath()
-  ctx.arc(cx, cy, ir * 0.48, 0, Math.PI * 2)
+  ctx.arc(cx, cy, ir * PUPIL_SHARE, 0, Math.PI * 2)
   ctx.fill()
   // Highlight, painted (or printed, on follow-me eye artwork).
   ctx.fillStyle = 'rgba(255,255,255,0.9)'
@@ -196,6 +198,11 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
   for (const r of regions.fur) {
     s.fillStyle = grey(regionPile(design, r) / PILE_MAX)
     fillGeom(s, r.geom, W, H)
+  }
+  // The hair puff has its own fur; the head fur under it is hidden so it does not poke through.
+  if (design.hair.enabled) {
+    s.fillStyle = grey(0)
+    fillGeom(s, [[new HairModel(model, design.hair).outlineUV]], W, H)
   }
   if (!design.fur.trim) {
     finishFurMask(canvas, src, regions, design.fur.pile / PILE_MAX)

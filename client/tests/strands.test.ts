@@ -67,3 +67,18 @@ describe('hair strands', () => {
     expect(L).toBeGreaterThan((128 / 255) * 80 * 0.8)
   })
 })
+
+describe('strand chunks', () => {
+  it('split the strands into chunks that share one ribbon and cover every strand once', async () => {
+    const { buildStrandChunks } = await import('../src/render/strandMaterial')
+    const s = generateStrands([{ mesh: square(), flow: [0, -1, 0], color: [1, 0.5, 0], pile: 30 }], { maxStrands: 1e6, density: 2, seed: 3 })
+    expect(s.count).toBe(20_000)
+    const chunks = buildStrandChunks(s, 7_000)
+    expect(chunks.map((g) => g.instanceCount)).toEqual([7_000, 7_000, 6_000])
+    expect(new Set(chunks.map((g) => g.index)).size).toBe(1)
+    const roots = chunks.map((g) => g.getAttribute('iRoot').array as Float32Array)
+    expect(roots[1][0]).toBe(s.root[7_000 * 3])
+    expect(roots[2].length).toBe(6_000 * 3)
+    for (const r of roots) expect(r.buffer).toBe(s.root.buffer)
+  })
+})

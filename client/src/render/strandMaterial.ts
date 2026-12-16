@@ -14,12 +14,8 @@ import type { StrandSet } from './strands'
 /** Segments per strand ribbon. */
 export const STRAND_SEGMENTS = 10
 
-/**
- * One ribbon template (a strip of STRAND_SEGMENTS quads) drawn once per
- * strand. aT runs from root (0) to tip (1); aSide is the ribbon edge.
- */
-export function buildStrandGeometry(set: StrandSet): InstancedBufferGeometry {
-  const g = new InstancedBufferGeometry()
+/** The ribbon template shared by every strand chunk: a strip of STRAND_SEGMENTS quads. */
+function ribbonTemplate() {
   const rows = STRAND_SEGMENTS + 1
   const t = new Float32Array(rows * 2)
   const side = new Float32Array(rows * 2)
@@ -33,19 +29,42 @@ export function buildStrandGeometry(set: StrandSet): InstancedBufferGeometry {
     const a = i * 2
     index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
   }
-  g.setIndex(index)
-  g.setAttribute('aT', new BufferAttribute(t, 1))
-  g.setAttribute('aSide', new BufferAttribute(side, 1))
-  // A position attribute is required by three.js (bounds, draw range); the shader ignores it.
-  g.setAttribute('position', new BufferAttribute(new Float32Array(rows * 2 * 3), 3))
-  g.setAttribute('iRoot', new InstancedBufferAttribute(set.root, 3))
-  g.setAttribute('iNormal', new InstancedBufferAttribute(set.normal, 3))
-  g.setAttribute('iComb', new InstancedBufferAttribute(set.comb, 3))
-  g.setAttribute('iColor', new InstancedBufferAttribute(set.color, 3))
-  g.setAttribute('iClump', new InstancedBufferAttribute(set.clump, 3))
-  g.setAttribute('iParams', new InstancedBufferAttribute(set.params, 4))
-  g.instanceCount = set.count
-  return g
+  return {
+    index: new BufferAttribute(new Uint16Array(index), 1),
+    aT: new BufferAttribute(t, 1),
+    aSide: new BufferAttribute(side, 1),
+    // A position attribute is required by three.js (bounds, draw range); the shader ignores it.
+    position: new BufferAttribute(new Float32Array(rows * 2 * 3), 3),
+  }
+}
+
+/**
+ * The strands, drawn as one ribbon template (a strip of STRAND_SEGMENTS quads; aT runs from
+ * root (0) to tip (1), aSide is the ribbon edge) per strand, split into geometries of at most `chunk` strands each, so a frame can draw
+ * part of them. Strands are in random order, so every chunk (and any run of chunks from the
+ * first) is an even sample of the whole coat. The ribbon template is shared.
+ */
+export function buildStrandChunks(set: StrandSet, chunk: number): InstancedBufferGeometry[] {
+  const tpl = ribbonTemplate()
+  const out: InstancedBufferGeometry[] = []
+  for (let a = 0; a < set.count; a += chunk) {
+    const b = Math.min(set.count, a + chunk)
+    const g = new InstancedBufferGeometry()
+    g.setIndex(tpl.index)
+    g.setAttribute('aT', tpl.aT)
+    g.setAttribute('aSide', tpl.aSide)
+    g.setAttribute('position', tpl.position)
+    const part = (arr: Float32Array, k: number) => new InstancedBufferAttribute(arr.subarray(a * k, b * k), k)
+    g.setAttribute('iRoot', part(set.root, 3))
+    g.setAttribute('iNormal', part(set.normal, 3))
+    g.setAttribute('iComb', part(set.comb, 3))
+    g.setAttribute('iColor', part(set.color, 3))
+    g.setAttribute('iClump', part(set.clump, 3))
+    g.setAttribute('iParams', part(set.params, 4))
+    g.instanceCount = b - a
+    out.push(g)
+  }
+  return out
 }
 
 const vertexShader = /* glsl */ `
@@ -64,11 +83,14 @@ uniform float uLift;
 uniform float uMinPx;
 uniform float uPixel;
 
-varying vec3 vPos;
-varying vec3 vTan;
-varying vec3 vNrm;
-varying vec3 vCol;
-varying float vT;
+// centroid: a strand is thinner than a pixel, so with multisampling the pixel centre is
+// usually outside it, and plain interpolation would extrapolate (vT below 0, tangents
+// through zero): NaNs that would stay in the averaged picture as black spots.
+centroid varying vec3 vPos;
+centroid varying vec3 vTan;
+centroid varying vec3 vNrm;
+centroid varying vec3 vCol;
+centroid varying float vT;
 
 const int STEPS = 10;
 const float TAU = 6.2831853;
@@ -86,6 +108,12 @@ void main() {
   float lenN = clamp(L / 60.0, 0.0, 1.0);
   float th0 = uLift * (mix(1.2, 0.62, lenN) + (rnd - 0.5) * 0.35);
   float th1 = uLift * mix(0.38, 0.12, lenN);
+  // Fur that stands up (a hair tuft) carries its lift as the comb's length beyond one:
+  // it leaves the skin almost upright, stays up and hardly sags.
+  float stand = clamp(length(iComb) - 1.0, 0.0, 1.0);
+  th0 = mix(th0, 1.4 + (rnd - 0.5) * 0.25, stand);
+  th1 = mix(th1, 1.05 + (rnd - 0.5) * 0.3, stand);
+  float sag = uGravity * (1.0 - 0.8 * stand);
   vec3 down = vec3(0.0, -1.0, 0.0);
   vec3 p = vec3(0.0);
   vec3 d = N;
@@ -93,7 +121,7 @@ void main() {
   for (int i = 0; i < STEPS; i++) {
     float s = (float(i) + 0.5) / float(STEPS) * aT;
     float th = mix(th0, th1, smoothstep(0.0, 0.85, s));
-    d = cos(th) * C + sin(th) * N + down * (uGravity * lenN * s);
+    d = cos(th) * C + sin(th) * N + down * (sag * lenN * s);
     float h = dot(d, N);
     if (h < 0.05) d += N * (0.05 - h);
     d = normalize(d);
@@ -155,11 +183,14 @@ uniform mat4 uShadowMatrix;
 uniform float uShadowOn;
 uniform vec2 uShadowTexel;
 
-varying vec3 vPos;
-varying vec3 vTan;
-varying vec3 vNrm;
-varying vec3 vCol;
-varying float vT;
+// centroid: a strand is thinner than a pixel, so with multisampling the pixel centre is
+// usually outside it, and plain interpolation would extrapolate (vT below 0, tangents
+// through zero): NaNs that would stay in the averaged picture as black spots.
+centroid varying vec3 vPos;
+centroid varying vec3 vTan;
+centroid varying vec3 vNrm;
+centroid varying vec3 vCol;
+centroid varying float vT;
 
 const float INV_PI = 0.31830989;
 
@@ -199,12 +230,14 @@ float shadowAt(vec3 p) {
 }
 
 void main() {
-  vec3 T = normalize(vTan);
-  vec3 N = normalize(vNrm);
+  // (guarded as well, for drivers that still extrapolate)
+  float t = clamp(vT, 0.0, 1.0);
+  vec3 T = length(vTan) > 1e-6 ? normalize(vTan) : vec3(0.0, 1.0, 0.0);
+  vec3 N = length(vNrm) > 1e-6 ? normalize(vNrm) : vec3(0.0, 1.0, 0.0);
   vec3 V = normalize(cameraPosition - vPos);
   // deeper in the coat (toward the root) less light gets in
-  float occ = mix(uRootOcc, 1.0, pow(vT, 0.75));
-  vec3 col = vCol * mix(0.8, 1.06, vT);
+  float occ = mix(uRootOcc, 1.0, pow(t, 0.75));
+  vec3 col = max(vCol, vec3(0.0)) * mix(0.8, 1.06, t);
   float shadow = uShadowOn > 0.5 ? mix(0.18, 1.0, shadowAt(vPos)) : 1.0;
   vec3 c = hairLight(uKeyDir, uKeyCol * shadow, T, N, V, col);
   c += hairLight(uFillDir, uFillCol, T, N, V, col);
@@ -212,9 +245,9 @@ void main() {
   // sky and ground bounce
   c += col * mix(uGround, uSky, N.y * 0.5 + 0.5) * INV_PI * 0.85;
   // light passing through the tips when lit from behind
-  float back = pow(max(0.0, dot(-V, uKeyDir)), 3.0) * vT * vT;
+  float back = pow(max(0.0, dot(-V, uKeyDir)), 3.0) * t * t;
   c += col * uKeyCol * back * 0.25 * shadow;
-  gl_FragColor = vec4(c * occ, 1.0);
+  gl_FragColor = vec4(clamp(c * occ, 0.0, 64.0), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

@@ -35,8 +35,9 @@ export function eyeProfile(model: HeadModel, style: EyeStyle, r: number): number
 }
 
 /**
- * Eye for the left eye opening (mirror for the right). Domed and flat eyes fill the opening;
- * a follow-me eye is a flat eye set back in its socket.
+ * Eye for the left eye opening (mirror for the right). A flat eye is a flat sheet in the opening
+ * (the head is flattened around it, see `HeadOptions.flatEyes`); a domed eye follows the head's
+ * curve with a dome; a follow-me eye is a flat eye set back in its socket.
  */
 export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMesh {
   if (style === 'followMe') return buildFollowMeEye(model)
@@ -58,9 +59,14 @@ export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMe
       const lx = e.a * r * X
       const ly = e.b * r * Y
       const q = add(add(e.center, scale(e.e1, lx)), scale(e.e2, ly))
-      guess = model.project(q, guess, 10)
-      const sp = model.point(guess.z, guess.theta)
-      const p: Vec3 = add(sp, scale(e.normal, eyeProfile(model, style, r)))
+      let p: Vec3
+      if (style === 'flat') {
+        // A flat sheet in the plane of the head's flat eye bed.
+        p = add(q, scale(e.normal, eyeProfile(model, style, r)))
+      } else {
+        guess = model.project(q, guess, 10)
+        p = add(model.point(guess.z, guess.theta), scale(e.normal, eyeProfile(model, style, r)))
+      }
       const o = (j * cols + i) * 3
       positions.set(p, o)
       uvs[(j * cols + i) * 2] = 0.5 + lx / (2 * R)
@@ -167,6 +173,8 @@ function buildFollowMeEye(model: HeadModel): EyeMesh {
 }
 
 export interface EarPart {
+  /** Back of the ear, inner ear, or the ear-tip marking (front or back). */
+  role: 'outer' | 'inner' | 'tip'
   mesh: MeshArrays
   color: string
   /** Fur pile on this part (mm). */
@@ -195,7 +203,7 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
   const up = T([0, 100, 0])
   const l = Math.hypot(up[0] - o[0], up[1] - o[1], up[2] - o[2]) || 1
   const nap: [number, number, number] = [(up[0] - o[0]) / l, (up[1] - o[1]) / l, (up[2] - o[2]) / l]
-  const add = (surf: 'inner' | 'outer', s0: number, s1In: number, color: string, pile: number) => {
+  const add = (surf: 'inner' | 'outer', s0: number, s1In: number, color: string, pile: number, tipPart = false) => {
     // Stop a hair short of the tip, where the ear closes to a point: the vertices there all
     // coincide, have no normal, and render (and grow fur) black.
     const s1 = Math.min(s1In, EAR_TIP_END)
@@ -250,13 +258,13 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
         normals[o + 2] = nz / nl
       }
     }
-    parts.push({ mesh: { ...mesh, normals, flow }, color, pile })
+    parts.push({ role: tipPart ? 'tip' : surf, mesh: { ...mesh, normals, flow }, color, pile })
   }
   const base = -0.06
   add('outer', base, tipStart, design.colors.earOuter, backPile)
-  if (tip) add('outer', tipStart, 1, tip.color, tipPile)
+  if (tip) add('outer', tipStart, 1, tip.color, tipPile, true)
   add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar, innerPile)
-  if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile)
+  if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile, true)
   return parts
 }
 

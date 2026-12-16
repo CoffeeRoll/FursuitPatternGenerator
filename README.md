@@ -17,6 +17,8 @@ out on printer pages. You get:
 * **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
 * **Fur neck pieces** (optional): the upper and lower neck (or a front and a back) that run from
   the neck opening over the neck and shoulders, with an optional throat panel.
+* **Hair pieces** (optional): the hair puff, cut as one piece or in gores when it is stuffed high,
+  with its nap and pile, and the hair line to sew it along marked on the head fur pieces under it.
 * A **tiled PDF** for home printers (Letter, Legal, Tabloid, A4, A3) or a single A0/plotter sheet.
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
@@ -36,11 +38,13 @@ can still be changed afterwards. **Lower taper** (Head) and **Definition** (Chee
 sliders that make the most difference between them.
 
 The 3D view renders the head with fur: **Fluffy** (on by default in Fur view) is a quick preview
-that follows every slider; **Realistic** draws hundreds of thousands of individual hair strands and
-refines the picture over many frames while the view is still (moving the camera shows a lighter
-preview). Pick Draft, Standard or High quality in the panel that appears, and **Save image** to
-download a PNG. Realistic is slow on purpose: on a typical graphics card a Standard render takes a
-few seconds to settle, longer on integrated graphics. The
+that follows every slider; **Realistic** draws individual hair strands and refines the picture over
+many frames while the view is still. Moving the camera or editing the design shows a lighter
+preview, and refining starts again once you stop. Pick Draft (75,000 strands), Standard (150,000)
+or High (300,000) in the panel that appears, and **Save image** to download a PNG. It is meant to
+give an idea of the finished head, not a photo: on a typical graphics card a Standard render takes
+a few seconds to settle, longer on integrated graphics. The page stays responsive while it
+refines. The
 pile length is saved with the design: set the base pile with the **Pile** slider in the toolbar or
 in the **Fur** section of the Colours tab. Each marking can have its own pile (**Own pile length**),
 e.g. a long cheek ruff on a short-pile head; ear tips use their marking's pile. With **Trim muzzle &
@@ -48,6 +52,18 @@ eyes** on, the muzzle, eye rims and lip edges are drawn shorter, the way heads a
 sewing; the nose is always bare. The fur is combed the way the pattern's nap arrows point: each sewn
 piece has one nap direction, so you can see where the nap changes at the seams. Turn Fluffy off to
 see the flat colours and seam lines.
+
+**Click to set colour and pile.** In the Fur view, click any part of the head to set its colour
+and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair or the
+neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
+and the socket wall of follow-me eyes; switch parts in the card). Turn on *Different colour per
+eye* right there to give the clicked eye its own iris colour. A card opens with a colour picker, the colours already on the head as swatches, and a pile
+slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
+**This piece** (on both sides unless *Both sides* is off), the **whole marking** it belongs to, or
+**all base fur** (the head's base colour and pile). Ears change on both ears. Pieces given their
+own colour or pile are listed in the Colours tab, where a click on a name selects the piece again;
+**Reset piece** (or ✕ in the list) puts it back to its base or marking colour and pile. Drag to
+orbit as usual; <kbd>Esc</kbd> or a click off the head closes the card, and Undo works as usual.
 
 **Foam base** (or **Printed base**) shows the base without fur. Turn on **Colours** there to paint
 it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
@@ -110,7 +126,14 @@ Features (Features tab):
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
   and adds the mouth lining and tongue.
 * **Teeth** (none, fangs or a full set) and a **tongue**, sized by sliders.
-* **Eyes**: domed, flat or *follow-me*. Follow-me eyes are built the usual way: a 3D printed
+* **Eyes**: flat (the default), domed or *follow-me*. Flat eyes are what most makers build: the
+  eye is printed on rigid sheet that doesn't bend, so the head is shaped flat around each opening
+  to suit it. The app fits a plane to the head across the opening and flattens the head onto it
+  there, blending back into the head's own curve over 16 to 45 mm (wider where the head falls
+  away faster, and never across the bridge of the nose). The 3D view, fur, pattern pieces and
+  printed shell all follow the flattened shape; the eye template is the true flat outline, and a
+  printed flat lens sits flat against the inside of the shell. Domed eyes follow the head's
+  curve instead. Follow-me eyes are built the usual way: a 3D printed
   socket (a short tube) sits in the eye opening and a flat eye is glued to its back, set back by
   the *Follow-me depth* (10 mm by default; deeper gives a stronger effect). As you move, the rim
   hides more or less of the eye, so the pupil seems to follow you; the 3D view shows the real
@@ -150,6 +173,20 @@ Features (Features tab):
   the head's base colour or its own, and the base pile; the nap points down. The pieces are lettered
   and notched like the head's. The top edge is marked "Sew to the head" (and the head's neck edge
   "sew fur neck here") and the bottom edge "Hem".
+* **Hair.** A hair puff in the Features tab: a patch of long fur sewn on top of the head fur. Pick
+  a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
+  the forehead, a *Mohawk* crest to the back of the head, a swept-back *Pompadour*, or a *Swept*
+  fringe that falls to the left or right. A style sets its outline, which way the fur is combed and
+  how much it stands up, and its pile, puff and lift; *Size*, *Width* and *Forward / back* move
+  and scale the patch, *Pile* can go well past the head fur's (up to 150 mm), *Puff* stuffs it into
+  a dome that rises off the head, and *Stand up* sets how upright the fur is (in the Realistic view
+  the strands rise off the base; brush it up when sewn). It takes the head's colour or its own. The
+  pattern cuts it from the dome, so a puffy patch comes out bigger than the area it covers and is
+  stuffed with fiberfill before the last of the edge is closed. A dome too round to lie flat is cut
+  in gores like a hat crown: left and right halves (a mirror pair when the style is symmetric),
+  then front and back. The pieces carry the hair's pile and nap arrow, their free edge is marked
+  "Sew to the head fur · hair line", and that hair line is drawn on the head fur pieces under it.
+  The head fur under the hair is hidden in the 3D view so it does not poke through.
 * **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.
@@ -168,9 +205,9 @@ base panels; the Seams tab shows them on the head (with flat colours) and lets y
   when it is close) to split a piece in two, or click the first point again to close a loop into a
   patch, which becomes its own piece. Seams are mirrored onto the other side unless *Both sides* is
   off. Double-click a drawn seam to add a point, or a point to remove it.
-* **Fill colour**: click any piece (markings included) to give it a fur colour, on one side or
-  both, with its own pile length if you like. Together with drawn seams this is how to add colours
-  that the marking shapes do not cover.
+* **Fill colour**: click pieces (markings included) to paint them one colour after another, on
+  one side or both. Together with drawn seams this is how to add colours that the marking shapes
+  do not cover. Outside the Seams tab, clicking a piece opens its colour and pile card instead.
 
 The **Check** section grades every fur piece as you edit: how far it has to stretch to lie on the
 head once flattened, and how narrow it is. Faux fur only gives a little, so a piece over 15 % is
@@ -243,7 +280,7 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
   state/      editor state (zustand) and saved designs (browser local storage)
-  workers/    pattern, printout, print and fit jobs run in Web Workers
+  workers/    head, strand, pattern, printout, print and fit jobs run in Web Workers
 ```
 
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
@@ -252,7 +289,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    ellipsoids. They are joined with a smooth union whose blend radius is largest at the stop, so the
    muzzle grows out of the face instead of being stuck on. The volume is sampled into a table of
    rays (angle around, position front to back) and read back with bicubic interpolation, so the
-   surface is smooth everywhere. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
+   surface is smooth everywhere. Ray-marching that table is most of the work, so in the editor a
+   web worker does it (only the newest slider value counts) and the page rebuilds the model from
+   the finished table. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
    along the surface normal on top of that. All slider values are in millimetres of the finished
    head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
    width), a rounded cranium and ears high on the top corners of the head.
@@ -304,9 +343,15 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    lighting with a white primary and a tinted secondary highlight, darkening toward the roots
    (light reaches less deep into the coat), soft shading from the head on the side away from each
    light, a shadow map of the head and ears from the key light, and some light through the tips
-   when back-lit. Strands are thinner than a pixel, so the picture is the average of many frames,
+   when back-lit. Strands are thinner than a pixel, so the picture is the average of many passes,
    each with the camera nudged by a fraction of a pixel (Halton sequence), accumulated in a
-   half-float buffer: that gives smooth coverage instead of aliased lines.
+   half-float buffer: that gives smooth coverage instead of aliased lines. The strands are split
+   into chunks of 10,000, and each frame draws only as many chunks as fit in about 30 ms (adjusted
+   to the frame rate), so on a slow GPU a pass may take several frames and the page keeps
+   responding, while a fast GPU does up to 8 passes in one frame. The view
+   is only redrawn when something changes (camera, design, refining), not every frame.
+   While the design is being edited, and until the new strands arrive, the first 40,000 strands
+   are drawn straight to the screen and refining waits.
 8. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume

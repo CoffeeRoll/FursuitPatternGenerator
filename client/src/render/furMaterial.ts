@@ -105,8 +105,11 @@ diffuseColor.a = 1.0;`,
 /**
  * Per-vertex comb direction projected onto the surface: the pattern's nap
  * where the vertex has one (perVertex, non-zero), else the general flow.
+ * `lift` (0..1) is for fur that stands up: the lean shrinks so the shells
+ * rise more straight off the surface.
  */
-export function furDirections(normals: ArrayLike<number>, flow: Vec3, perVertex?: ArrayLike<number>): Float32Array {
+export function furDirections(normals: ArrayLike<number>, flow: Vec3, perVertex?: ArrayLike<number>, lift = 0): Float32Array {
+  const lean = 1 - 0.8 * Math.min(1, Math.max(0, lift))
   const n = normals.length / 3
   const out = new Float32Array(n * 3)
   for (let i = 0; i < n; i++) {
@@ -132,9 +135,9 @@ export function furDirections(normals: ArrayLike<number>, flow: Vec3, perVertex?
     let z = fz - k * nz
     const l = Math.hypot(x, y, z)
     if (l > 1e-6) {
-      x /= l
-      y /= l
-      z /= l
+      x *= lean / l
+      y *= lean / l
+      z *= lean / l
     } else {
       x = y = z = 0
     }

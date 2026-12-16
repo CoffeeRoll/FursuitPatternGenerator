@@ -51,6 +51,56 @@ export interface EyeFrame {
   param: SurfaceParam
 }
 
+/** Options that change the head's shape beyond its parameters. */
+export interface HeadOptions {
+  /**
+   * Shape the head flat around each eye opening, so a flat eye (printed on rigid sheet) sits
+   * flush: inside the opening the surface is a plane fitted to the head there, and it blends
+   * back into the head a little way outside. The eye frame then lies in that plane.
+   */
+  flatEyes?: boolean
+}
+
+/** The flattened bed around the left eye (the right one mirrors it). */
+interface EyeBed {
+  /** Plane frame: the eye frame moved onto the fitted plane. */
+  c: Vec3
+  n: Vec3
+  e1: Vec3
+  e2: Vec3
+  /** Opening outline radius by angle around the centre (in the plane), EYE_BED_BINS samples. */
+  rOut: Float64Array
+  /** Fully flat this far outside the opening (mm). */
+  margin: number
+  /** Then blends back into the head over this distance (mm), by angle like rOut: wider where the head falls away steeply. */
+  fall: Float64Array
+  fallMax: number
+  /** Fades out toward the middle of the face over this distance from it (mm). */
+  midFade: number
+  /** Surface further than this from the plane (along its normal) is left alone. */
+  depth: number
+  /** Quick reject: world box around the bed (left side). */
+  lo: Vec3
+  hi: Vec3
+}
+
+const EYE_BED_BINS = 256
+/** Directions the blend width is set for, and its limits (mm). */
+const EYE_BED_FALL_BINS = 48
+const EYE_BED_FALL_MIN = 16
+const EYE_BED_FALL_MAX = 45
+/** The bed fades out over this much further from its plane (mm). */
+const EYE_BED_DEPTH_FADE = 12
+
+/** Solves the 3x3 system m x = b (row-major); null when singular. */
+function solve3(m: number[], b: number[]): [number, number, number] | null {
+  const det = (a: number[]) => a[0] * (a[4] * a[8] - a[5] * a[7]) - a[1] * (a[3] * a[8] - a[5] * a[6]) + a[2] * (a[3] * a[7] - a[4] * a[6])
+  const d = det(m)
+  if (Math.abs(d) < 1e-12) return null
+  const col = (j: number) => m.map((v, i) => (i % 3 === j ? b[Math.floor(i / 3)] : v))
+  return [det(col(0)) / d, det(col(1)) / d, det(col(2)) / d]
+}
+
 export interface EarAnchor {
   point: Vec3
   normal: Vec3
@@ -127,6 +177,19 @@ const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
 const NW = 220
 const NT = 121
 
+/**
+ * The ray-marched part of a head model: the costly bit of building one. Built in a worker and
+ * passed back, it lets the main thread rebuild the same model in a fraction of the time.
+ */
+export interface HeadTables {
+  zFront: number
+  zBack: number
+  rT: Float64Array
+  cyT: Float64Array
+  gwT: Float64Array
+  ghT: Float64Array
+}
+
 export class HeadModel {
   readonly p: HeadParams
   // Cranium
@@ -160,6 +223,7 @@ export class HeadModel {
   private kTuft = 0
   private nose: Ellipsoid | null = null
   private noseTri = 0
+  private bed: EyeBed | null = null
   private bumps: Bump[] = []
 
   // Ray table
@@ -186,7 +250,8 @@ export class HeadModel {
   /** Where the seam behind the muzzle meets the mouth line (at or behind the mouth corner). */
   readonly zSeamCorner: number
 
-  constructor(params: HeadParams) {
+  /** `tables`, when given, must come from a model with the same params (see `tables`). */
+  constructor(params: HeadParams, tables?: HeadTables, opts: HeadOptions = {}) {
     const p = params
     this.p = p
     this.A = p.headWidth / 2
@@ -286,16 +351,26 @@ export class HeadModel {
 
     // ----- Extent along Z -----
     const field: Field = (x, y, z) => this.field(x, y, z)
-    const ySpan = this.B + Math.max(0, p.jawDrop) + 160
-    this.zFront = this.extremeZ(field, this.zTip0 + p.noseProtrusion + 80, -1, this.noseY, ySpan)
-    this.zBack = this.extremeZ(field, -this.C - 80, 1, 0, ySpan)
+    if (tables) {
+      if (tables.rT.length !== NW * NT || tables.cyT.length !== NW) throw new Error('Head tables do not match this build')
+      this.zFront = tables.zFront
+      this.zBack = tables.zBack
+      this.rT = tables.rT
+      this.cyT = tables.cyT
+      this.gwT = tables.gwT
+      this.ghT = tables.ghT
+    } else {
+      const ySpan = this.B + Math.max(0, p.jawDrop) + 160
+      this.zFront = this.extremeZ(field, this.zTip0 + p.noseProtrusion + 80, -1, this.noseY, ySpan)
+      this.zBack = this.extremeZ(field, -this.C - 80, 1, 0, ySpan)
 
-    // ----- Ray table -----
-    this.rT = new Float64Array(NW * NT)
-    this.cyT = new Float64Array(NW)
-    this.gwT = new Float64Array(NW)
-    this.ghT = new Float64Array(NW)
-    this.buildTable(field)
+      // ----- Ray table -----
+      this.rT = new Float64Array(NW * NT)
+      this.cyT = new Float64Array(NW)
+      this.gwT = new Float64Array(NW)
+      this.ghT = new Float64Array(NW)
+      this.buildTable(field)
+    }
 
     // ----- Arc length table -----
     const N = 900
@@ -330,6 +405,7 @@ export class HeadModel {
     this.cheekParam = this.paramOf(this.point(zCheek, this.sideLocate(zCheek, p.cheekHeight)))
     this.eyeOutline = new EyeOutline(p)
     this.eye = this.computeEyeFrame(this.frontLocate(p.eyeSpacing / 2, p.eyeHeight))
+    if (opts.flatEyes) this.eye = this.makeEyeBed(this.eye)
     const zEar = clamp(p.earPosition * 0.6 * this.C, this.zBack + 20, this.zFront - 20)
     const earTheta = this.topLocate(p.earSpread, zEar)
     const earPoint = this.point(zEar, earTheta)
@@ -348,6 +424,11 @@ export class HeadModel {
     // The seam behind the muzzle comes down to the mouth line further back, where the
     // muzzle meets the cheek.
     this.zSeamCorner = Math.min(clamp(zSeam + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
+  }
+
+  /** The ray-marched tables, to rebuild this model elsewhere with `new HeadModel(params, tables)`. */
+  get tables(): HeadTables {
+    return { zFront: this.zFront, zBack: this.zBack, rT: this.rT, cyT: this.cyT, gwT: this.gwT, ghT: this.ghT }
   }
 
   // ------------------------------------------------------------ volumes
@@ -697,6 +778,12 @@ export class HeadModel {
 
   /** Final surface point: the sculpted volume plus the small features along its normal. */
   point(z: number, theta: number): Vec3 {
+    const q = this.featured(z, theta)
+    return this.bed ? this.flatten(q, this.bed) : q
+  }
+
+  /** The sculpted volume plus the small features (brow, sockets, pads) along its normal. */
+  private featured(z: number, theta: number): Vec3 {
     const b = this.hull(z, theta)
     const disp = this.bumpAt(b[0], b[1], b[2])
     if (disp === 0) return b
@@ -708,6 +795,218 @@ export class HeadModel {
     if (h3(Ft[0], Ft[1], Ft[2]) < 1e-6) return b
     const n = normalize(cross(Fz, Ft), z > 0 ? [0, 0, 1] : [0, 0, -1])
     return [b[0] + n[0] * disp, b[1] + n[1] * disp, b[2] + n[2] * disp]
+  }
+
+  /**
+   * Where q sits relative to an eye bed: its height above the bed plane (h), how strongly the
+   * bed pulls at its spot on the plane (W, 0..1, before the fade with height) and the side (s).
+   * Null when the bed cannot reach q.
+   */
+  private bedAt(q: Vec3, bd: EyeBed): { s: number; h: number; W: number } | null {
+    const s = q[0] < 0 ? -1 : 1
+    const x0 = q[0] * s
+    if (x0 < bd.lo[0] || x0 > bd.hi[0] || q[1] < bd.lo[1] || q[1] > bd.hi[1] || q[2] < bd.lo[2] || q[2] > bd.hi[2]) return null
+    const dx = x0 - bd.c[0]
+    const dy = q[1] - bd.c[1]
+    const dz = q[2] - bd.c[2]
+    const h = dx * bd.n[0] + dy * bd.n[1] + dz * bd.n[2]
+    if (Math.abs(h) >= bd.depth + EYE_BED_DEPTH_FADE) return null
+    const x = dx * bd.e1[0] + dy * bd.e1[1] + dz * bd.e1[2]
+    const y = dx * bd.e2[0] + dy * bd.e2[1] + dz * bd.e2[2]
+    const phi = Math.atan2(y, x)
+    const out = h2(x, y) - this.bedLookup(bd.rOut, phi)
+    if (out >= bd.margin + bd.fallMax) return null
+    const fall = this.bedLookup(bd.fall, phi)
+    // Never across the middle of the face: the two beds would meet in a crease. Just short of
+    // 1 keeps the map one-to-one along the plane's normal (see `unflatten`).
+    const W = 0.9995 * (1 - smoothstep(bd.margin, bd.margin + fall, out)) * smoothstep(0, bd.midFade, x0)
+    return W > 0 ? { s, h, W } : null
+  }
+
+  /** Height above the bed plane after flattening, for height h before (monotonic in h). */
+  private bedHeight(bd: EyeBed, h: number, W: number): number {
+    return h * (1 - W * (1 - smoothstep(bd.depth, bd.depth + EYE_BED_DEPTH_FADE, Math.abs(h))))
+  }
+
+  /** Moves a surface point near an eye onto (or toward) that eye's flat bed, along the bed's normal. */
+  private flatten(q: Vec3, bd: EyeBed): Vec3 {
+    const b = this.bedAt(q, bd)
+    if (!b) return q
+    const k = b.h - this.bedHeight(bd, b.h, b.W)
+    return [q[0] - b.s * bd.n[0] * k, q[1] - bd.n[1] * k, q[2] - bd.n[2] * k]
+  }
+
+  /**
+   * Inverse of `flatten`: the point that flattening moves to q. Flattening only slides points
+   * along the bed's normal, monotonically, so this is a 1D solve along that line.
+   */
+  private unflatten(q: Vec3, bd: EyeBed): Vec3 {
+    const b = this.bedAt(q, bd)
+    if (!b) return q
+    const lim = bd.depth + EYE_BED_DEPTH_FADE
+    const sg = b.h < 0 ? -1 : 1
+    let lo = Math.abs(b.h)
+    let hi = lim
+    const target = Math.abs(b.h)
+    for (let it = 0; it < 40 && hi - lo > 1e-4; it++) {
+      const m = (lo + hi) / 2
+      if (this.bedHeight(bd, m, b.W) < target) lo = m
+      else hi = m
+    }
+    const k = sg * (lo + hi) / 2 - b.h
+    return [q[0] + b.s * bd.n[0] * k, q[1] + bd.n[1] * k, q[2] + bd.n[2] * k]
+  }
+
+  /** A table over the angle around the eye centre (rOut, fall), interpolated at phi. */
+  private bedLookup(T: Float64Array, phi: number): number {
+    const n = T.length
+    const f = ((phi / (2 * Math.PI) + 1) % 1) * n
+    const i = Math.floor(f) % n
+    const t = f - Math.floor(f)
+    return T[i] * (1 - t) + T[(i + 1) % n] * t
+  }
+
+  /**
+   * Height (along n) where the line through c + x e1 + y e2 along n meets the head coming
+   * from inside, like `eyeSurfaceHeight` in followMe.ts but on the head before any eye bed.
+   */
+  private heightAlong(c: Vec3, n: Vec3, e1: Vec3, e2: Vec3, x: number, y: number, guess?: number): number {
+    const at = (t: number): Vec3 => [c[0] + e1[0] * x + e2[0] * y + n[0] * t, c[1] + e1[1] * x + e2[1] * y + n[1] * t, c[2] + e1[2] * x + e2[2] * y + n[2] * t]
+    let t0 = -40
+    let f0 = NaN
+    // Warm start a little inside the guess, if that is inside the head.
+    if (guess !== undefined && guess > -32) {
+      t0 = guess - 8
+      f0 = this.radialOffset(at(t0))
+      if (f0 >= 0) t0 = -40
+    }
+    if (t0 === -40) f0 = this.radialOffset(at(t0))
+    let t1 = t0
+    for (; t1 < 60; ) {
+      t1 = t0 + 0.75
+      const f1 = this.radialOffset(at(t1))
+      if (f0 < 0 && f1 >= 0) break
+      t0 = t1
+      f0 = f1
+    }
+    for (let it = 0; it < 20; it++) {
+      const tm = (t0 + t1) / 2
+      if (this.radialOffset(at(tm)) < 0) t0 = tm
+      else t1 = tm
+    }
+    return (t0 + t1) / 2
+  }
+
+  /**
+   * Fits a plane to the head across the eye opening (least squares, over the opening and a
+   * little beyond), turns on the flat bed and returns the eye frame moved into that plane.
+   */
+  private makeEyeBed(e: EyeFrame): EyeFrame {
+    const margin = 3
+    const r0 = Math.min(e.a, e.b)
+    // Samples over the opening and the fully flat margin around it.
+    const xs: number[] = []
+    const ys: number[] = []
+    const hs: number[] = []
+    const NA = 48
+    // Each ring starts its search from the ring inside it.
+    const guess = new Float64Array(NA)
+    for (const sc of [0, 0.35, 0.65, 0.88, 1, 1 + margin / r0]) {
+      for (let i = 0; i < (sc === 0 ? 1 : NA); i++) {
+        const [X, Y] = this.eyeShape((2 * Math.PI * i) / NA)
+        const x = e.a * sc * X
+        const y = e.b * sc * Y
+        const h = this.heightAlong(e.center, e.normal, e.e1, e.e2, x, y, sc === 0 ? undefined : guess[i])
+        if (sc === 0) guess.fill(h)
+        else guess[i] = h
+        xs.push(x)
+        ys.push(y)
+        hs.push(h)
+      }
+    }
+    // Normal equations for h = k0 + k1 x + k2 y.
+    let s1 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0, sh = 0, sxh = 0, syh = 0
+    for (let i = 0; i < xs.length; i++) {
+      const x = xs[i]
+      const y = ys[i]
+      const h = hs[i]
+      s1 += 1
+      sx += x
+      sy += y
+      sxx += x * x
+      sxy += x * y
+      syy += y * y
+      sh += h
+      sxh += x * h
+      syh += y * h
+    }
+    const [k0, k1, k2] = solve3([s1, sx, sy, sx, sxx, sxy, sy, sxy, syy], [sh, sxh, syh]) ?? [hs[0], 0, 0]
+    const n = normalize(add(e.normal, add(scale(e.e1, -k1), scale(e.e2, -k2))), e.normal)
+    const c = add(e.center, scale(e.normal, k0))
+    const e2 = normalize(sub(e.e2, scale(n, dot(e.e2, n))), e.e2)
+    const e1 = normalize(cross(e2, n), e.e1)
+    // Outline radius by angle.
+    const rOut = new Float64Array(EYE_BED_BINS).fill(-1)
+    const NS = 1440
+    for (let i = 0; i < NS; i++) {
+      const [X, Y] = this.eyeShape((2 * Math.PI * i) / NS)
+      const x = e.a * X
+      const y = e.b * Y
+      const f = ((Math.atan2(y, x) / (2 * Math.PI) + 1) % 1) * EYE_BED_BINS
+      const k = Math.round(f) % EYE_BED_BINS
+      rOut[k] = Math.max(rOut[k], h2(x, y))
+    }
+    for (let k = 0; k < EYE_BED_BINS; k++) {
+      if (rOut[k] >= 0) continue
+      let a = k
+      let b = k
+      while (rOut[(a + EYE_BED_BINS - 1) % EYE_BED_BINS] < 0 && a > k - EYE_BED_BINS) a--
+      while (rOut[(b + 1) % EYE_BED_BINS] < 0 && b < k + EYE_BED_BINS) b++
+      rOut[k] = Math.max(rOut[(a + EYE_BED_BINS - 1) % EYE_BED_BINS], rOut[(b + 1) % EYE_BED_BINS])
+    }
+    // How far the head strays from the plane sets how deep the bed reaches and how gently it
+    // blends back: in each direction, wide enough that the blend adds a slope of about 1 at most.
+    const plane = (x: number, y: number) => k0 + k1 * x + k2 * y
+    let dev = 0
+    for (let i = 0; i < xs.length; i++) dev = Math.max(dev, Math.abs(hs[i] - plane(xs[i], ys[i])))
+    const fall = new Float64Array(EYE_BED_FALL_BINS)
+    for (let k = 0; k < EYE_BED_FALL_BINS; k++) {
+      const phi = (2 * Math.PI * k) / EYE_BED_FALL_BINS
+      const r = this.bedLookup(rOut, phi)
+      let drop = 0
+      let guess: number | undefined
+      for (let o = margin + 4; o <= margin + EYE_BED_FALL_MAX; o += 4) {
+        const x = (r + o) * Math.cos(phi)
+        const y = (r + o) * Math.sin(phi)
+        const h = this.heightAlong(e.center, e.normal, e.e1, e.e2, x, y, guess)
+        // Past the side of the head the line misses it: nothing further out to blend.
+        if (h > 55 || (guess !== undefined && Math.abs(h - guess) > 12)) break
+        guess = h
+        drop = Math.max(drop, Math.abs(h - plane(x, y)))
+      }
+      fall[k] = clamp(2.5 * drop, EYE_BED_FALL_MIN, EYE_BED_FALL_MAX)
+      dev = Math.max(dev, drop)
+    }
+    for (let pass = 0; pass < 3; pass++) {
+      const f0 = Float64Array.from(fall)
+      for (let k = 0; k < EYE_BED_FALL_BINS; k++) {
+        fall[k] = (f0[(k + EYE_BED_FALL_BINS - 1) % EYE_BED_FALL_BINS] + 2 * f0[k] + f0[(k + 1) % EYE_BED_FALL_BINS]) / 4
+      }
+    }
+    const fallMax = Math.max(...fall)
+    const depth = dev + 8
+    // Fade out toward the middle of the face, over most of the way from the opening to it.
+    let inner = Infinity
+    for (let i = 0; i < 96; i++) {
+      const [X, Y] = this.eyeShape((2 * Math.PI * i) / 96)
+      inner = Math.min(inner, c[0] + e1[0] * e.a * X + e2[0] * e.b * Y)
+    }
+    const midFade = clamp(inner - margin, 6, 40)
+    const R = e.reach + margin + fallMax
+    const D = depth + EYE_BED_DEPTH_FADE
+    const ext = h2(R, D)
+    this.bed = { c, n, e1, e2, rOut, margin, fall, fallMax, midFade, depth, lo: [c[0] - ext, c[1] - ext, c[2] - ext], hi: [c[0] + ext, c[1] + ext, c[2] + ext] }
+    return { ...e, center: c, normal: n, e1, e2, param: this.project(c, e.param, 12) }
   }
 
   /** Point on the sculpted volume (before the small features). */
@@ -749,13 +1048,17 @@ export class HeadModel {
    * ray: negative inside the head, positive outside (not a true distance).
    */
   radialOffset(q: Vec3): number {
+    // Flat eye beds move points along the bed's normal, out of their slice: measure against the
+    // head before the bed instead, at the point the bed moved here.
+    if (this.bed) q = this.unflatten(q, this.bed)
     const z = clamp(q[2], this.zBack, this.zFront)
     const { cy, gw, gh } = this.guides(this.wOfZ(z))
-    const p = this.point(z, Math.atan2(q[0] / gw, (q[1] - cy) / gh))
+    const p = this.featured(z, Math.atan2(q[0] / gw, (q[1] - cy) / gh))
     return h2(q[0], q[1] - cy) - h2(p[0], p[1] - cy)
   }
 
   paramOf(q: Vec3): SurfaceParam {
+    if (this.bed) q = this.unflatten(q, this.bed)
     const z = clamp(q[2], this.zBack, this.zFront)
     const { cy, gw, gh } = this.guides(this.wOfZ(z))
     return { z, theta: Math.atan2(q[0] / gw, (q[1] - cy) / gh) }

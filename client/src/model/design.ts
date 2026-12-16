@@ -1,5 +1,8 @@
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
+import { defaultHair, sanitizeHair, type Hair } from './hair'
+
+export type { Hair } from './hair'
 
 /** Version 2 added the lower taper and cheek definition shape parameters. */
 export const DESIGN_VERSION = 2
@@ -127,7 +130,8 @@ export interface FurFill {
   id: string
   u: number
   v: number
-  color: string
+  /** Fur colour, or null to keep the piece's own colour (a fill that only sets the pile). */
+  color: string | null
   /** Also fill the matching piece on the other side. */
   mirror: boolean
   /** Pile for this piece in mm, or null to keep the base or marking pile. */
@@ -199,6 +203,8 @@ export interface Design {
   furLayout: FurLayout
   skirt: NeckSkirt
   earFur: EarFur
+  /** A hair puff sewn on top of the head. */
+  hair: Hair
 }
 
 export const MARKING_INFO: Record<
@@ -291,7 +297,7 @@ export function defaultFur(): DesignFur {
 }
 
 export function defaultFeatures(): DesignFeatures {
-  return { baseType: 'foam', movingJaw: false, teeth: 'none', tongue: false, eyeStyle: 'domed', heterochromia: false }
+  return { baseType: 'foam', movingJaw: false, teeth: 'none', tongue: false, eyeStyle: 'flat', heterochromia: false }
 }
 
 /** True when the left and right halves of the design are mirror images. */
@@ -332,6 +338,7 @@ export function defaultDesign(): Design {
     furLayout: defaultFurLayout(),
     skirt: defaultSkirt(),
     earFur: defaultEarFur(),
+    hair: defaultHair(),
   }
 }
 
@@ -430,6 +437,7 @@ export function sanitizeDesign(input: unknown): Design {
     furLayout: sanitizeFurLayout(src.furLayout),
     skirt: sanitizeSkirt(src.skirt),
     earFur: sanitizeEarFur(src.earFur),
+    hair: sanitizeHair(src.hair),
   }
 }
 
@@ -516,7 +524,7 @@ export function sanitizeFurLayout(input: unknown): FurLayout {
         id: typeof f.id === 'string' && f.id ? f.id.slice(0, 40) : newSeamId('f'),
         u: p[0],
         v: p[1],
-        color: color(f.color, '#f4efe6'),
+        color: f.color === null ? null : color(f.color, '#f4efe6'),
         mirror: f.mirror !== false,
         pile: finite(f.pile) ? clampPile(f.pile) : null,
       })

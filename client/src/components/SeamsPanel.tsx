@@ -1,11 +1,9 @@
 import { useMemo } from 'react'
 import type { HeadModel } from '../model/headModel'
 import { evaluateFurSeams, type HeadRegions } from '../model/regions'
-import { PILE_MAX, PILE_MIN } from '../model/design'
-import { pileText } from '../model/fur'
 import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
 import { useStore, type SeamTool } from '../state/store'
-import { Choice, Section, Slider, Toggle } from './Controls'
+import { Choice, Section, Toggle } from './Controls'
 import { removeSeamById } from '../state/seamActions'
 
 const TOOLS: { value: SeamTool; label: string; title: string }[] = [
@@ -31,7 +29,6 @@ export function SeamsPanel({ model, regions }: { model: HeadModel; regions: Head
   const editBuiltinSeam = useStore((s) => s.editBuiltinSeam)
   const resetBuiltinSeam = useStore((s) => s.resetBuiltinSeam)
   const updateSeam = useStore((s) => s.updateSeam)
-  const removeFills = useStore((s) => s.removeFills)
   const resetFurLayout = useStore((s) => s.resetFurLayout)
   const layout = useMemo(() => evaluateFurSeams(model, design), [model, design])
   const selected = editor.selected ? layout.byId.get(editor.selected) : null
@@ -84,7 +81,10 @@ export function SeamsPanel({ model, regions }: { model: HeadModel; regions: Head
               </div>
             </div>
             <Toggle label="Both sides (mirrored)" checked={editor.fillMirror} onChange={(fillMirror) => setEditor({ fillMirror })} />
-            <p className="muted small">Click a piece on the head to give it this colour. Markings are pieces too and can be refilled.</p>
+            <p className="muted small">
+              Click a piece on the head to give it this colour. Markings are pieces too and can be refilled. Filled pieces are listed in
+              the Colours tab, and outside this tab you can click any piece to set its colour and pile.
+            </p>
           </>
         )}
       </Section>
@@ -198,49 +198,6 @@ export function SeamsPanel({ model, regions }: { model: HeadModel; regions: Head
             ))}
         </ul>
       </Section>
-
-      {design.furLayout.fills.length > 0 && (
-        <Section title="Fills">
-          {design.furLayout.fills.map((f, i) => (
-            <div key={f.id} className="fill-item">
-              <input
-                type="color"
-                value={f.color}
-                onPointerDown={checkpoint}
-                onChange={(e) => useStore.getState().updateFill(f.id, { color: e.target.value })}
-                aria-label={`Fill ${i + 1} colour`}
-              />
-              <span className="small">
-                Fill {i + 1}
-                {f.mirror ? ' (both sides)' : f.u >= 0 ? ' (left)' : ' (right)'}
-              </span>
-              <Toggle
-                label="Own pile"
-                checked={f.pile !== null}
-                onChange={(v) => {
-                  checkpoint()
-                  useStore.getState().updateFill(f.id, { pile: v ? design.fur.pile : null })
-                }}
-              />
-              <button type="button" className="icon-btn" title="Remove fill" onClick={() => removeFills([f.id])}>
-                ✕
-              </button>
-              {f.pile !== null && (
-                <Slider
-                  label="Pile"
-                  value={f.pile}
-                  min={PILE_MIN}
-                  max={PILE_MAX}
-                  step={0.5}
-                  display={pileText(f.pile)}
-                  onStart={checkpoint}
-                  onChange={(v) => useStore.getState().updateFill(f.id, { pile: v })}
-                />
-              )}
-            </div>
-          ))}
-        </Section>
-      )}
 
       <button type="button" className="btn wide" disabled={!edited} onClick={resetFurLayout}>
         Reset all fur seams and fills

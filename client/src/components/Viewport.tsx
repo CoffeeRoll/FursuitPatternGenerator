@@ -26,9 +26,12 @@ import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
+import { PickOutline, PiecePicker } from './PiecePicker'
+import type { PickTarget } from '../model/picking'
 import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
+import { buildHairMesh } from '../render/hairGeometry'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
@@ -38,6 +41,8 @@ import type { VisionReport } from '../model/vision'
 /** Fallback comb directions until the pattern's nap is known. */
 const HEAD_FLOW: Vec3 = HEAD_FUR_FLOW
 const EAR_FLOW: Vec3 = [0, 1, -0.25]
+/** Fallback comb for the hair puff (it has its own per vertex). */
+const HAIR_FLOW: Vec3 = [0, 0, -1]
 /** The neck skirt's fur is combed down. */
 const SKIRT_FLOW: Vec3 = [0, -1, 0]
 
@@ -53,6 +58,7 @@ function FurShells({
   flow,
   length,
   pile,
+  lift = 0,
 }: {
   mesh: MeshArrays
   map?: Texture
@@ -61,6 +67,8 @@ function FurShells({
   flow: Vec3
   length: number
   pile: number
+  /** Fur that stands up (0..1). */
+  lift?: number
 }) {
   const geom = useMemo(() => {
     const g = new BufferGeometry()
@@ -69,9 +77,9 @@ function FurShells({
     g.setIndex(new BufferAttribute(mesh.indices, 1))
     if (mesh.normals.length) g.setAttribute('normal', new BufferAttribute(mesh.normals, 3))
     else g.computeVertexNormals()
-    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow), 3))
+    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow, lift), 3))
     return g
-  }, [mesh, flow])
+  }, [mesh, flow, lift])
   useEffect(() => () => geom.dispose(), [geom])
   const fur = useMemo(() => makeFurMaterial({ map, color, mask }), [map, color, mask])
   useEffect(() => () => fur.material.dispose(), [fur])
@@ -197,6 +205,9 @@ function Head({
   )
 }
 
+const EYE_PICK = { left: { kind: 'eye', side: 'left', part: 'iris' }, right: { kind: 'eye', side: 'right', part: 'iris' } } as const satisfies Record<string, PickTarget>
+const SOCKET_PICK = { left: { kind: 'eye', side: 'left', part: 'socket' }, right: { kind: 'eye', side: 'right', part: 'socket' } } as const satisfies Record<string, PickTarget>
+
 function Part({
   mesh,
   color,
@@ -208,6 +219,9 @@ function Part({
   flow = EAR_FLOW,
   ghost = false,
   ghostOpacity = 0.38,
+  lift,
+  pick,
+  eyeArt,
 }: {
   mesh: MeshArrays
   color?: string
@@ -224,13 +238,19 @@ function Part({
   ghost?: boolean
   /** Opacity when see-through. */
   ghostOpacity?: number
+  /** Fur that stands up (0..1). */
+  lift?: number
+  /** What a click on this part picks for the colour and pile card. */
+  pick?: PickTarget
+  /** Eye artwork (texture half-extent and iris radius, mm): a click finds the iris or pupil. */
+  eyeArt?: { R: number; iris: number }
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
   return (
     <>
-      {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} />}
-      <mesh geometry={geom} castShadow userData={{ skin: true }}>
+      {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} />}
+      <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt }}>
         <meshStandardMaterial
           key={ghost ? 'ghost' : 'solid'}
           color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
@@ -339,7 +359,7 @@ const FOV = 32
 const EYES_FOV = 80
 
 function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
-  const { camera } = useThree()
+  const { camera, invalidate } = useThree()
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
   const cam = useStore((s) => s.camera)
   const { drop, zoom } = framing
@@ -363,7 +383,19 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
       controls.target.copy(target)
       controls.update()
     } else camera.lookAt(target)
-  }, [cam, camera, controls, drop, zoom, ex, ey, ez])
+    invalidate()
+  }, [cam, camera, controls, drop, zoom, ex, ey, ez, invalidate])
+  return null
+}
+
+/**
+ * The canvas draws on demand: three.js objects that React updates ask for a frame themselves,
+ * but painted textures and meshes refilled in place do not, so ask for one after every render
+ * of the viewport.
+ */
+function RedrawOnChange() {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => invalidate())
   return null
 }
 
@@ -458,6 +490,7 @@ export default function Viewport({
   seamEditor,
   wearerSamples,
   vision,
+  regions,
 }: {
   scene: HeadScene
   texture: Texture
@@ -474,6 +507,8 @@ export default function Viewport({
   wearerSamples?: Float32Array | null
   /** Sight lines from the wearer's eyes, shown with the mannequin. */
   vision?: VisionReport | null
+  /** The fur pieces, for clicking a piece to set its colour and pile. */
+  regions?: HeadRegions | null
 }) {
   const storeView = useStore((s) => s.view)
   const view = seamEditor ? { ...storeView, mode: 'fur' as const, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false } : storeView
@@ -513,6 +548,13 @@ export default function Viewport({
   }, [scene.model, skirtKey, editingSeams])
   const skirtColor = design.skirt.color ?? design.colors.base
   const throatColor = design.skirt.throat ?? skirtColor
+  const hairKey = JSON.stringify(design.hair)
+  const hair = useMemo(
+    () => (design.hair.enabled && !editingSeams ? buildHairMesh(scene.model, design.hair) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, hairKey, editingSeams],
+  )
+  const hairColor = design.hair.color ?? design.colors.base
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -521,8 +563,9 @@ export default function Viewport({
       ...[...scene.earsL, ...scene.earsR].map((e) => ({ mesh: e.mesh, flow: EAR_FLOW, color: e.color, pile: e.pile * earScale })),
       ...(skirt ? [{ mesh: skirt.mesh, flow: SKIRT_FLOW, color: skirtColor, pile: design.fur.pile }] : []),
       ...(skirt?.throat ? [{ mesh: skirt.throat, flow: SKIRT_FLOW, color: throatColor, pile: design.fur.pile }] : []),
+      ...(hair ? [{ mesh: hair.mesh, flow: HAIR_FLOW, color: hairColor, pile: design.hair.pile, lift: design.hair.lift }] : []),
     ]
-  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile])
+  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile, hair, hairColor, design.hair.pile, design.hair.lift])
   // Frame the skirt and tall ears too: shift the view and stand back (rounded so small edits do not move the camera).
   const earTop = useMemo(() => {
     let top = -Infinity
@@ -530,8 +573,13 @@ export default function Viewport({
       const pos = e.mesh.positions
       for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i] + e.pile)
     }
+    if (hair) {
+      const pos = hair.mesh.positions
+      const up = design.hair.pile * (0.3 + 0.7 * design.hair.lift)
+      for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i] + up)
+    }
     return top
-  }, [scene.earsL, scene.earsR])
+  }, [scene.earsL, scene.earsR, hair, design.hair.pile, design.hair.lift])
   const framing = useMemo<Framing>(() => {
     const below = skirt ? Math.max(0, -scene.model.B - skirt.hemY) : 0
     const above = Math.max(0, earTop - EAR_ROOM)
@@ -539,11 +587,17 @@ export default function Viewport({
     const zoom = 1 + below / 600 + above / 400
     return { drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }
   }, [skirt, scene.model.B, earTop])
+  // Click a part of the head to set its colour and pile (not while editing seams or looking out).
+  const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
+  const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize
+  const eyeArt = useMemo(() => ({ R: eyeR, iris: design.params.irisSize * Math.min(eyeA, eyeB) }), [eyeA, eyeB, eyeR, design.params.irisSize])
   const floor = Math.min(ghost ? floorUnderWearer(scene) : -scene.model.B - 40, skirt ? skirt.hemY - 30 : Infinity)
   return (
     <Canvas
       shadows
-      dpr={realistic ? [1, 2] : fur ? [1, 1.5] : [1, 2]}
+      dpr={realistic || fur ? [1, 1.5] : [1, 2]}
+      // Draw only when something changed (the camera, the design, a texture), not every frame.
+      frameloop="demand"
       camera={{ position: VIEWS['three-quarter'], fov: FOV, near: 5, far: 6000 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
     >
@@ -570,18 +624,34 @@ export default function Viewport({
         {(view.mode === 'fur' || view.baseColors) && (
           <>
             {/* Follow-me eyes are printed artwork (matte); domed and flat eyes are glossy. */}
-            <Part mesh={scene.eyeL} map={eyeTexture} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} />
-            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} />
-            {scene.socketL && <Part mesh={scene.socketL} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
-            {scene.socketR && <Part mesh={scene.socketR} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
+            <Part mesh={scene.eyeL} map={eyeTexture} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} pick={EYE_PICK.left} eyeArt={eyeArt} />
+            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} pick={EYE_PICK.right} eyeArt={eyeArt} />
+            {scene.socketL && <Part mesh={scene.socketL} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} pick={SOCKET_PICK.left} />}
+            {scene.socketR && <Part mesh={scene.socketR} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} pick={SOCKET_PICK.right} />}
             {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}
         {scene.earsL.map((e, i) => (
-          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' && !view.baseColors ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
+          <Part
+            key={`l${i}`}
+            mesh={e.mesh}
+            color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
+            wireframe={view.wireframe}
+            furPile={earFur(e.pile)}
+            strands={realistic}
+            pick={{ kind: 'ear', part: e.role, side: 'left' }}
+          />
         ))}
         {scene.earsR.map((e, i) => (
-          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' && !view.baseColors ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
+          <Part
+            key={`r${i}`}
+            mesh={e.mesh}
+            color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
+            wireframe={view.wireframe}
+            furPile={earFur(e.pile)}
+            strands={realistic}
+            pick={{ kind: 'ear', part: e.role, side: 'right' }}
+          />
         ))}
         {skirt && view.mode === 'fur' && (
           <Part
@@ -592,6 +662,7 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            pick={{ kind: 'skirt' }}
           />
         )}
         {skirt?.throat && view.mode === 'fur' && (
@@ -603,6 +674,20 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            pick={{ kind: 'throat' }}
+          />
+        )}
+        {hair && view.mode === 'fur' && (
+          <Part
+            mesh={hair.mesh}
+            color={hairColor}
+            wireframe={view.wireframe}
+            furPile={fur && !ghost ? design.hair.pile : undefined}
+            strands={realistic}
+            flow={HAIR_FLOW}
+            lift={design.hair.lift}
+            ghost={ghost}
+            pick={{ kind: 'hair' }}
           />
         )}
         {skirt && view.mode === 'fur' && view.showSeams && !fur && !realistic && !ghost && (
@@ -610,6 +695,8 @@ export default function Viewport({
         )}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {ghost && vision && <SightLines vision={vision} />}
+        {picking && <PiecePicker regions={regions ?? null} />}
+        {picking && !realistic && <PickOutline model={scene.model} regions={regions ?? null} overFur={!!fur} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
       </group>
       {/* A floor to look out at from the wearer's eyes, about where the wearer's feet are. */}
@@ -627,6 +714,7 @@ export default function Viewport({
         target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40]}
       />
       <CameraRig framing={framing} eyes={eyesAt} />
+      <RedrawOnChange />
     </Canvas>
   )
 }

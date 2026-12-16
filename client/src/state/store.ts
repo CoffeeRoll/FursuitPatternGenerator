@@ -4,6 +4,7 @@ import {
   type DesignColors,
   type DesignFeatures,
   type NeckSkirt,
+  type Hair,
   type EarFur,
   type DesignFur,
   type FurFill,
@@ -20,6 +21,7 @@ import {
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
+import type { PickScope, PickTarget } from '../model/picking'
 import type { PatternLayout } from '../printout'
 
 export type Page = 'design' | 'pattern' | 'print'
@@ -66,7 +68,7 @@ export type RealisticQuality = 'draft' | 'standard' | 'high'
 
 /** Progress of the realistic fur render (not saved). */
 export interface RenderStatus {
-  phase: 'idle' | 'building' | 'moving' | 'refining' | 'done'
+  phase: 'idle' | 'building' | 'moving' | 'editing' | 'refining' | 'done'
   samples: number
   target: number
   strands: number
@@ -136,6 +138,8 @@ interface State {
   render: RenderStatus
   seamEditor: SeamEditorState
   furCheck: { result: FurCheck | null; key: string | null; busy: boolean }
+  /** The part of the head clicked in the 3D view, for the colour and pile card. */
+  pick: { target: PickTarget; scope: PickScope | null } | null
 
   checkpoint: () => void
   undo: () => void
@@ -147,6 +151,7 @@ interface State {
   setFeatures: (f: Partial<DesignFeatures>) => void
   /** Neck skirt settings (callers checkpoint first; slider drags do it on start). */
   setSkirt: (s: Partial<NeckSkirt>) => void
+  setHair: (h: Partial<Hair>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
   setFur: (f: Partial<DesignFur>) => void
   /** Ear pile (callers checkpoint first). */
@@ -157,6 +162,9 @@ interface State {
   removeMarking: (id: string) => void
   moveMarking: (id: string, dir: -1 | 1) => void
   loadDesign: (design: unknown, savedId?: string | null) => void
+  /** Any change to the design (callers checkpoint first; slider drags do it on start). */
+  editDesign: (fn: (d: Design) => Design) => void
+  setPick: (p: State['pick']) => void
   randomize: () => void
   setPage: (p: Page) => void
   setTab: (t: SideTab) => void
@@ -233,6 +241,7 @@ export const useStore = create<State>((set, get) => {
     toast: null,
     seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, erase: false, showCheck: true },
     furCheck: { result: null, key: null, busy: false },
+    pick: null,
 
     checkpoint: () => {
       const { design, past } = get()
@@ -264,6 +273,7 @@ export const useStore = create<State>((set, get) => {
     },
     setFur: (f) => edit((d) => ({ ...d, fur: { ...d.fur, ...f } })),
     setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
+    setHair: (k) => edit((d) => ({ ...d, hair: { ...d.hair, ...k } })),
     setEarFur: (f) => edit((d) => ({ ...d, earFur: { ...d.earFur, ...f } })),
     setPrintSettings: (s) => set({ print: { ...get().print, ...s } }),
     updateMarking: (id, patch) =>
@@ -291,8 +301,10 @@ export const useStore = create<State>((set, get) => {
       get().checkpoint()
       const d = sanitizeDesign(raw)
       persist(d)
-      set({ design: d, savedId, dirty: false })
+      set({ design: d, savedId, dirty: false, pick: null })
     },
+    editDesign: (fn) => edit(fn),
+    setPick: (pick) => set({ pick }),
     randomize: () => {
       get().checkpoint()
       edit((d) => {
@@ -391,5 +403,5 @@ export const useStore = create<State>((set, get) => {
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur, h: d.hair })
 }
