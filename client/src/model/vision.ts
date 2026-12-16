@@ -1,0 +1,342 @@
+/**
+ * What the wearer can see out of the head: sight lines from the wearer's eyes
+ * (on the display mannequin, placed by the fit check) through the foam shell
+ * and out of the eye openings.
+ *
+ * A sight line is clear when it leaves the inside of the foam and the outside
+ * of the foam within the same eye opening, and is not stopped further out by
+ * the head itself (the muzzle or cheeks). The eye openings are treated as see-
+ * through: in a finished head the wearer looks through mesh (buckram) pupils
+ * or a dark mesh behind the eye.
+ */
+import type { Ring } from 'polygon-clipping'
+import { clamp, dot, sub, type Vec3 } from '../geometry/vec'
+import { HeadModel } from './headModel'
+import { pointInRing } from './paramPath'
+import { wearerFrame } from './mannequin'
+import { PARAM_DEF_MAP, type HeadParams } from './params'
+import { buildEyeRing } from './regions'
+
+/** The front of the mannequin's left eye (pupil), template frame (see `mannequin.ts`). */
+export const TEMPLATE_EYE: Vec3 = [31, -1, 82]
+
+/** Sight directions sampled for the vision map (degrees). */
+export const YAW_RANGE = 80
+export const PITCH_RANGE = 60
+export const VISION_STEP = 4
+
+/** How far inside the edge of an opening (mm, front view) a sight line should pass to count as comfortable. */
+export const SIGHT_MARGIN = 10
+
+/** One sight direction: 0 blocked by the foam, 1 clear, 2 out through an opening but the head is in the way further out. */
+export type Sight = 0 | 1 | 2
+
+export interface VisionMap {
+  /** Yaw angles of the columns (degrees, + to the wearer's left). */
+  yaws: number[]
+  /** Pitch angles of the rows (degrees, + up), top row first. */
+  pitches: number[]
+  /** Row-major, one entry per (pitch, yaw), for the wearer's left and right eye. */
+  L: Uint8Array
+  R: Uint8Array
+}
+
+export interface SightLine {
+  /** The wearer's eye. */
+  from: Vec3
+  /** Where the straight-ahead line leaves the outside of the foam, or stops on its inside. */
+  to: Vec3
+  clear: boolean
+}
+
+export interface VisionReport {
+  /** Straight-ahead sight lines from the wearer's left and right eye. */
+  lines: { L: SightLine; R: SightLine }
+  /** 'clear': both eyes see straight ahead; 'one': one of them; 'blocked': neither. */
+  status: 'clear' | 'one' | 'blocked'
+  /**
+   * Front-view offset (mm) from the wearer's eye to the middle of the character's eye
+   * opening on the same side: + means the opening is higher / further out.
+   */
+  offset: { x: number; y: number }
+  /** In the front view, at the wearer's eye height: the inner and outer edge of the opening (x, mm), if it reaches that height. */
+  edges: { inner: number; outer: number } | null
+  /** The wearer's eye height and the opening's middle height (front view, mm). */
+  wearerEyeY: number
+  openingY: number
+  /** Clear view at eye level and straight up and down (degrees, both eyes together). */
+  field: { horizontal: number; vertical: number }
+  map: VisionMap
+}
+
+/** Where the wearer's eyes are, in head coordinates. */
+export function wearerEyes(model: HeadModel): { L: Vec3; R: Vec3 } {
+  const { center, scale } = wearerFrame(model)
+  const at = (x: number): Vec3 => [center[0] + x * scale, center[1] + TEMPLATE_EYE[1] * scale, center[2] + TEMPLATE_EYE[2] * scale]
+  return { L: at(TEMPLATE_EYE[0]), R: at(-TEMPLATE_EYE[0]) }
+}
+
+function direction(yawDeg: number, pitchDeg: number): Vec3 {
+  const y = (yawDeg * Math.PI) / 180
+  const p = (pitchDeg * Math.PI) / 180
+  return [Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)]
+}
+
+const at = (o: Vec3, d: Vec3, t: number): Vec3 => [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t]
+
+/**
+ * An eye opening in 3D: its outline seen straight on, in the eye's tangent plane. Points are
+ * tested there rather than in surface parameters, which fold over near the inner corner.
+ */
+interface Opening {
+  c: Vec3
+  n: Vec3
+  e1: Vec3
+  e2: Vec3
+  outline: Ring
+  /** How far off the tangent plane (mm) a point may be and still count as at the opening. */
+  reach: number
+}
+
+function leftOpening(model: HeadModel, ring: Ring): Opening {
+  const { center: c, normal: n, e1, e2, a, b } = model.eye
+  const outline: Ring = ring.map(([u, v]) => {
+    const r = sub(model.evalUV(u, v), c)
+    return [dot(r, e1), dot(r, e2)]
+  })
+  return { c, n, e1, e2, outline, reach: Math.max(a, b) + model.p.foamThickness }
+}
+
+/** True when a point at the surface (or in the foam under it) lies in either eye opening. */
+function inOpening(o: Opening, q: Vec3): boolean {
+  // The openings mirror each other: test right-side points against the left one.
+  const r = sub([Math.abs(q[0]), q[1], q[2]], o.c)
+  const dn = dot(r, o.n)
+  if (dn < -o.reach || dn > o.reach) return false
+  return pointInRing(dot(r, o.e1), dot(r, o.e2), o.outline)
+}
+
+/** Follow one sight line out of the head. */
+function trace(model: HeadModel, opening: Opening, eye: Vec3, d: Vec3): { sight: Sight; end: Vec3 } {
+  const foam = model.p.foamThickness
+  const tIn = model.exitDistance(eye, d, foam)
+  if (tIn === null) return { sight: 0, end: eye }
+  const pIn = at(eye, d, tIn)
+  const tOut = model.exitDistance(pIn, d, 0)
+  if (tOut === null) return { sight: 0, end: pIn }
+  const pOut = at(pIn, d, tOut)
+  // Through the foam within one opening: in it on the inside and the outside, on the same side.
+  if (!inOpening(opening, pOut) || !inOpening(opening, pIn) || Math.sign(pIn[0]) !== Math.sign(pOut[0])) return { sight: 0, end: pIn }
+  // Out of the opening: does the head (the muzzle, a cheek) stand in the way further out?
+  const again = model.entryDistance(at(pOut, d, 2), d, 700)
+  return { sight: again === null ? 1 : 2, end: pOut }
+}
+
+/** Front-view outline of the left eye opening. */
+function frontOutline(model: HeadModel, ring: Ring): [number, number][] {
+  return ring.map(([u, v]) => {
+    const q = model.evalUV(u, v)
+    return [q[0], q[1]]
+  })
+}
+
+/** Where a horizontal line at y crosses a closed outline: the smallest and largest x, or null. */
+function crossingsX(outline: [number, number][], y: number): { inner: number; outer: number } | null {
+  let lo = Infinity
+  let hi = -Infinity
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i]
+    const b = outline[(i + 1) % outline.length]
+    if ((a[1] - y) * (b[1] - y) > 0 || a[1] === b[1]) continue
+    const x = a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])
+    lo = Math.min(lo, x)
+    hi = Math.max(hi, x)
+  }
+  return lo <= hi ? { inner: lo, outer: hi } : null
+}
+
+function outlineMiddle(outline: [number, number][]): [number, number] {
+  let x0 = Infinity
+  let x1 = -Infinity
+  let y0 = Infinity
+  let y1 = -Infinity
+  for (const [x, y] of outline) {
+    x0 = Math.min(x0, x)
+    x1 = Math.max(x1, x)
+    y0 = Math.min(y0, y)
+    y1 = Math.max(y1, y)
+  }
+  return [(x0 + x1) / 2, (y0 + y1) / 2]
+}
+
+/** Degrees of clear view along a run of samples through the middle (both eyes together). */
+function clearSpan(count: number, clearAt: (i: number) => boolean, mid: number): number {
+  if (!clearAt(mid)) return 0
+  let a = mid
+  let b = mid
+  while (a > 0 && clearAt(a - 1)) a--
+  while (b < count - 1 && clearAt(b + 1)) b++
+  return (b - a + 1) * VISION_STEP
+}
+
+export function computeVision(model: HeadModel, step = VISION_STEP): VisionReport {
+  const ringL = buildEyeRing(model)
+  const opening = leftOpening(model, ringL)
+  const eyes = wearerEyes(model)
+  const yaws: number[] = []
+  const pitches: number[] = []
+  for (let y = -YAW_RANGE; y <= YAW_RANGE + 1e-9; y += step) yaws.push(y)
+  for (let p = PITCH_RANGE; p >= -PITCH_RANGE - 1e-9; p -= step) pitches.push(p)
+  const map: VisionMap = { yaws, pitches, L: new Uint8Array(yaws.length * pitches.length), R: new Uint8Array(yaws.length * pitches.length) }
+  for (let j = 0; j < pitches.length; j++)
+    for (let i = 0; i < yaws.length; i++) {
+      const d = direction(yaws[i], pitches[j])
+      map.L[j * yaws.length + i] = trace(model, opening, eyes.L, d).sight
+      map.R[j * yaws.length + i] = trace(model, opening, eyes.R, d).sight
+    }
+
+  const ahead: Vec3 = [0, 0, 1]
+  const line = (eye: Vec3): SightLine => {
+    const t = trace(model, opening, eye, ahead)
+    return { from: eye, to: t.end, clear: t.sight !== 0 }
+  }
+  const lines = { L: line(eyes.L), R: line(eyes.R) }
+  const n = (lines.L.clear ? 1 : 0) + (lines.R.clear ? 1 : 0)
+
+  const outline = frontOutline(model, ringL)
+  const [mx, my] = outlineMiddle(outline)
+  const eyeY = eyes.L[1]
+
+  const i0 = yaws.findIndex((y) => Math.abs(y) < 1e-9)
+  const j0 = pitches.findIndex((p) => Math.abs(p) < 1e-9)
+  const W = yaws.length
+  const seen = (k: number) => map.L[k] === 1 || map.R[k] === 1
+  return {
+    lines,
+    status: n === 2 ? 'clear' : n === 1 ? 'one' : 'blocked',
+    offset: { x: mx - eyes.L[0], y: my - eyeY },
+    edges: crossingsX(outline, eyeY),
+    wearerEyeY: eyeY,
+    openingY: my,
+    field: {
+      horizontal: clearSpan(W, (i) => seen(j0 * W + i), i0),
+      vertical: clearSpan(pitches.length, (j) => seen(j * W + i0), j0),
+    },
+    map,
+  }
+}
+
+/** What moves to line the eye openings up: the whole face (eyes, muzzle and cheeks) or the eyes alone. */
+export type AlignMode = 'face' | 'eyes'
+
+/** The sliders that move with the face, all heights in the front view. */
+const FACE_KEYS = ['eyeHeight', 'muzzleVertical', 'cheekHeight'] as const
+
+export interface EyeAlignment {
+  params: HeadParams
+  /** How far the openings moved up (mm, + up) and how much the eye spacing changed (mm). */
+  moved: number
+  spacing: number
+  /** True when both of the wearer's eyes see straight ahead afterwards. */
+  reached: boolean
+  /** True when a slider's limit held the change back. */
+  limited: boolean
+}
+
+function bounded(key: keyof HeadParams, v: number): number {
+  const d = PARAM_DEF_MAP[key]
+  return clamp(v, d.min, d.max)
+}
+
+function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number): { params: HeadParams; limited: boolean } {
+  const p = { ...params }
+  let limited = false
+  for (const k of mode === 'face' ? FACE_KEYS : (['eyeHeight'] as const)) {
+    p[k] = bounded(k, params[k] + dy)
+    if (Math.abs(p[k] - (params[k] + dy)) > 0.01) limited = true
+  }
+  p.eyeSpacing = bounded('eyeSpacing', params.eyeSpacing + ds)
+  if (Math.abs(p.eyeSpacing - (params.eyeSpacing + ds)) > 0.01) limited = true
+  return { params: p, limited }
+}
+
+/** Sight lines in a small fan around straight ahead (both eyes) that get out; straight ahead counts most. */
+const FAN = [-8, -4, 0, 4, 8]
+function sightScore(model: HeadModel): { score: number; ahead: boolean } {
+  const opening = leftOpening(model, buildEyeRing(model))
+  const eyes = wearerEyes(model)
+  let score = 0
+  let ahead = true
+  for (const pitch of FAN)
+    for (const yaw of FAN) {
+      const d = direction(yaw, pitch)
+      const w = yaw === 0 && pitch === 0 ? 10 : 1
+      for (const eye of [eyes.L, eyes.R]) {
+        const clear = trace(model, opening, eye, d).sight !== 0
+        if (clear) score += w
+        else if (w > 1) ahead = false
+      }
+    }
+  return { score, ahead }
+}
+
+/** Where to start: centre the openings on the wearer's eyes, and bring their inner edges past them. */
+function firstGuess(model: HeadModel): { dy: number; ds: number } {
+  const eye = wearerEyes(model).L
+  const outline = frontOutline(model, buildEyeRing(model))
+  const [, my] = outlineMiddle(outline)
+  const e = crossingsX(outline, my)
+  let ds = 0
+  if (e) {
+    const margin = Math.min(SIGHT_MARGIN, (e.outer - e.inner) / 4)
+    if (eye[0] < e.inner + margin) ds = 2 * (eye[0] - (e.inner + margin))
+    else if (eye[0] > e.outer - margin) ds = 2 * (eye[0] - (e.outer - margin))
+  }
+  return { dy: eye[1] - my, ds }
+}
+
+/**
+ * Moves the eye openings (with the muzzle and cheeks, for `face`) and changes their spacing
+ * so the wearer's eyes look out through them: the change that gives the widest clear fan of
+ * sight around straight ahead, the smallest change among equals.
+ */
+export function alignEyes(params: HeadParams, mode: AlignMode = 'face'): EyeAlignment {
+  const start = sightScore(new HeadModel(params))
+  const g = firstGuess(new HeadModel(params))
+  type Try = { dy: number; ds: number; score: number; ahead: boolean; params: HeadParams; limited: boolean }
+  const tried = new Map<string, Try>()
+  const attempt = (dy: number, ds: number): Try => {
+    dy = Math.round(dy)
+    ds = Math.round(ds / 2) * 2
+    const key = `${dy},${ds}`
+    const seen = tried.get(key)
+    if (seen) return seen
+    const m = moveFace(params, mode, dy, ds)
+    const r = dy === 0 && ds === 0 ? start : sightScore(new HeadModel(m.params))
+    const t = { dy, ds, ...r, ...m }
+    tried.set(key, t)
+    return t
+  }
+  const cost = (t: Try) => Math.abs(t.dy) + Math.abs(t.ds) / 2
+  const better = (a: Try, b: Try) => (a.ahead !== b.ahead ? a.ahead : a.score !== b.score ? a.score > b.score : cost(a) < cost(b))
+  let best = attempt(0, 0)
+  for (const dy of [-12, -6, 0, 6, 12])
+    for (const ds of [-12, 0, 12]) {
+      const t = attempt(g.dy + dy, Math.min(0, g.ds) + ds)
+      if (better(t, best)) best = t
+    }
+  // Refine around the best.
+  for (let step = 3; step >= 1; step -= 2)
+    for (const [dy, ds] of [[step, 0], [-step, 0], [0, 2 * step], [0, -2 * step]]) {
+      const t = attempt(best.dy + dy, best.ds + ds)
+      if (better(t, best)) best = t
+    }
+  return { params: best.params, moved: best.dy, spacing: best.ds, reached: best.ahead, limited: best.limited }
+}
+
+/** The wearer offset that brings the wearer's eyes level with the middle of the eye openings. */
+export function wearerOffsetForEyes(params: HeadParams, vision: VisionReport): { wearerOffsetY: number; limited: boolean } {
+  const want = params.wearerOffsetY + (vision.openingY - vision.wearerEyeY)
+  const got = clamp(want, PARAM_DEF_MAP.wearerOffsetY.min, PARAM_DEF_MAP.wearerOffsetY.max)
+  return { wearerOffsetY: Math.round(got), limited: Math.abs(got - want) > 0.5 }
+}

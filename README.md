@@ -49,6 +49,10 @@ sewing; the nose is always bare. The fur is combed the way the pattern's nap arr
 piece has one nap direction, so you can see where the nap changes at the seams. Turn Fluffy off to
 see the flat colours and seam lines.
 
+**Foam base** (or **Printed base**) shows the base without fur. Turn on **Colours** there to paint
+it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
+the base's own panels and seams, with nothing slow to draw.
+
 The Fit tab also gives the finished size with the fur on (assuming combed fur stands at about 60% of
 its pile length) and the fur length at the edge of the eye openings, with a warning above 8 mm,
 where it starts to hang into the wearer's view. Fur does not change the inside fit.
@@ -63,6 +67,28 @@ the head. **Scale to fit** does: pick the room to leave (4-14 mm) and press **En
 **Shrink to fit** to scale every size of the head evenly (eyes, muzzle and ears included; the fit
 settings and follow-me depth stay as they are) to the smallest size that leaves that much room. It
 tells you if a size hit its slider limit. Undo puts the old size back.
+
+**Eyes & vision (Fit tab).** Most heads let the wearer look out through the character's eyes, so
+the eye openings have to sit in front of the wearer's eyes. The check follows sight lines from the
+mannequin's eyes through the foam and says whether each eye sees straight ahead through an
+opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
+clear view is. A map of the wearer's field of view shows where they see out with both eyes or
+one, where their own head (the muzzle or cheeks) is in the way further out, and where the foam
+blocks the view. **Line up the eyes** fixes it, moving either:
+
+* **Face**: the eyes, muzzle and cheeks together, so the face keeps its look (the forehead or chin
+  gets a little longer). This is usually the one to use: on many heads the muzzle, not only the
+  eyes, sits in front of the wearer's eyes.
+* **Eyes only**: just the eye openings.
+* **Wearer**: the wearer up or down inside the head instead. Lower needs padding on top to hold
+  them there; higher needs room above their head (the fit check will say).
+
+Face and Eyes only also bring the eyes closer together when the openings' inner edges are outside
+the wearer's eyes, and pick the change that gives the widest clear view straight ahead. With
+**Wearer** on, the straight-ahead sight lines are drawn in green (out through an opening) or red
+(stopped by the foam). The **Eyes** camera looks out of the head from between the wearer's eyes,
+with the eyes drawn as faint mesh; drag to look around. The check only looks through the eye
+openings: realistic heads sometimes hide the vision elsewhere, such as in the mouth.
 
 Features (Features tab):
 
@@ -191,7 +217,7 @@ cd client && npm test   # head model, regions, flattening, every preset end to e
 
 ```
 client/ (React 19 + three.js / react-three-fiber, Vite)
-  model/      parametric head surface, ears, seam layout, markings, fit check
+  model/      parametric head surface, ears, seam layout, markings, fit check, wearer vision
   pattern/    meshing (Delaunator + Constrainautor), LSCM + ARAP flattening, seam matching,
               piece annotation, auto-splitting, mouth/teeth pieces
   print/      printable shell: thicken, plane split + capping, bed fitting, STL and ZIP writers
@@ -200,7 +226,7 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
   state/      editor state (zustand) and saved designs (browser local storage)
-  workers/    pattern, printout and print generation run in Web Workers
+  workers/    pattern, printout, print and fit jobs run in Web Workers
 ```
 
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
@@ -303,7 +329,15 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   mannequin head scaled from the wearer's head circumference (a smooth signed-distance model,
   meshed with surface nets for the Wearer view), and checks the neck opening. The muzzle in front
   of the wearer's face is not counted. Scale to fit searches the scale (0.7-1.5x) by bisection in
-  the pattern worker.
+  a fit worker.
+* Vision: the wearer's eyes are the mannequin's pupils (about 62 mm apart for an average head).
+  Each sight line is sphere-traced through the head's volume to where it leaves the inside of the
+  foam and then the outside; it is clear when both points lie in the same eye opening, tested in
+  the eye's own tangent plane (the surface parameters fold over near the inner corner of the eye).
+  A clear line that enters the head again further out is marked as the wearer's own head in view.
+  The map samples ±80° by ±60° every 4°. Line up the eyes searches a few face heights and eye
+  spacings around a first guess and keeps the one with the most clear lines in a small fan around
+  straight ahead, the smallest change among equals.
 * **Lower taper** narrows the head below the cheeks, most strongly just above the neck opening, so
   the base doesn't flare out at the bottom. Above about 0.5 it also lifts the underside of the head
   toward the chin. **Cheek definition** sharpens the blend between the cheek pads and the head;

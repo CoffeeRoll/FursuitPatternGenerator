@@ -5,6 +5,7 @@ import type { Polygon } from 'polygon-clipping'
 import { TEMPLATE_RADII, headSdf, wearerFrame } from './mannequin'
 import type { Design } from './design'
 import { FUR_LOFT, TRIM, pileAt, trimmedPileAt } from './fur'
+import { computeVision, type VisionReport } from './vision'
 
 /** Fur around the eyes longer than this (mm) gets in the way of the wearer's view. */
 export const EYE_RIM_LIMIT = 8
@@ -25,6 +26,8 @@ export interface FitReport {
   head: { width: number; height: number; length: number }
   /** True when the neck opening is big enough for the head to pass through. */
   openingOk: boolean
+  /** What the wearer can see through the eye openings. */
+  vision: VisionReport
   /** Fur allowance; absent when no design was given. */
   fur?: {
     /** Base pile (mm). */
@@ -122,6 +125,7 @@ export function computeFit(model: HeadModel, regions: HeadRegions, design?: Desi
     opening: { width: 2 * aN, length: 2 * bN },
     head: dims,
     openingOk: 2 * aN >= 2 * rx + 6 && 2 * bN >= 2 * rz + 6,
+    vision: computeVision(model),
     fur: design ? furAllowance(model, regions, design) : undefined,
   }
 }

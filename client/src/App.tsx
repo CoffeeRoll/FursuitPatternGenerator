@@ -23,12 +23,13 @@ const TABS: { id: SideTab; label: string }[] = [
   { id: 'fit', label: 'Fit' },
 ]
 
-const CAMERAS: { id: CameraView; label: string }[] = [
+const CAMERAS: { id: CameraView; label: string; title?: string }[] = [
   { id: 'three-quarter', label: '¾' },
   { id: 'front', label: 'Front' },
   { id: 'side', label: 'Side' },
   { id: 'top', label: 'Top' },
   { id: 'back', label: 'Back' },
+  { id: 'eyes', label: 'Eyes', title: 'Look out of the head from between the wearer’s eyes (drag to look around)' },
 ]
 
 function TopBar() {
@@ -163,11 +164,14 @@ function DesignPage() {
     }
     return m
   }, [seamMode, showCheck, furCheck])
+  // The base in the design's colours (no fur): a quick look at the finished colours on the base's panels.
+  const baseColors = !seamMode && view.mode === 'base' && view.baseColors
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
     design,
     paintMode,
     seamMode || (view.showSeams && !furry),
     tint,
+    baseColors,
   )
 
   return (
@@ -202,6 +206,7 @@ function DesignPage() {
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
           seamEditor={seamMode ? { regions, check: furCheck } : null}
           wearerSamples={fit?.samples ?? null}
+          vision={fit?.vision ?? null}
         />
         {seamMode && (
           <div className="seam-mode-badge">
@@ -216,6 +221,18 @@ function DesignPage() {
               </button>
               <button type="button" className={view.mode === 'base' ? 'active' : ''} onClick={() => setView({ mode: 'base' })}>
                 {printed ? 'Printed base' : 'Foam base'}
+              </button>
+            </div>
+          )}
+          {view.mode === 'base' && !seamMode && (
+            <div className="seg">
+              <button
+                type="button"
+                className={view.baseColors ? 'active' : ''}
+                onClick={() => setView({ baseColors: !view.baseColors })}
+                title="Paint the base in the design’s colours, with the eyes, nose and ears: a quick preview without fur"
+              >
+                Colours
               </button>
             </div>
           )}
@@ -276,7 +293,7 @@ function DesignPage() {
           )}
           <div className="seg">
             {CAMERAS.map((c) => (
-              <button key={c.id} type="button" onClick={() => setCamera(c.id)}>
+              <button key={c.id} type="button" title={c.title} onClick={() => setCamera(c.id)}>
                 {c.label}
               </button>
             ))}

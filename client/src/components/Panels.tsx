@@ -5,7 +5,8 @@ import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeD
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
-import { findScaleToFit } from '../pattern/runPattern'
+import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
+import { wearerOffsetForEyes, type AlignMode, type VisionMap, type VisionReport } from '../model/vision'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
 import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/earStyles'
@@ -648,6 +649,156 @@ function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
   )
 }
 
+const SIGHT_COLORS = ['#d9dce3', '#2e9e5b', '#e2a93b']
+
+/**
+ * The wearer's field of view, seen from behind their head: where they see out through
+ * the eye openings with both eyes or one, where the head is in the way further out, and
+ * where the foam blocks the view. The cross marks straight ahead.
+ */
+function VisionChart({ map }: { map: VisionMap }) {
+  const W = map.yaws.length
+  const step = map.yaws.length > 1 ? map.yaws[1] - map.yaws[0] : 1
+  const x0 = map.yaws[0] - step / 2
+  const y0 = -map.pitches[0] - step / 2
+  const width = W * step
+  const height = map.pitches.length * step
+  const cells: { x: number; y: number; color: string; opacity: number }[] = []
+  for (let j = 0; j < map.pitches.length; j++)
+    for (let i = 0; i < W; i++) {
+      const l = map.L[j * W + i]
+      const r = map.R[j * W + i]
+      if (l === 0 && r === 0) continue
+      const clear = (l === 1 ? 1 : 0) + (r === 1 ? 1 : 0)
+      // The wearer's left is on the left, as they see it.
+      const x = -map.yaws[i] - step / 2
+      const y = -map.pitches[j] - step / 2
+      cells.push(clear ? { x, y, color: SIGHT_COLORS[1], opacity: clear === 2 ? 1 : 0.45 } : { x, y, color: SIGHT_COLORS[2], opacity: 0.8 })
+    }
+  return (
+    <figure className="vision-chart">
+      <svg viewBox={`${x0} ${y0} ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="The wearer's view through the eye openings">
+        <rect x={x0} y={y0} width={width} height={height} fill={SIGHT_COLORS[0]} />
+        {cells.map((c, i) => (
+          <rect key={i} x={c.x} y={c.y} width={step + 0.05} height={step + 0.05} fill={c.color} fillOpacity={c.opacity} />
+        ))}
+        <line x1={x0} x2={x0 + width} y1={0} y2={0} stroke="#2b2b33" strokeOpacity={0.35} strokeWidth={0.6} />
+        <line y1={y0} y2={y0 + height} x1={0} x2={0} stroke="#2b2b33" strokeOpacity={0.35} strokeWidth={0.6} />
+      </svg>
+      <figcaption className="muted small">
+        <span className="swatch" style={{ background: SIGHT_COLORS[1] }} /> both eyes
+        <span className="swatch" style={{ background: SIGHT_COLORS[1], opacity: 0.45 }} /> one eye
+        <span className="swatch" style={{ background: SIGHT_COLORS[2] }} /> your own head in view
+        <span className="swatch" style={{ background: SIGHT_COLORS[0] }} /> blocked · {map.yaws[map.yaws.length - 1] * 2}° × {map.pitches[0] * 2}°
+      </figcaption>
+    </figure>
+  )
+}
+
+function visionHeadline(v: VisionReport): string {
+  if (v.status === 'clear') return 'The wearer sees straight ahead through both eye openings.'
+  if (v.status === 'one') return `Only the wearer’s ${v.lines.L.clear ? 'left' : 'right'} eye sees straight ahead.`
+  return 'The wearer can’t see straight ahead through the eye openings.'
+}
+
+const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: string }[] = [
+  { value: 'face', label: 'Face', title: 'Move the eyes, muzzle and cheeks together, so the face keeps its look' },
+  { value: 'eyes', label: 'Eyes only', title: 'Move only the eye openings' },
+  { value: 'wearer', label: 'Wearer', title: 'Move the wearer up or down inside the head instead (with padding)' },
+]
+
+function EyesSection({ fit }: { fit: FitReport | null }) {
+  const [mode, setMode] = useState<AlignMode | 'wearer'>('face')
+  const [busy, setBusy] = useState(false)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const setParams = useStore((s) => s.setParams)
+  const showToast = useStore((s) => s.showToast)
+  const v = fit?.vision
+  const run = async () => {
+    if (!v) return
+    const before = useStore.getState().design
+    if (mode === 'wearer') {
+      const r = wearerOffsetForEyes(before.params, v)
+      const dy = r.wearerOffsetY - before.params.wearerOffsetY
+      if (Math.abs(dy) < 1) {
+        showToast('The wearer’s eyes are already level with the eye openings.')
+        return
+      }
+      checkpoint()
+      setParams({ wearerOffsetY: r.wearerOffsetY })
+      const parts = [`Moved the wearer ${dy > 0 ? 'up' : 'down'} ${mmText(Math.abs(dy))}.`]
+      if (r.limited) parts.push('That is as far as the wearer offset goes.')
+      parts.push(dy > 0 ? 'Check the fit: there may not be room above their head.' : 'Pad the top of the head to hold them there.')
+      showToast(parts.join(' '))
+      return
+    }
+    setBusy(true)
+    try {
+      const r = await findEyeAlignment(before, mode)
+      if (useStore.getState().design.params !== before.params) {
+        showToast('The head changed while lining up the eyes. Try again.')
+        return
+      }
+      if (r.moved === 0 && r.spacing === 0) {
+        showToast(r.reached ? 'The eye openings are already lined up.' : 'Could not find a better place for the eye openings.')
+        return
+      }
+      checkpoint()
+      const p = r.params
+      setParams({ eyeHeight: p.eyeHeight, eyeSpacing: p.eyeSpacing, muzzleVertical: p.muzzleVertical, cheekHeight: p.cheekHeight })
+      const what = mode === 'face' ? 'face' : 'eyes'
+      const parts: string[] = []
+      if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
+      if (r.spacing) parts.push(`${parts.length ? 'and set' : 'Set'} the eyes ${mmText(Math.abs(r.spacing))} ${r.spacing < 0 ? 'closer together' : 'further apart'}`)
+      let msg = `${parts.join(' ')}.`
+      msg += r.reached ? ' The wearer sees straight ahead now.' : ' The wearer still can’t see straight ahead; try larger eyes or moving the face.'
+      if (r.limited) msg += ' A slider limit held it back.'
+      showToast(msg)
+    } catch (e) {
+      showToast(`Could not line up the eyes: ${(e as Error).message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Section title="Eyes & vision">
+      {!v && <p className="muted">Calculating…</p>}
+      {v && (
+        <div className="fit">
+          <div className={`fit-status ${v.status === 'clear' ? 'ok' : v.status === 'one' ? 'tight' : 'collision'}`}>{visionHeadline(v)}</div>
+          <dl>
+            <dt>Eye openings</dt>
+            <dd>
+              {Math.abs(v.offset.y) < 3 ? 'level with your eyes' : `${mmText(Math.abs(v.offset.y))} ${v.offset.y > 0 ? 'above' : 'below'} your eyes (middle)`}
+            </dd>
+            <dt>Inner edges</dt>
+            <dd>
+              {!v.edges
+                ? 'the openings don’t reach your eye height'
+                : v.edges.inner > v.lines.L.from[0]
+                  ? `${mmText(v.edges.inner - v.lines.L.from[0])} outside your eyes`
+                  : `your eyes are ${mmText(v.lines.L.from[0] - v.edges.inner)} inside`}
+            </dd>
+            <dt>Clear view</dt>
+            <dd>{v.field.horizontal ? `${v.field.horizontal}° wide · ${v.field.vertical}° tall` : 'none straight ahead'}</dd>
+          </dl>
+          <VisionChart map={v.map} />
+          <Choice label="Line up by moving" value={mode} options={ALIGN_MODES} onChange={setMode} />
+          <button type="button" className="btn primary scale-fit" disabled={busy} onClick={run}>
+            {busy ? 'Lining up…' : 'Line up the eyes'}
+          </button>
+          <p className="muted small">
+            Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the
+            openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as
+            in the mouth; this check only looks through the eye openings. Turn on “Wearer” to see the sight lines, or pick
+            the “Eyes” camera to look out as the wearer. Undo (Ctrl+Z) puts the old shape back.
+          </p>
+        </div>
+      )}
+    </Section>
+  )
+}
+
 export function FitPanel({ fit }: { fit: FitReport | null }) {
   return (
     <div className="panel">
@@ -655,6 +806,7 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
         <GroupSliders group="fit" />
       </Section>
       <ScaleToFitSection fit={fit} />
+      <EyesSection fit={fit} />
       <Section title="Fit check">
         {!fit && <p className="muted">Calculating…</p>}
         {fit && (

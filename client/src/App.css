@@ -1070,6 +1070,31 @@ input[type='color'] {
   margin-top: 6px;
 }
 
+.vision-chart {
+  margin: 4px 0 10px;
+}
+.vision-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+}
+.vision-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 4px;
+}
+.vision-chart .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-left: 4px;
+}
+
 .base-style {
   display: flex;
   align-items: center;
