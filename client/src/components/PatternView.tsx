@@ -219,6 +219,7 @@ export default function PatternView() {
         title: d.name,
         units: p.settings.units,
         paper: p.settings.paper,
+        print: useStore.getState().print,
         onProgress: (done, total) => setGuideProgress(`Drawing step ${Math.min(done + 1, total)} of ${total}…`),
       })
     } catch (e) {

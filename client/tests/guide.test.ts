@@ -144,7 +144,12 @@ describe('buildGuide', () => {
     const g = buildGuide(design, result, 'Test', 'mm')
     expect(g.steps[1].title).toBe('Fit the moving jaw')
     expect(g.steps[1].scene.freshJaw).toBe(true)
-    expect(g.steps[1].text.join(' ')).toMatch(/do not glue it/)
+    expect(g.steps[1].text.join(' ')).toMatch(/do not glue it/i)
+    expect(g.steps[1].text.join(' ')).toMatch(/M5 button-head bolt/)
+    expect(buildGuide(design, result, 'Test', 'mm', { jawHinge: 'bolt', boltLength: 25 }).steps[1].text.join(' ')).toMatch(/M5 × 25 mm/)
+    const pins = buildGuide(design, result, 'Test', 'mm', { jawHinge: 'pins' }).steps[1].text.join(' ')
+    expect(pins).toMatch(/printed hinge pin/)
+    expect(pins).not.toMatch(/M5/)
     expect(g.steps[2].title).toBe('Put in the eyes')
     expect(g.steps[2].text.join(' ')).toMatch(/Follow-me/)
     const glue = g.steps.find((s) => s.title === 'Glue the coat onto the base')!

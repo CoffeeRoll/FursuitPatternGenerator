@@ -245,7 +245,20 @@ function sheetAmount(ps: PatternPiece[], units: Units): string {
 
 // ------------------------------------------------------------------ the guide
 
-export function buildGuide(design: Design, pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes'>, title: string, units: Units = 'mm'): Guide {
+export interface GuideOptions {
+  /** A printed moving jaw: how it is hinged (the 3D print tab's Jaw hinge setting). */
+  jawHinge?: 'bolt' | 'pins'
+  /** The bolt length the printed hinge needs (mm), when it uses bolts. */
+  boltLength?: number
+}
+
+export function buildGuide(
+  design: Design,
+  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes'>,
+  title: string,
+  units: Units = 'mm',
+  opts: GuideOptions = {},
+): Guide {
   const { pieces, seams } = pattern
   const byId = new Map(pieces.map((p) => [p.id, p]))
   const shapeOf = new Map((pattern.shapes ?? []).map((s) => [s.id, s]))
@@ -287,9 +300,11 @@ export function buildGuide(design: Design, pattern: Pick<PatternResult, 'pieces'
         stage: 'base',
         title: 'Fit the moving jaw',
         text: [
-          'The Lower jaw prints as its own part: do not glue it to the head.',
-          `Fix it to the head at the hinge points, ${Math.round(design.params.jawHingeBack)} mm behind the mouth corners, with bolts, rivets or a strip of elastic on each side, so it opens with your own jaw. A strap or elastic under your chin keeps it following your jaw.`,
-          'Check it opens and closes freely before you go on.',
+          `The lower jaw prints as its own part, with an arm on each side that reaches back inside the cheek to the hinge, ${Math.round(design.params.jawHingeBack)} mm behind the mouth corner. Do not glue it to the head.`,
+          opts.jawHinge === 'pins'
+            ? 'On each side, push a printed hinge pin in from outside through the hole in the cheek, the boss inside it and the jaw arm, then press a pin cap onto the end. Pins are good for test fits; for a head you will wear, rebuild the parts with bolts (3D print tab, Jaw hinge) and use those.'
+            : `On each side, push an M5${opts.boltLength ? ` × ${opts.boltLength} mm` : ''} button-head bolt in from outside through the hole in the cheek and the boss inside it, then put on a washer, the jaw arm, another washer and a nyloc nut. Tighten until the jaw swings freely without wobbling.`,
+          'Check it opens and closes freely before you go on. A strap or elastic under your chin keeps the jaw following yours.',
         ],
         parts: [],
         scene: { done: [], fresh: [], base: true, freshJaw: true, eyes: false, nose: false },
@@ -425,6 +440,7 @@ export function buildGuide(design: Design, pattern: Pick<PatternResult, 'pieces'
         ...(f.movingJaw
           ? [
               'Moving jaw: glue the fur below the lip line to the lower jaw only, and leave it unglued for a finger\'s width around each hinge so the fur can stretch when the mouth opens. Open and close the jaw a few times while the glue sets.',
+              ...(printed ? ['Leave the fur over the hinge heads loose too, so you can get to them later.'] : []),
             ]
           : []),
       ],

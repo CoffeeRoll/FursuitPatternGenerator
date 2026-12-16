@@ -136,7 +136,12 @@ Features (Features tab):
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
-  and adds the mouth lining and tongue.
+  and adds the mouth lining and tongue. On a printed base the jaw prints with a hinge: an arm on
+  each side, joined to the jaw's wall and reaching back inside the cheek to an eye on the hinge
+  axis, and a boss with a matching hole inside each cheek. The 3D print page offers two ways to
+  pin it, through the same holes: **M5 bolts** (button head, washers and a nyloc nut each side;
+  the parts list gives the bolt length) for a head you will wear, or **printed pins** with
+  press-on caps, no hardware, for test fits.
 * **Teeth** (none, fangs or a full set) and a **tongue**, sized by sliders.
 * **Eyes**: flat (the default), domed or *follow-me*. Flat eyes are what most makers build: the
   eye is printed on rigid sheet that doesn't bend, so the head is shaped flat around each opening
@@ -433,5 +438,11 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   snout to the mouth corner.
 * The moving jaw hinge sits *Hinge position* mm behind the mouth corners. The throat fur stretches
   when the jaw opens, so use a stretchy fur or add a gusset there.
+* The printed hinge arms are 4 mm thick and 12 mm wide; the bosses stand 3 mm in from the shell
+  and leave room for a washer. Each arm follows the cheek back to the hinge and keeps 2 mm clear of
+  it as the jaw opens up to 32°, then is sunk into the jaw's wall over 10 to 20 mm. On a short
+  muzzle the jaw is only a thin strip at the sides and that joint is short; the 3D print page warns
+  about this, and the joints are worth bracing. Print the jaw and the head parts that carry the
+  bosses with 4 or more perimeters and 30%+ infill: they take the load (PLA is fine).
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
   your slicer. The README in the ZIP lists the parts, their sizes and a rough PLA weight.

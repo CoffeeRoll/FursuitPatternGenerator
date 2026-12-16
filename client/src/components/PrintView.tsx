@@ -186,6 +186,24 @@ export default function PrintView() {
               </p>
             )}
           </Section>
+          {design.features.movingJaw && (
+            <Section title="Jaw hinge">
+              <label className="field">
+                <span>Hinge</span>
+                <select value={settings.jawHinge} onChange={(e) => setSettings({ jawHinge: e.target.value as typeof settings.jawHinge })}>
+                  <option value="bolt">M5 bolts and nuts</option>
+                  <option value="pins">Printed pins (no hardware)</option>
+                </select>
+              </label>
+              <p className="muted small">
+                The jaw prints with an arm on each side that reaches back inside the cheek to the hinge, {design.params.jawHingeBack} mm behind the
+                mouth corners; the head gets a boss inside each cheek. Both options use the same holes.{' '}
+                {settings.jawHinge === 'pins'
+                  ? 'Printed pins and press-on caps need no hardware and are handy for test fits; switch to bolts for a build you will wear.'
+                  : 'Bolts with a washer and nyloc nut each side are the sturdy choice for regular wear.'}
+              </p>
+            </Section>
+          )}
           <Section title="Download">
             <button type="button" className="btn primary wide" disabled={!job.result || job.busy} onClick={download}>
               STL files (.zip)
