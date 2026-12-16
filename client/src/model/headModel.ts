@@ -485,6 +485,20 @@ export class HeadModel {
     return (t0 * f1 - t1 * f0) / (f1 - f0)
   }
 
+  /**
+   * Along the unit ray from `o`, inside the head, the distance to where it leaves the
+   * surface set `inset` mm in from the outside (the foam's inside for the foam thickness).
+   * Uses the volume without the small features (brow, sockets). Null if it never leaves.
+   */
+  exitDistance(o: Vec3, d: Vec3, inset = 0, tMax = 1500): number | null {
+    return this.march((x, y, z) => -(this.volume(x, y, z) + inset), o[0], o[1], o[2], d[0], d[1], d[2], tMax)
+  }
+
+  /** Along the unit ray from `o`, outside the head, the distance to where it first enters it; null if it misses. */
+  entryDistance(o: Vec3, d: Vec3, tMax = 1500): number | null {
+    return this.march((x, y, z) => this.volume(x, y, z), o[0], o[1], o[2], d[0], d[1], d[2], tMax)
+  }
+
   /** Surface z on the line (x, y) marching from zStart in direction dir (+1/-1). */
   private marchZ(f: Field, x: number, y: number, zStart: number, dir: 1 | -1): number | null {
     const t = this.march(f, x, y, zStart, 0, 0, dir, 3 * (this.C + 300))

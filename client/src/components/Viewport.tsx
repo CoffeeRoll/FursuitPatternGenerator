@@ -9,6 +9,7 @@ import {
   FrontSide,
   InstancedMesh,
   Matrix4,
+  type PerspectiveCamera,
   type Texture,
   Vector3,
 } from 'three'
@@ -29,8 +30,10 @@ import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
+import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
 import type { FurCheck } from '../pattern/buildPattern'
+import type { VisionReport } from '../model/vision'
 
 /** Fallback comb directions until the pattern's nap is known. */
 const HEAD_FLOW: Vec3 = HEAD_FUR_FLOW
@@ -204,6 +207,7 @@ function Part({
   strands,
   flow = EAR_FLOW,
   ghost = false,
+  ghostOpacity = 0.38,
 }: {
   mesh: MeshArrays
   color?: string
@@ -218,6 +222,8 @@ function Part({
   flow?: Vec3
   /** See-through, like the head in the Wearer view. */
   ghost?: boolean
+  /** Opacity when see-through. */
+  ghostOpacity?: number
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
@@ -233,7 +239,7 @@ function Part({
           roughness={roughness}
           wireframe={wireframe}
           transparent={ghost}
-          opacity={ghost ? 0.38 : 1}
+          opacity={ghost ? ghostOpacity : 1}
           depthWrite={!ghost}
         />
       </mesh>
@@ -311,7 +317,7 @@ function floorUnderWearer(scene: HeadScene): number {
   return center[1] + (TEMPLATE_FLOOR - 2) * scale
 }
 
-const VIEWS: Record<CameraView, [number, number, number]> = {
+const VIEWS: Record<Exclude<CameraView, 'eyes'>, [number, number, number]> = {
   'three-quarter': [520, 160, 620],
   front: [0, 40, 900],
   side: [900, 60, 40],
@@ -328,21 +334,63 @@ interface Framing {
   zoom: number
 }
 
-function CameraRig({ framing }: { framing: Framing }) {
+/** Camera field of view: the usual view, and looking out as the wearer (wider, like the eye's own). */
+const FOV = 32
+const EYES_FOV = 80
+
+function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
   const { camera } = useThree()
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
   const cam = useStore((s) => s.camera)
   const { drop, zoom } = framing
+  const [ex, ey, ez] = eyes
   useEffect(() => {
-    const [x, y, z] = VIEWS[cam.view]
-    const target = new Vector3(0, 10 - drop, 40)
-    camera.position.set(x * zoom, (y - 10) * zoom + target.y, (z - 40) * zoom + 40)
+    const persp = camera as PerspectiveCamera
+    let target: Vector3
+    if (cam.view === 'eyes') {
+      // From between the wearer's eyes, looking straight ahead (the controls turn the view in place).
+      camera.position.set(ex, ey, ez)
+      target = new Vector3(ex, ey, ez + EYES_LOOK)
+    } else {
+      const [x, y, z] = VIEWS[cam.view]
+      target = new Vector3(0, 10 - drop, 40)
+      camera.position.set(x * zoom, (y - 10) * zoom + target.y, (z - 40) * zoom + 40)
+    }
+    // The field of view, set through the lens's focal length (this also updates the projection).
+    const fov = cam.view === 'eyes' ? EYES_FOV : FOV
+    persp.setFocalLength((0.5 * persp.getFilmHeight()) / Math.tan((fov * Math.PI) / 360))
     if (controls) {
       controls.target.copy(target)
       controls.update()
     } else camera.lookAt(target)
-  }, [cam, camera, controls, drop, zoom])
+  }, [cam, camera, controls, drop, zoom, ex, ey, ez])
   return null
+}
+
+/** Opacity of the eyes seen from inside (the wearer looks out through mesh). */
+const EYE_MESH = 0.14
+
+/** How far ahead of the wearer's eyes the Eyes camera turns about (mm): close, so it turns in place. */
+const EYES_LOOK = 1
+
+/** Straight-ahead sight lines from the wearer's eyes: green out through an opening, red where the foam stops them. */
+function SightLines({ vision }: { vision: VisionReport }) {
+  return (
+    <>
+      {[vision.lines.L, vision.lines.R].map((l, i) => {
+        const end: Vec3 = l.clear ? [l.to[0], l.to[1], l.to[2] + 220] : l.to
+        return (
+          <group key={i}>
+            <Line points={[l.from, end]} color={l.clear ? '#1f9d55' : '#d23b3b'} lineWidth={2.5} depthTest={false} renderOrder={10} />
+            <mesh position={l.to} renderOrder={10}>
+              <sphereGeometry args={[3.2, 16, 12]} />
+              <meshBasicMaterial color={l.clear ? '#1f9d55' : '#d23b3b'} depthTest={false} />
+            </mesh>
+          </group>
+        )
+      })}
+    </>
+  )
 }
 
 function MouthParts({ mouthScene, angle, wireframe }: { mouthScene: MouthScene; angle: number; wireframe: boolean }) {
@@ -409,6 +457,7 @@ export default function Viewport({
   paintVersion,
   seamEditor,
   wearerSamples,
+  vision,
 }: {
   scene: HeadScene
   texture: Texture
@@ -423,10 +472,18 @@ export default function Viewport({
   seamEditor?: { regions: HeadRegions | null; check: FurCheck | null } | null
   /** Fit check gap samples, to colour the wearer mannequin. */
   wearerSamples?: Float32Array | null
+  /** Sight lines from the wearer's eyes, shown with the mannequin. */
+  vision?: VisionReport | null
 }) {
   const storeView = useStore((s) => s.view)
   const view = seamEditor ? { ...storeView, mode: 'fur' as const, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false } : storeView
-  const ghost = view.showWearer
+  // Looking out as the wearer: the head is solid and the eyes are see-through, like mesh.
+  const pov = useStore((s) => s.camera.view) === 'eyes' && !seamEditor
+  const ghost = view.showWearer && !pov
+  const eyesAt = useMemo<Vec3>(() => {
+    const { center, scale } = wearerFrame(scene.model)
+    return [center[0], center[1] + TEMPLATE_EYE[1] * scale, center[2] + TEMPLATE_EYE[2] * scale]
+  }, [scene.model])
   const angle = mouthScene?.split ? view.jawOpen * DEG : 0
   const design = useStore((s) => s.design)
   const realistic = view.mode === 'fur' && view.realistic && !view.wireframe && !ghost
@@ -487,7 +544,7 @@ export default function Viewport({
     <Canvas
       shadows
       dpr={realistic ? [1, 2] : fur ? [1, 1.5] : [1, 2]}
-      camera={{ position: VIEWS['three-quarter'], fov: 32, near: 5, far: 6000 }}
+      camera={{ position: VIEWS['three-quarter'], fov: FOV, near: 5, far: 6000 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
     >
       <color attach="background" args={['#eef0f4']} />
@@ -510,21 +567,21 @@ export default function Viewport({
           <Head mesh={scene.head} texture={texture} furMask={furMask} wireframe={view.wireframe} ghost={ghost} fur={fur} strands={realistic} />
         )}
         {realistic && <RealisticFur surfaces={surfaces} texture={texture} furMask={furMask} version={paintVersion} quality={view.realisticQuality} />}
-        {view.mode === 'fur' && (
+        {(view.mode === 'fur' || view.baseColors) && (
           <>
             {/* Follow-me eyes are printed artwork (matte); domed and flat eyes are glossy. */}
-            <Part mesh={scene.eyeL} map={eyeTexture} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} />
-            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} />
+            <Part mesh={scene.eyeL} map={eyeTexture} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} />
+            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} />
             {scene.socketL && <Part mesh={scene.socketL} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
             {scene.socketR && <Part mesh={scene.socketR} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
             {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}
         {scene.earsL.map((e, i) => (
-          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
+          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' && !view.baseColors ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
         ))}
         {scene.earsR.map((e, i) => (
-          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
+          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' && !view.baseColors ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
         ))}
         {skirt && view.mode === 'fur' && (
           <Part
@@ -552,11 +609,24 @@ export default function Viewport({
           <SkirtSeams surface={skirt.surface} skirt={design.skirt} />
         )}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
+        {ghost && vision && <SightLines vision={vision} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
       </group>
+      {/* A floor to look out at from the wearer's eyes, about where the wearer's feet are. */}
+      {pov && <gridHelper args={[12000, 60, '#9aa3b5', '#c3c9d5']} position={[0, eyesAt[1] - 1550, 0]} />}
       <ContactShadows position={[0, floor, 0]} opacity={0.35} scale={900} blur={2.6} far={400} resolution={512} />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={250} maxDistance={2500} target={[0, 10 - framing.drop, 40]} />
-      <CameraRig framing={framing} />
+      <OrbitControls
+        makeDefault
+        enableDamping
+        dampingFactor={0.12}
+        minDistance={pov ? EYES_LOOK * 0.5 : 250}
+        maxDistance={pov ? EYES_LOOK * 2 : 2500}
+        enableZoom={!pov}
+        enablePan={!pov}
+        rotateSpeed={pov ? 0.45 : 1}
+        target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40]}
+      />
+      <CameraRig framing={framing} eyes={eyesAt} />
     </Canvas>
   )
 }

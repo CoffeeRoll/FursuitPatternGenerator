@@ -43,7 +43,8 @@ export interface SeamEditorState {
 }
 /** 'base' shows the foam or printed base, whichever the design uses. */
 export type ViewMode = 'fur' | 'base'
-export type CameraView = 'three-quarter' | 'front' | 'side' | 'top' | 'back'
+/** 'eyes' looks out from between the wearer's eyes. */
+export type CameraView = 'three-quarter' | 'front' | 'side' | 'top' | 'back' | 'eyes'
 
 export interface ViewOptions {
   mode: ViewMode
@@ -57,6 +58,8 @@ export interface ViewOptions {
   /** Render individual hair strands, refined over many frames (slow). */
   realistic: boolean
   realisticQuality: RealisticQuality
+  /** Base view: paint the foam or printed base in the design's colours instead of plain foam. */
+  baseColors: boolean
 }
 
 export type RealisticQuality = 'draft' | 'standard' | 'high'
@@ -204,7 +207,7 @@ export const useStore = create<State>((set, get) => {
     future: [],
     page: 'design',
     tab: 'presets',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: 'standard' },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: 'standard', baseColors: false },
     render: { phase: 'idle', samples: 0, target: 0, strands: 0 },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {

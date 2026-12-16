@@ -12,6 +12,8 @@ export type PieceTint = Map<string, string>
 
 export interface PaintOptions {
   mode: ViewMode
+  /** Foam or printed base painted in the design's colours (the fur colours), with the base's own seams. */
+  colors?: boolean
   showSeams: boolean
   size?: number
   tint?: PieceTint | null
@@ -62,13 +64,22 @@ export function paintHeadTexture(
   const H = canvas.height
   const ctx = canvas.getContext('2d') as Ctx
   ctx.clearRect(0, 0, W, H)
+  // Seams drawn: the fur pieces' or the foam panels'.
   const list: Region[] = opts.mode === 'fur' ? regions.fur : opts.mode === 'foam' ? regions.foam : []
-  const baseFill = opts.mode === 'fur' ? design.colors.base : opts.mode === 'foam' ? '#e3cf6a' : '#c3c8d1'
+  const colored = opts.mode === 'fur' || !!opts.colors
+  const baseFill = colored ? design.colors.base : opts.mode === 'foam' ? '#e3cf6a' : '#c3c8d1'
   ctx.fillStyle = baseFill
   ctx.fillRect(0, 0, W, H)
-  for (const r of list) {
-    ctx.fillStyle = opts.mode === 'fur' ? r.color : r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f'
-    fillGeom(ctx, r.geom, W, H)
+  if (colored) {
+    for (const r of regions.fur) {
+      ctx.fillStyle = r.color
+      fillGeom(ctx, r.geom, W, H)
+    }
+  } else {
+    for (const r of list) {
+      ctx.fillStyle = r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f'
+      fillGeom(ctx, r.geom, W, H)
+    }
   }
   if (opts.mode === 'fur' && opts.tint) {
     for (const r of list) {
@@ -80,7 +91,7 @@ export function paintHeadTexture(
       })
     }
   }
-  if (opts.mode === 'fur') {
+  if (colored) {
     ctx.fillStyle = design.colors.nose
     fillGeom(ctx, regions.nose, W, H)
     // mouth line
@@ -116,7 +127,7 @@ export function paintHeadTexture(
   ctx.restore()
 
   if (opts.showSeams) {
-    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : 'rgba(120,60,10,0.85)'
+    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : colored ? 'rgba(25,20,18,0.8)' : 'rgba(120,60,10,0.85)'
     ctx.lineWidth = Math.max(1.5, W / 900)
     ctx.setLineDash(opts.mode === 'fur' ? [W / 260, W / 400] : [])
     for (const r of list) strokeGeom(ctx, r.geom, W, H)
