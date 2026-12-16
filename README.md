@@ -53,6 +53,16 @@ sewing; the nose is always bare. The fur is combed the way the pattern's nap arr
 piece has one nap direction, so you can see where the nap changes at the seams. Turn Fluffy off to
 see the flat colours and seam lines.
 
+**Click to set colour and pile.** In the Fur view, click any part of the head to set its colour
+and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair or the
+neck. A card opens with a colour picker, the colours already on the head as swatches, and a pile
+slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
+**This piece** (on both sides unless *Both sides* is off), the **whole marking** it belongs to, or
+**all base fur** (the head's base colour and pile). Ears change on both ears. Pieces given their
+own colour or pile are listed in the Colours tab, where a click on a name selects the piece again;
+**Reset piece** (or ✕ in the list) puts it back to its base or marking colour and pile. Drag to
+orbit as usual; <kbd>Esc</kbd> or a click off the head closes the card, and Undo works as usual.
+
 **Foam base** (or **Printed base**) shows the base without fur. Turn on **Colours** there to paint
 it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
 the base's own panels and seams, with nothing slow to draw.
@@ -186,9 +196,9 @@ base panels; the Seams tab shows them on the head (with flat colours) and lets y
   when it is close) to split a piece in two, or click the first point again to close a loop into a
   patch, which becomes its own piece. Seams are mirrored onto the other side unless *Both sides* is
   off. Double-click a drawn seam to add a point, or a point to remove it.
-* **Fill colour**: click any piece (markings included) to give it a fur colour, on one side or
-  both, with its own pile length if you like. Together with drawn seams this is how to add colours
-  that the marking shapes do not cover.
+* **Fill colour**: click pieces (markings included) to paint them one colour after another, on
+  one side or both. Together with drawn seams this is how to add colours that the marking shapes
+  do not cover. Outside the Seams tab, clicking a piece opens its colour and pile card instead.
 
 The **Check** section grades every fur piece as you edit: how far it has to stretch to lie on the
 head once flattened, and how narrow it is. Faux fur only gives a little, so a piece over 15 % is

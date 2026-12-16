@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import Viewport from './components/Viewport'
 import { RenderPanel } from './components/RenderPanel'
+import { PickCard } from './components/PickCard'
 import { ColorsPanel, FeaturesPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
 import { SeamsPanel } from './components/SeamsPanel'
 import { CHECK_TINT } from './state/seamActions'
@@ -138,6 +139,7 @@ function DesignPage() {
   const tab = useStore((s) => s.tab)
   const setTab = useStore((s) => s.setTab)
   const view = useStore((s) => s.view)
+  const cameraView = useStore((s) => s.camera.view)
   const setView = useStore((s) => s.setView)
   const furPile = design.fur.pile
   const setFur = useStore((s) => s.setFur)
@@ -189,7 +191,7 @@ function DesignPage() {
           {tab === 'presets' && <PresetsPanel />}
           {tab === 'shape' && <ShapePanel />}
           {tab === 'features' && <FeaturesPanel />}
-          {tab === 'colors' && <ColorsPanel />}
+          {tab === 'colors' && <ColorsPanel regions={regions} />}
           {tab === 'seams' && <SeamsPanel model={scene.model} regions={regions} />}
           {tab === 'fit' && <FitPanel fit={fit} />}
         </div>
@@ -207,6 +209,7 @@ function DesignPage() {
           seamEditor={seamMode ? { regions, check: furCheck } : null}
           wearerSamples={fit?.samples ?? null}
           vision={fit?.vision ?? null}
+          regions={regions}
         />
         {seamMode && (
           <div className="seam-mode-badge">
@@ -300,6 +303,9 @@ function DesignPage() {
           </div>
         </div>
         {!seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
+        {!seamMode && view.mode === 'fur' && !view.showWearer && cameraView !== 'eyes' && (
+          <PickCard regions={regions} below={view.realistic && !view.wireframe} />
+        )}
         {design.features.movingJaw && !seamMode && (
           <label className="jaw-control" title="Preview only: how far the jaw is open">
             <span>Jaw</span>

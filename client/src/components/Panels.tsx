@@ -13,6 +13,8 @@ import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
+import { PieceColors } from './PieceColors'
+import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
 
 function ParamSlider({ k }: { k: ParamKey }) {
@@ -566,7 +568,7 @@ function HairSection() {
   )
 }
 
-export function ColorsPanel() {
+export function ColorsPanel({ regions }: { regions: HeadRegions | null }) {
   const colors = useStore((s) => s.design.colors)
   const features = useStore((s) => s.design.features)
   const markings = useStore((s) => s.design.markings)
@@ -582,6 +584,9 @@ export function ColorsPanel() {
 
   return (
     <div className="panel">
+      <p className="pick-tip">
+        Tip: click any part of the head in the 3D view (a fur piece, an ear, the hair, the neck) to set its colour and pile there.
+      </p>
       <Section title="Colours">
         <div className="color-grid">
           {COLOR_FIELDS.filter((f) => !f.when || f.when(features)).map((f) => (
@@ -589,6 +594,7 @@ export function ColorsPanel() {
           ))}
         </div>
       </Section>
+      <PieceColors regions={regions} />
       <Section title="Fur">
         <Slider
           label="Pile length"

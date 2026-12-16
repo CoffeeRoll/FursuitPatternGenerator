@@ -1,0 +1,109 @@
+import { useMemo } from 'react'
+import type { HeadRegions } from '../model/regions'
+import type { Design } from '../model/design'
+import { pileText } from '../model/fur'
+import { applyPick, describePick, type PickChange } from '../model/picking'
+import { useStore } from '../state/store'
+import { Choice, Slider, Toggle } from './Controls'
+
+/** The colours already used on the head, to reuse with one click. */
+function palette(d: Design): string[] {
+  const out: string[] = [d.colors.base]
+  for (const m of d.markings) if (m.enabled) out.push(m.color)
+  for (const f of d.furLayout.fills) if (f.color) out.push(f.color)
+  out.push(d.colors.earOuter, d.colors.innerEar)
+  if (d.hair.enabled && d.hair.color) out.push(d.hair.color)
+  if (d.skirt.enabled) {
+    if (d.skirt.color) out.push(d.skirt.color)
+    if (d.skirt.throat) out.push(d.skirt.throat)
+  }
+  const seen = new Set<string>()
+  return out.filter((c) => {
+    const k = c.toLowerCase()
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  }).slice(0, 10)
+}
+
+/**
+ * Colour and pile of the part of the head that was clicked in the 3D view: a fur piece, an
+ * ear, the hair, the neck or the nose.
+ */
+export function PickCard({ regions, below }: { regions: HeadRegions | null; below: boolean }) {
+  const pick = useStore((s) => s.pick)
+  const design = useStore((s) => s.design)
+  const setPick = useStore((s) => s.setPick)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const editDesign = useStore((s) => s.editDesign)
+  const info = useMemo(() => (pick ? describePick(design, regions, pick.target, pick.scope) : null), [pick, design, regions])
+  const swatches = useMemo(() => palette(design), [design])
+  if (!pick || !info) return null
+
+  const change = (c: PickChange) => editDesign((d) => applyPick(d, regions, pick.target, info.scope, c))
+  const once = (c: PickChange) => {
+    checkpoint()
+    change(c)
+  }
+
+  return (
+    <div className={`pick-card${below ? ' below' : ''}`} role="dialog" aria-label={`${info.title} colour and pile`}>
+      <div className="pick-head">
+        <strong>{info.title}</strong>
+        <button type="button" className="icon-btn" title="Close (Esc)" onClick={() => setPick(null)}>
+          ✕
+        </button>
+      </div>
+      {info.scopes.length > 1 && info.scope && (
+        <Choice
+          label="Change"
+          value={info.scope}
+          options={info.scopes.map((s) => ({ ...s, title: s.label }))}
+          onChange={(scope) => setPick({ ...pick, scope })}
+        />
+      )}
+      <p className="muted small">{info.detail}</p>
+      {info.mirror !== null && <Toggle label="Both sides (mirrored)" checked={info.mirror} onChange={(mirror) => once({ mirror })} />}
+      <div className="pick-color">
+        <input type="color" value={info.color} aria-label="Colour" onPointerDown={checkpoint} onChange={(e) => change({ color: e.target.value })} />
+        <div className="pick-swatches">
+          {swatches.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={`swatch${c.toLowerCase() === info.color.toLowerCase() ? ' active' : ''}`}
+              style={{ background: c }}
+              title={c}
+              aria-label={`Use ${c}`}
+              onClick={() => once({ color: c })}
+            />
+          ))}
+        </div>
+      </div>
+      {info.pile && (
+        <>
+          <Slider
+            label="Pile length"
+            value={info.pile.value}
+            min={info.pile.min}
+            max={info.pile.max}
+            step={info.pile.step}
+            display={info.pile.inherited && info.pile.defaultLabel ? `${info.pile.value} mm · ${info.pile.defaultLabel.toLowerCase()}` : pileText(info.pile.value)}
+            onStart={checkpoint}
+            onChange={(v) => change({ pile: v })}
+          />
+          {!info.pile.inherited && info.pile.defaultLabel && (
+            <button type="button" className="link-btn" onClick={() => once({ pile: null })}>
+              Use the {info.pile.defaultLabel.toLowerCase()}
+            </button>
+          )}
+        </>
+      )}
+      {info.reset && (
+        <button type="button" className="btn" onClick={() => once({ reset: true })}>
+          {info.reset}
+        </button>
+      )}
+    </div>
+  )
+}

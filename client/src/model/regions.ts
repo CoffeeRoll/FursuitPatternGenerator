@@ -699,7 +699,7 @@ function applyFills(fur: Region[], fills: FurFill[]): Region[] {
         ...r,
         id: `${r.id}-${f.id}`,
         fill: f,
-        color: f.color,
+        color: f.color ?? r.color,
         geom: [r.geom[pi]],
       }
       const rest = r.geom.filter((_, j) => j !== pi)

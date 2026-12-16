@@ -1,0 +1,345 @@
+import { newSeamId, PILE_MAX, PILE_MIN, type Design, type FurFill } from './design'
+import { regionPile } from './fur'
+import { HAIR_LIMITS } from './hair'
+import { pointInPoly, type HeadRegions, type Region } from './regions'
+
+/**
+ * Clicking the 3D view picks a part of the head to recolour and set the pile of: a fur piece
+ * (found by its point in the head's parameter space), the nose, an ear surface, the hair
+ * puff or the neck skirt. These are pure functions over the design; the viewport finds the
+ * target and the inspector card shows and changes it.
+ */
+export type PickTarget =
+  | { kind: 'piece'; u: number; v: number }
+  | { kind: 'nose' }
+  | { kind: 'ear'; part: 'outer' | 'inner' | 'tip'; side: 'left' | 'right' }
+  | { kind: 'hair' }
+  | { kind: 'skirt' }
+  | { kind: 'throat' }
+
+/** What a change to a fur piece applies to. */
+export type PickScope = 'piece' | 'marking' | 'base'
+
+export interface PileInfo {
+  value: number
+  min: number
+  max: number
+  step: number
+  /** The value comes from elsewhere (the base pile, the marking's); `defaultLabel` says where. */
+  inherited: boolean
+  /** null: this pile cannot be set back to a default. */
+  defaultLabel: string | null
+}
+
+export interface PickInfo {
+  title: string
+  /** What the change applies to, in a few words. */
+  detail: string
+  color: string
+  pile: PileInfo | null
+  /** For fur pieces: the scopes that make sense, the first being the default. */
+  scopes: { value: PickScope; label: string }[]
+  scope: PickScope | null
+  /** For one side of a mirrored piece: whether the change applies to both sides. */
+  mirror: boolean | null
+  /** A reset is possible (a piece's own fill, the hair or neck colour following the head). */
+  reset: string | null
+}
+
+export interface PickChange {
+  color?: string
+  /** null: back to the inherited pile. */
+  pile?: number | null
+  mirror?: boolean
+  reset?: boolean
+}
+
+const SIDE_NAME = { L: 'left', R: 'right', C: '' } as const
+
+/** The fur piece at a point of the head's parameter space (later pieces lie on top). */
+export function findPiece(regions: HeadRegions, u: number, v: number): Region | null {
+  for (let i = regions.fur.length - 1; i >= 0; i--) {
+    const r = regions.fur[i]
+    if (r.geom.some((poly) => pointInPoly(u, v, poly))) return r
+  }
+  return null
+}
+
+/** The point of a piece's other side (the character's other half), or null for a centre piece. */
+function twinPoint(r: Region, u: number, v: number): [number, number] | null {
+  return r.side === 'C' || Math.abs(u) < 1e-6 ? null : [-u, v]
+}
+
+/** The scope a piece is edited in unless the user picks another. */
+export function defaultScope(r: Region): PickScope {
+  return r.fill ? 'piece' : r.marking ? 'marking' : 'piece'
+}
+
+/**
+ * The piece's own fill as the design has it now. The regions are rebuilt a moment after each
+ * edit, so during a slider drag they can be a step behind: look the fill up in the design (by
+ * id, or by its point lying in the piece) rather than trusting the region's copy.
+ */
+function ownFill(design: Design, r: Region, u: number, v: number): FurFill | null {
+  const fills = design.furLayout.fills
+  if (r.fill) {
+    const f = fills.find((x) => x.id === r.fill!.id)
+    if (f) return f
+  }
+  const poly = r.geom.find((p) => pointInPoly(u, v, p)) ?? r.geom[0]
+  for (let i = fills.length - 1; i >= 0; i--) {
+    const f = fills[i]
+    if (pointInPoly(f.u, f.v, poly) || (f.mirror && pointInPoly(-f.u, f.v, poly))) return f
+  }
+  return null
+}
+
+/** The piece's marking as the design has it now. */
+const markingOf = (design: Design, r: Region) => (r.marking ? (design.markings.find((m) => m.id === r.marking!.id) ?? null) : null)
+
+const furPile = (value: number, inherited: boolean, defaultLabel: string | null): PileInfo => ({
+  value,
+  min: PILE_MIN,
+  max: PILE_MAX,
+  step: 0.5,
+  inherited,
+  defaultLabel,
+})
+
+export function describePick(design: Design, regions: HeadRegions | null, target: PickTarget, scope?: PickScope | null): PickInfo | null {
+  const base = design.fur.pile
+  switch (target.kind) {
+    case 'piece': {
+      if (!regions) return null
+      const r = findPiece(regions, target.u, target.v)
+      if (!r) return null
+      const sc = scope && (scope === 'piece' || (scope === 'marking') === !!r.marking) ? scope : defaultScope(r)
+      const side = SIDE_NAME[r.side]
+      const scopes: PickInfo['scopes'] = [{ value: 'piece', label: 'This piece' }]
+      if (r.marking) scopes.push({ value: 'marking', label: `Whole ${r.marking.name.toLowerCase()}` })
+      else scopes.push({ value: 'base', label: 'All base fur' })
+      const twin = twinPoint(r, target.u, target.v)
+      const title = side ? `${r.name} (${side})` : r.name
+      if (sc === 'base') {
+        return {
+          title,
+          detail: 'The head’s base colour and pile: every piece without a marking or its own colour.',
+          color: design.colors.base,
+          pile: furPile(base, false, null),
+          scopes,
+          scope: sc,
+          mirror: null,
+          reset: null,
+        }
+      }
+      const mk = markingOf(design, r)
+      if (sc === 'marking' && mk) {
+        const m = mk
+        return {
+          title,
+          detail: `The ${m.name.toLowerCase()} marking: every piece it covers.`,
+          color: m.color,
+          pile: furPile(m.pile ?? base, m.pile === null, 'Base pile'),
+          scopes,
+          scope: sc,
+          mirror: null,
+          reset: null,
+        }
+      }
+      const own = ownFill(design, r, target.u, target.v)
+      const mirror = twin ? (own ? own.mirror : true) : null
+      return {
+        title,
+        detail: mirror ? 'This piece and the matching piece on the other side.' : 'Only this piece.',
+        color: own?.color ?? mk?.color ?? design.colors.base,
+        pile: furPile(regionPile(design, { marking: mk ?? undefined, fill: own ?? undefined }), own?.pile == null, mk?.pile != null ? 'Marking’s pile' : 'Base pile'),
+        scopes,
+        scope: sc,
+        mirror,
+        reset: own ? 'Reset piece' : null,
+      }
+    }
+    case 'nose':
+      return { title: 'Nose', detail: 'The nose colour.', color: design.colors.nose, pile: null, scopes: [], scope: null, mirror: null, reset: null }
+    case 'ear': {
+      const both = 'Both ears.'
+      if (target.part === 'outer') {
+        const p = design.earFur.back
+        return {
+          title: 'Ear (back)',
+          detail: both,
+          color: design.colors.earOuter,
+          pile: furPile(p ?? base, p === null, 'Base pile'),
+          scopes: [],
+          scope: null,
+          mirror: null,
+          reset: null,
+        }
+      }
+      if (target.part === 'inner') {
+        const p = design.earFur.inner
+        return {
+          title: 'Inner ear',
+          detail: both,
+          color: design.colors.innerEar,
+          pile: furPile(p ?? base, p === null, 'Base pile'),
+          scopes: [],
+          scope: null,
+          mirror: null,
+          reset: null,
+        }
+      }
+      const tip = earTip(design, target.side)
+      if (!tip) return null
+      const back = design.earFur.back ?? base
+      return {
+        title: tip.name,
+        detail: tip.side === 'both' ? `The ${tip.name.toLowerCase()} marking on both ears.` : `The ${tip.name.toLowerCase()} marking.`,
+        color: tip.color,
+        pile: furPile(tip.pile ?? back, tip.pile === null, 'Ear pile'),
+        scopes: [],
+        scope: null,
+        mirror: null,
+        reset: null,
+      }
+    }
+    case 'hair': {
+      const h = HAIR_LIMITS.pile
+      return {
+        title: 'Hair',
+        detail: design.hair.color === null ? 'The hair puff (now the head’s base colour).' : 'The hair puff.',
+        color: design.hair.color ?? design.colors.base,
+        pile: { value: design.hair.pile, min: h.min, max: h.max, step: h.step, inherited: false, defaultLabel: null },
+        scopes: [],
+        scope: null,
+        mirror: null,
+        reset: design.hair.color !== null ? 'Use base colour' : null,
+      }
+    }
+    case 'skirt':
+      return {
+        title: 'Neck',
+        detail: 'The fur neck. Its pile is the head’s base pile.',
+        color: design.skirt.color ?? design.colors.base,
+        pile: null,
+        scopes: [],
+        scope: null,
+        mirror: null,
+        reset: design.skirt.color !== null ? 'Use base colour' : null,
+      }
+    case 'throat':
+      return {
+        title: 'Throat panel',
+        detail: 'The panel down the front of the neck.',
+        color: design.skirt.throat ?? design.skirt.color ?? design.colors.base,
+        pile: null,
+        scopes: [],
+        scope: null,
+        mirror: null,
+        reset: null,
+      }
+  }
+}
+
+function earTip(design: Design, side: 'left' | 'right') {
+  return design.markings.find((m) => m.enabled && m.type === 'earTips' && (m.side === 'both' || m.side === side)) ?? null
+}
+
+/** The design with a change to the picked part. Unknown targets leave it as it is. */
+export function applyPick(design: Design, regions: HeadRegions | null, target: PickTarget, scope: PickScope | null, change: PickChange): Design {
+  const pile = (p: number) => Math.min(PILE_MAX, Math.max(PILE_MIN, p))
+  switch (target.kind) {
+    case 'piece': {
+      if (!regions) return design
+      const r = findPiece(regions, target.u, target.v)
+      if (!r) return design
+      const sc = scope && (scope === 'piece' || (scope === 'marking') === !!r.marking) ? scope : defaultScope(r)
+      if (sc === 'base') {
+        return {
+          ...design,
+          colors: change.color !== undefined ? { ...design.colors, base: change.color } : design.colors,
+          fur: change.pile != null ? { ...design.fur, pile: pile(change.pile) } : design.fur,
+        }
+      }
+      if (sc === 'marking' && r.marking) {
+        const id = r.marking.id
+        return {
+          ...design,
+          markings: design.markings.map((m) =>
+            m.id !== id
+              ? m
+              : {
+                  ...m,
+                  ...(change.color !== undefined ? { color: change.color } : {}),
+                  ...(change.pile !== undefined ? { pile: change.pile === null ? null : pile(change.pile) } : {}),
+                },
+          ),
+        }
+      }
+      return withFills(design, pieceFills(design.furLayout.fills, ownFill(design, r, target.u, target.v), r, target.u, target.v, change, pile))
+    }
+    case 'nose':
+      return change.color !== undefined ? { ...design, colors: { ...design.colors, nose: change.color } } : design
+    case 'ear': {
+      if (target.part === 'tip') {
+        const tip = earTip(design, target.side)
+        if (!tip) return design
+        return {
+          ...design,
+          markings: design.markings.map((m) =>
+            m.id !== tip.id
+              ? m
+              : {
+                  ...m,
+                  ...(change.color !== undefined ? { color: change.color } : {}),
+                  ...(change.pile !== undefined ? { pile: change.pile === null ? null : pile(change.pile) } : {}),
+                },
+          ),
+        }
+      }
+      const outer = target.part === 'outer'
+      let next = design
+      if (change.color !== undefined) next = { ...next, colors: { ...next.colors, [outer ? 'earOuter' : 'innerEar']: change.color } }
+      if (change.pile !== undefined) {
+        next = { ...next, earFur: { ...next.earFur, [outer ? 'back' : 'inner']: change.pile === null ? null : pile(change.pile) } }
+      }
+      return next
+    }
+    case 'hair': {
+      const h = HAIR_LIMITS.pile
+      let hair = design.hair
+      if (change.reset) hair = { ...hair, color: null }
+      if (change.color !== undefined) hair = { ...hair, color: change.color }
+      if (change.pile != null) hair = { ...hair, pile: Math.min(h.max, Math.max(h.min, change.pile)) }
+      return hair === design.hair ? design : { ...design, hair }
+    }
+    case 'skirt': {
+      let skirt = design.skirt
+      if (change.reset) skirt = { ...skirt, color: null }
+      if (change.color !== undefined) skirt = { ...skirt, color: change.color }
+      return skirt === design.skirt ? design : { ...design, skirt }
+    }
+    case 'throat':
+      return change.color !== undefined ? { ...design, skirt: { ...design.skirt, throat: change.color } } : design
+  }
+}
+
+const withFills = (design: Design, fills: FurFill[]): Design =>
+  fills === design.furLayout.fills ? design : { ...design, furLayout: { ...design.furLayout, fills } }
+
+/** The fills after a change to one piece: its own fill is changed, created or removed. */
+function pieceFills(fills: FurFill[], own: FurFill | null, r: Region, u: number, v: number, change: PickChange, pile: (p: number) => number): FurFill[] {
+  if (change.reset) return own ? fills.filter((f) => f.id !== own.id) : fills
+  const twin = twinPoint(r, u, v)
+  const poly = r.geom.find((p) => pointInPoly(u, v, p)) ?? r.geom[0]
+  let f: FurFill = own ?? { id: newSeamId('f'), u, v, color: null, mirror: !!twin, pile: null }
+  if (change.color !== undefined) f = { ...f, color: change.color }
+  if (change.pile !== undefined) f = { ...f, pile: change.pile === null ? null : pile(change.pile) }
+  if (change.mirror !== undefined && twin) {
+    f = { ...f, mirror: change.mirror }
+    // Turning both sides off keeps the fill on the piece that was clicked.
+    if (!change.mirror && !pointInPoly(f.u, f.v, poly)) f = { ...f, u: -f.u }
+  }
+  if (f.color === null && f.pile === null) return own ? fills.filter((x) => x.id !== own.id) : fills
+  return own ? fills.map((x) => (x.id === own.id ? f : x)) : [...fills, f]
+}

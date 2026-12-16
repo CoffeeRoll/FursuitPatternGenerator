@@ -21,6 +21,7 @@ import {
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
+import type { PickScope, PickTarget } from '../model/picking'
 import type { PatternLayout } from '../printout'
 
 export type Page = 'design' | 'pattern' | 'print'
@@ -137,6 +138,8 @@ interface State {
   render: RenderStatus
   seamEditor: SeamEditorState
   furCheck: { result: FurCheck | null; key: string | null; busy: boolean }
+  /** The part of the head clicked in the 3D view, for the colour and pile card. */
+  pick: { target: PickTarget; scope: PickScope | null } | null
 
   checkpoint: () => void
   undo: () => void
@@ -159,6 +162,9 @@ interface State {
   removeMarking: (id: string) => void
   moveMarking: (id: string, dir: -1 | 1) => void
   loadDesign: (design: unknown, savedId?: string | null) => void
+  /** Any change to the design (callers checkpoint first; slider drags do it on start). */
+  editDesign: (fn: (d: Design) => Design) => void
+  setPick: (p: State['pick']) => void
   randomize: () => void
   setPage: (p: Page) => void
   setTab: (t: SideTab) => void
@@ -235,6 +241,7 @@ export const useStore = create<State>((set, get) => {
     toast: null,
     seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, erase: false, showCheck: true },
     furCheck: { result: null, key: null, busy: false },
+    pick: null,
 
     checkpoint: () => {
       const { design, past } = get()
@@ -294,8 +301,10 @@ export const useStore = create<State>((set, get) => {
       get().checkpoint()
       const d = sanitizeDesign(raw)
       persist(d)
-      set({ design: d, savedId, dirty: false })
+      set({ design: d, savedId, dirty: false, pick: null })
     },
+    editDesign: (fn) => edit(fn),
+    setPick: (pick) => set({ pick }),
     randomize: () => {
       get().checkpoint()
       edit((d) => {

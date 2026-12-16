@@ -26,6 +26,8 @@ import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
+import { PickOutline, PiecePicker } from './PiecePicker'
+import type { PickTarget } from '../model/picking'
 import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
@@ -215,6 +217,7 @@ function Part({
   ghost = false,
   ghostOpacity = 0.38,
   lift,
+  pick,
 }: {
   mesh: MeshArrays
   color?: string
@@ -233,13 +236,15 @@ function Part({
   ghostOpacity?: number
   /** Fur that stands up (0..1). */
   lift?: number
+  /** What a click on this part picks for the colour and pile card. */
+  pick?: PickTarget
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
   return (
     <>
       {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} />}
-      <mesh geometry={geom} castShadow userData={{ skin: true }}>
+      <mesh geometry={geom} castShadow userData={{ skin: true, pick }}>
         <meshStandardMaterial
           key={ghost ? 'ghost' : 'solid'}
           color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
@@ -479,6 +484,7 @@ export default function Viewport({
   seamEditor,
   wearerSamples,
   vision,
+  regions,
 }: {
   scene: HeadScene
   texture: Texture
@@ -495,6 +501,8 @@ export default function Viewport({
   wearerSamples?: Float32Array | null
   /** Sight lines from the wearer's eyes, shown with the mannequin. */
   vision?: VisionReport | null
+  /** The fur pieces, for clicking a piece to set its colour and pile. */
+  regions?: HeadRegions | null
 }) {
   const storeView = useStore((s) => s.view)
   const view = seamEditor ? { ...storeView, mode: 'fur' as const, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false } : storeView
@@ -573,6 +581,8 @@ export default function Viewport({
     const zoom = 1 + below / 600 + above / 400
     return { drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }
   }, [skirt, scene.model.B, earTop])
+  // Click a part of the head to set its colour and pile (not while editing seams or looking out).
+  const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
   const floor = Math.min(ghost ? floorUnderWearer(scene) : -scene.model.B - 40, skirt ? skirt.hemY - 30 : Infinity)
   return (
     <Canvas
@@ -614,10 +624,26 @@ export default function Viewport({
           </>
         )}
         {scene.earsL.map((e, i) => (
-          <Part key={`l${i}`} mesh={e.mesh} color={view.mode === 'base' && !view.baseColors ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
+          <Part
+            key={`l${i}`}
+            mesh={e.mesh}
+            color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
+            wireframe={view.wireframe}
+            furPile={earFur(e.pile)}
+            strands={realistic}
+            pick={{ kind: 'ear', part: e.role, side: 'left' }}
+          />
         ))}
         {scene.earsR.map((e, i) => (
-          <Part key={`r${i}`} mesh={e.mesh} color={view.mode === 'base' && !view.baseColors ? baseColor : e.color} wireframe={view.wireframe} furPile={earFur(e.pile)} strands={realistic} />
+          <Part
+            key={`r${i}`}
+            mesh={e.mesh}
+            color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
+            wireframe={view.wireframe}
+            furPile={earFur(e.pile)}
+            strands={realistic}
+            pick={{ kind: 'ear', part: e.role, side: 'right' }}
+          />
         ))}
         {skirt && view.mode === 'fur' && (
           <Part
@@ -628,6 +654,7 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            pick={{ kind: 'skirt' }}
           />
         )}
         {skirt?.throat && view.mode === 'fur' && (
@@ -639,6 +666,7 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            pick={{ kind: 'throat' }}
           />
         )}
         {hair && view.mode === 'fur' && (
@@ -651,6 +679,7 @@ export default function Viewport({
             flow={HAIR_FLOW}
             lift={design.hair.lift}
             ghost={ghost}
+            pick={{ kind: 'hair' }}
           />
         )}
         {skirt && view.mode === 'fur' && view.showSeams && !fur && !realistic && !ghost && (
@@ -658,6 +687,8 @@ export default function Viewport({
         )}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {ghost && vision && <SightLines vision={vision} />}
+        {picking && <PiecePicker regions={regions ?? null} />}
+        {picking && !realistic && <PickOutline model={scene.model} regions={regions ?? null} overFur={!!fur} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
       </group>
       {/* A floor to look out at from the wearer's eyes, about where the wearer's feet are. */}

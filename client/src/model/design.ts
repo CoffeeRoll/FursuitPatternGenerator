@@ -130,7 +130,8 @@ export interface FurFill {
   id: string
   u: number
   v: number
-  color: string
+  /** Fur colour, or null to keep the piece's own colour (a fill that only sets the pile). */
+  color: string | null
   /** Also fill the matching piece on the other side. */
   mirror: boolean
   /** Pile for this piece in mm, or null to keep the base or marking pile. */
@@ -523,7 +524,7 @@ export function sanitizeFurLayout(input: unknown): FurLayout {
         id: typeof f.id === 'string' && f.id ? f.id.slice(0, 40) : newSeamId('f'),
         u: p[0],
         v: p[1],
-        color: color(f.color, '#f4efe6'),
+        color: f.color === null ? null : color(f.color, '#f4efe6'),
         mirror: f.mirror !== false,
         pile: finite(f.pile) ? clampPile(f.pile) : null,
       })

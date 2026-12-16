@@ -167,6 +167,8 @@ function buildFollowMeEye(model: HeadModel): EyeMesh {
 }
 
 export interface EarPart {
+  /** Back of the ear, inner ear, or the ear-tip marking (front or back). */
+  role: 'outer' | 'inner' | 'tip'
   mesh: MeshArrays
   color: string
   /** Fur pile on this part (mm). */
@@ -195,7 +197,7 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
   const up = T([0, 100, 0])
   const l = Math.hypot(up[0] - o[0], up[1] - o[1], up[2] - o[2]) || 1
   const nap: [number, number, number] = [(up[0] - o[0]) / l, (up[1] - o[1]) / l, (up[2] - o[2]) / l]
-  const add = (surf: 'inner' | 'outer', s0: number, s1In: number, color: string, pile: number) => {
+  const add = (surf: 'inner' | 'outer', s0: number, s1In: number, color: string, pile: number, tipPart = false) => {
     // Stop a hair short of the tip, where the ear closes to a point: the vertices there all
     // coincide, have no normal, and render (and grow fur) black.
     const s1 = Math.min(s1In, EAR_TIP_END)
@@ -250,13 +252,13 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
         normals[o + 2] = nz / nl
       }
     }
-    parts.push({ mesh: { ...mesh, normals, flow }, color, pile })
+    parts.push({ role: tipPart ? 'tip' : surf, mesh: { ...mesh, normals, flow }, color, pile })
   }
   const base = -0.06
   add('outer', base, tipStart, design.colors.earOuter, backPile)
-  if (tip) add('outer', tipStart, 1, tip.color, tipPile)
+  if (tip) add('outer', tipStart, 1, tip.color, tipPile, true)
   add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar, innerPile)
-  if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile)
+  if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile, true)
   return parts
 }
 
