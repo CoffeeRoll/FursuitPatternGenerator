@@ -705,7 +705,7 @@ export default function Viewport({
       <OrbitControls
         makeDefault
         enableDamping
-        dampingFactor={0.12}
+        dampingFactor={0.2}
         minDistance={pov ? EYES_LOOK * 0.5 : 250}
         maxDistance={pov ? EYES_LOOK * 2 : 2500}
         enableZoom={!pov}

@@ -34,12 +34,13 @@ import { PILE_MAX } from '../model/design'
 
 /**
  * Strand counts and refining passes. The render is a preview of the finished fur, not a
- * photograph: these are enough to judge colour, length and nap.
+ * photograph: these are enough to judge colour, length and nap. The first pass (multisampled)
+ * does most of the work; a few more smooth the finest strands.
  */
 export const QUALITY: Record<RealisticQuality, { strands: number; samples: number; label: string }> = {
-  draft: { strands: 75_000, samples: 16, label: 'Draft' },
-  standard: { strands: 150_000, samples: 32, label: 'Standard' },
-  high: { strands: 300_000, samples: 64, label: 'High' },
+  draft: { strands: 75_000, samples: 4, label: 'Draft' },
+  standard: { strands: 150_000, samples: 4, label: 'Standard' },
+  high: { strands: 300_000, samples: 8, label: 'High' },
 }
 /** Strands drawn while the camera moves or the design is being edited. */
 const PREVIEW_STRANDS = 40_000
@@ -53,6 +54,26 @@ const EDIT_PAUSE_MS = 450
 const FRAME_TARGET_MS = 30
 /** A fast GPU may do up to this many passes in one frame. */
 const MAX_PASSES_PER_FRAME = 8
+/**
+ * Camera changes smaller than these count as holding still: after a drag the orbit damping keeps
+ * nudging the camera by ever smaller amounts (one step per redraw), which would otherwise hold
+ * off refining for a minute. Compared frame to frame. Rotation in matrix units (about radians),
+ * translation in mm: both a small fraction of a pixel.
+ */
+const STILL_ROTATION = 5e-5
+const STILL_TRANSLATION = 0.03
+
+/** The camera has not moved enough to show (see STILL_ROTATION). */
+function sameView(a: Matrix4, b: Matrix4): boolean {
+  const x = a.elements
+  const y = b.elements
+  for (let i = 0; i < 16; i++) {
+    const tol = i >= 12 && i < 15 ? STILL_TRANSLATION : i % 4 === 3 ? 1e-9 : STILL_ROTATION
+    if (Math.abs(x[i] - y[i]) > tol) return false
+  }
+  return true
+}
+
 /** Size of the texture snapshot the strands take their colour and pile from. */
 const SNAPSHOT = 1024
 
@@ -371,7 +392,7 @@ function Accumulator({
     const h = size.y
     const now = performance.now()
     camera.layers.enable(STRAND_LAYER)
-    if (w !== s.w || h !== s.h || !s.view.equals(camera.matrixWorld) || !s.proj.equals(camera.projectionMatrix)) {
+    if (w !== s.w || h !== s.h || !sameView(s.view, camera.matrixWorld) || !s.proj.equals(camera.projectionMatrix)) {
       s.w = w
       s.h = h
       s.view.copy(camera.matrixWorld)
@@ -380,6 +401,9 @@ function Accumulator({
       s.c = 0
       s.changedAt = now
       for (const t of [tools.frame, ...tools.acc]) t.setSize(w, h)
+    } else {
+      // Compare frame to frame, so the last of the damping cannot add up to a restart.
+      s.view.copy(camera.matrixWorld)
     }
     const chunks = strands.children as Mesh[]
     const show = (from: number, to: number) => chunks.forEach((m, i) => (m.visible = i >= from && i < to))

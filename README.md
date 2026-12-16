@@ -51,7 +51,7 @@ sliders that make the most difference between them.
 
 The 3D view renders the head with fur: **Fluffy** (on by default in Fur view) is a quick preview
 that follows every slider; **Realistic** draws individual hair strands and refines the picture over
-many frames while the view is still. Moving the camera or editing the design shows a lighter
+a few passes while the view is still. Moving the camera or editing the design shows a lighter
 preview, and refining starts again once you stop. Pick Draft (75,000 strands), Standard (150,000)
 or High (300,000) in the panel that appears, and **Save image** to download a PNG. It is meant to
 give an idea of the finished head, not a photo: on a typical graphics card a Standard render takes
@@ -362,13 +362,16 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    lighting with a white primary and a tinted secondary highlight, darkening toward the roots
    (light reaches less deep into the coat), soft shading from the head on the side away from each
    light, a shadow map of the head and ears from the key light, and some light through the tips
-   when back-lit. Strands are thinner than a pixel, so the picture is the average of many passes,
-   each with the camera nudged by a fraction of a pixel (Halton sequence), accumulated in a
-   half-float buffer: that gives smooth coverage instead of aliased lines. The strands are split
+   when back-lit. Strands are thinner than a pixel, so the picture is the average of a few
+   multisampled passes (4, or 8 on High), each with the camera nudged by a fraction of a pixel
+   (Halton sequence), accumulated in a half-float buffer: that gives smooth coverage instead of
+   aliased lines. The first pass does most of the work. The strands are split
    into chunks of 10,000, and each frame draws only as many chunks as fit in about 30 ms (adjusted
    to the frame rate), so on a slow GPU a pass may take several frames and the page keeps
    responding, while a fast GPU does up to 8 passes in one frame. The view
-   is only redrawn when something changes (camera, design, refining), not every frame.
+   is only redrawn when something changes (camera, design, refining), not every frame. Refining
+   starts once the camera stops; the last, invisible fraction of a pixel of the orbit's damped
+   glide counts as stopped, so it does not hold refining off.
    While the design is being edited, and until the new strands arrive, the first 40,000 strands
    are drawn straight to the screen and refining waits.
 8. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
