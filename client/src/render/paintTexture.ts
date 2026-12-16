@@ -5,6 +5,7 @@ import type { Design } from '../model/design'
 import type { HeadModel } from '../model/headModel'
 import { PILE_MAX } from '../model/design'
 import { TRIM, regionPile } from '../model/fur'
+import { PUPIL_SHARE } from '../model/picking'
 
 export type ViewMode = 'fur' | 'foam' | 'printed'
 
@@ -162,7 +163,7 @@ export function paintEyeTexture(
   ctx.fill()
   ctx.fillStyle = design.colors.pupil
   ctx.beginPath()
-  ctx.arc(cx, cy, ir * 0.48, 0, Math.PI * 2)
+  ctx.arc(cx, cy, ir * PUPIL_SHARE, 0, Math.PI * 2)
   ctx.fill()
   // Highlight, painted (or printed, on follow-me eye artwork).
   ctx.fillStyle = 'rgba(255,255,255,0.9)'

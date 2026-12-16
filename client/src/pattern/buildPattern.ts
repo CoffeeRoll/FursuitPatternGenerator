@@ -2,7 +2,8 @@ import polylabel from 'polylabel'
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import type { Design, Marking } from '../model/design'
 import { earTipFor } from '../render/featureGeometry'
-import { HeadModel } from '../model/headModel'
+import type { HeadModel } from '../model/headModel'
+import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
 import { buildMouth } from '../model/mouth'
@@ -509,7 +510,7 @@ function pointSegDist(p: Vec3, a: Vec3, b: Vec3): number {
 export function buildPattern(design: Design, options: PatternOptions = DEFAULT_PATTERN_OPTIONS): PatternResult {
   const t0 = performance.now()
   const q = QUALITY[options.quality]
-  const model = new HeadModel(design.params)
+  const model = designHead(design)
   const regions = buildRegions(model, design)
   // The ear pieces' base edge follows the head's curve where it is sewn on.
   const ear = new EarModel(design.params).fitTo(model)
@@ -804,7 +805,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const style = design.features.eyeStyle
     const eyeInfo =
       style === 'flat'
-        ? ['Flat eye: cut from plastic sheet', 'Paint iris and pupil to the guide lines']
+        ? ['Flat eye: cut from rigid sheet, it stays flat', 'The base is flat around the opening, so it sits flush', 'Paint iris and pupil to the guide lines']
         : ['Domed eye: shape over a dome or use a cabochon', 'Paint iris and pupil to the guide lines']
     if (design.features.heterochromia) {
       eyeInfo.push(`Left iris ${colorName(design.colors.iris)}, right iris ${colorName(design.colors.irisRight)}`)
@@ -1478,7 +1479,7 @@ export interface FurCheck {
  */
 export function checkFurPieces(design: Design): FurCheck {
   const t0 = performance.now()
-  const model = new HeadModel(design.params)
+  const model = designHead(design)
   const regions = buildRegions(model, design)
   const hs = headSurface(model)
   const q = QUALITY.draft

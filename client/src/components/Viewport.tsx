@@ -205,6 +205,9 @@ function Head({
   )
 }
 
+const EYE_PICK = { left: { kind: 'eye', side: 'left', part: 'iris' }, right: { kind: 'eye', side: 'right', part: 'iris' } } as const satisfies Record<string, PickTarget>
+const SOCKET_PICK = { left: { kind: 'eye', side: 'left', part: 'socket' }, right: { kind: 'eye', side: 'right', part: 'socket' } } as const satisfies Record<string, PickTarget>
+
 function Part({
   mesh,
   color,
@@ -218,6 +221,7 @@ function Part({
   ghostOpacity = 0.38,
   lift,
   pick,
+  eyeArt,
 }: {
   mesh: MeshArrays
   color?: string
@@ -238,13 +242,15 @@ function Part({
   lift?: number
   /** What a click on this part picks for the colour and pile card. */
   pick?: PickTarget
+  /** Eye artwork (texture half-extent and iris radius, mm): a click finds the iris or pupil. */
+  eyeArt?: { R: number; iris: number }
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
   return (
     <>
       {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} />}
-      <mesh geometry={geom} castShadow userData={{ skin: true, pick }}>
+      <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt }}>
         <meshStandardMaterial
           key={ghost ? 'ghost' : 'solid'}
           color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
@@ -583,6 +589,8 @@ export default function Viewport({
   }, [skirt, scene.model.B, earTop])
   // Click a part of the head to set its colour and pile (not while editing seams or looking out).
   const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
+  const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize
+  const eyeArt = useMemo(() => ({ R: eyeR, iris: design.params.irisSize * Math.min(eyeA, eyeB) }), [eyeA, eyeB, eyeR, design.params.irisSize])
   const floor = Math.min(ghost ? floorUnderWearer(scene) : -scene.model.B - 40, skirt ? skirt.hemY - 30 : Infinity)
   return (
     <Canvas
@@ -616,10 +624,10 @@ export default function Viewport({
         {(view.mode === 'fur' || view.baseColors) && (
           <>
             {/* Follow-me eyes are printed artwork (matte); domed and flat eyes are glossy. */}
-            <Part mesh={scene.eyeL} map={eyeTexture} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} />
-            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} />
-            {scene.socketL && <Part mesh={scene.socketL} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
-            {scene.socketR && <Part mesh={scene.socketR} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} />}
+            <Part mesh={scene.eyeL} map={eyeTexture} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} pick={EYE_PICK.left} eyeArt={eyeArt} />
+            <Part mesh={scene.eyeR} map={eyeTextureR} roughness={scene.socketL ? 0.8 : 0.25} wireframe={view.wireframe} ghost={pov} ghostOpacity={EYE_MESH} pick={EYE_PICK.right} eyeArt={eyeArt} />
+            {scene.socketL && <Part mesh={scene.socketL} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} pick={SOCKET_PICK.left} />}
+            {scene.socketR && <Part mesh={scene.socketR} color={design.colors.eyeSocket} roughness={0.85} wireframe={view.wireframe} pick={SOCKET_PICK.right} />}
             {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}

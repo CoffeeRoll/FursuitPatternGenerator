@@ -297,7 +297,7 @@ export function defaultFur(): DesignFur {
 }
 
 export function defaultFeatures(): DesignFeatures {
-  return { baseType: 'foam', movingJaw: false, teeth: 'none', tongue: false, eyeStyle: 'domed', heterochromia: false }
+  return { baseType: 'foam', movingJaw: false, teeth: 'none', tongue: false, eyeStyle: 'flat', heterochromia: false }
 }
 
 /** True when the left and right halves of the design are mirror images. */

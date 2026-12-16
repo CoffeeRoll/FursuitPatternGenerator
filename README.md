@@ -55,7 +55,9 @@ see the flat colours and seam lines.
 
 **Click to set colour and pile.** In the Fur view, click any part of the head to set its colour
 and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair or the
-neck. A card opens with a colour picker, the colours already on the head as swatches, and a pile
+neck. Clicking an eye sets the colour of the part you clicked (white, iris or pupil, and the
+socket wall of follow-me eyes; switch parts in the card); with a different colour per eye, each
+iris is set on its own. A card opens with a colour picker, the colours already on the head as swatches, and a pile
 slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
 **This piece** (on both sides unless *Both sides* is off), the **whole marking** it belongs to, or
 **all base fur** (the head's base colour and pile). Ears change on both ears. Pieces given their
@@ -124,7 +126,14 @@ Features (Features tab):
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
   and adds the mouth lining and tongue.
 * **Teeth** (none, fangs or a full set) and a **tongue**, sized by sliders.
-* **Eyes**: domed, flat or *follow-me*. Follow-me eyes are built the usual way: a 3D printed
+* **Eyes**: flat (the default), domed or *follow-me*. Flat eyes are what most makers build: the
+  eye is printed on rigid sheet that doesn't bend, so the head is shaped flat around each opening
+  to suit it. The app fits a plane to the head across the opening and flattens the head onto it
+  there, blending back into the head's own curve over 16 to 45 mm (wider where the head falls
+  away faster, and never across the bridge of the nose). The 3D view, fur, pattern pieces and
+  printed shell all follow the flattened shape; the eye template is the true flat outline, and a
+  printed flat lens sits flat against the inside of the shell. Domed eyes follow the head's
+  curve instead. Follow-me eyes are built the usual way: a 3D printed
   socket (a short tube) sits in the eye opening and a flat eye is glued to its back, set back by
   the *Follow-me depth* (10 mm by default; deeper gives a stronger effect). As you move, the rim
   hides more or less of the eye, so the pupil seems to follow you; the 3D view shows the real

@@ -1,6 +1,7 @@
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping'
 import type { Design } from '../model/design'
-import { HeadModel } from '../model/headModel'
+import type { HeadModel } from '../model/headModel'
+import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { buildRegions } from '../model/regions'
 import { HALF_DOMAIN, meshMirrored } from '../render/splitHead'
@@ -285,7 +286,7 @@ function toPart(
 export function buildPrint(design: Design, settings: PrintSettingsLike): PrintResult {
   const t0 = performance.now()
   const warnings: string[] = []
-  const model = new HeadModel(design.params)
+  const model = designHead(design)
   const regions = buildRegions(model, design)
   const res = RES[settings.resolution]
   const wall = Math.max(0.8, settings.wall)
@@ -375,11 +376,15 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
         ]
       }
     const local = eyeSolid(model, style)
-    // A follow-me eye plate is glued over the back of its socket's end wall.
-    const worldL = transform(local, frame(socket ? socket.zEye : 0))
+    // A follow-me eye plate is glued over the back of its socket's end wall; a flat eye against
+    // the inside of the shell, which is flat around the opening.
+    const flat = style === 'flat'
+    const worldL = transform(local, frame(socket ? socket.zEye : flat ? -(settings.inset + wall) : 0))
     const note = socket
       ? 'Flat eye plate: glue the eye artwork (eye template on the pattern) on its front, then glue it over the back of the eye socket.'
-      : 'Glue in from behind; the flange overlaps the shell.'
+      : flat
+        ? 'Flat eye: glue in from behind; the head is flat around the opening, so the flange sits flat against the inside of the shell.'
+        : 'Glue in from behind; the flange overlaps the shell.'
     const eyeName = socket ? 'Eye plate' : 'Eye'
     parts.push(toPart('eye-left', `${eyeName} left`, 'eye', worldL, local, settings.bed, note))
     parts.push(toPart('eye-right', `${eyeName} right`, 'eye', mirrorSolidX(worldL), mirrorSolidX(local), settings.bed, note))

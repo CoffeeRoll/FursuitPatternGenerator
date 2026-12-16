@@ -5,17 +5,29 @@ import { pointInPoly, type HeadRegions, type Region } from './regions'
 
 /**
  * Clicking the 3D view picks a part of the head to recolour and set the pile of: a fur piece
- * (found by its point in the head's parameter space), the nose, an ear surface, the hair
- * puff or the neck skirt. These are pure functions over the design; the viewport finds the
+ * (found by its point in the head's parameter space), the nose, an eye, an ear surface, the
+ * hair puff or the neck skirt. These are pure functions over the design; the viewport finds the
  * target and the inspector card shows and changes it.
  */
 export type PickTarget =
   | { kind: 'piece'; u: number; v: number }
   | { kind: 'nose' }
+  | { kind: 'eye'; side: 'left' | 'right'; part: EyePart }
   | { kind: 'ear'; part: 'outer' | 'inner' | 'tip'; side: 'left' | 'right' }
   | { kind: 'hair' }
   | { kind: 'skirt' }
   | { kind: 'throat' }
+
+/** The parts of an eye with their own colour; the socket wall is there on follow-me eyes. */
+export type EyePart = 'sclera' | 'iris' | 'pupil' | 'socket'
+
+/** Which part of the eye artwork a point is on, from its distance to the eye centre (mm). */
+export function eyePartAt(irisRadius: number, r: number): EyePart {
+  return r < irisRadius * PUPIL_SHARE ? 'pupil' : r < irisRadius ? 'iris' : 'sclera'
+}
+
+/** Pupil radius as a share of the iris radius (the eye artwork and the pattern's guides). */
+export const PUPIL_SHARE = 0.48
 
 /** What a change to a fur piece applies to. */
 export type PickScope = 'piece' | 'marking' | 'base'
@@ -44,6 +56,8 @@ export interface PickInfo {
   mirror: boolean | null
   /** A reset is possible (a piece's own fill, the hair or neck colour following the head). */
   reset: string | null
+  /** For an eye: its parts, to choose which one the colour is for. */
+  parts?: { value: EyePart; label: string }[]
 }
 
 export interface PickChange {
@@ -159,6 +173,8 @@ export function describePick(design: Design, regions: HeadRegions | null, target
         reset: own ? 'Reset piece' : null,
       }
     }
+    case 'eye':
+      return describeEye(design, target.side, target.part)
     case 'nose':
       return { title: 'Nose', detail: 'The nose colour.', color: design.colors.nose, pile: null, scopes: [], scope: null, mirror: null, reset: null }
     case 'ear': {
@@ -241,6 +257,35 @@ export function describePick(design: Design, regions: HeadRegions | null, target
   }
 }
 
+/** The design colour an eye part uses: the right eye has its own iris with heterochromia. */
+function eyeColorKey(design: Design, side: 'left' | 'right', part: EyePart): 'sclera' | 'iris' | 'irisRight' | 'pupil' | 'eyeSocket' {
+  if (part === 'iris') return side === 'right' && design.features.heterochromia ? 'irisRight' : 'iris'
+  return part === 'socket' ? 'eyeSocket' : part
+}
+
+const EYE_PART_NAME: Record<EyePart, string> = { sclera: 'White', iris: 'Iris', pupil: 'Pupil', socket: 'Socket' }
+
+function describeEye(design: Design, side: 'left' | 'right', part: EyePart): PickInfo {
+  const followMe = design.features.eyeStyle === 'followMe'
+  const p: EyePart = part === 'socket' && !followMe ? 'sclera' : part
+  const parts: { value: EyePart; label: string }[] = (['sclera', 'iris', 'pupil'] as EyePart[]).map((value) => ({ value, label: EYE_PART_NAME[value] }))
+  if (followMe) parts.push({ value: 'socket', label: EYE_PART_NAME.socket })
+  const own = p === 'iris' && design.features.heterochromia
+  const what =
+    p === 'socket' ? 'The wall of both eye sockets.' : own ? `The ${side} eye’s iris (each eye has its own: “Different colour per eye” is on).` : `The ${EYE_PART_NAME[p].toLowerCase()} of both eyes.`
+  return {
+    title: own ? `${side === 'left' ? 'Left' : 'Right'} eye` : 'Eyes',
+    detail: what,
+    color: design.colors[eyeColorKey(design, side, p)],
+    pile: null,
+    scopes: [],
+    scope: null,
+    mirror: null,
+    reset: null,
+    parts,
+  }
+}
+
 function earTip(design: Design, side: 'left' | 'right') {
   return design.markings.find((m) => m.enabled && m.type === 'earTips' && (m.side === 'both' || m.side === side)) ?? null
 }
@@ -280,6 +325,11 @@ export function applyPick(design: Design, regions: HeadRegions | null, target: P
     }
     case 'nose':
       return change.color !== undefined ? { ...design, colors: { ...design.colors, nose: change.color } } : design
+    case 'eye': {
+      if (change.color === undefined) return design
+      const part = target.part === 'socket' && design.features.eyeStyle !== 'followMe' ? 'sclera' : target.part
+      return { ...design, colors: { ...design.colors, [eyeColorKey(design, target.side, part)]: change.color } }
+    }
     case 'ear': {
       if (target.part === 'tip') {
         const tip = earTip(design, target.side)

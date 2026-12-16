@@ -5,7 +5,7 @@ import { Raycaster, Vector2, type Object3D } from 'three'
 import type { HeadModel } from '../model/headModel'
 import { pointInPoly, type HeadRegions, type Region } from '../model/regions'
 import { regionPile } from '../model/fur'
-import { defaultScope, findPiece, type PickScope, type PickTarget } from '../model/picking'
+import { defaultScope, eyePartAt, findPiece, type PickScope, type PickTarget } from '../model/picking'
 import { useStore } from '../state/store'
 import type { Vec3 } from '../geometry/vec'
 
@@ -37,17 +37,27 @@ export function PiecePicker({ regions }: { regions: HeadRegions | null }) {
       scene.traverse((o) => {
         if (o.userData.skin && o.visible) targets.push(o)
       })
-      const hit = ray.intersectObjects(targets, false)[0]
-      if (!hit) return null
-      if (hit.object.userData.headSurface) {
-        const rg = live.current
-        if (!hit.uv || !rg) return null
-        const u = hit.uv.x * 2 * Math.PI - Math.PI
-        const v = Math.max(0, Math.min(1, hit.uv.y))
-        if (rg.nose.some((poly) => pointInPoly(u, v, poly))) return { kind: 'nose' }
-        return findPiece(rg, u, v) ? { kind: 'piece', u, v } : null
+      for (const hit of ray.intersectObjects(targets, false)) {
+        if (hit.object.userData.headSurface) {
+          const rg = live.current
+          if (!hit.uv || !rg) return null
+          const u = hit.uv.x * 2 * Math.PI - Math.PI
+          const v = Math.max(0, Math.min(1, hit.uv.y))
+          // The eye openings: the eye is just behind.
+          if (pointInPoly(u, v, [rg.eyes.L]) || pointInPoly(u, v, [rg.eyes.R])) continue
+          if (rg.nose.some((poly) => pointInPoly(u, v, poly))) return { kind: 'nose' }
+          return findPiece(rg, u, v) ? { kind: 'piece', u, v } : null
+        }
+        const target = hit.object.userData.pick as PickTarget | undefined
+        const art = hit.object.userData.eyeArt as { R: number; iris: number } | undefined
+        if (target?.kind === 'eye' && art && hit.uv) {
+          // Which part of the eye artwork: the texture spans ±R mm around the eye centre.
+          const r = Math.hypot(hit.uv.x - 0.5, hit.uv.y - 0.5) * 2 * art.R
+          return { ...target, part: eyePartAt(art.iris, r) }
+        }
+        return target ?? null
       }
-      return (hit.object.userData.pick as PickTarget | undefined) ?? null
+      return null
     }
 
     const onDown = (e: PointerEvent) => {

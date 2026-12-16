@@ -35,8 +35,9 @@ export function eyeProfile(model: HeadModel, style: EyeStyle, r: number): number
 }
 
 /**
- * Eye for the left eye opening (mirror for the right). Domed and flat eyes fill the opening;
- * a follow-me eye is a flat eye set back in its socket.
+ * Eye for the left eye opening (mirror for the right). A flat eye is a flat sheet in the opening
+ * (the head is flattened around it, see `HeadOptions.flatEyes`); a domed eye follows the head's
+ * curve with a dome; a follow-me eye is a flat eye set back in its socket.
  */
 export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMesh {
   if (style === 'followMe') return buildFollowMeEye(model)
@@ -58,9 +59,14 @@ export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMe
       const lx = e.a * r * X
       const ly = e.b * r * Y
       const q = add(add(e.center, scale(e.e1, lx)), scale(e.e2, ly))
-      guess = model.project(q, guess, 10)
-      const sp = model.point(guess.z, guess.theta)
-      const p: Vec3 = add(sp, scale(e.normal, eyeProfile(model, style, r)))
+      let p: Vec3
+      if (style === 'flat') {
+        // A flat sheet in the plane of the head's flat eye bed.
+        p = add(q, scale(e.normal, eyeProfile(model, style, r)))
+      } else {
+        guess = model.project(q, guess, 10)
+        p = add(model.point(guess.z, guess.theta), scale(e.normal, eyeProfile(model, style, r)))
+      }
       const o = (j * cols + i) * 3
       positions.set(p, o)
       uvs[(j * cols + i) * 2] = 0.5 + lx / (2 * R)

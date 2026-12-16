@@ -6,9 +6,10 @@ import { applyPick, describePick, type PickChange } from '../model/picking'
 import { useStore } from '../state/store'
 import { Choice, Slider, Toggle } from './Controls'
 
-/** The colours already used on the head, to reuse with one click. */
-function palette(d: Design): string[] {
-  const out: string[] = [d.colors.base]
+/** The colours already used on the head (or the eyes), to reuse with one click. */
+function palette(d: Design, eye: boolean): string[] {
+  const out: string[] = eye ? [d.colors.sclera, d.colors.iris, ...(d.features.heterochromia ? [d.colors.irisRight] : []), d.colors.pupil] : []
+  out.push(d.colors.base)
   for (const m of d.markings) if (m.enabled) out.push(m.color)
   for (const f of d.furLayout.fills) if (f.color) out.push(f.color)
   out.push(d.colors.earOuter, d.colors.innerEar)
@@ -28,7 +29,7 @@ function palette(d: Design): string[] {
 
 /**
  * Colour and pile of the part of the head that was clicked in the 3D view: a fur piece, an
- * ear, the hair, the neck or the nose.
+ * ear, the hair, the neck, the nose or an eye.
  */
 export function PickCard({ regions, below }: { regions: HeadRegions | null; below: boolean }) {
   const pick = useStore((s) => s.pick)
@@ -37,9 +38,11 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
   const checkpoint = useStore((s) => s.checkpoint)
   const editDesign = useStore((s) => s.editDesign)
   const info = useMemo(() => (pick ? describePick(design, regions, pick.target, pick.scope) : null), [pick, design, regions])
-  const swatches = useMemo(() => palette(design), [design])
+  const eye = pick?.target.kind === 'eye'
+  const swatches = useMemo(() => palette(design, eye), [design, eye])
   if (!pick || !info) return null
 
+  const target = pick.target
   const change = (c: PickChange) => editDesign((d) => applyPick(d, regions, pick.target, info.scope, c))
   const once = (c: PickChange) => {
     checkpoint()
@@ -47,7 +50,7 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
   }
 
   return (
-    <div className={`pick-card${below ? ' below' : ''}`} role="dialog" aria-label={`${info.title} colour and pile`}>
+    <div className={`pick-card${below ? ' below' : ''}`} role="dialog" aria-label={info.pile ? `${info.title} colour and pile` : `${info.title} colour`}>
       <div className="pick-head">
         <strong>{info.title}</strong>
         <button type="button" className="icon-btn" title="Close (Esc)" onClick={() => setPick(null)}>
@@ -60,6 +63,14 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
           value={info.scope}
           options={info.scopes.map((s) => ({ ...s, title: s.label }))}
           onChange={(scope) => setPick({ ...pick, scope })}
+        />
+      )}
+      {info.parts && target.kind === 'eye' && (
+        <Choice
+          label="Colour of"
+          value={info.parts.some((p) => p.value === target.part) ? target.part : info.parts[0].value}
+          options={info.parts.map((p) => ({ ...p, title: p.label }))}
+          onChange={(part) => setPick({ ...pick, target: { ...target, part } })}
         />
       )}
       <p className="muted small">{info.detail}</p>

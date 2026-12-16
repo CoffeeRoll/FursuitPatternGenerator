@@ -1,7 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Design } from '../model/design'
-import { HeadModel } from '../model/headModel'
+import type { HeadModel } from '../model/headModel'
+import { designHead, headOptions } from '../model/designHead'
 import { buildRegions, type HeadRegions } from '../model/regions'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
 import { buildEarParts, buildEyeMesh, mirrorX, type EarPart } from '../render/featureGeometry'
@@ -38,8 +39,8 @@ interface BuiltHead {
   head: MeshArrays
 }
 
-function buildHeadNow(key: string, params: Design['params']): BuiltHead {
-  const model = new HeadModel(params)
+function buildHeadNow(key: string, head: Pick<Design, 'params' | 'features'>): BuiltHead {
+  const model = designHead(head)
   return { key, model, head: buildHeadMesh(model) }
 }
 
@@ -51,7 +52,8 @@ function buildHeadNow(key: string, params: Design['params']): BuiltHead {
  */
 export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null, colors = false) {
   const deferred = useDeferredValue(design)
-  const paramsKey = JSON.stringify(deferred.params)
+  // The head's shape: its parameters, and flat eyes (which flatten the head around them).
+  const paramsKey = JSON.stringify([deferred.params, headOptions(deferred)])
   const markingsKey = JSON.stringify(deferred.markings)
   const featuresKey = JSON.stringify(deferred.features)
   const furKey = JSON.stringify(deferred.fur)
@@ -60,21 +62,21 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const { enabled: hairOn, style: hairStyle, size: hairSize, width: hairWidth, offset: hairOffset, side: hairSide } = deferred.hair
   const hairKey = hairOn ? JSON.stringify([hairStyle, hairSize, hairWidth, hairOffset, hairSide]) : ''
 
-  const [built, setBuilt] = useState<BuiltHead>(() => buildHeadNow(paramsKey, deferred.params))
+  const [built, setBuilt] = useState<BuiltHead>(() => buildHeadNow(paramsKey, deferred))
   const wanted = useRef(paramsKey)
   useEffect(() => {
     wanted.current = paramsKey
     if (built.key === paramsKey) return
-    const params = deferred.params
+    const head = { params: deferred.params, features: deferred.features }
     const fallback = () => {
-      if (wanted.current === paramsKey) setBuilt(buildHeadNow(paramsKey, params))
+      if (wanted.current === paramsKey) setBuilt(buildHeadNow(paramsKey, head))
     }
     if (typeof Worker === 'undefined') {
       fallback()
       return
     }
-    buildHeadAsync(params).then(
-      (r) => r && wanted.current === paramsKey && setBuilt({ key: paramsKey, model: new HeadModel(params, r.tables), head: r.head }),
+    buildHeadAsync(head.params, headOptions(head)).then(
+      (r) => r && wanted.current === paramsKey && setBuilt({ key: paramsKey, model: designHead(head, r.tables), head: r.head }),
       (e) => {
         console.error('Head worker failed, building here', e)
         fallback()

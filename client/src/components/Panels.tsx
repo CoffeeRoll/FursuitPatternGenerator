@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
-import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
+import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
@@ -319,6 +319,12 @@ export function PresetsPanel() {
   )
 }
 
+const EYE_STYLE_HINT: Record<EyeStyle, string> = {
+  flat: 'Printed on rigid flat sheet. The head is shaped flat around each eye so it sits flush.',
+  domed: 'A clear dome that follows the curve of the head.',
+  followMe: 'A flat eye set back in a printed socket: the pupil seems to follow the viewer.',
+}
+
 const COLOR_FIELDS: { key: keyof DesignColors; label: string; when?: (f: import('../model/design').DesignFeatures) => boolean }[] = [
   { key: 'base', label: 'Main fur' },
   { key: 'earOuter', label: 'Ear backs' },
@@ -387,12 +393,13 @@ export function FeaturesPanel() {
           label="Eye style"
           value={f.eyeStyle}
           options={[
-            { value: 'domed', label: 'Domed' },
-            { value: 'flat', label: 'Flat' },
-            { value: 'followMe', label: 'Follow-me', title: 'Flat eye set back in a printed socket: the pupil seems to follow the viewer' },
+            { value: 'flat', label: 'Flat', title: EYE_STYLE_HINT.flat },
+            { value: 'domed', label: 'Domed', title: EYE_STYLE_HINT.domed },
+            { value: 'followMe', label: 'Follow-me', title: EYE_STYLE_HINT.followMe },
           ]}
           onChange={(v) => setFeatures({ eyeStyle: v })}
         />
+        <p className="muted small">{EYE_STYLE_HINT[f.eyeStyle]}</p>
         {f.eyeStyle === 'followMe' && <ParamSlider k="followMeDepth" />}
         <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
       </Section>

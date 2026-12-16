@@ -1,4 +1,4 @@
-import type { HeadTables } from '../model/headModel'
+import type { HeadOptions, HeadTables } from '../model/headModel'
 import type { HeadParams } from '../model/params'
 import type { MeshArrays } from './headGeometry'
 import { latestWins } from '../workers/latestWins'
@@ -9,7 +9,12 @@ export interface HeadBuild {
   head: MeshArrays
 }
 
-const run = latestWins<HeadParams, HeadBuild>(
+export interface HeadRequest {
+  params: HeadParams
+  options: HeadOptions
+}
+
+const run = latestWins<HeadRequest, HeadBuild>(
   () => new Worker(new URL('../workers/head.worker.ts', import.meta.url), { type: 'module' }),
   'Head',
 )
@@ -18,6 +23,6 @@ const run = latestWins<HeadParams, HeadBuild>(
  * Ray-marches the head and builds its mesh in a web worker, so slider drags don't block the
  * page. Resolves to null when a newer request has replaced this one.
  */
-export function buildHeadAsync(params: HeadParams): Promise<HeadBuild | null> {
-  return run(params)
+export function buildHeadAsync(params: HeadParams, options: HeadOptions = {}): Promise<HeadBuild | null> {
+  return run({ params, options })
 }
