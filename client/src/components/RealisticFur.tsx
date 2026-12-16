@@ -211,7 +211,15 @@ uniform sampler2D tPrev;
 uniform sampler2D tCur;
 uniform float uWeight;
 varying vec2 vUv;
-void main() { gl_FragColor = mix(texture2D(tPrev, vUv), texture2D(tCur, vUv), uWeight); }
+void main() {
+  vec4 prev = texture2D(tPrev, vUv);
+  vec4 cur = texture2D(tCur, vUv);
+  // A NaN or infinite pixel would stay in the average until the view changes:
+  // leave this pass out there instead (and never carry the old picture into a new one).
+  bool ok = all(lessThan(abs(cur), vec4(1e4)));
+  if (uWeight >= 1.0) gl_FragColor = ok ? cur : vec4(0.0);
+  else gl_FragColor = ok ? mix(prev, cur, uWeight) : prev;
+}
 `
 
 /** Tone-maps the averaged (premultiplied) image and lays it over the background. */

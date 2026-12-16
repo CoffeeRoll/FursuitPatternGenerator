@@ -83,11 +83,14 @@ uniform float uLift;
 uniform float uMinPx;
 uniform float uPixel;
 
-varying vec3 vPos;
-varying vec3 vTan;
-varying vec3 vNrm;
-varying vec3 vCol;
-varying float vT;
+// centroid: a strand is thinner than a pixel, so with multisampling the pixel centre is
+// usually outside it, and plain interpolation would extrapolate (vT below 0, tangents
+// through zero): NaNs that would stay in the averaged picture as black spots.
+centroid varying vec3 vPos;
+centroid varying vec3 vTan;
+centroid varying vec3 vNrm;
+centroid varying vec3 vCol;
+centroid varying float vT;
 
 const int STEPS = 10;
 const float TAU = 6.2831853;
@@ -180,11 +183,14 @@ uniform mat4 uShadowMatrix;
 uniform float uShadowOn;
 uniform vec2 uShadowTexel;
 
-varying vec3 vPos;
-varying vec3 vTan;
-varying vec3 vNrm;
-varying vec3 vCol;
-varying float vT;
+// centroid: a strand is thinner than a pixel, so with multisampling the pixel centre is
+// usually outside it, and plain interpolation would extrapolate (vT below 0, tangents
+// through zero): NaNs that would stay in the averaged picture as black spots.
+centroid varying vec3 vPos;
+centroid varying vec3 vTan;
+centroid varying vec3 vNrm;
+centroid varying vec3 vCol;
+centroid varying float vT;
 
 const float INV_PI = 0.31830989;
 
@@ -224,12 +230,14 @@ float shadowAt(vec3 p) {
 }
 
 void main() {
-  vec3 T = normalize(vTan);
-  vec3 N = normalize(vNrm);
+  // (guarded as well, for drivers that still extrapolate)
+  float t = clamp(vT, 0.0, 1.0);
+  vec3 T = length(vTan) > 1e-6 ? normalize(vTan) : vec3(0.0, 1.0, 0.0);
+  vec3 N = length(vNrm) > 1e-6 ? normalize(vNrm) : vec3(0.0, 1.0, 0.0);
   vec3 V = normalize(cameraPosition - vPos);
   // deeper in the coat (toward the root) less light gets in
-  float occ = mix(uRootOcc, 1.0, pow(vT, 0.75));
-  vec3 col = vCol * mix(0.8, 1.06, vT);
+  float occ = mix(uRootOcc, 1.0, pow(t, 0.75));
+  vec3 col = max(vCol, vec3(0.0)) * mix(0.8, 1.06, t);
   float shadow = uShadowOn > 0.5 ? mix(0.18, 1.0, shadowAt(vPos)) : 1.0;
   vec3 c = hairLight(uKeyDir, uKeyCol * shadow, T, N, V, col);
   c += hairLight(uFillDir, uFillCol, T, N, V, col);
@@ -237,9 +245,9 @@ void main() {
   // sky and ground bounce
   c += col * mix(uGround, uSky, N.y * 0.5 + 0.5) * INV_PI * 0.85;
   // light passing through the tips when lit from behind
-  float back = pow(max(0.0, dot(-V, uKeyDir)), 3.0) * vT * vT;
+  float back = pow(max(0.0, dot(-V, uKeyDir)), 3.0) * t * t;
   c += col * uKeyCol * back * 0.25 * shadow;
-  gl_FragColor = vec4(c * occ, 1.0);
+  gl_FragColor = vec4(clamp(c * occ, 0.0, 64.0), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
