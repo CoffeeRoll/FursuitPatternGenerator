@@ -3,8 +3,8 @@
  * to pick from as a starting point. A style sets the ear's shape (height,
  * width, pointiness, cup) and its fur; it leaves where the ears sit alone.
  */
-import type { Design, EarFur } from './design'
-import { defaultParams, type HeadParams } from './params'
+import { earParamsFor, type Design, type EarFur, type EarSide } from './design'
+import { PARAM_DEF_MAP, defaultParams, type HeadParams } from './params'
 import { EarModel } from './earModel'
 
 export type EarShape = Pick<HeadParams, 'earHeight' | 'earWidth' | 'earPointiness' | 'earCup'>
@@ -95,14 +95,33 @@ export const EAR_STYLES: EarStyle[] = [
   },
 ]
 
-/** The design with a style's ear shape and fur (placement unchanged). */
-export function applyEarStyle(design: Design, style: EarStyle): Design {
-  return { ...design, params: { ...design.params, ...style.shape }, earFur: { ...style.fur } }
+/**
+ * Outline values a style resets to plain (no lean, straight edges). A notch is kept: it is a
+ * mark on the character's ear, not part of its style.
+ */
+export const EAR_STYLE_RESETS = ['earTipLean', 'earInnerCurve', 'earOuterCurve', 'earInnerPeak', 'earOuterPeak'] as const
+
+function styleValues(style: EarStyle): Partial<HeadParams> {
+  const out: Partial<HeadParams> = { ...style.shape }
+  for (const k of EAR_STYLE_RESETS) out[k] = PARAM_DEF_MAP[k].default
+  return out
 }
 
-/** The style the design's ears match, if any. */
-export function activeEarStyle(design: Design): EarStyle | null {
-  const p = design.params
+/**
+ * The design with a style's ear shape and fur (placement unchanged). With `side` 'right' and ears
+ * of their own, only the right ear's shape changes; 'left' changes the left ear (and the right
+ * one too while it mirrors the left).
+ */
+export function applyEarStyle(design: Design, style: EarStyle, side: EarSide = 'left'): Design {
+  const values = styleValues(style)
+  const earFur = { ...style.fur }
+  if (side === 'right' && design.earRight) return { ...design, earRight: { ...design.earRight, ...values }, earFur }
+  return { ...design, params: { ...design.params, ...values }, earFur }
+}
+
+/** The style an ear matches, if any. */
+export function activeEarStyle(design: Design, side: EarSide = 'left'): EarStyle | null {
+  const p = earParamsFor(design, side)
   return (
     EAR_STYLES.find(
       (s) =>
@@ -110,23 +129,14 @@ export function activeEarStyle(design: Design): EarStyle | null {
         Math.abs(p.earWidth - s.shape.earWidth) < 0.5 &&
         Math.abs(p.earPointiness - s.shape.earPointiness) < 0.005 &&
         Math.abs(p.earCup - s.shape.earCup) < 0.005 &&
+        EAR_STYLE_RESETS.every((k) => Math.abs(p[k] - PARAM_DEF_MAP[k].default) < 0.005) &&
         design.earFur.back === s.fur.back &&
         design.earFur.inner === s.fur.inner,
     ) ?? null
   )
 }
 
-/** Flat outline of an ear (mm, base at y = 0, tip up), closed, for drawing. */
-export function earOutline(shape: EarShape, n = 32): [number, number][] {
-  const ear = new EarModel({ ...defaultParams(), ...shape })
-  const right: [number, number][] = []
-  for (let i = 0; i <= n; i++) {
-    const s = i / n
-    right.push([ear.halfWidth(s), shape.earHeight * s])
-  }
-  const left = right
-    .slice()
-    .reverse()
-    .map(([x, y]) => [-x, y] as [number, number])
-  return [...right, ...left.slice(1)]
+/** Flat outline of an ear (mm, base at y = 0, tip up, +x the outer edge), closed, for drawing. */
+export function earOutline(shape: Partial<HeadParams>, n = 32): [number, number][] {
+  return new EarModel({ ...defaultParams(), ...shape }).outline(n)
 }

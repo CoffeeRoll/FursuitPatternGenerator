@@ -6,6 +6,9 @@ import {
   type NeckSkirt,
   type Hair,
   type EarFur,
+  type EarSide,
+  type EarSideShape,
+  earSideShape,
   type DesignFur,
   type FurFill,
   type FurSeam,
@@ -158,6 +161,16 @@ interface State {
   setFur: (f: Partial<DesignFur>) => void
   /** Ear pile (callers checkpoint first). */
   setEarFur: (f: Partial<EarFur>) => void
+  /** Which ear the ear controls edit while the ears differ (UI state, not part of the design). */
+  earEdit: EarSide
+  setEarEdit: (side: EarSide) => void
+  /**
+   * Shape or angle of one ear (callers checkpoint first). The left ear's values are the head's
+   * params; the right ear's go to `earRight` while it has its own, else both ears change.
+   */
+  setEarParams: (side: EarSide, values: Partial<EarSideShape>) => void
+  /** Give the right ear its own shape (a copy of the left), or make both ears match the ear being edited. */
+  setEarsMatch: (match: boolean) => void
   setPrintSettings: (s: Partial<PrintSettings>) => void
   updateMarking: (id: string, patch: Partial<Marking>) => void
   addMarking: (type: MarkingType) => void
@@ -277,6 +290,25 @@ export const useStore = create<State>((set, get) => {
     setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
     setHair: (k) => edit((d) => ({ ...d, hair: { ...d.hair, ...k } })),
     setEarFur: (f) => edit((d) => ({ ...d, earFur: { ...d.earFur, ...f } })),
+    earEdit: 'left',
+    setEarEdit: (side) => set({ earEdit: side }),
+    setEarParams: (side, values) =>
+      edit((d) =>
+        side === 'right' && d.earRight
+          ? { ...d, earRight: { ...d.earRight, ...values } }
+          : { ...d, params: { ...d.params, ...values } },
+      ),
+    setEarsMatch: (match) => {
+      const d = get().design
+      if (match === !d.earRight) return
+      get().checkpoint()
+      if (match) {
+        // Keep the ear being edited.
+        const keep = get().earEdit === 'right' && d.earRight ? d.earRight : null
+        edit((x) => ({ ...x, params: keep ? { ...x.params, ...keep } : x.params, earRight: null }))
+        set({ earEdit: 'left' })
+      } else edit((x) => ({ ...x, earRight: earSideShape(x.params) }))
+    },
     setPrintSettings: (s) => set({ print: { ...get().print, ...s } }),
     updateMarking: (id, patch) =>
       edit((d) => ({ ...d, markings: d.markings.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
@@ -312,7 +344,7 @@ export const useStore = create<State>((set, get) => {
       edit((d) => {
         const params = { ...d.params }
         for (const def of PARAM_DEFS) {
-          if (def.group === 'fit') continue
+          if (def.group === 'fit' || def.key === 'earNotch') continue
           const span = def.max - def.min
           const centre = (params[def.key] as number) ?? def.default
           // Nudge around the current value so results stay plausible.
@@ -405,5 +437,5 @@ export const useStore = create<State>((set, get) => {
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur, h: d.hair })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur, r: d.earRight, h: d.hair })
 }

@@ -1,26 +1,34 @@
 import { useMemo, useState } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
-import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
+import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
 import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
+import { scaleSizes } from '../model/scaleToFit'
 import { wearerOffsetForEyes, type AlignMode, type VisionMap, type VisionReport } from '../model/vision'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
-import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/earStyles'
+import { EAR_STYLES, activeEarStyle, applyEarStyle, earOutline, type EarStyle } from '../model/earStyles'
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
+import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
+import { EAR_HANDLE_KEYS } from '../model/earModel'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
 
 function ParamSlider({ k }: { k: ParamKey }) {
   const def = PARAM_DEF_MAP[k]
-  const value = useStore((s) => s.design.params[k])
-  const setParam = useStore((s) => s.setParam)
+  // An ear's shape and angles edit the ear chosen in the ear controls while the ears differ.
+  const ear = isEarSideKey(k)
+  const side = useStore((s) => (ear && s.design.earRight ? s.earEdit : 'left'))
+  const value = useStore((s) => (ear && side === 'right' && s.design.earRight ? s.design.earRight[k as EarSideKey] : s.design.params[k]))
+  const setParamRaw = useStore((s) => s.setParam)
+  const setEarParams = useStore((s) => s.setEarParams)
+  const setParam = (key: ParamKey, v: number) => (ear ? setEarParams(side, { [key]: v }) : setParamRaw(key, v))
   const checkpoint = useStore((s) => s.checkpoint)
   return (
     <Slider
@@ -43,11 +51,13 @@ function ParamSlider({ k }: { k: ParamKey }) {
 
 /** Eye-shape values set by dragging in the eye shape editor (listed under "Exact values" there). */
 const EYE_HANDLE_KEYS: ParamKey[] = ['eyeInnerCorner', 'eyeOuterCorner', 'eyeUpperLid', 'eyeLowerLid', 'eyeUpperPeak', 'eyeLowerPeak']
+/** Values the editors' handles set, shown under "Exact values" instead of with the other sliders. */
+const HANDLE_KEYS: ParamKey[] = [...EYE_HANDLE_KEYS, ...EAR_HANDLE_KEYS]
 
 function GroupSliders({ group }: { group: ParamGroup }) {
   return (
     <>
-      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth' && !EYE_HANDLE_KEYS.includes(d.key)).map((d) => (
+      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth' && !HANDLE_KEYS.includes(d.key)).map((d) => (
         <ParamSlider key={d.key} k={d.key} />
       ))}
     </>
@@ -68,12 +78,28 @@ function EyeShapeSection() {
   )
 }
 
+function EarShapeSection() {
+  return (
+    <>
+      <EarShapeEditor />
+      <details className="exact-values">
+        <summary>Exact values</summary>
+        {EAR_HANDLE_KEYS.map((k) => (
+          <ParamSlider key={k} k={k} />
+        ))}
+      </details>
+    </>
+  )
+}
+
 export function ShapePanel() {
   return (
     <div className="panel">
       {PARAM_GROUPS.filter((g) => g.id !== 'fit' && g.id !== 'mouth').map((g, i) => (
         <Section key={g.id} title={g.label} defaultOpen={i < 2}>
+          {g.id === 'ears' && <EarSidePicker />}
           {g.id === 'ears' && <EarStylePicker />}
+          {g.id === 'ears' && <EarShapeSection />}
           {g.id === 'eyes' && <EyeShapeSection />}
           <GroupSliders group={g.id} />
           {g.id === 'ears' && <EarFurSliders />}
@@ -155,9 +181,10 @@ function tuft(outline: [number, number][], X: (x: number, s?: number) => number,
 function EarStylePicker() {
   const design = useStore((s) => s.design)
   const checkpoint = useStore((s) => s.checkpoint)
-  const setParams = useStore((s) => s.setParams)
-  const setEarFur = useStore((s) => s.setEarFur)
-  const active = activeEarStyle(design)
+  const editDesign = useStore((s) => s.editDesign)
+  const earEdit = useStore((s) => s.earEdit)
+  const side = design.earRight ? earEdit : 'left'
+  const active = activeEarStyle(design, side)
   return (
     <div className="ear-styles">
       <span className="choice-label">Ear style</span>
@@ -170,8 +197,7 @@ function EarStylePicker() {
             title={st.hint}
             onClick={() => {
               checkpoint()
-              setParams(st.shape)
-              setEarFur(st.fur)
+              editDesign((d) => applyEarStyle(d, st, side))
             }}
           >
             <EarPreview style={st} back={design.colors.earOuter} inner={design.colors.innerEar} />
@@ -179,7 +205,10 @@ function EarStylePicker() {
           </button>
         ))}
       </div>
-      <p className="muted small">Sets the ears' shape and fur; where they sit stays the same. Fine-tune with the sliders below.</p>
+      <p className="muted small">
+        Sets the {design.earRight ? `${side} ear's` : "ears'"} shape and the ear fur; where they sit and any notch stay the same.
+        Fine-tune below.
+      </p>
     </div>
   )
 }
@@ -727,7 +756,7 @@ function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
   const [target, setTarget] = useState(10)
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
-  const setParams = useStore((s) => s.setParams)
+  const editDesign = useStore((s) => s.editDesign)
   const showToast = useStore((s) => s.showToast)
   const run = async () => {
     const before = useStore.getState().design
@@ -744,7 +773,8 @@ function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
         return
       }
       checkpoint()
-      setParams(r.params)
+      // The right ear's own sizes (when it has them) scale with the head.
+      editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale) }))
       const parts = [`${pct > 0 ? 'Enlarged' : 'Shrunk'} the head by ${Math.abs(pct)}%: ${mmText(r.clearance)} of room now.`]
       if (!r.reached) parts.push(`${mmText(target)} is not reachable by scaling.`)
       if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => PARAM_DEF_MAP[k].label.toLowerCase()).join(', ')}.`)

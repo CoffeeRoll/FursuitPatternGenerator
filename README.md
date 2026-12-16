@@ -181,6 +181,18 @@ Features (Features tab):
   their fur; where the ears sit and how they tilt stay as they are. The sliders below fine-tune it,
   and *Ear fur* and *Inner ear fluff* set the ears' pile (reset either to use the head's pile). The
   ear pieces carry that pile on the pattern.
+* **Ear shapes.** Below the styles, an ear shape editor shows both ears flat, as seen from the
+  front, with handles to drag: the tip sideways to lean it toward the outer edge or the middle of
+  the head (and up or down for the ear's height), each edge sideways to bow it out or curve it in
+  and up or down for where it curves most, and a diamond to drag into either edge to cut a notch
+  (*Exact values* has the same as sliders). The base never changes, so the ear still sits flush on
+  the head. A style resets the lean and curves but keeps a notch.
+* **Different ears.** Set *Ears* to *Different* to give the right ear its own shape and angles
+  (a shorter ear, a drooping one, a notch on one side only). *Editing* picks the ear the styles and
+  sliders change; in the editor each ear has its own handles. Spread and front/back stay shared.
+  The 3D view, the printed ears and the pattern follow each ear: different ears are cut as
+  separate left and right pieces (ear backs, inner ears and ear inserts), and Scale to fit scales
+  both. *Matching* goes back to mirrored ears, keeping the ear you were editing.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
   onto the shoulders, chest and back. It is shaped to the wearer from the Fit tab: from the edge of
   the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to

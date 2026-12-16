@@ -1,6 +1,6 @@
 import type { HeadModel } from '../model/headModel'
 import { EarModel } from '../model/earModel'
-import type { Design, EyeStyle } from '../model/design'
+import { earParamsFor, type Design, type EyeStyle } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
 import { buildParamMesh, type MeshArrays } from './headGeometry'
 import { vertexNormals } from './strands'
@@ -189,7 +189,7 @@ const RIM_ROLL = 0.75
 
 export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
   // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
-  const ear = new EarModel(design.params).fitTo(model, 1.5)
+  const ear = new EarModel(earParamsFor(design, side)).fitTo(model, 1.5)
   const T = ear.transform(model)
   const tip = earTipFor(design, side)
   const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
@@ -212,7 +212,7 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
       surf === 'inner'
         ? (u: number, v: number) => T(ear.inner(u, v))
         : (u: number, v: number) => T(ear.outer(u, v))
-    const nv = Math.max(4, Math.round(36 * (s1 - s0)))
+    const nv = Math.max(4, Math.round((ear.p.earNotch ? 72 : 36) * (s1 - s0)))
     const nu = 28
     const mesh = buildParamMesh(f, -1, 1, s0, s1, nu, nv, surf === 'outer')
     // The nap runs up the ear and turns out over the rim towards the edges, and the surface rolls

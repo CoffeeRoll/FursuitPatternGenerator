@@ -13,6 +13,25 @@ import { type Vec3, DEG, add, clamp, lerp, normalize, rotateAround, scale } from
 const FIT_N = 48
 const FIT_FADE = 0.45
 
+/** Outline values the ear editor's handles set (with the height), listed under its "Exact values". */
+export const EAR_HANDLE_KEYS = ['earTipLean', 'earInnerCurve', 'earOuterCurve', 'earInnerPeak', 'earOuterPeak', 'earNotch', 'earNotchAt'] as const
+
+/** How much an edge's curve applies at height s: 0 at the base and the tip, 1 at `peak`. */
+export function edgeBow(s: number, peak: number): number {
+  const t = s < peak ? s / peak : (1 - s) / (1 - peak)
+  return Math.sin((Math.PI / 2) * clamp(t, 0, 1)) ** 2
+}
+
+/** Half the height of a notch (mm along the ear). */
+export const NOTCH_HALF = 11
+
+/** How deep a notch cuts at height s (1 at its centre, a V-shaped nick 2 × NOTCH_HALF mm tall). */
+export function notchDip(s: number, at: number, height: number): number {
+  const half = clamp(NOTCH_HALF / height, 0.04, 0.14)
+  const d = Math.abs(s - at) / half
+  return d >= 1 ? 0 : (1 - d) ** 1.6
+}
+
 export class EarModel {
   readonly H: number
   readonly W: number
@@ -38,11 +57,54 @@ export class EarModel {
     this.thick = 6 + 0.13 * p.earWidth
   }
 
+  /** Half-width of the plain (symmetric) outline at height s, before the edge curves, lean and notch. */
   halfWidth(s: number): number {
     const t = clamp(s, 0, 1)
     const round = Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.12 * Math.sin(Math.PI * t))
     const pointy = (1 - t) * (1 + 0.75 * t * (1 - t))
     return (this.W / 2) * lerp(round, pointy, this.point)
+  }
+
+  /**
+   * The outline at height s: the centre line's sideways offset `x0` and the distance from it to
+   * the inner edge (`inner`, toward the middle of the head, local −x) and the outer edge
+   * (`outer`, local +x). The base (s = 0) is the plain outline, so the ear still sits on the
+   * head the same way whatever the edges do.
+   */
+  edges(s: number): { x0: number; inner: number; outer: number } {
+    const t = clamp(s, 0, 1)
+    const p = this.p
+    const base = this.halfWidth(t)
+    let inner = base * (1 + p.earInnerCurve * edgeBow(t, p.earInnerPeak))
+    let outer = base * (1 + p.earOuterCurve * edgeBow(t, p.earOuterPeak))
+    if (p.earNotch !== 0) {
+      const cut = 1 - Math.abs(p.earNotch) * notchDip(t, p.earNotchAt, this.H)
+      if (p.earNotch > 0) outer *= cut
+      else inner *= cut
+    }
+    return { x0: p.earTipLean * (this.W / 2) * t * t, inner, outer }
+  }
+
+  /**
+   * The ear's outline seen from the front, flat (mm, local frame: base at y = 0, tip up, +x the
+   * outer edge): up the outer edge from the base to the tip, then down the inner edge. Closed.
+   */
+  outline(n = 64): [number, number][] {
+    const outer: [number, number][] = []
+    const inner: [number, number][] = []
+    for (let i = 0; i <= n; i++) {
+      const s = i / n
+      const e = this.edges(s)
+      outer.push([e.x0 + e.outer, this.H * s])
+      inner.push([e.x0 - e.inner, this.H * s])
+    }
+    return [...outer, ...inner.reverse().slice(1)]
+  }
+
+  /** Local x of the point a fraction w (−1 inner edge … 1 outer edge) across the ear at height s. */
+  private across(w: number, s: number): number {
+    const e = this.edges(s)
+    return e.x0 + (w < 0 ? e.inner : e.outer) * w
   }
 
   private depth(s: number): number {
@@ -54,14 +116,12 @@ export class EarModel {
   }
 
   private rawInner(w: number, s: number): Vec3 {
-    const hw = this.halfWidth(s)
-    return [hw * w, this.H * s, -this.depth(s) * (1 - w * w) - this.curl(s)]
+    return [this.across(w, s), this.H * s, -this.depth(s) * (1 - w * w) - this.curl(s)]
   }
 
   private rawOuter(w: number, s: number): Vec3 {
-    const hw = this.halfWidth(s)
     const r = Math.sqrt(Math.max(0, 1 - w * w))
-    return [hw * w, this.H * s, -this.depth(s) * (1 - w * w) - this.thickness(s) * r - this.curl(s)]
+    return [this.across(w, s), this.H * s, -this.depth(s) * (1 - w * w) - this.thickness(s) * r - this.curl(s)]
   }
 
   /** Inner (cupped, front) surface; s below 0 continues the base straight down into the head. */
