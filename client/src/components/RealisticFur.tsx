@@ -51,6 +51,8 @@ const SETTLE_MS = 220
 const EDIT_PAUSE_MS = 450
 /** Frame interval to aim for while refining (ms): the page keeps painting smoothly around it. */
 const FRAME_TARGET_MS = 30
+/** A fast GPU may do up to this many passes in one frame. */
+const MAX_PASSES_PER_FRAME = 8
 /** Size of the texture snapshot the strands take their colour and pile from. */
 const SNAPSHOT = 1024
 
@@ -235,7 +237,8 @@ export const STRAND_LAYER = 1
  * Progressive render: each pass draws every strand with a slightly jittered camera into a
  * multisampled frame, and the passes are averaged. A pass is spread over as many frames as it
  * takes to stay within FRAME_TARGET_MS a frame (a few chunks of strands each), so the page and
- * its controls keep painting smoothly while the fur refines. While the camera moves, the
+ * its controls keep painting smoothly while the fur refines; a fast GPU does several passes in
+ * one frame instead. While the camera moves, the
  * design is being edited or new strands are on their way, a light preview is drawn instead.
  */
 function Accumulator({
@@ -409,63 +412,71 @@ function Accumulator({
     }
     if (s.n >= samples) return // done: the average stays on screen
 
-    // Adapt the work per frame to the frame rate.
+    // Adapt the work per frame to the frame rate: a slow GPU spreads a pass over several
+    // frames, a fast one does several passes in one.
     if (s.lastWorkAt) {
       const dt = now - s.lastWorkAt
       if (dt > FRAME_TARGET_MS * 1.5) s.budget = Math.max(CHUNK, s.budget * 0.7)
-      else if (dt < FRAME_TARGET_MS * 0.8) s.budget = Math.min(chunks.length * CHUNK, s.budget * 1.25)
+      else if (dt < FRAME_TARGET_MS * 0.8) s.budget = Math.min(chunks.length * CHUNK * MAX_PASSES_PER_FRAME, s.budget * (dt < FRAME_TARGET_MS * 0.5 ? 1.5 : 1.2))
     }
     s.lastWorkAt = now
-    const k = Math.max(1, Math.round(s.budget / CHUNK))
-    const from = s.c
-    const to = Math.min(chunks.length, from + k)
-
-    uniforms.uMinPx.value = 0.35
+    let work = Math.max(1, Math.round(s.budget / CHUNK))
     const persp = camera as { setViewOffset?: (...a: number[]) => void; clearViewOffset?: () => void }
-    const jx = s.n === 0 ? 0 : halton(s.n + 1, 2) - 0.5
-    const jy = s.n === 0 ? 0 : halton(s.n + 1, 3) - 0.5
-    persp.setViewOffset?.(w, h, jx, jy, w, h)
-    keepFrame.current = true
-    gl.setRenderTarget(tools.frame)
-    if (from === 0) {
-      // first slice: the head and everything else, with a transparent background so the
-      // average can be laid over the page colour
-      show(0, to)
-      const bg = scene.background
-      scene.background = null
-      const clear = gl.getClearAlpha()
-      gl.setClearAlpha(0)
-      gl.clear()
-      gl.render(scene, camera)
-      gl.setClearAlpha(clear)
-      scene.background = bg
-    } else {
-      // later slices: just more strands over what is there
-      show(from, to)
-      const auto = gl.autoClear
-      gl.autoClear = false
-      gl.render(strands, camera)
-      gl.autoClear = auto
-    }
-    show(0, 0)
-    keepFrame.current = false
-    persp.clearViewOffset?.()
-    // keep the unjittered matrix for change detection
-    s.proj.copy(camera.projectionMatrix)
-    s.c = to
+    let finished = false
+    uniforms.uMinPx.value = 0.35
+    while (work > 0 && s.n < samples) {
+      const from = s.c
+      const to = Math.min(chunks.length, from + work)
+      work -= to - from
+      const jx = s.n === 0 ? 0 : halton(s.n + 1, 2) - 0.5
+      const jy = s.n === 0 ? 0 : halton(s.n + 1, 3) - 0.5
+      persp.setViewOffset?.(w, h, jx, jy, w, h)
+      keepFrame.current = true
+      gl.setRenderTarget(tools.frame)
+      if (from === 0) {
+        // first slice: the head and everything else, with a transparent background so the
+        // average can be laid over the page colour
+        show(0, to)
+        const bg = scene.background
+        scene.background = null
+        const clear = gl.getClearAlpha()
+        gl.setClearAlpha(0)
+        gl.clear()
+        gl.render(scene, camera)
+        gl.setClearAlpha(clear)
+        scene.background = bg
+      } else {
+        // later slices: just more strands over what is there
+        show(from, to)
+        const auto = gl.autoClear
+        gl.autoClear = false
+        gl.render(strands, camera)
+        gl.autoClear = auto
+      }
+      show(0, 0)
+      keepFrame.current = false
+      persp.clearViewOffset?.()
+      // keep the unjittered matrix for change detection
+      s.proj.copy(camera.projectionMatrix)
+      s.c = to
 
-    if (s.c >= chunks.length) {
-      // the pass is complete: fold it into the average and show that
-      const [prev, next] = tools.acc
-      tools.blend.uniforms.tPrev.value = prev.texture
-      tools.blend.uniforms.tCur.value = tools.frame.texture
-      tools.blend.uniforms.uWeight.value = 1 / (s.n + 1)
-      tools.quad.material = tools.blend
-      gl.setRenderTarget(next)
-      gl.render(tools.quadScene, tools.quadCam)
-      tools.acc = [next, prev]
-      s.n++
-      s.c = 0
+      if (s.c >= chunks.length) {
+        // the pass is complete: fold it into the average
+        const [prev, next] = tools.acc
+        tools.blend.uniforms.tPrev.value = prev.texture
+        tools.blend.uniforms.tCur.value = tools.frame.texture
+        tools.blend.uniforms.uWeight.value = 1 / (s.n + 1)
+        tools.quad.material = tools.blend
+        gl.setRenderTarget(next)
+        gl.render(tools.quadScene, tools.quadCam)
+        tools.acc = [next, prev]
+        s.n++
+        s.c = 0
+        finished = true
+      }
+    }
+    if (finished) {
+      // show the average so far
       const bgColor = scene.background instanceof Color ? scene.background : new Color('#eef0f4')
       tools.display.uniforms.tAcc.value = tools.acc[0].texture
       ;(tools.display.uniforms.uBackground.value as Color).copy(bgColor).convertSRGBToLinear()

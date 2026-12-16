@@ -104,7 +104,7 @@ export function vertexNormals(positions: Float32Array, indices: Uint32Array): Fl
     }
   }
   for (let i = 0; i < out.length; i += 3) {
-    const l = Math.hypot(out[i], out[i + 1], out[i + 2]) || 1
+    const l = Math.sqrt(out[i] * out[i] + out[i + 1] * out[i + 1] + out[i + 2] * out[i + 2]) || 1
     out[i] /= l
     out[i + 1] /= l
     out[i + 2] /= l
@@ -134,7 +134,10 @@ export function generateStrands(sources: StrandSource[], opts: StrandOptions): S
       const vx = P[c] - P[a]
       const vy = P[c + 1] - P[a + 1]
       const vz = P[c + 2] - P[a + 2]
-      const area = 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+      const cx = uy * vz - uz * vy
+      const cy = uz * vx - ux * vz
+      const cz = ux * vy - uy * vx
+      const area = 0.5 * Math.sqrt(cx * cx + cy * cy + cz * cz)
       if (!(area > 0)) continue
       total += area
       tris.push({ src: si, tri: t })
@@ -209,7 +212,7 @@ export function generateStrands(sources: StrandSource[], opts: StrandOptions): S
     let nx = vtx(N, 0)
     let ny = vtx(N, 1)
     let nz = vtx(N, 2)
-    const nl = Math.hypot(nx, ny, nz) || 1
+    const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1
     nx /= nl
     ny /= nl
     nz /= nl
@@ -231,11 +234,11 @@ export function generateStrands(sources: StrandSource[], opts: StrandOptions): S
     fx -= dn * nx
     fy -= dn * ny
     fz -= dn * nz
-    let fl = Math.hypot(fx, fy, fz)
+    let fl = Math.sqrt(fx * fx + fy * fy + fz * fz)
     if (fl < 1e-6) {
       // comb straight along any tangent
       ;[fx, fy, fz] = Math.abs(ny) < 0.9 ? [-nx * ny, 1 - ny * ny, -nz * ny] : [1 - nx * nx, -nx * ny, -nx * nz]
-      fl = Math.hypot(fx, fy, fz) || 1
+      fl = Math.sqrt(fx * fx + fy * fy + fz * fz) || 1
     }
     fx /= fl
     fy /= fl
@@ -290,50 +293,80 @@ function assignClumps(root: Float32Array, params: Float32Array, n: number, spaci
   const clump = new Float32Array(n * 3)
   const CLUMP_SIZE = 14
   const radius = Math.max(1.2, spacing * Math.sqrt(CLUMP_SIZE / Math.PI) * 1.6)
-  const cell = radius
-  const grid = new Map<string, number[]>()
-  const key = (x: number, y: number, z: number) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`
-  const strength = new Map<number, number>()
+  // Guides are sorted into a dense grid over the strands' bounding box (cells at least the
+  // search radius, so the nearest guide is always in the 27 cells around a strand).
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity
+  for (let i = 0; i < n; i++) {
+    const x = root[i * 3], y = root[i * 3 + 1], z = root[i * 3 + 2]
+    if (x < x0) x0 = x
+    if (x > x1) x1 = x
+    if (y < y0) y0 = y
+    if (y > y1) y1 = y
+    if (z < z0) z0 = z
+    if (z > z1) z1 = z
+  }
+  let cell = radius
+  const dims = () => [Math.floor((x1 - x0) / cell) + 1, Math.floor((y1 - y0) / cell) + 1, Math.floor((z1 - z0) / cell) + 1]
+  let [nx, ny, nz] = dims()
+  while (nx * ny * nz > 4_000_000) {
+    cell *= 1.5
+    ;[nx, ny, nz] = dims()
+  }
+  const cellOf = (x: number, y: number, z: number) =>
+    (Math.floor((x - x0) / cell) * ny + Math.floor((y - y0) / cell)) * nz + Math.floor((z - z0) / cell)
+  const strength = new Float64Array(n)
+  const guides: number[] = []
   for (let i = 0; i < n; i++) {
     if (random() * CLUMP_SIZE >= 1) continue
-    const k = key(root[i * 3], root[i * 3 + 1], root[i * 3 + 2])
-    let list = grid.get(k)
-    if (!list) grid.set(k, (list = []))
-    list.push(i)
-    strength.set(i, 0.35 + 0.5 * random())
+    guides.push(i)
+    strength[i] = 0.35 + 0.5 * random()
   }
+  // counting sort of the guides by cell
+  const start = new Int32Array(nx * ny * nz + 1)
+  const guideCell = new Int32Array(guides.length)
+  for (let g = 0; g < guides.length; g++) {
+    const i = guides[g]
+    guideCell[g] = cellOf(root[i * 3], root[i * 3 + 1], root[i * 3 + 2])
+    start[guideCell[g] + 1]++
+  }
+  for (let c = 0; c < nx * ny * nz; c++) start[c + 1] += start[c]
+  const fill = start.slice(0, nx * ny * nz)
+  const items = new Int32Array(guides.length)
+  for (let g = 0; g < guides.length; g++) items[fill[guideCell[g]]++] = guides[g]
+
   for (let i = 0; i < n; i++) {
     const x = root[i * 3]
     const y = root[i * 3 + 1]
     const z = root[i * 3 + 2]
-    const cx = Math.floor(x / cell)
-    const cy = Math.floor(y / cell)
-    const cz = Math.floor(z / cell)
+    const cx = Math.floor((x - x0) / cell)
+    const cy = Math.floor((y - y0) / cell)
+    const cz = Math.floor((z - z0) / cell)
     let best = -1
     let bestD = radius * radius
-    for (let dx = -1; dx <= 1; dx++)
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dz = -1; dz <= 1; dz++) {
-          const list = grid.get(`${cx + dx},${cy + dy},${cz + dz}`)
-          if (!list) continue
-          for (const j of list) {
-            const ex = root[j * 3] - x
-            const ey = root[j * 3 + 1] - y
-            const ez = root[j * 3 + 2] - z
-            const d = ex * ex + ey * ey + ez * ez
-            if (d < bestD) {
-              bestD = d
-              best = j
-            }
+    for (let ax = Math.max(0, cx - 1); ax <= Math.min(nx - 1, cx + 1); ax++)
+      for (let ay = Math.max(0, cy - 1); ay <= Math.min(ny - 1, cy + 1); ay++) {
+        const row = (ax * ny + ay) * nz
+        const from = start[row + Math.max(0, cz - 1)]
+        const to = start[row + Math.min(nz - 1, cz + 1) + 1]
+        for (let q = from; q < to; q++) {
+          const j = items[q]
+          const ex = root[j * 3] - x
+          const ey = root[j * 3 + 1] - y
+          const ez = root[j * 3 + 2] - z
+          const d = ex * ex + ey * ey + ez * ez
+          if (d < bestD) {
+            bestD = d
+            best = j
           }
         }
+      }
     if (best < 0) continue
     clump[i * 3] = root[best * 3] - x
     clump[i * 3 + 1] = root[best * 3 + 1] - y
     clump[i * 3 + 2] = root[best * 3 + 2] - z
     // long pile clumps more than short pile
     const len = params[i * 4]
-    params[i * 4 + 2] = strength.get(best)! * Math.min(1, len / 25)
+    params[i * 4 + 2] = strength[best] * Math.min(1, len / 25)
   }
   return clump
 }

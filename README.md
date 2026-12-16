@@ -328,7 +328,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    each with the camera nudged by a fraction of a pixel (Halton sequence), accumulated in a
    half-float buffer: that gives smooth coverage instead of aliased lines. The strands are split
    into chunks of 10,000, and each frame draws only as many chunks as fit in about 30 ms (adjusted
-   to the frame rate), so a pass may take several frames and the page keeps responding. The view
+   to the frame rate), so on a slow GPU a pass may take several frames and the page keeps
+   responding, while a fast GPU does up to 8 passes in one frame. The view
    is only redrawn when something changes (camera, design, refining), not every frame.
    While the design is being edited, and until the new strands arrive, the first 40,000 strands
    are drawn straight to the screen and refining waits.
