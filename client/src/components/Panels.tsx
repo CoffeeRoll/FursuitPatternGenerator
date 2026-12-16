@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { api, type DesignSummary, type PresetDto } from '../api/client'
+import { useMemo, useState } from 'react'
+import { PRESETS } from '../presets'
+import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
@@ -193,10 +194,15 @@ function EarFurSliders() {
   )
 }
 
+function readSaved(): DesignSummary[] {
+  try {
+    return listDesigns()
+  } catch {
+    return []
+  }
+}
+
 export function PresetsPanel() {
-  const [presets, setPresets] = useState<PresetDto[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState<DesignSummary[]>([])
   const loadDesign = useStore((s) => s.loadDesign)
   const currentPreset = useStore((s) => s.design.presetId)
   const currentStyle = useStore((s) => s.design.baseStyle)
@@ -208,11 +214,10 @@ export function PresetsPanel() {
     saveBaseStyle(s)
   }
 
-  const refreshSaved = () => api.listDesigns().then(setSaved).catch(() => setSaved([]))
-  useEffect(() => {
-    api.presets().then(setPresets).catch((e: Error) => setError(e.message))
-    refreshSaved()
-  }, [savedId])
+  // Saved designs live in local storage: re-read them after a save (savedId) or a delete.
+  const [deletes, setDeletes] = useState(0)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const saved = useMemo(() => readSaved(), [savedId, deletes])
 
   return (
     <div className="panel">
@@ -228,16 +233,14 @@ export function PresetsPanel() {
           </div>
         </div>
         <p className="muted small">{BASE_STYLES.find((b) => b.id === style)?.hint}.</p>
-        {error && <p className="error">Could not load presets: {error}</p>}
-        {!presets && !error && <p className="muted">Loading…</p>}
         <div className="preset-grid">
-          {presets?.map((p) => (
+          {PRESETS.map((p) => (
             <button
               key={p.id}
               type="button"
               className={`preset-card ${currentPreset === p.id && (currentStyle ?? 'realistic') === style ? 'active' : ''}`}
               onClick={() => {
-                loadDesign(styledPreset(sanitizeDesign(p.design), style, p.variants ?? undefined))
+                loadDesign(styledPreset(sanitizeDesign(p.design), style, p.variants))
                 showToast(`Loaded preset: ${p.name} (${style})`)
               }}
               title={p.description}
@@ -252,15 +255,17 @@ export function PresetsPanel() {
       </Section>
       <Section title="Saved designs">
         {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the top bar.</p>}
+        <p className="muted small">Designs are saved in this browser. Use Export to keep a copy or move a design to another computer.</p>
         <ul className="saved-list">
           {saved.map((d) => (
             <li key={d.id} className={d.id === savedId ? 'active' : ''}>
               <button
                 type="button"
                 className="link"
-                onClick={async () => {
+                onClick={() => {
                   try {
-                    const rec = await api.getDesign(d.id)
+                    const rec = getDesign(d.id)
+                    if (!rec) throw new Error('it is no longer saved in this browser')
                     loadDesign(rec.design, rec.id)
                     showToast(`Opened “${rec.name}”`)
                   } catch (e) {
@@ -275,10 +280,10 @@ export function PresetsPanel() {
                 type="button"
                 className="icon-btn"
                 title="Delete"
-                onClick={async () => {
+                onClick={() => {
                   if (!confirm(`Delete “${d.name}”?`)) return
-                  await api.deleteDesign(d.id)
-                  refreshSaved()
+                  deleteDesign(d.id)
+                  setDeletes((n) => n + 1)
                 }}
               >
                 ✕

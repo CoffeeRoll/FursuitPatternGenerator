@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import Viewport from './components/Viewport'
 import { RenderPanel } from './components/RenderPanel'
 import { ColorsPanel, FeaturesPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
@@ -10,7 +10,7 @@ import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
 import { useStore, type CameraView, type SideTab } from './state/store'
-import { api } from './api/client'
+import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign } from './model/design'
 import './App.css'
 
@@ -47,18 +47,14 @@ function TopBar() {
   const loadDesign = useStore((s) => s.loadDesign)
   const showToast = useStore((s) => s.showToast)
   const fileRef = useRef<HTMLInputElement>(null)
-  const [saving, setSaving] = useState(false)
 
-  const save = async (asNew = false) => {
-    setSaving(true)
+  const save = (asNew = false) => {
     try {
-      const rec = savedId && !asNew ? await api.updateDesign(savedId, design) : await api.createDesign(design)
+      const rec = savedId && !asNew ? updateDesign(savedId, design) : createDesign(design)
       markSaved(rec.id)
       showToast(`Saved “${rec.name}”`)
     } catch (e) {
       showToast(`Save failed: ${(e as Error).message}`)
-    } finally {
-      setSaving(false)
     }
   }
 
@@ -125,12 +121,12 @@ function TopBar() {
         }}
       />
       {savedId && (
-        <button type="button" className="btn ghost" onClick={() => save(true)} disabled={saving}>
+        <button type="button" className="btn ghost" onClick={() => save(true)}>
           Save as new
         </button>
       )}
-      <button type="button" className="btn primary" onClick={() => save(false)} disabled={saving}>
-        {saving ? 'Saving…' : 'Save'}
+      <button type="button" className="btn primary" onClick={() => save(false)}>
+        Save
       </button>
     </header>
   )

@@ -20,7 +20,7 @@ import {
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
-import type { PatternLayout } from '../api/client'
+import type { PatternLayout } from '../printout'
 
 export type Page = 'design' | 'pattern' | 'print'
 export type SideTab = 'presets' | 'shape' | 'features' | 'colors' | 'seams' | 'fit'

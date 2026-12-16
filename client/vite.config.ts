@@ -1,22 +1,13 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const apiTarget = process.env.API_URL ?? 'http://localhost:5248'
-
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  server: {
-    // Fixed port: the API's SPA proxy (SpaProxyServerUrl in the .csproj) expects it here.
-    port: 5173,
-    strictPort: true,
-    proxy: {
-      '/api': { target: apiTarget, changeOrigin: true },
-    },
-  },
+  // Relative asset paths, so the built site works from any folder (e.g. GitHub Pages' /<repo>/).
+  base: './',
   build: {
-    // The ASP.NET app serves the built client from its wwwroot folder.
-    outDir: '../src/FursuitDesigner.Api/wwwroot',
+    outDir: 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 1500,
   },

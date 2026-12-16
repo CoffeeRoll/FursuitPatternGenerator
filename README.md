@@ -142,40 +142,49 @@ This version covers the head and face only.
 
 ## Running it
 
-Requirements: .NET 10 SDK and Node 20+.
+The app is a static website: everything (the head model, flattening, page layout, PDF and SVG
+output, 3D-print files) runs in the browser, and there is no server. Saved designs are kept in the
+browser's local storage. Use **Export** / **Import** to back a design up or move it to another
+browser or computer.
 
-**Visual Studio / Rider:** open `FursuitDesigner.sln` and run the **FursuitDesigner.Api** project
-(F5, `http` or `https` profile). The API starts, installs the client's npm packages the first time,
-launches the Vite dev server (hot reload) and opens the browser at http://localhost:5173, which
-proxies `/api` to the API. Stopping the debugger stops both.
-
-**Command line:** the same in one command:
+Requirements: Node 20+.
 
 ```bash
-dotnet run --project src/FursuitDesigner.Api --launch-profile http
-# then open http://localhost:5248 (it forwards to the Vite dev server)
+cd client
+npm install
+npm run dev          # http://localhost:5173 with hot reload
 ```
 
-To run the two separately instead, start the API with the `api-only` profile and Vite yourself:
+Build the static site with the build script. It installs the packages, lints, runs the tests and
+builds into `client/dist`. Add `--skip-tests` (`-SkipTests` on Windows) to only install and build,
+and `--serve` (`-Serve`) to then serve the built site at http://localhost:4173 and open it:
 
 ```bash
-dotnet run --project src/FursuitDesigner.Api --launch-profile api-only   # http://localhost:5248
-cd client && npm install && npm run dev                                   # http://localhost:5173
+./build.sh                       # macOS, Linux, Git Bash
+./build.sh --serve
+.\build.ps1                      # Windows PowerShell
+.\build.ps1 -Serve
 ```
 
-For a single deployable app, `dotnet publish src/FursuitDesigner.Api -c Release` builds the client
-into the API's `wwwroot` and includes it in the output. Or build it by hand and run only the API:
+The built site has to be opened through a web server (`--serve`, `cd client && npm run preview`,
+or a static host). Opening `client/dist/index.html` straight from disk shows a blank page, because
+browsers block the app's scripts on `file://` pages.
 
-```bash
-cd client && npm run build      # writes to src/FursuitDesigner.Api/wwwroot
-dotnet run --project src/FursuitDesigner.Api --launch-profile api-only
-```
+If Windows refuses to run the script ("running scripts is disabled on this system"), run it as
+`powershell -ExecutionPolicy Bypass -File .\build.ps1`.
+
+`client/dist` can be served from any static host and from any folder, since asset paths are
+relative. In Visual Studio or VS Code, open the `client` folder and run the `dev` script.
+
+**GitHub Pages:** `.github/workflows/pages.yml` runs `build.sh` and deploys the site on every push
+to `main`. Turn it on once in the repository's **Settings > Pages > Build and deployment >
+Source: GitHub Actions**. The site is then at `https://<owner>.github.io/<repository>/`.
 
 Tests:
 
 ```bash
-dotnet test                     # layout, PDF/SVG rendering, API endpoints
-cd client && npm test           # head model, regions, flattening, every preset end-to-end
+cd client && npm test   # head model, regions, flattening, every preset end to end,
+                        # page layout, PDF/SVG output, presets and saved designs
 ```
 
 ## How it works
@@ -187,14 +196,11 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
               piece annotation, auto-splitting, mouth/teeth pieces
   print/      printable shell: thicken, plane split + capping, bed fitting, STL and ZIP writers
   render/     head/eye/ear/mouth meshes, split head for the jaw, painted textures
-  workers/    pattern and print generation run in Web Workers
-src/FursuitDesigner.Patterns   (no web dependencies)
-  Layout/     seam allowance (Clipper2), skyline packing, page tiling
-  Pdf/        small dependency-free PDF 1.4 writer
-  Render/     tiled PDF and 1:1 SVG renderers
-src/FursuitDesigner.Api        ASP.NET Core minimal API
-  Presets/    species presets (JSON), served at /api/presets
-  designs     saved designs stored as JSON files (Storage:DesignsPath, default App_Data/designs)
+  printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
+              PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
+  presets/    species presets (JSON), bundled into the app
+  state/      editor state (zustand) and saved designs (browser local storage)
+  workers/    pattern, printout and print generation run in Web Workers
 ```
 
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
@@ -231,8 +237,8 @@ src/FursuitDesigner.Api        ASP.NET Core minimal API
    arrow follows the fur flow (front to back and down, toward the tip on ears). Pieces are rotated
    so the nap points down the page. Only the left side is flattened; right-side pieces are cut as
    mirrored pairs.
-5. **Printing.** The server adds seam allowance, packs the pieces, chooses the page grid with the
-   fewest printed pages and renders the PDF or SVG.
+5. **Printing.** A web worker adds the seam allowance, packs the pieces, chooses the page grid
+   with the fewest printed pages and renders the PDF or SVG.
 6. **Fur preview (Fluffy).** Shell texturing: each furred mesh is drawn about 10-32 times as an instanced
    mesh. Each instance is pushed further out along the normal, bent along the fur flow and by
    gravity. A fragment shader keeps only the pixels inside strands; strands come from 3D cell noise
