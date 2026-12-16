@@ -10,12 +10,13 @@
  * or a dark mesh behind the eye.
  */
 import type { Ring } from 'polygon-clipping'
-import { clamp, dot, sub, type Vec3 } from '../geometry/vec'
+import { DEG, clamp, dot, sub, type Vec3 } from '../geometry/vec'
 import { HeadModel } from './headModel'
 import { pointInRing } from './paramPath'
 import { wearerFrame } from './mannequin'
 import { PARAM_DEF_MAP, type HeadParams } from './params'
-import { buildEyeRing } from './regions'
+import type { Marking } from './design'
+import { buildEyeRing, stripeSize, stripeWidth } from './regions'
 
 /** The front of the mannequin's left eye (pupil), template frame (see `mannequin.ts`). */
 export const TEMPLATE_EYE: Vec3 = [31, -1, 82]
@@ -333,6 +334,92 @@ function firstGuess(model: HeadModel): { dy: number; ds: number } {
     else if (eye[0] > e.outer - margin) ds = 2 * (eye[0] - (e.outer - margin))
   }
   return { dy: eye[1] - my, ds }
+}
+
+/** An eye alignment for a whole design: the new face, and the blaze resized to follow the eyes. */
+export interface DesignAlignment extends EyeAlignment {
+  blaze: MarkingResize[]
+}
+
+/** `alignEyes` for a design: also keeps a blaze in proportion to the eyes' new spacing. */
+export function alignDesignEyes(design: { params: HeadParams; markings: Marking[] }, mode: AlignMode = 'face'): DesignAlignment {
+  const r = alignEyes(design.params, mode)
+  const moved = r.moved !== 0 || r.spacing !== 0
+  return { ...r, blaze: moved ? blazeFollowingEyes(design.markings, design.params, r.params) : [] }
+}
+
+/** The inner corner of the eye opening seen from the front: its distance from the centre line and height (mm). */
+export function eyeInnerCorner(model: HeadModel, ring: Ring = buildEyeRing(model)): { x: number; y: number } {
+  let best = { x: Infinity, y: 0 }
+  for (const [u, v] of ring) {
+    const q = model.evalUV(u, v)
+    if (Math.abs(q[0]) < best.x) best = { x: Math.abs(q[0]), y: q[1] }
+  }
+  return best
+}
+
+/** A new size for a marking. */
+export interface MarkingResize {
+  id: string
+  size: number
+}
+
+/**
+ * Half-width (mm, seen from the front) of a centre stripe `width` radians wide, at height y:
+ * where the stripe's edge crosses that height on the front of the head.
+ */
+function stripeHalfWidth(model: HeadModel, width: number, y: number): number {
+  const n = 160
+  let best: { x: number; z: number } | null = null
+  let prev = model.evalUV(width, 0)
+  for (let i = 1; i <= n; i++) {
+    const q = model.evalUV(width, i / n)
+    if ((prev[1] - y) * (q[1] - y) <= 0 && prev[1] !== q[1]) {
+      const t = (y - prev[1]) / (q[1] - prev[1])
+      const z = prev[2] + t * (q[2] - prev[2])
+      if (!best || z > best.z) best = { x: Math.abs(prev[0] + t * (q[0] - prev[0])), z }
+    }
+    prev = q
+  }
+  return best ? best.x : 0
+}
+
+/**
+ * Centre stripes (blazes) resized to follow the eyes from `from` to `to`, so the blaze keeps its
+ * share of the space between the eyes: seen from the front, level with the inner corners of the
+ * eyes, the blaze's width and the gap to each eye keep their proportions.
+ *
+ * The stripe has one angular width from the nose to the back of the head, and eyes moved down
+ * beside a narrower muzzle would need a wider angle (a wider blaze over the forehead) to keep
+ * its width there. So the change is held to the eyes' own: a blaze never widens when the eyes
+ * come closer together, never narrows when they move apart, and never changes by more than the
+ * distance between the inner corners of the eyes does. Only stripes that change are returned.
+ */
+export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: HeadParams): MarkingResize[] {
+  const stripes = markings.filter((m) => m.enabled && m.type === 'stripe')
+  if (!stripes.length) return []
+  const a = new HeadModel(from)
+  const b = new HeadModel(to)
+  const ca = eyeInnerCorner(a)
+  const cb = eyeInnerCorner(b)
+  const ratio = cb.x / ca.x
+  const out: MarkingResize[] = []
+  for (const m of stripes) {
+    const w = stripeWidth(m.size) * DEG
+    const target = (stripeHalfWidth(a, w, ca.y) / ca.x) * cb.x
+    // The stripe's front-view half-width grows with its angle around the head: bisect.
+    let lo = 0
+    let hi = Math.PI / 2
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2
+      if (stripeHalfWidth(b, mid, cb.y) < target) lo = mid
+      else hi = mid
+    }
+    const [min, max] = ratio < 1 ? [w * ratio, w] : [w, w * ratio]
+    const size = Math.round(stripeSize(clamp(lo, min, max) / DEG) * 100) / 100
+    if (Math.abs(size - m.size) >= 0.005) out.push({ id: m.id, size })
+  }
+  return out
 }
 
 /**

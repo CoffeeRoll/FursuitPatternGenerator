@@ -2,8 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { HeadModel } from '../src/model/headModel'
 import { defaultParams, type HeadParams } from '../src/model/params'
 import { headSdf, wearerFrame } from '../src/model/mannequin'
-import { MIN_BRIDGE, TEMPLATE_EYE, alignEyes, computeVision, eyeOpeningClean, wearerEyes, wearerOffsetForEyes } from '../src/model/vision'
-import { buildEyeRing } from '../src/model/regions'
+import {
+  MIN_BRIDGE,
+  TEMPLATE_EYE,
+  alignDesignEyes,
+  alignEyes,
+  blazeFollowingEyes,
+  computeVision,
+  eyeInnerCorner,
+  eyeOpeningClean,
+  wearerEyes,
+  wearerOffsetForEyes,
+} from '../src/model/vision'
+import { buildEyeRing, stripeSize, stripeWidth } from '../src/model/regions'
 import { loadStyledPresets } from './presetLoader'
 
 const fox = (): HeadParams => loadStyledPresets('toony').find((p) => p.id === 'fox')!.design.params
@@ -126,5 +137,69 @@ describe('wearer vision', { timeout: 60000 }, () => {
     expect(wearerOffsetY).toBeGreaterThan(p.wearerOffsetY)
     const after = computeVision(new HeadModel({ ...p, wearerOffsetY }))
     expect(Math.abs(after.offset.y)).toBeLessThan(2)
+  })
+
+  describe('the blaze follows the eyes', () => {
+    const preset = (style: 'toony' | 'realistic', id: string) => loadStyledPresets(style).find((x) => x.id === id)!.design
+    const blaze = (d: { markings: { type: string; size: number }[] }) => d.markings.find((m) => m.type === 'stripe')!
+
+    it('narrows with eyes set closer together, keeping its share of the gap', () => {
+      const d = preset('toony', 'ferret')
+      const r = alignDesignEyes(d)
+      expect(r.spacing).toBeLessThan(0)
+      expect(r.blaze).toHaveLength(1)
+      expect(r.blaze[0].id).toBe(d.markings.find((m) => m.type === 'stripe')!.id)
+      expect(r.blaze[0].size).toBeLessThan(blaze(d).size)
+      // Seen from the front at the inner eye corners, the blaze's share of the gap is kept.
+      const share = (p: HeadParams, size: number) => {
+        const m = new HeadModel(p)
+        const c = eyeInnerCorner(m)
+        // The stripe's edge, at the inner corner's height, on the front of the head.
+        let best = { x: 0, z: -Infinity }
+        const w = (stripeWidth(size) * Math.PI) / 180
+        for (let i = 0; i < 400; i++) {
+          const a = m.evalUV(w, i / 400)
+          const b = m.evalUV(w, (i + 1) / 400)
+          if ((a[1] - c.y) * (b[1] - c.y) <= 0 && a[1] !== b[1] && a[2] > best.z) best = { x: Math.abs(a[0]), z: a[2] }
+        }
+        return best.x / c.x
+      }
+      expect(share(r.params, r.blaze[0].size)).toBeCloseTo(share(d.params, blaze(d).size), 1)
+    })
+
+    it('widens with eyes set further apart', () => {
+      const d = preset('toony', 'husky')
+      const wider = { ...d.params, eyeSpacing: d.params.eyeSpacing + 24 }
+      const [b] = blazeFollowingEyes(d.markings, d.params, wider)
+      expect(b.size).toBeGreaterThan(blaze(d).size)
+    })
+
+    it('never widens when the eyes come closer, nor changes more than they do', () => {
+      for (const style of ['toony', 'realistic'] as const) {
+        for (const { design: d } of loadStyledPresets(style)) {
+          if (!d.markings.some((m) => m.type === 'stripe')) continue
+          const r = alignDesignEyes(d)
+          const ratio = eyeInnerCorner(new HeadModel(r.params)).x / eyeInnerCorner(new HeadModel(d.params)).x
+          const was = stripeWidth(blaze(d).size)
+          const now = stripeWidth(r.blaze[0]?.size ?? blaze(d).size)
+          const [lo, hi] = ratio < 1 ? [was * ratio, was] : [was, was * ratio]
+          // Sizes are rounded to the slider's 0.01 steps.
+          const step = stripeWidth(0.01) - stripeWidth(0)
+          expect(now).toBeGreaterThanOrEqual(lo - step)
+          expect(now).toBeLessThanOrEqual(hi + step)
+        }
+      }
+    })
+
+    it('leaves other markings, disabled blazes and unmoved eyes alone', () => {
+      const d = preset('toony', 'ferret')
+      expect(blazeFollowingEyes(d.markings, d.params, d.params)).toEqual([])
+      const closer = { ...d.params, eyeSpacing: d.params.eyeSpacing - 20 }
+      const off = d.markings.map((m) => (m.type === 'stripe' ? { ...m, enabled: false } : m))
+      expect(blazeFollowingEyes(off, d.params, closer)).toEqual([])
+      const moved = blazeFollowingEyes(d.markings, d.params, closer)
+      expect(moved.map((b) => d.markings.find((m) => m.id === b.id)!.type)).toEqual(['stripe'])
+      expect(stripeSize(stripeWidth(0.42))).toBeCloseTo(0.42)
+    })
   })
 })

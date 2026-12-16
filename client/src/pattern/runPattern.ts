@@ -2,7 +2,7 @@ import type { Design } from '../model/design'
 import type { FurCheck, PatternOptions, PatternResult } from './buildPattern'
 import type { FlowField } from '../render/furFlow'
 import type { ScaleToFit } from '../model/scaleToFit'
-import type { AlignMode, EyeAlignment } from '../model/vision'
+import type { AlignMode, DesignAlignment } from '../model/vision'
 
 type Kind = 'pattern' | 'fit'
 
@@ -61,7 +61,7 @@ export function findScaleToFit(design: Design, target: number): Promise<ScaleToF
 }
 
 /** Eye openings moved so the wearer looks out through them (see `alignEyes`). */
-export function findEyeAlignment(design: Design, mode: AlignMode): Promise<EyeAlignment> {
+export function findEyeAlignment(design: Design, mode: AlignMode): Promise<DesignAlignment> {
   return send('fit', { design, align: mode })
 }
 
