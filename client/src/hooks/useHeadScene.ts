@@ -19,7 +19,7 @@ export interface HeadScene {
   /** Follow-me eyes: socket walls around the recessed eyes. */
   socketL: MeshArrays | null
   socketR: MeshArrays | null
-  eyeSize: { a: number; b: number }
+  eyeSize: { a: number; b: number; R: number }
   earsL: EarPart[]
   earsR: EarPart[]
 }
@@ -55,7 +55,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
       eyeR: mirrorX(eye.mesh),
       socketL: eye.socket,
       socketR: eye.socket && mirrorX(eye.socket),
-      eyeSize: { a: eye.a, b: eye.b },
+      eyeSize: { a: eye.a, b: eye.b, R: eye.R },
       earsL: buildEarParts(model, deferred, 'left'),
       earsR: buildEarParts(model, deferred, 'right').map((e) => ({ ...e, mesh: mirrorX(e.mesh) })),
     }
@@ -144,12 +144,12 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
     return t
   }, [eyeCanvasR])
   useEffect(() => {
-    paintEyeTexture(eyeCanvas, deferred, scene.eyeSize.a, scene.eyeSize.b)
+    paintEyeTexture(eyeCanvas, deferred, scene.eyeSize)
     eyeTexture.needsUpdate = true
     const irisR = deferred.features.heterochromia ? deferred.colors.irisRight : deferred.colors.iris
-    paintEyeTexture(eyeCanvasR, deferred, scene.eyeSize.a, scene.eyeSize.b, irisR)
+    paintEyeTexture(eyeCanvasR, deferred, scene.eyeSize, irisR)
     eyeTextureR.needsUpdate = true
-  }, [eyeCanvas, eyeTexture, eyeCanvasR, eyeTextureR, deferred, scene.eyeSize.a, scene.eyeSize.b])
+  }, [eyeCanvas, eyeTexture, eyeCanvasR, eyeTextureR, deferred, scene.eyeSize])
 
   return { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, ready: painted > 0, paintVersion: painted }
 }

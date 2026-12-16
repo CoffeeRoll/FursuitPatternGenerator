@@ -100,12 +100,12 @@ interface Opening {
 }
 
 function leftOpening(model: HeadModel, ring: Ring): Opening {
-  const { center: c, normal: n, e1, e2, a, b } = model.eye
+  const { center: c, normal: n, e1, e2, reach } = model.eye
   const outline: Ring = ring.map(([u, v]) => {
     const r = sub(model.evalUV(u, v), c)
     return [dot(r, e1), dot(r, e2)]
   })
-  return { c, n, e1, e2, outline, reach: Math.max(a, b) + model.p.foamThickness }
+  return { c, n, e1, e2, outline, reach: reach + model.p.foamThickness }
 }
 
 /** True when a point at the surface (or in the foam under it) lies in either eye opening. */

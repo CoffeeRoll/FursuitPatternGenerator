@@ -1,4 +1,5 @@
 import type { HeadParams } from './params'
+import { EyeOutline } from './eyeShape'
 import { TEMPLATE_RADII, headSdf } from './mannequin'
 import { type Vec3, DEG, add, clamp, cross, dot, lerp, normalize, scale, smin, smoothstep, sub } from '../geometry/vec'
 
@@ -42,8 +43,11 @@ export interface EyeFrame {
   e1: Vec3
   /** Along the eye's short axis, pointing up (tilt applied). */
   e2: Vec3
+  /** Half-width and half-height (mm): the eye-shape outline's units. */
   a: number
   b: number
+  /** Farthest the opening reaches from its centre (mm); at least max(a, b). */
+  reach: number
   param: SurfaceParam
 }
 
@@ -171,6 +175,8 @@ export class HeadModel {
   readonly meridianLength: number
 
   // Located features
+  /** The eye opening's outline (see `eyeShape`). */
+  readonly eyeOutline: EyeOutline
   readonly eye: EyeFrame
   readonly ear: EarAnchor
   readonly cheekCenter: Vec3
@@ -322,6 +328,7 @@ export class HeadModel {
 
     // ----- Final feature frames -----
     this.cheekParam = this.paramOf(this.point(zCheek, this.sideLocate(zCheek, p.cheekHeight)))
+    this.eyeOutline = new EyeOutline(p)
     this.eye = this.computeEyeFrame(this.frontLocate(p.eyeSpacing / 2, p.eyeHeight))
     const zEar = clamp(p.earPosition * 0.6 * this.C, this.zBack + 20, this.zFront - 20)
     const earTheta = this.topLocate(p.earSpread, zEar)
@@ -934,14 +941,17 @@ export class HeadModel {
     const r1 = add(scale(e1, Math.cos(t)), scale(e2, Math.sin(t)))
     e2 = add(scale(e1, -Math.sin(t)), scale(e2, Math.cos(t)))
     e1 = r1
-    return { center, normal: n, e1, e2, a: p.eyeSize / 2, b: (p.eyeSize * p.eyeAspect) / 2, param }
+    const a = p.eyeSize / 2
+    const b = (p.eyeSize * p.eyeAspect) / 2
+    return { center, normal: n, e1, e2, a, b, reach: this.eyeOutline.reach(a, b), param }
   }
 
-  /** Unit eye-shape outline point for angle t (x along e1, y along e2). */
+  /**
+   * Unit eye-shape outline point for angle t (x along e1 toward the outer corner, y along e2),
+   * centred on the opening's centroid. See `eyeShape.ts`.
+   */
   eyeShape(t: number): [number, number] {
-    const s = Math.sin(t)
-    const almond = this.p.eyeAlmond * 0.9
-    return [Math.cos(t), s * Math.pow(Math.abs(s), almond)]
+    return this.eyeOutline.at(t)
   }
 
   /** Where the muzzle top line meets the forehead: the most concave point of the top profile. */

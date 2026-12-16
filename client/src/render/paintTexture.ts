@@ -138,13 +138,12 @@ export function paintHeadTexture(
 export function paintEyeTexture(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   design: Design,
-  a: number,
-  b: number,
+  size: { a: number; b: number; R: number },
   iris: string = design.colors.iris,
 ) {
   const S = canvas.width
   const ctx = canvas.getContext('2d') as Ctx
-  const R = Math.max(a, b)
+  const { a, b, R } = size
   const c = S / 2
   const mm = S / (2 * R)
   ctx.fillStyle = design.colors.sclera
