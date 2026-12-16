@@ -1,5 +1,5 @@
 import { inflateSync } from 'node:zlib'
-import { Clipper, FillRule } from '@countertype/clipper2-ts'
+import { Clipper, FillRule } from 'clipper2-ts'
 import { describe, expect, it } from 'vitest'
 import { bevelText, buildPattern, foamThicknessText } from '../src/pattern/buildPattern'
 import { computeLayout, cutPaths, layoutSummary, rowLetter, signedArea, skylinePack, totalPages } from '../src/printout/layout'

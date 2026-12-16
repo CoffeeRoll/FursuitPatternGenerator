@@ -30,7 +30,10 @@ try {
   Write-Host '==> Done: the site is in client\dist'
   if ($Serve) {
     Write-Host '==> Serving at http://localhost:4173 (Ctrl+C to stop)'
-    & npm run preview -- --port 4173 --open
+    # Start Vite directly: PowerShell drops the '--' in 'npm run preview -- --port ...', so npm
+    # would swallow the options and Vite would take the port number for its root folder.
+    & node (Join-Path 'node_modules' 'vite/bin/vite.js') preview --port 4173 --open
+    if ($LASTEXITCODE -ne 0) { throw "Preview server failed (exit code $LASTEXITCODE)" }
   }
 }
 finally {

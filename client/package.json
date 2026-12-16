@@ -11,11 +11,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@countertype/clipper2-ts": "1.5.4-3.9a869ba",
     "@kninnug/constrainautor": "^4.1.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "cdt2d": "^1.0.0",
+    "clipper2-ts": "3.0.0",
     "delaunator": "^5.1.0",
     "polygon-clipping": "^0.15.7",
     "polylabel": "^2.1.0",

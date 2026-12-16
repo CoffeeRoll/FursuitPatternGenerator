@@ -54,5 +54,5 @@ echo "==> Done: the site is in client/dist"
 
 if [ "$serve" = true ]; then
   echo "==> Serving at http://localhost:4173 (Ctrl+C to stop)"
-  npm run preview -- --port 4173 --open
+  exec node node_modules/vite/bin/vite.js preview --port 4173 --open
 fi

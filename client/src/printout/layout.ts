@@ -1,4 +1,4 @@
-import { Clipper, EndType, JoinType, type PathD } from '@countertype/clipper2-ts'
+import { Clipper, EndType, JoinType, type PathD } from 'clipper2-ts'
 import type { PatternPiece } from '../pattern/buildPattern'
 import { foamThicknessText } from '../pattern/buildPattern'
 import { resolvePaper } from './paper'
