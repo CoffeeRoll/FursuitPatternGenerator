@@ -37,7 +37,8 @@ function post<T>(kind: 'layout' | 'pdf' | 'svg', request: PatternRequest): Promi
 /** Lays the pattern out on pages (in a web worker). */
 export const requestLayout = (request: PatternRequest) => post<PatternLayout>('layout', request)
 
-function save(blob: Blob, name: string) {
+/** Hands a file to the browser as a download. */
+export function saveBlob(blob: Blob, name: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = name
@@ -49,10 +50,10 @@ function save(blob: Blob, name: string) {
 
 export async function downloadPdf(request: PatternRequest) {
   const bytes = await post<Uint8Array>('pdf', request)
-  save(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName(request.title, 'pdf'))
+  saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName(request.title, 'pdf'))
 }
 
 export async function downloadSvg(request: PatternRequest) {
   const svg = await post<string>('svg', request)
-  save(new Blob([svg], { type: 'image/svg+xml' }), fileName(request.title, 'svg'))
+  saveBlob(new Blob([svg], { type: 'image/svg+xml' }), fileName(request.title, 'svg'))
 }

@@ -3,6 +3,7 @@ import type { LayoutPlacement, LayoutSection, PatternRequest } from '../printout
 import { downloadPdf, downloadSvg, requestLayout } from '../printout/runPrintout'
 import { bevelText, foamThicknessText, type PatternPiece, type PatternResult } from '../pattern/buildPattern'
 import { generatePattern } from '../pattern/runPattern'
+import { downloadGuide } from '../guide'
 import { designKey, useStore, type PatternSettings } from '../state/store'
 import { Section, Slider, Toggle } from './Controls'
 
@@ -199,6 +200,35 @@ export default function PatternView() {
     }
   }
 
+  const [guideProgress, setGuideProgress] = useState<string | null>(null)
+  const guide = async () => {
+    if (!pattern.result || !request) return
+    setDownloading('guide')
+    setGuideProgress('Preparing…')
+    try {
+      // The guide's pictures are drawn from the design, so they must match the pattern's design.
+      const { design: d, pattern: p } = useStore.getState()
+      let result = p.result!
+      if (p.designKey !== designKey(d)) {
+        setGuideProgress('Updating the pattern…')
+        result = await generatePattern(d, { seamAllowance: p.settings.seamAllowance, quality: p.settings.quality, autoSplit: p.settings.autoSplit })
+        setPatternState({ result, designKey: designKey(d), layout: null })
+      }
+      const pieces = buildRequest(result, p.settings, d.name).pieces
+      await downloadGuide(d, { ...result, pieces }, {
+        title: d.name,
+        units: p.settings.units,
+        paper: p.settings.paper,
+        onProgress: (done, total) => setGuideProgress(`Drawing step ${Math.min(done + 1, total)} of ${total}…`),
+      })
+    } catch (e) {
+      showToast(`Guide failed: ${(e as Error).message}`)
+    } finally {
+      setDownloading(null)
+      setGuideProgress(null)
+    }
+  }
+
   const exportJson = () => {
     if (!request) return
     const blob = new Blob([JSON.stringify(request, null, 1)], { type: 'application/json' })
@@ -298,6 +328,9 @@ export default function PatternView() {
             <button type="button" className="btn wide" disabled={!request || !!downloading} onClick={() => download('svg')}>
               {downloading === 'svg' ? 'Preparing SVG…' : '1:1 SVG (plotter / projector)'}
             </button>
+            <button type="button" className="btn wide" disabled={!request || !!downloading} onClick={guide}>
+              {downloading === 'guide' ? guideProgress ?? 'Preparing guide…' : 'Assembly guide (PDF)'}
+            </button>
             <button type="button" className="btn wide" disabled={!request} onClick={exportJson}>
               Pieces as JSON
             </button>
@@ -306,6 +339,9 @@ export default function PatternView() {
                 {pattern.layout.totalPages} pages of {pattern.layout.paper.name} + cover sheet.
               </p>
             )}
+            <p className="muted small">
+              The assembly guide is a separate PDF: what to buy, a cutting checklist and the build, step by step with pictures. Print it once; print the pattern as often as you need.
+            </p>
           </Section>
         </div>
       </aside>

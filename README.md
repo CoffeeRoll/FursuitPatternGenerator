@@ -23,6 +23,18 @@ out on printer pages. You get:
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
 * A **1:1 SVG** for plotters, projectors and cutting machines, plus the raw pieces as JSON.
+* An **assembly guide**, a separate PDF so the pattern can be reprinted without it. It has a
+  cover picture of the finished head, what to buy (fur by colour with rough yardage, foam sheet,
+  eye sheet and template materials) and the tools, a cutting checklist with a thumbnail of every
+  piece, and the build step by step. The base comes first: the foam panels glued up from one piece
+  outward (always joining the piece that shares the most seam with what is already built), or the
+  printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
+  muzzle, and extras like the hair go on the coat. The coat is glued onto the base like a mask, and
+  the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
+  the pattern. Each picture is drawn from the pattern's own 3D pieces, building-block style: the
+  parts already in place in their colours and the step's new parts outlined in orange, with the
+  camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
+  Letter otherwise.
 
 Every preset comes in two **base styles**, picked at the top of the Presets tab:
 
@@ -276,6 +288,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
               piece annotation, auto-splitting, mouth/teeth pieces
   print/      printable shell: thicken, plane split + capping, bed fitting, STL and ZIP writers
   render/     head/eye/ear/mouth meshes, split head for the jaw, painted textures
+  guide/      assembly guide: build order from the pattern's seams, step pictures (offscreen
+              three.js, JPEG) and the guide PDF
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
