@@ -86,6 +86,8 @@ export interface PrintSettings {
   inset: number
   includeEars: boolean
   includeEyes: boolean
+  /** Moving jaw: hinge it with M5 bolts, or printed pins and caps (no hardware, for test fits). */
+  jawHinge: 'bolt' | 'pins'
 }
 
 export interface PatternSettings {
@@ -236,7 +238,7 @@ export const useStore = create<State>((set, get) => {
       busy: false,
       error: null,
     },
-    print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true },
+    print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true, jawHinge: 'bolt' },
     printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
     seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, erase: false, showCheck: true },

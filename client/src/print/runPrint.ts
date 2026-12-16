@@ -54,6 +54,14 @@ export function printZip(result: PrintResult, designName: string, settings: Prin
     ...(result.parts.some((p) => p.kind === 'socket')
       ? ['Eye sockets: print standing on the sleeve end, push the lip into the eye opening from behind and glue the flange inside the shell, then glue the painted lens rim onto the seat.']
       : []),
+    ...(result.parts.some((p) => p.kind === 'jaw')
+      ? [
+          'Moving jaw: the hinge arms print as one with the jaw. Give the jaw and the head parts with the hinge bosses 4 or more perimeters and 30% or more infill: they take the load when the mouth opens.',
+          settings.jawHinge === 'pins'
+            ? 'Hinge: printed pins (no hardware). Push each pin in from outside through the head, the boss and the jaw arm, then press a cap onto its end. For regular wear, M5 bolts are stronger.'
+            : 'Hinge: M5 bolts (see the Lower jaw line for the length), 4 washers and 2 nyloc nuts. Bolt in from outside, washer between the boss and the arm, washer and nut inside; snug, so the jaw still swings.',
+        ]
+      : []),
     '',
     'Parts:',
     ...result.parts.map(

@@ -70,14 +70,31 @@ export interface SeamBevel {
 export interface SeamInfo {
   group: PieceGroup
   label: string
+  /** The two pieces' names. */
   a: string
   b: string
+  /** The two pieces' ids (a mirror pair's other side has its piece's id). */
+  ids?: [string, string]
   length: number
   bevel?: SeamBevel
 }
 
+/**
+ * A pattern piece's place on the finished head (head coordinates, mm), for pictures of the
+ * build: its triangles, and whether the piece is cut as a mirror pair, so a mirrored copy goes
+ * on the other side too.
+ */
+export interface PieceShape {
+  id: string
+  positions: Float32Array
+  indices: Uint32Array
+  mirror: boolean
+}
+
 export interface PatternResult {
   pieces: PatternPiece[]
+  /** Where each piece sits on the head (pieces drawn straight in 2D, like the mouth's, have none). */
+  shapes?: PieceShape[]
   seams: SeamInfo[]
   warnings: string[]
   dimensions: { width: number; height: number; length: number }
@@ -883,7 +900,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       groupCounters.set(group, n + 1)
       l = letterCode(n)
       pairLabels.set(pair, l)
-      seams.push({ group, label: l, a: ka.name, b: kb.name, length })
+      const id = (k: string) => k.replace(/~mirror$/, '')
+      seams.push({ group, label: l, a: ka.name, b: kb.name, ids: [id(a), id(b)], length })
     }
     return l
   }
@@ -892,7 +910,10 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const jawCut = design.features.movingJaw && regions.jaw ? makeJawCutter(model, regions) : null
 
   const pieces: PatternPiece[] = []
+  const shapes: PieceShape[] = []
+  const earT = ear.transform(model)
   for (const w of works) {
+    shapes.push(pieceShape(w, earT))
     const idx = index.get(groupSurface(w.group, w.surfaceId))!
     const uv = w.flat.uv
     const P2 = (i: number): [number, number] => [uv[2 * i], uv[2 * i + 1]]
@@ -1135,7 +1156,26 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     foamThickness: pieces.some((p) => p.group === 'foam') ? foamT : undefined,
     millis: performance.now() - t0,
     flow,
+    shapes,
   }
+}
+
+/** A piece's triangles on the head. Ear pieces are made in the ear's own frame: place them. */
+function pieceShape(w: Work, earT: (p: Vec3) => Vec3): PieceShape {
+  const P = w.pm.mesh.positions
+  const ear = w.surfaceId.startsWith('ear')
+  const right = w.surfaceId === 'earR'
+  const place = (p: Vec3): Vec3 => {
+    if (!ear) return p
+    if (!right) return earT(p)
+    const q = earT([-p[0], p[1], p[2]])
+    return [-q[0], q[1], q[2]]
+  }
+  const positions = new Float32Array(P.length * 3)
+  P.forEach((p, i) => positions.set(place(p), i * 3))
+  const indices = new Uint32Array(w.pm.mesh.triangles.length * 3)
+  w.pm.mesh.triangles.forEach((t, i) => indices.set(t, i * 3))
+  return { id: w.key, positions, indices, mirror: w.mirrored }
 }
 
 /**

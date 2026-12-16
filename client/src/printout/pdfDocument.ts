@@ -120,6 +120,11 @@ export class PdfPage {
     return this.close()
   }
 
+  /** Draw an image added with `PdfDocument.addImage`, filling the box (x, y) .. (x + w, y + h). */
+  image(name: string, x: number, y: number, w: number, h: number): this {
+    return this.op(`q ${N(w)} 0 0 ${N(h)} ${N(x)} ${N(y)} cm /${name} Do Q`)
+  }
+
   /**
    * Draw text with its baseline starting at (x, y) in the current user space. With `flipY` the
    * current space has Y pointing down and the glyphs are flipped back upright.
@@ -145,15 +150,29 @@ const latin1 = (s: string) => {
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0')
 
+/** A JPEG image: its file bytes, which a PDF can hold as they are, and its size in pixels. */
+export interface PdfJpeg {
+  bytes: Uint8Array
+  width: number
+  height: number
+}
+
 /**
- * A tiny PDF 1.4 writer: vector paths, RGB colours, clipping and the two standard Helvetica
- * fonts. No dependencies.
+ * A tiny PDF 1.4 writer: vector paths, RGB colours, clipping, JPEG images and the two standard
+ * Helvetica fonts. No dependencies.
  */
 export class PdfDocument {
   title = ''
   author = 'Fursuit Head Designer'
   creationDate = new Date()
   readonly pages: PdfPage[] = []
+  private readonly images: PdfJpeg[] = []
+
+  /** Adds a JPEG (RGB) to the document; draw it on any page with `page.image(name, ...)`. */
+  addImage(jpeg: PdfJpeg): string {
+    this.images.push(jpeg)
+    return `Im${this.images.length - 1}`
+  }
 
   addPage(widthPt: number, heightPt: number): PdfPage {
     const page = new PdfPage(widthPt, heightPt)
@@ -180,6 +199,8 @@ export class PdfDocument {
     writeBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]))
     // Objects: 1 catalog, 2 pages, 3 Helvetica, 4 Helvetica-Bold, 5 info, then (page, content) pairs.
     const firstPageObj = 6
+    // Images follow the pages.
+    const imageObj = (k: number) => firstPageObj + this.pages.length * 2 + k
     const kids = this.pages.map((_, i) => `${firstPageObj + i * 2} 0 R`).join(' ')
     const d = this.creationDate
     const date = `D:${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`
@@ -202,13 +223,22 @@ export class PdfDocument {
       beginObj(pageId)
       write('<< /Type /Page /Parent 2 0 R ')
       write(`/MediaBox [0 0 ${N(page.width)} ${N(page.height)}] `)
-      write('/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ')
+      const xobjects = this.images.map((_, k) => `/Im${k} ${imageObj(k)} 0 R`).join(' ')
+      write(`/Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobjects ? ` /XObject << ${xobjects} >>` : ''} >> `)
       write(`/Contents ${contentId} 0 R >>\nendobj\n`)
 
       const compressed = await deflate(latin1(page.content))
       beginObj(contentId)
       write(`<< /Length ${compressed.length} /Filter /FlateDecode >>\nstream\n`)
       writeBytes(compressed)
+      write('\nendstream\nendobj\n')
+    }
+
+    for (let k = 0; k < this.images.length; k++) {
+      const im = this.images[k]
+      beginObj(imageObj(k))
+      write(`<< /Type /XObject /Subtype /Image /Width ${im.width} /Height ${im.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`)
+      writeBytes(im.bytes)
       write('\nendstream\nendobj\n')
     }
 

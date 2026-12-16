@@ -23,6 +23,18 @@ out on printer pages. You get:
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
 * A **1:1 SVG** for plotters, projectors and cutting machines, plus the raw pieces as JSON.
+* An **assembly guide**, a separate PDF so the pattern can be reprinted without it. It has a
+  cover picture of the finished head, what to buy (fur by colour with rough yardage, foam sheet,
+  eye sheet and template materials) and the tools, a cutting checklist with a thumbnail of every
+  piece, and the build step by step. The base comes first: the foam panels glued up from one piece
+  outward (always joining the piece that shares the most seam with what is already built), or the
+  printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
+  muzzle, and extras like the hair go on the coat. The coat is glued onto the base like a mask, and
+  the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
+  the pattern. Each picture is drawn from the pattern's own 3D pieces, building-block style: the
+  parts already in place in their colours and the step's new parts outlined in orange, with the
+  camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
+  Letter otherwise.
 
 Every preset comes in two **base styles**, picked at the top of the Presets tab:
 
@@ -124,7 +136,12 @@ Features (Features tab):
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
-  and adds the mouth lining and tongue.
+  and adds the mouth lining and tongue. On a printed base the jaw prints with a hinge: an arm on
+  each side, joined to the jaw's wall and reaching back inside the cheek to an eye on the hinge
+  axis, and a boss with a matching hole inside each cheek. The 3D print page offers two ways to
+  pin it, through the same holes: **M5 bolts** (button head, washers and a nyloc nut each side;
+  the parts list gives the bolt length) for a head you will wear, or **printed pins** with
+  press-on caps, no hardware, for test fits.
 * **Teeth** (none, fangs or a full set) and a **tongue**, sized by sliders.
 * **Eyes**: flat (the default), domed or *follow-me*. Flat eyes are what most makers build: the
   eye is printed on rigid sheet that doesn't bend, so the head is shaped flat around each opening
@@ -276,6 +293,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
               piece annotation, auto-splitting, mouth/teeth pieces
   print/      printable shell: thicken, plane split + capping, bed fitting, STL and ZIP writers
   render/     head/eye/ear/mouth meshes, split head for the jaw, painted textures
+  guide/      assembly guide: build order from the pattern's seams, step pictures (offscreen
+              three.js, JPEG) and the guide PDF
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
@@ -419,5 +438,11 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   snout to the mouth corner.
 * The moving jaw hinge sits *Hinge position* mm behind the mouth corners. The throat fur stretches
   when the jaw opens, so use a stretchy fur or add a gusset there.
+* The printed hinge arms are 4 mm thick and 12 mm wide; the bosses stand 3 mm in from the shell
+  and leave room for a washer. Each arm follows the cheek back to the hinge and keeps 2 mm clear of
+  it as the jaw opens up to 32°, then is sunk into the jaw's wall over 10 to 20 mm. On a short
+  muzzle the jaw is only a thin strip at the sides and that joint is short; the 3D print page warns
+  about this, and the joints are worth bracing. Print the jaw and the head parts that carry the
+  bosses with 4 or more perimeters and 30%+ infill: they take the load (PLA is fine).
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
   your slicer. The README in the ZIP lists the parts, their sizes and a rough PLA weight.

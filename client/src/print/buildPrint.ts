@@ -8,6 +8,7 @@ import { HALF_DOMAIN, meshMirrored } from '../render/splitHead'
 import { eyeProfile } from '../render/featureGeometry'
 import { RHO_HOLE, RHO_PLATE, RHO_TUBE, RHO_WALL, SOCKET, SOCKET_SEGMENTS, eyeOutlineXY, eyeSurfaceHeight, followMeEye } from '../model/followMe'
 import type { Vec3 } from '../geometry/vec'
+import { buildJawHinge, type JawHingeKind } from './jawHinge'
 import {
   type Solid,
   boundaryLoops,
@@ -15,6 +16,7 @@ import {
   capLoops,
   fitsBed,
   isWatertight,
+  merge,
   mirrorSolidX,
   orientOutward,
   signedVolume,
@@ -32,12 +34,14 @@ export interface PrintSettingsLike {
   inset: number
   includeEars: boolean
   includeEyes: boolean
+  /** Moving jaw: hinge it with M5 bolts, or with printed pins and caps (no hardware). */
+  jawHinge?: JawHingeKind
 }
 
 export interface PrintPart {
   id: string
   name: string
-  kind: 'head' | 'jaw' | 'ear' | 'eye' | 'socket'
+  kind: 'head' | 'jaw' | 'ear' | 'eye' | 'socket' | 'hinge'
   /** World-space positions for the assembled preview. */
   positions: Float32Array
   /** Positions laid out for printing (minimum corner at the origin, millimetres). */
@@ -68,26 +72,45 @@ const AXES: { n: Vec3; pos: string; neg: string }[] = [
   { n: [0, 0, 1], pos: 'front', neg: 'back' },
 ]
 
-/** Split a solid in half along its longest axis until every part fits the bed. */
-function fitToBed(s: Solid, name: string, bed: [number, number, number], depth = 0): { solid: Solid; name: string }[] {
-  const b = bounds(s)
-  if (fitsBed(b.size, bed) || depth >= 5) return [{ solid: s, name }]
+/**
+ * Split a solid in half along its longest axis until every part fits the bed. `extras` are solids
+ * fixed to it (the jaw hinge's bosses and arms, which overlap its wall): they are cut by the same
+ * planes and merged into the part they end up in.
+ */
+function fitToBed(s: Solid, name: string, bed: [number, number, number], extras: Solid[] = [], depth = 0): { solid: Solid; name: string }[] {
+  const whole = extras.length ? merge(s, ...extras) : s
+  const b = bounds(whole)
+  if (fitsBed(b.size, bed) || depth >= 5) return [{ solid: whole, name }]
   const axis = b.size.indexOf(Math.max(...b.size))
   const mid = (b.min[axis] + b.max[axis]) / 2
   // Cut at the middle; if a degenerate cut leaves a part open, nudge the plane.
   let pos: Solid = s
   let neg: Solid = s
+  let d = mid
   for (const f of [0, 0.03, -0.03, 0.07, -0.07, 0.12]) {
-    ;[pos, neg] = splitByPlane(s, AXES[axis].n, mid + f * b.size[axis])
+    d = mid + f * b.size[axis]
+    ;[pos, neg] = splitByPlane(s, AXES[axis].n, d)
     if (isWatertight(pos) && isWatertight(neg)) break
   }
+  const xPos: Solid[] = []
+  const xNeg: Solid[] = []
+  for (const e of extras) {
+    const eb = bounds(e)
+    if (eb.min[axis] >= d) xPos.push(e)
+    else if (eb.max[axis] <= d) xNeg.push(e)
+    else {
+      const [p, n] = splitByPlane(e, AXES[axis].n, d)
+      if (p.indices.length) xPos.push(p)
+      if (n.indices.length) xNeg.push(n)
+    }
+  }
   const out: { solid: Solid; name: string }[] = []
-  for (const [part, tag] of [
-    [pos, AXES[axis].pos],
-    [neg, AXES[axis].neg],
+  for (const [part, tag, ex] of [
+    [pos, AXES[axis].pos, xPos],
+    [neg, AXES[axis].neg, xNeg],
   ] as const) {
     if (!part.indices.length) continue
-    out.push(...fitToBed(part, `${name} ${tag}`, bed, depth + 1))
+    out.push(...fitToBed(part, `${name} ${tag}`, bed, ex, depth + 1))
   }
   return out
 }
@@ -293,11 +316,21 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   const parts: PrintPart[] = []
   const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-  // ---- head shell (minus eye, neck and moving-jaw openings)
+  // ---- moving jaw hinge: arms on the jaw, bosses inside the cheeks, a hole through each
+  const hingeKind: JawHingeKind = settings.jawHinge ?? 'bolt'
+  const hinge = regions.jaw ? buildJawHinge(model, regions, wall, settings.inset) : null
+  if (hinge && hinge.clearance < 1) warnings.push(`The jaw arms come within ${hinge.clearance.toFixed(1)} mm of the cheeks when the jaw opens.`)
+  if (hinge && hinge.bond < 8)
+    warnings.push(
+      `The lower jaw is shallow at the sides, so each hinge arm joins it over only about ${Math.round(hinge.bond)} mm. Brace the joints (epoxy, or a glued printed strip), or lengthen the muzzle for a stronger jaw.`,
+    )
+
+  // ---- head shell (minus eye, neck and moving-jaw openings, and the hinge holes)
   const holes: MultiPolygon = polygonClipping.union(
     [regions.eyes.L],
     ...(regions.neck.length ? [regions.neck] : []),
     ...(regions.jaw ? [[regions.jaw.L] as MultiPolygon] : []),
+    ...(hinge ? [[[hinge.shellHole]] as MultiPolygon] : []),
   )
   const geomL = polygonClipping.difference(HALF_DOMAIN, holes)
   const shell = thicken(headSurface(model, geomL, res), wall, settings.inset)
@@ -312,19 +345,37 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
         ]
       })()
     : [{ solid: shell, name: 'Head' }]
+  const bosses = hinge ? [hinge.boss, mirrorSolidX(hinge.boss)] : []
   for (const h of halves) {
-    for (const p of fitToBed(h.solid, h.name, settings.bed)) {
+    // Each half takes the boss on its side.
+    const mine = bosses.filter((b) => {
+      const bb = bounds(b)
+      const hb = bounds(h.solid)
+      const cx = (bb.min[0] + bb.max[0]) / 2
+      return cx >= hb.min[0] && cx <= hb.max[0]
+    })
+    for (const p of fitToBed(h.solid, h.name, settings.bed, mine)) {
       parts.push(toPart(slug(p.name), p.name, 'head', p.solid, p.solid, settings.bed, 'Glue neighbouring parts edge to edge; reinforce seams inside.'))
     }
   }
 
-  // ---- moving jaw
-  if (regions.jaw) {
+  // ---- moving jaw, with its hinge arms
+  if (regions.jaw && hinge) {
     const jaw = thicken(headSurface(model, [regions.jaw.L], res), wall, settings.inset)
-    for (const p of fitToBed(jaw, 'Lower jaw', settings.bed)) {
-      parts.push(
-        toPart(slug(p.name), p.name, 'jaw', p.solid, p.solid, settings.bed, `Hinge ${Math.round(design.params.jawHingeBack)} mm behind the mouth corners (bolt, rivet or elastic).`),
-      )
+    const hingeNote =
+      hingeKind === 'bolt'
+        ? `Hinge: an M5 × ${hinge.boltLength} mm bolt each side (button head), from outside through the head, the boss, a washer and the jaw arm, then a washer and a nyloc nut. Snug, so the jaw still swings.`
+        : 'Hinge: printed pins. Push a pin in from outside through the head and the jaw arm on each side, then press a pin cap onto its end.'
+    for (const p of fitToBed(jaw, 'Lower jaw', settings.bed, [hinge.arm, mirrorSolidX(hinge.arm)])) {
+      parts.push(toPart(slug(p.name), p.name, 'jaw', p.solid, p.solid, settings.bed, `The arms print with the jaw. ${hingeNote}`))
+    }
+    if (hingeKind === 'pins') {
+      const pinNote = 'Print standing on its head. Good for test fits; for regular wear, M5 bolts are stronger (Jaw hinge: Bolts).'
+      const capNote = 'Print open side up. Presses onto the end of the pin; a drop of superglue makes it permanent.'
+      parts.push(toPart('hinge-pin-left', 'Hinge pin left', 'hinge', hinge.pin.world, hinge.pin.local, settings.bed, pinNote))
+      parts.push(toPart('hinge-pin-right', 'Hinge pin right', 'hinge', mirrorSolidX(hinge.pin.world), hinge.pin.local, settings.bed, pinNote))
+      parts.push(toPart('pin-cap-left', 'Pin cap left', 'hinge', hinge.cap.world, hinge.cap.local, settings.bed, capNote))
+      parts.push(toPart('pin-cap-right', 'Pin cap right', 'hinge', mirrorSolidX(hinge.cap.world), hinge.cap.local, settings.bed, capNote))
     }
   }
 
