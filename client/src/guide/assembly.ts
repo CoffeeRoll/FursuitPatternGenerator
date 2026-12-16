@@ -24,6 +24,8 @@ export interface StepScene {
   base: boolean
   /** The base itself is what this step adds (a printed base). */
   freshBase?: boolean
+  /** A printed base's moving jaw is what this step adds. */
+  freshJaw?: boolean
   eyes: boolean
   freshEyes?: boolean
   nose: boolean
@@ -280,6 +282,19 @@ export function buildGuide(design: Design, pattern: Pick<PatternResult, 'pieces'
       parts: [],
       scene: { done: [], fresh: [], base: true, freshBase: true, eyes: false, nose: false },
     })
+    if (f.movingJaw) {
+      steps.push({
+        stage: 'base',
+        title: 'Fit the moving jaw',
+        text: [
+          'The Lower jaw prints as its own part: do not glue it to the head.',
+          `Fix it to the head at the hinge points, ${Math.round(design.params.jawHingeBack)} mm behind the mouth corners, with bolts, rivets or a strip of elastic on each side, so it opens with your own jaw. A strap or elastic under your chin keeps it following your jaw.`,
+          'Check it opens and closes freely before you go on.',
+        ],
+        parts: [],
+        scene: { done: [], fresh: [], base: true, freshJaw: true, eyes: false, nose: false },
+      })
+    }
   } else if (foam.length) {
     const head = foam.filter((p) => !(f.movingJaw && isJawFoam(p)))
     const jaw = foam.filter((p) => f.movingJaw && isJawFoam(p))
@@ -407,6 +422,11 @@ export function buildGuide(design: Design, pattern: Pick<PatternResult, 'pieces'
       text: [
         'Pull the coat over the base like a mask. Start at the muzzle and the eyes: line the eye openings up, then glue the fur down around them with fabric glue or hot glue, a little at a time.',
         'Work outward from the face to the back of the head, smoothing the coat as you go so it doesn\'t wrinkle. Glue the edges at the neck opening last, folding them over to the inside.',
+        ...(f.movingJaw
+          ? [
+              'Moving jaw: glue the fur below the lip line to the lower jaw only, and leave it unglued for a finger\'s width around each hinge so the fur can stretch when the mouth opens. Open and close the jaw a few times while the glue sets.',
+            ]
+          : []),
       ],
       parts: [],
       scene: { done: [...baseScene.done], fresh: [...coatDone], base: baseScene.base, eyes: true, nose: false },

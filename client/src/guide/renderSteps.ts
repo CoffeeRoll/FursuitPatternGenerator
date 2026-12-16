@@ -16,6 +16,7 @@ import {
   Vector3,
   WebGLRenderer,
   Box3,
+  Matrix4,
   type Material,
 } from 'three'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
@@ -67,7 +68,26 @@ interface Part {
   /** Boundary edges, already lifted off the surface (pairs of points). */
   edges: Float32Array
   box: Box3
+  /** Where this picture moves the part to (the printed jaw, swung open), if anywhere. */
+  pose?: Matrix4
 }
+
+/** How far the printed jaw is drawn open in the step that fits it. */
+const JAW_OPEN = (28 * Math.PI) / 180
+
+const posedEdges = (p: Part) => {
+  if (!p.pose) return p.edges
+  const out = p.edges.slice()
+  const v = new Vector3()
+  for (let i = 0; i < out.length; i += 3) {
+    v.set(out[i], out[i + 1], out[i + 2]).applyMatrix4(p.pose)
+    out[i] = v.x
+    out[i + 1] = v.y
+    out[i + 2] = v.z
+  }
+  return out
+}
+const posedBox = (p: Part) => (p.pose ? p.box.clone().applyMatrix4(p.pose) : p.box)
 
 export async function renderGuideImages(
   design: Design,
@@ -97,7 +117,7 @@ export async function renderGuideImages(
     // The cover: everything, nothing highlighted.
     const last = guide.steps[guide.steps.length - 1]?.scene
     const cover = last
-      ? await world.render(renderer, { ...last, done: [...last.done, ...last.fresh], fresh: [], freshBase: false, freshEyes: false, nose: true }, W, H, true)
+      ? await world.render(renderer, { ...last, done: [...last.done, ...last.fresh], fresh: [], freshBase: false, freshJaw: false, freshEyes: false, nose: true }, W, H, true)
       : null
     opts.onProgress?.(total, total)
     return { cover, steps }
@@ -114,6 +134,7 @@ class GuideWorld {
   private model: HeadModel
   private center: Vector3
   private shell: Part | null = null
+  private jaw: Part | null = null
   private eyes: Part | null = null
   private nose: Part | null = null
   private regions: ReturnType<typeof buildRegions>
@@ -202,12 +223,17 @@ class GuideWorld {
     return p
   }
 
-  /** The printed base: the head's surface with the eye and neck openings cut out. */
-  private shellPart(): Part {
-    if (this.shell) return this.shell
+  /**
+   * The printed base: the head's surface with the eye and neck openings cut out, and with a moving
+   * jaw, the jaw as its own part (it prints separately).
+   */
+  private shellParts(): { head: Part; jaw: Part | null } {
+    if (this.shell) return { head: this.shell, jaw: this.jaw }
     const hm = buildHeadMesh(this.model, 160, 130)
     const holes = [[this.regions.eyes.L], [this.regions.eyes.R], ...this.regions.neck]
-    const keep: number[] = []
+    const jawPolys = this.regions.jaw ? [this.regions.jaw.L, this.regions.jaw.R] : []
+    const head: number[] = []
+    const jaw: number[] = []
     const uv = hm.uvs
     for (let t = 0; t < hm.indices.length; t += 3) {
       let u = 0
@@ -217,15 +243,24 @@ class GuideWorld {
         v += uv[hm.indices[t + k] * 2 + 1]
       }
       const theta = -Math.PI + (2 * Math.PI * u) / 3
-      if (holes.some((h) => pointInPoly(theta, v / 3, h))) continue
-      keep.push(hm.indices[t], hm.indices[t + 1], hm.indices[t + 2])
+      v /= 3
+      if (holes.some((h) => pointInPoly(theta, v, h))) continue
+      const tri = [hm.indices[t], hm.indices[t + 1], hm.indices[t + 2]]
+      if (jawPolys.some((h) => pointInPoly(theta, v, h))) jaw.push(...tri)
+      else head.push(...tri)
     }
-    const group = new Group()
-    group.add(this.mesh(hm.positions, new Uint32Array(keep), this.material(SHELL)))
-    const box = new Box3().setFromObject(group)
-    this.shell = { group, edges: new Float32Array(), box }
-    this.scene.add(group)
-    return this.shell
+    const part = (idx: number[]): Part => {
+      const I = new Uint32Array(idx)
+      const group = new Group()
+      group.add(this.mesh(hm.positions, I, this.material(SHELL)))
+      const edges: number[] = []
+      boundaryEdges(hm.positions, outwardNormals(hm.positions, I, this.center), I, 0.6, edges)
+      this.scene.add(group)
+      return { group, edges: new Float32Array(edges), box: new Box3().setFromObject(group) }
+    }
+    this.shell = part(head)
+    this.jaw = jaw.length ? part(jaw) : null
+    return { head: this.shell, jaw: this.jaw }
   }
 
   private eyesPart(): Part {
@@ -282,7 +317,7 @@ class GuideWorld {
 
   async render(renderer: WebGLRenderer, s: StepScene, W: number, H: number, hero = false): Promise<PdfJpeg | null> {
     for (const p of this.parts.values()) p.group.visible = false
-    for (const p of [this.shell, this.eyes, this.nose]) if (p) p.group.visible = false
+    for (const p of [this.shell, this.jaw, this.eyes, this.nose]) if (p) p.group.visible = false
 
     const shown: Part[] = []
     const fresh: Part[] = []
@@ -294,7 +329,23 @@ class GuideWorld {
     }
     for (const id of s.done) show(this.part(id), false)
     for (const id of s.fresh) show(this.part(id), true)
-    if (s.base) show(this.shellPart(), !!s.freshBase)
+    if (s.base) {
+      const shell = this.shellParts()
+      show(shell.head, !!s.freshBase)
+      show(shell.jaw, !!s.freshBase || !!s.freshJaw)
+      if (shell.jaw) {
+        // Swing the jaw open about its hinge, at the back of its top edge, to show it moves.
+        const b = shell.jaw.box
+        const hinge = new Vector3(0, b.max.y, b.min.z + (b.max.z - b.min.z) * 0.08)
+        shell.jaw.pose = s.freshJaw
+          ? new Matrix4().makeTranslation(hinge.x, hinge.y, hinge.z).multiply(new Matrix4().makeRotationX(JAW_OPEN)).multiply(new Matrix4().makeTranslation(-hinge.x, -hinge.y, -hinge.z))
+          : undefined
+        const g = shell.jaw.group
+        g.matrixAutoUpdate = false
+        g.matrix.copy(shell.jaw.pose ?? new Matrix4())
+        g.matrixWorldNeedsUpdate = true
+      }
+    }
     if (s.eyes) show(this.eyesPart(), !!s.freshEyes)
     if (s.nose) show(this.nosePart(), false)
     if (!shown.length) return null
@@ -304,7 +355,7 @@ class GuideWorld {
       const out = new Float32Array(n)
       let o = 0
       for (const p of ps) {
-        out.set(p.edges, o)
+        out.set(posedEdges(p), o)
         o += p.edges.length
       }
       return out
@@ -316,27 +367,28 @@ class GuideWorld {
     this.freshMat.resolution.set(W, H)
     this.edgeMat.resolution.set(W, H)
 
-    this.frame(shown, fresh, W / H, hero)
+    this.frame(shown, fresh, W / H, hero, !!s.freshJaw)
     renderer.render(this.scene, this.camera)
     return jpeg(renderer.domElement)
   }
 
   /** Aim the camera: a three-quarter view, turned toward what this step adds. */
-  private frame(shown: Part[], fresh: Part[], aspect: number, hero: boolean) {
+  private frame(shown: Part[], fresh: Part[], aspect: number, hero: boolean, sideOn = false) {
     const box = new Box3()
-    for (const p of shown) box.union(p.box)
+    for (const p of shown) box.union(posedBox(p))
     const c = box.getCenter(new Vector3())
     const radius = Math.max(40, box.getSize(new Vector3()).length() / 2)
-    const dir = new Vector3(0.55, 0.22, 0.8).normalize()
-    if (!hero && fresh.length) {
+    // A hinge reads best from the side, a little below the head.
+    const dir = sideOn ? new Vector3(0.92, -0.08, 0.38).normalize() : new Vector3(0.55, 0.22, 0.8).normalize()
+    if (!hero && !sideOn && fresh.length) {
       const fb = new Box3()
-      for (const p of fresh) fb.union(p.box)
+      for (const p of fresh) fb.union(posedBox(p))
       const fc = fb.getCenter(new Vector3())
       const to = fc.sub(this.center)
       to.y *= 0.6
       if (to.length() > 0.12 * radius) dir.add(to.normalize().multiplyScalar(1.4)).normalize()
     }
-    if (dir.y < 0.12) {
+    if (!sideOn && dir.y < 0.12) {
       dir.y = 0.12
       dir.normalize()
     }
@@ -357,7 +409,7 @@ class GuideWorld {
     let m = 0
     const v = new Vector3()
     for (const p of shown) {
-      const b = p.box
+      const b = posedBox(p)
       for (let k = 0; k < 8; k++) {
         v.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).project(cam)
         m = Math.max(m, Math.abs(v.x), Math.abs(v.y))

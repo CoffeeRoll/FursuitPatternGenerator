@@ -135,6 +135,22 @@ describe('buildGuide', () => {
     expect(g.materials.find((m) => m.what.startsWith('Fur'))!.amount).toMatch(/60" wide/)
   })
 
+  it('fits a printed moving jaw after the print and glues its fur so it still opens', () => {
+    const { design, result } = pattern('printedJaw', (d) => {
+      d.features.baseType = 'printed'
+      d.features.movingJaw = true
+      d.features.eyeStyle = 'followMe'
+    })
+    const g = buildGuide(design, result, 'Test', 'mm')
+    expect(g.steps[1].title).toBe('Fit the moving jaw')
+    expect(g.steps[1].scene.freshJaw).toBe(true)
+    expect(g.steps[1].text.join(' ')).toMatch(/do not glue it/)
+    expect(g.steps[2].title).toBe('Put in the eyes')
+    expect(g.steps[2].text.join(' ')).toMatch(/Follow-me/)
+    const glue = g.steps.find((s) => s.title === 'Glue the coat onto the base')!
+    expect(glue.text.join(' ')).toMatch(/lower jaw only/)
+  })
+
   it('lists every piece once in the cutting checklist and estimates sensible amounts', () => {
     const { design, result } = pattern('default')
     const g = buildGuide(design, result, 'Test', 'mm')

@@ -18,5 +18,5 @@ export async function downloadGuide(
   const guide = buildGuide(design, pattern, opts.title, opts.units)
   const images = await renderGuideImages(design, pattern, guide, { onProgress: opts.onProgress })
   const bytes = await buildGuidePdf(guide, images, guidePaper(opts.paper))
-  saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName(`${opts.title} assembly guide`, 'pdf'))
+  saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName(opts.title, 'pdf').replace(/\.pdf$/, '-assembly-guide.pdf'))
 }
