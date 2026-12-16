@@ -74,6 +74,17 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
         />
       )}
       <p className="muted small">{info.detail}</p>
+      {info.perEye !== undefined && target.kind === 'eye' && (
+        <Toggle
+          label="Different colour per eye"
+          checked={info.perEye}
+          onChange={(perEye) => {
+            once({ perEye })
+            // The iris is what differs: show it, ready to change this eye's.
+            if (perEye) setPick({ ...pick, target: { ...target, part: 'iris' } })
+          }}
+        />
+      )}
       {info.mirror !== null && <Toggle label="Both sides (mirrored)" checked={info.mirror} onChange={(mirror) => once({ mirror })} />}
       <div className="pick-color">
         <input type="color" value={info.color} aria-label="Colour" onPointerDown={checkpoint} onChange={(e) => change({ color: e.target.value })} />

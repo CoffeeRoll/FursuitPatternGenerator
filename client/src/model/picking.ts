@@ -58,6 +58,8 @@ export interface PickInfo {
   reset: string | null
   /** For an eye: its parts, to choose which one the colour is for. */
   parts?: { value: EyePart; label: string }[]
+  /** For an eye: whether each eye has its own iris colour. */
+  perEye?: boolean
 }
 
 export interface PickChange {
@@ -66,6 +68,8 @@ export interface PickChange {
   pile?: number | null
   mirror?: boolean
   reset?: boolean
+  /** Eyes: give each eye its own iris colour (both start as the current one) or one for both. */
+  perEye?: boolean
 }
 
 const SIDE_NAME = { L: 'left', R: 'right', C: '' } as const
@@ -283,6 +287,7 @@ function describeEye(design: Design, side: 'left' | 'right', part: EyePart): Pic
     mirror: null,
     reset: null,
     parts,
+    perEye: design.features.heterochromia,
   }
 }
 
@@ -326,9 +331,20 @@ export function applyPick(design: Design, regions: HeadRegions | null, target: P
     case 'nose':
       return change.color !== undefined ? { ...design, colors: { ...design.colors, nose: change.color } } : design
     case 'eye': {
-      if (change.color === undefined) return design
-      const part = target.part === 'socket' && design.features.eyeStyle !== 'followMe' ? 'sclera' : target.part
-      return { ...design, colors: { ...design.colors, [eyeColorKey(design, target.side, part)]: change.color } }
+      let next = design
+      if (change.perEye !== undefined && change.perEye !== design.features.heterochromia) {
+        // Turning it on, both eyes keep the colour they show now, ready to change the clicked one
+        // on its own; turning it off, both take the clicked eye's colour.
+        const iris = target.side === 'right' && design.features.heterochromia ? design.colors.irisRight : design.colors.iris
+        next = {
+          ...next,
+          features: { ...next.features, heterochromia: change.perEye },
+          colors: change.perEye ? { ...next.colors, irisRight: next.colors.iris } : { ...next.colors, iris },
+        }
+      }
+      if (change.color === undefined) return next
+      const part = target.part === 'socket' && next.features.eyeStyle !== 'followMe' ? 'sclera' : target.part
+      return { ...next, colors: { ...next.colors, [eyeColorKey(next, target.side, part)]: change.color } }
     }
     case 'ear': {
       if (target.part === 'tip') {

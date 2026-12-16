@@ -173,6 +173,24 @@ describe('click to edit: eyes', () => {
     expect(applyPick(d, regions, { ...right, side: 'left' }, null, { color: '#abcdef' }).colors.iris).toBe('#abcdef')
   })
 
+  it('turns a different colour per eye on and off from the eye', () => {
+    const d = defaultDesign()
+    const { regions } = setup(d)
+    const left: PickTarget = { kind: 'eye', side: 'left', part: 'iris' }
+    expect(describePick(d, regions, left)!.perEye).toBe(false)
+    // On: both eyes keep the iris they show, then the clicked one changes on its own.
+    const on = applyPick(d, regions, left, null, { perEye: true })
+    expect(on.features.heterochromia).toBe(true)
+    expect(on.colors.irisRight).toBe(d.colors.iris)
+    const one = applyPick(on, regions, { ...left, side: 'right' }, null, { color: '#aa3300' })
+    expect(one.colors.irisRight).toBe('#aa3300')
+    expect(one.colors.iris).toBe(d.colors.iris)
+    // Off from the right eye: both take the right eye's colour.
+    const off = applyPick(one, regions, { ...left, side: 'right' }, null, { perEye: false })
+    expect(off.features.heterochromia).toBe(false)
+    expect(off.colors.iris).toBe('#aa3300')
+  })
+
   it('offers the socket wall on follow-me eyes only', () => {
     const followMe = withStyle(defaultDesign(), 'followMe')
     const { regions } = setup(followMe)

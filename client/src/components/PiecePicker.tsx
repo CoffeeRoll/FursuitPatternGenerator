@@ -4,6 +4,7 @@ import { Line } from '@react-three/drei'
 import { Raycaster, Vector2, type Object3D } from 'three'
 import type { HeadModel } from '../model/headModel'
 import { pointInPoly, type HeadRegions, type Region } from '../model/regions'
+import type { Ring } from 'polygon-clipping'
 import { regionPile } from '../model/fur'
 import { defaultScope, eyePartAt, findPiece, type PickScope, type PickTarget } from '../model/picking'
 import { useStore } from '../state/store'
@@ -102,15 +103,41 @@ export function PiecePicker({ regions }: { regions: HeadRegions | null }) {
 const LIFT = 1.2
 
 /**
- * The outline of the picked fur piece (or of every piece the change applies to), drawn on the
- * head just over the fur.
+ * The outline of the picked fur piece (or of every piece the change applies to) or of the
+ * picked eye openings, drawn on the head just over the fur.
  */
 export function PickOutline({ model, regions, overFur }: { model: HeadModel; regions: HeadRegions | null; overFur: boolean }) {
   const pick = useStore((s) => s.pick)
   const design = useStore((s) => s.design)
   const lines = useMemo(() => {
-    if (!pick || pick.target.kind !== 'piece' || !regions) return []
-    const { u, v } = pick.target
+    if (!pick || !regions) return []
+    const t = pick.target
+    // A ring in the head's parameter space, drawn just over the surface.
+    const draw = (ring: Ring, lift: number): Vec3[] => {
+      const pts: Vec3[] = []
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i]
+        const b = ring[(i + 1) % ring.length]
+        const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.015))
+        for (let k = 0; k < steps; k++) {
+          const pu = a[0] + ((b[0] - a[0]) * k) / steps
+          const pv = Math.min(1, Math.max(0, a[1] + ((b[1] - a[1]) * k) / steps))
+          const z = model.zOfV(pv)
+          const p = model.point(z, pu)
+          const n = model.normal(z, pu)
+          pts.push([p[0] + n[0] * lift, p[1] + n[1] * lift, p[2] + n[2] * lift])
+        }
+      }
+      return pts.length > 1 ? [...pts, pts[0]] : []
+    }
+    if (t.kind === 'eye') {
+      // Round the eye openings the change applies to: one eye for its own iris, else both.
+      const one = t.part === 'iris' && design.features.heterochromia
+      const rings = one ? [t.side === 'left' ? regions.eyes.L : regions.eyes.R] : [regions.eyes.L, regions.eyes.R]
+      return rings.map((r) => draw(r, LIFT)).filter((l) => l.length)
+    }
+    if (t.kind !== 'piece') return []
+    const { u, v } = t
     const r = findPiece(regions, u, v)
     if (!r) return []
     const scope = pick.scope ?? defaultScope(r)
@@ -129,31 +156,19 @@ export function PickOutline({ model, regions, overFur }: { model: HeadModel; reg
     const out: Vec3[][] = []
     for (const { region, polys } of parts) {
       const lift = overFur ? regionPile(design, region) * 0.55 + LIFT : LIFT
-      for (const poly of polys)
-        for (const ring of poly) {
-          const pts: Vec3[] = []
-          for (let i = 0; i < ring.length; i++) {
-            const a = ring[i]
-            const b = ring[(i + 1) % ring.length]
-            const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.015))
-            for (let k = 0; k < steps; k++) {
-              const pu = a[0] + ((b[0] - a[0]) * k) / steps
-              const pv = Math.min(1, Math.max(0, a[1] + ((b[1] - a[1]) * k) / steps))
-              const z = model.zOfV(pv)
-              const p = model.point(z, pu)
-              const n = model.normal(z, pu)
-              pts.push([p[0] + n[0] * lift, p[1] + n[1] * lift, p[2] + n[2] * lift])
-            }
-          }
-          if (pts.length > 1) out.push([...pts, pts[0]])
-        }
+      for (const poly of polys) for (const ring of poly) {
+        const l = draw(ring, lift)
+        if (l.length) out.push(l)
+      }
     }
     return out
   }, [pick, regions, model, design, overFur])
+  // An eye's outline runs along its edge, where the fur would hide it: draw it over the fur.
+  const eyeOverFur = overFur && pick?.target.kind === 'eye'
   return (
     <>
       {lines.map((pts, i) => (
-        <Line key={i} points={pts} color="#ff7a1a" lineWidth={2.5} />
+        <Line key={i} points={pts} color="#ff7a1a" lineWidth={2.5} depthTest={!eyeOverFur} renderOrder={eyeOverFur ? 10 : 0} />
       ))}
     </>
   )

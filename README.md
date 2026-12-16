@@ -55,9 +55,9 @@ see the flat colours and seam lines.
 
 **Click to set colour and pile.** In the Fur view, click any part of the head to set its colour
 and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair or the
-neck. Clicking an eye sets the colour of the part you clicked (white, iris or pupil, and the
-socket wall of follow-me eyes; switch parts in the card); with a different colour per eye, each
-iris is set on its own. A card opens with a colour picker, the colours already on the head as swatches, and a pile
+neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
+and the socket wall of follow-me eyes; switch parts in the card). Turn on *Different colour per
+eye* right there to give the clicked eye its own iris colour. A card opens with a colour picker, the colours already on the head as swatches, and a pile
 slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
 **This piece** (on both sides unless *Both sides* is off), the **whole marking** it belongs to, or
 **all base fur** (the head's base colour and pile). Ears change on both ears. Pieces given their
