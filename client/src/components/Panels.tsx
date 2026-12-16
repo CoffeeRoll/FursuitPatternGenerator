@@ -740,18 +740,25 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
         return
       }
       if (r.moved === 0 && r.spacing === 0) {
-        showToast(r.reached ? 'The eye openings are already lined up.' : 'Could not find a better place for the eye openings.')
+        showToast(
+          r.reached
+            ? 'The eye openings are already lined up.'
+            : r.crowded
+              ? 'The eyes can’t be lined up without pulling the openings onto the muzzle or into each other. Try smaller eyes, or move the wearer instead.'
+              : 'Could not find a better place for the eye openings.',
+        )
         return
       }
       checkpoint()
       const p = r.params
       setParams({ eyeHeight: p.eyeHeight, eyeSpacing: p.eyeSpacing, muzzleVertical: p.muzzleVertical, cheekHeight: p.cheekHeight })
-      const what = mode === 'face' ? 'face' : 'eyes'
+      const what = r.mode === 'face' ? 'face' : 'eyes'
       const parts: string[] = []
       if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
       if (r.spacing) parts.push(`${parts.length ? 'and set' : 'Set'} the eyes ${mmText(Math.abs(r.spacing))} ${r.spacing < 0 ? 'closer together' : 'further apart'}`)
       let msg = `${parts.join(' ')}.`
-      msg += r.reached ? ' The wearer sees straight ahead now.' : ' The wearer still can’t see straight ahead; try larger eyes or moving the face.'
+      if (mode === 'face' && r.mode === 'eyes') msg += ' Moving the whole face would have crowded the eyes onto the muzzle, so only the eyes moved.'
+      msg += r.reached ? ' The wearer sees straight ahead now.' : ' The wearer still can’t see straight ahead; try larger eyes or moving the wearer.'
       if (r.limited) msg += ' A slider limit held it back.'
       showToast(msg)
     } catch (e) {

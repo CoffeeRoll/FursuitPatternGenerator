@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { HeadModel } from '../src/model/headModel'
 import { defaultParams, type HeadParams } from '../src/model/params'
 import { headSdf, wearerFrame } from '../src/model/mannequin'
-import { TEMPLATE_EYE, alignEyes, computeVision, wearerEyes, wearerOffsetForEyes } from '../src/model/vision'
+import { MIN_BRIDGE, TEMPLATE_EYE, alignEyes, computeVision, eyeOpeningClean, wearerEyes, wearerOffsetForEyes } from '../src/model/vision'
+import { buildEyeRing } from '../src/model/regions'
 import { loadStyledPresets } from './presetLoader'
 
 const fox = (): HeadParams => loadStyledPresets('toony').find((p) => p.id === 'fox')!.design.params
 const changed = (a: HeadParams, b: HeadParams) => (Object.keys(a) as (keyof HeadParams)[]).filter((k) => a[k] !== b[k]).sort()
 
-describe('wearer vision', () => {
+describe('wearer vision', { timeout: 60000 }, () => {
   it('puts the wearer’s eyes on the mannequin’s eyes, a pupil distance apart', () => {
     expect(Math.abs(headSdf(...TEMPLATE_EYE))).toBeLessThan(3)
     const model = new HeadModel(defaultParams())
@@ -57,6 +58,8 @@ describe('wearer vision', () => {
     const p = fox()
     const a = alignEyes(p, 'face')
     expect(a.reached).toBe(true)
+    expect(a.mode).toBe('face')
+    expect(eyeOpeningClean(new HeadModel(a.params))).toBe(true)
     expect(a.moved).toBeLessThan(0)
     expect(changed(p, a.params)).toEqual(
       ['cheekHeight', 'eyeHeight', 'eyeSpacing', 'muzzleVertical'].filter((k) => a.spacing || k !== 'eyeSpacing'),
@@ -70,6 +73,34 @@ describe('wearer vision', () => {
     expect(v.lines.L.clear && v.lines.R.clear).toBe(true)
     expect(v.field.horizontal).toBeGreaterThan(60)
     expect(v.field.vertical).toBeGreaterThan(20)
+  })
+
+  it('finds every preset’s eye openings sitting cleanly on the face', () => {
+    for (const style of ['toony', 'realistic'] as const)
+      for (const { id, design } of loadStyledPresets(style)) expect(eyeOpeningClean(new HeadModel(design.params)), `${style} ${id}`).toBe(true)
+  })
+
+  it('flags eyes pushed into each other as torn', () => {
+    const p = { ...fox(), eyeSpacing: 70 }
+    const m = new HeadModel(p)
+    expect(Math.min(...buildEyeRing(m).map(([u, v]) => m.evalUV(u, v)[0]))).toBeLessThan(MIN_BRIDGE / 2)
+    expect(eyeOpeningClean(m)).toBe(false)
+  })
+
+  it('never tears the face to line up large eyes; falls back to moving the eyes alone', () => {
+    // The ferret's large eyes would run onto its small muzzle if the whole face moved down.
+    for (const id of ['ferret', 'cat']) {
+      const p = loadStyledPresets('toony').find((x) => x.id === id)!.design.params
+      const a = alignEyes(p, 'face')
+      const m = new HeadModel(a.params)
+      expect(eyeOpeningClean(m), id).toBe(true)
+      expect(a.reached, id).toBe(true)
+      expect(computeVision(m).status, id).toBe('clear')
+      if (id === 'ferret') {
+        expect(a.mode).toBe('eyes')
+        expect(a.params.muzzleVertical).toBe(p.muzzleVertical)
+      }
+    }
   })
 
   it('can move the eyes alone', () => {

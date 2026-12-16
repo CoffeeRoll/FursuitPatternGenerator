@@ -233,6 +233,8 @@ export type AlignMode = 'face' | 'eyes'
 const FACE_KEYS = ['eyeHeight', 'muzzleVertical', 'cheekHeight'] as const
 
 export interface EyeAlignment {
+  /** What was moved: 'face' can fall back to 'eyes' when moving the whole face cannot do it cleanly. */
+  mode: AlignMode
   params: HeadParams
   /** How far the openings moved up (mm, + up) and how much the eye spacing changed (mm). */
   moved: number
@@ -241,6 +243,11 @@ export interface EyeAlignment {
   reached: boolean
   /** True when a slider's limit held the change back. */
   limited: boolean
+  /**
+   * True when every way of lining up the openings that was tried would pull them onto the
+   * muzzle or into each other (eyes too large for the face): nothing is changed then.
+   */
+  crowded: boolean
 }
 
 function bounded(key: keyof HeadParams, v: number): number {
@@ -260,10 +267,43 @@ function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number): 
   return { params: p, limited }
 }
 
+/** Narrowest the bridge between the two eye openings may get (mm, front view, half of it each side). */
+export const MIN_BRIDGE = 20
+
+/** How much longer than the eye's own outline an opening may be on the head before it counts as torn. */
+const OUTLINE_STRETCH = 1.1
+
+/**
+ * True when the eye opening sits cleanly on the face: it stays clear of the centre line
+ * (a bridge between the eyes) and its outline on the head is about as long as the eye shape's.
+ * Eyes pushed too close together or onto the side of a small muzzle fail: the opening
+ * folds over the surface and the two openings run into each other.
+ */
+export function eyeOpeningClean(model: HeadModel, ring: Ring = buildEyeRing(model)): boolean {
+  const pts = ring.map(([u, v]) => model.evalUV(u, v))
+  let onHead = 0
+  for (let i = 0; i < pts.length; i++) {
+    if (pts[i][0] < MIN_BRIDGE / 2) return false
+    const q = pts[(i + 1) % pts.length]
+    onHead += Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1], q[2] - pts[i][2])
+  }
+  const { a, b } = model.eye
+  let shape = 0
+  const n = 180
+  let prev = model.eyeShape(0)
+  for (let i = 1; i <= n; i++) {
+    const s = model.eyeShape((2 * Math.PI * i) / n)
+    shape += Math.hypot((s[0] - prev[0]) * a, (s[1] - prev[1]) * b)
+    prev = s
+  }
+  return onHead <= shape * OUTLINE_STRETCH
+}
+
 /** Sight lines in a small fan around straight ahead (both eyes) that get out; straight ahead counts most. */
 const FAN = [-8, -4, 0, 4, 8]
-function sightScore(model: HeadModel): { score: number; ahead: boolean } {
-  const opening = leftOpening(model, buildEyeRing(model))
+function sightScore(model: HeadModel): { score: number; ahead: boolean; clean: boolean } {
+  const ring = buildEyeRing(model)
+  const opening = leftOpening(model, ring)
   const eyes = wearerEyes(model)
   let score = 0
   let ahead = true
@@ -277,7 +317,7 @@ function sightScore(model: HeadModel): { score: number; ahead: boolean } {
         else if (w > 1) ahead = false
       }
     }
-  return { score, ahead }
+  return { score, ahead, clean: eyeOpeningClean(model, ring) }
 }
 
 /** Where to start: centre the openings on the wearer's eyes, and bring their inner edges past them. */
@@ -301,9 +341,17 @@ function firstGuess(model: HeadModel): { dy: number; ds: number } {
  * sight around straight ahead, the smallest change among equals.
  */
 export function alignEyes(params: HeadParams, mode: AlignMode = 'face'): EyeAlignment {
+  const r = searchAlignment(params, mode)
+  if (r.reached || mode === 'eyes') return r
+  // Moving the whole face can crowd large eyes onto a small muzzle; the eyes alone may still go.
+  const eyes = searchAlignment(params, 'eyes')
+  return eyes.reached ? eyes : r
+}
+
+function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
   const start = sightScore(new HeadModel(params))
   const g = firstGuess(new HeadModel(params))
-  type Try = { dy: number; ds: number; score: number; ahead: boolean; params: HeadParams; limited: boolean }
+  type Try = { dy: number; ds: number; score: number; ahead: boolean; clean: boolean; params: HeadParams; limited: boolean }
   const tried = new Map<string, Try>()
   const attempt = (dy: number, ds: number): Try => {
     dy = Math.round(dy)
@@ -318,11 +366,17 @@ export function alignEyes(params: HeadParams, mode: AlignMode = 'face'): EyeAlig
     return t
   }
   const cost = (t: Try) => Math.abs(t.dy) + Math.abs(t.ds) / 2
-  const better = (a: Try, b: Try) => (a.ahead !== b.ahead ? a.ahead : a.score !== b.score ? a.score > b.score : cost(a) < cost(b))
-  let best = attempt(0, 0)
+  // A torn opening never wins; then a clear view straight ahead, a wider fan, a smaller change.
+  const better = (a: Try, b: Try) =>
+    a.clean !== b.clean ? a.clean : a.ahead !== b.ahead ? a.ahead : a.score !== b.score ? a.score > b.score : cost(a) < cost(b)
+  const start0 = attempt(0, 0)
+  let best = start0
+  // Spacings: the first guess's (narrower when the inner edges are outside the wearer's eyes),
+  // either side of it, unchanged, and wider (to keep large eyes off a small muzzle).
+  const spacings = [...new Set([g.ds - 12, g.ds, g.ds + 12, 0, 12, 24].map((d) => Math.round(d / 2) * 2))]
   for (const dy of [-12, -6, 0, 6, 12])
-    for (const ds of [-12, 0, 12]) {
-      const t = attempt(g.dy + dy, Math.min(0, g.ds) + ds)
+    for (const ds of spacings) {
+      const t = attempt(g.dy + dy, ds)
       if (better(t, best)) best = t
     }
   // Refine around the best.
@@ -331,7 +385,10 @@ export function alignEyes(params: HeadParams, mode: AlignMode = 'face'): EyeAlig
       const t = attempt(best.dy + dy, best.ds + ds)
       if (better(t, best)) best = t
     }
-  return { params: best.params, moved: best.dy, spacing: best.ds, reached: best.ahead, limited: best.limited }
+  // No clean way to do it: leave the head as it is.
+  const crowded = !best.clean
+  if (crowded) best = start0
+  return { mode, params: best.params, moved: best.dy, spacing: best.ds, reached: best.ahead && best.clean, limited: best.limited, crowded }
 }
 
 /** The wearer offset that brings the wearer's eyes level with the middle of the eye openings. */

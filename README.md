@@ -84,7 +84,10 @@ blocks the view. **Line up the eyes** fixes it, moving either:
   them there; higher needs room above their head (the fit check will say).
 
 Face and Eyes only also bring the eyes closer together when the openings' inner edges are outside
-the wearer's eyes, and pick the change that gives the widest clear view straight ahead. With
+the wearer's eyes, and pick the change that gives the widest clear view straight ahead. They never
+pull an opening onto the muzzle or into the other eye (a bridge of at least 20 mm is kept between
+them): when moving the whole face would do that to large eyes, as on the toony ferret and otter,
+only the eyes move, and if nothing works the head is left as it is and the message says why. With
 **Wearer** on, the straight-ahead sight lines are drawn in green (out through an opening) or red
 (stopped by the foam). The **Eyes** camera looks out of the head from between the wearer's eyes,
 with the eyes drawn as faint mesh; drag to look around. The check only looks through the eye
@@ -337,7 +340,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   A clear line that enters the head again further out is marked as the wearer's own head in view.
   The map samples ±80° by ±60° every 4°. Line up the eyes searches a few face heights and eye
   spacings around a first guess and keeps the one with the most clear lines in a small fan around
-  straight ahead, the smallest change among equals.
+  straight ahead, the smallest change among equals. A candidate is thrown out when an eye opening
+  comes within 10 mm of the centre line or its outline on the head is over 10% longer than the eye
+  shape's (the opening has folded over the surface).
 * **Lower taper** narrows the head below the cheeks, most strongly just above the neck opening, so
   the base doesn't flare out at the bottom. Above about 0.5 it also lifts the underside of the head
   toward the chin. **Cheek definition** sharpens the blend between the cheek pads and the head;
