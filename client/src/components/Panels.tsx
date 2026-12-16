@@ -836,13 +836,18 @@ function visionHeadline(v: VisionReport): string {
 }
 
 const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: string }[] = [
+  {
+    value: 'headroom',
+    label: 'Head room',
+    title: 'Make the head taller above the face so the wearer sits higher; the face keeps its shape and proportions',
+  },
   { value: 'face', label: 'Face', title: 'Move the eyes, muzzle and cheeks together, so the face keeps its look' },
   { value: 'eyes', label: 'Eyes only', title: 'Move only the eye openings' },
   { value: 'wearer', label: 'Wearer', title: 'Move the wearer up or down inside the head instead (with padding)' },
 ]
 
 function EyesSection({ fit }: { fit: FitReport | null }) {
-  const [mode, setMode] = useState<AlignMode | 'wearer'>('face')
+  const [mode, setMode] = useState<AlignMode | 'wearer'>('headroom')
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
   const setParams = useStore((s) => s.setParams)
@@ -874,11 +879,13 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
         showToast('The head changed while lining up the eyes. Try again.')
         return
       }
-      if (r.moved === 0 && r.spacing === 0) {
+      if (r.moved === 0 && r.spacing === 0 && r.taller === 0) {
         showToast(
           r.reached
             ? 'The eye openings are already lined up.'
-            : r.crowded
+            : r.mode === 'headroom' && v.offset.y < 0
+              ? 'The eye openings are below your eyes, so more head room would not help. Line up by moving the face or the wearer instead.'
+              : r.crowded
               ? 'The eyes can’t be lined up without pulling the openings onto the muzzle or into each other. Try smaller eyes, or move the wearer instead.'
               : 'Could not find a better place for the eye openings.',
         )
@@ -886,11 +893,19 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
       }
       checkpoint()
       const p = r.params
-      setParams({ eyeHeight: p.eyeHeight, eyeSpacing: p.eyeSpacing, muzzleVertical: p.muzzleVertical, cheekHeight: p.cheekHeight })
+      setParams({
+        eyeHeight: p.eyeHeight,
+        eyeSpacing: p.eyeSpacing,
+        muzzleVertical: p.muzzleVertical,
+        cheekHeight: p.cheekHeight,
+        headHeight: p.headHeight,
+      })
       for (const b of r.blaze) updateMarking(b.id, { size: b.size })
       const what = r.mode === 'face' ? 'face' : 'eyes'
       const parts: string[] = []
-      if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
+      if (r.mode === 'headroom') {
+        if (r.taller) parts.push(`Made the head ${mmText(r.taller)} taller above the face, so the wearer sits ${mmText(r.taller)} higher`)
+      } else if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
       if (r.spacing) parts.push(`${parts.length ? 'and set' : 'Set'} the eyes ${mmText(Math.abs(r.spacing))} ${r.spacing < 0 ? 'closer together' : 'further apart'}`)
       let msg = `${parts.join(' ')}.`
       if (r.blaze.length) {
@@ -937,7 +952,9 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
           <p className="muted small">
             Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the
             openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as
-            in the mouth; this check only looks through the eye openings. Turn on “Wearer” to see the sight lines, or pick
+            in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face
+            so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead.
+            Turn on “Wearer” to see the sight lines, or pick
             the “Eyes” camera to look out as the wearer. Undo (Ctrl+Z) puts the old shape back.
           </p>
         </div>

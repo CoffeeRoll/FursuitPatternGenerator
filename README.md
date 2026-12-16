@@ -102,16 +102,21 @@ mannequin's eyes through the foam and says whether each eye sees straight ahead 
 opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
 clear view is. A map of the wearer's field of view shows where they see out with both eyes or
 one, where their own head (the muzzle or cheeks) is in the way further out, and where the foam
-blocks the view. **Line up the eyes** fixes it, moving either:
+blocks the view. **Line up the eyes** fixes it, in one of four ways:
 
-* **Face**: the eyes, muzzle and cheeks together, so the face keeps its look (the forehead or chin
-  gets a little longer). This is usually the one to use: on many heads the muzzle, not only the
-  eyes, sits in front of the wearer's eyes.
+* **Head room** (the default): the head grows taller above the face, so the wearer, who sits under
+  the top, rises until their eyes meet the openings. The face keeps its shape and proportions; the
+  head gets a taller crown (on the presets, 12 to 46 mm). It only ever adds room, so it can't help
+  when the openings are below the wearer's eyes. Of the ways that see straight ahead with nearly
+  the widest view, it keeps the one that changes the eye spacing least.
+* **Face**: the eyes, muzzle and cheeks together. Most heads have their openings well above the
+  wearer's eyes, so this pulls the face down toward the chin, and the eyes closer together: the
+  face can look squashed.
 * **Eyes only**: just the eye openings.
 * **Wearer**: the wearer up or down inside the head instead. Lower needs padding on top to hold
   them there; higher needs room above their head (the fit check will say).
 
-Face and Eyes only also bring the eyes closer together when the openings' inner edges are outside
+Head room, Face and Eyes only also bring the eyes closer together when the openings' inner edges are outside
 the wearer's eyes, and pick the change that gives the widest clear view straight ahead. They never
 pull an opening onto the muzzle or into the other eye (a bridge of at least 20 mm is kept between
 them): when moving the whole face would do that to large eyes, as on the toony ferret and otter,
@@ -421,7 +426,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   A clear line that enters the head again further out is marked as the wearer's own head in view.
   The map samples ±80° by ±60° every 4°. Line up the eyes searches a few face heights and eye
   spacings around a first guess and keeps the one with the most clear lines in a small fan around
-  straight ahead, the smallest change among equals. A candidate is thrown out when an eye opening
+  straight ahead, the smallest change among equals (Head room: the smallest spacing change among
+  those within 80% of the best). Head room grows *Height* by the shift and moves the eyes, muzzle
+  and cheeks down by half of it, since the head grows evenly about its middle. A candidate is thrown out when an eye opening
   comes within 10 mm of the centre line or its outline on the head is over 10% longer than the eye
   shape's (the opening has folded over the surface).
 * **Lower taper** narrows the head below the cheeks, most strongly just above the neck opening, so
