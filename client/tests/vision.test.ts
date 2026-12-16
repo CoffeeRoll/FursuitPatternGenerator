@@ -16,6 +16,7 @@ import {
 } from '../src/model/vision'
 import { buildEyeRing, stripeSize, stripeWidth } from '../src/model/regions'
 import { loadStyledPresets } from './presetLoader'
+import { clearanceFor } from '../src/model/scaleToFit'
 
 const fox = (): HeadParams => loadStyledPresets('toony').find((p) => p.id === 'fox')!.design.params
 const changed = (a: HeadParams, b: HeadParams) => (Object.keys(a) as (keyof HeadParams)[]).filter((k) => a[k] !== b[k]).sort()
@@ -84,6 +85,49 @@ describe('wearer vision', { timeout: 60000 }, () => {
     expect(v.lines.L.clear && v.lines.R.clear).toBe(true)
     expect(v.field.horizontal).toBeGreaterThan(60)
     expect(v.field.vertical).toBeGreaterThan(20)
+  })
+
+  it('lines the eyes up with more head room, leaving the face as it is', () => {
+    const p = fox()
+    const a = alignEyes(p, 'headroom')
+    expect(a.mode).toBe('headroom')
+    expect(a.reached).toBe(true)
+    // The head grows taller; the face moves down by half of that, so the chin and jaw keep their
+    // place on the face and all the new height is above it.
+    expect(a.taller).toBeGreaterThan(10)
+    expect(a.params.headHeight - p.headHeight).toBe(a.taller)
+    for (const k of ['eyeHeight', 'muzzleVertical', 'cheekHeight'] as const) expect(a.params[k] - p[k]).toBeCloseTo(-a.taller / 2, 6)
+    for (const k of changed(p, a.params)) expect(['headHeight', 'eyeHeight', 'muzzleVertical', 'cheekHeight', 'eyeSpacing']).toContain(k)
+    const before = new HeadModel(p)
+    const after = new HeadModel(a.params)
+    // The wearer rises with the top of the head, by about as much as it grew.
+    expect(after.wearerHead().center[1] - before.wearerHead().center[1]).toBeCloseTo(a.taller / 2, -1)
+    const v = computeVision(after)
+    expect(v.status).toBe('clear')
+    expect(Math.abs(v.offset.y)).toBeLessThan(15)
+    expect(eyeOpeningClean(after)).toBe(true)
+    // It keeps the eye spacing closer to the original than moving the face does.
+    expect(Math.abs(a.spacing)).toBeLessThanOrEqual(Math.abs(alignEyes(p, 'face').spacing))
+  })
+
+  it('gives every preset a clear view with more head room, without crowding the wearer', () => {
+    for (const style of ['toony', 'realistic'] as const)
+      for (const { id, design } of loadStyledPresets(style)) {
+        const a = alignEyes(design.params, 'headroom')
+        expect(a.reached, `${style} ${id}`).toBe(true)
+        expect(a.taller, `${style} ${id}`).toBeLessThanOrEqual(50)
+        expect(Math.abs(a.spacing), `${style} ${id}`).toBeLessThanOrEqual(32)
+        // The wearer keeps their room in the head.
+        expect(clearanceFor(a.params), `${style} ${id}`).toBeGreaterThanOrEqual(Math.min(clearanceFor(design.params), 12))
+      }
+  }, 600000)
+
+  it('never takes head room away: openings below the eyes are left to the other modes', () => {
+    const p = { ...fox(), wearerOffsetY: 70 }
+    expect(computeVision(new HeadModel(p)).offset.y).toBeLessThan(-10)
+    const a = alignEyes(p, 'headroom')
+    expect(a.taller).toBe(0)
+    expect(a.params.headHeight).toBe(p.headHeight)
   })
 
   it('finds every preset’s eye openings sitting cleanly on the face', () => {

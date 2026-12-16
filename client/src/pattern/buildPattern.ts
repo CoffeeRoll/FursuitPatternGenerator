@@ -1,6 +1,6 @@
 import polylabel from 'polylabel'
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
-import type { Design, Marking } from '../model/design'
+import { earParamsFor, earsDiffer, type Design, type Marking } from '../model/design'
 import { earTipFor } from '../render/featureGeometry'
 import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
@@ -529,8 +529,11 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const q = QUALITY[options.quality]
   const model = designHead(design)
   const regions = buildRegions(model, design)
-  // The ear pieces' base edge follows the head's curve where it is sewn on.
-  const ear = new EarModel(design.params).fitTo(model)
+  // The ear pieces' base edge follows the head's curve where it is sewn on. The right ear is
+  // built in the left ear's frame (from its own shape when it has one) and mirrored.
+  const ear = new EarModel(earParamsFor(design, 'left')).fitTo(model)
+  const ownRightEar = earsDiffer(design)
+  const earR = ownRightEar ? new EarModel(earParamsFor(design, 'right')).fitTo(model) : ear
   const warnings: string[] = []
   const hs = headSurface(model)
 
@@ -692,6 +695,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   // ---------------- ears
   const earInnerL: ParamSurface = { eval: (u, v) => ear.inner(u, v), orientation: 1 }
   const earOuterL: ParamSurface = { eval: (u, v) => ear.outer(u, v), orientation: -1 }
+  const earInnerR: ParamSurface = { eval: (u, v) => earR.inner(u, v), orientation: 1 }
+  const earOuterR: ParamSurface = { eval: (u, v) => earR.outer(u, v), orientation: -1 }
   const mirrorSurface = (sf: ParamSurface): ParamSurface => ({
     eval: (u, v) => {
       const p = sf.eval(-u, v)
@@ -711,11 +716,11 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const tipL = earTipFor(design, 'left')
   const tipR = earTipFor(design, 'right')
   const earSides: { side: 'left' | 'right' | 'both'; tip: Marking | undefined }[] =
-    tipL === tipR ? [{ side: 'both', tip: tipL }] : [{ side: 'left', tip: tipL }, { side: 'right', tip: tipR }]
+    tipL === tipR && !ownRightEar ? [{ side: 'both', tip: tipL }] : [{ side: 'left', tip: tipL }, { side: 'right', tip: tipR }]
   for (const es of earSides) {
     const right = es.side === 'right'
-    const earInner = right ? mirrorSurface(earInnerL) : earInnerL
-    const earOuter = right ? mirrorSurface(earOuterL) : earOuterL
+    const earInner = right ? mirrorSurface(earInnerR) : earInnerL
+    const earOuter = right ? mirrorSurface(earOuterR) : earOuterL
     const tip = es.tip
     const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
     const innerTips = !!tip && tip.extent >= 0.5
@@ -846,23 +851,32 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       extraInfo: eyeInfo,
     })
   }
-  const earInsert = flatten(earInnerL, rect(0, 0.97))
-  if (earInsert) {
+  const insertSides: { side: 'both' | 'left' | 'right'; surface: ParamSurface }[] = ownRightEar
+    ? [
+        { side: 'left', surface: earInnerL },
+        { side: 'right', surface: mirrorSurface(earInnerR) },
+      ]
+    : [{ side: 'both', surface: earInnerL }]
+  for (const is of insertSides) {
+    const earInsert = flatten(is.surface, rect(0, 0.97))
+    if (!earInsert) continue
+    const both = is.side === 'both'
+    const sideKey = both ? '' : is.side === 'right' ? 'R' : 'L'
     works.push({
-      key: 'template:earInsert',
-      baseKey: 'template:earInsert',
+      key: `template:earInsert${sideKey}`,
+      baseKey: `template:earInsert${sideKey}`,
       group: 'template',
-      surfaceId: 'earInsert',
-      name: 'Ear insert',
+      surfaceId: `earInsert${sideKey}`,
+      name: 'Ear insert' + (both ? '' : ` (${is.side})`),
       material: 'Foam / plastic canvas',
       color: '#e8d36a',
-      quantity: 2,
-      mirrored: true,
+      quantity: both ? 2 : 1,
+      mirrored: both,
       seamAllowance: 0,
       ...earInsert,
       furDir: null,
       opening: () => '',
-      side: 'L',
+      side: is.side === 'right' ? 'R' : 'L',
     })
   }
 
@@ -912,8 +926,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const pieces: PatternPiece[] = []
   const shapes: PieceShape[] = []
   const earT = ear.transform(model)
+  const earRT = earR.transform(model)
   for (const w of works) {
-    shapes.push(pieceShape(w, earT))
+    shapes.push(pieceShape(w, earT, earRT))
     const idx = index.get(groupSurface(w.group, w.surfaceId))!
     const uv = w.flat.uv
     const P2 = (i: number): [number, number] => [uv[2 * i], uv[2 * i + 1]]
@@ -1161,14 +1176,15 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
 }
 
 /** A piece's triangles on the head. Ear pieces are made in the ear's own frame: place them. */
-function pieceShape(w: Work, earT: (p: Vec3) => Vec3): PieceShape {
+function pieceShape(w: Work, earT: (p: Vec3) => Vec3, earRT: (p: Vec3) => Vec3): PieceShape {
   const P = w.pm.mesh.positions
   const ear = w.surfaceId.startsWith('ear')
-  const right = w.surfaceId === 'earR'
+  // Right-ear pieces are mirrored right-ear surfaces: place them with the right ear's own frame.
+  const right = w.surfaceId.endsWith('R') && ear
   const place = (p: Vec3): Vec3 => {
     if (!ear) return p
     if (!right) return earT(p)
-    const q = earT([-p[0], p[1], p[2]])
+    const q = earRT([-p[0], p[1], p[2]])
     return [-q[0], q[1], q[2]]
   }
   const positions = new Float32Array(P.length * 3)

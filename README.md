@@ -51,7 +51,7 @@ sliders that make the most difference between them.
 
 The 3D view renders the head with fur: **Fluffy** (on by default in Fur view) is a quick preview
 that follows every slider; **Realistic** draws individual hair strands and refines the picture over
-many frames while the view is still. Moving the camera or editing the design shows a lighter
+a few passes while the view is still. Moving the camera or editing the design shows a lighter
 preview, and refining starts again once you stop. Pick Draft (75,000 strands), Standard (150,000)
 or High (300,000) in the panel that appears, and **Save image** to download a PNG. It is meant to
 give an idea of the finished head, not a photo: on a typical graphics card a Standard render takes
@@ -102,16 +102,21 @@ mannequin's eyes through the foam and says whether each eye sees straight ahead 
 opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
 clear view is. A map of the wearer's field of view shows where they see out with both eyes or
 one, where their own head (the muzzle or cheeks) is in the way further out, and where the foam
-blocks the view. **Line up the eyes** fixes it, moving either:
+blocks the view. **Line up the eyes** fixes it, in one of four ways:
 
-* **Face**: the eyes, muzzle and cheeks together, so the face keeps its look (the forehead or chin
-  gets a little longer). This is usually the one to use: on many heads the muzzle, not only the
-  eyes, sits in front of the wearer's eyes.
+* **Head room** (the default): the head grows taller above the face, so the wearer, who sits under
+  the top, rises until their eyes meet the openings. The face keeps its shape and proportions; the
+  head gets a taller crown (on the presets, 12 to 46 mm). It only ever adds room, so it can't help
+  when the openings are below the wearer's eyes. Of the ways that see straight ahead with nearly
+  the widest view, it keeps the one that changes the eye spacing least.
+* **Face**: the eyes, muzzle and cheeks together. Most heads have their openings well above the
+  wearer's eyes, so this pulls the face down toward the chin, and the eyes closer together: the
+  face can look squashed.
 * **Eyes only**: just the eye openings.
 * **Wearer**: the wearer up or down inside the head instead. Lower needs padding on top to hold
   them there; higher needs room above their head (the fit check will say).
 
-Face and Eyes only also bring the eyes closer together when the openings' inner edges are outside
+Head room, Face and Eyes only also bring the eyes closer together when the openings' inner edges are outside
 the wearer's eyes, and pick the change that gives the widest clear view straight ahead. They never
 pull an opening onto the muzzle or into the other eye (a bridge of at least 20 mm is kept between
 them): when moving the whole face would do that to large eyes, as on the toony ferret and otter,
@@ -176,6 +181,18 @@ Features (Features tab):
   their fur; where the ears sit and how they tilt stay as they are. The sliders below fine-tune it,
   and *Ear fur* and *Inner ear fluff* set the ears' pile (reset either to use the head's pile). The
   ear pieces carry that pile on the pattern.
+* **Ear shapes.** Below the styles, an ear shape editor shows both ears flat, as seen from the
+  front, with handles to drag: the tip sideways to lean it toward the outer edge or the middle of
+  the head (and up or down for the ear's height), each edge sideways to bow it out or curve it in
+  and up or down for where it curves most, and a diamond to drag into either edge to cut a notch
+  (*Exact values* has the same as sliders). The base never changes, so the ear still sits flush on
+  the head. A style resets the lean and curves but keeps a notch.
+* **Different ears.** Set *Ears* to *Different* to give the right ear its own shape and angles
+  (a shorter ear, a drooping one, a notch on one side only). *Editing* picks the ear the styles and
+  sliders change; in the editor each ear has its own handles. Spread and front/back stay shared.
+  The 3D view, the printed ears and the pattern follow each ear: different ears are cut as
+  separate left and right pieces (ear backs, inner ears and ear inserts), and Scale to fit scales
+  both. *Matching* goes back to mirrored ears, keeping the ear you were editing.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
   onto the shoulders, chest and back. It is shaped to the wearer from the Fit tab: from the edge of
   the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to
@@ -362,13 +379,16 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    lighting with a white primary and a tinted secondary highlight, darkening toward the roots
    (light reaches less deep into the coat), soft shading from the head on the side away from each
    light, a shadow map of the head and ears from the key light, and some light through the tips
-   when back-lit. Strands are thinner than a pixel, so the picture is the average of many passes,
-   each with the camera nudged by a fraction of a pixel (Halton sequence), accumulated in a
-   half-float buffer: that gives smooth coverage instead of aliased lines. The strands are split
+   when back-lit. Strands are thinner than a pixel, so the picture is the average of a few
+   multisampled passes (4, or 8 on High), each with the camera nudged by a fraction of a pixel
+   (Halton sequence), accumulated in a half-float buffer: that gives smooth coverage instead of
+   aliased lines. The first pass does most of the work. The strands are split
    into chunks of 10,000, and each frame draws only as many chunks as fit in about 30 ms (adjusted
    to the frame rate), so on a slow GPU a pass may take several frames and the page keeps
    responding, while a fast GPU does up to 8 passes in one frame. The view
-   is only redrawn when something changes (camera, design, refining), not every frame.
+   is only redrawn when something changes (camera, design, refining), not every frame. Refining
+   starts once the camera stops; the last, invisible fraction of a pixel of the orbit's damped
+   glide counts as stopped, so it does not hold refining off.
    While the design is being edited, and until the new strands arrive, the first 40,000 strands
    are drawn straight to the screen and refining waits.
 8. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
@@ -418,7 +438,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   A clear line that enters the head again further out is marked as the wearer's own head in view.
   The map samples ±80° by ±60° every 4°. Line up the eyes searches a few face heights and eye
   spacings around a first guess and keeps the one with the most clear lines in a small fan around
-  straight ahead, the smallest change among equals. A candidate is thrown out when an eye opening
+  straight ahead, the smallest change among equals (Head room: the smallest spacing change among
+  those within 80% of the best). Head room grows *Height* by the shift and moves the eyes, muzzle
+  and cheeks down by half of it, since the head grows evenly about its middle. A candidate is thrown out when an eye opening
   comes within 10 mm of the centre line or its outline on the head is over 10% longer than the eye
   shape's (the opening has folded over the surface).
 * **Lower taper** narrows the head below the cheeks, most strongly just above the neck opening, so

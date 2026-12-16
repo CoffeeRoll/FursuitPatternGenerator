@@ -84,6 +84,51 @@ export interface EarFur {
   inner: number | null
 }
 
+/**
+ * What can differ between the two ears: the shape and the angles. Where the ears sit on the
+ * head (spread, front/back) is always the same on both sides.
+ */
+export const EAR_SIDE_KEYS = [
+  'earHeight',
+  'earWidth',
+  'earPointiness',
+  'earCup',
+  'earTipLean',
+  'earInnerCurve',
+  'earOuterCurve',
+  'earInnerPeak',
+  'earOuterPeak',
+  'earNotch',
+  'earNotchAt',
+  'earTiltOut',
+  'earTiltBack',
+  'earRotation',
+] as const satisfies readonly (keyof HeadParams)[]
+
+export type EarSideKey = (typeof EAR_SIDE_KEYS)[number]
+export type EarSideShape = Pick<HeadParams, EarSideKey>
+export type EarSide = 'left' | 'right'
+
+export function isEarSideKey(k: string): k is EarSideKey {
+  return (EAR_SIDE_KEYS as readonly string[]).includes(k)
+}
+
+/** The ear values of a set of parameters. */
+export function earSideShape(p: HeadParams): EarSideShape {
+  return Object.fromEntries(EAR_SIDE_KEYS.map((k) => [k, p[k]])) as EarSideShape
+}
+
+/** Parameters to build one ear from: the head's, with the right ear's own values when it has them. */
+export function earParamsFor(design: Pick<Design, 'params' | 'earRight'>, side: EarSide): HeadParams {
+  return side === 'right' && design.earRight ? { ...design.params, ...design.earRight } : design.params
+}
+
+/** True when the right ear is not the mirror image of the left one. */
+export function earsDiffer(design: Pick<Design, 'params' | 'earRight'>): boolean {
+  const r = design.earRight
+  return !!r && EAR_SIDE_KEYS.some((k) => Math.abs(r[k] - design.params[k]) > 1e-9)
+}
+
 export function defaultEarFur(): EarFur {
   return { back: null, inner: null }
 }
@@ -203,6 +248,8 @@ export interface Design {
   furLayout: FurLayout
   skirt: NeckSkirt
   earFur: EarFur
+  /** The right ear's own shape and angles; null = the mirror image of the left ear (the head's params). */
+  earRight: EarSideShape | null
   /** A hair puff sewn on top of the head. */
   hair: Hair
 }
@@ -305,7 +352,8 @@ export function isSymmetric(design: Design): boolean {
   return (
     design.markings.every((m) => !m.enabled || m.side === 'both') &&
     design.furLayout.seams.every((s) => s.mirror) &&
-    design.furLayout.fills.every((f) => f.mirror)
+    design.furLayout.fills.every((f) => f.mirror) &&
+    !earsDiffer(design)
   )
 }
 
@@ -338,6 +386,7 @@ export function defaultDesign(): Design {
     furLayout: defaultFurLayout(),
     skirt: defaultSkirt(),
     earFur: defaultEarFur(),
+    earRight: null,
     hair: defaultHair(),
   }
 }
@@ -424,12 +473,13 @@ export function sanitizeDesign(input: unknown): Design {
           }
         })
     : base.markings
+  const params = sanitizeDesignParams(src)
   return {
     version: DESIGN_VERSION,
     name: typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 80) : base.name,
     presetId: typeof src.presetId === 'string' ? src.presetId : undefined,
     baseStyle: src.baseStyle === 'toony' || src.baseStyle === 'realistic' ? src.baseStyle : undefined,
-    params: sanitizeDesignParams(src),
+    params,
     colors,
     features,
     fur,
@@ -437,8 +487,18 @@ export function sanitizeDesign(input: unknown): Design {
     furLayout: sanitizeFurLayout(src.furLayout),
     skirt: sanitizeSkirt(src.skirt),
     earFur: sanitizeEarFur(src.earFur),
+    earRight: sanitizeEarRight(src.earRight, params),
     hair: sanitizeHair(src.hair),
   }
+}
+
+/** The right ear's own values (missing ones taken from the left ear), clamped; null if it has none. */
+function sanitizeEarRight(input: unknown, params: HeadParams): EarSideShape | null {
+  if (!input || typeof input !== 'object') return null
+  const raw = input as Record<string, unknown>
+  const merged: Record<string, unknown> = { ...params }
+  for (const k of EAR_SIDE_KEYS) if (finite(raw[k])) merged[k] = raw[k]
+  return earSideShape(sanitizeParams(merged))
 }
 
 export function sanitizeSkirt(input: unknown): NeckSkirt {

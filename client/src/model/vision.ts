@@ -227,8 +227,12 @@ export function computeVision(model: HeadModel, step = VISION_STEP): VisionRepor
   }
 }
 
-/** What moves to line the eye openings up: the whole face (eyes, muzzle and cheeks) or the eyes alone. */
-export type AlignMode = 'face' | 'eyes'
+/**
+ * What changes to line the eye openings up: the head grows taller above the face so the wearer
+ * sits higher (`headroom`: the face keeps its shape and place), or the whole face (eyes, muzzle
+ * and cheeks) or the eyes alone move.
+ */
+export type AlignMode = 'headroom' | 'face' | 'eyes'
 
 /** The sliders that move with the face, all heights in the front view. */
 const FACE_KEYS = ['eyeHeight', 'muzzleVertical', 'cheekHeight'] as const
@@ -237,9 +241,14 @@ export interface EyeAlignment {
   /** What was moved: 'face' can fall back to 'eyes' when moving the whole face cannot do it cleanly. */
   mode: AlignMode
   params: HeadParams
-  /** How far the openings moved up (mm, + up) and how much the eye spacing changed (mm). */
+  /**
+   * How far the openings moved up relative to the wearer's eyes (mm, + up), and how much the eye
+   * spacing changed (mm). With `headroom` the openings stay put on the face and the wearer rises:
+   * `moved` is minus that, and `taller` how much taller the head grew.
+   */
   moved: number
   spacing: number
+  taller: number
   /** True when both of the wearer's eyes see straight ahead afterwards. */
   reached: boolean
   /** True when a slider's limit held the change back. */
@@ -259,9 +268,23 @@ function bounded(key: keyof HeadParams, v: number): number {
 function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number): { params: HeadParams; limited: boolean } {
   const p = { ...params }
   let limited = false
-  for (const k of mode === 'face' ? FACE_KEYS : (['eyeHeight'] as const)) {
-    p[k] = bounded(k, params[k] + dy)
-    if (Math.abs(p[k] - (params[k] + dy)) > 0.01) limited = true
+  if (mode === 'headroom') {
+    // The head grows taller evenly about its middle: moving the face down by half of that keeps
+    // the chin and jaw where they were on the face and puts all of it above the eyes, where it
+    // lifts the wearer (who sits under the top). Only ever more room, never less.
+    const want = 2 * Math.round(Math.max(0, -dy) / 2)
+    p.headHeight = bounded('headHeight', params.headHeight + want)
+    const grew = p.headHeight - params.headHeight
+    if (Math.abs(grew - want) > 0.01) limited = true
+    for (const k of FACE_KEYS) {
+      p[k] = bounded(k, params[k] - grew / 2)
+      if (Math.abs(p[k] - (params[k] - grew / 2)) > 0.01) limited = true
+    }
+  } else {
+    for (const k of mode === 'face' ? FACE_KEYS : (['eyeHeight'] as const)) {
+      p[k] = bounded(k, params[k] + dy)
+      if (Math.abs(p[k] - (params[k] + dy)) > 0.01) limited = true
+    }
   }
   p.eyeSpacing = bounded('eyeSpacing', params.eyeSpacing + ds)
   if (Math.abs(p.eyeSpacing - (params.eyeSpacing + ds)) > 0.01) limited = true
@@ -429,11 +452,14 @@ export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: He
  */
 export function alignEyes(params: HeadParams, mode: AlignMode = 'face'): EyeAlignment {
   const r = searchAlignment(params, mode)
-  if (r.reached || mode === 'eyes') return r
+  if (r.reached || mode !== 'face') return r
   // Moving the whole face can crowd large eyes onto a small muzzle; the eyes alone may still go.
   const eyes = searchAlignment(params, 'eyes')
   return eyes.reached ? eyes : r
 }
+
+/** With more head room, a fan of sight this share of the best one is good enough to keep the eye spacing. */
+const NEAR_BEST = 0.8
 
 function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
   const start = sightScore(new HeadModel(params))
@@ -441,7 +467,8 @@ function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
   type Try = { dy: number; ds: number; score: number; ahead: boolean; clean: boolean; params: HeadParams; limited: boolean }
   const tried = new Map<string, Try>()
   const attempt = (dy: number, ds: number): Try => {
-    dy = Math.round(dy)
+    // More head room can only lift the wearer, which brings the openings down relative to them.
+    dy = mode === 'headroom' ? Math.min(0, Math.round(dy)) : Math.round(dy)
     ds = Math.round(ds / 2) * 2
     const key = `${dy},${ds}`
     const seen = tried.get(key)
@@ -472,10 +499,26 @@ function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
       const t = attempt(best.dy + dy, best.ds + ds)
       if (better(t, best)) best = t
     }
+  // More head room keeps the face as it is: of the ways that see straight ahead with nearly
+  // the best fan of sight, take the one that changes the eye spacing least (then the height).
+  if (mode === 'headroom' && best.ahead && best.clean) {
+    const good = [...tried.values()].filter((t) => t.ahead && t.clean && t.score >= best.score * NEAR_BEST)
+    good.sort((a, b) => Math.abs(a.ds) - Math.abs(b.ds) || Math.abs(a.dy) - Math.abs(b.dy))
+    best = good[0]
+  }
   // No clean way to do it: leave the head as it is.
   const crowded = !best.clean
   if (crowded) best = start0
-  return { mode, params: best.params, moved: best.dy, spacing: best.ds, reached: best.ahead && best.clean, limited: best.limited, crowded }
+  return {
+    mode,
+    params: best.params,
+    moved: best.dy,
+    spacing: best.ds,
+    taller: best.params.headHeight - params.headHeight,
+    reached: best.ahead && best.clean,
+    limited: best.limited,
+    crowded,
+  }
 }
 
 /** The wearer offset that brings the wearer's eyes level with the middle of the eye openings. */

@@ -1,5 +1,5 @@
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping'
-import type { Design } from '../model/design'
+import { earParamsFor, type Design } from '../model/design'
 import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
@@ -381,13 +381,14 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
 
   // ---- ears: solid, printed standing on their base
   if (settings.includeEars) {
-    // The base is shaped to the head's curve so the ear seats on it with no gap.
-    const ear = new EarModel(design.params).fitTo(model)
-    const local = earSolid(ear)
-    const T = ear.transform(model)
+    // The base is shaped to the head's curve so the ear seats on it with no gap. The right ear is
+    // built in the left ear's frame (from its own shape when it has one) and mirrored.
     const upright = ([x, y, z]: Vec3): Vec3 => [x, -z, y]
     const fromUpright = ([x, y, z]: Vec3): Vec3 => [x, z, -y]
     for (const side of ['left', 'right'] as const) {
+      const ear = new EarModel(earParamsFor(design, side)).fitTo(model)
+      const local = earSolid(ear, 24, ear.p.earNotch ? 60 : 30)
+      const T = ear.transform(model)
       const sideLocal = side === 'left' ? local : mirrorSolidX(local)
       const toWorld = (p: Vec3): Vec3 => {
         const q = fromUpright(p)

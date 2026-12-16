@@ -81,7 +81,7 @@ export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   const id = p.id
   if (p.group === 'foam') return 'foam'
   if (id === 'template:eye') return 'eye'
-  if (id === 'template:earInsert') return 'earInsert'
+  if (id.startsWith('template:earInsert')) return 'earInsert'
   if (/^template:(teeth|fang|tongueInsert)/.test(id)) return 'teeth'
   if (/^fur:(palate|mouthBed|mouthBack|tongue)/.test(id)) return 'mouth'
   if (id.startsWith('fur:ear')) return 'ear'
@@ -456,7 +456,12 @@ export function buildGuide(
       title: 'Make and attach the ears',
       text: [
         `Sew each Ear back to its Inner ear${ss.length ? ` along ${letters(ss)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`,
-        earInsert.length
+        ...(earInsert.length > 1
+          ? ['The left and right ears have different shapes: keep each piece with its own ear (the pieces are marked left and right).']
+          : []),
+        earInsert.length > 1
+          ? 'Cut the left and right Ear inserts from craft foam or plastic canvas and slide each into its own ear so it holds its shape.'
+          : earInsert.length
           ? 'Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.'
           : printed
             ? 'Slide the fur ears over the printed ears and glue them in place.'

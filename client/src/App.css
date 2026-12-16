@@ -423,6 +423,22 @@ select {
 .eye-canvas.dragging .eye-handle {
   cursor: grabbing;
 }
+.ear-sides .choice {
+  margin-bottom: 6px;
+}
+.ear-edit .eye-handle {
+  opacity: 0.85;
+}
+.ear-edit.editing .eye-handle {
+  opacity: 1;
+}
+.ear-editing-label {
+  fill: var(--accent);
+  font-weight: 600;
+}
+.ear-handle-notch {
+  stroke-width: 2;
+}
 .exact-values {
   margin: 2px 0 8px;
 }

@@ -75,6 +75,13 @@ export interface HeadParams {
   earWidth: number
   earPointiness: number
   earCup: number
+  earTipLean: number
+  earInnerCurve: number
+  earOuterCurve: number
+  earInnerPeak: number
+  earOuterPeak: number
+  earNotch: number
+  earNotchAt: number
   earSpread: number
   earPosition: number
   earTiltOut: number
@@ -193,6 +200,13 @@ export const PARAM_DEFS: ParamDef[] = [
   d('earWidth', 'Width', 'ears', 40, 170, 100, 1, 'mm'),
   d('earPointiness', 'Pointiness', 'ears', 0, 1, 0.6, 0.01),
   d('earCup', 'Cup depth', 'ears', 0, 1, 0.5, 0.01),
+  d('earTipLean', 'Tip lean', 'ears', -0.8, 0.8, 0, 0.01, undefined, 'Moves the tip toward the outer edge (+) or toward the middle of the head (−), as a fraction of half the ear’s width'),
+  d('earInnerCurve', 'Inner edge curve', 'ears', -0.6, 0.6, 0, 0.01, undefined, 'The edge nearer the middle of the head: + bows it out, − curves it in'),
+  d('earOuterCurve', 'Outer edge curve', 'ears', -0.6, 0.6, 0, 0.01, undefined, 'The edge farther from the middle of the head: + bows it out, − curves it in'),
+  d('earInnerPeak', 'Inner curve height', 'ears', 0.15, 0.85, 0.45, 0.01, undefined, 'Where the inner edge curves most, as a fraction of the ear’s height'),
+  d('earOuterPeak', 'Outer curve height', 'ears', 0.15, 0.85, 0.45, 0.01, undefined, 'Where the outer edge curves most, as a fraction of the ear’s height'),
+  d('earNotch', 'Notch', 'ears', -0.7, 0.7, 0, 0.01, undefined, 'A nick in the edge: + in the outer edge, − in the inner edge; how deep, as a fraction of the width there'),
+  d('earNotchAt', 'Notch height', 'ears', 0.15, 0.9, 0.6, 0.01, undefined, 'Where the notch is, as a fraction of the ear’s height'),
   d('earSpread', 'Spread', 'ears', 15, 140, 74, 1, 'mm', 'Distance of each ear from the centre line'),
   d('earPosition', 'Front / back', 'ears', -1, 1, -0.25, 0.01),
   d('earTiltOut', 'Tilt outward', 'ears', -20, 100, 18, 0.5, 'deg'),

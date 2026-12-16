@@ -31,6 +31,16 @@ export function scaleParams(params: HeadParams, s: number): { params: HeadParams
   return { params: out, limited }
 }
 
+/** Sizes among some values (such as the right ear's own shape) scaled by `s`, the same way as scaleParams. */
+export function scaleSizes<T extends Partial<HeadParams>>(values: T, s: number): T {
+  const out = { ...values }
+  for (const def of SCALED) {
+    const v = values[def.key]
+    if (typeof v === 'number') (out as Partial<HeadParams>)[def.key] = snap(v * s, def)
+  }
+  return out
+}
+
 /** Smallest gap between the foam and the wearer for these params (no fur or design needed). */
 export function clearanceFor(params: HeadParams): number {
   const model = new HeadModel(params)

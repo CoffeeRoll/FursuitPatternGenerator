@@ -1,26 +1,34 @@
 import { useMemo, useState } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
-import { MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
+import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
 import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
+import { scaleSizes } from '../model/scaleToFit'
 import { wearerOffsetForEyes, type AlignMode, type VisionMap, type VisionReport } from '../model/vision'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
-import { EAR_STYLES, activeEarStyle, earOutline, type EarStyle } from '../model/earStyles'
+import { EAR_STYLES, activeEarStyle, applyEarStyle, earOutline, type EarStyle } from '../model/earStyles'
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
+import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
+import { EAR_HANDLE_KEYS } from '../model/earModel'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
 
 function ParamSlider({ k }: { k: ParamKey }) {
   const def = PARAM_DEF_MAP[k]
-  const value = useStore((s) => s.design.params[k])
-  const setParam = useStore((s) => s.setParam)
+  // An ear's shape and angles edit the ear chosen in the ear controls while the ears differ.
+  const ear = isEarSideKey(k)
+  const side = useStore((s) => (ear && s.design.earRight ? s.earEdit : 'left'))
+  const value = useStore((s) => (ear && side === 'right' && s.design.earRight ? s.design.earRight[k as EarSideKey] : s.design.params[k]))
+  const setParamRaw = useStore((s) => s.setParam)
+  const setEarParams = useStore((s) => s.setEarParams)
+  const setParam = (key: ParamKey, v: number) => (ear ? setEarParams(side, { [key]: v }) : setParamRaw(key, v))
   const checkpoint = useStore((s) => s.checkpoint)
   return (
     <Slider
@@ -43,11 +51,13 @@ function ParamSlider({ k }: { k: ParamKey }) {
 
 /** Eye-shape values set by dragging in the eye shape editor (listed under "Exact values" there). */
 const EYE_HANDLE_KEYS: ParamKey[] = ['eyeInnerCorner', 'eyeOuterCorner', 'eyeUpperLid', 'eyeLowerLid', 'eyeUpperPeak', 'eyeLowerPeak']
+/** Values the editors' handles set, shown under "Exact values" instead of with the other sliders. */
+const HANDLE_KEYS: ParamKey[] = [...EYE_HANDLE_KEYS, ...EAR_HANDLE_KEYS]
 
 function GroupSliders({ group }: { group: ParamGroup }) {
   return (
     <>
-      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth' && !EYE_HANDLE_KEYS.includes(d.key)).map((d) => (
+      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth' && !HANDLE_KEYS.includes(d.key)).map((d) => (
         <ParamSlider key={d.key} k={d.key} />
       ))}
     </>
@@ -68,12 +78,28 @@ function EyeShapeSection() {
   )
 }
 
+function EarShapeSection() {
+  return (
+    <>
+      <EarShapeEditor />
+      <details className="exact-values">
+        <summary>Exact values</summary>
+        {EAR_HANDLE_KEYS.map((k) => (
+          <ParamSlider key={k} k={k} />
+        ))}
+      </details>
+    </>
+  )
+}
+
 export function ShapePanel() {
   return (
     <div className="panel">
       {PARAM_GROUPS.filter((g) => g.id !== 'fit' && g.id !== 'mouth').map((g, i) => (
         <Section key={g.id} title={g.label} defaultOpen={i < 2}>
+          {g.id === 'ears' && <EarSidePicker />}
           {g.id === 'ears' && <EarStylePicker />}
+          {g.id === 'ears' && <EarShapeSection />}
           {g.id === 'eyes' && <EyeShapeSection />}
           <GroupSliders group={g.id} />
           {g.id === 'ears' && <EarFurSliders />}
@@ -155,9 +181,10 @@ function tuft(outline: [number, number][], X: (x: number, s?: number) => number,
 function EarStylePicker() {
   const design = useStore((s) => s.design)
   const checkpoint = useStore((s) => s.checkpoint)
-  const setParams = useStore((s) => s.setParams)
-  const setEarFur = useStore((s) => s.setEarFur)
-  const active = activeEarStyle(design)
+  const editDesign = useStore((s) => s.editDesign)
+  const earEdit = useStore((s) => s.earEdit)
+  const side = design.earRight ? earEdit : 'left'
+  const active = activeEarStyle(design, side)
   return (
     <div className="ear-styles">
       <span className="choice-label">Ear style</span>
@@ -170,8 +197,7 @@ function EarStylePicker() {
             title={st.hint}
             onClick={() => {
               checkpoint()
-              setParams(st.shape)
-              setEarFur(st.fur)
+              editDesign((d) => applyEarStyle(d, st, side))
             }}
           >
             <EarPreview style={st} back={design.colors.earOuter} inner={design.colors.innerEar} />
@@ -179,7 +205,10 @@ function EarStylePicker() {
           </button>
         ))}
       </div>
-      <p className="muted small">Sets the ears' shape and fur; where they sit stays the same. Fine-tune with the sliders below.</p>
+      <p className="muted small">
+        Sets the {design.earRight ? `${side} ear's` : "ears'"} shape and the ear fur; where they sit and any notch stay the same.
+        Fine-tune below.
+      </p>
     </div>
   )
 }
@@ -727,7 +756,7 @@ function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
   const [target, setTarget] = useState(10)
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
-  const setParams = useStore((s) => s.setParams)
+  const editDesign = useStore((s) => s.editDesign)
   const showToast = useStore((s) => s.showToast)
   const run = async () => {
     const before = useStore.getState().design
@@ -744,7 +773,8 @@ function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
         return
       }
       checkpoint()
-      setParams(r.params)
+      // The right ear's own sizes (when it has them) scale with the head.
+      editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale) }))
       const parts = [`${pct > 0 ? 'Enlarged' : 'Shrunk'} the head by ${Math.abs(pct)}%: ${mmText(r.clearance)} of room now.`]
       if (!r.reached) parts.push(`${mmText(target)} is not reachable by scaling.`)
       if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => PARAM_DEF_MAP[k].label.toLowerCase()).join(', ')}.`)
@@ -836,13 +866,18 @@ function visionHeadline(v: VisionReport): string {
 }
 
 const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: string }[] = [
+  {
+    value: 'headroom',
+    label: 'Head room',
+    title: 'Make the head taller above the face so the wearer sits higher; the face keeps its shape and proportions',
+  },
   { value: 'face', label: 'Face', title: 'Move the eyes, muzzle and cheeks together, so the face keeps its look' },
   { value: 'eyes', label: 'Eyes only', title: 'Move only the eye openings' },
   { value: 'wearer', label: 'Wearer', title: 'Move the wearer up or down inside the head instead (with padding)' },
 ]
 
 function EyesSection({ fit }: { fit: FitReport | null }) {
-  const [mode, setMode] = useState<AlignMode | 'wearer'>('face')
+  const [mode, setMode] = useState<AlignMode | 'wearer'>('headroom')
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
   const setParams = useStore((s) => s.setParams)
@@ -874,11 +909,13 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
         showToast('The head changed while lining up the eyes. Try again.')
         return
       }
-      if (r.moved === 0 && r.spacing === 0) {
+      if (r.moved === 0 && r.spacing === 0 && r.taller === 0) {
         showToast(
           r.reached
             ? 'The eye openings are already lined up.'
-            : r.crowded
+            : r.mode === 'headroom' && v.offset.y < 0
+              ? 'The eye openings are below your eyes, so more head room would not help. Line up by moving the face or the wearer instead.'
+              : r.crowded
               ? 'The eyes can’t be lined up without pulling the openings onto the muzzle or into each other. Try smaller eyes, or move the wearer instead.'
               : 'Could not find a better place for the eye openings.',
         )
@@ -886,11 +923,19 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
       }
       checkpoint()
       const p = r.params
-      setParams({ eyeHeight: p.eyeHeight, eyeSpacing: p.eyeSpacing, muzzleVertical: p.muzzleVertical, cheekHeight: p.cheekHeight })
+      setParams({
+        eyeHeight: p.eyeHeight,
+        eyeSpacing: p.eyeSpacing,
+        muzzleVertical: p.muzzleVertical,
+        cheekHeight: p.cheekHeight,
+        headHeight: p.headHeight,
+      })
       for (const b of r.blaze) updateMarking(b.id, { size: b.size })
       const what = r.mode === 'face' ? 'face' : 'eyes'
       const parts: string[] = []
-      if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
+      if (r.mode === 'headroom') {
+        if (r.taller) parts.push(`Made the head ${mmText(r.taller)} taller above the face, so the wearer sits ${mmText(r.taller)} higher`)
+      } else if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
       if (r.spacing) parts.push(`${parts.length ? 'and set' : 'Set'} the eyes ${mmText(Math.abs(r.spacing))} ${r.spacing < 0 ? 'closer together' : 'further apart'}`)
       let msg = `${parts.join(' ')}.`
       if (r.blaze.length) {
@@ -937,7 +982,9 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
           <p className="muted small">
             Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the
             openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as
-            in the mouth; this check only looks through the eye openings. Turn on “Wearer” to see the sight lines, or pick
+            in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face
+            so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead.
+            Turn on “Wearer” to see the sight lines, or pick
             the “Eyes” camera to look out as the wearer. Undo (Ctrl+Z) puts the old shape back.
           </p>
         </div>

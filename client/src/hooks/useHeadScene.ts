@@ -57,6 +57,8 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const markingsKey = JSON.stringify(deferred.markings)
   const featuresKey = JSON.stringify(deferred.features)
   const furKey = JSON.stringify(deferred.fur)
+  // The ears' own settings: the right ear's shape and the ear pile.
+  const earKey = JSON.stringify([deferred.earRight, deferred.earFur])
   const layoutKey = JSON.stringify(deferred.furLayout)
   // Only the hair's footprint changes the head's fur mask.
   const { enabled: hairOn, style: hairStyle, size: hairSize, width: hairWidth, offset: hairOffset, side: hairSide } = deferred.hair
@@ -100,7 +102,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
       earsR: buildEarParts(model, deferred, 'right').map((e) => ({ ...e, mesh: mirrorX(e.mesh) })),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [built, markingsKey, furKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
+  }, [built, markingsKey, furKey, earKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
 
   const [regions, setRegions] = useState<HeadRegions | null>(null)
   const [mouthScene, setMouthScene] = useState<MouthScene | null>(null)
