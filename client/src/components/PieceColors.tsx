@@ -2,7 +2,7 @@ import type { HeadRegions } from '../model/regions'
 import { PILE_MAX, PILE_MIN } from '../model/design'
 import { pileText } from '../model/fur'
 import { useStore } from '../state/store'
-import { Section, Slider, Toggle } from './Controls'
+import { Group, Slider, Toggle } from './Controls'
 
 /**
  * Pieces given their own colour or pile (by clicking them in the 3D view, or with the seam
@@ -18,7 +18,7 @@ export function PieceColors({ regions }: { regions: HeadRegions | null }) {
   const setPick = useStore((s) => s.setPick)
   if (!fills.length) return null
   return (
-    <Section title="Pieces with their own colour or pile">
+    <Group title="Pieces with their own colour or pile">
       {fills.map((f) => {
         const region = regions?.fur.find((r) => r.fill?.id === f.id)
         const side = f.mirror ? 'both sides' : f.u >= 0 ? 'left' : 'right'
@@ -62,6 +62,6 @@ export function PieceColors({ regions }: { regions: HeadRegions | null }) {
           </div>
         )
       })}
-    </Section>
+    </Group>
   )
 }

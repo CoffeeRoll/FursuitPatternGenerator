@@ -18,6 +18,7 @@ import {
 } from '../model/furSeams'
 import { newSeamId, type Design, type FurSeam, type SeamEnd } from '../model/design'
 import { useStore } from '../state/store'
+import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
 import { removeSeamById } from '../state/seamActions'
@@ -179,6 +180,18 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       const hit = ray.intersectObjects(targets, false)[0]
       if (!hit || !hit.object.userData.headSurface || !hit.uv) return null
       return [hit.uv.x * 2 * Math.PI - Math.PI, Math.max(0, Math.min(1, hit.uv.y))]
+    }
+
+    /** The nearest part with a pick target (an ear, an eye) under the pointer, if it is nearer than the head. */
+    const hitPart = (e: PointerEvent | MouseEvent): PickTarget | null => {
+      toNdc(e)
+      ray.setFromCamera(ndc, camera)
+      const targets: Object3D[] = []
+      scene.traverse((o) => {
+        if (o.userData.skin) targets.push(o)
+      })
+      const hit = ray.intersectObjects(targets, false)[0]
+      return (hit?.object.userData.pick as PickTarget | undefined) ?? null
     }
 
     const screenLines = (rect: DOMRect, include: (seam: string) => boolean): ScreenLine[] => {
@@ -433,8 +446,17 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
 
     // ---- filling
     const clickFill = (e: PointerEvent) => {
-      const P = hitHead(e)
       const { regions: rg, editor: ed, design: des } = live.current
+      const st = useStore.getState()
+      // An ear takes the paint too (both ears share their colours).
+      const part = hitPart(e)
+      if (part && part.kind === 'ear') {
+        if (ed.erase) return
+        st.checkpoint()
+        st.editDesign((d) => applyPick(d, rg, part, null, { color: ed.fillColor, ...(ed.fillPile !== null ? { pile: ed.fillPile } : {}) }))
+        return
+      }
+      const P = hitHead(e)
       if (!P || !rg) return
       const region = rg.fur.find((r) => r.geom.some((poly) => pointInPoly(P[0], P[1], poly)))
       if (!region) return
@@ -442,9 +464,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       const inside = (f: { u: number; v: number; mirror: boolean }) =>
         pointInPoly(f.u, f.v, poly) || (f.mirror && pointInPoly(-f.u, f.v, poly))
       const hits = des.furLayout.fills.filter(inside).map((f) => f.id)
-      const st = useStore.getState()
       if (ed.erase) st.removeFills(hits)
-      else st.addFill({ id: newSeamId('f'), u: P[0], v: P[1], color: ed.fillColor, mirror: ed.fillMirror, pile: null }, hits)
+      else st.addFill({ id: newSeamId('f'), u: P[0], v: P[1], color: ed.fillColor, mirror: ed.fillMirror, pile: ed.fillPile }, hits)
     }
 
     // ---- pointer plumbing

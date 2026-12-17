@@ -123,3 +123,28 @@ export function Choice<T extends string>({
     </div>
   )
 }
+
+/** A titled group of controls inside a sub-tab (always open). */
+export function Group({ title, children, right }: { title?: string; children: ReactNode; right?: ReactNode }) {
+  return (
+    <div className="group">
+      {(title || right) && (
+        <div className="group-head">
+          {title && <h3>{title}</h3>}
+          {right}
+        </div>
+      )}
+      {children}
+    </div>
+  )
+}
+
+/** Less-used controls, folded away under a "More" line. */
+export function More({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details className="more">
+      <summary>{label}</summary>
+      <div className="more-body">{children}</div>
+    </details>
+  )
+}
