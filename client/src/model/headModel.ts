@@ -334,6 +334,7 @@ const BOSS_MAX = 14
  * over a round one it keeps its shape from every side.
  */
 const NOSE_SEAT = 0.9
+const EXPV = (globalThis as any).process?.env?.EXPV as string | undefined
 /**
  * A nose nearly as wide as the snout would hang down its rounded shoulders: seen from the front
  * its top corners would droop and its sides curve in. Where the corners would sit lower than
@@ -798,7 +799,7 @@ export class HeadModel {
       },
       plan,
       p.noseHeight / 2,
-      NOSE_TILT_MAX * p.nosePosition * (turn / (Math.PI / 2)),
+      NOSE_TILT_MAX * p.nosePosition * (EXPV === 'flat' ? 1 : EXPV === 'sym' ? Math.min(turn, Math.PI - turn) / (Math.PI / 2) : EXPV === 'sym2' ? Math.min(1, (Math.PI - turn) / (Math.PI / 2)) : turn / (Math.PI / 2)),
     )
     const H = seat.H
     // A pad much thicker than it is wide would be a spike: the protrusion stops at about its half-size.
