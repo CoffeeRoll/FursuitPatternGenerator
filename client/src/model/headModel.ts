@@ -978,6 +978,9 @@ export class HeadModel {
     // curve is narrower than the front of the snout, the line is followed on outward the same
     // way (level, past xJoin) until the snout does turn away: across a front that leans back,
     // slices along the head run nearly along the line and cannot find it reliably.
+    // (The line is found on the head as it is before a flat eye's bed is pressed into it, like
+    // the side part below: on a short face the bed reaches down to the mouth, and a point looked
+    // up on the finished surface there is somewhere else on the bare one.)
     const NF = 32
     const stepOut = clamp((xJoin - xLobe) / (NF / 2), 1.5, 4)
     const traceFront = () => {
@@ -988,14 +991,14 @@ export class HeadModel {
         const x = k > NF ? xJoin + (k - NF) * stepOut : t <= 0.5 ? xLobe * Math.pow(2 * t, 1.5) : xLobe + (xJoin - xLobe) * (2 * t - 1)
         const xx = Math.max(0.01, x)
         let ya = lipFrontY(curve, x)
-        let loc = this.frontLocate(xx, ya)
+        let loc = this.frontLocate(xx, ya, true)
         if (fall !== 0 && loc.z < zEase) {
           // Behind zEase the line's height depends on how far back the surface is: find the
           // height at which the two agree, between no fall and all of it.
           let yb = ya - fall
           for (let it = 0; it < 12; it++) {
             const ym = (ya + yb) / 2
-            loc = this.frontLocate(xx, ym)
+            loc = this.frontLocate(xx, ym, true)
             if (ym - lineY(x, loc.z) > 0 === fall > 0) ya = ym
             else yb = ym
           }
@@ -1918,6 +1921,11 @@ export class HeadModel {
 
   paramOf(q: Vec3): SurfaceParam {
     if (this.bed) q = this.unflatten(q, this.bed)
+    return this.bareParamOf(q)
+  }
+
+  /** Surface parameters of a point of the head as it is before a flat eye's bed is pressed into it. */
+  private bareParamOf(q: Vec3): SurfaceParam {
     const z = clamp(q[2], this.zBack, this.zFront)
     const { cy, gw, gh } = this.guides(this.wOfZ(z))
     return { z, theta: Math.atan2(q[0] / gw, (q[1] - cy) / gh) }
@@ -2051,11 +2059,12 @@ export class HeadModel {
   /**
    * Front-most surface point whose front-view projection is (x, y).
    * Falls back to the closest silhouette point when (x, y) misses the head.
+   * `bare` asks for the head before a flat eye's bed is pressed into it.
    */
-  frontLocate(x: number, y: number): SurfaceParam {
+  frontLocate(x: number, y: number, bare = false): SurfaceParam {
     const z0 = this.zFront + 40
     const t = this.march((a, b, c) => this.field(a, b, c), x, y, z0, 0, 0, -1, z0 - this.zBack + 40)
-    if (t !== null) return this.paramOf([x, y, z0 - t])
+    if (t !== null) return bare ? this.bareParamOf([x, y, z0 - t]) : this.paramOf([x, y, z0 - t])
     // Missed: closest point of the front half in the front view.
     let best = { z: this.zFront, theta: 0, d: Infinity }
     for (let i = 1; i < 60; i++) {
