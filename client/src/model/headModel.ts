@@ -226,6 +226,8 @@ interface Bump {
   rx: number
   ry: number
   rz: number
+  /** Reach toward the back of the head where it is shorter than rz. */
+  rzBack?: number
   a: number
   mirror: boolean
 }
@@ -573,7 +575,10 @@ export class HeadModel {
       const yw = this.ycm + this.slope * (zw - this.zFace) - 0.1 * this.hm0
       const xw = this.marchX(preEye, yw, zw) ?? this.wm0
       const len = Math.max(34, 0.45 * this.muzLen)
-      this.bumps.push({ cx: xw, cy: yw, cz: zw, rx: 0.75 * this.wm0, ry: 0.8 * this.hm0, rz: len, a: p.whiskerPads * 15, mirror: true })
+      // The pads end where the snout meets the face. Carried on over that inside corner (on a
+      // short snout they would reach it), a pad pinches the corner into a crease.
+      const back = Math.min(len, 0.9 * (zw - this.zFace))
+      this.bumps.push({ cx: xw, cy: yw, cz: zw, rx: 0.75 * this.wm0, ry: 0.8 * this.hm0, rz: len, rzBack: back, a: p.whiskerPads * 15, mirror: true })
     }
     this.bumps.push({ cx: 0, cy: 0.55 * this.B, cz: 0.5 * this.C, rx: 0.66 * this.A, ry: 0.52 * this.B, rz: 0.6 * this.C, a: p.foreheadBulge, mirror: false })
 
@@ -1417,7 +1422,7 @@ export class HeadModel {
       if (dx <= -1 || dx >= 1) continue
       const dy = (y - b.cy) / b.ry
       if (dy <= -1 || dy >= 1) continue
-      const dz = (z - b.cz) / b.rz
+      const dz = (z - b.cz) / (b.rzBack !== undefined && z < b.cz ? b.rzBack : b.rz)
       const d2 = dx * dx + dy * dy + dz * dz
       if (d2 >= 1) continue
       const f = 1 - d2
