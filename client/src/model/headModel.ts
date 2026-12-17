@@ -171,6 +171,9 @@ const EYE_BED_FALL_MIN = 16
 const EYE_BED_FALL_MAX = 45
 /** The bed fades out over this much further from its plane (mm). */
 const EYE_BED_DEPTH_FADE = 12
+/** The bed's blend ends this far short of the nose's edge (mm), and is never narrower than this next to it (mm). */
+const EYE_BED_NOSE_CLEAR = 4
+const EYE_BED_NOSE_FALL_MIN = 4
 
 /** Solves the 3x3 system m x = b (row-major); null when singular. */
 function solve3(m: number[], b: number[]): [number, number, number] | null {
@@ -334,7 +337,6 @@ const BOSS_MAX = 14
  * over a round one it keeps its shape from every side.
  */
 const NOSE_SEAT = 0.9
-const EXPV = (globalThis as any).process?.env?.EXPV as string | undefined
 /**
  * A nose nearly as wide as the snout would hang down its rounded shoulders: seen from the front
  * its top corners would droop and its sides curve in. Where the corners would sit lower than
@@ -799,7 +801,7 @@ export class HeadModel {
       },
       plan,
       p.noseHeight / 2,
-      NOSE_TILT_MAX * p.nosePosition * (EXPV === 'flat' ? 1 : EXPV === 'sym' ? Math.min(turn, Math.PI - turn) / (Math.PI / 2) : EXPV === 'sym2' ? Math.min(1, (Math.PI - turn) / (Math.PI / 2)) : turn / (Math.PI / 2)),
+      NOSE_TILT_MAX * p.nosePosition * (turn / (Math.PI / 2)),
     )
     const H = seat.H
     // A pad much thicker than it is wide would be a spike: the protrusion stops at about its half-size.
@@ -1890,8 +1892,43 @@ export class HeadModel {
         fall[k] = (f0[(k + EYE_BED_FALL_BINS - 1) % EYE_BED_FALL_BINS] + 2 * f0[k] + f0[(k + 1) % EYE_BED_FALL_BINS]) / 4
       }
     }
-    const fallMax = Math.max(...fall)
     const depth = dev + 8
+    // The blend stops short of the nose. On a snout tipped up toward the eyes the bed would
+    // otherwise reach across the bridge and press the nose's top corners flat.
+    if (this.nosePad) {
+      const N = this.noseRim.length - 1
+      const binOf = (2 * Math.PI) / EYE_BED_FALL_BINS
+      let capped = false
+      for (let i = 0; i <= N; i++) {
+        const q = this.hull(this.noseRim[i], (Math.PI * i) / N)
+        const d = sub(q, c)
+        if (Math.abs(dot(d, n)) >= depth + EYE_BED_DEPTH_FADE) continue
+        const x = dot(d, e1)
+        const y = dot(d, e2)
+        const phi = Math.atan2(y, x)
+        const room = Math.max(EYE_BED_NOSE_FALL_MIN, h2(x, y) - this.bedLookup(rOut, phi) - margin - EYE_BED_NOSE_CLEAR)
+        const f = ((phi / (2 * Math.PI) + 1) % 1) * EYE_BED_FALL_BINS
+        for (const k of [Math.floor(f) % EYE_BED_FALL_BINS, (Math.floor(f) + 1) % EYE_BED_FALL_BINS]) {
+          if (fall[k] > room) {
+            fall[k] = room
+            capped = true
+          }
+        }
+      }
+      // Either side of the nose the blend widens again gradually, so its edge has no notch.
+      if (capped) {
+        for (let pass = 0; pass < 2; pass++) {
+          for (let k = 0; k < 2 * EYE_BED_FALL_BINS; k++) {
+            const a = k % EYE_BED_FALL_BINS
+            const b = (k + 1) % EYE_BED_FALL_BINS
+            const step = 0.5 * binOf * (this.bedLookup(rOut, a * binOf) + margin + Math.min(fall[a], fall[b]))
+            if (fall[b] > fall[a] + step) fall[b] = fall[a] + step
+            else if (fall[a] > fall[b] + step) fall[a] = fall[b] + step
+          }
+        }
+      }
+    }
+    const fallMax = Math.max(...fall)
     // Fade out toward the middle of the face, over most of the way from the opening to it.
     let inner = Infinity
     for (let i = 0; i < 96; i++) {
