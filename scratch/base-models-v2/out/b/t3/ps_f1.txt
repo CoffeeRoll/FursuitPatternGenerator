@@ -1,0 +1,56 @@
+== toony:cat  zFront 176.8 zNose 178.2 noseY -30.1
+foam Muzzle side #0: area 2996 p97 0.151 max 0.393 tris 211
+   bbox x 0..78 y -61..-12 z 123..169
+foam Lower jaw #0: area 2860 p97 0.094 max 0.124 tris 208
+   bbox x -0..67 y -94..-47 z 123..166
+== toony:fox  zFront 249.8 zNose 252.2 noseY -18.3
+fur Muzzle side #0: area 4857 p97 0.073 max 0.851 tris 267
+   bbox x 12..78 y -50..-5 z 134..245
+foam Muzzle side #0: area 5178 p97 0.075 max 0.159 tris 264
+   bbox x 0..75 y -52..-7 z 125..241
+foam Lower jaw #0: area 5174 p97 0.046 max 0.064 tris 250
+   bbox x 0..61 y -90..-45 z 129..237
+== toony:husky  zFront 233.4 zNose 235.8 noseY -14.8
+fur Muzzle side #0: area 4474 p97 0.072 max 0.126 tris 252
+   bbox x 17..77 y -54..-5 z 135..228
+foam Muzzle side #0: area 5492 p97 0.086 max 0.136 tris 276
+   bbox x 0..74 y -55..-8 z 124..225
+foam Lower jaw #0: area 5750 p97 0.044 max 0.065 tris 273
+   bbox x 0..61 y -99..-47 z 130..220
+== realistic:base  zFront 248.9 zNose 251.3 noseY -8.8
+fur Muzzle side #0: area 7010 p97 0.070 max 0.175 tris 345
+   bbox x 14..109 y -67..-3 z 132..245
+fur Lower jaw #0: area 1213 p97 0.014 max 0.020 tris 100
+   bbox x 33..66 y -70..-43 z 154..228
+foam Muzzle side #0: area 6845 p97 0.077 max 0.136 tris 326
+   bbox x 0..104 y -64..-7 z 128..240
+foam Lower jaw #0: area 6043 p97 0.059 max 0.084 tris 270
+   bbox x 0..63 y -100..-38 z 149..236
+== realistic:ferret  zFront 222.5 zNose 224.7 noseY -26.2
+foam Muzzle side #0: area 4741 p97 0.091 max 0.165 tris 240
+   bbox x 0..88 y -57..-10 z 125..214
+foam Lower jaw #0: area 3185 p97 0.050 max 0.073 tris 193
+   bbox x 0..63 y -90..-49 z 138..211
+== realistic:fox  zFront 279.2 zNose 281.5 noseY -17.9
+fur Muzzle side #0: area 7221 p97 0.078 max 0.500 tris 339
+   bbox x 11..107 y -56..-8 z 134..274
+foam Muzzle side #0: area 7172 p97 0.086 max 0.151 tris 339
+   bbox x 0..102 y -59..-11 z 128..269
+foam Lower jaw #0: area 5101 p97 0.037 max 0.062 tris 247
+   bbox x 0..59 y -87..-43 z 150..266
+== realistic:husky  zFront 258.2 zNose 260.5 noseY -13.8
+fur Muzzle side #0: area 6404 p97 0.077 max 0.172 tris 314
+   bbox x 15..107 y -60..-7 z 138..254
+fur Lower jaw #0: area 252 p97 0.000 max 0.000 tris 52
+   bbox x 45..57 y -60..-48 z 169..225
+foam Muzzle side #0: area 7063 p97 0.082 max 0.148 tris 327
+   bbox x 0..103 y -66..-12 z 129..249
+foam Lower jaw #0: area 6441 p97 0.065 max 0.089 tris 283
+   bbox x 0..60 y -102..-43 z 150..245
+== realistic:raccoon  zFront 233.8 zNose 236.2 noseY -18.6
+fur Muzzle side #0: area 2985 p97 0.042 max 0.062 tris 168
+   bbox x 27..116 y -62..-14 z 131..168
+foam Muzzle side #0: area 5814 p97 0.103 max 0.492 tris 335
+   bbox x 0..111 y -59..-14 z 127..224
+foam Lower jaw #0: area 3389 p97 0.049 max 0.075 tris 204
+   bbox x 0..56 y -86..-42 z 149..221

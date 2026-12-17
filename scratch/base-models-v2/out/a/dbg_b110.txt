@@ -1,0 +1,15 @@
+== toony:base {"muzzleVertical":-110} rows 171 cols 201 zFront 200.4 zNoseFront 207.6
+lipShape {"amp":5,"tuck":1.2,"rSide":23.6,"rFront":44.9,"yJoin":-75.1,"yCorner":-64.7,"zCorner":118.8,"zEnd":195.2,"sLobe":25.3,"sJoin":48.5,"xPhil":31.1,"zPadA":144.6,"zPadB":161.9,"zFade":150.6,"round":3.42}
+nose {"oy":-44.47,"oz":197.83,"ny":0.59,"nz":0.81,"ty":0.81,"tz":-0.59,"ka":0.03,"kb":0.04,"bc":4.25,"tri":0.57,"halfW":30.89,"halfH":18.89,"rise":12.47,"toe":2.5,"cNear":-17.08,"cFar":-26.52,"aMax":30.92,"bLo":-17.5,"bHi":20.32,"far":204.37}
+lip pts (x,y,z): 64.9,-64.7,118.8 | 58.8,-66.3,126.3 | 56.7,-68.5,135.6 | 56.2,-70.6,145.1 | 55.9,-72.4,154.9 | 54.3,-73.9,164.9 | 49.3,-75.0,174.0 | 42.2,-77.0,181.0 | 34.1,-79.7,186.0 | 25.4,-80.1,189.8 | 16.1,-79.0,191.7 | 7.2,-75.6,193.8 | 0.0,-72.6,195.8
+frontStart 28 lobe 52
+room/pad 2.18 at x 22.6 y -67.2 z 196.2 d 4.51 nz 0.95 level 13.2
+room/pad 2.21 at x 23.3 y -66.1 z 196.2 d 4.50 nz 0.94 level 14.4
+room/pad 2.25 at x 24.5 y -67.3 z 195.6 d 4.79 nz 0.92 level 13.3
+room/pad 2.26 at x 21.4 y -68.1 z 196.2 d 4.33 nz 0.96 level 12.2
+178.8 deg rowS row 69 col 151 theta 91.8 z 136.91 pos 56.6,-62.1,137.6 dLip 5.0 area 0.092 level 6.79 lipDisp 1.33 bump 0.45
+176.6 deg colF row 66 col 54 theta -82.8 z 137.28 pos -53.3,-54.2,136.9 dLip 13.1 area 0.020 level 12.86 lipDisp 0.90 bump 0.19
+176.1 deg colS row 64 col 155 theta 99.0 z 137.55 pos 57.4,-76.1,137.3 dLip 5.3 area 0.018 level -6.46 lipDisp -0.10 bump 1.12
+174.6 deg diagS row 65 col 155 theta 99.0 z 137.41 pos 57.3,-75.1,137.3 dLip 4.3 area 0.019 level -5.53 lipDisp -0.17 bump 1.08
+174.5 deg colF row 64 col 53 theta -84.6 z 137.55 pos -55.3,-58.6,136.4 dLip 8.4 area 0.025 level 8.45 lipDisp 1.40 bump 0.42
+173.6 deg rowF row 64 col 54 theta -82.8 z 137.55 pos -54.5,-56.8,136.6 dLip 10.3 area 0.025 level 10.26 lipDisp 1.26 bump 0.32

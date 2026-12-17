@@ -1,0 +1,141 @@
+== toony:cat  zFront 176.8 zNose 178.2 noseY -30.1
+foam Muzzle side #0: area 2999 p97 0.146 max 0.488 tris 213
+   bbox x 0..78 y -61..-12 z 123..169
+   dLip  4+ x   0: n  10 area    71 mean 0.010 max 0.019
+   dLip  4+ x   8: n  10 area    57 mean 0.005 max 0.014
+   dLip  4+ x  24: n   7 area    38 mean 0.062 max 0.069
+   dLip  4+ x  32: n   8 area    48 mean 0.130 max 0.237
+   dLip  4+ x  40: n  21 area   107 mean 0.199 max 0.488
+   dLip  4+ x  48: n   7 area    45 mean 0.106 max 0.234
+   dLip  4+ x  56: n   6 area    23 mean 0.013 max 0.020
+   dLip  4+ x  64: n   4 area    25 mean 0.004 max 0.006
+   dLip  8+ x   0: n   2 area    29 mean 0.009 max 0.010
+   dLip  8+ x   8: n   1 area    64 mean 0.012 max 0.012
+   dLip  8+ x  16: n   5 area    90 mean 0.036 max 0.057
+   dLip  8+ x  24: n   1 area    26 mean 0.105 max 0.105
+   dLip  8+ x  32: n   1 area    29 mean 0.087 max 0.087
+   dLip  8+ x  40: n   7 area   118 mean 0.081 max 0.146
+   dLip  8+ x  48: n   6 area    56 mean 0.054 max 0.104
+   dLip  8+ x  56: n   5 area   115 mean 0.026 max 0.075
+   dLip  8+ x  64: n   2 area    66 mean 0.002 max 0.002
+   dLip  8+ x  72: n   1 area    16 mean 0.001 max 0.001
+   dLip 12+ x   0: n   2 area    67 mean 0.021 max 0.027
+   dLip 12+ x   8: n   1 area    40 mean 0.012 max 0.012
+   dLip 12+ x  16: n   1 area    39 mean 0.022 max 0.022
+   dLip 12+ x  24: n   2 area    61 mean 0.049 max 0.062
+   dLip 12+ x  32: n   2 area    59 mean 0.049 max 0.056
+   dLip 12+ x  40: n   3 area    95 mean 0.044 max 0.079
+   dLip 12+ x  48: n   4 area    45 mean 0.040 max 0.081
+   dLip 12+ x  72: n   6 area    36 mean 0.001 max 0.001
+   dLip 16+ x   0: n   1 area     6 mean 0.020 max 0.020
+   dLip 16+ x   8: n   2 area    59 mean 0.021 max 0.030
+   dLip 16+ x  24: n   1 area    21 mean 0.031 max 0.031
+   dLip 16+ x  32: n   3 area    99 mean 0.020 max 0.032
+   dLip 16+ x  40: n   3 area    77 mean 0.044 max 0.108
+   dLip 16+ x  48: n   3 area    35 mean 0.035 max 0.047
+   dLip 16+ x  56: n   2 area    43 mean 0.022 max 0.025
+   dLip 16+ x  64: n   3 area    67 mean 0.009 max 0.011
+   dLip 16+ x  72: n   2 area    17 mean 0.003 max 0.004
+   dLip 20+ x   0: n   1 area    10 mean 0.028 max 0.028
+   dLip 20+ x   8: n   4 area    63 mean 0.033 max 0.042
+   dLip 20+ x  16: n   8 area   168 mean 0.034 max 0.046
+   dLip 20+ x  24: n  10 area   197 mean 0.023 max 0.037
+   dLip 20+ x  32: n  12 area   238 mean 0.034 max 0.066
+   dLip 20+ x  40: n  17 area   192 mean 0.029 max 0.064
+   dLip 20+ x  48: n   8 area   121 mean 0.030 max 0.057
+   dLip 20+ x  56: n   5 area    87 mean 0.027 max 0.029
+   dLip 20+ x  64: n   3 area    33 mean 0.010 max 0.012
+   hot s 0.488 a 3.6 at x 45.5 y -53.6 z 139.6 (u 1.718 v 0.1628)  dNose 45.1 dLip 6.2
+   hot s 0.406 a 4.0 at x 45.3 y -53.9 z 139.9 (u 1.699 v 0.1583)  dNose 45.1 dLip 6.2
+   hot s 0.390 a 1.3 at x 48.0 y -50.9 z 134.6 (u 1.787 v 0.1892)  dNose 48.0 dLip 6.2
+   hot s 0.292 a 7.7 at x 46.8 y -51.6 z 137.4 (u 1.709 v 0.1705)  dNose 46.0 dLip 5.9
+   hot s 0.281 a 3.8 at x 44.7 y -53.9 z 143.5 (u 1.607 v 0.1433)  dNose 42.9 dLip 7.0
+   hot s 0.280 a 7.7 at x 47.3 y -52.5 z 134.8 (u 1.847 v 0.1967)  dNose 48.3 dLip 6.0
+   hot s 0.274 a 6.8 at x 45.5 y -53.9 z 141.2 (u 1.689 v 0.1558)  dNose 44.5 dLip 5.9
+   hot s 0.245 a 4.7 at x 45.5 y -54.1 z 141.7 (u 1.678 v 0.1528)  dNose 44.4 dLip 5.9
+== realistic:raccoon  zFront 233.8 zNose 236.2 noseY -18.6
+fur Muzzle side #0: area 2985 p97 0.042 max 0.062 tris 168
+   bbox x 27..116 y -62..-14 z 131..168
+   dLip  4+ x  64: n   1 area     1 mean 0.005 max 0.005
+   dLip  8+ x  64: n   3 area    29 mean 0.019 max 0.023
+   dLip 12+ x  56: n   1 area     9 mean 0.035 max 0.035
+   dLip 12+ x  64: n   5 area    67 mean 0.021 max 0.032
+   dLip 16+ x  56: n   1 area     9 mean 0.024 max 0.024
+   dLip 16+ x  64: n   1 area    24 mean 0.016 max 0.016
+   dLip 16+ x  72: n   4 area    93 mean 0.012 max 0.028
+   dLip 20+ x  24: n   3 area    21 mean 0.003 max 0.005
+   dLip 20+ x  32: n   8 area   115 mean 0.012 max 0.031
+   dLip 20+ x  40: n  10 area    97 mean 0.020 max 0.036
+   dLip 20+ x  48: n  12 area   167 mean 0.015 max 0.033
+   dLip 20+ x  56: n  10 area   212 mean 0.012 max 0.025
+   dLip 20+ x  64: n   6 area   129 mean 0.010 max 0.013
+   dLip 20+ x  72: n  10 area   298 mean 0.012 max 0.016
+   dLip 20+ x  80: n  17 area   398 mean 0.022 max 0.062
+   dLip 20+ x  88: n  17 area   349 mean 0.023 max 0.052
+   dLip 20+ x  96: n  19 area   412 mean 0.022 max 0.044
+   dLip 20+ x 104: n  24 area   408 mean 0.017 max 0.058
+   dLip 20+ x 112: n  16 area   145 mean 0.020 max 0.048
+   hot s 0.062 a 13.6 at x 83.1 y -24.1 z 153.8 (u 1.057 v 0.2559)  dNose 89.1 dLip 44.9
+   hot s 0.058 a 4.9 at x 111.0 y -29.9 z 139.8 (u 1.438 v 0.3309)  dNose 119.7 dLip 64.0
+   hot s 0.052 a 7.3 at x 94.7 y -61.4 z 144.7 (u 1.931 v 0.3094)  dNose 112.7 dLip 39.1
+   hot s 0.050 a 20.0 at x 90.0 y -24.3 z 151.6 (u 1.098 v 0.2738)  dNose 95.6 dLip 49.2
+   hot s 0.049 a 4.9 at x 110.4 y -28.9 z 140.1 (u 1.416 v 0.3293)  dNose 118.8 dLip 63.8
+   hot s 0.048 a 5.7 at x 115.2 y -43.8 z 135.7 (u 1.704 v 0.3501)  dNose 127.7 dLip 63.6
+   hot s 0.044 a 11.4 at x 102.4 y -59.7 z 140.8 (u 1.912 v 0.3261)  dNose 119.8 dLip 47.6
+   hot s 0.043 a 20.4 at x 96.2 y -23.6 z 148.5 (u 1.144 v 0.2920)  dNose 102.2 dLip 54.3
+foam Muzzle side #0: area 5897 p97 0.125 max 0.214 tris 351
+   bbox x 0..111 y -59..-14 z 127..224
+   dLip  4+ x   0: n   5 area    17 mean 0.005 max 0.010
+   dLip  4+ x   8: n   6 area    35 mean 0.117 max 0.214
+   dLip  4+ x  16: n  10 area    60 mean 0.134 max 0.209
+   dLip  4+ x  24: n  12 area   148 mean 0.058 max 0.153
+   dLip  4+ x  32: n  25 area   188 mean 0.082 max 0.150
+   dLip  4+ x  40: n   7 area    49 mean 0.120 max 0.148
+   dLip  4+ x  48: n   7 area    58 mean 0.053 max 0.153
+   dLip  4+ x  56: n   4 area    37 mean 0.015 max 0.028
+   dLip  8+ x   0: n   7 area   119 mean 0.009 max 0.014
+   dLip  8+ x   8: n   2 area    45 mean 0.092 max 0.125
+   dLip  8+ x  16: n   3 area    79 mean 0.063 max 0.114
+   dLip  8+ x  24: n   3 area    88 mean 0.037 max 0.060
+   dLip  8+ x  32: n   3 area   142 mean 0.033 max 0.045
+   dLip  8+ x  40: n   1 area    52 mean 0.037 max 0.037
+   dLip  8+ x  48: n   3 area    43 mean 0.030 max 0.058
+   dLip  8+ x  56: n   2 area    25 mean 0.032 max 0.052
+   dLip  8+ x  64: n   2 area    21 mean 0.012 max 0.015
+   dLip 12+ x   8: n   2 area    82 mean 0.029 max 0.057
+   dLip 12+ x  24: n   3 area   101 mean 0.019 max 0.025
+   dLip 12+ x  32: n   3 area   135 mean 0.040 max 0.051
+   dLip 12+ x  40: n   2 area   100 mean 0.047 max 0.048
+   dLip 12+ x  48: n   1 area    27 mean 0.060 max 0.060
+   dLip 12+ x  56: n   1 area    17 mean 0.036 max 0.036
+   dLip 12+ x  64: n   4 area    48 mean 0.022 max 0.030
+   dLip 16+ x   0: n   2 area    19 mean 0.084 max 0.092
+   dLip 16+ x   8: n   3 area    48 mean 0.033 max 0.050
+   dLip 16+ x  16: n   3 area    91 mean 0.020 max 0.022
+   dLip 16+ x  24: n   4 area   164 mean 0.018 max 0.025
+   dLip 16+ x  40: n   1 area    46 mean 0.052 max 0.052
+   dLip 16+ x  56: n   2 area    74 mean 0.047 max 0.066
+   dLip 16+ x  64: n   2 area    34 mean 0.015 max 0.019
+   dLip 16+ x  72: n   3 area    32 mean 0.019 max 0.024
+   dLip 20+ x   0: n   5 area    35 mean 0.083 max 0.137
+   dLip 20+ x   8: n   6 area    62 mean 0.069 max 0.135
+   dLip 20+ x  16: n  14 area   410 mean 0.027 max 0.067
+   dLip 20+ x  24: n   9 area   320 mean 0.037 max 0.147
+   dLip 20+ x  32: n  10 area   244 mean 0.052 max 0.150
+   dLip 20+ x  40: n   8 area   167 mean 0.052 max 0.096
+   dLip 20+ x  48: n  12 area   231 mean 0.043 max 0.074
+   dLip 20+ x  56: n  13 area   197 mean 0.025 max 0.035
+   dLip 20+ x  64: n  14 area   237 mean 0.020 max 0.028
+   dLip 20+ x  72: n  22 area   370 mean 0.021 max 0.058
+   dLip 20+ x  80: n  22 area   388 mean 0.028 max 0.060
+   dLip 20+ x  88: n  25 area   400 mean 0.030 max 0.081
+   dLip 20+ x  96: n  25 area   361 mean 0.032 max 0.100
+   dLip 20+ x 104: n  28 area   254 mean 0.022 max 0.063
+   hot s 0.214 a 3.9 at x 14.8 y -47.7 z 215.6 (u 2.196 v 0.0726)  dNose 21.6 dLip 5.8
+   hot s 0.210 a 3.7 at x 14.2 y -47.7 z 215.9 (u 2.232 v 0.0712)  dNose 21.1 dLip 5.8
+   hot s 0.209 a 4.0 at x 20.0 y -47.3 z 212.0 (u 1.950 v 0.0848)  dNose 26.5 dLip 5.7
+   hot s 0.208 a 4.2 at x 15.5 y -47.6 z 215.3 (u 2.161 v 0.0741)  dNose 22.1 dLip 5.8
+   hot s 0.201 a 4.0 at x 20.6 y -47.2 z 211.5 (u 1.923 v 0.0862)  dNose 27.1 dLip 5.7
+   hot s 0.197 a 4.5 at x 13.6 y -47.7 z 216.2 (u 2.272 v 0.0698)  dNose 20.6 dLip 5.8
+   hot s 0.193 a 4.4 at x 16.1 y -47.6 z 214.9 (u 2.128 v 0.0755)  dNose 22.7 dLip 5.8
+   hot s 0.181 a 4.1 at x 21.3 y -47.0 z 211.0 (u 1.897 v 0.0877)  dNose 27.8 dLip 5.7

@@ -1,0 +1,30 @@
+== toony:cat cols 201 rows 171 zFront 176.8 zMouthCorner 128.6
+   37.2 deg between rows r 61 c 156 at   52.0  -49.9  139.2 dLip 4.4 u 1.759 z 137.4 bump 1.91 lip 0.26 step 1.4
+   36.1 deg between rows r 60 c 155 at   51.9  -49.5  139.3 dLip 4.8 u 1.728 z 137.6 bump 1.91 lip 0.26 step 1.3
+   35.9 deg between rows r 53 c 151 at   51.3  -50.1  141.6 dLip 5.3 u 1.602 z 139.4 bump 3.00 lip 0.45 step 0.9
+   33.9 deg between rows r 53 c 150 at   51.0  -48.7  141.4 dLip 6.4 u 1.571 z 139.4 bump 2.62 lip 0.38 step 0.9
+   32.6 deg between rows r 53 c 152 at   51.6  -51.4  141.7 dLip 4.2 u 1.634 z 139.4 bump 3.36 lip 0.46 step 0.9
+   31.4 deg between rows r 53 c 149 at   50.6  -47.4  141.2 dLip 7.5 u 1.539 z 139.4 bump 2.24 lip 0.28 step 1.0
+   31.2 deg between rows r 60 c 154 at   51.8  -47.9  139.2 dLip 6.4 u 1.696 z 137.6 bump 1.55 lip 0.20 step 1.3
+   29.6 deg between rows r 62 c 157 at   52.1  -50.3  139.0 dLip 3.9 u 1.791 z 137.1 bump 1.89 lip 0.24 step 1.3
+   28.6 deg between rows r 61 c 155 at   51.9  -48.2  139.1 dLip 6.0 u 1.728 z 137.4 bump 1.54 lip 0.21 step 1.4
+   27.9 deg between cols r 60 c 155 at   51.9  -49.5  139.3 dLip 4.8 u 1.728 z 137.6 bump 1.91 lip 0.26 step 1.3
+   27.2 deg between rows r 53 c 148 at   50.2  -46.1  141.0 dLip 8.7 u 1.508 z 139.4 bump 1.87 lip 0.17 step 1.0
+   26.5 deg between cols r 59 c 154 at   51.8  -49.1  139.4 dLip 5.2 u 1.696 z 137.8 bump 1.91 lip 0.27 step 1.2
+   25.8 deg between rows r 60 c 153 at   51.6  -46.2  139.1 dLip 8.0 u 1.665 z 137.6 bump 1.20 lip 0.12 step 1.4
+   25.2 deg between cols r 61 c 156 at   52.0  -49.9  139.2 dLip 4.4 u 1.759 z 137.4 bump 1.91 lip 0.26 step 1.4
+== toony:ferret cols 201 rows 171 zFront 207.5 zMouthCorner 131.0
+   20.5 deg between rows r 62 c 155 at   39.9  -47.7  147.8 dLip 4.0 u 1.728 z 147.6 bump 0.12 lip 0.21 step 1.9
+   19.2 deg between rows r 58 c 143 at   36.9  -36.7  151.9 dLip 15.8 u 1.351 z 151.8 bump 0.12 lip 0.00 step 1.7
+   18.9 deg between rows r 60 c 150 at   38.7  -43.3  149.8 dLip 8.8 u 1.571 z 149.6 bump 0.21 lip 0.05 step 1.7
+   18.9 deg between rows r 58 c 142 at   36.7  -35.4  151.9 dLip 17.0 u 1.319 z 151.8 bump 0.08 lip 0.00 step 1.7
+   18.8 deg between rows r 58 c 144 at   37.1  -37.9  151.9 dLip 14.6 u 1.382 z 151.8 bump 0.18 lip 0.00 step 1.6
+   18.7 deg between rows r 59 c 148 at   38.1  -41.8  150.8 dLip 10.5 u 1.508 z 150.7 bump 0.26 lip 0.01 step 1.6
+   18.6 deg between rows r 59 c 149 at   38.2  -43.1  150.8 dLip 9.3 u 1.539 z 150.7 bump 0.32 lip 0.04 step 1.6
+   18.5 deg between rows r 60 c 151 at   38.8  -44.6  149.8 dLip 7.5 u 1.602 z 149.6 bump 0.26 lip 0.12 step 1.7
+   18.4 deg between rows r 63 c 156 at   40.6  -47.8  146.9 dLip 3.5 u 1.759 z 146.6 bump 0.06 lip 0.18 step 1.9
+   18.3 deg between rows r 58 c 141 at   36.6  -34.2  152.0 dLip 18.2 u 1.288 z 151.8 bump 0.04 lip 0.00 step 1.8
+   18.3 deg between rows r 61 c 152 at   39.4  -44.8  148.8 dLip 7.0 u 1.634 z 148.6 bump 0.15 lip 0.12 step 1.9
+   18.3 deg between rows r 61 c 153 at   39.4  -46.2  148.8 dLip 5.7 u 1.665 z 148.6 bump 0.19 lip 0.19 step 1.8
+   18.1 deg between rows r 59 c 146 at   37.8  -39.3  150.8 dLip 12.9 u 1.445 z 150.7 bump 0.15 lip 0.00 step 1.7
+   18.0 deg between rows r 57 c 139 at   35.8  -32.9  153.1 dLip 19.9 u 1.225 z 152.9 bump 0.04 lip 0.00 step 1.7

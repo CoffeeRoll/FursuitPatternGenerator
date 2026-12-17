@@ -1,0 +1,102 @@
+== toony:cat  zFront 176.8 zNose 178.2 noseY -30.1
+fur Muzzle side · White muzzle #0: area 3140 p97 0.085 max 0.182 tris 277
+   bbox x 7..81 y -64..-10 z 129..175
+fur Muzzle side · White chin #0: area 375 p97 0.003 max 0.003 tris 76
+   bbox x -0..28 y -64..-40 z 167..175
+fur Lower jaw · White muzzle #0: area 998 p97 0.066 max 0.090 tris 119
+   bbox x 28..68 y -76..-49 z 129..168
+fur Lower jaw · White chin #0: area 2080 p97 0.024 max 0.048 tris 148
+   bbox x 0..52 y -98..-54 z 129..171
+foam Muzzle side #0: area 2999 p97 0.146 max 0.488 tris 213
+   bbox x 0..78 y -61..-12 z 123..169
+foam Lower jaw #0: area 2836 p97 0.098 max 0.136 tris 214
+   bbox x -0..67 y -94..-47 z 123..165
+== toony:fox  zFront 249.8 zNose 252.2 noseY -18.3
+fur Muzzle side #0: area 4857 p97 0.073 max 0.851 tris 267
+   bbox x 12..78 y -50..-5 z 134..245
+fur Muzzle side · White cheeks #0: area 823 p97 0.124 max 0.149 tris 128
+   bbox x -0..41 y -55..-28 z 191..246
+fur Muzzle side · White cheeks #1: area 272 p97 0.000 max 0.000 tris 42
+   bbox x 46..78 y -50..-37 z 130..150
+fur Lower jaw · White cheeks #0: area 6005 p97 0.047 max 0.071 tris 301
+   bbox x 0..64 y -95..-47 z 134..242
+foam Muzzle side #0: area 5281 p97 0.093 max 0.160 tris 266
+   bbox x 0..75 y -52..-7 z 125..241
+foam Lower jaw #0: area 5148 p97 0.046 max 0.066 tris 248
+   bbox x 0..61 y -90..-45 z 129..236
+== toony:husky  zFront 233.4 zNose 235.8 noseY -14.8
+fur Muzzle side #0: area 4474 p97 0.072 max 0.126 tris 252
+   bbox x 17..77 y -54..-5 z 135..228
+fur Muzzle side · White mask #0: area 1154 p97 0.100 max 0.145 tris 138
+   bbox x -0..52 y -57..-27 z 186..229
+fur Muzzle side · White mask #1: area 279 p97 0.000 max 0.000 tris 35
+   bbox x 56..77 y -57..-39 z 129..150
+fur Lower jaw · White mask #0: area 6582 p97 0.057 max 0.324 tris 320
+   bbox x 0..66 y -105..-49 z 135..226
+foam Muzzle side #0: area 5619 p97 0.114 max 0.226 tris 278
+   bbox x 0..74 y -55..-8 z 124..225
+foam Lower jaw #0: area 5729 p97 0.052 max 0.077 tris 269
+   bbox x 0..61 y -99..-46 z 130..220
+== realistic:base  zFront 248.9 zNose 251.3 noseY -8.8
+fur Muzzle side #0: area 7010 p97 0.070 max 0.175 tris 345
+   bbox x 14..109 y -67..-3 z 132..245
+fur Muzzle side · Lower face #0: area 587 p97 0.068 max 0.094 tris 89
+   bbox x -0..33 y -47..-22 z 228..245
+fur Lower jaw #0: area 1213 p97 0.014 max 0.020 tris 100
+   bbox x 33..66 y -70..-43 z 154..228
+fur Lower jaw · Lower face #0: area 5794 p97 0.038 max 0.061 tris 251
+   bbox x 0..64 y -107..-40 z 154..242
+foam Muzzle side #0: area 6980 p97 0.110 max 0.204 tris 326
+   bbox x 0..104 y -64..-7 z 128..240
+foam Lower jaw #0: area 6030 p97 0.067 max 0.097 tris 266
+   bbox x 0..63 y -100..-38 z 149..236
+== realistic:ferret  zFront 222.5 zNose 224.7 noseY -26.2
+fur Muzzle side · Cream muzzle #0: area 5487 p97 0.097 max 0.173 tris 352
+   bbox x -0..92 y -59..-10 z 129..220
+fur Lower jaw · Cream muzzle #0: area 3595 p97 0.046 max 0.104 tris 215
+   bbox x 0..66 y -95..-51 z 143..216
+foam Muzzle side #0: area 4794 p97 0.105 max 0.183 tris 246
+   bbox x 0..88 y -56..-10 z 125..214
+foam Lower jaw #0: area 3174 p97 0.055 max 0.090 tris 187
+   bbox x 0..63 y -90..-49 z 138..210
+== realistic:fox  zFront 279.2 zNose 281.5 noseY -17.9
+fur Muzzle side #0: area 7221 p97 0.078 max 0.500 tris 339
+   bbox x 11..107 y -56..-8 z 134..274
+fur Muzzle side · White cheeks #0: area 678 p97 0.131 max 0.137 tris 119
+   bbox x -0..37 y -53..-26 z 226..274
+fur Muzzle side · White cheeks #1: area 545 p97 0.005 max 0.007 tris 75
+   bbox x 40..107 y -61..-49 z 131..184
+fur Lower jaw · White cheeks #0: area 6060 p97 0.049 max 0.069 tris 279
+   bbox x 0..61 y -93..-45 z 155..271
+foam Muzzle side #0: area 7280 p97 0.109 max 0.273 tris 337
+   bbox x 0..102 y -59..-11 z 128..269
+foam Lower jaw #0: area 5076 p97 0.042 max 0.075 tris 247
+   bbox x 0..59 y -87..-43 z 150..265
+== realistic:husky  zFront 258.2 zNose 260.5 noseY -13.8
+fur Muzzle side #0: area 6404 p97 0.077 max 0.172 tris 314
+   bbox x 15..107 y -60..-7 z 138..254
+fur Muzzle side · White mask #0: area 944 p97 0.125 max 0.181 tris 119
+   bbox x -0..45 y -53..-23 z 225..254
+fur Muzzle side · White mask #1: area 585 p97 0.002 max 0.003 tris 57
+   bbox x 57..107 y -69..-52 z 133..169
+fur Lower jaw #0: area 252 p97 0.000 max 0.000 tris 52
+   bbox x 45..57 y -60..-48 z 169..225
+fur Lower jaw · White mask #0: area 7232 p97 0.065 max 0.104 tris 298
+   bbox x 0..64 y -108..-45 z 154..251
+foam Muzzle side #0: area 7217 p97 0.117 max 0.193 tris 331
+   bbox x 0..103 y -66..-12 z 129..249
+foam Lower jaw #0: area 6424 p97 0.069 max 0.103 tris 279
+   bbox x 0..60 y -102..-43 z 150..245
+== realistic:raccoon  zFront 233.8 zNose 236.2 noseY -18.6
+fur Muzzle side #0: area 2985 p97 0.042 max 0.062 tris 168
+   bbox x 27..116 y -62..-14 z 131..168
+fur Muzzle side · Bandit mask #0: area 538 p97 0.003 max 0.003 tris 51
+   bbox x 44..102 y -22..-10 z 143..156
+fur Muzzle side · Pale muzzle #0: area 3370 p97 0.069 max 0.117 tris 274
+   bbox x -0..64 y -61..-14 z 153..229
+fur Lower jaw · Pale muzzle #0: area 4062 p97 0.060 max 0.141 tris 233
+   bbox x 0..57 y -93..-44 z 155..227
+foam Muzzle side #0: area 5897 p97 0.125 max 0.214 tris 351
+   bbox x 0..111 y -59..-14 z 127..224
+foam Lower jaw #0: area 3374 p97 0.054 max 0.140 tris 202
+   bbox x 0..56 y -86..-42 z 149..220
