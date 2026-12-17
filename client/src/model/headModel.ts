@@ -326,7 +326,9 @@ const NOSE_WRAP = 0.7
 /** Meridians the nose's edge is traced on (over theta 0..PI). */
 const NOSE_RIM_N = 120
 /** The upper lip's lean starts over about this height below the nose corner (mm). */
-const LEAN_SOFT = 4
+const LEAN_SOFT = +((globalThis as any).process?.env?.X3 ?? 4)
+const X1 = +((globalThis as any).process?.env?.X1 ?? 1)
+const X2 = +((globalThis as any).process?.env?.X2 ?? 0)
 /** Least height above the lip line over which a pad rolls under to the line (mm) ... */
 const LIP_ROLL = 7
 /** Height of the upper lip pads at lip puff 1 (mm). About 3 mm at the default 0.5: fur lies over that without darts. */
@@ -478,7 +480,7 @@ export class HeadModel {
 
     // Seen from above the front of the snout is gently rounded, not cut off square: the nose in
     // the middle is then its one frontmost point, which the surface coordinates centre on.
-    this.bow = 1 / (2 * Math.max(60, 2.5 * this.wm0 * this.taper))
+    this.bow = 1 / (2 * X1 * Math.max(60, 2.5 * this.wm0 * this.taper))
 
     // ----- Nose: a pad seated on the top front corner of the snout -----
     // Made like the real thing: the nose is its own piece with its own outline (a rounded
@@ -487,7 +489,7 @@ export class HeadModel {
     // before anything is ray-marched, because the chin and the lips are set out from it.
     // The corner stands a little forward of the mouth, so the upper lip under the nose leans
     // back; a nose on the front of the snout keeps a nearly upright front.
-    const boss0 = lerp(1, clamp(0.17 * (0.5 * p.noseHeight + p.philtrumLength + 0.5 * p.lipCurve), 2, 7), smoothstep(0, 0.45, p.nosePosition))
+    const boss0 = X2 + lerp(1, clamp(0.17 * (0.5 * p.noseHeight + p.philtrumLength + 0.5 * p.lipCurve), 2, 7), smoothstep(0, 0.45, p.nosePosition))
     const placed = this.seatNosePad(boss0)
 
     // ----- Cheeks and tufts: placed on the cranium + muzzle -----
@@ -801,7 +803,7 @@ export class HeadModel {
     this.hhChin = clamp(this.ycTip - (lipLow - 0.4 * p.noseHeight), 0, 1.1 * this.hm0)
     const hhB = Math.max(this.hm0 * this.taper, this.hhChin)
     this.yRecede = Math.min(this.ycTip, Math.max(lipLow, this.ycTip - 0.8 * hhB))
-    this.yLean = yTop - seat.radius * (1 - rise) - 1.5 * LEAN_SOFT
+    this.yLean = yTop - seat.radius * (1 - rise) - 0.5 * LEAN_SOFT
     this.yStop = Math.min(this.yRecede, this.yLean - 12)
     this.lean = boss / (this.yLean - this.yStop)
     this.zTipF = zTipF
