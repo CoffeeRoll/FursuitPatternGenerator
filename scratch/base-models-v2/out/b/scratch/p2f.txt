@@ -1,0 +1,23 @@
+== toony:ferret {"muzzleHeight":180}
+zTip0 201.60 zTipF 209.52 zFront 209.17 zNose 211.61 zCap 209.11 ycTip -49.75 ycm -46.00 muzLen 71.50 rTip 23.25 hm0 90.00 wm0 42.00 taper 0.66
+lean 0.15 yLean 2.48 yStop -49.75 yRecede -49.75 hhChin 0.00 bow 7.23e-3 noseMid 21.11
+pad W 22.40 H 16.80 T 7.50 tilt 40.00 qy 23.43 qz 204.08 offset -2.87 deep 61.66 yLow -3.32 wrap 2.30 yFace -0.72 yBridge 0.99 rim 0.40 seat null
+pole hull θ0 0.00,4.20,209.17 θπ 0.00,4.20,209.17 gauge 0.90
+  dz 0.00: top y 4.20 g 0.90 pt (4.40, 209.41) | bottom y 4.20 g 0.90 pt (4.40, 209.41)
+  dz 0.13: top y 7.49 g 0.74 pt (9.15, 211.02) | bottom y 1.86 g 1.00 pt (1.86, 209.05)
+  dz 0.50: top y 15.44 g 0.34 pt (17.43, 211.05) | bottom y -1.89 g 1.17 pt (-1.89, 208.69)
+  dz 1.13: top y 18.72 g 0.16 pt (20.52, 210.20) | bottom y -6.70 g 1.41 pt (-6.60, 207.34)
+  dz 2.00: top y 20.75 g 0.03 pt (22.53, 209.29) | bottom y -12.57 g 9.00 pt (-12.51, 206.81)
+  dz 3.13: top y 22.23 g 0.08 pt (24.11, 208.28) | bottom y -19.55 g 9.00 pt (-19.54, 205.99)
+  dz 4.50: top y 23.46 g 0.18 pt (25.49, 207.09) | bottom y -27.24 g 9.00 pt (-27.24, 204.67)
+  dz 6.13: top y 24.60 g 0.29 pt (26.86, 205.73) | bottom y -34.71 g 9.00 pt (-34.71, 203.05)
+  dz 8.00: top y 25.54 g 0.40 pt (28.06, 204.17) | bottom y -41.28 g 9.00 pt (-41.28, 201.17)
+  dz 10.13: top y 26.36 g 0.52 pt (29.17, 202.40) | bottom y -47.01 g 9.00 pt (-47.01, 199.05)
+  dz 12.50: top y 27.09 g 0.64 pt (30.18, 200.35) | bottom y -52.30 g 9.00 pt (-52.30, 196.67)
+  dz 15.13: top y 27.81 g 0.76 pt (29.86, 196.49) | bottom y -57.31 g 9.00 pt (-57.31, 194.05)
+  dz 18.00: top y 28.62 g 0.91 pt (28.84, 191.42) | bottom y -62.16 g 9.00 pt (-62.16, 191.17)
+  dz 21.13: top y 29.70 g 1.07 pt (29.70, 188.05) | bottom y -66.96 g 9.00 pt (-66.96, 188.05)
+  dz 24.50: top y 30.59 g 1.23 pt (30.59, 184.67) | bottom y -71.84 g 9.00 pt (-71.84, 184.67)
+  dz 28.13: top y 31.48 g 1.40 pt (31.48, 181.05) | bottom y -76.90 g 9.00 pt (-76.90, 181.05)
+  dz 32.00: top y 32.43 g 9.00 pt (32.43, 177.17) | bottom y -82.19 g 9.00 pt (-82.19, 177.17)
+rim z: top 189.35 side 207.81 bottom 209.05
