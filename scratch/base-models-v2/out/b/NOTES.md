@@ -52,3 +52,11 @@ eval + check.
 ## Third engineer (from 21:05)
 - 21:06 quick eval of 17f027c: out/b/q3 (tilt 34-37, tri 0.24-0.62, offP99 med 13.3, offMax 14-54, lead 2.4-7.3).
 - Working through HANDOVER.md's list: 1 patterns (e2/patdiff.txt), 2 lead at nosePosition=1 / cat+ferret crease (time-boxed), 3 all 24 in clay, 4 app, 5 tests + README, 6 final eval/check/commit.
+- 21:5x Patterns (e2/patdiff.txt) diagnosed with tests/_q1 (stretch hot spots per piece; `out/b/t3/ps.sh <tag>` prints p97 of muzzle pieces):
+  * fox/husky "(1)" marking pieces + raccoon/base/ferret foam: hot row is the lip roll at the lobe bottom. Cause: roll's extra path over a tightly curved line (smoothstep rise: R 7 mm on narrow snouts) + pad ridge wrapping the snout's shoulder. Fix: outer rise = half cosine, xLobe <= 0.45 xJoin, roll angle 60 -> 50 deg (LIP_ROLL_ANGLE), pad height * min(1, xEnd/40) (LIP_FULL_WIDTH).
+  * foam: `foamPoint` is now the carved snout (featured(z, th, true): no nose, no lip pads); foam muzzle sides 0.075-0.10 (were 0.11-0.18). TODO guide sentence + README + test.
+  * toony cat foam 0.178 and lip-zone crease 54 deg: whisker pad bump (12 mm, rz 34) ran over the snout/face inside corner; pads now end at the face (`rzBack`). cat offMax 53 -> 35, offP99 22 -> 14.
+  * realistic dragon Brow 16% -> 19%: eye socket, 220 mm from the nose; varies 0.169-0.185 with any re-mesh (tried noseProtrusion/nosePosition/noseHeight changes). Not caused by nose/lip; same warning as baseline.
+  * mesh: dense rows to 85 mm (easing to 110) instead of 60/85: ferret offMax 36 -> 28.
+- Committed as "Lips and patterns: ..." (after 17f027c).
+- NEXT: nose front view reads as a concave-sided "bat" (widest part is on top of the snout, foreshortened): try a more arched top edge so the widest point sits at the fold.

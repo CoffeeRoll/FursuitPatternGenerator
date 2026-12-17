@@ -1,0 +1,22 @@
+56 builds: 1 FAIL, 11 WARN
+FAIL toony:cat muzzleLength=0: the lip line crosses itself; lip off-line dihedral max 179.97 deg
+WARN toony:ferret muzzleLength=0: lip off-line dihedral max 179.95 deg
+WARN toony:ferret muzzleHeight=50: lip off-line dihedral max 37.5 deg
+WARN toony:ferret muzzleVertical=-110: lip off-line dihedral max 172.04 deg
+WARN toony:wolf muzzleLength=0: lip off-line dihedral max 178.66 deg
+WARN toony:cat (unchanged): lip off-line dihedral max 71.6 deg
+WARN toony:cat muzzleHeight=50: lip off-line dihedral max 69.76 deg
+WARN toony:cat muzzleVertical=-110: lip off-line dihedral max 178.01 deg
+WARN toony:cat muzzleVertical=30: lip off-line dihedral max 179.58 deg
+WARN toony:base muzzleLength=0: lip off-line dihedral max 179.17 deg
+WARN toony:base muzzleVertical=-110: lip off-line dihedral max 178.84 deg
+WARN toony:dragon muzzleLength=0: lip off-line dihedral max 178.31 deg
+
+ms max = 119 (toony:cat muzzleVertical=-110)
+lead min = 1.6 (toony:cat muzzleLength=0)
+offMax max = 179.97 (toony:cat muzzleLength=0)
+offP99 max = 147.79 (toony:cat muzzleLength=0)
+tri min = 0.23 (toony:dragon muzzleHeight=180)
+tri max = 0.57 (realistic:rabbit muzzleLength=0)
+tilt min = 26.9 (realistic:bear muzzleLength=0)
+tilt max = 53.2 (realistic:wolf muzzleHeight=50)

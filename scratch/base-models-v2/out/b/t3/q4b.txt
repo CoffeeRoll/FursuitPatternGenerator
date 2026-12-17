@@ -1,0 +1,30 @@
+== toony:cat cols 201 rows 171 zFront 176.8 zMouthCorner 128.6
+   28.8 deg between rows r 61 c 156 at   51.0  -50.0  138.2 dLip 3.8 u 1.759 z 137.4 bump 0.46 lip 0.24 step 1.4
+   28.5 deg between rows r 60 c 155 at   50.9  -49.6  138.4 dLip 4.2 u 1.728 z 137.6 bump 0.48 lip 0.25 step 1.3
+   26.3 deg between cols r 60 c 155 at   50.9  -49.6  138.4 dLip 4.2 u 1.728 z 137.6 bump 0.48 lip 0.25 step 1.3
+   25.5 deg between cols r 59 c 154 at   50.8  -49.2  138.6 dLip 4.7 u 1.696 z 137.8 bump 0.50 lip 0.25 step 1.2
+== toony:ferret cols 201 rows 171 zFront 207.5 zMouthCorner 131.0
+   20.5 deg between rows r 62 c 155 at   39.9  -47.7  147.8 dLip 4.0 u 1.728 z 147.6 bump 0.12 lip 0.21 step 1.9
+   19.2 deg between rows r 58 c 143 at   36.9  -36.7  151.9 dLip 15.8 u 1.351 z 151.8 bump 0.12 lip 0.00 step 1.7
+   18.9 deg between rows r 60 c 150 at   38.7  -43.3  149.8 dLip 8.8 u 1.571 z 149.6 bump 0.21 lip 0.05 step 1.7
+   18.9 deg between rows r 58 c 142 at   36.7  -35.4  151.9 dLip 17.0 u 1.319 z 151.8 bump 0.08 lip 0.00 step 1.7
+== toony:otter cols 201 rows 171 zFront 185.5 zMouthCorner 132.8
+   16.7 deg between cols r 56 c 171 at   49.7  -77.0  153.9 dLip 23.9 u 2.231 z 150.3 bump 6.04 lip -0.02 step 2.1
+   16.6 deg between cols r 55 c 171 at   49.6  -76.8  155.9 dLip 22.3 u 2.231 z 151.6 bump 7.04 lip -0.04 step 2.0
+   16.3 deg between cols r 54 c 171 at   49.4  -76.5  157.8 dLip 20.9 u 2.231 z 152.8 bump 7.96 lip -0.05 step 1.9
+   15.7 deg between cols r 53 c 171 at   49.2  -76.1  159.6 dLip 19.5 u 2.231 z 154.0 bump 8.80 lip -0.07 step 1.8
+== toony:rabbit cols 201 rows 171 zFront 175.2 zMouthCorner 126.2
+   26.4 deg between rows r 52 c 149 at   44.0  -37.5  142.4 dLip 4.1 u 1.539 z 139.7 bump 1.07 lip 0.55 step 0.9
+   26.4 deg between rows r 52 c 148 at   44.0  -36.2  142.5 dLip 5.3 u 1.508 z 139.7 bump 0.85 lip 0.60 step 0.9
+   20.4 deg between rows r 52 c 147 at   44.0  -34.9  142.5 dLip 6.5 u 1.477 z 139.7 bump 0.64 lip 0.56 step 0.9
+   16.9 deg between rows r 49 c 142 at   42.1  -31.1  143.4 dLip 10.5 u 1.319 z 141.4 bump 0.54 lip 0.26 step 1.0
+== realistic:cat cols 201 rows 171 zFront 177.4 zMouthCorner 142.8
+   11.3 deg between rows r 25 c 168 at   28.3  -55.6  171.9 dLip 3.5 u 2.136 z 167.2 bump 4.02 lip 1.29 step 1.7
+   11.0 deg between rows r 62 c 165 at   63.7  -65.1  144.0 dLip 4.3 u 2.042 z 143.0 bump 1.19 lip -0.00 step 2.9
+   10.2 deg between rows r 62 c 168 at   60.0  -67.7  144.2 dLip 8.2 u 2.136 z 143.0 bump 1.49 lip -0.00 step 2.5
+   10.2 deg between rows r 62 c 169 at   58.8  -68.6  144.3 dLip 9.5 u 2.168 z 143.0 bump 1.53 lip -0.00 step 2.4
+== realistic:rabbit cols 201 rows 171 zFront 175.8 zMouthCorner 143.6
+   11.6 deg between rows r 60 c 168 at   53.7  -58.2  151.5 dLip 12.8 u 2.136 z 145.9 bump 2.80 lip -0.01 step 1.8
+   11.6 deg between rows r 60 c 167 at   54.8  -57.2  151.9 dLip 11.3 u 2.105 z 145.9 bump 2.82 lip -0.02 step 1.9
+   10.9 deg between rows r 60 c 166 at   56.0  -56.1  152.3 dLip 9.8 u 2.073 z 145.9 bump 2.80 lip -0.02 step 2.0
+   10.7 deg between rows r 60 c 169 at   52.6  -59.3  151.1 dLip 14.4 u 2.168 z 145.9 bump 2.73 lip -0.01 step 1.7

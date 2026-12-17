@@ -1,3 +1,4 @@
 {"type":"launched"}
 {"type":"started","key":"v2:6269465337d0748de9bfdbd10adc2aba7436b1f10501f64c875a71b11f2c036c","agentId":"aadd4aae4ff206a74","label":"continue:a (conforming geometry)","phase":"Implement"}
 {"type":"started","key":"v2:1927ad6e3322e7aed50b156c61163e5ce43c829d720131c77f90bd1cdf8d1f0d","agentId":"a5edfeebe33efdf71","label":"continue:b (maker-built solid)","phase":"Implement"}
+{"type":"started","key":"v2:80e1c618e88d939633f6ff9d17d2a3831b45eca38c533d77ed9e3b8baed2653a","agentId":"a97b6085dafbd54ca","label":"implement:c (character first)","phase":"Implement"}
