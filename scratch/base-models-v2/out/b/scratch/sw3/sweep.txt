@@ -1,0 +1,26 @@
+27 builds: 0 FAIL, 16 WARN
+WARN toony:ferret (unchanged): lip off-line dihedral max 36.58 deg
+WARN toony:ferret muzzleLength=0: lip off-line dihedral max 178.66 deg
+WARN toony:ferret muzzleVertical=-110: lip off-line dihedral max 179.99 deg
+WARN toony:ferret noseShape=0: lip off-line dihedral max 35.49 deg
+WARN toony:ferret noseShape=1: lip off-line dihedral max 35.33 deg
+WARN toony:ferret nosePosition=0: lip off-line dihedral max 37.71 deg
+WARN toony:cat (unchanged): lip off-line dihedral max 50.5 deg
+WARN toony:cat muzzleLength=0: lip off-line dihedral max 179.93 deg
+WARN toony:cat muzzleVertical=-110: lip off-line dihedral max 179.84 deg
+WARN toony:cat noseShape=0: lip off-line dihedral max 45.67 deg
+WARN toony:cat noseShape=1: lip off-line dihedral max 50.45 deg
+WARN toony:cat nosePosition=0: lip off-line dihedral max 179.14 deg
+WARN toony:cat nosePosition=1: nose leads by only 0.2 mm; lip off-line dihedral max 53.33 deg
+WARN realistic:rabbit muzzleVertical=-110: lip off-line dihedral max 179.97 deg
+WARN realistic:rabbit muzzleVertical=30: lip off-line dihedral max 179.99 deg
+WARN realistic:rabbit nosePosition=1: nose leads by only 0.1 mm
+
+ms max = 135 (toony:ferret muzzleVertical=-110)
+lead min = 0.1 (realistic:rabbit nosePosition=1)
+offMax max = 179.99 (toony:ferret muzzleVertical=-110)
+offP99 max = 161.99 (toony:cat muzzleVertical=-110)
+tri min = -0.04 (toony:ferret noseShape=0)
+tri max = 0.82 (toony:ferret nosePosition=1)
+tilt min = 0.8 (realistic:rabbit nosePosition=0)
+tilt max = 54.8 (toony:cat nosePosition=1)

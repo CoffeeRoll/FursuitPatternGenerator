@@ -1,0 +1,23 @@
+== toony:ferret zFront 155.23 zNose 157.65 C 142.5 B 134.0 zFace 78.8 ycm -91.1 hm0 39.0 muzLen 71.5
+rim depth behind the pole by meridian (deg:mm): 0:10.2 9:15.0 18:15.0 27:15.0 36:15.0 45:10.2 54:10.2 63:10.2 72:9.6 81:6.5 90:4.9 99:3.7 108:3.0 117:2.5 126:2.3 135:2.2 144:2.3 153:2.5 162:2.7 171:2.9 180:3.1
+  dz 2: top y -67.0 bottom y -86.9 gauge top 0.09 cranZ at this top+6 116.9
+  dz 4: top y -65.0 bottom y -93.9 gauge top 0.25 cranZ at this top+6 118.9
+  dz 6: top y -63.8 bottom y -99.1 gauge top 0.37 cranZ at this top+6 120.0
+  dz 8: top y -63.0 bottom y -102.9 gauge top 0.48 cranZ at this top+6 120.8
+  dz 10: top y -62.4 bottom y -105.8 gauge top 0.58 cranZ at this top+6 121.4
+  dz 12: top y -62.9 bottom y -108.2 gauge top 0.63 cranZ at this top+6 121.0
+  dz 14: top y 23.4 bottom y -110.2 gauge top 9.00 cranZ at this top+6 139.4
+  dz 16: top y 30.3 bottom y -112.1 gauge top 9.00 cranZ at this top+6 137.8
+  dz 18: top y 38.4 bottom y -113.7 gauge top 9.00 cranZ at this top+6 135.4
+  dz 20: top y 44.9 bottom y -115.3 gauge top 9.00 cranZ at this top+6 133.1
+  dz 22: top y 50.6 bottom y -116.7 gauge top 9.00 cranZ at this top+6 130.8
+  dz 24: top y 55.6 bottom y -118.0 gauge top 9.00 cranZ at this top+6 128.5
+  dz 26: top y 60.1 bottom y -119.2 gauge top 9.00 cranZ at this top+6 126.2
+  dz 28: top y 64.1 bottom y -120.4 gauge top 9.00 cranZ at this top+6 123.9
+  dz 30: top y 67.8 bottom y -121.4 gauge top 9.00 cranZ at this top+6 121.6
+  dz 32: top y 71.3 bottom y -122.4 gauge top 9.00 cranZ at this top+6 119.3
+  dz 34: top y 74.4 bottom y -123.4 gauge top 9.00 cranZ at this top+6 117.1
+  dz 36: top y 77.4 bottom y -124.3 gauge top 9.00 cranZ at this top+6 114.8
+  dz 38: top y 80.2 bottom y -125.1 gauge top 9.00 cranZ at this top+6 112.5
+  dz 40: top y 82.9 bottom y -125.8 gauge top 9.00 cranZ at this top+6 110.2
+cranium frontmost above the muzzle top: z 142.5 at y -0.1 (behind the pole by 12.7)
