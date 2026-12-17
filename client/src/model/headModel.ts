@@ -243,7 +243,7 @@ const NOSE_RISE_GAIN = 0.8
 const NOSE_RISE_MOST = 1
 /** Nor is its surface more than this times the area of the box round its outline (seen the way the nose faces). */
 const NOSE_AREA_MOST = 1.25
-/** The head's surface is the muzzle's own bridge from the nose's top edge to this far behind it (mm). */
+/** The bridge is still the top of the head this far behind the nose's top edge (mm). */
 const NOSE_CLEAR = 4
 /**
  * The corner of the snout under the nose ends this far below the nose's middle (fraction of its
@@ -704,23 +704,35 @@ export class HeadModel {
           }
         }
         if (ok) {
-          // The bridge under the nose must be the top of the head there. On a very short snout,
-          // or one set low under the forehead, the face comes forward over the bridge; the part
-          // of the bridge under it is not on the finished surface, so the nose cannot be either.
-          let zRear = Infinity
-          for (let k = 0; k <= NRIM; k++) zRear = Math.min(zRear, oz + rim[k][1] * tz + cRim[k] * nz)
-          zRear -= NOSE_CLEAR
+          // The finished surface keeps one point for every direction out of the middle of each
+          // slice across the head: the outermost. The outline must be made of such points. It is
+          // not where the face comes forward over the bridge (a very short snout, or one set low
+          // under the forehead), nor on the flat of the face itself, which lies in one slice.
           const yHi = this.B + 260
-          const inside: Field = (x, y, z) => -cranMuz(x, y, z)
-          const steps = Math.min(24, Math.ceil((oz - zRear) / 1.5))
-          for (let i = 0; i <= steps && ok; i++) {
-            const zs = lerp(zRear, oz, i / steps)
-            // Straight down from the top of the head at that depth there is one solid, not two with a gap between.
-            const tTop = this.march(cranMuz, 0, yHi, zs, 0, -1, 0, 2 * yHi)
-            if (tTop === null) continue
-            const yIn = yHi - tTop - 0.5
-            const tOut = this.march(inside, 0, yIn, zs, 0, -1, 0, 2 * yHi)
-            if (tOut !== null && this.march(cranMuz, 0, yIn - tOut - 0.5, zs, 0, -1, 0, 2 * yHi) !== null) ok = false
+          const yLo = -(this.B + Math.max(0, p.jawDrop) + 260)
+          const out = this.A * 1.6 + 200
+          for (let k = 0; k <= NRIM && ok; k++) {
+            const a = rim[k][0]
+            const y = oy + rim[k][1] * ty + cRim[k] * ny
+            const z = oz + rim[k][1] * tz + cRim[k] * nz
+            const tTop = this.march(cranMuz, 0, yHi, z, 0, -1, 0, yHi - yLo)
+            const tBot = this.march(cranMuz, 0, yLo, z, 0, 1, 0, yHi - yLo)
+            if (tTop === null || tBot === null) continue
+            const cy = (yHi - tTop + yLo + tBot) / 2
+            if (cranMuz(0, cy, z) > 0) ok = false
+            else {
+              const r = h2(a, y - cy)
+              if (r < 1e-6) continue
+              const dx = a / r
+              const dy = (y - cy) / r
+              const t = this.march(cranMuz, dx * (r + out), cy + dy * (r + out), z, -dx, -dy, 0, r + out)
+              if (t === null || t < out - 0.5) ok = false
+            }
+            // A little way behind the top of the outline the bridge is still the top of the head.
+            if (k === 0 && ok) {
+              const tBehind = this.march(cranMuz, 0, yHi, z - NOSE_CLEAR, 0, -1, 0, yHi - yLo)
+              if (tBehind === null || Math.abs(yHi - tBehind - y) > 3 + 6 * NOSE_CLEAR) ok = false
+            }
           }
         }
         // The pad's height: what the protrusion slider asks for, but never a spike (a small nose stays a low dome).
@@ -960,21 +972,28 @@ export class HeadModel {
     // closed line on the snout; a nose that is not, at some slider extreme, is made smaller
     // about its middle until it is.
     let outline = this.traceNose()
-    for (let attempt = 0; !outline && attempt < 12; attempt++) {
+    if (!outline) {
+      // About the foremost point of the snout, which stays inside the outline.
       const N = this.nose!
-      const k = 0.8
-      N.ka /= k
-      N.kb /= k
-      N.halfW *= k
-      N.halfH *= k
-      N.rise *= k
-      N.toe *= k
-      N.aMax *= k
-      N.bLo = N.bc + (N.bLo - N.bc) * k
-      N.bHi = N.bc + (N.bHi - N.bc) * k
-      this.noseRim = this.noseRim.map(([a, b]) => [a * k, N.bc + (b - N.bc) * k])
-      this.noseFrame = { ...this.noseFrame, halfWidth: N.halfW, halfHeight: N.halfH }
-      outline = this.traceNose()
+      const tip = this.hull(this.zFront, 0)
+      const bTip = (tip[1] - N.oy) * N.ty + (tip[2] - N.oz) * N.tz
+      for (let attempt = 0; !outline && attempt < 12; attempt++) {
+        const k = 0.8
+        const at = (b: number) => bTip + (b - bTip) * k
+        N.ka /= k
+        N.kb /= k
+        N.halfW *= k
+        N.halfH *= k
+        N.rise *= k
+        N.toe *= k
+        N.aMax *= k
+        N.bc = at(N.bc)
+        N.bLo = at(N.bLo)
+        N.bHi = at(N.bHi)
+        this.noseRim = this.noseRim.map(([a, b]) => [a * k, at(b)])
+        this.noseFrame = { ...this.noseFrame, halfWidth: N.halfW, halfHeight: N.halfH }
+        outline = this.traceNose()
+      }
     }
     this.noseOutline = outline ?? this.traceNose(true)!
     {
