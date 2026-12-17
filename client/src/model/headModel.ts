@@ -827,7 +827,7 @@ export class HeadModel {
     this.noseMid = seat.yCentre
     // How far the snout's rounded top falls away between the middle and the nose's top corners.
     const droop = (1 - Math.sqrt(1 - Math.min(0.96, W / (this.wm0 * this.taper)) ** 2)) * hhTip * (1 - 0.6 * this.muzBox)
-    this.shelf = clamp(1 - (NOSE_DROOP * H) / Math.max(1e-6, droop), 0, 0.75)
+    this.shelf = clamp(1 - (NOSE_DROOP * Math.min(H, 0.75 * W)) / Math.max(1e-6, droop), 0, 0.75)
     this.shelfZ1 = zTipF - seat.radius - 1.5 * H
     this.shelfZ0 = this.shelfZ1 - Math.max(25, 2.5 * H)
     const cut = this.rTip - seat.radius * tight
