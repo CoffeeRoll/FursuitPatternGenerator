@@ -202,8 +202,10 @@ function lipFrontY(c: LipCurve, x: number): number {
     const u = 1 - (Math.sqrt(x * x + c.peak * c.peak) - c.peak) / (Math.sqrt(c.xLobe * c.xLobe + c.peak * c.peak) - c.peak)
     return c.ySplit - c.drop * (1 - u * u * u)
   }
+  // (Half a cosine wave: of the smooth ways up from one level to another it is the least
+  // tightly curved, and fur rolled over a tight curve of the line has to stretch.)
   const t = (x - c.xLobe) / (c.xJoin - c.xLobe)
-  return c.ySplit - c.drop + (c.yJoin - c.ySplit + c.drop) * t * t * (3 - 2 * t)
+  return c.ySplit - c.drop + (c.yJoin - c.ySplit + c.drop) * 0.5 * (1 - Math.cos(Math.PI * t))
 }
 
 /**
@@ -224,6 +226,8 @@ interface Bump {
   rx: number
   ry: number
   rz: number
+  /** Reach toward the back of the head where it is shorter than rz. */
+  rzBack?: number
   a: number
   mirror: boolean
 }
@@ -356,8 +360,18 @@ const LEAN_SOFT = 4
 const LIP_ROLL = 7
 /** Height of the upper lip pads at lip puff 1 (mm). About 3 mm at the default 0.5: fur lies over that without darts. */
 const LIP_PUFF_MM = 6.4
-/** ... and that height as a multiple of the step at the line, for an arc that leaves the line at 60 degrees. */
-const LIP_ROLL_WIDE = Math.sqrt(3)
+/** The pads have that height where each lip curve is at least this wide (mm), and less in proportion on a narrower snout. */
+const LIP_FULL_WIDTH = 40
+/**
+ * The pads roll under to the lip line along an arc of a circle that leaves the line at this
+ * angle and is level at the top. (Steeper reads no plumper under fur, and costs the fur more
+ * stretch wherever the line curves.)
+ */
+const LIP_ROLL_ANGLE = 50 * DEG
+const LIP_ROLL_SIN2 = Math.sin(LIP_ROLL_ANGLE) ** 2
+const LIP_ROLL_VERSIN = 1 - Math.cos(LIP_ROLL_ANGLE)
+/** ... and that height as a multiple of the step at the line, for such an arc. */
+const LIP_ROLL_WIDE = Math.sin(LIP_ROLL_ANGLE) / LIP_ROLL_VERSIN
 
 /** Table resolution: levels along the head (w) and ray angles over one half (theta 0..PI). */
 const NW = 220
@@ -561,7 +575,10 @@ export class HeadModel {
       const yw = this.ycm + this.slope * (zw - this.zFace) - 0.1 * this.hm0
       const xw = this.marchX(preEye, yw, zw) ?? this.wm0
       const len = Math.max(34, 0.45 * this.muzLen)
-      this.bumps.push({ cx: xw, cy: yw, cz: zw, rx: 0.75 * this.wm0, ry: 0.8 * this.hm0, rz: len, a: p.whiskerPads * 15, mirror: true })
+      // The pads end where the snout meets the face. Carried on over that inside corner (on a
+      // short snout they would reach it), a pad pinches the corner into a crease.
+      const back = Math.min(len, 0.9 * (zw - this.zFace))
+      this.bumps.push({ cx: xw, cy: yw, cz: zw, rx: 0.75 * this.wm0, ry: 0.8 * this.hm0, rz: len, rzBack: back, a: p.whiskerPads * 15, mirror: true })
     }
     this.bumps.push({ cx: 0, cy: 0.55 * this.B, cz: 0.5 * this.C, rx: 0.66 * this.A, ry: 0.52 * this.B, rz: 0.6 * this.C, a: p.foreheadBulge, mirror: false })
 
@@ -992,7 +1009,9 @@ export class HeadModel {
     }
     const xJoin = Math.max(6, Math.min(1.1 * p.noseWidth * p.lipWidth, 0.95 * faceEdge(yJoin)))
     // The bottom of each curve must still be on the front of the snout at its own height.
-    const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
+    // (And nearer the middle than the outer end, as on a real :3: the long outer rise is then
+    // gently curved, so the fur rolled under along it lies flat.)
+    const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.45 * xJoin, 0.8 * faceEdge(ySplit - D)))
     const curve: LipCurve = { ySplit, drop: D, xLobe, xJoin, yJoin, peak: clamp(0.2 * xLobe, 1.5, 4) }
 
     // The line runs on to the mouth corner, which is usually lower (or higher) than the front
@@ -1139,8 +1158,9 @@ export class HeadModel {
 
     // Pads and tuck.
     // Puffier pads than the default need stretchy fur. Narrow lips (short curves on a slim
-    // snout) get lower pads, which would otherwise be too curved across for the fur.
-    const amp = p.lipPuff * LIP_PUFF_MM * Math.min(1, xEnd / 25)
+    // snout) get lower pads in proportion, which would otherwise be too curved across for the
+    // fur: a low, broad dome lies flat where a small steep one needs darts.
+    const amp = p.lipPuff * LIP_PUFF_MM * Math.min(1, xEnd / LIP_FULL_WIDTH)
     const rSide = 0.45 * this.hm0
     // Tall enough that the pad's roll-off stays gentle (its tightest radius is about 11 mm).
     const rFront = Math.max(12, Math.sqrt(54 * amp))
@@ -1272,13 +1292,13 @@ export class HeadModel {
     const room = smin(0.9 * (L.yTip + L.noseSlope * (Math.sqrt(x * x + L.noseRound * L.noseRound) - L.noseRound) - yLine), L.yTop - yLine, 6)
     const size = Math.max(0, smin(room / (reach + Math.max(LIP_ROLL, LIP_ROLL_WIDE * (full + L.tuck))), 1, 0.3))
     const pad = full * size * size * fade
-    // The roll: an arc of a circle that leaves the line at 60 degrees and is level at the top
-    // (stretched wider where the pad is low).
+    // The roll: an arc of a circle that leaves the line at LIP_ROLL_ANGLE and is level at the
+    // top (stretched wider where the pad is low).
     const h = pad + tuck
     const w = Math.max(LIP_ROLL * size, LIP_ROLL_WIDE * h)
     if (b < w) {
       const t = 1 - b / w
-      return h * (2 * Math.sqrt(1 - 0.75 * t * t) - 1) - tuck
+      return h * (1 - (1 - Math.sqrt(1 - LIP_ROLL_SIN2 * t * t)) / LIP_ROLL_VERSIN) - tuck
     }
     if (size < 1e-3) return 0
     const u = (b - w) / (reach * size)
@@ -1402,7 +1422,7 @@ export class HeadModel {
       if (dx <= -1 || dx >= 1) continue
       const dy = (y - b.cy) / b.ry
       if (dy <= -1 || dy >= 1) continue
-      const dz = (z - b.cz) / b.rz
+      const dz = (z - b.cz) / (b.rzBack !== undefined && z < b.cz ? b.rzBack : b.rz)
       const d2 = dx * dx + dy * dy + dz * dz
       if (d2 >= 1) continue
       const f = 1 - d2
@@ -1664,11 +1684,12 @@ export class HeadModel {
    * The sculpted volume plus the small features (brow, sockets, lip pads) along its normal, and
    * the nose pad along the nose's own axis.
    */
-  private featured(z: number, theta: number): Vec3 {
+  private featured(z: number, theta: number, carved = false): Vec3 {
     const b = this.hull(z, theta)
-    // The rest of the nose pad over its sculpted core, along the nose's axis.
-    const lift = this.noseLift(b[0], b[1], b[2], false)
-    let disp = this.bumpAt(b[0], b[1], b[2]) + (lift !== 0 ? 0 : this.lipDisp(b))
+    // The rest of the nose pad over its sculpted core, along the nose's axis. (The carved snout
+    // has neither the nose nor the lip pads: the core comes off instead.)
+    const lift = carved ? -this.noseLift(b[0], b[1], b[2], true) : this.noseLift(b[0], b[1], b[2], false)
+    let disp = this.bumpAt(b[0], b[1], b[2]) + (lift !== 0 || carved ? 0 : this.lipDisp(b))
     if (disp === 0) {
       if (lift !== 0) {
         b[1] += lift * this.noseSin
@@ -2019,8 +2040,12 @@ export class HeadModel {
     return this.normalOf(false, z, theta)
   }
 
-  private normalOf(foam: boolean, z: number, theta: number): Vec3 {
-    const at = (a: number, b: number) => (foam ? this.foamPoint(a, b) : this.point(a, b))
+  private normalOf(carved: boolean, z: number, theta: number): Vec3 {
+    const at = (a: number, b: number) => {
+      if (!carved) return this.point(a, b)
+      const q = this.featured(a, b, true)
+      return this.bed ? this.flatten(q, this.bed) : q
+    }
     const p0 = at(z, theta)
     const dz = z - this.zBack > 1.5 ? -0.6 : 0.6
     const pz = at(z + dz, theta)
@@ -2037,14 +2062,16 @@ export class HeadModel {
    * nose's axis, so taking its thickness off again leaves the snout under it.)
    */
   foamPoint(z: number, theta: number): Vec3 {
-    const q = this.point(z, theta)
-    const g = this.noseGaugeAt(q[0], q[1], q[2], 1)
-    if (g >= 1) return q
-    const t = this.padThick(g, this.padIn, this.padY)
-    return [q[0], q[1] - t * this.noseSin, q[2] - t * this.noseCos]
+    const q = this.featured(z, theta, true)
+    return this.bed ? this.flatten(q, this.bed) : q
   }
 
-  /** Outward normal of the foam base's surface (see `foamPoint`). */
+  /**
+   * The direction the foam's thickness lies in: square to the snout as carved, without the nose
+   * and without the upper lip's pads. A foam sheet cannot follow the tight roll of a lip pad down
+   * to the lip line (that is cut into its edge as a bevel), so its thickness does not turn with
+   * the roll either.
+   */
   foamNormal(z: number, theta: number): Vec3 {
     return this.normalOf(true, z, theta)
   }
