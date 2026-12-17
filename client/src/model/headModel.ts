@@ -124,7 +124,7 @@ interface NoseShape {
   /** Half-width and half-height of the outline, seen along the normal (mm). */
   halfW: number
   halfH: number
-  /** Height of the pad at its centre and the rounding of its edge (mm). */
+  /** The dome the pad is cut from is `rise` high at the centre; the lowest `toe` mm of it are eased into the snout, which takes toe / 2 off the pad's height (mm). */
   rise: number
   toe: number
   /** The pad fades out between these depths below the frame, so it never shows on the far side of the snout. */
@@ -239,7 +239,8 @@ function noseGauge(a: number, b: number, tri: number): number {
 /** The nose pad is this high at noseProtrusion = 0 (mm), and gains this much per mm of protrusion. */
 const NOSE_RISE_MIN = 2
 const NOSE_RISE_GAIN = 0.8
-/** Height profile of the pad: 1 - gauge^3, a full top with firm sides. */
+/** However far the protrusion slider goes, the pad is never higher than this times the smaller of its half-width and half-height. */
+const NOSE_RISE_MOST = 1
 /** Where the middle of the outline sits above the corner point, as a fraction of its half-height. */
 const NOSE_SIT = 0
 /**
@@ -545,9 +546,6 @@ export class HeadModel {
         b0U = Math.min(b0U, ub)
         b1U = Math.max(b1U, ub)
       }
-      const rise = NOSE_RISE_MIN + NOSE_RISE_GAIN * p.noseProtrusion
-      const toe = Math.min(2.5, 0.4 * rise)
-      const gMax = Math.cbrt(1 + toe / rise) * 1.01
       let W = Math.min(p.noseWidth / 2, 0.9 * hwTip)
       let H = Math.min(p.noseHeight / 2, 0.5 * (hTop + hBot))
       // The snout's own corner is this long for its depth (the front face is measured a little short where the chin recedes).
@@ -681,7 +679,12 @@ export class HeadModel {
         if (ok || attempt >= 12) {
           if (!ok) cMin = -(hTop + hBot)
           const cNear = cMin - 4
-          this.nose = { oy, oz, ny, nz, ty, tz, ka, kb, bc, tri, halfW: W, halfH: H, rise, toe, cNear, cFar: cNear - Math.max(8, 0.5 * H), aMax: W * gMax, bLo: bc + (b0U / kb) * gMax, bHi: bc + (b1U / kb) * gMax, far }
+          // The pad's height: what the protrusion slider asks for, but never a spike (a small nose stays a low dome).
+          const asked = NOSE_RISE_MIN + NOSE_RISE_GAIN * p.noseProtrusion
+          const most = NOSE_RISE_MOST * Math.min(W, H)
+          const rise = asked / Math.sqrt(Math.sqrt(1 + (asked / most) ** 4))
+          const toe = Math.min(2.5, 0.4 * rise)
+          this.nose = { oy, oz, ny, nz, ty, tz, ka, kb, bc, tri, halfW: W, halfH: H, rise: rise + toe / 2, toe, cNear, cFar: cNear - Math.max(8, 0.5 * H), aMax: W * 1.001, bLo: bc + (b0U / kb) * 1.001, bHi: bc + (b1U / kb) * 1.001, far }
           this.noseRim = rim
           this.noseY = oy
           this.noseFrame = { origin: [0, oy, oz], normal: [0, ny, nz], up: [0, ty, tz], halfWidth: W, halfHeight: H }
@@ -1316,10 +1319,10 @@ export class HeadModel {
   }
 
   /**
-   * How far the nose pad lifts the surface at a point (mm): the volume is inflated by this, so
-   * the pad follows whatever the snout does underneath (it wraps the corner it sits on) and its
-   * edge is the outline itself. Inside the outline the height is rise * (1 - gauge^3); the
-   * edge is rounded over `toe`, half inside and half outside the outline.
+   * How far the nose pad lifts the surface at a point (mm): the pad is laid on the snout, so it
+   * follows whatever the snout does underneath (it wraps the corner it sits on) and it starts
+   * exactly at the outline. It is a dome, rise * (1 - gauge^2) high, that leaves the snout in a
+   * small hollow (over the first `toe` mm of height, just inside the outline) instead of at an edge.
    */
   private noseLift(x: number, y: number, z: number): number {
     const N = this.nose!
@@ -1332,9 +1335,9 @@ export class HeadModel {
     const a = x < 0 ? -x : x
     if (a >= N.aMax) return 0
     const g = noseGauge(a * N.ka, (b - N.bc) * N.kb, N.tri)
-    const r = N.rise * (1 - g * g * g)
-    if (r <= -N.toe) return 0
-    let h = r >= N.toe ? r : ((r + N.toe) * (r + N.toe)) / (4 * N.toe)
+    if (g >= 1) return 0
+    const r = N.rise * (1 - g * g)
+    let h = r >= N.toe ? r - 0.5 * N.toe : (r * r) / (2 * N.toe)
     if (c < N.cNear) h *= smoothstep(N.cFar, N.cNear, c)
     return h
   }
