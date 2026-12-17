@@ -183,15 +183,16 @@ function headSurface(model: HeadModel): ParamSurface {
  * The middle of the foam wall: the head surface is the outside of the foam, so
  * this lies half the foam thickness inside it. Bent foam keeps its length along
  * the middle (the outside stretches, the inside squashes), so foam pieces are
- * flattened from here.
+ * flattened from here. The nose is not foam (it is glued onto the snout), so
+ * under it the foam follows the snout, not the nose.
  */
 function foamMidSurface(model: HeadModel, thickness: number): ParamSurface {
   const h = thickness / 2
   return {
     eval: (u, v) => {
       const z = model.zOfV(v)
-      const p = model.point(z, u)
-      const n = model.normal(z, u)
+      const p = model.foamPoint(z, u)
+      const n = model.foamNormal(z, u)
       return [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h]
     },
     orientation: 1,

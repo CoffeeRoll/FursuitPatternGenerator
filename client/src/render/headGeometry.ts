@@ -10,8 +10,51 @@ export interface MeshArrays {
 }
 
 /**
- * Regular (u, v) grid over the whole head. Column nu duplicates column 0 so
- * the texture can wrap; normals are shared across that seam and at the poles.
+ * Where the rows of the head mesh lie along v (0 at the nose .. 1 at the back of the head).
+ *
+ * The front of the muzzle carries the nose's edge and the lip's curves, which evenly spaced rows
+ * (3 to 4 mm apart) turn into steps: there the rows lie twice as close together. Back past the
+ * mouth corners they are spaced as evenly spaced rows would be, and over the rest of the head,
+ * which is smooth enough not to show it, a little further apart, so the number of rows stays
+ * the same.
+ */
+export function headMeshRows(model: HeadModel, nv: number): Float64Array {
+  const mm = 1 / model.meridianLength
+  // Twice as close up to 60 mm from the nose, easing to even spacing by 85 mm; even spacing to
+  // 180 mm, easing to the wider spacing by 225 mm (all along the surface; less on a tiny head).
+  const s = Math.min(1, 0.55 / (225 * mm))
+  const v1 = 60 * mm * s
+  const v2 = 85 * mm * s
+  const v3 = 180 * mm * s
+  const v4 = 225 * mm * s
+  const back = (1 - (v1 + v2) / 2 - (v3 + v4) / 2) / (1 - (v3 + v4) / 2)
+  // How much of v up to `v` lies before an eased step down between a and b.
+  const eased = (a: number, b: number, v: number) => {
+    if (v <= a) return v
+    const x = Math.min(1, (v - a) / (b - a))
+    return a + (b - a) * (x - x * x * x + (x * x * x * x) / 2)
+  }
+  // Rows per unit of v, relative to even rows, are 2, then 1, then `back`; this is how many lie before v.
+  const before = (v: number) => back * v + eased(v1, v2, v) + (1 - back) * eased(v3, v4, v)
+  const rows = new Float64Array(nv + 1)
+  for (let j = 1; j < nv; j++) {
+    let lo = 0
+    let hi = 1
+    for (let k = 0; k < 40; k++) {
+      const m = (lo + hi) / 2
+      if (before(m) < j / nv) lo = m
+      else hi = m
+    }
+    rows[j] = (lo + hi) / 2
+  }
+  rows[nv] = 1
+  return rows
+}
+
+/**
+ * (u, v) grid over the whole head: columns evenly around it, rows closer together at the front
+ * (see `headMeshRows`). Column nu duplicates column 0 so the texture can wrap; normals are
+ * shared across that seam and at the poles.
  */
 export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays {
   const cols = nu + 1
@@ -20,8 +63,9 @@ export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays 
   const uvs = new Float32Array(cols * rows * 2)
   const thetas = new Float64Array(cols)
   for (let i = 0; i < cols; i++) thetas[i] = -Math.PI + (2 * Math.PI * i) / nu
+  const vs = headMeshRows(model, nv)
   for (let j = 0; j < rows; j++) {
-    const v = j / nv
+    const v = vs[j]
     model.ring(model.zOfV(v), thetas, positions, j * cols * 3)
     for (let i = 0; i < cols; i++) {
       uvs[(j * cols + i) * 2] = i / nu

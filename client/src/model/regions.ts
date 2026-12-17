@@ -254,31 +254,17 @@ export function buildEyeRing(model: HeadModel): Ring {
   return surfaceEllipse(model, e.param, e.e1, e.e2, e.center, e.a, e.b, (t) => model.eyeShape(t), 96)
 }
 
+/**
+ * The nose: the cap around the front pole inside the nose pad's edge, which the model traces on
+ * every meridian (`HeadModel.noseRim`). It is the sculpted pad's own outline, so the bare nose
+ * and the hole in the fur for it always match.
+ */
 export function buildNose(model: HeadModel): MultiPolygon {
-  const p = model.p
-  const W = p.noseWidth / 2
-  const H = p.noseHeight / 2
-  const s = p.noseShape
-  const pts: [number, number][] = []
-  const n = 48
-  for (let i = 0; i <= n; i++) {
-    const phi = (Math.PI * i) / n
-    const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
-    const y = model.noseY + H * Math.cos(phi) - H * 0.08 * s
-    const loc = i === 0 ? { theta: 0, z: model.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: model.frontLocate(0.01, y).z } : model.frontLocate(x, y)
-    const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
-    pts.push([theta, model.vOfZ(loc.z)])
-  }
-  pts.sort((a, b) => a[0] - b[0])
-  // Make theta strictly increasing.
-  const clean: [number, number][] = []
-  for (const q of pts) {
-    if (clean.length && q[0] - clean[clean.length - 1][0] < 1e-6) continue
-    clean.push(q)
-  }
+  const rim = model.noseRim
+  const n = rim.length - 1
   const ring: Ring = [[-Math.PI, 0], [Math.PI, 0]]
-  for (let i = clean.length - 1; i >= 0; i--) ring.push([clean[i][0], clean[i][1]])
-  for (let i = 1; i < clean.length; i++) ring.push([-clean[i][0], clean[i][1]])
+  for (let i = n; i >= 0; i--) ring.push([(Math.PI * i) / n, model.vOfZ(rim[i])])
+  for (let i = 1; i <= n; i++) ring.push([(-Math.PI * i) / n, model.vOfZ(rim[i])])
   ring.push([-Math.PI, 0])
   return [[ring]]
 }

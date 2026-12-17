@@ -33,6 +33,7 @@ export interface HeadParams {
   noseHeight: number
   noseProtrusion: number
   noseShape: number
+  nosePosition: number
 
   // Eyes & brow
   eyeSize: number
@@ -166,6 +167,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('noseHeight', 'Height', 'nose', 15, 90, 38, 1, 'mm'),
   d('noseProtrusion', 'Protrusion', 'nose', 0, 35, 12, 1, 'mm'),
   d('noseShape', 'Triangle ↔ round', 'nose', 0, 1, 0.6, 0.01, undefined, '0 = round button, 1 = canine triangle'),
+  d('nosePosition', 'Front ↔ top', 'nose', 0, 1, 0.5, 0.01, undefined, '0 = on the front of the snout, 0.5 = wrapped over its top front edge, 1 = on top'),
 
   d('eyeSize', 'Size', 'eyes', 20, 150, 88, 1, 'mm', 'Eye width'),
   d('eyeAspect', 'Height / width', 'eyes', 0.3, 1.4, 0.88, 0.01),
