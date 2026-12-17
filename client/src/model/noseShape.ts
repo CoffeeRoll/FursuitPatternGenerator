@@ -22,8 +22,12 @@ export interface NosePlan {
 /** How much of the triangle a shape value mixes in: most of it arrives early, so mid values already read as a triangle. */
 export const triangleShare = (shape: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, shape)), 1.6)
 
+// EXPERIMENT HOOK (remove before commit)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const EXP = (k: string, d: number): number => { const v = (globalThis as any).process?.env?.['EXP_' + k]; return v === undefined ? d : +v }
+
 /** The triangle's top edge bows up a little in the middle (fraction of the half-height). */
-const ARCH = 0.1
+const ARCH = EXP('ARCH', 0.1)
 
 /**
  * Unscaled gauge: a mix of a circle and a triangle with corners (+-1, 1) and (0, -1) whose
@@ -37,12 +41,16 @@ function rawGauge(share: number, X: number, Y: number): number {
     return round
   }
   const e1 = Math.max(0, Y + ARCH * X * X)
-  const e2 = Math.max(0, 2 * X - Y)
-  const e3 = Math.max(0, -2 * X - Y)
+  const BOW = EXP('BOW', 0)
+  const t2 = (X - 0.5 + 2 * Y) / 2.236
+  const t3 = (-X - 0.5 + 2 * Y) / 2.236
+  const e2 = Math.max(0, 2 * X - Y + BOW * t2 * t2)
+  const e3 = Math.max(0, -2 * X - Y + BOW * t3 * t3)
   const a = e1 * e1
   const b = e2 * e2
   const c = e3 * e3
-  const tri = Math.cbrt(Math.sqrt(a * a * a + b * b * b + c * c * c))
+  const PN = EXP('P', 6) / 2
+  const tri = Math.pow(Math.pow(a, PN) + Math.pow(b, PN) + Math.pow(c, PN), 0.5 / PN)
   // The plain sum rounds the corners far more than the 6-norm and is never smaller.
   rawInner = (1 - share) * round + share * Math.sqrt(a + b + c)
   return (1 - share) * round + share * tri

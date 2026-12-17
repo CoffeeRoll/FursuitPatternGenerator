@@ -1,7 +1,7 @@
 import type { HeadParams } from './params'
 import { EyeOutline } from './eyeShape'
 import { TEMPLATE_RADII, headSdf } from './mannequin'
-import { type NosePlan, nosePlan, seatNose, triangleShare } from './noseShape'
+import { type NosePlan, nosePlan, seatNose, triangleShare, EXP } from './noseShape'
 import { type Vec3, DEG, add, clamp, cross, dot, lerp, normalize, scale, smin, smoothstep, sub } from '../geometry/vec'
 
 /**
@@ -332,7 +332,7 @@ const NOSE_LEAD = 2.5
 /** Most the nose corner is carved forward of the snout's front to make room for the pads under it (mm). */
 const BOSS_MAX = 14
 /** How far the nose's top corners follow the snout down its sides (0 = outline drawn flat, 1 = top edge straight across the bridge). */
-const NOSE_WRAP = 0.7
+const NOSE_WRAP = EXP('WRAP', 0.7)
 /** Meridians the nose's edge is traced on (over theta 0..PI). */
 const NOSE_RIM_N = 120
 /** Walking back along the surface in steps of about half a millimetre, a step longer than this (mm) is a jump to another part of the head; the nose's edge keeps this many steps away from one. */
@@ -773,7 +773,7 @@ export class HeadModel {
         yTop,
         rise,
         lean: boss / Math.max(12, 0.5 * p.noseHeight + p.philtrumLength + p.lipCurve),
-        radius: this.rTip,
+        radius: Math.max(this.rTip, Math.min(EXP('SEAT', 0) * 0.5 * p.noseHeight, 0.9 * hhTip)),
         bridgeRoom: Math.max(4, 0.75 * (len - this.rTip)),
         faceRoom: Math.max(6, hhTip + 0.35 * this.hm0 - this.rTip),
         frontDrop,
@@ -811,7 +811,8 @@ export class HeadModel {
     }
     this.noseMid = seat.yCentre
     const cut = this.rTip - seat.radius
-    this.seat = cut > 0.3 ? { cut, x0: 0.7 * W, x1: Math.max(2.2 * W, W + 14), y0: yTop - 1.7 * this.rTip, y1: yTop - 0.9 * this.rTip } : null
+    const rBig = Math.max(this.rTip, seat.radius)
+    this.seat = Math.abs(cut) > 0.3 ? { cut, x0: 0.7 * W, x1: Math.max(2.2 * W, W + 14), y0: yTop - 1.9 * rBig, y1: yTop - 1.1 * rBig } : null
 
     // The front of the snout leans back from the nose corner down past the upper lip (the
     // philtrum and the lip's curves); the lower lip and chin are below that, receding, so the
