@@ -2,7 +2,7 @@ export const meta = {
   name: 'base-models-v2-attempts',
   description: 'Three independent redesigns of the nose and the :3 lips, each built, criticised by a fresh reviewer and refined',
   phases: [
-    { title: 'Implement', detail: 'three independent attempts, each in its own checkout' },
+    { title: 'Implement', detail: 'three independent attempts, each in its own checkout (two continue interrupted work)' },
     { title: 'Critique', detail: 'a fresh reviewer per attempt: renders, sweeps, code' },
     { title: 'Refine', detail: 'fix the verified defects, re-check, commit' },
   ],
@@ -16,6 +16,7 @@ const LENSES = [
   {
     key: 'a',
     port: 5201,
+    resume: true,
     name: 'conforming geometry',
     lens: `Your angle: **exact, conforming geometry**. Favour constructions where things agree by construction rather than by tuning.
 - Nose: build a tilted nose frame at the top-front corner of the snout tip (for example: the support point of the snout tip in a direction tilted up from straight-ahead, with the frame's normal along that direction). Give the nose a rounded-triangle planform through a smooth gauge function in that frame (for example a p-norm of three half-planes, blended toward an ellipse as the shape slider goes to "round"). Raise the bulge as a *conforming inflation of the field* (d' = d - h(a, b), h with compact support equal to the outline), so the sculpted nose and the painted outline are the same curve by construction and the nose wraps whatever corner it sits on. Trace the painted outline by projecting the planform onto the surface along the nose normal (HeadModel.entryDistance) rather than marching straight back with frontLocate. Guarantee that the front pole stays well inside the nose (for example by leaning the front face back a little below the nose).
@@ -25,6 +26,7 @@ These are suggestions that fit your angle, not orders: if you find something bet
   {
     key: 'b',
     port: 5202,
+    resume: true,
     name: 'maker-built solid',
     lens: `Your angle: **how a fursuit maker would actually build it**. Think in physical parts: a carved foam snout, a separately made nose piece glued onto its top-front corner, two soft pads for the lip lobes, fur stretched and sewn over all of it.
 - Nose: model the nose as its own solid in the field: a rounded-triangle cushion with its own roundness (independent of how sharp the snout's corner is), in a tilted frame, seated on the top-front corner and blended in with a small fillet, like the pink nose in the fursuit reference. The painted outline is the rim of that cushion as it meets the snout. Consider giving the user a "position" slider (front of the snout <-> top-front edge <-> top) with a default on the edge.
@@ -147,7 +149,7 @@ ${L.lens}
 How to work
 1. Read the brief. Look at the two reference photos and at the baseline sheets it lists, so you know the target and the starting point.
 2. Read the code it maps: in src/model/headModel.ts the constructor, muz, noseField, volume, buildTable, featured, buildLip, lipDisp and the locate helpers; src/model/regions.ts buildNose; src/render/headGeometry.ts; src/model/params.ts; src/model/baseStyle.ts; a few src/presets/*.json.
-3. Build it. Iterate with "${TOOLS}/eval.sh ${S}/wt/${L.key} ${S}/out/${L.key}/q quick" (15 seconds: numbers next to the baseline, plus a clay sheet) and look at renders whenever the numbers move. Judge the shape in clay first; the fur hides problems.
+3. Build it. Commit on the branch whenever the work is in a better state than the last commit (plain messages; no tests/_* files), so nothing can be lost. Iterate with "${TOOLS}/eval.sh ${S}/wt/${L.key} ${S}/out/${L.key}/q quick" (15 seconds: numbers next to the baseline, plus a clay sheet) and look at renders whenever the numbers move. Judge the shape in clay first; the fur hides problems.
 4. Go through all 24 bases (Toony and Realistic), tune the presets and the Toony derivation where a base needs it, and check the slider extremes with the sweep.
 5. Look at it in the real app before you call it done: start your dev server and take screenshots (Fur colours, zoomed, Front and three-quarter and Side and Top; and Fluffy fur) of at least Toony Ferret, Wolf, Cat, Rabbit, Dragon and Realistic Wolf, plus one base with a moving jaw. That is what the user will look at.
 6. Tests: add tests that pin the new behaviour (nose is a rounded triangle, sits on the top-front edge, outline matches the bulge and encloses the front pole; lips are smooth; slider extremes stay valid). Update existing tests only where the intended behaviour changed. README: keep the nose and mouth descriptions true.
@@ -156,6 +158,32 @@ How to work
 Priorities if time runs short: nose position and shape first, then smooth lips, then per-base tuning, then tests and README. An honest list of known issues is worth more than a claim that everything is perfect: the next person to see your work is a reviewer who will check.
 
 Your final message is your report (the structured fields you are asked for), not a chat reply.`
+
+const continuePrompt = (L) => `You are taking over one of three independent attempts at the same problem, each in a separate checkout of the same repository. The engineer who built this one worked on it for nearly three hours and was cut off before finishing (the usage allowance ran out). Their work is in the checkout, uncommitted. Your job is to finish it: complete, robust, good-looking, committed and reported. Afterwards a reviewer checks it, and then a panel compares the three results blind (renders of all 24 bases, in clay and in the app) and the best ideas get merged, so a complete, robust, good-looking result matters more than a clever fragment.
+
+${common(L)}
+(The checkout holds the first engineer's uncommitted work on top of 2dead80. Keep working there, on the same branch. You are continuing their design, not starting over.)
+
+The angle this attempt follows (stay in its spirit):
+${L.lens}
+
+Read, in this order
+1. The brief.
+2. The handover note: ${S}/out/${L.key}/HANDOVER.md (what is built, what was verified and when, what they were in the middle of, what is left, where their outputs are).
+3. The change so far: git -C ${S}/wt/${L.key} status --short, then git -C ${S}/wt/${L.key} diff --stat, then the diff itself. It is large: read it file by file and in parts, once, and take notes rather than reading it again.
+
+What to do
+1. Get your bearings cheaply: "${TOOLS}/eval.sh ${S}/wt/${L.key} ${S}/out/${L.key}/q quick" (15 seconds: numbers next to the baseline, plus one clay sheet). Look at that sheet next to the two reference photos.
+2. Save the state before you change anything: once the type check passes, commit the work as it stands (a plain "work in progress" message is fine; no tests/_* files). Commit again after each step that leaves things better, so nothing can be lost.
+3. Finish what the handover lists as unfinished or weak, worst first. Judge the shape in clay first; the fur hides problems.
+4. Go through all 24 bases (Toony and Realistic), tune the presets and the Toony derivation where a base needs it, and check the slider extremes with the sweep.
+5. Look at it in the real app before you call it done (if the handover says screenshots exist, look at a few and retake only what your changes affect): Fur colours, zoomed, Front and three-quarter and Side and Top; and Fluffy fur; at least Toony Ferret, Wolf, Cat, Rabbit, Dragon and Realistic Wolf, plus one base with a moving jaw. That is what the user will look at.
+6. Tests: add tests that pin the new behaviour (nose is a rounded triangle, sits on the top-front edge, outline matches the bulge and encloses the front pole; lips are smooth; slider extremes stay valid). Update existing tests only where the intended behaviour changed. README: keep the nose and mouth descriptions true.
+7. Before you report: run "${TOOLS}/eval.sh ${S}/wt/${L.key} ${S}/out/${L.key}/impl2" (full, about 6 minutes) and "${TOOLS}/check.sh ${S}/wt/${L.key}" (about 4 minutes), fix what they show, stop your dev server, and commit everything on the branch (no tests/_* files).
+
+Priorities if time runs short: nose position and shape first, then smooth lips, then robustness at the slider extremes, then per-base tuning, then tests and README. An honest list of known issues is worth more than a claim that everything is perfect: the next person to see this work is a reviewer who will check.
+
+Your final message is your report (the structured fields you are asked for), describing the attempt as it now stands, not a chat reply.`
 
 const critiquePrompt = (L, impl) => `You are reviewing one of three independent attempts at the same problem. You did not write it. A judging panel will compare the attempts next, so your job is to find what is wrong, weak or fragile in this one *now*, while it can still be fixed, and to say what is good and must be kept. Be specific and evidence-based; an unsupported complaint is useless, and so is praise.
 
@@ -205,7 +233,7 @@ Your final message is your report, not a chat reply.`
 
 const results = await pipeline(
   LENSES,
-  (L) => agent(implementPrompt(L), { label: `implement:${L.key} (${L.name})`, phase: 'Implement', schema: REPORT }),
+  (L) => agent(L.resume ? continuePrompt(L) : implementPrompt(L), { label: `${L.resume ? 'continue' : 'implement'}:${L.key} (${L.name})`, phase: 'Implement', schema: REPORT }),
   (impl, L) => {
     if (!impl) return null
     return agent(critiquePrompt(L, impl), { label: `critique:${L.key}`, phase: 'Critique', schema: CRITIQUE }).then(
