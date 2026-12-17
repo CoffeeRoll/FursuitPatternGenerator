@@ -1,37 +1,37 @@
-== realistic:rabbit: 13510 angles, off 11776; off p99 32.9 max 83.5; on max 89.5
+== toony:deer: 16300 angles, off 13210; off p99 36.5 max 91.6; on max 66.5
  worst off-line:
-  83.5 diag row 4 col 121 th 38 pos 7.1,-19.2,172.6 dLine 19.3 h 24.0 noseB -2.5 edges 0.39x1.35 disp 0.00
-  78.8 down row 10 col 22 th -140 pos -15.3,-34.6,174.6 dLine 10.6 h 10.4 noseB -15.3 edges 1.35x3.96 disp 4.02
-  76.9 down row 11 col 19 th -146 pos -13.9,-36.4,174.5 dLine 10.1 h 9.2 noseB -16.5 edges 1.27x4.26 disp 4.32
-  76.3 diag row 3 col 127 th 49 pos 6.6,-19.9,173.0 dLine 18.5 h 23.0 noseB -3.2 edges 0.30x2.11 disp 0.00
-  75.6 down row 9 col 24 th -137 pos -15.5,-33.2,174.3 dLine 11.3 h 11.7 noseB -14.0 edges 1.49x3.34 disp 3.46
-  75.4 down row 10 col 21 th -142 pos -14.1,-34.5,174.4 dLine 11.2 h 10.9 noseB -15.0 edges 1.17x3.50 disp 3.75
-  73.4 right row 3 col 72 th -50 pos -6.8,-20.0,172.8 dLine 18.4 h 23.1 noseB -3.2 edges 0.30x2.09 disp 0.00
-  70.3 down row 10 col 23 th -139 pos -16.6,-34.9,174.8 dLine 9.9 h 9.5 noseB -15.6 edges 1.57x4.34 disp 4.37
-  69.7 down row 11 col 18 th -148 pos -12.8,-36.2,174.4 dLine 10.7 h 9.4 noseB -16.3 edges 1.11x3.86 disp 4.18
-  69.6 diag row 11 col 20 th -144 pos -15.2,-36.6,174.6 dLine 9.4 h 8.5 noseB -16.8 edges 1.47x4.67 disp 4.50
-  66.6 right row 3 col 127 th 49 pos 6.6,-19.9,173.0 dLine 18.5 h 23.0 noseB -3.2 edges 0.30x2.11 disp 0.00
-  66.6 right row 4 col 121 th 38 pos 7.1,-19.2,172.6 dLine 19.3 h 24.0 noseB -2.5 edges 0.39x1.35 disp 0.00
-  64.4 diag row 3 col 128 th 50 pos 6.8,-20.0,172.8 dLine 18.4 h 23.1 noseB -3.2 edges 0.27x2.09 disp 0.00
-  63.5 diag row 3 col 72 th -50 pos -6.8,-20.0,172.8 dLine 18.4 h 23.1 noseB -3.2 edges 0.30x2.09 disp 0.00
-  62.6 down row 9 col 25 th -135 pos -16.9,-33.5,174.7 dLine 10.6 h 10.7 noseB -14.5 edges 1.69x3.49 disp 3.97
-  62.4 diag row 4 col 122 th 40 pos 7.4,-19.4,172.4 dLine 19.1 h 24.1 noseB -2.5 edges 0.33x1.29 disp 0.00
-  61.6 right row 3 col 71 th -52 pos -7.0,-20.2,172.7 dLine 18.3 h 23.1 noseB -3.2 edges 0.27x2.09 disp 0.00
-  61.0 down row 11 col 20 th -144 pos -15.2,-36.6,174.6 dLine 9.4 h 8.5 noseB -16.8 edges 1.47x4.67 disp 4.50
-  61.0 down row 10 col 20 th -144 pos -13.1,-34.4,174.2 dLine 11.7 h 11.1 noseB -14.9 edges 1.02x3.05 disp 3.60
-  59.5 down row 9 col 23 th -139 pos -14.4,-33.0,174.1 dLine 11.9 h 12.2 noseB -13.7 edges 1.18x2.98 disp 3.12
-  59.4 down row 10 col 177 th 139 pos 16.6,-34.9,174.8 dLine 9.9 h 9.5 noseB -15.6 edges 1.35x4.34 disp 4.37
-  58.9 right row 4 col 78 th -40 pos -7.4,-19.4,172.4 dLine 19.1 h 24.1 noseB -2.5 edges 0.39x1.29 disp 0.00
-  58.5 diag row 4 col 78 th -40 pos -7.4,-19.4,172.4 dLine 19.1 h 24.1 noseB -2.5 edges 0.39x1.29 disp 0.00
-  57.7 diag row 12 col 17 th -149 pos -13.9,-39.0,174.2 dLine 8.5 h 6.7 noseB -18.2 edges 1.40x3.78 disp 4.42
-  57.6 down row 12 col 16 th -151 pos -12.7,-38.7,174.1 dLine 9.0 h 7.1 noseB -18.0 edges 1.25x3.40 disp 4.37
+  91.6 diag row 35 col 157 th 103 pos 32.2,-66.5,218.1 dLine 8.1 h 6.9 noseB -11.5 edges 1.98x2.41 disp 2.33
+  90.2 diag row 36 col 156 th 101 pos 33.0,-65.7,217.1 dLine 8.5 h 7.4 noseB -10.2 edges 2.19x2.70 disp 2.28
+  88.8 diag row 34 col 159 th 106 pos 31.4,-68.4,219.0 dLine 6.9 h 5.4 noseB -13.4 edges 1.42x1.77 disp 2.35
+  88.4 diag row 37 col 155 th 99 pos 33.9,-64.9,215.9 dLine 8.9 h 7.9 noseB -8.8 edges 2.38x3.05 disp 2.24
+  86.5 right row 36 col 156 th 101 pos 33.0,-65.7,217.1 dLine 8.5 h 7.4 noseB -10.2 edges 2.19x2.70 disp 2.28
+  86.2 right row 35 col 157 th 103 pos 32.2,-66.5,218.1 dLine 8.1 h 6.9 noseB -11.5 edges 1.98x2.41 disp 2.33
+  85.5 right row 37 col 155 th 99 pos 33.9,-64.9,215.9 dLine 8.9 h 7.9 noseB -8.8 edges 2.38x3.05 disp 2.24
+  85.1 diag row 33 col 160 th 108 pos 30.6,-69.1,219.8 dLine 6.7 h 5.1 noseB -14.6 edges 1.28x1.58 disp 2.36
+  84.1 diag row 38 col 153 th 95 pos 34.7,-63.1,214.4 dLine 10.2 h 9.5 noseB -6.5 edges 2.84x3.46 disp 2.07
+  80.7 right row 38 col 153 th 95 pos 34.7,-63.1,214.4 dLine 10.2 h 9.5 noseB -6.5 edges 2.84x3.46 disp 2.07
+  80.1 diag row 32 col 161 th 110 pos 29.7,-69.8,220.8 dLine 6.5 h 4.9 noseB -15.7 edges 1.21x1.51 disp 2.39
+  79.6 diag row 35 col 42 th -104 pos -33.6,-67.7,219.0 dLine 8.3 h 5.9 noseB -12.9 edges 1.98x1.30 disp 4.00
+  78.4 diag row 36 col 43 th -103 pos -34.6,-66.9,218.0 dLine 8.6 h 6.4 noseB -11.7 edges 2.18x1.47 disp 4.18
+  77.4 diag row 37 col 44 th -101 pos -35.7,-66.1,216.9 dLine 9.1 h 6.9 noseB -10.3 edges 2.38x1.77 disp 4.35
+  77.2 diag row 39 col 151 th 92 pos 35.5,-61.1,212.8 dLine 11.7 h 11.2 noseB -3.9 edges 3.22x3.61 disp 1.85
+  77.1 diag row 34 col 40 th -108 pos -32.1,-69.5,219.5 dLine 6.7 h 4.5 noseB -14.6 edges 1.41x1.19 disp 3.28
+  76.2 right row 34 col 159 th 106 pos 31.4,-68.4,219.0 dLine 6.9 h 5.4 noseB -13.4 edges 1.42x1.77 disp 2.35
+  74.9 diag row 35 col 156 th 101 pos 32.2,-65.5,218.0 dLine 8.9 h 7.9 noseB -10.6 edges 1.05x1.28 disp 2.24
+  74.8 diag row 34 col 157 th 103 pos 31.5,-66.3,218.9 dLine 8.6 h 7.4 noseB -11.8 edges 1.04x1.15 disp 2.32
+  74.3 diag row 36 col 155 th 99 pos 33.0,-64.7,217.0 dLine 9.3 h 8.4 noseB -9.4 edges 1.05x1.44 disp 2.17
+  74.0 diag row 37 col 153 th 95 pos 33.6,-62.9,215.7 dLine 10.6 h 10.0 noseB -7.2 edges 1.02x1.72 disp 1.94
+  73.4 diag row 33 col 39 th -110 pos -31.0,-70.2,220.2 dLine 6.4 h 4.2 noseB -15.6 edges 1.28x1.21 disp 3.08
+  72.7 diag row 38 col 46 th -97 pos -37.1,-64.2,215.6 dLine 10.5 h 8.4 noseB -8.1 edges 2.84x1.86 disp 4.68
+  71.6 diag row 38 col 151 th 92 pos 34.3,-60.9,214.2 dLine 12.1 h 11.6 noseB -4.6 edges 1.17x1.80 disp 1.68
+  71.3 diag row 40 col 149 th 88 pos 35.9,-58.8,211.1 dLine 13.5 h 13.0 noseB -1.1 edges 3.31x3.52 disp 1.57
  worst on-line:
-  89.5 diag row 14 col 170 th 126 pos 27.7,-38.1,170.6 dLine 2.5 h 1.5 noseB -15.1 edges 1.03x2.79 disp 1.04
-  88.1 diag row 15 col 167 th 121 pos 29.8,-38.0,170.2 dLine 2.6 h 1.6 noseB -14.8 edges 1.00x2.99 disp 1.17
-  86.5 diag row 14 col 171 th 128 pos 27.2,-38.6,169.9 dLine 1.6 h 0.9 noseB -15.1 edges 1.11x2.42 disp 0.20
-  84.8 diag row 13 col 173 th 131 pos 25.9,-38.5,170.7 dLine 2.2 h 1.3 noseB -15.5 edges 1.04x2.35 disp 0.73
-  84.5 diag row 15 col 168 th 122 pos 29.3,-38.6,169.6 dLine 1.6 h 1.0 noseB -14.8 edges 1.09x2.73 disp 0.32
-  84.1 right row 14 col 28 th -130 pos -26.7,-39.2,169.1 dLine 0.5 h 0.3 noseB -15.0 edges 1.12x2.48 disp -0.74
-  83.3 right row 15 col 31 th -124 pos -28.8,-39.1,168.8 dLine 0.7 h 0.4 noseB -14.7 edges 1.09x2.87 disp -0.63
-  80.7 diag row 13 col 174 th 133 pos 25.3,-39.0,170.0 dLine 1.3 h 0.7 noseB -15.5 edges 1.07x1.93 disp -0.08
- by row: 3:76/348 4:84/432 5:52/474 6:42/497 7:52/497 8:51/503 9:76/486 10:79/480 11:77/444 12:58/402 13:35/342 14:31/306 15:26/311 16:18/407 17:10/413 18:9/413 19:10/413 20:10/404 21:10/392 22:9/377 23:10/276 24:10/207 25:8/192 26:7/177 27:8/168 28:8/168 29:7/177 30:6/180 31:6/168 32:7/168 33:8/162 34:6/150 35:6/144 36:6/144 37:6/156 38:6/144 39:5/126 40:5/120 41:4/102 42:4/90
+  66.5 diag row 37 col 162 th 112 pos 31.0,-72.5,214.7 dLine 1.4 h 0.7 noseB -13.6 edges 1.50x1.81 disp -0.23
+  60.9 diag row 31 col 168 th 122 pos 24.8,-75.7,219.9 dLine 1.3 h 0.6 noseB -19.5 edges 1.25x1.46 disp -0.39
+  58.7 diag row 28 col 174 th 133 pos 19.4,-77.7,222.8 dLine 1.1 h 0.6 noseB -22.9 edges 1.12x1.74 disp -0.46
+  58.6 right row 43 col 158 th 104 pos 37.6,-70.2,206.2 dLine 2.5 h 1.4 noseB -6.3 edges 2.00x1.80 disp 0.59
+  58.5 right row 41 col 159 th 106 pos 35.8,-70.8,209.3 dLine 2.2 h 1.3 noseB -8.7 edges 1.96x1.80 disp 0.46
+  58.1 right row 39 col 160 th 108 pos 33.9,-71.2,212.3 dLine 2.5 h 1.4 noseB -11.1 edges 1.85x1.82 disp 0.54
+  57.5 right row 45 col 157 th 103 pos 39.2,-69.5,203.0 dLine 2.7 h 1.6 noseB -3.6 edges 2.01x1.82 disp 0.78
+  56.8 right row 48 col 156 th 101 pos 40.2,-68.8,197.8 dLine 2.2 h 1.2 noseB 0.4 edges 2.07x1.83 disp 0.35
+ by row: 13:22/42 14:24/132 15:24/221 16:24/228 17:22/204 18:21/198 19:21/198 20:20/192 21:19/192 22:17/197 23:17/203 24:16/215 25:16/221 26:17/239 27:18/251 28:24/263 29:26/269 30:32/275 31:59/287 32:80/293 33:85/293 34:89/305 35:92/311 36:90/311 37:88/311 38:84/300 39:77/276 40:71/270 41:67/252 42:60/240 43:52/228 44:41/204 45:31/198 46:18/192 47:14/186 48:14/186 49:14/180 50:15/180 51:14/180 52:14/180
