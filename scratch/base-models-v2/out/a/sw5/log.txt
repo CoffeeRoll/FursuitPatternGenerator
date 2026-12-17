@@ -1,0 +1,6 @@
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+
+real	2m33.505s
+user	2m40.096s
+sys	0m2.244s

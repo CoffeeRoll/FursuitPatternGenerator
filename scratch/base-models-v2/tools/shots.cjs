@@ -1,4 +1,4 @@
-// PORT=5199 [VIEW="Fur colours"|"Fluffy fur"] [ZOOM=n] [CAMS="Front,Side,Top,¾"] [SEAMS=1] [OPEN=deg] node shots.cjs outDir "Ferret,Red fox" "Toony,Realistic" [jaw]
+// PORT=5199 [DSF=2] [VIEW="Fur colours"|"Fluffy fur"] [ZOOM=n] [CAMS="Front,Side,Top,¾"] [SEAMS=1] [OPEN=deg] node shots.cjs outDir "Ferret,Red fox" "Toony,Realistic" [jaw]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const D = process.argv[2]; fs.mkdirSync(D, { recursive: true });
@@ -7,7 +7,7 @@ const styles = (process.argv[4] || 'Toony,Realistic').split(',');
 const jaw = process.argv[5] === 'jaw';
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, deviceScaleFactor: +(process.env.DSF || 1) });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(60000);
