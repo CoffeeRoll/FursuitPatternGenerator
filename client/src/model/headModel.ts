@@ -212,6 +212,16 @@ function lipFrontY(c: LipCurve, x: number): number {
   return c.ySplit - c.drop + (c.yJoin - c.ySplit + c.drop) * t * t * (3 - 2 * t)
 }
 
+/**
+ * How much of its fall to the mouth corner the lip line has taken at z: all of it at the corner
+ * (zCorner), none from zEase forward, along a parabola that is level where it meets the front.
+ */
+function lipSweep(zCorner: number, zEase: number, z: number): number {
+  if (z >= zEase) return 0
+  const w = z <= zCorner ? 1 : (zEase - z) / (zEase - zCorner)
+  return w * w
+}
+
 /** Smooth displacement: amplitude * (1 - d^2)^3 inside an ellipsoid. Mirrored ones use |x|. */
 interface Bump {
   cx: number
@@ -787,8 +797,9 @@ export class HeadModel {
       deep: Math.max(seat.depthTop, seat.depthTip) + 0.6 * hhTip + 4,
       fade: Math.max(10, 2.5 * T),
       yLow: seat.yTip - 4,
-      // (On a very tall, narrow snout the top corners would droop right down the sides: they come down by a quarter of the nose's height at most.)
-      wrap: Math.min((NOSE_WRAP * hhTip * (1 - 0.6 * this.muzBox) * this.noseCos) / H, 0.5 / (1 - Math.sqrt(1 - Math.min(0.96, W / (this.wm0 * this.taper)) ** 2))),
+      // (On a very tall, narrow snout the top corners would droop right down the sides: they come
+      // down by a quarter of the nose's height at most. A round button nose stays round.)
+      wrap: smoothstep(0, 0.35, p.noseShape) * Math.min((NOSE_WRAP * hhTip * (1 - 0.6 * this.muzBox) * this.noseCos) / H, 0.5 / (1 - Math.sqrt(1 - Math.min(0.96, W / (this.wm0 * this.taper)) ** 2))),
       wrapW: this.wm0 * this.taper,
       yFace: (-seat.radius * this.noseSin - seat.offset) / H,
       yBridge: (seat.radius * Math.cos(seat.tilt + Math.atan(rise)) - seat.offset) / H,
@@ -952,14 +963,14 @@ export class HeadModel {
 
     // The line runs on to the mouth corner, which is usually lower (or higher) than the front
     // curve: over the last stretch before the corner, behind zEase, the whole line comes down
-    // (or up) by `fall` to pass through it, level at both ends.
+    // (or up) by `fall` to pass through it, in one even sweep that starts level (`lipSweep`).
     const cornerPt = this.hull(zMC, tMo)
     // (Measured from the curve's height at the corner's own x, so the line passes through the
     // corner even where the head is narrower there than the curve is wide.)
     const ySide = cornerPt[1] + yJoin - lipFrontY(curve, Math.abs(cornerPt[0]))
     const fall = yJoin - ySide
     let zEase = zMC + 1e-3
-    const lineY = (x: number, z: number) => lipFrontY(curve, x) - fall * (1 - smoothstep(zMC, zEase, z))
+    const lineY = (x: number, z: number) => lipFrontY(curve, x) - fall * lipSweep(zMC, zEase, z)
 
     // Front curve, from the split outward.
     // It ends early where the muzzle turns away to the side (seen from the front a narrow snout
@@ -1205,7 +1216,7 @@ export class HeadModel {
     const z = q[2]
     let fade = smoothstep(L.zCorner, Math.max(lerp(L.zCorner, L.zFront, 0.6) + 6, L.zCorner + 20), z)
     if (fade <= 0) return 0
-    const yLine = lipFrontY(L, x) - L.yJoin + lerp(L.yCorner, L.yJoin, smoothstep(L.zCorner, L.zJoin, z))
+    const yLine = lipFrontY(L, x) - (L.yJoin - L.yCorner) * lipSweep(L.zCorner, L.zJoin, z)
     const b = q[1] - yLine
     const toFront = smoothstep(L.zCorner, Math.max(L.zFront, L.zCorner + 20), z)
     const reach = lerp(L.rSide, L.rFront, toFront)
