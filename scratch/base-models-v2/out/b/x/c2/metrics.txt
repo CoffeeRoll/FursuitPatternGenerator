@@ -1,0 +1,17 @@
+base                          ms          mesh          tilt         topFr           tri         noseW         noseH          lead        lipMax        offP99        offMax  frontNose
+toony:cat              183 (133)       40 (30)    37.9 (6.4)    0.5 (0.24)   0.54 (0.23)     38.1 (39)   27.1 (27.3)     2.7 (5.5) 83.33 (85.81) 20.15 (39.81) 53.79 (85.81)  True
+
+(values in brackets: baseline = the code before this work)
+
+              new  min / median / max baseline  min / median / max
+ms            183 /     183 /     183      133 /     133 /     133
+mesh           40 /      40 /      40       30 /      30 /      30
+tilt         37.9 /    37.9 /    37.9      6.4 /     6.4 /     6.4
+topFr         0.5 /     0.5 /     0.5     0.24 /    0.24 /    0.24
+tri          0.54 /    0.54 /    0.54     0.23 /    0.23 /    0.23
+noseW        38.1 /    38.1 /    38.1       39 /      39 /      39
+noseH        27.1 /    27.1 /    27.1     27.3 /    27.3 /    27.3
+lead          2.7 /     2.7 /     2.7      5.5 /     5.5 /     5.5
+lipMax      83.33 /   83.33 /   83.33    85.81 /   85.81 /   85.81
+offP99      20.15 /   20.15 /   20.15    39.81 /   39.81 /   39.81
+offMax      53.79 /   53.79 /   53.79    85.81 /   85.81 /   85.81

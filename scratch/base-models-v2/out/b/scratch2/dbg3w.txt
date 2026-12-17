@@ -1,0 +1,10 @@
+toony:cat off-line edges 13751 p99 19.6 max 41.4  lip: amp undefined rFront undefined rSide undefined xLobe undefined xJoin undefined ySplit undefined drop undefined yJoin undefined yCorner undefined zCorner undefined zJoin undefined zFrontL undefined yTip undefined noseSlope undefined lean 0.22 boss 4.2
+  41.4 down row 50 col 49 pos (-50.9,-46.9,140.0) hull (-49.4,-47.1,138.4) dLine 7.3 gauge 9.00 lip 0.00 bump 1.67
+  41.3 down row 50 col 48 pos (-51.1,-48.3,140.1) hull (-49.4,-48.4,138.4) dLine 6.0 gauge 9.00 lip 0.00 bump 2.02
+  40.5 down row 46 col 57 pos (-48.3,-43.2,142.5) hull (-46.7,-43.6,141.4) dLine 11.9 gauge 9.00 lip 0.00 bump 1.70
+  40.3 down row 46 col 58 pos (-47.7,-42.1,142.4) hull (-46.5,-42.5,141.4) dLine 13.1 gauge 9.00 lip 0.00 bump 1.35
+toony:ferret off-line edges 13174 p99 10.8 max 33.1  lip: amp undefined rFront undefined rSide undefined xLobe undefined xJoin undefined ySplit undefined drop undefined yJoin undefined yCorner undefined zCorner undefined zJoin undefined zFrontL undefined yTip undefined noseSlope undefined lean 0.22 boss 4.7
+  33.1 down row 50 col 59 pos (-35.8,-36.1,154.2) hull (-35.6,-36.2,154.2) dLine 16.5 gauge 9.00 lip 0.00 bump 0.28
+  32.9 down row 50 col 60 pos (-35.4,-35.0,154.2) hull (-35.2,-35.0,154.2) dLine 17.6 gauge 9.00 lip 0.00 bump 0.20
+  32.5 down row 50 col 58 pos (-36.2,-37.2,154.2) hull (-35.9,-37.3,154.2) dLine 15.4 gauge 9.00 lip 0.00 bump 0.36
+  32.2 down row 50 col 61 pos (-35.0,-33.9,154.2) hull (-34.9,-33.9,154.2) dLine 18.7 gauge 9.00 lip 0.00 bump 0.14

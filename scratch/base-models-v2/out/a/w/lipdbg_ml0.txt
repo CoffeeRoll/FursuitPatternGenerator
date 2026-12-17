@@ -1,0 +1,38 @@
+== toony:ferret {"muzzleLength":0} rows 171 cols 201 zFront 155.2 zNoseFront 158.7
+lipShape {"amp":4.03,"tuck":1.08,"rSide":17.6,"rFront":19.9,"yJoin":-37.2,"yCorner":-35,"zCorner":127.9,"zEnd":152.9,"sLobe":13.4,"sJoin":25.7,"xPhil":6.8,"zPadA":128.9,"zPadB":142.9,"zFade":142.9,"round":1.81}
+nose {"oy":-19.32,"oz":152.82,"ny":0.67,"nz":0.74,"ty":0.74,"tz":-0.67,"ka":0.08,"kb":0.1,"bc":1.52,"tri":0.49,"halfW":11.38,"halfH":8.2,"rise":8.72,"toe":2.5,"cNear":-8.08,"cFar":-16.08,"aMax":11.4,"bLo":-7.77,"bHi":8.64,"far":178.72}
+lip pts (x,y,z): 66.7,-32.4,135.0 | 61.1,-32.4,137.2 | 55.3,-32.5,139.1 | 49.3,-32.8,140.6 | 43.1,-33.5,141.9 | 36.7,-34.4,143.3 | 31.2,-35.4,145.6 | 26.3,-37.3,148.3 | 22.0,-41.3,151.3 | 14.7,-44.1,153.4 | 8.6,-42.2,152.7 | 3.8,-38.0,152.4 | 0.0,-34.6,152.8
+frontStart 38 lobe 53
+179.9 deg diag row 34 col 60 theta -72.0 z 142.21 pos -23.5,-19.8,147.8 dLip 16.1 area 0.080 level 16.56 lipDisp 0.36 bump 0.05
+179.8 deg diag row 38 col 51 theta -88.2 z 141.99 pos -25.8,-22.6,148.4 dLip 12.7 area 0.022 level 11.97 lipDisp 2.39 bump 0.28
+179.7 deg row row 36 col 152 theta 93.6 z 142.10 pos 28.9,-28.8,149.2 dLip 6.5 area 0.034 level 6.43 lipDisp 3.74 bump 1.13
+179.7 deg diag row 35 col 63 theta -66.6 z 142.16 pos -20.8,-17.3,147.4 dLip 19.2 area 0.093 level 21.27 lipDisp 0.00 bump 0.00
+179.6 deg diag row 26 col 133 theta 59.4 z 143.12 pos 25.2,-21.9,148.6 dLip 14.1 area 0.044 level 15.19 lipDisp 0.85 bump 0.11
+179.4 deg row row 38 col 35 theta -117.0 z 141.99 pos -32.9,-45.9,143.3 dLip 8.3 area 0.090 level -8.88 lipDisp 0.00 bump 5.24
+178.3 deg row row 37 col 169 theta 124.2 z 142.05 pos 29.8,-54.2,142.8 dLip 16.5 area 0.018 level -12.88 lipDisp 0.00 bump 6.12
+178.1 deg row row 37 col 145 theta 81.0 z 142.05 pos 24.7,-20.9,148.0 dLip 14.6 area 0.030 level 15.62 lipDisp 0.66 bump 0.07
+177.9 deg col row 29 col 159 theta 106.2 z 142.64 pos 30.1,-41.8,146.9 dLip 4.7 area 0.026 level -4.62 lipDisp -0.19 bump 4.39
+177.7 deg row row 25 col 66 theta -61.2 z 143.61 pos -24.4,-21.8,148.6 dLip 14.4 area 0.021 level 14.94 lipDisp 0.95 bump 0.14
+177.7 deg col row 26 col 65 theta -63.0 z 143.12 pos -25.8,-22.4,148.8 dLip 13.6 area 0.021 level 13.41 lipDisp 1.70 bump 0.21
+177.4 deg row row 37 col 150 theta 90.0 z 142.05 pos 27.6,-25.5,149.1 dLip 9.6 area 0.031 level 9.61 lipDisp 3.39 bump 0.56
+177.3 deg row row 26 col 133 theta 59.4 z 143.12 pos 25.2,-21.9,148.6 dLip 14.1 area 0.044 level 15.19 lipDisp 0.85 bump 0.11
+177.3 deg row row 28 col 159 theta 106.2 z 142.78 pos 29.8,-42.1,147.1 dLip 5.3 area 0.046 level -4.71 lipDisp -0.18 bump 4.47
+== toony:wolf {"muzzleLength":0} rows 171 cols 201 zFront 152.2 zNoseFront 156.1
+lipShape {"amp":5,"tuck":1.2,"rSide":22.5,"rFront":20.6,"yJoin":-32.5,"yCorner":-38.1,"zCorner":127,"zEnd":150.2,"sLobe":29.4,"sJoin":56.4,"xPhil":14.9,"zPadA":127,"zPadB":135,"zFade":135,"round":3.98}
+nose {"oy":-13.49,"oz":149.51,"ny":0.67,"nz":0.74,"ty":0.74,"tz":-0.67,"ka":0.06,"kb":0.08,"bc":2.25,"tri":0.77,"halfW":14.65,"halfH":9.29,"rise":9.77,"toe":2.5,"cNear":-8.6,"cFar":-16.6,"aMax":14.66,"bLo":-8.8,"bHi":9.79,"far":198.32}
+lip pts (x,y,z): 62.3,-37.7,128.5 | 56.7,-37.2,129.9 | 50.8,-37.6,130.9 | 45.1,-38.4,132.8 | 40.7,-38.6,136.6 | 36.1,-38.8,140.0 | 31.3,-38.4,143.2 | 26.2,-37.9,146.1 | 20.7,-37.3,148.0 | 15.1,-36.0,148.6 | 9.7,-33.9,149.1 | 4.5,-31.2,149.6 | 0.0,-29.9,150.0
+frontStart 1 lobe 27
+179.6 deg diag row 31 col 46 theta -97.2 z 137.97 pos -41.7,-34.4,140.7 dLip 4.5 area 0.106 level 3.06 lipDisp 2.66 bump 0.45
+179.2 deg row row 32 col 141 theta 73.8 z 137.83 pos 35.2,-22.5,138.1 dLip 15.6 area 0.025 level 16.51 lipDisp 0.65 bump 0.02
+179.1 deg row row 32 col 142 theta 75.6 z 137.83 pos 36.0,-23.2,138.3 dLip 14.9 area 0.062 level 15.65 lipDisp 1.03 bump 0.03
+178.2 deg row row 30 col 152 theta 93.6 z 138.18 pos 41.9,-34.1,140.8 dLip 4.9 area 0.060 level 4.26 lipDisp 3.59 bump 0.40
+177.7 deg row row 33 col 149 theta 88.2 z 137.71 pos 40.9,-28.1,140.8 dLip 10.2 area 0.047 level 9.96 lipDisp 4.08 bump 0.13
+176.8 deg diag row 33 col 51 theta -88.2 z 137.71 pos -40.0,-27.2,140.5 dLip 11.0 area 0.067 level 9.96 lipDisp 4.08 bump 0.13
+176.6 deg row row 32 col 57 theta -77.4 z 137.83 pos -36.0,-23.2,138.4 dLip 14.9 area 0.074 level 14.76 lipDisp 1.49 bump 0.04
+176.5 deg row row 31 col 60 theta -72.0 z 137.97 pos -34.7,-22.0,138.0 dLip 16.2 area 0.056 level 16.17 lipDisp 0.79 bump 0.02
+174.9 deg row row 33 col 150 theta 90.0 z 137.71 pos 41.5,-29.2,141.1 dLip 9.3 area 0.048 level 8.89 lipDisp 4.40 bump 0.17
+172.4 deg row row 32 col 143 theta 77.4 z 137.83 pos 36.9,-23.9,138.6 dLip 14.1 area 0.044 level 14.76 lipDisp 1.49 bump 0.04
+171.8 deg diag row 31 col 153 theta 95.4 z 137.97 pos 41.9,-34.4,140.7 dLip 4.5 area 0.008 level 4.03 lipDisp 3.44 bump 0.40
+171.1 deg diag row 33 col 52 theta -86.4 z 137.71 pos -39.3,-26.2,140.0 dLip 11.8 area 0.041 level 11.01 lipDisp 3.63 bump 0.11
+171.1 deg row row 30 col 141 theta 73.8 z 138.18 pos 37.4,-24.1,138.3 dLip 13.9 area 0.076 level 14.23 lipDisp 1.79 bump 0.05
+170.9 deg diag row 33 col 48 theta -93.6 z 137.71 pos -41.6,-30.3,141.3 dLip 8.4 area 0.094 level 6.72 lipDisp 4.50 bump 0.25
