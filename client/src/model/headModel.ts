@@ -528,8 +528,8 @@ export class HeadModel {
       const tz = -ny
       const far = hTop + hBot + 120
 
-      // The outline: a rounded triangle (or an ellipse at noseShape 0) that is exactly the nose's
-      // width and height, seen along n. It cannot be bigger than the tip of the snout it sits on.
+      // The outline: a rounded triangle (or an ellipse at noseShape 0), drawn in the frame and
+      // carried onto the snout along n. It cannot be bigger than the tip of the snout it sits on.
       const tri = 1 - Math.pow(1 - p.noseShape, 1.3)
       let aU = 0
       let bWideU = 0
@@ -809,6 +809,7 @@ export class HeadModel {
           const halfH = 0.5 * (bUp + bDown)
           this.nose = { oy, oz, ny, nz, ty, tz, ka, kb, bc, tri, halfW: aW, halfH, rise: rise + toe / 2, toe, cNear, cFar: cNear - Math.max(8, 0.5 * halfH), aMax: aW * 1.001, bLo: -bDown - 0.001 * halfH, bHi: bUp + 0.001 * halfH, far }
           this.noseRim = rim
+          ;(this as unknown as Record<string, unknown>).dbgNose = { attempt, ok, W, H, bUp, bDown, aW, rise, asked, most }
           this.noseY = oy
           this.noseFrame = { origin: [0, oy, oz], normal: [0, ny, nz], up: [0, ty, tz], halfWidth: aW, halfHeight: halfH }
           break
@@ -1339,7 +1340,7 @@ export class HeadModel {
       const dz = q[2] - N.oz
       const b = dy * N.ty + dz * N.tz
       const c = dy * N.ny + dz * N.nz
-      if (b > N.bLo * PAD_CLEAR && x < N.aMax * PAD_CLEAR && c > N.cFar) {
+      if (b - N.bc > (N.bLo - N.bc) * PAD_CLEAR && x < N.aMax * PAD_CLEAR && c > N.cFar) {
         const g = noseGauge(x * N.ka, (b - N.bc) * N.kb, N.tri)
         if (g < PAD_CLEAR) disp *= 1 - (1 - smoothstep(1, PAD_CLEAR, g)) * smoothstep(N.cFar, N.cNear, c)
       }
