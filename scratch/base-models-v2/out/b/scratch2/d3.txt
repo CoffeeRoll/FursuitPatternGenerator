@@ -1,0 +1,15 @@
+toony:cat off-line edges 13709 p99 22.3 max 54.1  lip: amp 3.20 rFront 13.1 rSide 16.2 xLobe 19.0 xJoin 41.9 ySplit -53.9 drop 8.0 yJoin -56.3 yCorner -50.3 zCorner 128.6 zJoin 148.7 zFrontL 149.2 yTip -46.9 noseSlope 1.04 lean 0.26 boss 4.8
+  54.1 down row 47 col 53 pos (-50.4,-46.9,142.1) hull (-47.9,-47.1,140.6) dLine 8.4 gauge 9.00 lip 0.31 bump 2.58
+  53.4 down row 47 col 54 pos (-49.9,-45.7,141.9) hull (-47.8,-46.0,140.6) dLine 9.5 gauge 9.00 lip 0.18 bump 2.19
+  53.1 down row 52 col 47 pos (-51.6,-47.3,139.3) hull (-50.2,-47.4,137.7) dLine 7.0 gauge 9.00 lip 0.18 bump 1.49
+  51.6 down row 51 col 48 pos (-51.5,-47.3,139.6) hull (-49.9,-47.5,138.0) dLine 7.0 gauge 9.00 lip 0.20 bump 1.62
+  49.9 down row 47 col 52 pos (-51.0,-48.1,142.3) hull (-48.0,-48.2,140.6) dLine 7.3 gauge 9.00 lip 0.45 bump 2.98
+  49.1 down row 47 col 55 pos (-49.3,-44.5,141.8) hull (-47.6,-44.8,140.6) dLine 10.7 gauge 9.00 lip 0.08 bump 1.81
+  48.7 down row 52 col 46 pos (-51.8,-48.8,139.5) hull (-50.2,-48.9,137.7) dLine 5.5 gauge 9.00 lip 0.26 bump 1.85
+  48.2 down row 51 col 49 pos (-51.2,-45.9,139.5) hull (-49.9,-46.1,138.0) dLine 8.4 gauge 9.00 lip 0.11 bump 1.28
+  47.9 down row 52 col 48 pos (-51.4,-45.7,139.3) hull (-50.2,-46.0,137.7) dLine 8.5 gauge 9.00 lip 0.10 bump 1.15
+  45.1 down row 51 col 47 pos (-51.7,-48.8,139.7) hull (-49.9,-48.8,138.0) dLine 5.5 gauge 9.00 lip 0.28 bump 1.97
+  44.7 down row 48 col 52 pos (-50.3,-46.6,141.3) hull (-48.4,-46.8,139.6) dLine 8.3 gauge 9.00 lip 0.23 bump 2.11
+  44.1 down row 47 col 56 pos (-48.8,-43.3,141.6) hull (-47.4,-43.7,140.6) dLine 11.8 gauge 9.00 lip 0.02 bump 1.46
+  43.4 down row 53 col 46 pos (-51.7,-47.3,139.2) hull (-50.5,-47.5,137.5) dLine 6.9 gauge 9.00 lip 0.18 bump 1.40
+  42.8 down row 48 col 51 pos (-50.8,-47.9,141.5) hull (-48.5,-48.0,139.6) dLine 7.2 gauge 9.00 lip 0.35 bump 2.49

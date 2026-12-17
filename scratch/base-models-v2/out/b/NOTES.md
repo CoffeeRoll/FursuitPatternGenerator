@@ -21,3 +21,30 @@
 3. build time +20%.
 4. sweep: 1 FAIL (toony ferret muzzleVertical=-110) at last full run; needs re-run.
 5. No tests, README not updated.
+
+## Second engineer: log (continued after the context break)
+
+Commits on wip/v2-b so far: 6406199 (inherited WIP), 28ca5af (shield plan, seat, softer toony
+noses), 17f027c (shelf under a wide nose, corner radius corrected for slope, eye bed clear of nose).
+
+What 17f027c contains and why:
+- NOSE_DROOP shelf: `shelf`, `shelfZ0/Z1` in placeNose, used in muz(): the top of the snout is
+  boxier under a nose nearly as wide as the snout (narrow snouts: deer, fox, ferret, raccoon, wolf).
+  Allowed droop is 0.45 x min(H, 0.75 W).
+- `tight` in placeNose: roundMax's fillet on a corner that turns through phi has real radius
+  r * sqrt(1+cos phi)/(1-cos phi); the seat radius and the idealised corner handed to seatNose
+  now use the real radius. Tilt = NOSE_TILT_MAX * nosePosition * turn/90deg.
+- Nose width cap 0.92 -> 0.8 of the tip's half-width.
+- makeEyeBed: the bed's blend (`fall` table) is capped so it ends 4 mm short of the nose's rim.
+  THIS was the cause of the last sweep FAILs (muzzleSlope=25, also muzzleVertical=30 and
+  muzzleHeight=180 ratios): with flat eyes the bed reached the nose's top corners and pulled them
+  in by up to 14 mm. Found with tests/_p6 (prints what moves the rim off the hull).
+
+Sweep after 17f027c (out/b/x/sw5): 440 builds, 0 FAIL, 117 WARN (116 x lip off-line dihedral
+max > 35 deg, almost all toony cat (50 rows) and toony ferret (40 rows) whose unchanged value is
+already 54 / 36; 2 x nose lead < 0.5 mm at nosePosition=1 on rabbit and cat).
+Highest nose area ratios: realistic bear muzzleWidth=60 1.39, muzzleTaper=0.3 1.38 (limit 1.4).
+
+Still to do, in order: cat/ferret junction crease (lip-zone dihedral max), lead at nosePosition=1,
+build time (+20% vs baseline), all-24 review, app screenshots (port 5202), tests, README, final
+eval + check.

@@ -1,0 +1,34 @@
+== toony:cat {} rows 171 cols 201 zFront 173.7 zNoseFront 177.8
+lipShape {"amp":4.86,"tuck":1.18,"rSide":16.2,"rFront":33.2,"yJoin":-57.7,"yCorner":-50.8,"zCorner":128.8,"zEnd":169.8,"sLobe":18,"sJoin":42.3,"xPhil":26.8,"zPadA":150.8,"zPadB":165.4,"zFade":156.8,"round":2.44}
+nose {"oy":-34.9,"oz":172.05,"ny":0.59,"nz":0.81,"ty":0.81,"tz":-0.59,"ka":0.05,"kb":0.06,"bc":3.16,"tri":0.81,"halfW":18.84,"halfH":12.06,"rise":7.89,"toe":2.5,"cNear":-11.33,"cFar":-19.33,"aMax":18.85,"bLo":-11.26,"bHi":12.87,"far":182.6}
+lip pts (x,y,z): 70.8,-49.0,133.5 | 62.7,-50.6,135.5 | 56.6,-53.6,139.3 | 56.0,-55.7,146.7 | 53.8,-57.0,154.2 | 49.5,-57.5,160.7 | 43.3,-57.5,165.4 | 36.0,-58.4,168.2 | 28.6,-60.9,168.6 | 21.0,-62.7,167.3 | 12.7,-61.9,166.6 | 5.5,-58.4,168.1 | 0.0,-55.1,170.1
+frontStart 34 lobe 54
+room/pad 1.11 at x 31.2 y -50.4 z 170.6 d 4.86 nz 0.97 level 9.8
+room/pad 1.14 at x 32.1 y -51.8 z 170.6 d 4.69 nz 0.97 level 8.1
+room/pad 1.14 at x 30.1 y -49.1 z 170.6 d 4.74 nz 0.96 level 11.6
+room/pad 1.22 at x 28.9 y -48.0 z 170.6 d 4.43 nz 0.96 level 13.2
+179.9 deg row row 12 col 170 theta 126.0 z 171.80 pos 16.2,-49.4,174.8 dLip 14.7 area 0.063 level 14.74 lipDisp 3.09 bump 0.00
+178.9 deg row row 12 col 28 theta -129.6 z 171.80 pos -15.8,-49.6,174.8 dLip 14.5 area 0.064 level 14.21 lipDisp 3.07 bump 0.00
+178.3 deg row row 12 col 29 theta -127.8 z 171.80 pos -16.2,-49.4,174.8 dLip 14.7 area 0.044 level 14.47 lipDisp 3.08 bump 0.00
+178.1 deg row row 12 col 171 theta 127.8 z 171.80 pos 15.8,-49.7,174.8 dLip 14.5 area 0.080 level 14.47 lipDisp 3.08 bump 0.00
+177.5 deg row row 13 col 176 theta 136.8 z 171.48 pos 14.5,-51.1,174.5 dLip 12.7 area 0.046 level 12.42 lipDisp 3.29 bump 0.00
+177.3 deg row row 14 col 18 theta -147.6 z 171.13 pos -12.6,-53.4,174.0 dLip 10.2 area 0.082 level 9.72 lipDisp 2.97 bump 0.00
+177.1 deg row row 12 col 27 theta -131.4 z 171.80 pos -15.4,-49.9,174.7 dLip 14.2 area 0.082 level 13.94 lipDisp 3.05 bump 0.00
+177.0 deg row row 13 col 24 theta -136.8 z 171.48 pos -14.7,-51.0,174.6 dLip 13.1 area 0.121 level 12.42 lipDisp 3.29 bump 0.00
+== realistic:rabbit {} rows 171 cols 201 zFront 172.8 zNoseFront 176.4
+lipShape {"amp":3.03,"tuck":0.96,"rSide":16.9,"rFront":28.1,"yJoin":-38.9,"yCorner":-54.4,"zCorner":148.2,"zEnd":170,"sLobe":17,"sJoin":39.8,"xPhil":25.2,"zPadA":148.2,"zPadB":156.2,"zFade":156.2,"round":2.29}
+nose {"oy":-19.58,"oz":171.54,"ny":0.59,"nz":0.81,"ty":0.81,"tz":-0.59,"ka":0.07,"kb":0.08,"bc":2.54,"tri":0.98,"halfW":12.8,"halfH":9.04,"rise":6.89,"toe":2.3,"cNear":-9.23,"cFar":-17.23,"aMax":12.81,"bLo":-8.52,"bHi":9.57,"far":186.84}
+lip pts (x,y,z): 71.5,-52.1,152.6 | 69.1,-51.4,154.8 | 66.8,-50.6,157.1 | 64.5,-49.6,159.6 | 61.4,-48.0,162.2 | 56.7,-46.3,164.9 | 48.5,-45.2,167.8 | 30.2,-41.3,168.2 | 23.8,-43.7,168.4 | 17.1,-44.2,168.0 | 10.4,-42.9,168.1 | 4.6,-39.3,168.9 | -0.0,-36.3,170.0
+frontStart 1 lobe 2
+room/pad 1.23 at x 19.0 y -34.5 z 171.0 d 2.78 nz 0.99 level 10.1
+room/pad 1.25 at x 19.8 y -33.8 z 171.0 d 2.75 nz 0.98 level 10.7
+room/pad 1.30 at x 21.2 y -36.0 z 170.6 d 2.97 nz 0.97 level 8.3
+room/pad 1.32 at x 21.4 y -35.0 z 170.6 d 2.96 nz 0.96 level 9.3
+176.2 deg row row 21 col 34 theta -118.8 z 169.17 pos -27.3,-36.5,171.6 dLip 5.7 area 0.076 level 5.22 lipDisp 2.32 bump 0.00
+175.7 deg row row 20 col 165 theta 117.0 z 169.27 pos 27.1,-36.2,171.7 dLip 6.4 area 0.101 level 6.73 lipDisp 2.85 bump 0.00
+168.9 deg diag row 21 col 165 theta 117.0 z 169.17 pos 27.7,-36.2,171.2 dLip 5.9 area 0.179 level 6.23 lipDisp 2.72 bump 0.00
+168.8 deg col row 22 col 164 theta 115.2 z 169.10 pos 27.1,-36.2,171.7 dLip 6.4 area 0.058 level 6.74 lipDisp 2.85 bump 0.00
+163.5 deg col row 23 col 164 theta 115.2 z 169.03 pos 27.3,-36.4,171.6 dLip 6.0 area 0.085 level 6.49 lipDisp 2.80 bump 0.00
+158.4 deg col row 23 col 34 theta -118.8 z 169.03 pos -28.4,-36.9,170.8 dLip 4.1 area 0.044 level 3.96 lipDisp 1.56 bump 0.00
+158.1 deg col row 22 col 34 theta -118.8 z 169.10 pos -27.8,-36.7,171.2 dLip 5.0 area 0.018 level 4.61 lipDisp 1.99 bump 0.00
+152.0 deg col row 22 col 165 theta 117.0 z 169.10 pos 28.1,-36.5,170.8 dLip 5.1 area 0.378 level 5.95 lipDisp 2.63 bump 0.00
