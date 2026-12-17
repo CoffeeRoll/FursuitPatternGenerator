@@ -1,0 +1,4 @@
+toony:base         H 21.3 W 32.5 deepC 18.2 rimDeepMax 19.5 (at theta 180 x 0.0) excess/H 0.06 limitNow 49.9 shelf 0.22 back 26.9
+toony:ferret       H 16.8 W 21.0 deepC 13.9 rimDeepMax 15.1 (at theta 180 x 0.0) excess/H 0.07 limitNow 37.7 shelf 0.30 back 20.8
+toony:wolf         H 22.4 W 30.9 deepC 19.6 rimDeepMax 20.8 (at theta 180 x 0.0) excess/H 0.05 limitNow 49.6 shelf 0.24 back 27.8
+realistic:bear     H 21.0 W 31.0 deepC 16.7 rimDeepMax 18.0 (at theta 180 x 0.0) excess/H 0.06 limitNow 49.4 shelf 0.00 back 27.2

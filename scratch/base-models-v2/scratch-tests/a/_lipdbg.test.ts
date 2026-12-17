@@ -80,7 +80,24 @@ it('lipdbg', () => {
     out.push(`nose ${JSON.stringify(Object.fromEntries(Object.entries(anyM.nose).map(([k, v]) => [k, +(v as number).toFixed(2)])))}`)
     out.push(`lip pts (x,y,z): ${lip.filter((_, k) => k % 6 === 0 || k === lip.length - 1).map((p) => p.map((c) => c.toFixed(1)).join(',')).join(' | ')}`)
     out.push(`frontStart ${model.lip.frontStart} lobe ${model.lip.lobe}`)
-    for (const h of hits.slice(0, 14)) {
+    {
+      // where the pads come closest to the nose's tip (what holds their height back)
+      const rows2: { r: number; t: string }[] = []
+      for (let i = 0; i < 44; i++) {
+        const zs = model.zFront - 0.4 - 0.0225 * i * i
+        for (let j = 0; j <= 32; j++) {
+          const ts = (0.3 + 0.7 * (j / 32)) * Math.PI
+          const q = anyM.hull(zs, ts)
+          const d = anyM.lipDisp(q)
+          if (d < 1e-3) continue
+          const nn = anyM.hullNormal(zs, ts, q)
+          if (nn[2] > 0.05) rows2.push({ r: (anyM.zNoseFront - 2 - q[2]) / (nn[2] * d), t: `x ${q[0].toFixed(1)} y ${q[1].toFixed(1)} z ${q[2].toFixed(1)} d ${d.toFixed(2)} nz ${nn[2].toFixed(2)} level ${anyM.lipLevel(L, Math.abs(q[0]), q[1], q[2]).toFixed(1)}` })
+        }
+      }
+      rows2.sort((a, b) => a.r - b.r)
+      for (const r of rows2.slice(0, 4)) out.push(`room/pad ${r.r.toFixed(2)} at ${r.t}`)
+    }
+    for (const h of hits.slice(0, Number(process.env.NHITS || 6))) {
       const u = -Math.PI + 2 * Math.PI * m.uvs[(h.j * cols + h.i) * 2]
       const v = m.uvs[(h.j * cols + h.i) * 2 + 1]
       const z = model.zOfV(v)

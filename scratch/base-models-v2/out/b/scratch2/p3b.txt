@@ -1,0 +1,4 @@
+toony:base         H 21.3 W 34.0 yWide 0.60 depth centre 3.0 corner 14.0 droop/H 0.52 at0.6 0.21 top 8.6 tip 17.4 shelf 0.30
+toony:ferret       H 16.8 W 21.0 yWide 0.60 depth centre 3.0 corner 11.0 droop/H 0.48 at0.6 0.20 top 6.5 tip 12.6 shelf 0.30
+toony:wolf         H 22.4 W 30.9 yWide 0.66 depth centre 3.7 corner 14.5 droop/H 0.48 at0.6 0.19 top 9.5 tip 19.9 shelf 0.24
+realistic:bear     H 21.0 W 39.5 yWide 0.44 depth centre 1.9 corner 13.6 droop/H 0.55 at0.6 0.22 top 7.9 tip 13.8 shelf 0.21
