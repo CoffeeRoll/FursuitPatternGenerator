@@ -476,7 +476,7 @@ export function MouthTab() {
   const setFeatures = useStore((s) => s.setFeatures)
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
-  const show: ParamKey[] = ['mouthCornerOffset']
+  const show: ParamKey[] = ['mouthCornerOffset', 'philtrumLength', 'lipCurve', 'lipWidth', 'lipPuff']
   if (f.movingJaw) show.push('mouthDepth', 'jawHingeBack')
   if (f.teeth === 'full') show.push('toothSize')
   if (f.teeth !== 'none') show.push('fangSize')

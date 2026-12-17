@@ -56,6 +56,12 @@ export class PathBuilder {
     return this
   }
 
+  /** Through surface parameters, in order. */
+  through(params: readonly { theta: number; z: number }[]): this {
+    for (const q of params) this.push(q.theta, q.z)
+    return this
+  }
+
   ring(): Ring {
     const r = this.pts.slice()
     const a = r[0]

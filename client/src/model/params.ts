@@ -61,8 +61,12 @@ export interface HeadParams {
   cheekTuft: number
   cheekDefinition: number
 
-  // Mouth (moving jaw, teeth, tongue)
+  // Mouth (upper lip, moving jaw, teeth, tongue)
   mouthCornerOffset: number
+  philtrumLength: number
+  lipCurve: number
+  lipWidth: number
+  lipPuff: number
   mouthDepth: number
   jawHingeBack: number
   toothSize: number
@@ -189,6 +193,10 @@ export const PARAM_DEFS: ParamDef[] = [
   d('cheekDefinition', 'Definition', 'cheeks', 0, 1, 0.25, 0.01, undefined, 'Low = cheeks blend softly into the head, high = distinct, rounded cheek pads'),
 
   d('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+) along the muzzle'),
+  d('philtrumLength', 'Philtrum', 'mouth', 0, 40, 7, 0.5, 'mm', 'Gap between the bottom of the nose and where the upper lip splits into its two curves (the :3)'),
+  d('lipCurve', 'Lip curve', 'mouth', 0, 30, 8, 0.5, 'mm', 'How far the two curves of the upper lip dip below the split'),
+  d('lipWidth', 'Lip width', 'mouth', 0.5, 1.6, 1, 0.01, undefined, 'Width of the upper lip curves, relative to the nose'),
+  d('lipPuff', 'Lip puff', 'mouth', 0, 1, 0.5, 0.01, undefined, 'How much the upper lip pads bulge over the lower lip (above 0.5 the fur over them needs more stretch)'),
   d('mouthDepth', 'Mouth depth', 'mouth', 8, 70, 30, 1, 'mm', 'How deep the lower mouth lining sags (moving jaw)'),
   d('jawHingeBack', 'Hinge position', 'mouth', 10, 140, 55, 1, 'mm', 'Distance of the jaw hinge behind the mouth corner'),
   d('toothSize', 'Tooth size', 'mouth', 4, 25, 9, 0.5, 'mm'),

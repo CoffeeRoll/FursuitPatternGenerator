@@ -58,7 +58,7 @@ function strokeGeom(ctx: Ctx, geom: MultiPolygon, W: number, H: number) {
  */
 export function paintHeadTexture(
   canvas: HTMLCanvasElement | OffscreenCanvas,
-  model: HeadModel,
+  _model: HeadModel,
   regions: HeadRegions,
   design: Design,
   opts: PaintOptions,
@@ -103,21 +103,11 @@ export function paintHeadTexture(
     const toXY = (u: number, v: number): [number, number] => [((u + Math.PI) / (2 * Math.PI)) * W, v * H]
     for (const side of [1, -1]) {
       ctx.beginPath()
-      if (design.features.movingJaw) {
-        regions.lip.forEach(([u, v], i) => {
-          const [x, y] = toXY(side * u, v)
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        })
-      } else {
-        const tm = regions.seamKey.thetaMouth
-        const v1 = model.vOfZ(model.zMouthCorner + 6)
-        for (let i = 0; i <= 40; i++) {
-          const [x, y] = toXY(side * tm, (v1 * i) / 40)
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        }
-      }
+      regions.lip.forEach(([u, v], i) => {
+        const [x, y] = toXY(side * u, v)
+        if (i === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      })
       ctx.stroke()
     }
   }
@@ -234,20 +224,11 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
   const toXY = (u: number, v: number): [number, number] => [((u + Math.PI) / (2 * Math.PI)) * W, v * H]
   for (const side of [1, -1]) {
     s.beginPath()
-    if (design.features.movingJaw) {
-      regions.lip.forEach(([u, v], i) => {
-        const [x, y] = toXY(side * u, v)
-        if (i === 0) s.moveTo(x, y)
-        else s.lineTo(x, y)
-      })
-    } else {
-      const tm = regions.seamKey.thetaMouth
-      const v1 = model.vOfZ(model.zMouthCorner + 6)
-      const [x0, y0] = toXY(side * tm, 0)
-      const [x1, y1] = toXY(side * tm, v1)
-      s.moveTo(x0, y0)
-      s.lineTo(x1, y1)
-    }
+    regions.lip.forEach(([u, v], i) => {
+      const [x, y] = toXY(side * u, v)
+      if (i === 0) s.moveTo(x, y)
+      else s.lineTo(x, y)
+    })
     s.stroke()
   }
   s.globalCompositeOperation = 'source-over'

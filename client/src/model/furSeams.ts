@@ -231,10 +231,14 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
   const { tts, seam, zSeamEL } = panelGeometry(model, key)
   const P = () => new PathBuilder(model)
   const defs: BuiltinDef[] = []
-  // The lip seam starts where the seam behind the muzzle comes down, and is cut open from the mouth corner on.
-  if (lip) {
-    const lead = zSC < zMC - 0.5 ? P().alongZ(() => tMo, zSC, zMC).pts.slice(0, -1) : []
-    defs.push({ id: 'lip', pts: [...lead, ...lip], start: null, end: { target: '@bottom' }, fixed: true })
+  // The mouth seam starts where the seam behind the muzzle comes down and follows the upper lip
+  // to where it splits under the nose. With a moving jaw it is the lip line, cut open from the
+  // mouth corner on.
+  const lead = zSC < zMC - 0.5 ? P().alongZ(() => tMo, zSC, zMC).pts.slice(0, -1) : []
+  if (lip) defs.push({ id: 'lip', pts: [...lead, ...lip], start: null, end: { target: '@bottom' }, fixed: true })
+  else {
+    const line = model.lip.params.map((q) => [q.theta, model.vOfZ(q.z)] as UV)
+    defs.push({ id: 'mouth', pts: [...lead, ...line], start: null, end: { target: '@bottom' } })
   }
   defs.push(
     { id: 'stop', pts: P().alongTheta(zS, 0, tMT).pts, start: { target: '@centre' }, end: null },
@@ -242,14 +246,12 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
       id: 'muzzleBack',
       pts: P().curve(seam, 40).pts,
       start: { target: 'stop', t: 1 },
-      end: lip ? { target: 'lip', t: 0 } : null,
+      end: { target: lip ? 'lip' : 'mouth', t: 0 },
     },
     { id: 'topStrip', pts: P().alongZ(tts, zS, zB).pts, start: { target: 'stop' }, end: { target: '@back' } },
     { id: 'side', pts: P().alongTheta(zSide, tts(zSide), Math.PI).pts, start: { target: 'topStrip' }, end: { target: '@bottom' } },
     { id: 'muzzleTop', pts: P().alongZ(() => tMT, zT, zS).pts, start: { target: '@front' }, end: { target: 'stop', t: 1 } },
   )
-  if (!lip)
-    defs.push({ id: 'mouth', pts: P().alongZ(() => tMo, zT, zSC).pts, start: { target: '@front' }, end: { target: 'muzzleBack', t: 1 } })
   defs.push(
     { id: 'jawBack', pts: P().alongTheta(zMC, tMo, Math.PI).pts, start: { target: lip ? 'lip' : 'mouth' }, end: { target: '@bottom' } },
     { id: 'eyeLine', pts: P().alongZ(() => tEL, zSide, zSeamEL).pts, start: { target: 'side' }, end: { target: 'muzzleBack' } },

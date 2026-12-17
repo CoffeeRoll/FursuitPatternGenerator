@@ -175,6 +175,12 @@ Features (in the tabs of the part they belong to):
   flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
   binary STL files in a ZIP.
   The sewing pattern then leaves out the foam pieces.
+* **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
+  nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
+  ω, or :3) that dip by *Lip curve* and sweep back to the mouth corners. *Lip width* sets how far
+  the curves reach out next to the nose, and *Lip puff* how much the two upper lip pads bulge
+  over the lower lip, with a soft crease along the line. The snout keeps room for this below
+  the nose and a small chin under it, on every base; the dragon presets use a flatter lip.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
   and adds the mouth lining and tongue. On a printed base the jaw prints with a hinge: an arm on
@@ -376,7 +382,10 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    surface is smooth everywhere. Ray-marching that table is most of the work, so in the editor a
    web worker does it (only the newest slider value counts) and the page rebuilds the model from
    the finished table. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
-   along the surface normal on top of that. All slider values are in millimetres of the finished
+   along the surface normal on top of that. The lip line is traced on the surface (philtrum,
+   then the two lip curves found from the front, then back along the side to the mouth corner);
+   the upper lip pads are a displacement that rises above that line and fades out toward the
+   cheeks, with a soft crease on the line itself. All slider values are in millimetres of the finished
    head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
    width), a rounded cranium and ears high on the top corners of the head.
    Ears are shells (a cupped inner surface and a rounded back) placed by spread, position and tilt.
@@ -500,6 +509,11 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.
 * Ears are built separately (outer back, inner ear and an insert template). They are not part of
   the head shell pattern. Their base edge is shaped to the head's curve where they are sewn on.
+* The mouth line starts at the bottom of the nose: the philtrum runs down the centre seam, and
+  the seam then follows the two lip curves and runs back along the side to the mouth corner.
+  The muzzle side piece ends on that line and the lower jaw piece starts on it, so the :3 is
+  sewn into the fur. If the snout is too short for the philtrum and lip curve, both shrink to
+  fit below the nose.
 * The mouth ends about under the centre of the eye, seen from the front: the mouth corner is
   the first point along the mouth line, from where the muzzle meets the cheek, that is no further
   out than the eye's centre (on very wide muzzles it stops 45% of the muzzle length behind the

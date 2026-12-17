@@ -180,17 +180,22 @@ export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
     .alongTheta(zT, -tMT, tMT)
     .ring()
 
+  // The muzzle sides meet down the philtrum, from the nose to where the lip splits; the
+  // lower jaw starts at the lip line.
+  const lip = model.lip.params
+  const zSplit = lip[lip.length - 1].z
   const muzzleSide = P()
     .alongZ(() => tMT, zS, zT)
-    .alongTheta(zT, tMT, tMo)
-    .alongZ(() => tMo, zT, zSC)
+    .alongTheta(zT, tMT, Math.PI)
+    .alongZ(() => Math.PI, zT, zSplit)
+    .through(lip.slice().reverse())
+    .alongZ(() => tMo, zMC, zSC)
     .curve((t) => seam(1 - t))
     .ring()
 
   const jaw = P()
-    .alongZ(() => tMo, zMC, zT)
-    .alongTheta(zT, tMo, Math.PI)
-    .alongZ(() => Math.PI, zT, zMC)
+    .through(lip)
+    .alongZ(() => Math.PI, zSplit, zMC)
     .alongTheta(zMC, Math.PI, tMo)
     .ring()
 
@@ -401,36 +406,12 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
 }
 
 // ---------------------------------------------------------- mouth
-/** v of the nose outline at angle theta (0..pi), interpolated along the ring. */
-function noseOutlineV(nose: MultiPolygon, theta: number): number {
-  const pts = nose[0][0].filter(([u]) => u >= 0).slice().sort((a, b) => a[0] - b[0])
-  // drop the [pi, 0] corner of the band ring
-  const outline = pts.filter(([u, v]) => !(u >= Math.PI - 1e-9 && v === 0))
-  if (!outline.length) return 0.02
-  if (theta <= outline[0][0]) return outline[0][1]
-  for (let i = 1; i < outline.length; i++) {
-    const [u0, v0] = outline[i - 1]
-    const [u1, v1] = outline[i]
-    if (theta <= u1) return u1 - u0 > 1e-12 ? lerp(v0, v1, (theta - u0) / (u1 - u0)) : v1
-  }
-  return outline[outline.length - 1][1]
-}
-
-/** Upper lip line (left side) in (u, v): along the mouth seam, then under the nose. */
-export function buildLip(model: HeadModel, key: SeamKey, nose: MultiPolygon): [number, number][] {
-  const tMo = key.thetaMouth
-  const vCorner = model.vOfZ(model.zMouthCorner)
-  const vNoseAtMouth = noseOutlineV(nose, tMo)
-  const out: [number, number][] = []
-  const n = 24
-  for (let i = 0; i <= n; i++) out.push([tMo, lerp(vCorner, vNoseAtMouth, i / n)])
-  const under = nose[0][0]
-    .filter(([u, v]) => u > tMo + 1e-6 && u < Math.PI - 1e-9 && v > 0)
-    .slice()
-    .sort((a, b) => a[0] - b[0])
-  for (const p of under) out.push([p[0], p[1]])
-  out.push([Math.PI, noseOutlineV(nose, Math.PI)])
-  return out
+/**
+ * Upper lip line (left side) in (u, v), from the mouth corner to where the lip splits under
+ * the nose (see `HeadModel.lip`). With a moving jaw this is where the head and jaw part.
+ */
+export function buildLip(model: HeadModel): [number, number][] {
+  return model.lip.params.map((q) => [q.theta, model.vOfZ(q.z)])
 }
 
 /** Lower jaw region (left side): the jaw panel below the lip line. */
@@ -472,7 +453,7 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
   const eyeR = mirrorRing(eyeL)
   const nose = buildNose(model)
   const neck = buildNeck(model)
-  const lip = buildLip(model, key, nose)
+  const lip = buildLip(model)
 
   // Moving jaw: the jaw panel stops at the lip line under the nose; the part of
   // the nose base it used to cover moves to the muzzle side panel.
@@ -712,6 +693,6 @@ function applyFills(fur: Region[], fills: FurFill[]): Region[] {
 /** The fur seams of a design on a head (what buildRegions uses), for the seam editor. */
 export function evaluateFurSeams(model: HeadModel, design: Design): SeamLayout {
   const key = buildSeamKey(model)
-  const lip = design.features.movingJaw ? (buildLip(model, key, buildNose(model)) as UV[]) : null
+  const lip = design.features.movingJaw ? (buildLip(model) as UV[]) : null
   return evaluateSeams(model, key, design, lip)
 }
