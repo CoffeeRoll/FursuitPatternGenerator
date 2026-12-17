@@ -241,8 +241,6 @@ const NOSE_RISE_MIN = 2
 const NOSE_RISE_GAIN = 0.8
 /** However far the protrusion slider goes, the pad is never higher than this times the smaller of its half-width and half-height. */
 const NOSE_RISE_MOST = 1
-/** The forehead may stand this far (mm) in front of the face at the height of the muzzle's bridge; a muzzle set lower than that stays where this is reached. */
-const BROW_MOST = Number(process.env.BROW_MOST ?? 6)
 /** Nor is its surface more than this times the area of the box round its outline (seen the way the nose faces). */
 const NOSE_AREA_MOST = 1.25
 /** The head's surface is the muzzle's own bridge from the nose's top edge to this far behind it (mm). */
@@ -490,33 +488,7 @@ export class HeadModel {
 
     // Front of the cranium at muzzle height, where the muzzle comes out of the face.
     const cranOnly: Field = (x, y, z) => this.cran(x, y, z)
-    {
-      // The muzzle can be set low on the face, but not under it: once the forehead stands more
-      // than BROW_MOST in front of the face at the height of the bridge, the bridge runs in
-      // under the forehead, and a head like that has no single surface from nose to brow.
-      const front = (y: number) => this.marchZ(cranOnly, 0, y, this.C + 50, -1) ?? -Infinity
-      let zBrow = -Infinity
-      let yBrow = 0
-      for (let k = 0; k <= 24; k++) {
-        const y = lerp(-0.3, 0.5, k / 24) * this.B
-        const z = front(y)
-        if (z > zBrow) {
-          zBrow = z
-          yBrow = y
-        }
-      }
-      let lo = -0.68 * this.B + this.hm0
-      let hi = Math.max(lo, yBrow)
-      if (zBrow - front(lo) > BROW_MOST) {
-        for (let it = 0; it < 14; it++) {
-          const mid = (lo + hi) / 2
-          if (zBrow - front(mid) > BROW_MOST) lo = mid
-          else hi = mid
-        }
-        lo = hi
-      }
-      this.ycm = clamp(p.muzzleVertical, Math.min(lo - this.hm0, 0.35 * this.B), 0.35 * this.B)
-    }
+    this.ycm = clamp(p.muzzleVertical, -0.68 * this.B, 0.35 * this.B)
     this.zFace = this.marchZ(cranOnly, 0, this.ycm, this.C + 50, -1) ?? 0.7 * this.C
     const tipCenter = this.ycm + this.slope * p.muzzleLength
     // The cranium stays behind the tip of even the shortest snout (measured a little above the tip's centre line).
@@ -739,12 +711,16 @@ export class HeadModel {
           for (let k = 0; k <= NRIM; k++) zRear = Math.min(zRear, oz + rim[k][1] * tz + cRim[k] * nz)
           zRear -= NOSE_CLEAR
           const yHi = this.B + 260
-          const tTop = this.march(cranMuz, 0, yHi, zRear, 0, -1, 0, 2 * yHi)
-          if (tTop !== null) {
-            const yTop = yHi - tTop
-            const yAxis = this.ycm + this.slope * softplus(zRear - this.zFace, 12)
-            // Straight down from the top of the head at that depth there is no gap before the middle of the snout.
-            if (yTop - 0.5 > yAxis && this.march((x, y, z) => -cranMuz(x, y, z), 0, yTop - 0.5, zRear, 0, -1, 0, yTop - 0.5 - yAxis) !== null) ok = false
+          const inside: Field = (x, y, z) => -cranMuz(x, y, z)
+          const steps = Math.min(24, Math.ceil((oz - zRear) / 1.5))
+          for (let i = 0; i <= steps && ok; i++) {
+            const zs = lerp(zRear, oz, i / steps)
+            // Straight down from the top of the head at that depth there is one solid, not two with a gap between.
+            const tTop = this.march(cranMuz, 0, yHi, zs, 0, -1, 0, 2 * yHi)
+            if (tTop === null) continue
+            const yIn = yHi - tTop - 0.5
+            const tOut = this.march(inside, 0, yIn, zs, 0, -1, 0, 2 * yHi)
+            if (tOut !== null && this.march(cranMuz, 0, yIn - tOut - 0.5, zs, 0, -1, 0, 2 * yHi) !== null) ok = false
           }
         }
         // The pad's height: what the protrusion slider asks for, but never a spike (a small nose stays a low dome).
@@ -979,7 +955,28 @@ export class HeadModel {
     // The seam behind the muzzle comes down to the mouth line further back, where the
     // muzzle meets the cheek.
     this.zSeamCorner = Math.min(clamp(zSeam + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
-    this.noseOutline = this.traceNose()
+    // The outline was fitted on the cranium and muzzle alone. On the finished surface (with
+    // cheeks, and with only the outermost surface of every slice kept) it must still be one
+    // closed line on the snout; a nose that is not, at some slider extreme, is made smaller
+    // about its middle until it is.
+    let outline = this.traceNose()
+    for (let attempt = 0; !outline && attempt < 12; attempt++) {
+      const N = this.nose!
+      const k = 0.8
+      N.ka /= k
+      N.kb /= k
+      N.halfW *= k
+      N.halfH *= k
+      N.rise *= k
+      N.toe *= k
+      N.aMax *= k
+      N.bLo = N.bc + (N.bLo - N.bc) * k
+      N.bHi = N.bc + (N.bHi - N.bc) * k
+      this.noseRim = this.noseRim.map(([a, b]) => [a * k, N.bc + (b - N.bc) * k])
+      this.noseFrame = { ...this.noseFrame, halfWidth: N.halfW, halfHeight: N.halfH }
+      outline = this.traceNose()
+    }
+    this.noseOutline = outline ?? this.traceNose(true)!
     {
       // The tip of the nose: the foremost point of the pad, on the centre line near the front pole.
       let zn = this.zFront
@@ -998,7 +995,7 @@ export class HeadModel {
    * carried onto the surface along the nose's normal. These are the same lines that bound the
    * pad, so the outline is the pad's edge.
    */
-  private traceNose(): SurfaceParam[] {
+  private traceNose(force = false): SurfaceParam[] | null {
     const N = this.nose!
     const f: Field = (x, y, z) => this.sculpt(x, y, z)
     const n = this.noseRim.length - 1
@@ -1009,12 +1006,20 @@ export class HeadModel {
       const z0 = N.oz + b * N.tz + N.far * N.nz
       const t = this.march(f, a, y0, z0, 0, -N.ny, -N.nz, 2 * N.far)
       if (t === null) {
-        // Off the snout (only at slider extremes): stay with the last point that landed.
+        // Off the snout: not a nose, unless it has to be (then stay with the last point that landed).
+        if (!force) return null
         out.push(out.length ? { ...out[out.length - 1] } : { z: this.zFront - 1, theta: 0 })
         continue
       }
-      const q = this.paramOf([a, y0 - N.ny * t, z0 - N.nz * t])
-      out.push({ z: Math.min(q.z, this.zFront - 1e-3), theta: clamp(Math.abs(q.theta), 1e-4, Math.PI - 1e-4) })
+      // (The point is on the head as sculpted, before any flat eye bed: `point` moves the nose with the rest.)
+      const at: Vec3 = [a, y0 - N.ny * t, z0 - N.nz * t]
+      const z = clamp(at[2], this.zBack, this.zFront - 1e-3)
+      const { cy, gw, gh } = this.guides(this.wOfZ(z))
+      const theta = clamp(Math.atan2(a / gw, (at[1] - cy) / gh), 1e-4, Math.PI - 1e-4)
+      // The surface keeps one point for every direction out of the middle of a slice: where the
+      // line landed must be that point, or the outline would be drawn on some other part of the head.
+      if (!force && dist3(this.hull(z, theta), at) > 1) return null
+      out.push({ z, theta })
     }
     out[0].theta = 0
     out[n].theta = Math.PI
