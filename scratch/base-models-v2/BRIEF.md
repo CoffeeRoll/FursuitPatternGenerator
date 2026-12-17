@@ -243,6 +243,15 @@ worth it, and look at single PNGs (520 px) for detail.
 
 ## 8. Practical notes
 
+- **Usage is metered and can run out mid-task.** Two habits keep that from hurting:
+  - *Keep your context small.* Everything you read or view stays with you and is paid for again
+    on every later step. Read the part of a file you need (grep, sed -n) rather than the whole
+    file twice; look at one 520 px render when one will do rather than a whole sheet; prefer
+    the numbers; do not re-view images you have already seen.
+  - *Leave a trail.* Keep `NOTES.md` in your output directory up to date as you go (a few lines:
+    what the design is, what is done and verified, what you are in the middle of, what is left,
+    known problem cases). If you are cut off, whoever continues starts from that file.
+
 - Machine: 4 cores, shared with one other agent working at the same time. Do not start more than
   one heavy command at once. The full test suite takes about 3 minutes: run it in the
   background or with a long timeout (≥ 500000 ms). Never busy-wait (a loop such as
