@@ -19,6 +19,8 @@ out on printer pages. You get:
   the neck opening over the neck and shoulders, with an optional throat panel.
 * **Hair pieces** (optional): the hair puff, cut as one piece or in gores when it is stuffed high,
   with its nap and pile, and the hair line to sew it along marked on the head fur pieces under it.
+* **Cheek fluff pieces** (optional): a mirror pair of long-fur patches, one per cheek, with the
+  cheek fluff line marked on the head fur pieces under them.
 * A **tiled PDF** for home printers (Letter, Legal, Tabloid, A4, A3) or a single A0/plotter sheet.
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
@@ -29,7 +31,7 @@ out on printer pages. You get:
   piece, and the build step by step. The base comes first: the foam panels glued up from one piece
   outward (always joining the piece that shares the most seam with what is already built), or the
   printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
-  muzzle, and extras like the hair go on the coat. The coat is glued onto the base like a mask, and
+  muzzle, and extras like the hair and cheek fluff go on the coat. The coat is glued onto the base like a mask, and
   the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
   the pattern. Each picture is drawn from the pattern's own 3D pieces, building-block style: the
   parts already in place in their colours and the step's new parts outlined in orange, with the
@@ -56,7 +58,7 @@ Settings that are rarely needed fold away under **More…**.
 The tools on the left of the 3D view work from any tab:
 
 * **Orbit** (the default): drag to turn the head. Click a part to set its colour and pile (see
-  below); clicking an ear, eye, the nose, the hair or the fur neck also opens that part's tab.
+  below); clicking an ear, eye, the nose, the hair, the cheek fluff or the fur neck also opens that part's tab.
 * **Paint**: a bar opens above the head with a colour (and the colours already on the head as
   swatches), the pile (*Keep* the piece's own, or *Set* one), *Both sides* or *One side*, and
   *Clear*. Click fur pieces or an ear to fill them. This is the quickest way to colour pieces one
@@ -100,8 +102,8 @@ piece has one nap direction, so you can see where the nap changes at the seams. 
 in the view menu to see the flat colours and seam lines.
 
 **Click to set colour and pile.** With the Orbit tool in a fur view, click any part of the head to set its colour
-and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair or the
-neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
+and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair, the cheek
+fluff or the neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
 and the socket wall of follow-me eyes; switch parts in the card). Turn on *Different colour per
 eye* right there to give the clicked eye its own iris colour. A card opens with a colour picker, the colours already on the head as swatches, and a pile
 slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
@@ -255,6 +257,16 @@ Features (in the tabs of the part they belong to):
   then front and back. The pieces carry the hair's pile and nap arrow, their free edge is marked
   "Sew to the head fur · hair line", and that hair line is drawn on the head fur pieces under it.
   The head fur under the hair is hidden in the 3D view so it does not poke through.
+* **Cheek fluff.** Long fur on both cheeks (Head › Cheeks, under *Cheek fluff*). Pick a style: a
+  *Soft* round tuft, fur *Swept back* to two points toward the ears, *Spiky* tufts with three
+  points, or a big *Ruff* that frames the lower face. Like the hair, a style sets the outline, the
+  comb (back and a little outward) and the pile, puff and stand-out; *Size*, *Length*, *Up / down*
+  and *Forward / back* move and scale it, and *Puff* stuffs it into a dome. Both cheeks always
+  match: the right patch is the left one mirrored. It takes the head's colour or its own (white by
+  default when you turn the colour off). The pattern cuts one piece per cheek as a mirror pair; a
+  patch too curved to lie flat is cut into upper and lower halves. The free edge is marked "Sew to
+  the head fur · fluff line" and the cheek fluff line is drawn on the head fur pieces. The assembly
+  guide adds a step for it after the hair, and the head fur under it is hidden in the 3D view.
 * **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.

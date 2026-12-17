@@ -1,5 +1,6 @@
 import type { MultiPolygon, Ring } from 'polygon-clipping'
 import { HairModel } from '../model/hair'
+import { CheekFluffModel } from '../model/cheekFluff'
 import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
 import type { HeadModel } from '../model/headModel'
@@ -203,6 +204,11 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
   if (design.hair.enabled) {
     s.fillStyle = grey(0)
     fillGeom(s, [[new HairModel(model, design.hair).outlineUV]], W, H)
+  }
+  // So does the cheek fluff, on both cheeks.
+  if (design.cheekFluff.enabled) {
+    s.fillStyle = grey(0)
+    fillGeom(s, new CheekFluffModel(model, design.cheekFluff).outlinesUV().map((r) => [r]), W, H)
   }
   if (!design.fur.trim) {
     finishFurMask(canvas, src, regions, design.fur.pile / PILE_MAX)

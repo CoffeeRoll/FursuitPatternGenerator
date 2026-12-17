@@ -1,12 +1,13 @@
 import { newSeamId, PILE_MAX, PILE_MIN, type Design, type FurFill } from './design'
 import { regionPile } from './fur'
 import { HAIR_LIMITS } from './hair'
+import { CHEEK_FLUFF_LIMITS } from './cheekFluff'
 import { pointInPoly, type HeadRegions, type Region } from './regions'
 
 /**
  * Clicking the 3D view picks a part of the head to recolour and set the pile of: a fur piece
  * (found by its point in the head's parameter space), the nose, an eye, an ear surface, the
- * hair puff or the neck skirt. These are pure functions over the design; the viewport finds the
+ * hair puff, the cheek fluff or the neck skirt. These are pure functions over the design; the viewport finds the
  * target and the inspector card shows and changes it.
  */
 export type PickTarget =
@@ -15,6 +16,7 @@ export type PickTarget =
   | { kind: 'eye'; side: 'left' | 'right'; part: EyePart }
   | { kind: 'ear'; part: 'outer' | 'inner' | 'tip'; side: 'left' | 'right' }
   | { kind: 'hair' }
+  | { kind: 'cheekFluff' }
   | { kind: 'skirt' }
   | { kind: 'throat' }
 
@@ -236,6 +238,20 @@ export function describePick(design: Design, regions: HeadRegions | null, target
         reset: design.hair.color !== null ? 'Use base colour' : null,
       }
     }
+    case 'cheekFluff': {
+      const h = CHEEK_FLUFF_LIMITS.pile
+      const cf = design.cheekFluff
+      return {
+        title: 'Cheek fluff',
+        detail: cf.color === null ? 'Both cheeks (now the head’s base colour).' : 'Both cheeks.',
+        color: cf.color ?? design.colors.base,
+        pile: { value: cf.pile, min: h.min, max: h.max, step: h.step, inherited: false, defaultLabel: null },
+        scopes: [],
+        scope: null,
+        mirror: null,
+        reset: cf.color !== null ? 'Use base colour' : null,
+      }
+    }
     case 'skirt':
       return {
         title: 'Neck',
@@ -378,6 +394,14 @@ export function applyPick(design: Design, regions: HeadRegions | null, target: P
       if (change.color !== undefined) hair = { ...hair, color: change.color }
       if (change.pile != null) hair = { ...hair, pile: Math.min(h.max, Math.max(h.min, change.pile)) }
       return hair === design.hair ? design : { ...design, hair }
+    }
+    case 'cheekFluff': {
+      const h = CHEEK_FLUFF_LIMITS.pile
+      let cf = design.cheekFluff
+      if (change.reset) cf = { ...cf, color: null }
+      if (change.color !== undefined) cf = { ...cf, color: change.color }
+      if (change.pile != null) cf = { ...cf, pile: Math.min(h.max, Math.max(h.min, change.pile)) }
+      return cf === design.cheekFluff ? design : { ...design, cheekFluff: cf }
     }
     case 'skirt': {
       let skirt = design.skirt

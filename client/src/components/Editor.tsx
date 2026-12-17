@@ -14,6 +14,7 @@ import {
   AllColoursTab,
   BaseFurTab,
   BaseTab,
+  CheekFluffGroup,
   EarColourTab,
   EarPlacementTab,
   EarShapeTab,
@@ -94,7 +95,16 @@ const CATEGORIES: CategoryDef[] = [
           />
         ),
       },
-      { id: 'cheeks', label: 'Cheeks', render: () => <Split group="cheeks" main={['cheekSize', 'cheekSpread', 'cheekHeight', 'cheekForward']} more="More: tufts, definition" /> },
+      {
+        id: 'cheeks',
+        label: 'Cheeks',
+        render: () => (
+          <>
+            <Split group="cheeks" main={['cheekSize', 'cheekSpread', 'cheekHeight', 'cheekForward']} more="More: tufts, definition" />
+            <CheekFluffGroup />
+          </>
+        ),
+      },
       { id: 'base', label: 'Base', render: () => <BaseTab /> },
     ],
   },

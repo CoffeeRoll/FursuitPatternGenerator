@@ -1,7 +1,10 @@
 import type { HeadModel } from '../model/headModel'
 import { HairModel, type Hair } from '../model/hair'
+import { CheekFluffModel, type CheekFluff } from '../model/cheekFluff'
+import type { FurPatch } from '../model/furPatch'
 import { meshPolygon } from '../pattern/meshPiece'
 import type { MeshArrays } from './headGeometry'
+import { mirrorX } from './featureGeometry'
 
 export interface HairMesh {
   model: HairModel
@@ -16,6 +19,26 @@ export interface HairMesh {
  */
 export function buildHairMesh(model: HeadModel, hair: Hair): HairMesh | null {
   const hm = new HairModel(model, hair)
+  const mesh = buildPatchMesh(model, hm)
+  return mesh && { model: hm, mesh }
+}
+
+export interface CheekFluffMesh {
+  model: CheekFluffModel
+  /** The left and right patches' bases (stuffed domes), with their comb directions. */
+  left: MeshArrays
+  right: MeshArrays
+}
+
+/** Render meshes for the cheek fluff: the left patch and its mirror image. */
+export function buildCheekFluffMesh(model: HeadModel, fluff: CheekFluff): CheekFluffMesh | null {
+  const cm = new CheekFluffModel(model, fluff)
+  const left = buildPatchMesh(model, cm)
+  return left && { model: cm, left, right: mirrorX(left) }
+}
+
+/** The dome of a fur patch as a render mesh, wound to face outward. */
+export function buildPatchMesh(model: HeadModel, hm: FurPatch): MeshArrays | null {
   if (hm.footprintArea < 50) return null
   const surface = hm.surface()
   let pm
@@ -77,5 +100,5 @@ export function buildHairMesh(model: HeadModel, hair: Hair): HairMesh | null {
     normals[i * 3 + 1] /= l
     normals[i * 3 + 2] /= l
   }
-  return { model: hm, mesh: { positions, normals, uvs, indices, flow } }
+  return { positions, normals, uvs, indices, flow }
 }

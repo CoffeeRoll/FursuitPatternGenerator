@@ -9,7 +9,7 @@ import { foamThicknessText } from '../pattern/buildPattern'
  *
  * The order is how fursuit heads are usually built. The base comes first (foam panels glued up
  * from the top of the head outward, or the printed parts joined), then the eyes go in. The fur
- * is sewn into one base coat, starting at the muzzle; extras like the hair go onto the coat, and
+ * is sewn into one base coat, starting at the muzzle; extras like the hair and cheek fluff go onto the coat, and
  * the finished coat is glued down onto the base like a mask. Ears, neck and mouth follow, and
  * the nose and trimming finish it.
  */
@@ -75,7 +75,7 @@ export const stageTitle = (s: GuideStage) => STAGE_TITLE[s]
 
 // ------------------------------------------------------------------ pieces by kind
 
-export type PieceKind = 'foam' | 'coat' | 'hair' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
+export type PieceKind = 'foam' | 'coat' | 'hair' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
 
 export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   const id = p.id
@@ -87,6 +87,7 @@ export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   if (id.startsWith('fur:ear')) return 'ear'
   if (id.startsWith('fur:skirt-')) return 'neck'
   if (id.startsWith('fur:hair-')) return 'hair'
+  if (id.startsWith('fur:cheekfluff-')) return 'cheek'
   if (p.group === 'fur') return 'coat'
   return 'other'
 }
@@ -272,6 +273,7 @@ export function buildGuide(
   const foam = kind('foam')
   const coat = kind('coat')
   const hair = kind('hair')
+  const cheek = kind('cheek')
   const ears = kind('ear')
   const neck = kind('neck')
   const mouth = kind('mouth')
@@ -427,6 +429,19 @@ export function buildGuide(
       scene: { done: [...coatDone], fresh: ids(hair), base: false, eyes: false, nose: false },
     })
     coatDone.push(...ids(hair))
+  }
+  if (cheek.length) {
+    const ss = seamsBetween(seams, ids(cheek), [], 'fur')
+    steps.push({
+      stage: 'coat',
+      title: 'Add the cheek fluff',
+      text: [
+        `${ss.length ? `Sew the pieces of each cheek patch together along ${letters(ss)}. ` : ''}Pin a patch to each cheek of the coat along the cheek fluff line marked on the cheek pieces (the mirrored piece goes on the right cheek) and sew it on by hand, fur sides together, so the fluff can be brushed out over the seam.`,
+      ],
+      parts: ids(cheek),
+      scene: { done: [...coatDone], fresh: ids(cheek), base: false, eyes: false, nose: false },
+    })
+    coatDone.push(...ids(cheek))
   }
 
   // ---------------- putting it together

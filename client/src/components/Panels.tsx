@@ -19,6 +19,15 @@ import { EAR_HANDLE_KEYS } from '../model/earModel'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
+import {
+  CHEEK_FLUFF_LIMITS,
+  CHEEK_FLUFF_STYLES,
+  cheekFluffComb,
+  cheekFluffOutline,
+  cheekFluffStyleSettings,
+  type CheekFluff,
+  type CheekFluffStyleDef,
+} from '../model/cheekFluff'
 
 export function ParamSlider({ k }: { k: ParamKey }) {
   const def = PARAM_DEF_MAP[k]
@@ -710,6 +719,104 @@ export function HairTab() {
           {slider('lift', 'Stand up', `${Math.round(hair.lift * 100)}%`, 'How much the fur stands up instead of lying along its comb (brush it up when sewn)', preset.lift)}
           <Toggle label="Same colour as the head" checked={hair.color === null} onChange={(v) => change({ color: v ? null : base })} />
           {hair.color !== null && <ColorField label="Hair colour" value={hair.color} onStart={checkpoint} onChange={(v) => setHair({ color: v })} />}
+        </>
+      )}
+    </Group>
+  )
+}
+
+/** Side view of the head (face to the left) with a cheek fluff style's outline and comb. */
+function CheekFluffPreview({ style, fluff, head, color }: { style: CheekFluffStyleDef; fluff: CheekFluff; head: string; color: string }) {
+  const f: CheekFluff = { ...fluff, ...cheekFluffStyleSettings(style.id), size: 1, length: 1, height: 0, offset: 0 }
+  const pts = cheekFluffOutline(f)
+  const outline = pts.map(([s, w], i) => `${i ? 'L' : 'M'}${s.toFixed(1)},${w.toFixed(1)}`).join('') + 'Z'
+  let strokes = ''
+  const cs = style.center[0]
+  const cw = style.center[1]
+  for (const k of [0.35, 0.75])
+    for (let i = 0; i < pts.length; i += 10) {
+      const s = cs + (pts[i][0] - cs) * k
+      const w = cw + (pts[i][1] - cw) * k
+      const [ds, dw] = cheekFluffComb(f, s, w)
+      const L = 7 + 14 * (1 - style.lift)
+      strokes += `M${s.toFixed(1)},${w.toFixed(1)}l${(ds * L).toFixed(1)},${(dw * L).toFixed(1)}`
+    }
+  return (
+    <svg className="ear-preview" viewBox="-105 -100 245 190" aria-hidden="true">
+      <ellipse cx="60" cy="-40" rx="150" ry="125" fill={head} stroke="#0003" />
+      <path d="M-86,-30 Q-140,-10 -120,40 L-60,62 Q20,90 60,85 L60,120 L-140,120 L-140,-30 Z" fill="#0000" />
+      <path d="M-86,-40 Q-150,-25 -132,20 Q-110,48 -70,52" fill={head} stroke="#0003" />
+      <circle cx="-45" cy="-58" r="17" fill="#fff" stroke="#0005" strokeWidth={2} />
+      <path d={outline} fill={color} stroke="#0006" strokeWidth={2} />
+      <path d={strokes} stroke="#0008" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+    </svg>
+  )
+}
+
+/** Head › Cheeks: long-fur patches sewn over the cheeks. */
+export function CheekFluffGroup() {
+  const fluff = useStore((s) => s.design.cheekFluff)
+  const base = useStore((s) => s.design.colors.base)
+  const setCheekFluff = useStore((s) => s.setCheekFluff)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const change = (k: Partial<CheekFluff>) => {
+    checkpoint()
+    setCheekFluff(k)
+  }
+  const color = fluff.color ?? base
+  type Key = 'size' | 'length' | 'height' | 'offset' | 'pile' | 'puff' | 'lift'
+  const slider = (key: Key, label: string, display: string, hint: string, reset: number) => (
+    <Slider
+      label={label}
+      value={fluff[key]}
+      min={CHEEK_FLUFF_LIMITS[key].min}
+      max={CHEEK_FLUFF_LIMITS[key].max}
+      step={CHEEK_FLUFF_LIMITS[key].step}
+      display={display}
+      hint={hint}
+      onStart={checkpoint}
+      onChange={(v) => setCheekFluff({ [key]: v })}
+      onReset={() => change({ [key]: reset })}
+    />
+  )
+  const preset = cheekFluffStyleSettings(fluff.style)
+  const mm = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v)} mm`
+  return (
+    <Group title="Cheek fluff">
+      <Toggle label="Cheek fluff" checked={fluff.enabled} onChange={(v) => change({ enabled: v })} />
+      <p className="muted small">
+        Long fur sewn over both cheeks, on top of the head fur. It gets its own pattern pieces (a mirror pair), and the fluff
+        line is marked on the head pieces under it.
+      </p>
+      {fluff.enabled && (
+        <>
+          <span className="choice-label">Style</span>
+          <div className="ear-grid">
+            {CHEEK_FLUFF_STYLES.map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                className={`ear-card ${fluff.style === st.id ? 'active' : ''}`}
+                title={st.description}
+                onClick={() => change(cheekFluffStyleSettings(st.id))}
+              >
+                <CheekFluffPreview style={st} fluff={fluff} head={base} color={color} />
+                <span>{st.name}</span>
+              </button>
+            ))}
+          </div>
+          <p className="muted small">A style also sets the pile, puff and stand-out below.</p>
+          {slider('pile', 'Pile', pileText(fluff.pile), 'Length of the fluff; it can be longer than the head fur', preset.pile)}
+          {slider('size', 'Size', `${Math.round(fluff.size * 100)}%`, 'Scales both patches', 1)}
+          {slider('length', 'Length', `${Math.round(fluff.length * 100)}%`, 'Stretches the patches toward the back of the head', 1)}
+          {slider('lift', 'Stand out', `${Math.round(fluff.lift * 100)}%`, 'How much the fur stands out from the head instead of lying back (brush it out when sewn)', preset.lift)}
+          <More label="More: position, puff">
+            {slider('height', 'Up / down', mm(fluff.height), 'Moves the patches up toward the eyes (+) or down toward the jaw (−)', 0)}
+            {slider('offset', 'Forward / back', mm(fluff.offset), 'Moves the patches toward the muzzle (−) or the ears (+)', 0)}
+            {slider('puff', 'Puff', fluff.puff < 1 ? 'Flat' : `${Math.round(fluff.puff)} mm`, 'Height of the stuffing under the fluff; a puffy patch is cut bigger and may be cut in two', preset.puff)}
+          </More>
+          <Toggle label="Same colour as the head" checked={fluff.color === null} onChange={(v) => change({ color: v ? null : '#f4efe6' })} />
+          {fluff.color !== null && <ColorField label="Fluff colour" value={fluff.color} onStart={checkpoint} onChange={(v) => setCheekFluff({ color: v })} />}
         </>
       )}
     </Group>

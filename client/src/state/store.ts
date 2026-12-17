@@ -5,6 +5,7 @@ import {
   type DesignFeatures,
   type NeckSkirt,
   type Hair,
+  type CheekFluff,
   type EarFur,
   type EarSide,
   type EarSideShape,
@@ -43,6 +44,7 @@ export const PICK_CATEGORY: Partial<Record<PickTarget['kind'], [Category, string
   eye: ['eyes', 'look'],
   nose: ['muzzle', 'nose'],
   hair: ['hair', 'hair'],
+  cheekFluff: ['head', 'cheeks'],
   skirt: ['hair', 'neck'],
   throat: ['hair', 'neck'],
 }
@@ -179,6 +181,7 @@ interface State {
   /** Neck skirt settings (callers checkpoint first; slider drags do it on start). */
   setSkirt: (s: Partial<NeckSkirt>) => void
   setHair: (h: Partial<Hair>) => void
+  setCheekFluff: (c: Partial<CheekFluff>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
   setFur: (f: Partial<DesignFur>) => void
   /** Ear pile (callers checkpoint first). */
@@ -315,6 +318,7 @@ export const useStore = create<State>((set, get) => {
     setFur: (f) => edit((d) => ({ ...d, fur: { ...d.fur, ...f } })),
     setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
     setHair: (k) => edit((d) => ({ ...d, hair: { ...d.hair, ...k } })),
+    setCheekFluff: (k) => edit((d) => ({ ...d, cheekFluff: { ...d.cheekFluff, ...k } })),
     setEarFur: (f) => edit((d) => ({ ...d, earFur: { ...d.earFur, ...f } })),
     earEdit: 'left',
     setEarEdit: (side) => set({ earEdit: side }),
@@ -473,5 +477,5 @@ export const useStore = create<State>((set, get) => {
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur, r: d.earRight, h: d.hair })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur, r: d.earRight, h: d.hair, cf: d.cheekFluff })
 }

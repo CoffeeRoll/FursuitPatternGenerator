@@ -203,7 +203,7 @@ class GuideWorld {
     const piece = this.pieces.get(id)
     if (!shape || !piece) return null
     const kind = pieceKind(piece)
-    const lift = kind === 'coat' || kind === 'hair' ? FUR_LIFT : 0
+    const lift = kind === 'coat' || kind === 'hair' || kind === 'cheek' ? FUR_LIFT : 0
     const color = piece.group === 'foam' ? FOAM : piece.color
     const copies = shape.mirror ? [shape.positions, mirrorPositions(shape.positions)] : [shape.positions]
     const group = new Group()

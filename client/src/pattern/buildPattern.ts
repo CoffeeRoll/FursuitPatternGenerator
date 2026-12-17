@@ -11,6 +11,7 @@ import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { buildSkirt, skirtPanels } from '../model/neckSkirt'
 import { HairModel } from '../model/hair'
+import { CheekFluffModel } from '../model/cheekFluff'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
 import { colorName } from './colorNames'
@@ -812,6 +813,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
 
   // ---------------- hair puff
   if (design.hair.enabled) works.push(...hairWorks(model, design, options, flatten, ghosts, works, warnings))
+  // ---------------- cheek fluff
+  if (design.cheekFluff.enabled) works.push(...cheekFluffWorks(model, design, options, flatten, ghosts, works, warnings))
 
   // ---------------- templates
   const followMe = design.features.eyeStyle === 'followMe'
@@ -1702,6 +1705,124 @@ function hairWorks(
     w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), 'Hair line']
     if (w.mirrored && !symmetric)
       w.extraInfo = [...(w.extraInfo ?? []), 'The hair line is drawn for the left piece; the hair is not symmetric, so mark the right piece from the 3D view']
+  }
+  return out
+}
+
+/**
+ * The cheek fluff's fur pieces: the left patch flattened from its stuffed dome and cut as a mirror
+ * pair. A patch that would need too much stretch is cut in two along its length (upper and lower),
+ * then front and back. The fluff line is drawn on the head fur pieces it covers, on both sides.
+ */
+function cheekFluffWorks(
+  model: HeadModel,
+  design: Design,
+  options: PatternOptions,
+  flatten: Flattener,
+  ghosts: Ghost[],
+  headWorks: Work[],
+  warnings: string[],
+): Work[] {
+  const cf = new CheekFluffModel(model, design.cheekFluff)
+  const st = cf.style
+  const surface = cf.surface()
+  const outline: Ring = [...cf.outlineUV, cf.outlineUV[0]]
+  const whole: Polygon = [outline]
+  // Long fluff hides a little puckering, so a small patch is only cut in two once it would need more stretch than fur gives.
+  const limit = options.autoSplit ? Math.min(options.autoSplit * 1.5, STRETCH_LIMIT) : Infinity
+  const B = 10
+  const box = (u0: number, u1: number, v0: number, v1: number): Polygon => [[[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]]]
+  // On the left side u grows down the head and v toward the back.
+  const [uc, vc] = cf.toParam(cf.center[0], cf.center[1])
+  const halves = [
+    { tag: 'upper', clip: box(-B, uc, -B, B) },
+    { tag: 'lower', clip: box(uc, B, -B, B) },
+  ]
+  const ends = [
+    { tag: 'front', clip: box(-B, B, -B, vc) },
+    { tag: 'back', clip: box(-B, B, vc, B) },
+  ]
+  type Cut = { tag: string; res: NonNullable<ReturnType<Flattener>> }
+  const clip = (a: Polygon, b: Polygon): Polygon[] => {
+    try {
+      return polygonClipping.intersection(a, b).filter((p) => Math.abs(ringArea(p[0])) > 1e-6)
+    } catch {
+      return []
+    }
+  }
+  const cutsOf = (polys: Polygon[], tag: string): Cut[] =>
+    polys.flatMap((p) => {
+      const res = flatten(surface, p)
+      return res ? [{ tag, res }] : []
+    })
+  const tooCurved = (c: Cut) => stretchOf(c.res.pm, c.res.flat) > limit
+
+  let cuts = cutsOf([whole], '')
+  if (!cuts.length) {
+    warnings.push('The cheek fluff could not be flattened into a pattern piece.')
+    return []
+  }
+  if (tooCurved(cuts[0])) {
+    let parts = halves.flatMap((h) => cutsOf(clip(whole, h.clip), h.tag))
+    if (parts.some(tooCurved)) {
+      const quarters = halves.flatMap((h) =>
+        ends.flatMap((e) => cutsOf(clip(whole, h.clip).flatMap((p) => clip(p, e.clip)), `${h.tag} ${e.tag}`)),
+      )
+      if (quarters.length) parts = quarters
+    }
+    if (parts.length) cuts = parts
+  }
+  const split = cuts.length > 1
+
+  const color = design.cheekFluff.color ?? design.colors.base
+  const info = ['Cheek fluff: sew one piece onto each cheek along the fluff line marked on the head pieces']
+  if (split) info.push('Sew the pieces of each patch to each other first, fur side in')
+  if (design.cheekFluff.puff >= 3) info.push(`Stuff it about ${Math.round(design.cheekFluff.puff)} mm high with fiberfill before closing the last of the edge`)
+  const out: Work[] = []
+  const seen = new Map<string, number>()
+  for (const c of cuts) {
+    const n = (seen.get(c.tag) ?? 0) + 1
+    seen.set(c.tag, n)
+    const id = (c.tag || 'whole').replace(/ /g, '-') + (n > 1 ? `-${n}` : '')
+    const key = `fur:cheekfluff-${id}`
+    const name = `Cheek fluff (${st.name})` + (c.tag ? ` · ${c.tag}` : '') + (n > 1 ? ` (${n})` : '')
+    out.push({
+      key,
+      baseKey: key,
+      group: 'fur',
+      surfaceId: 'cheekFluff',
+      name,
+      material: 'Fur',
+      color,
+      quantity: 2,
+      mirrored: true,
+      seamAllowance: options.seamAllowance,
+      ...c.res,
+      furDir: (p) => cf.combAt(p),
+      pile: design.cheekFluff.pile,
+      opening: () => 'Sew to the head fur · fluff line',
+      side: 'L',
+      extraInfo: info,
+    })
+    ghosts.push({
+      key: `${key}~mirror`,
+      baseKey: key,
+      surfaceId: 'cheekFluff',
+      group: 'fur',
+      name,
+      rings: c.res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
+    })
+  }
+
+  // The placement line on the head fur under each patch.
+  for (const line of cf.outlinesUV().map((r) => [...r, r[0]])) {
+    for (const w of headWorks) {
+      if (w.group !== 'fur' || w.surfaceId !== 'head') continue
+      if (!line.some(([u, v]) => paramToFlat(w, u, v) !== null)) continue
+      const names = w.guideNames ?? []
+      w.guidesParam = [...(w.guidesParam ?? []), line]
+      w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), 'Cheek fluff line']
+    }
   }
   return out
 }

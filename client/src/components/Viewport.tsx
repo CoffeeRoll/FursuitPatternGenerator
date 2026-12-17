@@ -31,7 +31,7 @@ import type { PickTarget } from '../model/picking'
 import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
-import { buildHairMesh } from '../render/hairGeometry'
+import { buildCheekFluffMesh, buildHairMesh } from '../render/hairGeometry'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
@@ -43,6 +43,8 @@ const HEAD_FLOW: Vec3 = HEAD_FUR_FLOW
 const EAR_FLOW: Vec3 = [0, 1, -0.25]
 /** Fallback comb for the hair puff (it has its own per vertex). */
 const HAIR_FLOW: Vec3 = [0, 0, -1]
+/** Fallback comb for the cheek fluff (back and a little down). */
+const CHEEK_FLOW: Vec3 = [0, -0.3, -1]
 /** The neck skirt's fur is combed down. */
 const SKIRT_FLOW: Vec3 = [0, -1, 0]
 
@@ -555,6 +557,13 @@ export default function Viewport({
     [scene.model, hairKey, editingSeams],
   )
   const hairColor = design.hair.color ?? design.colors.base
+  const cheekKey = JSON.stringify(design.cheekFluff)
+  const cheekFluff = useMemo(
+    () => (design.cheekFluff.enabled && !editingSeams ? buildCheekFluffMesh(scene.model, design.cheekFluff) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, cheekKey, editingSeams],
+  )
+  const cheekColor = design.cheekFluff.color ?? design.colors.base
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -564,8 +573,11 @@ export default function Viewport({
       ...(skirt ? [{ mesh: skirt.mesh, flow: SKIRT_FLOW, color: skirtColor, pile: design.fur.pile }] : []),
       ...(skirt?.throat ? [{ mesh: skirt.throat, flow: SKIRT_FLOW, color: throatColor, pile: design.fur.pile }] : []),
       ...(hair ? [{ mesh: hair.mesh, flow: HAIR_FLOW, color: hairColor, pile: design.hair.pile, lift: design.hair.lift }] : []),
+      ...(cheekFluff
+        ? [cheekFluff.left, cheekFluff.right].map((mesh) => ({ mesh, flow: CHEEK_FLOW, color: cheekColor, pile: design.cheekFluff.pile, lift: design.cheekFluff.lift }))
+        : []),
     ]
-  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile, hair, hairColor, design.hair.pile, design.hair.lift])
+  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile, hair, hairColor, design.hair.pile, design.hair.lift, cheekFluff, cheekColor, design.cheekFluff.pile, design.cheekFluff.lift])
   // Frame the skirt and tall ears too: shift the view and stand back (rounded so small edits do not move the camera).
   const earTop = useMemo(() => {
     let top = -Infinity
@@ -690,6 +702,22 @@ export default function Viewport({
             pick={{ kind: 'hair' }}
           />
         )}
+        {cheekFluff &&
+          view.mode === 'fur' &&
+          [cheekFluff.left, cheekFluff.right].map((mesh, i) => (
+            <Part
+              key={i}
+              mesh={mesh}
+              color={cheekColor}
+              wireframe={view.wireframe}
+              furPile={fur && !ghost ? design.cheekFluff.pile : undefined}
+              strands={realistic}
+              flow={CHEEK_FLOW}
+              lift={design.cheekFluff.lift}
+              ghost={ghost}
+              pick={{ kind: 'cheekFluff' }}
+            />
+          ))}
         {skirt && view.mode === 'fur' && view.showSeams && !fur && !realistic && !ghost && (
           <SkirtSeams surface={skirt.surface} skirt={design.skirt} />
         )}

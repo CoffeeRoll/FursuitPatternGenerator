@@ -14,6 +14,7 @@ function palette(d: Design, eye: boolean): string[] {
   for (const f of d.furLayout.fills) if (f.color) out.push(f.color)
   out.push(d.colors.earOuter, d.colors.innerEar)
   if (d.hair.enabled && d.hair.color) out.push(d.hair.color)
+  if (d.cheekFluff.enabled && d.cheekFluff.color) out.push(d.cheekFluff.color)
   if (d.skirt.enabled) {
     if (d.skirt.color) out.push(d.skirt.color)
     if (d.skirt.throat) out.push(d.skirt.throat)
