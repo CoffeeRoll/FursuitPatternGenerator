@@ -1,0 +1,17 @@
+base                          ms          mesh          tilt         topFr           tri         noseW         noseH          lead        lipMax        offP99        offMax  frontNose
+realistic:bear         155 (104)       36 (23)      33.3 (5)   0.37 (0.26)    0.33 (0.1)   41.9 (62.3)   42.5 (42.6)    8.4 (11.3)  91.7 (47.56)  16.67 (24.8) 25.79 (35.54)  True
+
+(values in brackets: baseline = the code before this work)
+
+              new  min / median / max baseline  min / median / max
+ms            155 /     155 /     155      104 /     104 /     104
+mesh           36 /      36 /      36       23 /      23 /      23
+tilt         33.3 /    33.3 /    33.3        5 /       5 /       5
+topFr        0.37 /    0.37 /    0.37     0.26 /    0.26 /    0.26
+tri          0.33 /    0.33 /    0.33      0.1 /     0.1 /     0.1
+noseW        41.9 /    41.9 /    41.9     62.3 /    62.3 /    62.3
+noseH        42.5 /    42.5 /    42.5     42.6 /    42.6 /    42.6
+lead          8.4 /     8.4 /     8.4     11.3 /    11.3 /    11.3
+lipMax       91.7 /    91.7 /    91.7    47.56 /   47.56 /   47.56
+offP99      16.67 /   16.67 /   16.67     24.8 /    24.8 /    24.8
+offMax      25.79 /   25.79 /   25.79    35.54 /   35.54 /   35.54

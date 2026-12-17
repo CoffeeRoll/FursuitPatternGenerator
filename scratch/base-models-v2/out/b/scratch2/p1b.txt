@@ -1,3 +1,2 @@
-toony:base         W 32.5 H 21.3 T 8.7 wTip 45.6 hhTip 46.1 rTip 24.2 seat - W/wTip 0.71 fall 0.30 F*fall 0.44 shape 0.60 tilt 40 boss 5.5 muzLen 93 lead 2.5
-toony:ferret       W 22.4 H 16.8 T 7.5 wTip 27.7 hhTip 33.0 rTip 21.7 seat - W/wTip 0.81 fall 0.41 F*fall 0.59 shape 0.63 tilt 40 boss 4.7 muzLen 72 lead 2.2
-realistic:bear     W 31.0 H 21.0 T 8.7 wTip 52.0 hhTip 47.8 rTip 29.7 seat 27.8 W/wTip 0.60 fall 0.20 F*fall 0.25 shape 0.30 tilt 40 boss 5.4 muzLen 85 lead 3.2
+toony:base         W 18.7 H 21.3 T 8.7 wTip 21.9 hhTip 46.1 rTip 14.9 seat 19.2 W/wTip 0.86 fall 0.48 F*fall 0.72 shape 0.60 tilt 40 boss 5.5 muzLen 92 lead 2.4
+realistic:bear     W 20.9 H 21.0 T 8.7 wTip 24.0 hhTip 47.8 rTip 17.8 seat 18.9 W/wTip 0.87 fall 0.51 F*fall 0.64 shape 0.30 tilt 40 boss 5.4 muzLen 85 lead 2.8
