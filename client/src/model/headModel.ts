@@ -411,8 +411,6 @@ export class HeadModel {
   private topX1 = 1
   private topY0 = 0
   private topY1 = 1
-  /** Set by `muz`: how fast its distance grows along its own normal at the point it was last asked about (1 = true mm). */
-  private tipGrad = 1
   private readonly muzBox: number
   readonly zFace: number
   readonly zFront: number
@@ -1306,23 +1304,18 @@ export class HeadModel {
       r = lerp(r, this.topR, w)
       stretch = lerp(stretch, this.topK, w)
     }
-    const dF = front / stretch
-    // The front is measured short by `stretch` (which is what draws its corners out along the
-    // snout), so this distance grows slower than true mm in front of the tip: note by how much,
-    // for the nose pad, which is laid on in true mm.
-    const u = d + r
-    const v = dF + r
-    this.tipGrad = v <= 0 ? 1 : u <= 0 ? 1 / stretch : Math.sqrt((u * u + (v * v) / (stretch * stretch)) / (u * u + v * v))
-    d = roundMax(d, dF, r)
+    // The front is measured short by `stretch`, which is what draws its corners out along the snout.
+    d = roundMax(d, front / stretch, r)
     d = roundMax(d, this.zM0 - z, 0.4 * this.C)
     return d
   }
 
   /**
-   * How far the nose pad lifts the surface at a point (mm): the pad is laid on the snout, so it
-   * follows whatever the snout does underneath (it wraps the corner it sits on) and it starts
-   * exactly at the outline. It is a dome, rise * (1 - gauge^2) high, that leaves the snout in a
-   * small hollow (over the first `toe` mm of height, just inside the outline) instead of at an edge.
+   * How far the nose pad lifts the surface at a point, along the nose's normal (mm): the pad is
+   * laid on the snout, so it follows whatever the snout does underneath (it wraps the corner it
+   * sits on) and it starts exactly at the outline. It is a dome, rise * (1 - gauge^2) high, that
+   * leaves the snout in a small hollow (over the first `toe` mm of height, just inside the
+   * outline) instead of at an edge.
    */
   private noseLift(x: number, y: number, z: number): number {
     const N = this.nose!
@@ -1375,12 +1368,14 @@ export class HeadModel {
     return d
   }
 
-  /** The sculpted volume with the nose pad on it (the pad is laid on the surface itself in `featured`; here the volume swells by the same height). */
+  /** The sculpted volume with the nose pad on it: a point is inside if it is inside the sculpted volume once the pad's height is taken off along the nose's normal (which is how `featured` lays the pad on). */
   private volume(x: number, y: number, z: number): number {
-    const d = this.sculpt(x, y, z)
-    if (!this.nose) return d
-    const h = this.noseLift(x, y, z)
-    return h > 0 ? d - h * this.tipGrad : d
+    const N = this.nose
+    if (N) {
+      const h = this.noseLift(x, y, z)
+      if (h > 0) return this.sculpt(x, y - h * N.ny, z - h * N.nz)
+    }
+    return this.sculpt(x, y, z)
   }
 
   /** Signed distance (approximate) to the head volume before the small features: negative inside. */
@@ -1668,14 +1663,19 @@ export class HeadModel {
   /** The sculpted volume plus the small features (brow, sockets, pads) along its normal. */
   private featured(z: number, theta: number): Vec3 {
     const b = this.hull(z, theta)
-    const lift = this.nose ? this.noseLift(b[0], b[1], b[2]) : 0
+    const N = this.nose
+    // The nose pad is laid on along the nose's own normal, so the nose is its outline carried
+    // straight out: the same shape from the direction it faces, whatever the snout does under it.
+    const lift = N ? this.noseLift(b[0], b[1], b[2]) : 0
+    const ly = lift > 0 ? lift * N!.ny : 0
+    const lz = lift > 0 ? lift * N!.nz : 0
     let d = this.bumpAt(b[0], b[1], b[2]) + this.lipDisp(b)
-    if (d === 0 && lift === 0) return b
+    if (d === 0) return lift > 0 ? [b[0], b[1] + ly, b[2] + lz] : b
     const n = this.hullNormal(z, theta, b)
     if (d > 0 && n[2] > 0) {
       // Nothing raised from the surface stands out in front of the nose: close to its tip the
       // height is held back, smoothly, to the room left behind it.
-      const room = (this.zNoseFront - NOSE_LEAD - b[2]) / n[2] - lift
+      const room = (this.zNoseFront - NOSE_LEAD - b[2] - lz) / n[2]
       if (room < 4 * d) {
         if (room <= 0) d = 0
         else {
@@ -1685,8 +1685,7 @@ export class HeadModel {
         }
       }
     }
-    d += lift
-    return [b[0] + n[0] * d, b[1] + n[1] * d, b[2] + n[2] * d]
+    return [b[0] + n[0] * d, b[1] + n[1] * d + ly, b[2] + n[2] * d + lz]
   }
 
   /**
