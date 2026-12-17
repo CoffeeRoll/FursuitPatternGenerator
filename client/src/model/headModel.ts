@@ -340,8 +340,7 @@ const LEAN_SOFT = 4
 /** Least height above the lip line over which a pad rolls under to the line (mm) ... */
 const LIP_ROLL = 7
 /** Height of the upper lip pads at lip puff 1 (mm). About 3 mm at the default 0.5: fur lies over that without darts. */
-const LIP_PUFF_MM = +((globalThis as any).process?.env?.X5 ?? 6.4)
-const X4 = +((globalThis as any).process?.env?.X4 ?? 1)
+const LIP_PUFF_MM = 6.4
 /** ... and that height as a multiple of the step at the line, for an arc that leaves the line at 60 degrees. */
 const LIP_ROLL_WIDE = Math.sqrt(3)
 
@@ -1135,7 +1134,7 @@ export class HeadModel {
       if (q[0] > 0.35 * xWide) noseSlope = Math.min(noseSlope, (q[1] - yNose) / q[0])
     }
     const reach = Math.max(rSide, rFront)
-    const tuck = X4 * (0.3 * amp + 0.6 * Math.min(1, amp))
+    const tuck = 0.18 * amp + 0.36 * Math.min(1, amp)
     const roll = Math.max(LIP_ROLL, LIP_ROLL_WIDE * (amp + tuck))
     this.lipShape =
       amp > 0.05
