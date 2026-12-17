@@ -17,6 +17,7 @@ it('dbg3', () => {
       const mesh = buildHeadMesh(m)
       const pos = mesh.positions, idx = mesh.indices
       const n = pos.length / 3
+      if (process.env.HULL) for (let i = 0; i < n; i++) { const h = mm.hull(m.zOfV(Math.max(1e-6, mesh.uvs[i * 2 + 1])), (mesh.uvs[i * 2] * 2 - 1) * Math.PI); pos[i * 3] = h[0]; pos[i * 3 + 1] = h[1]; pos[i * 3 + 2] = h[2] }
       let cols = 0
       while (cols < n && mesh.uvs[cols * 2 + 1] === mesh.uvs[1]) cols++
       const lipL = m.lip.params.map((q) => m.point(q.z, q.theta))

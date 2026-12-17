@@ -1,0 +1,3 @@
+toony:base build 142.9 mesh 35.2
+toony:cat build 157.3 mesh 42.0
+realistic:wolf build 136.7 mesh 29.8

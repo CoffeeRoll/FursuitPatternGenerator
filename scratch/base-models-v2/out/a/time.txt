@@ -1,0 +1,26 @@
+toony:base           build 80.3 (base 79.9) 0%   mesh 21.2 (base 21.6) -2%
+toony:bear           build 80.4 (base 81.3) -1%   mesh 20.3 (base 19.6) 4%
+toony:cat            build 85.3 (base 86.6) -1%   mesh 24.9 (base 26.9) -8%
+toony:deer           build 78.3 (base 73.2) 7%   mesh 24.3 (base 29.4) -17%
+toony:dragon         build 82.5 (base 82.3) 0%   mesh 22.3 (base 23.4) -5%
+toony:ferret         build 76.9 (base 72.6) 6%   mesh 23.8 (base 27.0) -12%
+toony:fox            build 79.4 (base 80.7) -2%   mesh 23.1 (base 24.6) -6%
+toony:husky          build 82.0 (base 81.7) 0%   mesh 23.3 (base 21.9) 6%
+toony:otter          build 80.3 (base 75.1) 7%   mesh 23.1 (base 20.1) 15%
+toony:rabbit         build 77.6 (base 76.1) 2%   mesh 23.9 (base 24.2) -1%
+toony:raccoon        build 80.6 (base 81.4) -1%   mesh 22.6 (base 23.2) -2%
+toony:wolf           build 79.8 (base 80.8) -1%   mesh 23.0 (base 23.6) -2%
+realistic:base       build 74.7 (base 72.3) 3%   mesh 22.5 (base 21.2) 6%
+realistic:bear       build 76.8 (base 72.0) 7%   mesh 21.9 (base 18.8) 17%
+realistic:cat        build 80.9 (base 82.6) -2%   mesh 22.9 (base 21.8) 5%
+realistic:deer       build 71.1 (base 69.7) 2%   mesh 22.6 (base 25.4) -11%
+realistic:dragon     build 75.9 (base 77.3) -2%   mesh 21.5 (base 24.0) -11%
+realistic:ferret     build 72.2 (base 70.0) 3%   mesh 24.3 (base 23.9) 2%
+realistic:fox        build 75.3 (base 78.9) -5%   mesh 23.5 (base 23.0) 2%
+realistic:husky      build 79.7 (base 81.1) -2%   mesh 23.6 (base 21.8) 8%
+realistic:otter      build 79.7 (base 76.3) 4%   mesh 23.4 (base 21.3) 10%
+realistic:rabbit     build 77.5 (base 76.3) 2%   mesh 25.2 (base 23.2) 9%
+realistic:raccoon    build 78.3 (base 80.7) -3%   mesh 21.7 (base 20.8) 4%
+realistic:wolf       build 76.4 (base 78.3) -2%   mesh 22.4 (base 21.1) 6%
+median build 79.4 vs 78.9; ratio median 1.003 max 1.069
+median mesh 23.1 vs 23.2; ratio median 1.024 max 1.166
