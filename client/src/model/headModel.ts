@@ -202,8 +202,10 @@ function lipFrontY(c: LipCurve, x: number): number {
     const u = 1 - (Math.sqrt(x * x + c.peak * c.peak) - c.peak) / (Math.sqrt(c.xLobe * c.xLobe + c.peak * c.peak) - c.peak)
     return c.ySplit - c.drop * (1 - u * u * u)
   }
+  // (Half a cosine wave: of the smooth ways up from one level to another it is the least
+  // tightly curved, and fur rolled over a tight curve of the line has to stretch.)
   const t = (x - c.xLobe) / (c.xJoin - c.xLobe)
-  return c.ySplit - c.drop + (c.yJoin - c.ySplit + c.drop) * t * t * (3 - 2 * t)
+  return c.ySplit - c.drop + (c.yJoin - c.ySplit + c.drop) * 0.5 * (1 - Math.cos(Math.PI * t))
 }
 
 /**
@@ -356,8 +358,16 @@ const LEAN_SOFT = 4
 const LIP_ROLL = 7
 /** Height of the upper lip pads at lip puff 1 (mm). About 3 mm at the default 0.5: fur lies over that without darts. */
 const LIP_PUFF_MM = 6.4
-/** ... and that height as a multiple of the step at the line, for an arc that leaves the line at 60 degrees. */
-const LIP_ROLL_WIDE = Math.sqrt(3)
+/**
+ * The pads roll under to the lip line along an arc of a circle that leaves the line at this
+ * angle and is level at the top. (Steeper reads no plumper under fur, and costs the fur more
+ * stretch wherever the line curves.)
+ */
+const LIP_ROLL_ANGLE = 50 * DEG
+const LIP_ROLL_SIN2 = Math.sin(LIP_ROLL_ANGLE) ** 2
+const LIP_ROLL_VERSIN = 1 - Math.cos(LIP_ROLL_ANGLE)
+/** ... and that height as a multiple of the step at the line, for such an arc. */
+const LIP_ROLL_WIDE = Math.sin(LIP_ROLL_ANGLE) / LIP_ROLL_VERSIN
 
 /** Table resolution: levels along the head (w) and ray angles over one half (theta 0..PI). */
 const NW = 220
@@ -992,7 +1002,9 @@ export class HeadModel {
     }
     const xJoin = Math.max(6, Math.min(1.1 * p.noseWidth * p.lipWidth, 0.95 * faceEdge(yJoin)))
     // The bottom of each curve must still be on the front of the snout at its own height.
-    const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
+    // (And nearer the middle than the outer end, as on a real :3: the long outer rise is then
+    // gently curved, so the fur rolled under along it lies flat.)
+    const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.45 * xJoin, 0.8 * faceEdge(ySplit - D)))
     const curve: LipCurve = { ySplit, drop: D, xLobe, xJoin, yJoin, peak: clamp(0.2 * xLobe, 1.5, 4) }
 
     // The line runs on to the mouth corner, which is usually lower (or higher) than the front
@@ -1272,13 +1284,13 @@ export class HeadModel {
     const room = smin(0.9 * (L.yTip + L.noseSlope * (Math.sqrt(x * x + L.noseRound * L.noseRound) - L.noseRound) - yLine), L.yTop - yLine, 6)
     const size = Math.max(0, smin(room / (reach + Math.max(LIP_ROLL, LIP_ROLL_WIDE * (full + L.tuck))), 1, 0.3))
     const pad = full * size * size * fade
-    // The roll: an arc of a circle that leaves the line at 60 degrees and is level at the top
-    // (stretched wider where the pad is low).
+    // The roll: an arc of a circle that leaves the line at LIP_ROLL_ANGLE and is level at the
+    // top (stretched wider where the pad is low).
     const h = pad + tuck
     const w = Math.max(LIP_ROLL * size, LIP_ROLL_WIDE * h)
     if (b < w) {
       const t = 1 - b / w
-      return h * (2 * Math.sqrt(1 - 0.75 * t * t) - 1) - tuck
+      return h * (1 - (1 - Math.sqrt(1 - LIP_ROLL_SIN2 * t * t)) / LIP_ROLL_VERSIN) - tuck
     }
     if (size < 1e-3) return 0
     const u = (b - w) / (reach * size)
