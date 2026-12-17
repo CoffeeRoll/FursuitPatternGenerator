@@ -279,6 +279,8 @@ const MESH_FRONT = 2.5
 /** Within TIP_OWN mm of its foremost point the snout is the muzzle alone; the fillets of cheeks and tufts are back in full TIP_FREE mm from it. */
 const TIP_OWN = 8
 const TIP_FREE = 32
+/** What is left of those fillets at the foremost point: this radius (mm). */
+const TIP_FILLET = 6
 /** Nothing raised from the surface (lip pads, whisker pads) may come closer than this to the front of the nose (mm along Z). */
 const NOSE_LEAD = 2
 /**
@@ -1563,20 +1565,22 @@ export class HeadModel {
     if (!c && !t) return d
     // On a very short snout the fillet of a cheek reaches round to the front and swells it more
     // beside the centre line than on it. Around the foremost point of the snout the fillets
-    // fade out, so that point stays where it is: on the centre line, under the nose.
+    // fade out, so that point stays where it is: on the centre line, under the nose. What they
+    // fade to is a fillet too, a small one: a plain union would leave an edge where a cheek
+    // meets the snout within that distance.
     const ya = y - this.apexY
     const za = z - this.apexZ
     const r2 = x * x + ya * ya + za * za
     const own = r2 >= TIP_FREE * TIP_FREE ? 1 : smoothstep(TIP_OWN, TIP_FREE, Math.sqrt(r2))
     if (c) {
       const e = ellipsoid(ax - c.cx, y - c.cy, z - c.cz, c.rx, c.ry, c.rz)
-      const lo = d < e ? d : e
-      d = own >= 1 ? smin(d, e, this.kCheek) : lo - own * (lo - smin(d, e, this.kCheek))
+      const full = smin(d, e, this.kCheek)
+      d = own >= 1 ? full : lerp(smin(d, e, Math.min(TIP_FILLET, this.kCheek)), full, own)
     }
     if (t) {
       const e = ellipsoid(ax - t.cx, y - t.cy, z - t.cz, t.rx, t.ry, t.rz)
-      const lo = d < e ? d : e
-      d = own >= 1 ? smin(d, e, this.kTuft) : lo - own * (lo - smin(d, e, this.kTuft))
+      const full = smin(d, e, this.kTuft)
+      d = own >= 1 ? full : lerp(smin(d, e, Math.min(TIP_FILLET, this.kTuft)), full, own)
     }
     return d
   }
