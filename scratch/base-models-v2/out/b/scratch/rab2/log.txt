@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /tmp/claude-0/s/720324897355/scratchpad/v2/wt/b/client
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  16:26:01
+   Duration  1.62s (tests 89%, transform 8%, import 2%)
+
