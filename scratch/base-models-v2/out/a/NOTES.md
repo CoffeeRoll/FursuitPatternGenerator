@@ -22,3 +22,16 @@ Diagnosis so far:
 - lips read as a roll over a flat crease rather than two plump lobes over an omega.
 
 TODO (worst first): lips look + robustness; rabbit; sweep; all 24; app shots; tests; README; eval; check.
+
+## Progress (second engineer)
+- commit 29739e8: lip crease = rounded groove (LIP_SOFT), pad profile u(1-u)^3 starting level at the
+  line, wide philtrum dip (xPhil = max(xLobe, 0.6 xJoin)), lips sized by max(noseWidth, 0.9*tip width),
+  rFront = max(12, 0.85 (P + D + 2H)), pads <= PAD_ROOM (0.8) of the room behind the nose tip, room
+  limit in `featured` leaves sized pads alone; hull poles are smooth caps (mirror rows, cy -> pole).
+  quick eval q3: lipMax ~34 (was ~75, baseline ~48), offP99 ~13.5 (baseline 24), offMax ~27 (36).
+- toony cat offMax ~80: sliver triangles where the short snout meets the cheek (theta ~ +-83 deg,
+  z ~ 140): parametrisation near-singular, whisker bump + pad flip them. Pre-existing (baseline 86).
+- dbgNose debug hook still in the constructor: REMOVE before final commit.
+
+Next: toonify lipCurve, all-24 look, nose polish, sweep (3 FAIL at muzzleVertical=-110), app shots,
+tests, README, eval.sh full, check.sh, stop server 5201, final commit, StructuredOutput.
