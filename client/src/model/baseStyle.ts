@@ -44,10 +44,10 @@ export function toonify(p: HeadParams): HeadParams {
     muzzleBoxiness: p.muzzleBoxiness * 0.7,
     chinRecede: Math.max(p.chinRecede, 0.55),
     jawDrop: p.jawDrop * 0.5,
-    // Nose: bigger and rounder.
+    // Nose: bigger, and a crisp triangle softened half-way to a rounded one (a round nose stays as it is).
     noseWidth: p.noseWidth * 1.12,
     noseHeight: p.noseHeight * 1.12,
-    noseShape: p.noseShape,
+    noseShape: Math.min(p.noseShape, lerp(p.noseShape, 0.6, 0.5)),
     // Eyes: bigger and rounder, a little further apart.
     eyeSize: p.eyeSize * 1.1,
     eyeAspect: lerp(p.eyeAspect, 1, 0.3),

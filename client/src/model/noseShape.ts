@@ -22,35 +22,38 @@ export interface NosePlan {
 /** How much of the triangle a shape value mixes in: most of it arrives early, so mid values already read as a triangle. */
 export const triangleShare = (shape: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, shape)), 1.6)
 
-// EXPERIMENT HOOK (remove before commit)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const EXP = (k: string, d: number): number => { const v = (globalThis as any).process?.env?.['EXP_' + k]; return v === undefined ? d : +v }
-
-/** The triangle's top edge bows up a little in the middle (fraction of the half-height). */
-const ARCH = EXP('ARCH', 0.1)
+/**
+ * A soft triangle is drawn like a shield: its top edge bows up in the middle and its sides bow
+ * out (by these fractions of the half-height at shape 0.6 and below), so that wrapped over the
+ * snout's corner it still reads as a triangle from the front, where the part on top of the snout
+ * is seen at a slant. Toward shape 1 the edges straighten into a crisp triangle.
+ */
+const ARCH_SOFT = 0.32
+const ARCH_CRISP = 0.18
+const BOW_SOFT = 0.2
 
 /**
  * Unscaled gauge: a mix of a circle and a triangle with corners (+-1, 1) and (0, -1) whose
- * corners are rounded by taking the 6-norm of the three edge distances.
+ * corners are rounded by taking the 6-norm of the three edge distances. Each edge distance is 0
+ * at the middle and grows outward; `arch` and `bow` curve the top edge and the sides.
  */
 let rawInner = 0
-function rawGauge(share: number, X: number, Y: number): number {
+function rawGauge(share: number, arch: number, bow: number, X: number, Y: number): number {
   const round = Math.sqrt(X * X + Y * Y)
   if (share <= 0) {
     rawInner = round
     return round
   }
-  const e1 = Math.max(0, Y + ARCH * X * X)
-  const BOW = EXP('BOW', 0)
-  const t2 = (X - 0.5 + 2 * Y) / 2.236
-  const t3 = (-X - 0.5 + 2 * Y) / 2.236
-  const e2 = Math.max(0, 2 * X - Y + BOW * t2 * t2)
-  const e3 = Math.max(0, -2 * X - Y + BOW * t3 * t3)
+  // (Along a side, measured from the point of it nearest the middle: X + 2Y and -X + 2Y.)
+  const s2 = X + 2 * Y
+  const s3 = 2 * Y - X
+  const e1 = Math.max(0, Y + arch * X * X)
+  const e2 = Math.max(0, 2 * X - Y + bow * s2 * s2)
+  const e3 = Math.max(0, -2 * X - Y + bow * s3 * s3)
   const a = e1 * e1
   const b = e2 * e2
   const c = e3 * e3
-  const PN = EXP('P', 6) / 2
-  const tri = Math.pow(Math.pow(a, PN) + Math.pow(b, PN) + Math.pow(c, PN), 0.5 / PN)
+  const tri = Math.cbrt(Math.sqrt(a * a * a + b * b * b + c * c * c))
   // The plain sum rounds the corners far more than the 6-norm and is never smaller.
   rawInner = (1 - share) * round + share * Math.sqrt(a + b + c)
   return (1 - share) * round + share * tri
@@ -63,6 +66,10 @@ export function nosePlan(shape: number): NosePlan {
   const hit = cache.get(key)
   if (hit) return hit
   const share = triangleShare(key / 1000)
+  const crisp = Math.min(1, Math.max(0, (key / 1000 - 0.6) / 0.4))
+  const k = crisp * crisp * (3 - 2 * crisp)
+  const arch = ARCH_SOFT + (ARCH_CRISP - ARCH_SOFT) * k
+  const bow = (BOW_SOFT * (1 - k)) / 5
   // Trace the unscaled outline along rays from the origin (which is always inside).
   const N = 96
   const raw: [number, number][] = []
@@ -74,7 +81,7 @@ export function nosePlan(shape: number): NosePlan {
     let hi = 4
     for (let k = 0; k < 40; k++) {
       const mid = (lo + hi) / 2
-      if (rawGauge(share, mid * dx, mid * dy) < 1) lo = mid
+      if (rawGauge(share, arch, bow, mid * dx, mid * dy) < 1) lo = mid
       else hi = mid
     }
     raw.push([i === 0 || i === N ? 0 : lo * dx, lo * dy])
@@ -87,7 +94,7 @@ export function nosePlan(shape: number): NosePlan {
   const yHalf = (y1 - y0) / 2
   const plan: NosePlan = {
     gauge: (X, Y) => {
-      const g = rawGauge(share, X * xMax, yMid + Y * yHalf)
+      const g = rawGauge(share, arch, bow, X * xMax, yMid + Y * yHalf)
       plan.inner = rawInner
       return g
     },
