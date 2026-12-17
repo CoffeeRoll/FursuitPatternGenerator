@@ -1001,7 +1001,7 @@ export class HeadModel {
       let zn = this.zFront
       for (let k = 0; k <= 40; k++) {
         const zs = this.zFront - 0.015 * k * k
-        zn = Math.max(zn, this.featured(zs, 0)[2], this.featured(zs, Math.PI)[2])
+        zn = Math.max(zn, this.point(zs, 0)[2], this.point(zs, Math.PI)[2])
       }
       this.zNoseFront = zn
     }
@@ -1030,7 +1030,7 @@ export class HeadModel {
         out.push(out.length ? { ...out[out.length - 1] } : { z: this.zFront - 1, theta: 0 })
         continue
       }
-      // (The point is on the head as sculpted, before any flat eye bed: `point` moves the nose with the rest.)
+      // Where it landed, on the head as sculpted (an eye bed does not move the nose, so this is not `paramOf`).
       const at: Vec3 = [a, y0 - N.ny * t, z0 - N.nz * t]
       const z = clamp(at[2], this.zBack, this.zFront - 1e-3)
       const { cy, gw, gh } = this.guides(this.wOfZ(z))
@@ -1038,8 +1038,6 @@ export class HeadModel {
       // The surface keeps one point for every direction out of the middle of a slice: where the
       // line landed must be that point, or the outline would be drawn on some other part of the head.
       if (!force && dist3(this.hull(z, theta), at) > 1) return null
-      // Nor may a flat eye bed reach it (a snout set high between the eyes): the bed would pull the nose's corners onto the eye's plane.
-      if (!force && this.bed && dist3(this.flatten(at, this.bed), at) > 0.4) return null
       out.push({ z, theta })
     }
     out[0].theta = 0
@@ -1387,19 +1385,26 @@ export class HeadModel {
       const c = 1 + h / L.wLow
       disp = -L.tuck * c * c
     }
-    // Nothing of the lip on the nose itself (as far back from the nose's face as the nose pad goes).
+    // Nothing of the lip on the nose itself.
+    return disp * fade * this.noseClear(x, q[1], q[2])
+  }
+
+  /**
+   * How much room the nose leaves other features at a point: 0 inside its outline (as far back
+   * from the nose's face as the nose pad goes), 1 from PAD_CLEAR times the outline outward.
+   */
+  private noseClear(x: number, y: number, z: number): number {
     const N = this.nose
-    if (N) {
-      const dy = q[1] - N.oy
-      const dz = q[2] - N.oz
-      const b = dy * N.ty + dz * N.tz
-      const c = dy * N.ny + dz * N.nz
-      if (b - N.bc > (N.bLo - N.bc) * PAD_CLEAR && x < N.aMax * PAD_CLEAR && c > N.cFar) {
-        const g = noseGauge(x * N.ka, (b - N.bc) * N.kb, N.tri)
-        if (g < PAD_CLEAR) disp *= 1 - (1 - smoothstep(1, PAD_CLEAR, g)) * smoothstep(N.cFar, N.cNear, c)
-      }
-    }
-    return disp * fade
+    if (!N) return 1
+    const dy = y - N.oy
+    const dz = z - N.oz
+    const c = dy * N.ny + dz * N.nz
+    if (c <= N.cFar) return 1
+    const b = dy * N.ty + dz * N.tz - N.bc
+    const a = x < 0 ? -x : x
+    if (b <= (N.bLo - N.bc) * PAD_CLEAR || b >= (N.bHi - N.bc) * PAD_CLEAR || a >= N.aMax * PAD_CLEAR) return 1
+    const g = noseGauge(a * N.ka, b * N.kb, N.tri)
+    return g >= PAD_CLEAR ? 1 : 1 - (1 - smoothstep(1, PAD_CLEAR, g)) * smoothstep(N.cFar, N.cNear, c)
   }
 
   /** The ray-marched tables, to rebuild this model elsewhere with `new HeadModel(params, tables)`. */
@@ -1822,10 +1827,25 @@ export class HeadModel {
     return { cy: g(this.cyT), gw: Math.max(0.1, g(this.gwT)), gh: Math.max(0.1, g(this.ghT)) }
   }
 
-  /** Final surface point: the sculpted volume plus the small features along its normal. */
+  /**
+   * Final surface point: the sculpted volume with the small features along its normal, made
+   * flat around a flat eye, and the nose pad laid on top of that.
+   */
   point(z: number, theta: number): Vec3 {
-    const q = this.featured(z, theta)
-    return this.bed ? this.flatten(q, this.bed) : q
+    return this.surface(z, theta, this.bed)
+  }
+
+  /** `point`, with the given eye bed (or none: the head as it is before the bed). */
+  private surface(z: number, theta: number, bed: EyeBed | null): Vec3 {
+    const b = this.hull(z, theta)
+    const N = this.nose
+    // The nose pad is laid on along the nose's own normal, so the nose is its outline carried
+    // straight out: the same shape from the direction it faces, whatever the snout does under
+    // it. (An eye bed leaves the snout under the nose alone, see `bedAt`.)
+    const lift = N ? this.noseLift(b[0], b[1], b[2]) : 0
+    const q = this.featured(z, theta, b, lift)
+    const f = bed ? this.flatten(q, bed) : q
+    return lift > 0 ? [f[0], f[1] + lift * N!.ny, f[2] + lift * N!.nz] : f
   }
 
   /** Outward normal of the sculpted volume at hull(z, theta) = b. At the poles it points straight ahead or back. */
@@ -1840,22 +1860,18 @@ export class HeadModel {
     return normalize(cross(Fz, Ft), pole)
   }
 
-  /** The sculpted volume plus the small features (brow, sockets, pads) along its normal. */
-  private featured(z: number, theta: number): Vec3 {
-    const b = this.hull(z, theta)
-    const N = this.nose
-    // The nose pad is laid on along the nose's own normal, so the nose is its outline carried
-    // straight out: the same shape from the direction it faces, whatever the snout does under it.
-    const lift = N ? this.noseLift(b[0], b[1], b[2]) : 0
-    const ly = lift > 0 ? lift * N!.ny : 0
-    const lz = lift > 0 ? lift * N!.nz : 0
+  /**
+   * The sculpted volume at b = hull(z, theta) plus the small features (brow, sockets, pads)
+   * along its normal. `lift` is the height of the nose pad there, which goes on afterwards.
+   */
+  private featured(z: number, theta: number, b: Vec3, lift: number): Vec3 {
     let d = this.bumpAt(b[0], b[1], b[2]) + this.lipDisp(b)
-    if (d === 0) return lift > 0 ? [b[0], b[1] + ly, b[2] + lz] : b
+    if (d === 0) return b
     const n = this.hullNormal(z, theta, b)
     if (d > 0 && n[2] > 0) {
       // Nothing raised from the surface stands out in front of the nose: close to its tip the
       // height is held back, smoothly, to the room left behind it.
-      const room = (this.zNoseFront - NOSE_LEAD - b[2] - lz) / n[2]
+      const room = (this.zNoseFront - NOSE_LEAD - b[2] - (lift > 0 ? lift * this.nose!.nz : 0)) / n[2]
       if (room < 4 * d) {
         if (room <= 0) d = 0
         else {
@@ -1865,7 +1881,7 @@ export class HeadModel {
         }
       }
     }
-    return [b[0] + n[0] * d, b[1] + n[1] * d + ly, b[2] + n[2] * d + lz]
+    return [b[0] + n[0] * d, b[1] + n[1] * d, b[2] + n[2] * d]
   }
 
   /**
@@ -1890,7 +1906,9 @@ export class HeadModel {
     const fall = this.bedLookup(bd.fall, phi)
     // Never across the middle of the face: the two beds would meet in a crease. Just short of
     // 1 keeps the map one-to-one along the plane's normal (see `unflatten`).
-    const W = 0.9995 * (1 - smoothstep(bd.margin, bd.margin + fall, out)) * smoothstep(0, bd.midFade, x0)
+    // Nor on the nose: a snout set high between the eyes comes within reach of their beds, and
+    // a bed would pull the corners of the nose onto the eye's plane.
+    const W = 0.9995 * (1 - smoothstep(bd.margin, bd.margin + fall, out)) * smoothstep(0, bd.midFade, x0) * this.noseClear(x0, q[1], q[2])
     return W > 0 ? { s, h, W } : null
   }
 
@@ -2124,7 +2142,7 @@ export class HeadModel {
     if (this.bed) q = this.unflatten(q, this.bed)
     const z = clamp(q[2], this.zBack, this.zFront)
     const { cy, gw, gh } = this.guides(this.wOfZ(z))
-    const p = this.featured(z, Math.atan2(q[0] / gw, (q[1] - cy) / gh))
+    const p = this.surface(z, Math.atan2(q[0] / gw, (q[1] - cy) / gh), null)
     return h2(q[0], q[1] - cy) - h2(p[0], p[1] - cy)
   }
 
