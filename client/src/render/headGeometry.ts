@@ -9,11 +9,6 @@ export interface MeshArrays {
   flow?: Float32Array
 }
 
-/**
- * (u, v) grid over the whole head: columns evenly spaced around it, rows from the front pole to
- * the back, closer together over the front of the snout (see `HeadModel.meshRows`). Column nu
- * duplicates column 0 so the texture can wrap; normals are shared across that seam and at the poles.
- */
 /** A cell is cut along its other diagonal when that one is shorter than this times the usual one (squared lengths). */
 const SKEW = 0.6
 
@@ -24,6 +19,11 @@ function dist2(p: Float32Array, i: number, j: number): number {
   return x * x + y * y + z * z
 }
 
+/**
+ * (u, v) grid over the whole head: columns evenly spaced around it, rows from the front pole to
+ * the back, closer together over the front of the snout (see `HeadModel.meshRows`). Column nu
+ * duplicates column 0 so the texture can wrap; normals are shared across that seam and at the poles.
+ */
 export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays {
   const cols = nu + 1
   const rows = nv + 1
