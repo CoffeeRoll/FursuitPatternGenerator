@@ -28,9 +28,26 @@ import type { PickScope, PickTarget } from '../model/picking'
 import type { PatternLayout } from '../printout'
 
 export type Page = 'design' | 'pattern' | 'print'
-export type SideTab = 'presets' | 'shape' | 'features' | 'colors' | 'seams' | 'fit'
+/** The parts of the editor's side panel, one per part of the head (plus start, colour, seams and fit). */
+export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'color' | 'seams' | 'fit'
 
 export type SeamTool = 'select' | 'draw' | 'fill'
+
+/** What a click or drag on the 3D view does: orbit (and click a part to edit it), paint, draw or move seams. */
+export type ViewTool = 'orbit' | 'paint' | 'draw' | 'move'
+
+/** The seam editor's own tool for a view tool. */
+/** The editor tab a click on each kind of part opens (and the sub-tab, when one fits best). */
+export const PICK_CATEGORY: Partial<Record<PickTarget['kind'], [Category, string?]>> = {
+  ear: ['ears'],
+  eye: ['eyes', 'look'],
+  nose: ['muzzle', 'nose'],
+  hair: ['hair', 'hair'],
+  skirt: ['hair', 'neck'],
+  throat: ['hair', 'neck'],
+}
+
+export const SEAM_TOOL: Record<ViewTool, SeamTool> = { orbit: 'select', paint: 'fill', draw: 'draw', move: 'select' }
 
 /** Fur seam editor state (not saved with the design). */
 export interface SeamEditorState {
@@ -41,6 +58,8 @@ export interface SeamEditorState {
   mirror: boolean
   fillColor: string
   fillMirror: boolean
+  /** Pile the paint tool gives a piece (mm); null keeps the piece's pile. */
+  fillPile: number | null
   /** Fill tool removes fills instead of adding them. */
   erase: boolean
   /** Tint the pieces by the seam check. */
@@ -126,7 +145,10 @@ interface State {
   past: Design[]
   future: Design[]
   page: Page
-  tab: SideTab
+  /** The side panel's category and, for each category, its open sub-tab. */
+  category: Category
+  subTab: Partial<Record<Category, string>>
+  tool: ViewTool
   view: ViewOptions
   camera: { view: CameraView; nonce: number }
   pattern: {
@@ -182,7 +204,9 @@ interface State {
   setPick: (p: State['pick']) => void
   randomize: () => void
   setPage: (p: Page) => void
-  setTab: (t: SideTab) => void
+  /** Open a category of the side panel (and one of its sub-tabs). */
+  setCategory: (c: Category, sub?: string) => void
+  setTool: (t: ViewTool) => void
   setView: (v: Partial<ViewOptions>) => void
   setRender: (r: Partial<RenderStatus>) => void
   setCamera: (v: CameraView) => void
@@ -229,7 +253,9 @@ export const useStore = create<State>((set, get) => {
     past: [],
     future: [],
     page: 'design',
-    tab: 'presets',
+    category: 'start',
+    subTab: {},
+    tool: 'orbit',
     view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: 'standard', baseColors: false },
     render: { phase: 'idle', samples: 0, target: 0, strands: 0 },
     camera: { view: 'three-quarter', nonce: 0 },
@@ -254,7 +280,7 @@ export const useStore = create<State>((set, get) => {
     print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true, jawHinge: 'bolt' },
     printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
-    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, erase: false, showCheck: true },
+    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: true },
     furCheck: { result: null, key: null, busy: false },
     pick: null,
 
@@ -355,7 +381,17 @@ export const useStore = create<State>((set, get) => {
       })
     },
     setPage: (page) => set({ page }),
-    setTab: (tab) => set({ tab }),
+    setCategory: (category, sub) => {
+      const st = get()
+      const subTab = sub ? { ...st.subTab, [category]: sub } : st.subTab
+      // The seams category edits seams: hand it the move tool if no other tool is on.
+      const tool = category === 'seams' && st.tool === 'orbit' ? 'move' : category !== 'seams' && st.category === 'seams' && st.tool === 'move' ? 'orbit' : st.tool
+      set({ category, subTab, tool, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool] } })
+    },
+    setTool: (tool) => {
+      const st = get()
+      set({ tool, pick: null, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], selected: tool === 'move' ? st.seamEditor.selected : null } })
+    },
     setView: (v) => set({ view: { ...get().view, ...v } }),
     setRender: (r) => {
       const cur = get().render

@@ -1,14 +1,20 @@
 import { useEffect } from 'react'
 import { useStore } from '../state/store'
+import type { Design } from '../model/design'
 import { checkFurSeams } from '../pattern/runPattern'
 
 /**
  * Keeps the fur seam check (stretch and width of every fur piece) up to date
  * while `enabled`, in the background once edits settle.
  */
+/** What the seam check depends on: a result is current while this stays the same. */
+export function furCheckKey(design: Design): string {
+  return JSON.stringify({ p: design.params, m: design.markings, f: design.features, l: design.furLayout, c: design.colors.base })
+}
+
 export function useFurCheck(enabled: boolean) {
   const design = useStore((s) => s.design)
-  const key = JSON.stringify({ p: design.params, m: design.markings, f: design.features, l: design.furLayout, c: design.colors.base })
+  const key = furCheckKey(design)
   useEffect(() => {
     if (!enabled) return
     if (useStore.getState().furCheck.key === key) return

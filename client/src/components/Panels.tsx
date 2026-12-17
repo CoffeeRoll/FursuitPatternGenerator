@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
-import { PARAM_DEFS, PARAM_GROUPS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
+import { PARAM_DEFS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
 import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
@@ -12,7 +12,7 @@ import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
 import { EAR_STYLES, activeEarStyle, applyEarStyle, earOutline, type EarStyle } from '../model/earStyles'
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
-import { Choice, ColorField, Section, Slider, Toggle, formatValue } from './Controls'
+import { Choice, ColorField, Group, More, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
 import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
 import { EAR_HANDLE_KEYS } from '../model/earModel'
@@ -20,7 +20,7 @@ import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
 
-function ParamSlider({ k }: { k: ParamKey }) {
+export function ParamSlider({ k }: { k: ParamKey }) {
   const def = PARAM_DEF_MAP[k]
   // An ear's shape and angles edit the ear chosen in the ear controls while the ears differ.
   const ear = isEarSideKey(k)
@@ -54,59 +54,103 @@ const EYE_HANDLE_KEYS: ParamKey[] = ['eyeInnerCorner', 'eyeOuterCorner', 'eyeUpp
 /** Values the editors' handles set, shown under "Exact values" instead of with the other sliders. */
 const HANDLE_KEYS: ParamKey[] = [...EYE_HANDLE_KEYS, ...EAR_HANDLE_KEYS]
 
-function GroupSliders({ group }: { group: ParamGroup }) {
+/** A group's sliders (handle values and `skip` left out; `only` lists the ones to show). */
+export function GroupSliders({ group, only, skip = [] }: { group: ParamGroup; only?: ParamKey[]; skip?: ParamKey[] }) {
   return (
     <>
-      {PARAM_DEFS.filter((d) => d.group === group && d.key !== 'followMeDepth' && !HANDLE_KEYS.includes(d.key)).map((d) => (
+      {PARAM_DEFS.filter(
+        (d) => d.group === group && d.key !== 'followMeDepth' && !HANDLE_KEYS.includes(d.key) && !skip.includes(d.key) && (!only || only.includes(d.key)),
+      ).map((d) => (
         <ParamSlider key={d.key} k={d.key} />
       ))}
     </>
   )
 }
 
-function EyeShapeSection() {
+/** Eyes › Shape: the shape editor and the eyes' size and place; fine shape values folded away. */
+export function EyeShapeTab() {
   return (
     <>
       <EyeShapeEditor />
-      <details className="exact-values">
-        <summary>Exact values</summary>
+      <Group>
+        <GroupSliders group="eyes" only={['eyeSize', 'eyeAspect', 'eyeSpacing', 'eyeHeight', 'eyeTilt']} />
+      </Group>
+      <More label="More: corners, lids, socket depth, brow">
+        <GroupSliders group="eyes" only={['eyeAlmond', 'eyeTeardrop', 'eyeDepth', 'browRidge']} />
         {EYE_HANDLE_KEYS.map((k) => (
           <ParamSlider key={k} k={k} />
         ))}
-      </details>
+      </More>
     </>
   )
 }
 
-function EarShapeSection() {
+const EAR_SIZE_KEYS: ParamKey[] = ['earHeight', 'earWidth', 'earPointiness', 'earCup']
+
+/** Ears › Shape: matching or different ears, styles, the shape editor and the size sliders. */
+export function EarShapeTab() {
   return (
     <>
+      <EarSidePicker />
+      <EarStylePicker />
       <EarShapeEditor />
-      <details className="exact-values">
-        <summary>Exact values</summary>
+      <Group>
+        <GroupSliders group="ears" only={EAR_SIZE_KEYS} />
+      </Group>
+      <More label="Exact values: lean, edge curves, notch">
         {EAR_HANDLE_KEYS.map((k) => (
           <ParamSlider key={k} k={k} />
         ))}
-      </details>
+      </More>
     </>
   )
 }
 
-export function ShapePanel() {
+/** Ears › Placement: where they sit (shared) and how they tilt (per ear when they differ). */
+export function EarPlacementTab() {
   return (
-    <div className="panel">
-      {PARAM_GROUPS.filter((g) => g.id !== 'fit' && g.id !== 'mouth').map((g, i) => (
-        <Section key={g.id} title={g.label} defaultOpen={i < 2}>
-          {g.id === 'ears' && <EarSidePicker />}
-          {g.id === 'ears' && <EarStylePicker />}
-          {g.id === 'ears' && <EarShapeSection />}
-          {g.id === 'eyes' && <EyeShapeSection />}
-          <GroupSliders group={g.id} />
-          {g.id === 'ears' && <EarFurSliders />}
-        </Section>
+    <>
+      <EarSidePicker />
+      <Group>
+        <GroupSliders group="ears" skip={EAR_SIZE_KEYS} />
+      </Group>
+    </>
+  )
+}
+
+/** Ears › Colour & fur. */
+export function EarColourTab() {
+  return (
+    <>
+      <Group title="Colours">
+        <ColorFields keys={['earOuter', 'innerEar']} />
+      </Group>
+      <Group title="Fur">
+        <EarFurSliders />
+      </Group>
+      <ClickTip>Click an ear in the 3D view to change its colour and pile there, or paint it with the Paint tool.</ClickTip>
+    </>
+  )
+}
+
+/** A grid of design colours. */
+export function ColorFields({ keys }: { keys: (keyof DesignColors)[] }) {
+  const colors = useStore((s) => s.design.colors)
+  const features = useStore((s) => s.design.features)
+  const setColor = useStore((s) => s.setColor)
+  const checkpoint = useStore((s) => s.checkpoint)
+  return (
+    <div className="color-grid">
+      {COLOR_FIELDS.filter((f) => keys.includes(f.key) && (!f.when || f.when(features))).map((f) => (
+        <ColorField key={f.key} label={f.label} value={colors[f.key]} onStart={checkpoint} onChange={(v) => setColor(f.key, v)} />
       ))}
     </div>
   )
+}
+
+/** A short hint about clicking in the 3D view. */
+export function ClickTip({ children }: { children: ReactNode }) {
+  return <p className="pick-tip">{children}</p>
 }
 
 /**
@@ -254,26 +298,22 @@ function readSaved(): DesignSummary[] {
   }
 }
 
-export function PresetsPanel() {
+/** Start › Presets: the base style and the species presets, and a random variation. */
+export function PresetsTab() {
   const loadDesign = useStore((s) => s.loadDesign)
   const currentPreset = useStore((s) => s.design.presetId)
   const currentStyle = useStore((s) => s.design.baseStyle)
-  const savedId = useStore((s) => s.savedId)
   const showToast = useStore((s) => s.showToast)
+  const randomize = useStore((s) => s.randomize)
   const [style, setStyleState] = useState<BaseStyle>(loadBaseStyle)
   const setStyle = (s: BaseStyle) => {
     setStyleState(s)
     saveBaseStyle(s)
   }
 
-  // Saved designs live in local storage: re-read them after a save (savedId) or a delete.
-  const [deletes, setDeletes] = useState(0)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const saved = useMemo(() => readSaved(), [savedId, deletes])
-
   return (
-    <div className="panel">
-      <Section title="Species presets">
+    <>
+      <Group>
         <div className="base-style">
           <span className="choice-label">Base style</span>
           <div className="seg">
@@ -304,10 +344,31 @@ export function PresetsPanel() {
           ))}
         </div>
         <p className="muted small">Presets replace the current design. Use Undo (Ctrl+Z) to go back.</p>
-      </Section>
-      <Section title="Saved designs">
+      </Group>
+      <Group title="Random variation">
+        <button type="button" className="btn wide" onClick={randomize}>
+          🎲 Randomise the shape
+        </button>
+        <p className="muted small">Nudges every shape setting a little around the current design.</p>
+      </Group>
+    </>
+  )
+}
+
+/** Start › Saved: designs saved in this browser. */
+export function SavedTab() {
+  const loadDesign = useStore((s) => s.loadDesign)
+  const savedId = useStore((s) => s.savedId)
+  const showToast = useStore((s) => s.showToast)
+  // Saved designs live in local storage: re-read them after a save (savedId) or a delete.
+  const [deletes, setDeletes] = useState(0)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const saved = useMemo(() => readSaved(), [savedId, deletes])
+  return (
+    <>
+      <Group>
         {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the top bar.</p>}
-        <p className="muted small">Designs are saved in this browser. Use Export to keep a copy or move a design to another computer.</p>
+        <p className="muted small">Designs are saved in this browser. Use File › Export to keep a copy or move a design to another computer.</p>
         <ul className="saved-list">
           {saved.map((d) => (
             <li key={d.id} className={d.id === savedId ? 'active' : ''}>
@@ -343,8 +404,8 @@ export function PresetsPanel() {
             </li>
           ))}
         </ul>
-      </Section>
-    </div>
+      </Group>
+    </>
   )
 }
 
@@ -375,30 +436,45 @@ const SIDE_OPTIONS: { value: MarkingSide; label: string }[] = [
   { value: 'right', label: 'Right only' },
 ]
 
-export function FeaturesPanel() {
+/** Head › Base: foam or a 3D printed shell. */
+export function BaseTab() {
+  const f = useStore((s) => s.design.features)
+  const setFeatures = useStore((s) => s.setFeatures)
+  return (
+    <Group>
+      <Choice
+        label="Head base"
+        value={f.baseType}
+        options={[
+          { value: 'foam', label: 'Foam', title: 'Patterned upholstery foam, butt-glued' },
+          { value: 'printed', label: '3D printed', title: 'A printed shell; download STL parts on the 3D print page' },
+        ]}
+        onChange={(v) => setFeatures({ baseType: v })}
+      />
+      <p className="muted small">
+        {f.baseType === 'foam'
+          ? 'The pattern includes foam base pieces. Fur is sewn over the foam.'
+          : 'The 3D print page offers the base as STL files split to fit your printer. Fur is sewn over the printed shell.'}
+      </p>
+      {f.baseType === 'foam' && <ParamSlider k="foamThickness" />}
+    </Group>
+  )
+}
+
+/** Muzzle › Mouth: moving jaw, teeth and tongue, with only the settings that apply. */
+export function MouthTab() {
   const f = useStore((s) => s.design.features)
   const setFeatures = useStore((s) => s.setFeatures)
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
+  const show: ParamKey[] = ['mouthCornerOffset']
+  if (f.movingJaw) show.push('mouthDepth', 'jawHingeBack')
+  if (f.teeth === 'full') show.push('toothSize')
+  if (f.teeth !== 'none') show.push('fangSize')
+  if (f.tongue) show.push('tongueLength', 'tongueWidth')
   return (
-    <div className="panel">
-      <Section title="Base construction">
-        <Choice
-          label="Head base"
-          value={f.baseType}
-          options={[
-            { value: 'foam', label: 'Foam', title: 'Patterned upholstery foam, butt-glued' },
-            { value: 'printed', label: '3D printed', title: 'A printed shell; download STL parts on the 3D print page' },
-          ]}
-          onChange={(v) => setFeatures({ baseType: v })}
-        />
-        <p className="muted small">
-          {f.baseType === 'foam'
-            ? 'The pattern includes foam base pieces. Fur is sewn over the foam.'
-            : 'The pattern page offers the base as STL files split to fit your printer. Fur is sewn over the printed shell.'}
-        </p>
-      </Section>
-      <Section title="Jaw & mouth">
+    <>
+      <Group>
         <Toggle label="Moving jaw" checked={f.movingJaw} onChange={(v) => setFeatures({ movingJaw: v, ...(v ? {} : { tongue: false, teeth: f.teeth === 'full' ? 'fangs' : f.teeth }) })} />
         <p className="muted small">The lower jaw is a separate part hinged at the cheeks. The pattern adds mouth lining pieces.</p>
         {f.movingJaw && (
@@ -415,9 +491,40 @@ export function FeaturesPanel() {
           onChange={(v) => setFeatures({ teeth: v, ...(v === 'full' ? { movingJaw: true } : {}) })}
         />
         <Toggle label="Tongue" checked={f.tongue} onChange={(v) => setFeatures({ tongue: v, ...(v ? { movingJaw: true } : {}) })} />
-        <GroupSliders group="mouth" />
-      </Section>
-      <Section title="Eyes">
+      </Group>
+      <Group>
+        <GroupSliders group="mouth" only={show} />
+      </Group>
+      {(f.movingJaw || f.teeth !== 'none') && (
+        <Group title="Colours">
+          <ColorFields keys={['mouth', 'tongue', 'teeth']} />
+        </Group>
+      )}
+    </>
+  )
+}
+
+/** Muzzle › Nose. */
+export function NoseTab() {
+  return (
+    <>
+      <Group>
+        <GroupSliders group="nose" />
+      </Group>
+      <Group title="Colour">
+        <ColorFields keys={['nose']} />
+      </Group>
+    </>
+  )
+}
+
+/** Eyes › Look: the kind of eye, the iris and the colours. */
+export function EyeLookTab() {
+  const f = useStore((s) => s.design.features)
+  const setFeatures = useStore((s) => s.setFeatures)
+  return (
+    <>
+      <Group>
         <Choice
           label="Eye style"
           value={f.eyeStyle}
@@ -430,15 +537,19 @@ export function FeaturesPanel() {
         />
         <p className="muted small">{EYE_STYLE_HINT[f.eyeStyle]}</p>
         {f.eyeStyle === 'followMe' && <ParamSlider k="followMeDepth" />}
+        <ParamSlider k="irisSize" />
+      </Group>
+      <Group title="Colours">
         <Toggle label="Different colour per eye" checked={f.heterochromia} onChange={(v) => setFeatures({ heterochromia: v })} />
-      </Section>
-      <HairSection />
-      <NeckSkirtSection />
-    </div>
+        <ColorFields keys={['iris', 'irisRight', 'sclera', 'pupil', 'eyeSocket']} />
+      </Group>
+      <ClickTip>Click an eye in the 3D view to colour its iris, pupil or white there.</ClickTip>
+    </>
   )
 }
 
-function NeckSkirtSection() {
+/** Hair & neck › Fur neck. */
+export function NeckTab() {
   const skirt = useStore((s) => s.design.skirt)
   const base = useStore((s) => s.design.colors.base)
   // A throat panel usually matches the muzzle or chest marking.
@@ -464,11 +575,11 @@ function NeckSkirtSection() {
     />
   )
   return (
-    <Section title="Fur neck">
+    <Group>
       <Toggle label="Fur neck" checked={skirt.enabled} onChange={(v) => change({ enabled: v })} />
       <p className="muted small">
         Fur sewn to the neck opening that covers your neck and runs down onto the shoulders, chest and back. It is shaped
-        to the wearer from the Fit tab, and the pattern adds its pieces.
+        to the wearer (set in the Fit tab), and the pattern adds its pieces.
       </p>
       {skirt.enabled && (
         <>
@@ -500,7 +611,7 @@ function NeckSkirtSection() {
           )}
         </>
       )}
-    </Section>
+    </Group>
   )
 }
 
@@ -529,7 +640,8 @@ function HairPreview({ style, hair, head, color }: { style: HairStyleDef; hair: 
   )
 }
 
-function HairSection() {
+/** Hair & neck › Hair. */
+export function HairTab() {
   const hair = useStore((s) => s.design.hair)
   const base = useStore((s) => s.design.colors.base)
   const setHair = useStore((s) => s.setHair)
@@ -555,7 +667,7 @@ function HairSection() {
   )
   const preset = hairStyleSettings(hair.style)
   return (
-    <Section title="Hair">
+    <Group>
       <Toggle label="Hair puff" checked={hair.enabled} onChange={(v) => change({ enabled: v })} />
       <p className="muted small">
         A patch of long fur sewn on top of the head fur, like a tuft, fringe or mohawk. It gets its own pattern piece, and
@@ -600,38 +712,20 @@ function HairSection() {
           {hair.color !== null && <ColorField label="Hair colour" value={hair.color} onStart={checkpoint} onChange={(v) => setHair({ color: v })} />}
         </>
       )}
-    </Section>
+    </Group>
   )
 }
 
-export function ColorsPanel({ regions }: { regions: HeadRegions | null }) {
-  const colors = useStore((s) => s.design.colors)
-  const features = useStore((s) => s.design.features)
-  const markings = useStore((s) => s.design.markings)
-  const setColor = useStore((s) => s.setColor)
+/** Colour & fur › Base fur: the head's main colour, pile and trim. */
+export function BaseFurTab() {
   const checkpoint = useStore((s) => s.checkpoint)
-  const updateMarking = useStore((s) => s.updateMarking)
-  const removeMarking = useStore((s) => s.removeMarking)
-  const moveMarking = useStore((s) => s.moveMarking)
-  const addMarking = useStore((s) => s.addMarking)
   const fur = useStore((s) => s.design.fur)
   const setFur = useStore((s) => s.setFur)
-  const [newType, setNewType] = useState<MarkingType>('mask')
-
+  const setTool = useStore((s) => s.setTool)
   return (
-    <div className="panel">
-      <p className="pick-tip">
-        Tip: click any part of the head in the 3D view (a fur piece, an ear, the hair, the neck) to set its colour and pile there.
-      </p>
-      <Section title="Colours">
-        <div className="color-grid">
-          {COLOR_FIELDS.filter((f) => !f.when || f.when(features)).map((f) => (
-            <ColorField key={f.key} label={f.label} value={colors[f.key]} onStart={checkpoint} onChange={(v) => setColor(f.key, v)} />
-          ))}
-        </div>
-      </Section>
-      <PieceColors regions={regions} />
-      <Section title="Fur">
+    <>
+      <Group title="Main fur">
+        <ColorFields keys={['base']} />
         <Slider
           label="Pile length"
           value={fur.pile}
@@ -654,8 +748,33 @@ export function ColorsPanel({ regions }: { regions: HeadRegions | null }) {
         <p className="muted small">
           Trimming shortens the fur on the muzzle, around the eyes and along the lips, as most makers do after sewing.
         </p>
-      </Section>
-      <Section title="Markings">
+      </Group>
+      <Group title="Colour one piece">
+        <p className="muted small">
+          Click any piece of the head in the 3D view to set its colour and pile, or pick the Paint tool and click the pieces to fill.
+          Draw a seam first to split a piece for more colours.
+        </p>
+        <button type="button" className="btn wide" onClick={() => setTool('paint')}>
+          🪣 Paint pieces
+        </button>
+      </Group>
+    </>
+  )
+}
+
+/** Colour & fur › Markings. */
+export function MarkingsTab() {
+  const markings = useStore((s) => s.design.markings)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const updateMarking = useStore((s) => s.updateMarking)
+  const removeMarking = useStore((s) => s.removeMarking)
+  const moveMarking = useStore((s) => s.moveMarking)
+  const addMarking = useStore((s) => s.addMarking)
+  const fur = useStore((s) => s.design.fur)
+  const [newType, setNewType] = useState<MarkingType>('mask')
+  return (
+    <>
+      <Group>
         <p className="muted small">
           Every marking becomes its own fur piece in the pattern. Later markings sit on top of earlier ones.
         </p>
@@ -744,15 +863,49 @@ export function ColorsPanel({ regions }: { regions: HeadRegions | null }) {
             Add marking
           </button>
         </div>
-      </Section>
-    </div>
+      </Group>
+    </>
   )
 }
+
+/** Colour & fur › Pieces: pieces with their own colour or pile. */
+export function PiecesTab({ regions }: { regions: HeadRegions | null }) {
+  const fills = useStore((s) => s.design.furLayout.fills.length)
+  const setTool = useStore((s) => s.setTool)
+  return (
+    <>
+      {fills === 0 && (
+        <Group>
+          <p className="muted small">No piece has its own colour or pile yet.</p>
+        </Group>
+      )}
+      <PieceColors regions={regions} />
+      <Group>
+        <button type="button" className="btn wide" onClick={() => setTool('paint')}>
+          🪣 Paint pieces
+        </button>
+        <p className="muted small">Or click a piece in the 3D view to set its colour and pile.</p>
+      </Group>
+    </>
+  )
+}
+
+/** Colour & fur › All colours: every colour of the design in one place. */
+export function AllColoursTab() {
+  return (
+    <Group>
+      <ColorFields keys={COLOR_FIELDS.map((f) => f.key)} />
+    </Group>
+  )
+}
+
+
 
 const mmIn = (mm: number) => `${Math.round(mm)} mm (${(mm / 25.4).toFixed(1)}")`
 const mmText = (mm: number) => `${Math.round(mm)} mm`
 
-function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
+/** Fit › Scale to fit. */
+export function ScaleTab({ fit }: { fit: FitReport | null }) {
   const [target, setTarget] = useState(10)
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -790,7 +943,7 @@ function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
   // Already within a couple of millimetres over the target: nothing to do.
   const settled = room !== undefined && room >= target && room < target + 2
   return (
-    <Section title="Scale to fit">
+    <Group>
       <p className="muted small">
         Grows or shrinks the whole head evenly (every size, the eyes, muzzle and ears included) until the wearer has this much
         room inside the foam at the tightest spot.
@@ -809,7 +962,7 @@ function ScaleToFitSection({ fit }: { fit: FitReport | null }) {
         {busy ? 'Sizing…' : settled ? 'Fits with that room' : grow ? 'Enlarge to fit' : 'Shrink to fit'}
       </button>
       <p className="muted small">Undo (Ctrl+Z) puts the old size back.</p>
-    </Section>
+    </Group>
   )
 }
 
@@ -876,7 +1029,8 @@ const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: string }
   { value: 'wearer', label: 'Wearer', title: 'Move the wearer up or down inside the head instead (with padding)' },
 ]
 
-function EyesSection({ fit }: { fit: FitReport | null }) {
+/** Eyes › Vision: can the wearer see out, and lining the eyes up. */
+export function VisionTab({ fit }: { fit: FitReport | null }) {
   const [mode, setMode] = useState<AlignMode | 'wearer'>('headroom')
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -953,7 +1107,7 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
     }
   }
   return (
-    <Section title="Eyes & vision">
+    <Group>
       {!v && <p className="muted">Calculating…</p>}
       {v && (
         <div className="fit">
@@ -989,19 +1143,40 @@ function EyesSection({ fit }: { fit: FitReport | null }) {
           </p>
         </div>
       )}
-    </Section>
+    </Group>
   )
 }
 
-export function FitPanel({ fit }: { fit: FitReport | null }) {
+/** Fit › Wearer: the wearer's measurements and where they sit. */
+export function WearerTab() {
+  const setView = useStore((s) => s.setView)
+  const showWearer = useStore((s) => s.view.showWearer)
   return (
-    <div className="panel">
-      <Section title="Wearer & foam">
-        <GroupSliders group="fit" />
-      </Section>
-      <ScaleToFitSection fit={fit} />
-      <EyesSection fit={fit} />
-      <Section title="Fit check">
+    <Group>
+      <GroupSliders group="fit" />
+      <Toggle label="Show the wearer in the 3D view" checked={showWearer} onChange={(v) => setView({ showWearer: v })} />
+    </Group>
+  )
+}
+
+/** Fit › Fit check. */
+/** The size can fit while the wearer still can't see out: say so next to the fit result. */
+function VisionNote({ status }: { status: 'one' | 'blocked' }) {
+  const setCategory = useStore((s) => s.setCategory)
+  return (
+    <p className="fit-status tight">
+      {status === 'one' ? 'But only one of the wearer’s eyes sees straight ahead.' : 'But the wearer can’t see straight ahead through the eyes.'}{' '}
+      <button type="button" className="link" onClick={() => setCategory('eyes', 'vision')}>
+        Eyes › Vision
+      </button>
+    </p>
+  )
+}
+
+export function FitCheckTab({ fit }: { fit: FitReport | null }) {
+  return (
+    <>
+      <Group>
         {!fit && <p className="muted">Calculating…</p>}
         {fit && (
           <div className="fit">
@@ -1010,6 +1185,7 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
               {fit.status === 'tight' && `Tight: less than ${TIGHT} mm of room somewhere.`}
               {fit.status === 'collision' && 'Too small: the foam would press into the wearer’s head.'}
             </div>
+            {fit.vision && fit.vision.status !== 'clear' && <VisionNote status={fit.vision.status} />}
             <dl>
               <dt>Smallest gap</dt>
               <dd>
@@ -1043,8 +1219,8 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
             </dl>
             {fit.fur?.visionBlocked && (
               <p className="fit-warn small">
-                The fur around the eye openings is over {EYE_RIM_LIMIT} mm. Turn on “Trim muzzle &amp; eyes” in the
-                Colours tab or use a shorter pile there, or it will hang into your view.
+                The fur around the eye openings is over {EYE_RIM_LIMIT} mm. Turn on “Trim muzzle &amp; eyes” (Colour &amp;
+                fur › Base fur) or use a shorter pile there, or it will hang into your view.
               </p>
             )}
             <p className="muted small">
@@ -1052,13 +1228,13 @@ export function FitPanel({ fit }: { fit: FitReport | null }) {
               about {Math.round(FUR_LOFT * 100)}% of its pile length once combed.
             </p>
             <p className="muted small">
-              Turn on “Wearer” in the view toolbar to see a mannequin of your size inside the shell: its head turns amber
+              Turn on “Wearer” under Show in the view toolbar to see a mannequin of your size inside the shell: its head turns amber
               where the foam is closer than {TIGHT} mm and red where it would press in. Adjust the head size (or use Scale to
               fit) or the wearer offsets until the check passes.
             </p>
           </div>
         )}
-      </Section>
-    </div>
+      </Group>
+    </>
   )
 }

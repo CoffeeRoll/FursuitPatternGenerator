@@ -2,15 +2,9 @@ import { useMemo } from 'react'
 import type { HeadModel } from '../model/headModel'
 import { evaluateFurSeams, type HeadRegions } from '../model/regions'
 import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
-import { useStore, type SeamTool } from '../state/store'
-import { Choice, Section, Toggle } from './Controls'
+import { useStore } from '../state/store'
+import { Group, Toggle } from './Controls'
 import { removeSeamById } from '../state/seamActions'
-
-const TOOLS: { value: SeamTool; label: string; title: string }[] = [
-  { value: 'select', label: 'Move', title: 'Select a seam and drag its handles' },
-  { value: 'draw', label: 'Draw seam', title: 'Click points on the head to draw a new seam' },
-  { value: 'fill', label: 'Fill colour', title: 'Click a piece to give it a fur colour' },
-]
 
 const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   ok: { label: 'OK', cls: 'ok' },
@@ -20,11 +14,11 @@ const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   failed: { label: 'Failed', cls: 'bad' },
 }
 
-export function SeamsPanel({ model, regions }: { model: HeadModel; regions: HeadRegions | null }) {
+/** Seams › Layout (`part` 'layout') or Seams › Check ('check'). */
+export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions: HeadRegions | null; part: 'layout' | 'check' }) {
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
   const setEditor = useStore((s) => s.setSeamEditor)
-  const check = useStore((s) => s.furCheck)
   const checkpoint = useStore((s) => s.checkpoint)
   const editBuiltinSeam = useStore((s) => s.editBuiltinSeam)
   const resetBuiltinSeam = useStore((s) => s.resetBuiltinSeam)
@@ -34,18 +28,30 @@ export function SeamsPanel({ model, regions }: { model: HeadModel; regions: Head
   const selected = editor.selected ? layout.byId.get(editor.selected) : null
   const custom = selected ? design.furLayout.seams.find((s) => s.id === selected.id) : null
   const dangling = regions?.danglingSeams ?? []
-  const pieces = check.result?.pieces ?? []
-  const problems = pieces.filter((p) => p.status === 'stretch' || p.status === 'narrow' || p.status === 'failed')
   const edited = Object.keys(design.furLayout.edits).length + design.furLayout.seams.length + design.furLayout.fills.length > 0
+  const tool = useStore((s) => s.tool)
+  const setTool = useStore((s) => s.setTool)
+
+  if (part === 'check') return <CheckPart layout={layout} dangling={dangling} />
 
   return (
-    <div className="panel seams-panel">
-      <Section title="Fur seams">
+    <div className="seams-panel">
+      <Group>
         <p className="muted small">
           These are the seams of the <b>fur</b> only; the foam or printed base keeps its own panels. Move or remove seams, or draw new ones
-          to split pieces for more colours.
+          to split pieces for more colours. Pick a tool on the left of the 3D view.
         </p>
-        <Choice label="Tool" value={editor.tool} options={TOOLS} onChange={(tool) => setEditor({ tool })} />
+        <div className="seg tool-seg">
+          <button type="button" className={tool === 'move' ? 'active' : ''} onClick={() => setTool('move')}>
+            Move seams
+          </button>
+          <button type="button" className={tool === 'draw' ? 'active' : ''} onClick={() => setTool('draw')}>
+            Draw seam
+          </button>
+          <button type="button" className={tool === 'paint' ? 'active' : ''} onClick={() => setTool('paint')}>
+            Paint
+          </button>
+        </div>
         {editor.tool === 'select' && (
           <p className="muted small">
             Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add
@@ -62,35 +68,11 @@ export function SeamsPanel({ model, regions }: { model: HeadModel; regions: Head
             </p>
           </>
         )}
-        {editor.tool === 'fill' && (
-          <>
-            <div className="fill-row">
-              <input
-                type="color"
-                value={editor.fillColor}
-                onChange={(e) => setEditor({ fillColor: e.target.value, erase: false })}
-                aria-label="Fill colour"
-              />
-              <div className="seg">
-                <button type="button" className={!editor.erase ? 'active' : ''} onClick={() => setEditor({ erase: false })}>
-                  Fill
-                </button>
-                <button type="button" className={editor.erase ? 'active' : ''} onClick={() => setEditor({ erase: true })}>
-                  Clear fill
-                </button>
-              </div>
-            </div>
-            <Toggle label="Both sides (mirrored)" checked={editor.fillMirror} onChange={(fillMirror) => setEditor({ fillMirror })} />
-            <p className="muted small">
-              Click a piece on the head to give it this colour. Markings are pieces too and can be refilled. Filled pieces are listed in
-              the Colours tab, and outside this tab you can click any piece to set its colour and pile.
-            </p>
-          </>
-        )}
-      </Section>
+        {editor.tool === 'fill' && <p className="muted small">Paint: choose the colour and pile above the 3D view, then click pieces to fill them.</p>}
+      </Group>
 
       {selected && (
-        <Section title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
+        <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
           {selected.kind === 'fixed' && <p className="muted small">The lip line is where a moving jaw opens, so it always stays a seam.</p>}
           {selected.kind === 'builtin' && (
             <>
@@ -127,10 +109,58 @@ export function SeamsPanel({ model, regions }: { model: HeadModel; regions: Head
               </button>
             </>
           )}
-        </Section>
+        </Group>
       )}
 
-      <Section title="Check" right={check.busy ? <span className="muted small">checking…</span> : undefined}>
+      <Group title="All seams">
+        <ul className="seam-edit-list">
+          {layout.seams
+            .filter((s) => s.kind !== 'fixed')
+            .map((s) => (
+              <li key={s.id} className={s.id === editor.selected ? 'active' : ''}>
+                <button type="button" className="link" onClick={() => setEditor({ selected: s.id, tool: 'select' })}>
+                  {s.name}
+                </button>
+                <span className="muted small">
+                  {s.hidden ? 'removed' : s.kind === 'custom' ? (s.closed ? 'patch' : 'drawn') : s.edited ? 'moved' : ''}
+                  {dangling.includes(s.id) ? ' · loose end' : ''}
+                </span>
+                {s.kind === 'builtin' && s.edited && (
+                  <button type="button" className="icon-btn" title="Reset" onClick={() => resetBuiltinSeam(s.id)}>
+                    ↺
+                  </button>
+                )}
+                {(s.kind === 'custom' || !s.hidden) && (
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title={s.kind === 'custom' ? 'Delete' : 'Remove'}
+                    onClick={() => removeSeamById(s.id, layout)}
+                  >
+                    ✕
+                  </button>
+                )}
+              </li>
+            ))}
+        </ul>
+      </Group>
+
+      <button type="button" className="btn wide" disabled={!edited} onClick={resetFurLayout}>
+        Reset all fur seams and fills
+      </button>
+    </div>
+  )
+}
+
+/** Seams › Check: how far each fur piece has to stretch. */
+function CheckPart({ layout, dangling }: { layout: ReturnType<typeof evaluateFurSeams>; dangling: string[] }) {
+  const editor = useStore((s) => s.seamEditor)
+  const setEditor = useStore((s) => s.setSeamEditor)
+  const check = useStore((s) => s.furCheck)
+  const pieces = check.result?.pieces ?? []
+  const problems = pieces.filter((p) => p.status === 'stretch' || p.status === 'narrow' || p.status === 'failed')
+  return (
+    <Group title="Stretch check" right={check.busy ? <span className="muted small">checking…</span> : undefined}>
         <Toggle label="Colour pieces by fit" checked={editor.showCheck} onChange={(showCheck) => setEditor({ showCheck })} />
         <p className="muted small">
           Fur only stretches so far. A piece that has to curve too much (over {Math.round(STRETCH_LIMIT * 100)}% stretch) will pucker or
@@ -164,44 +194,6 @@ export function SeamsPanel({ model, regions }: { model: HeadModel; regions: Head
             ))}
           </tbody>
         </table>
-      </Section>
-
-      <Section title="Seams" defaultOpen={false}>
-        <ul className="seam-edit-list">
-          {layout.seams
-            .filter((s) => s.kind !== 'fixed')
-            .map((s) => (
-              <li key={s.id} className={s.id === editor.selected ? 'active' : ''}>
-                <button type="button" className="link" onClick={() => setEditor({ selected: s.id, tool: 'select' })}>
-                  {s.name}
-                </button>
-                <span className="muted small">
-                  {s.hidden ? 'removed' : s.kind === 'custom' ? (s.closed ? 'patch' : 'drawn') : s.edited ? 'moved' : ''}
-                  {dangling.includes(s.id) ? ' · loose end' : ''}
-                </span>
-                {s.kind === 'builtin' && s.edited && (
-                  <button type="button" className="icon-btn" title="Reset" onClick={() => resetBuiltinSeam(s.id)}>
-                    ↺
-                  </button>
-                )}
-                {(s.kind === 'custom' || !s.hidden) && (
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    title={s.kind === 'custom' ? 'Delete' : 'Remove'}
-                    onClick={() => removeSeamById(s.id, layout)}
-                  >
-                    ✕
-                  </button>
-                )}
-              </li>
-            ))}
-        </ul>
-      </Section>
-
-      <button type="button" className="btn wide" disabled={!edited} onClick={resetFurLayout}>
-        Reset all fur seams and fills
-      </button>
-    </div>
+    </Group>
   )
 }

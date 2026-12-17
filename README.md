@@ -11,7 +11,7 @@ out on printer pages. You get:
   colour per marking and the pile length to buy (e.g. "22 mm (7/8") pile").
 * **Foam base pieces**: the same panels without seam allowance, for a butt-joined, contact-cemented
   foam head. The eye and neck openings are cut out. They are sized for the foam thickness set under
-  Fit, and seams that have to turn a corner are marked with the bevel to cut (see below).
+  Head › Base (or Fit › Wearer), and seams that have to turn a corner are marked with the bevel to cut (see below).
 * **Templates**: eye opening (mesh/buckram) with iris and pupil guides, ear inserts, tongue insert
   and teeth strips.
 * **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
@@ -36,7 +36,42 @@ out on printer pages. You get:
   camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
   Letter otherwise.
 
-Every preset comes in two **base styles**, picked at the top of the Presets tab:
+## Finding your way around the design page
+
+The left edge has a rail with one tab per part of the head, and each tab has a few short sub-tabs.
+Settings that are rarely needed fold away under **More…**.
+
+| Tab | Sub-tabs |
+| --- | --- |
+| **Start** | *Presets* (base style, species presets, randomise the shape) · *Saved* designs |
+| **Head** | *Shape* · *Cheeks* · *Base* (foam or 3D printed, foam thickness) |
+| **Muzzle** | *Muzzle* · *Nose* · *Mouth* (moving jaw, teeth, tongue; their sliders show once they are on) |
+| **Eyes** | *Shape* (shape editor, size, spacing) · *Look* (eye style, colours, follow-me) · *Vision* |
+| **Ears** | *Shape* (styles and shape editor) · *Placement* · *Colour & fur* |
+| **Hair & neck** | *Hair* · *Fur neck* |
+| **Colour & fur** | *Base fur* (colour, pile, trim) · *Markings* · *Pieces* (pieces with their own colour or pile) · *All colours* |
+| **Seams** | *Layout* (the fur seams) · *Check* (stretch check) |
+| **Fit** | *Wearer* · *Scale to fit* · *Fit check* |
+
+The tools on the left of the 3D view work from any tab:
+
+* **Orbit** (the default): drag to turn the head. Click a part to set its colour and pile (see
+  below); clicking an ear, eye, the nose, the hair or the fur neck also opens that part's tab.
+* **Paint**: a bar opens above the head with a colour (and the colours already on the head as
+  swatches), the pile (*Keep* the piece's own, or *Set* one), *Both sides* or *One side*, and
+  *Clear*. Click fur pieces or an ear to fill them. This is the quickest way to colour pieces one
+  after another.
+* **Draw seam** and **Move seam**: change the fur seams (see *Fur seams* below).
+
+The paint and seam tools show the head in flat fur colours with its seams. Above the head, the view
+menu picks how the head is drawn (*Fur colours*, *Fluffy fur*, *Realistic fur*, the foam or
+printed base, or the base in colour), **Show** turns on the seams, the wearer and the wireframe,
+and the camera buttons turn to a fixed view. Problems show as chips along the bottom of the 3D view
+(the fit, the wearer's view out of the eyes, fur over the eyes, and fur pieces that won't lie flat
+once the seam check has run); click one to open the tab that fixes it. The design's size sits next
+to them. Import, Export and *Save as new* are in the **File** menu at the top.
+
+Every preset comes in two **base styles**, picked at the top of Start › Presets:
 
 * **Toony** (the default): a cartoon furry base. Rounder, fuller cranium, a shorter snout with a
   rounded tip, bigger eyes and nose, and defined cheek pads under the eyes. Below the cheeks the
@@ -49,23 +84,22 @@ cheeks so its tufts don't turn into jowls). The style only sets the starting sli
 can still be changed afterwards. **Lower taper** (Head) and **Definition** (Cheeks) are the two
 sliders that make the most difference between them.
 
-The 3D view renders the head with fur: **Fluffy** (on by default in Fur view) is a quick preview
-that follows every slider; **Realistic** draws individual hair strands and refines the picture over
+The 3D view renders the head with fur: **Fluffy fur** (the default view) is a quick preview
+that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over
 a few passes while the view is still. Moving the camera or editing the design shows a lighter
 preview, and refining starts again once you stop. Pick Draft (75,000 strands), Standard (150,000)
 or High (300,000) in the panel that appears, and **Save image** to download a PNG. It is meant to
 give an idea of the finished head, not a photo: on a typical graphics card a Standard render takes
 a few seconds to settle, longer on integrated graphics. The page stays responsive while it
 refines. The
-pile length is saved with the design: set the base pile with the **Pile** slider in the toolbar or
-in the **Fur** section of the Colours tab. Each marking can have its own pile (**Own pile length**),
+pile length is saved with the design: set the base pile in Colour & fur › Base fur. Each marking can have its own pile (**Own pile length**),
 e.g. a long cheek ruff on a short-pile head; ear tips use their marking's pile. With **Trim muzzle &
 eyes** on, the muzzle, eye rims and lip edges are drawn shorter, the way heads are groomed after
 sewing; the nose is always bare. The fur is combed the way the pattern's nap arrows point: each sewn
-piece has one nap direction, so you can see where the nap changes at the seams. Turn Fluffy off to
-see the flat colours and seam lines.
+piece has one nap direction, so you can see where the nap changes at the seams. Pick *Fur colours*
+in the view menu to see the flat colours and seam lines.
 
-**Click to set colour and pile.** In the Fur view, click any part of the head to set its colour
+**Click to set colour and pile.** With the Orbit tool in a fur view, click any part of the head to set its colour
 and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair or the
 neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
 and the socket wall of follow-me eyes; switch parts in the card). Turn on *Different colour per
@@ -73,21 +107,21 @@ eye* right there to give the clicked eye its own iris colour. A card opens with 
 slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
 **This piece** (on both sides unless *Both sides* is off), the **whole marking** it belongs to, or
 **all base fur** (the head's base colour and pile). Ears change on both ears. Pieces given their
-own colour or pile are listed in the Colours tab, where a click on a name selects the piece again;
+own colour or pile are listed in Colour & fur › Pieces, where a click on a name selects the piece again;
 **Reset piece** (or ✕ in the list) puts it back to its base or marking colour and pile. Drag to
 orbit as usual; <kbd>Esc</kbd> or a click off the head closes the card, and Undo works as usual.
 
-**Foam base** (or **Printed base**) shows the base without fur. Turn on **Colours** there to paint
-it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
+**Foam base** (or **Printed base**) in the view menu shows the base without fur. **Foam base in
+colour** paints it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
 the base's own panels and seams, with nothing slow to draw.
 
-The Fit tab also gives the finished size with the fur on (assuming combed fur stands at about 60% of
+Fit › Fit check also gives the finished size with the fur on (assuming combed fur stands at about 60% of
 its pile length) and the fur length at the edge of the eye openings, with a warning above 8 mm,
 where it starts to hang into the wearer's view. Fur does not change the inside fit.
 
-**Wearer and Scale to fit (Fit tab).** Enter your head circumference (measured around the forehead)
+**Wearer and Scale to fit (Fit › Wearer, Fit › Scale to fit).** Enter your head circumference (measured around the forehead)
 and the fit check measures the room between the inside of the foam and a mannequin of that size.
-Turn on **Wearer** in the view toolbar to see the mannequin (head, neck and shoulders) inside the
+Turn on **Wearer** under Show above the 3D view to see the mannequin (head, neck and shoulders) inside the
 see-through shell; its head turns amber where the foam is closer than 8 mm and red where the foam
 would press in. The wearer rests 14 mm under the inside of the foam above and behind the head (the
 height and front/back offsets move it from there). The fit check only measures; it does not change
@@ -96,7 +130,7 @@ the head. **Scale to fit** does: pick the room to leave (4-14 mm) and press **En
 settings and follow-me depth stay as they are) to the smallest size that leaves that much room. It
 tells you if a size hit its slider limit. Undo puts the old size back.
 
-**Eyes & vision (Fit tab).** Most heads let the wearer look out through the character's eyes, so
+**Eyes & vision (Eyes › Vision).** Most heads let the wearer look out through the character's eyes, so
 the eye openings have to sit in front of the wearer's eyes. The check follows sight lines from the
 mannequin's eyes through the foam and says whether each eye sees straight ahead through an
 opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
@@ -131,9 +165,9 @@ forehead. The new width shows on the blaze's Width slider, and Undo puts it back
 with the eyes drawn as faint mesh; drag to look around. The check only looks through the eye
 openings: realistic heads sometimes hide the vision elsewhere, such as in the mouth.
 
-Features (Features tab):
+Features (in the tabs of the part they belong to):
 
-* **Base construction.** A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
+* **Base construction** (Head › Base). A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
   the 3D print page builds the shell with the chosen wall thickness and splits it into parts that
   fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a socket and a
   flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
@@ -165,21 +199,21 @@ Features (Features tab):
   design colour. Optional heterochromia (a different iris colour per eye).
 * **Asymmetry.** Each marking can sit on both sides, only the left or only the right. Mirror-image
   pieces are still cut as pairs; anything else is cut once with a (left)/(right) label.
-* **Eye shapes.** The Eyes & Brow section of the Shape tab opens with an eye shape editor: a
+* **Eye shapes.** Eyes › Shape opens with an eye shape editor: a
   gallery of shapes to start from (*Round*, *Almond*, *Toony*, *Angry*, *Sad*, *Sleepy*, *Cat*,
   *Anime* and *Teardrop*) and the pair of eyes as seen from the front, with handles to drag. Each
   eye is an upper and a lower lid meeting at an inner and an outer corner: drag a corner up or
   down, or a lid up or down for its height and sideways for where it peaks (*Exact values* has
   the same as sliders). *Corners* goes from rounded-square through oval to a pointed almond, and
   *Teardrop* points one corner and rounds the other. Size, height/width and tilt still scale and
-  turn the whole shape. The openings are always convex, so the eye, the follow-me socket, the
+  turn the whole shape (corners, lids, socket depth and the brow are under *More*). The openings are always convex, so the eye, the follow-me socket, the
   print parts and the pattern's eye pieces follow any shape. Designs from before keep their eyes.
-* **Ear styles.** The Ears section of the Shape tab opens with a gallery of ear styles to start
+* **Ear styles.** Ears › Shape opens with a gallery of ear styles to start
   from, smallest to largest: *Nubs*, *Round*, *Soft point*, *Feline*, *Canine*, *Tall & sharp*,
   *Big & wide* and *Long*, then two fluffy ones, *Fluffy round* and *Big fluffy*, with long fur on
   the back and long inner-ear fluff. A style sets the ears' height, width, pointiness and cup, and
-  their fur; where the ears sit and how they tilt stay as they are. The sliders below fine-tune it,
-  and *Ear fur* and *Inner ear fluff* set the ears' pile (reset either to use the head's pile). The
+  their fur; where the ears sit and how they tilt (Ears › Placement) stay as they are. The sliders
+  below fine-tune it, and *Ear fur* and *Inner ear fluff* (Ears › Colour & fur) set the ears' pile (reset either to use the head's pile). The
   ear pieces carry that pile on the pattern.
 * **Ear shapes.** Below the styles, an ear shape editor shows both ears flat, as seen from the
   front, with handles to drag: the tip sideways to lean it toward the outer edge or the middle of
@@ -194,7 +228,7 @@ Features (Features tab):
   separate left and right pieces (ear backs, inner ears and ear inserts), and Scale to fit scales
   both. *Matching* goes back to mirrored ears, keeping the ear you were editing.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
-  onto the shoulders, chest and back. It is shaped to the wearer from the Fit tab: from the edge of
+  onto the shoulders, chest and back. It is shaped to the wearer from Fit › Wearer: from the edge of
   the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to
   move). So it goes straight out to the shoulders at the sides, the triangle shape seen from the
   front, and hangs down the chest and back. *Front*, *Back* and *Shoulder length* are measured
@@ -207,7 +241,7 @@ Features (Features tab):
   the head's base colour or its own, and the base pile; the nap points down. The pieces are lettered
   and notched like the head's. The top edge is marked "Sew to the head" (and the head's neck edge
   "sew fur neck here") and the bottom edge "Hem".
-* **Hair.** A hair puff in the Features tab: a patch of long fur sewn on top of the head fur. Pick
+* **Hair.** A hair puff (Hair & neck › Hair): a patch of long fur sewn on top of the head fur. Pick
   a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
   the forehead, a *Mohawk* crest to the back of the head, a swept-back *Pompadour*, or a *Swept*
   fringe that falls to the left or right. A style sets its outline, which way the fur is combed and
@@ -225,10 +259,11 @@ Features (Features tab):
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.
 
-Fur seams (Seams tab):
+Fur seams (Seams tab, and the seam and paint tools on the 3D view):
 
 The fur has its own seams, separate from the foam or printed base. They start out matching the
-base panels; the Seams tab shows them on the head (with flat colours) and lets you change them:
+base panels; the Seams tab and the seam tools show them on the head (with flat colours) and let you
+change them:
 
 * **Move**: click a seam, then drag its handles. Handles in the middle bend the seam; white end
   handles slide along the seam they meet, and seams that end on a moved seam follow it. Moved
@@ -239,11 +274,12 @@ base panels; the Seams tab shows them on the head (with flat colours) and lets y
   when it is close) to split a piece in two, or click the first point again to close a loop into a
   patch, which becomes its own piece. Seams are mirrored onto the other side unless *Both sides* is
   off. Double-click a drawn seam to add a point, or a point to remove it.
-* **Fill colour**: click pieces (markings included) to paint them one colour after another, on
-  one side or both. Together with drawn seams this is how to add colours that the marking shapes
-  do not cover. Outside the Seams tab, clicking a piece opens its colour and pile card instead.
+* **Paint**: click pieces (markings included) to paint them one colour after another, on one side
+  or both, optionally setting their pile too. Together with drawn seams this is how to add colours
+  that the marking shapes do not cover. With the Orbit tool, clicking a piece opens its colour and
+  pile card instead.
 
-The **Check** section grades every fur piece as you edit: how far it has to stretch to lie on the
+Seams › Check grades every fur piece as you edit: how far it has to stretch to lie on the
 head once flattened, and how narrow it is. Faux fur only gives a little, so a piece over 15 % is
 shown red as *Too curved* (with a red dot where it is worst: put a seam through it), 8–15 % is
 yellow (*Snug*: it fits if the fur's stretch runs the right way) and pieces narrower than 14 mm
@@ -258,7 +294,7 @@ This version covers the head and face only.
 
 The app is a static website: everything (the head model, flattening, page layout, PDF and SVG
 output, 3D-print files) runs in the browser, and there is no server. Saved designs are kept in the
-browser's local storage. Use **Export** / **Import** to back a design up or move it to another
+browser's local storage. Use **File › Export** / **File › Import** to back a design up or move it to another
 browser or computer.
 
 Requirements: Node 20+.

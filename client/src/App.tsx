@@ -1,37 +1,89 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Viewport from './components/Viewport'
 import { RenderPanel } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
-import { ColorsPanel, FeaturesPanel, FitPanel, PresetsPanel, ShapePanel } from './components/Panels'
-import { SeamsPanel } from './components/SeamsPanel'
+import { Editor } from './components/Editor'
+import { Icon, type IconName } from './components/Icons'
 import { CHECK_TINT } from './state/seamActions'
-import { useFurCheck } from './hooks/useFurCheck'
+import { furCheckKey, useFurCheck } from './hooks/useFurCheck'
 import type { PieceTint } from './render/paintTexture'
 import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
-import { useStore, type CameraView, type SideTab } from './state/store'
+import { useStore, type CameraView, type Category, type ViewTool } from './state/store'
 import { createDesign, updateDesign } from './state/savedDesigns'
-import { PILE_MAX, PILE_MIN, sanitizeDesign } from './model/design'
+import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
+import type { FitReport } from './model/fit'
+import type { FurCheck } from './pattern/buildPattern'
 import './App.css'
 
-const TABS: { id: SideTab; label: string }[] = [
-  { id: 'presets', label: 'Presets' },
-  { id: 'shape', label: 'Shape' },
-  { id: 'features', label: 'Features' },
-  { id: 'colors', label: 'Colours' },
-  { id: 'seams', label: 'Seams' },
-  { id: 'fit', label: 'Fit' },
-]
-
 const CAMERAS: { id: CameraView; label: string; title?: string }[] = [
-  { id: 'three-quarter', label: '¾' },
+  { id: 'three-quarter', label: '¾', title: 'Three-quarter view' },
   { id: 'front', label: 'Front' },
   { id: 'side', label: 'Side' },
   { id: 'top', label: 'Top' },
   { id: 'back', label: 'Back' },
   { id: 'eyes', label: 'Eyes', title: 'Look out of the head from between the wearer’s eyes (drag to look around)' },
 ]
+
+const TOOLS: { id: ViewTool; label: string; icon: IconName; help: string }[] = [
+  { id: 'orbit', label: 'Orbit', icon: 'orbit', help: 'Drag to turn the head; click a part to edit it' },
+  { id: 'paint', label: 'Paint', icon: 'paint', help: 'Click a fur piece or an ear to fill it with the colour and pile above' },
+  { id: 'draw', label: 'Draw seam', icon: 'draw', help: 'Click to place seam points; click the start or another seam to finish' },
+  { id: 'move', label: 'Move seam', icon: 'move', help: 'Drag seam handles to move them; click a seam to select it' },
+]
+
+/** Close a popup when the pointer goes down outside it or Escape is pressed. */
+function useDismiss(open: boolean, close: () => void) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) close()
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open, close])
+  return ref
+}
+
+function FileMenu({ onImport, onExport, onSaveAsNew }: { onImport: () => void; onExport: () => void; onSaveAsNew: (() => void) | null }) {
+  const [open, setOpen] = useState(false)
+  const ref = useDismiss(open, () => setOpen(false))
+  const run = (f: () => void) => () => {
+    setOpen(false)
+    f()
+  }
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button type="button" className="btn ghost" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        File <Icon name="chevron" size={14} />
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          <button type="button" role="menuitem" onClick={run(onImport)}>
+            Import a design file…
+          </button>
+          <button type="button" role="menuitem" onClick={run(onExport)}>
+            Export the design (.json)
+          </button>
+          {onSaveAsNew && (
+            <button type="button" role="menuitem" onClick={run(onSaveAsNew)}>
+              Save as a new design
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function TopBar() {
   const design = useStore((s) => s.design)
@@ -42,7 +94,6 @@ function TopBar() {
   const redo = useStore((s) => s.redo)
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
-  const randomize = useStore((s) => s.randomize)
   const savedId = useStore((s) => s.savedId)
   const dirty = useStore((s) => s.dirty)
   const markSaved = useStore((s) => s.markSaved)
@@ -90,21 +141,13 @@ function TopBar() {
         </button>
       </nav>
       <div className="spacer" />
-      <button type="button" className="btn ghost" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+      <button type="button" className="btn ghost icon-only" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
         ↶
       </button>
-      <button type="button" className="btn ghost" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+      <button type="button" className="btn ghost icon-only" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
         ↷
       </button>
-      <button type="button" className="btn ghost" onClick={randomize} title="Randomise shape around the current design">
-        🎲
-      </button>
-      <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()} title="Import a design file">
-        Import
-      </button>
-      <button type="button" className="btn ghost" onClick={exportJson} title="Download the design as JSON">
-        Export
-      </button>
+      <FileMenu onImport={() => fileRef.current?.click()} onExport={exportJson} onSaveAsNew={savedId ? () => save(true) : null} />
       <input
         ref={fileRef}
         type="file"
@@ -122,11 +165,6 @@ function TopBar() {
           e.target.value = ''
         }}
       />
-      {savedId && (
-        <button type="button" className="btn ghost" onClick={() => save(true)}>
-          Save as new
-        </button>
-      )}
       <button type="button" className="btn primary" onClick={() => save(false)}>
         Save
       </button>
@@ -134,29 +172,281 @@ function TopBar() {
   )
 }
 
+/** The tools on the 3D view: they work whichever editor tab is open. */
+function ToolPalette() {
+  const tool = useStore((s) => s.tool)
+  const setTool = useStore((s) => s.setTool)
+  return (
+    <div className="tool-palette" role="toolbar" aria-label="Tools" aria-orientation="vertical">
+      {TOOLS.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          className={tool === t.id ? 'active' : ''}
+          aria-pressed={tool === t.id}
+          title={`${t.label}: ${t.help}`}
+          onClick={() => setTool(t.id)}
+        >
+          <Icon name={t.icon} />
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Colours already in the design, for quick picks in the paint bar. */
+function designSwatches(d: Design): string[] {
+  const out: string[] = []
+  const add = (c: string) => {
+    const k = c.toLowerCase()
+    if (!out.includes(k)) out.push(k)
+  }
+  add(d.colors.base)
+  for (const m of d.markings) if (m.enabled) add(m.color)
+  for (const f of d.furLayout.fills) if (f.color) add(f.color)
+  add(d.colors.earOuter)
+  add(d.colors.innerEar)
+  return out.slice(0, 10)
+}
+
+/** Options for the Paint tool: what a click fills a piece with. */
+function PaintBar() {
+  const design = useStore((s) => s.design)
+  const ed = useStore((s) => s.seamEditor)
+  const setSeamEditor = useStore((s) => s.setSeamEditor)
+  const swatches = useMemo(() => designSwatches(design), [design])
+  const pile = ed.fillPile
+  return (
+    <div className="paint-bar" role="toolbar" aria-label="Paint options">
+      <div className="paint-group">
+        <span className="paint-label">Colour</span>
+        <input
+          type="color"
+          value={ed.fillColor}
+          onChange={(e) => setSeamEditor({ fillColor: e.target.value, erase: false })}
+          aria-label="Fill colour"
+          disabled={ed.erase}
+        />
+        <div className="swatches">
+          {swatches.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={`swatch ${!ed.erase && ed.fillColor.toLowerCase() === c ? 'active' : ''}`}
+              style={{ background: c }}
+              title={c}
+              aria-label={`Use ${c}`}
+              onClick={() => setSeamEditor({ fillColor: c, erase: false })}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="paint-group">
+        <span className="paint-label">Pile</span>
+        <div className="seg small">
+          <button type="button" className={pile === null ? 'active' : ''} onClick={() => setSeamEditor({ fillPile: null })} title="Keep the piece’s pile length">
+            Keep
+          </button>
+          <button
+            type="button"
+            className={pile !== null ? 'active' : ''}
+            onClick={() => setSeamEditor({ fillPile: pile ?? design.fur.pile })}
+            title="Set the pile length of the pieces you fill"
+          >
+            Set
+          </button>
+        </div>
+        {pile !== null && (
+          <>
+            <input
+              type="range"
+              min={PILE_MIN}
+              max={PILE_MAX}
+              step={0.5}
+              value={pile}
+              aria-label="Fill pile length"
+              onChange={(e) => setSeamEditor({ fillPile: Number(e.target.value) })}
+            />
+            <span className="paint-value">{Math.round(pile)} mm</span>
+          </>
+        )}
+      </div>
+      <div className="paint-group">
+        <div className="seg small">
+          <button type="button" className={ed.fillMirror ? 'active' : ''} onClick={() => setSeamEditor({ fillMirror: true })} title="Fill the matching piece on the other side too">
+            Both sides
+          </button>
+          <button type="button" className={!ed.fillMirror ? 'active' : ''} onClick={() => setSeamEditor({ fillMirror: false })} title="Fill only the piece you click">
+            One side
+          </button>
+        </div>
+        <button
+          type="button"
+          className={`btn small ${ed.erase ? 'active' : 'ghost'}`}
+          aria-pressed={ed.erase}
+          onClick={() => setSeamEditor({ erase: !ed.erase })}
+          title="Click pieces to take their own colour and pile off again"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  )
+}
+
+type ViewChoice = 'flat' | 'fluffy' | 'realistic' | 'base' | 'baseColors'
+
+function ViewMenu({ locked, printed }: { locked: boolean; printed: boolean }) {
+  const view = useStore((s) => s.view)
+  const setView = useStore((s) => s.setView)
+  const [open, setOpen] = useState(false)
+  const ref = useDismiss(open, () => setOpen(false))
+  const current: ViewChoice =
+    view.mode === 'base' ? (view.baseColors ? 'baseColors' : 'base') : view.realistic ? 'realistic' : view.fluffy ? 'fluffy' : 'flat'
+  const base = printed ? 'Printed base' : 'Foam base'
+  const items: { id: ViewChoice; label: string; help: string; apply: () => void }[] = [
+    { id: 'flat', label: 'Fur colours', help: 'Flat colours with the seams; fastest', apply: () => setView({ mode: 'fur', fluffy: false, realistic: false }) },
+    { id: 'fluffy', label: 'Fluffy fur', help: 'Quick fur pile preview', apply: () => setView({ mode: 'fur', fluffy: true, realistic: false }) },
+    { id: 'realistic', label: 'Realistic fur', help: 'Individual hair strands, refined while the view is still (slow)', apply: () => setView({ mode: 'fur', realistic: true }) },
+    { id: 'base', label: base, help: printed ? 'The 3D printed shell' : 'The foam base and its panels', apply: () => setView({ mode: 'base', baseColors: false }) },
+    { id: 'baseColors', label: `${base} in colour`, help: 'The base painted in the design’s colours: a quick preview without fur', apply: () => setView({ mode: 'base', baseColors: true }) },
+  ]
+  const label = locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button
+        type="button"
+        className="view-menu-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        disabled={locked}
+        title={locked ? 'The seam and paint tools show flat fur colours; pick Orbit to change the view' : 'How the head is drawn'}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="eye" size={16} />
+        {label}
+        <Icon name="chevron" size={14} />
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          {items.map((i) => (
+            <button
+              key={i.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={i.id === current}
+              className={i.id === current ? 'active' : ''}
+              onClick={() => {
+                i.apply()
+                setOpen(false)
+              }}
+            >
+              <span>{i.label}</span>
+              <small>{i.help}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+interface Chip {
+  id: string
+  text: string
+  level: 'warn' | 'bad'
+  title: string
+  go: [Category, string]
+}
+
+const BAD_PIECE: FurCheck['pieces'][number]['status'][] = ['stretch', 'narrow', 'failed']
+
+/** Problems with the design, each pointing at the tab that fixes it. */
+function problemChips(fit: FitReport | null, check: FurCheck | null): Chip[] {
+  const out: Chip[] = []
+  if (fit && fit.status !== 'ok')
+    out.push({
+      id: 'fit',
+      text: fit.status === 'tight' ? 'Fit: tight' : 'Fit: too small',
+      level: fit.status === 'tight' ? 'warn' : 'bad',
+      title: 'The head is close to or inside the wearer’s head; see Fit › Fit check',
+      go: ['fit', 'check'],
+    })
+  if (fit?.vision && fit.vision.status !== 'clear')
+    out.push({
+      id: 'vision',
+      text: fit.vision.status === 'one' ? 'Vision: one eye blocked' : 'Vision: blocked',
+      level: 'warn',
+      title: 'The wearer can’t see straight ahead through the eyes; see Eyes › Vision',
+      go: ['eyes', 'vision'],
+    })
+  if (fit?.fur?.visionBlocked)
+    out.push({ id: 'eyefur', text: 'Fur over the eyes', level: 'warn', title: 'Long fur around the eyes may block the view; see Colour & fur › Base fur', go: ['color', 'base'] })
+  if (check) {
+    const bad = check.pieces.filter((p) => BAD_PIECE.includes(p.status)).length
+    const open = check.dangling.length
+    if (bad || open)
+      out.push({
+        id: 'seams',
+        text: [bad ? `${bad} piece${bad === 1 ? '' : 's'} won’t lie flat` : '', open ? `${open} open seam${open === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
+        level: 'warn',
+        title: 'Some fur pieces stretch too much or are too narrow; see Seams › Check',
+        go: ['seams', 'check'],
+      })
+  }
+  return out
+}
+
+function StatusChips({ fit }: { fit: FitReport | null }) {
+  const setCategory = useStore((s) => s.setCategory)
+  const design = useStore((s) => s.design)
+  const furCheck = useStore((s) => s.furCheck)
+  const check = furCheck.result && furCheck.key === furCheckKey(design) ? furCheck.result : null
+  const chips = problemChips(fit, check)
+  if (!fit) return null
+  const size = `${Math.round(fit.head.width)} × ${Math.round(fit.head.height)} × ${Math.round(fit.head.length)} mm`
+  const furSize = fit.fur ? `with fur ${Math.round(fit.fur.finished.width)} × ${Math.round(fit.fur.finished.height)} × ${Math.round(fit.fur.finished.length)} mm` : ''
+  return (
+    <div className="status-chips">
+      {chips.length === 0 ? (
+        <button type="button" className="chip ok" onClick={() => setCategory('fit', 'check')} title="The head fits the wearer and they can see out">
+          ✓ Fits and sees out
+        </button>
+      ) : (
+        chips.map((c) => (
+          <button key={c.id} type="button" className={`chip ${c.level}`} onClick={() => setCategory(c.go[0], c.go[1])} title={c.title}>
+            {c.level === 'bad' ? '✕' : '!'} {c.text}
+          </button>
+        ))
+      )}
+      <span className="chip-size" title={furSize ? `Finished size ${furSize}` : undefined}>
+        {size}
+      </span>
+    </div>
+  )
+}
+
 function DesignPage() {
   const design = useStore((s) => s.design)
-  const tab = useStore((s) => s.tab)
-  const setTab = useStore((s) => s.setTab)
+  const category = useStore((s) => s.category)
+  const tool = useStore((s) => s.tool)
   const view = useStore((s) => s.view)
   const cameraView = useStore((s) => s.camera.view)
   const setView = useStore((s) => s.setView)
-  const furPile = design.fur.pile
-  const setFur = useStore((s) => s.setFur)
-  const checkpoint = useStore((s) => s.checkpoint)
   const setCamera = useStore((s) => s.setCamera)
   const setPage = useStore((s) => s.setPage)
   const printed = design.features.baseType === 'printed'
-  // The seam editor works on the flat fur colours.
-  const seamMode = tab === 'seams'
+  // The seam and paint tools work on the flat fur colours; the Seams tab shows them too.
+  const seamMode = tool !== 'orbit' || category === 'seams'
   const paintMode = view.mode === 'fur' || seamMode ? 'fur' : printed ? 'printed' : 'foam'
   const furry = !seamMode && view.mode === 'fur' && (view.fluffy || view.realistic)
   useFurCheck(seamMode)
   const furCheck = useStore((s) => s.furCheck.result)
   const showCheck = useStore((s) => s.seamEditor.showCheck)
-  const seamTool = useStore((s) => s.seamEditor.tool)
   const tint = useMemo<PieceTint | null>(() => {
-    if (!seamMode || !showCheck || !furCheck) return null
+    // painting shows the real colours, without the stretch check's tint
+    if (!seamMode || tool === 'paint' || !showCheck || !furCheck) return null
     const m: PieceTint = new Map()
     for (const p of furCheck.pieces) {
       const c = CHECK_TINT[p.status]
@@ -165,7 +455,7 @@ function DesignPage() {
       if (p.pair) m.set(p.key.replace('-L', '-R'), c)
     }
     return m
-  }, [seamMode, showCheck, furCheck])
+  }, [seamMode, tool, showCheck, furCheck])
   // The base in the design's colours (no fur): a quick look at the finished colours on the base's panels.
   const baseColors = !seamMode && view.mode === 'base' && view.baseColors
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
@@ -175,27 +465,11 @@ function DesignPage() {
     tint,
     baseColors,
   )
+  const toolHelp = TOOLS.find((t) => t.id === tool)!
 
   return (
     <div className="design-page">
-      <aside className="sidebar">
-        <div className="tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-              {t.label}
-              {t.id === 'fit' && fit && fit.status !== 'ok' && <span className={`dot ${fit.status}`} />}
-            </button>
-          ))}
-        </div>
-        <div className="sidebar-scroll">
-          {tab === 'presets' && <PresetsPanel />}
-          {tab === 'shape' && <ShapePanel />}
-          {tab === 'features' && <FeaturesPanel />}
-          {tab === 'colors' && <ColorsPanel regions={regions} />}
-          {tab === 'seams' && <SeamsPanel model={scene.model} regions={regions} />}
-          {tab === 'fit' && <FitPanel fit={fit} />}
-        </div>
-      </aside>
+      <Editor model={scene.model} regions={regions} fit={fit} />
       <main className="viewport">
         <Viewport
           scene={scene}
@@ -211,97 +485,44 @@ function DesignPage() {
           vision={fit?.vision ?? null}
           regions={regions}
         />
-        {seamMode && (
-          <div className="seam-mode-badge">
-            Editing fur seams · {seamTool === 'draw' ? 'click to place points, drag to orbit' : seamTool === 'fill' ? 'click a piece to fill it' : 'drag handles to move seams'}
-          </div>
-        )}
         <div className="view-toolbar">
-          {!seamMode && (
-            <div className="seg">
-              <button type="button" className={view.mode === 'fur' ? 'active' : ''} onClick={() => setView({ mode: 'fur' })}>
-                Fur
-              </button>
-              <button type="button" className={view.mode === 'base' ? 'active' : ''} onClick={() => setView({ mode: 'base' })}>
-                {printed ? 'Printed base' : 'Foam base'}
-              </button>
-            </div>
-          )}
-          {view.mode === 'base' && !seamMode && (
-            <div className="seg">
-              <button
-                type="button"
-                className={view.baseColors ? 'active' : ''}
-                onClick={() => setView({ baseColors: !view.baseColors })}
-                title="Paint the base in the design’s colours, with the eyes, nose and ears: a quick preview without fur"
-              >
-                Colours
-              </button>
-            </div>
-          )}
-          {view.mode === 'fur' && !seamMode && (
-            <div className="seg">
-              <button
-                type="button"
-                className={view.fluffy && !view.realistic ? 'active' : ''}
-                onClick={() => setView({ fluffy: view.realistic ? true : !view.fluffy, realistic: false })}
-                title="Quick fur pile preview"
-              >
-                Fluffy
-              </button>
-              <button
-                type="button"
-                className={view.realistic ? 'active' : ''}
-                onClick={() => setView({ realistic: !view.realistic })}
-                title="Individual hair strands, refined while the view is still (slow)"
-              >
-                Realistic
-              </button>
-              {furry && (
-                <label className="pile-control" title="Base fur pile length (saved with the design; markings can differ in the Colours tab)">
-                  <span>Pile</span>
-                  <input
-                    type="range"
-                    min={PILE_MIN}
-                    max={PILE_MAX}
-                    step={0.5}
-                    value={furPile}
-                    onPointerDown={checkpoint}
-                    onKeyDown={checkpoint}
-                    onChange={(e) => setFur({ pile: Number(e.target.value) })}
-                  />
-                  <span className="jaw-value">{Math.round(furPile)} mm</span>
-                </label>
-              )}
-            </div>
-          )}
-          {!seamMode && (
-            <div className="seg">
-              <button
-                type="button"
-                className={view.showSeams && !furry ? 'active' : ''}
-                disabled={furry}
-                title={furry ? 'Seams are hidden under the fur; turn off Fluffy to see them' : undefined}
-                onClick={() => setView({ showSeams: !view.showSeams })}
-              >
-                Seams
-              </button>
-              <button type="button" className={view.showWearer ? 'active' : ''} onClick={() => setView({ showWearer: !view.showWearer })}>
-                Wearer
-              </button>
-              <button type="button" className={view.wireframe ? 'active' : ''} onClick={() => setView({ wireframe: !view.wireframe })}>
-                Wire
-              </button>
-            </div>
-          )}
-          <div className="seg">
+          <ViewMenu locked={seamMode} printed={printed} />
+          <div className="seg" role="group" aria-label="Show">
+            <span className="seg-label">Show</span>
+            <button
+              type="button"
+              className={seamMode || (view.showSeams && !furry) ? 'active' : ''}
+              aria-pressed={seamMode || (view.showSeams && !furry)}
+              disabled={furry || seamMode}
+              title={furry ? 'Seams are hidden under the fur; pick Fur colours to see them' : 'Show the seams'}
+              onClick={() => setView({ showSeams: !view.showSeams })}
+            >
+              Seams
+            </button>
+            <button
+              type="button"
+              className={view.showWearer ? 'active' : ''}
+              aria-pressed={view.showWearer}
+              title="Show the wearer’s head inside"
+              onClick={() => setView({ showWearer: !view.showWearer })}
+            >
+              Wearer
+            </button>
+            <button type="button" className={view.wireframe ? 'active' : ''} aria-pressed={view.wireframe} title="Show the mesh" onClick={() => setView({ wireframe: !view.wireframe })}>
+              Wire
+            </button>
+          </div>
+          <div className="seg" role="group" aria-label="Camera">
             {CAMERAS.map((c) => (
-              <button key={c.id} type="button" title={c.title} onClick={() => setCamera(c.id)}>
+              <button key={c.id} type="button" title={c.title} className={cameraView === c.id ? 'active' : ''} onClick={() => setCamera(c.id)}>
                 {c.label}
               </button>
             ))}
           </div>
         </div>
+        <ToolPalette />
+        {tool === 'paint' && <PaintBar />}
+        {seamMode && <div className="tool-hint">{tool === 'orbit' ? 'Drag to turn the head. Pick a tool on the left to change the seams or paint pieces.' : toolHelp.help}</div>}
         {!seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
         {!seamMode && view.mode === 'fur' && !view.showWearer && cameraView !== 'eyes' && (
           <PickCard regions={regions} below={view.realistic && !view.wireframe} />
@@ -313,16 +534,7 @@ function DesignPage() {
             <span className="jaw-value">{Math.round(view.jawOpen)}°</span>
           </label>
         )}
-        {fit && (
-          <div className={`fit-badge ${fit.status}`} onClick={() => setTab('fit')} role="button" tabIndex={0}>
-            {fit.status === 'ok' ? 'Fit OK' : fit.status === 'tight' ? 'Fit: tight' : 'Fit: too small'} · {Math.round(fit.head.width)} × {Math.round(fit.head.height)} ×{' '}
-            {Math.round(fit.head.length)} mm
-            {fit.fur && (
-              <span className="muted"> · with fur {Math.round(fit.fur.finished.width)} × {Math.round(fit.fur.finished.height)} × {Math.round(fit.fur.finished.length)}</span>
-            )}
-            {fit.fur?.visionBlocked && <span title="Fur around the eyes may block the view"> · ⚠ eye fur</span>}
-          </div>
-        )}
+        <StatusChips fit={fit} />
         <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
           Make pattern →
         </button>

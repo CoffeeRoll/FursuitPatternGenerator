@@ -7,7 +7,7 @@ import { pointInPoly, type HeadRegions, type Region } from '../model/regions'
 import type { Ring } from 'polygon-clipping'
 import { regionPile } from '../model/fur'
 import { defaultScope, eyePartAt, findPiece, type PickScope, type PickTarget } from '../model/picking'
-import { useStore } from '../state/store'
+import { PICK_CATEGORY, useStore } from '../state/store'
 import type { Vec3 } from '../geometry/vec'
 
 /** Pointer travel (px) above which a press is an orbit drag, not a click. */
@@ -83,6 +83,9 @@ export function PiecePicker({ regions }: { regions: HeadRegions | null }) {
         scope = prev?.target.kind === 'piece' && prev.scope === 'base' && r && !r.marking ? 'base' : r ? defaultScope(r) : null
       }
       st.setPick({ target, scope })
+      // open the editor tab for that part of the head (fur pieces keep the current tab)
+      const tab = PICK_CATEGORY[target.kind]
+      if (tab && st.category !== tab[0]) st.setCategory(tab[0], tab[1])
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') useStore.getState().setPick(null)
