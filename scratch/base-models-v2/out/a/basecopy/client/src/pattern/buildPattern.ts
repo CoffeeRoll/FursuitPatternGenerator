@@ -1,0 +1,1828 @@
+import polylabel from 'polylabel'
+import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
+import { earParamsFor, earsDiffer, type Design, type Marking } from '../model/design'
+import { earTipFor } from '../render/featureGeometry'
+import type { HeadModel } from '../model/headModel'
+import { designHead } from '../model/designHead'
+import { EarModel } from '../model/earModel'
+import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
+import { buildMouth } from '../model/mouth'
+import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
+import { mouthPieces, type FlatPiece } from './mouthPieces'
+import { buildSkirt, skirtPanels } from '../model/neckSkirt'
+import { HairModel } from '../model/hair'
+import { CheekFluffModel } from '../model/cheekFluff'
+import { flattenMesh, type FlattenResult } from './flatten'
+import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
+import { colorName } from './colorNames'
+import { RHO_HOLE, RHO_PLATE, SOCKET_SEGMENTS, eyeFrameToWorld, eyeOutlineXY } from '../model/followMe'
+import { HEAD_FUR_FLOW, pileText, regionPile } from '../model/fur'
+
+export type PieceGroup = 'fur' | 'foam' | 'template'
+
+export interface PatternPoint {
+  x: number
+  y: number
+}
+
+export interface PatternNotch extends PatternPoint {
+  /** Outward unit normal (away from the piece material). */
+  nx: number
+  ny: number
+}
+
+export interface PatternLabel extends PatternPoint {
+  text: string
+  size: number
+}
+
+export interface PatternPiece {
+  id: string
+  name: string
+  group: PieceGroup
+  material: string
+  color: string
+  colorName: string
+  quantity: number
+  mirrored: boolean
+  seamAllowance: number
+  /** Seam (stitch) line, counter-clockwise, millimetres, y up. */
+  outline: [number, number][]
+  /** Openings inside the piece (clockwise). */
+  holes: [number, number][][]
+  notches: PatternNotch[]
+  labels: PatternLabel[]
+  arrow: { x: number; y: number; dx: number; dy: number; length: number } | null
+  /** Thin reference lines (iris, lip line, centre line), not cut. */
+  guides: [number, number][][]
+  anchor: [number, number]
+  info: string[]
+  stats: { area: number; meanStretch: number; maxStretch: number }
+}
+
+/** Angled cut for a foam seam, in degrees from square, per edge. */
+export interface SeamBevel {
+  min: number
+  max: number
+  /** An inside (concave) corner: the inside face of the foam is the larger one. */
+  inside: boolean
+}
+
+export interface SeamInfo {
+  group: PieceGroup
+  label: string
+  /** The two pieces' names. */
+  a: string
+  b: string
+  /** The two pieces' ids (a mirror pair's other side has its piece's id). */
+  ids?: [string, string]
+  length: number
+  bevel?: SeamBevel
+}
+
+/**
+ * A pattern piece's place on the finished head (head coordinates, mm), for pictures of the
+ * build: its triangles, and whether the piece is cut as a mirror pair, so a mirrored copy goes
+ * on the other side too.
+ */
+export interface PieceShape {
+  id: string
+  positions: Float32Array
+  indices: Uint32Array
+  mirror: boolean
+}
+
+export interface PatternResult {
+  pieces: PatternPiece[]
+  /** Where each piece sits on the head (pieces drawn straight in 2D, like the mouth's, have none). */
+  shapes?: PieceShape[]
+  seams: SeamInfo[]
+  warnings: string[]
+  dimensions: { width: number; height: number; length: number }
+  /** Foam thickness (mm) the foam pieces were made for, when there are any. */
+  foamThickness?: number
+  millis: number
+  /**
+   * Nap direction of the sewn fur on the head, for the 3D preview (only with
+   * options.flow). Nine numbers per triangle: u0 v0 u1 v1 u2 v2 in head
+   * parameter space, then the unit 3D direction the piece's arrow points to.
+   */
+  flow?: Float32Array
+}
+
+export interface PatternOptions {
+  seamAllowance: number
+  quality: 'draft' | 'normal' | 'fine'
+  /** Split head pieces whose stretch exceeds this fraction into two (0 = off). */
+  autoSplit?: number
+  /** Also return the fur nap per head triangle (see PatternResult.flow). */
+  flow?: boolean
+  /** Return only the flow: skip ears, foam, templates, seams and layout. */
+  flowOnly?: boolean
+}
+
+export const DEFAULT_PATTERN_OPTIONS: PatternOptions = { seamAllowance: 6.35, quality: 'normal', autoSplit: 0.12 }
+
+// ---------------------------------------------------------------------------
+
+interface Work {
+  key: string
+  baseKey: string
+  group: PieceGroup
+  surfaceId: string
+  name: string
+  material: string
+  color: string
+  quantity: number
+  mirrored: boolean
+  seamAllowance: number
+  pm: PieceMesh
+  flat: FlattenResult
+  ringPos: Vec3[][]
+  furDir: ((p: Vec3) => Vec3) | null
+  opening: (u: number, v: number) => string
+  side: Side
+  panelId?: string
+  /** Moving jaw: the piece is on the lower jaw. */
+  lowerJaw?: boolean
+  /** Reference lines in the surface's parameter space, mapped onto the flat piece. */
+  guidesParam?: [number, number][][]
+  /** Optional text printed along each of guidesParam's lines. */
+  guideNames?: string[]
+  extraInfo?: string[]
+  /** Fur pile (mm), printed on the piece. */
+  pile?: number
+}
+
+interface Ghost {
+  key: string
+  baseKey: string
+  surfaceId: string
+  group: PieceGroup
+  name: string
+  rings: Vec3[][]
+}
+
+/** Prefix for the pseudo-neighbour of an edge that is cut open (e.g. the lip line). */
+const CUT = '\u0000cut:'
+
+/** Shared seam runs shorter than this (mm) get no letter or notches. */
+const MIN_LETTERED_SEAM = 15
+
+const QUALITY = {
+  draft: { boundary: 6, interior: 12, arap: 15 },
+  normal: { boundary: 4, interior: 8, arap: 25 },
+  fine: { boundary: 3, interior: 6, arap: 40 },
+}
+
+function headSurface(model: HeadModel): ParamSurface {
+  return { eval: (u, v) => model.evalUV(u, v), orientation: 1 }
+}
+
+/**
+ * The middle of the foam wall: the head surface is the outside of the foam, so
+ * this lies half the foam thickness inside it. Bent foam keeps its length along
+ * the middle (the outside stretches, the inside squashes), so foam pieces are
+ * flattened from here.
+ */
+function foamMidSurface(model: HeadModel, thickness: number): ParamSurface {
+  const h = thickness / 2
+  return {
+    eval: (u, v) => {
+      const z = model.zOfV(v)
+      const p = model.point(z, u)
+      const n = model.normal(z, u)
+      return [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h]
+    },
+    orientation: 1,
+  }
+}
+
+/** Foam thickness as millimetres and the nearest sixteenth of an inch when it is one. */
+export function foamThicknessText(mm: number): string {
+  const sixteenths = Math.round((mm / 25.4) * 16)
+  const g = (a: number, b: number): number => (b ? g(b, a % b) : a)
+  const metric = `${Number(mm.toFixed(1))} mm`
+  if (!sixteenths || Math.abs((sixteenths * 25.4) / 16 - mm) > 0.25) return `${metric} (${(mm / 25.4).toFixed(2)}")`
+  const whole = Math.floor(sixteenths / 16)
+  const rest = sixteenths % 16
+  const d = g(rest, 16) || 1
+  const frac = rest ? `${rest / d}/${16 / d}` : ''
+  return `${metric} (${whole ? `${whole}${frac ? ' ' + frac : ''}` : frac}")`
+}
+
+export function bevelText(b: SeamBevel): string {
+  const min = Math.round(b.min)
+  const max = Math.round(b.max)
+  const angle = min === max ? `${max}°` : min === 0 ? `up to ${max}°` : `${min}-${max}°`
+  return `bevel ${angle}${b.inside ? ' in' : ''}`
+}
+
+/** Bevels are rounded to this many degrees and left out below it. */
+const BEVEL_STEP = 5
+
+/**
+ * How much a foam seam has to turn the corner by itself. Foam bends smoothly
+ * over distances well beyond its thickness, but not around a tight fillet or a
+ * crease. Across the seam, compare the turn of the surface over the short span
+ * [-D, D] with what the curvature just beside it ([-2D, -D] and [D, 2D]) would
+ * give; the excess is the corner the two edges have to make. Each edge is cut
+ * at half of it.
+ */
+function measureBevel(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): SeamBevel | undefined {
+  const D = Math.max(8, 1.5 * thickness)
+  const angle = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))))
+  const walk = (start: { z: number; theta: number }, dir: Vec3, dist: number) => {
+    let param = start
+    let d = dir
+    const step = 3
+    for (let s = 0; s < dist - 1e-6; s += step) {
+      const len = Math.min(step, dist - s)
+      const p = model.point(param.z, param.theta)
+      const n = model.normal(param.z, param.theta)
+      d = normalize(tangentProject(d, n), d)
+      param = model.project([p[0] + d[0] * len, p[1] + d[1] * len, p[2] + d[2] * len], param, 6)
+    }
+    return { param, n: model.normal(param.z, param.theta) }
+  }
+  const creases: number[] = []
+  let inside = 0
+  for (const sm of samples) {
+    const start = { z: model.zOfV(sm.v), theta: sm.u }
+    const n0 = model.normal(start.z, start.theta)
+    const across = normalize(cross(sm.along, n0), [0, 1, 0])
+    const back: Vec3 = [-across[0], -across[1], -across[2]]
+    const p1 = walk(start, across, D)
+    const p2 = walk(p1.param, across, D)
+    const m1 = walk(start, back, D)
+    const m2 = walk(m1.param, back, D)
+    const middle = angle(m1.n, p1.n)
+    const beside = angle(m2.n, m1.n) + angle(p1.n, p2.n)
+    creases.push(Math.max(0, middle - beside))
+    // Normals that turn toward each other across the seam make an inside corner.
+    if (dot(sub(p1.n, m1.n), across) < 0) inside++
+  }
+  if (!creases.length) return undefined
+  creases.sort((a, b) => a - b)
+  const at = (q: number) => creases[Math.min(creases.length - 1, Math.floor(q * creases.length))]
+  const toBevel = (crease: number) => Math.round((crease * 90) / Math.PI / BEVEL_STEP) * BEVEL_STEP // half, in degrees
+  const max = toBevel(at(0.8))
+  // A seam is beveled when most of it turns a real corner (10° or more), or a good part of it a sharp one.
+  if (toBevel(at(0.5)) < BEVEL_STEP && max < 2 * BEVEL_STEP) return undefined
+  return { min: toBevel(at(0.2)), max, inside: inside * 2 > samples.length }
+}
+
+function tangentProject(d: Vec3, n: Vec3): Vec3 {
+  const k = dot(d, n)
+  return [d[0] - n[0] * k, d[1] - n[1] * k, d[2] - n[2] * k]
+}
+
+function minDistToRing(u: number, v: number, ring: Ring): number {
+  let best = Infinity
+  for (const [a, b] of ring) {
+    const d = Math.hypot(a - u, b - v)
+    if (d < best) best = d
+  }
+  return best
+}
+
+/** 2D direction field from a 3D field, averaged over the flattened triangles. */
+function averageDirection2D(work: Work): [number, number] | null {
+  if (!work.furDir) return null
+  const { positions, triangles } = work.pm.mesh
+  const uv = work.flat.uv
+  let sx = 0
+  let sy = 0
+  for (const [i, j, k] of triangles) {
+    const P0 = positions[i]
+    const E1 = sub(positions[j], P0)
+    const E2 = sub(positions[k], P0)
+    const n = normalize(cross(E1, E2))
+    const c: Vec3 = [
+      (P0[0] + positions[j][0] + positions[k][0]) / 3,
+      (P0[1] + positions[j][1] + positions[k][1]) / 3,
+      (P0[2] + positions[j][2] + positions[k][2]) / 3,
+    ]
+    const d = tangentProject(work.furDir(c), n)
+    // Solve d = a E1 + b E2 (least squares)
+    const g11 = dot(E1, E1)
+    const g12 = dot(E1, E2)
+    const g22 = dot(E2, E2)
+    const r1 = dot(d, E1)
+    const r2 = dot(d, E2)
+    const det = g11 * g22 - g12 * g12
+    if (Math.abs(det) < 1e-12) continue
+    const a = (r1 * g22 - r2 * g12) / det
+    const b = (g11 * r2 - g12 * r1) / det
+    const area = Math.sqrt(det) / 2
+    const dx = a * (uv[2 * j] - uv[2 * i]) + b * (uv[2 * k] - uv[2 * i])
+    const dy = a * (uv[2 * j + 1] - uv[2 * i + 1]) + b * (uv[2 * k + 1] - uv[2 * i + 1])
+    const l = Math.hypot(dx, dy)
+    if (l < 1e-9) continue
+    sx += (dx / l) * area
+    sy += (dy / l) * area
+  }
+  const l = Math.hypot(sx, sy)
+  return l > 1e-9 ? [sx / l, sy / l] : null
+}
+
+function signedArea2(pts: [number, number][]): number {
+  let a = 0
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i]
+    const q = pts[(i + 1) % pts.length]
+    a += p[0] * q[1] - q[0] * p[1]
+  }
+  return a / 2
+}
+
+function percentile(values: Float64Array, weights: number[], q: number): number {
+  const idx = Array.from(values.keys()).sort((a, b) => values[a] - values[b])
+  const total = weights.reduce((s, w) => s + w, 0)
+  let acc = 0
+  for (const i of idx) {
+    acc += weights[i] ?? 0
+    if (acc >= q * total) return values[i]
+  }
+  return values[idx[idx.length - 1]] ?? 0
+}
+
+/** 97th-percentile (by area) stretch of a flattened piece. */
+function stretchOf(pm: PieceMesh, flat: FlattenResult): number {
+  return percentile(flat.triStretch, triangleAreas(pm), 0.97)
+}
+
+function triangleAreas(pm: PieceMesh): number[] {
+  const P = pm.mesh.positions
+  return pm.mesh.triangles.map(([i, j, k]) => 0.5 * Math.hypot(...cross(sub(P[j], P[i]), sub(P[k], P[i]))))
+}
+
+function meshArea(pm: PieceMesh): number {
+  return triangleAreas(pm).reduce((a, b) => a + b, 0)
+}
+
+/** Area-and-stretch weighted centre (parameter space) of the most stretched triangles. */
+function stretchHotspot(pm: PieceMesh, flat: FlattenResult): [number, number] {
+  const st = flat.triStretch
+  const sorted = Array.from(st).sort((a, b) => a - b)
+  const thr = sorted[Math.floor(sorted.length * 0.8)] ?? 0
+  const areas = triangleAreas(pm)
+  let su = 0
+  let sv = 0
+  let sw = 0
+  pm.mesh.triangles.forEach(([i, j, k], t) => {
+    if (st[t] < thr) return
+    const w = areas[t] * st[t]
+    su += ((pm.param[i][0] + pm.param[j][0] + pm.param[k][0]) / 3) * w
+    sv += ((pm.param[i][1] + pm.param[j][1] + pm.param[k][1]) / 3) * w
+    sw += w
+  })
+  return sw > 0 ? [su / sw, sv / sw] : paramCentroid(pm)
+}
+
+function paramCentroid(pm: PieceMesh): [number, number] {
+  const areas = triangleAreas(pm)
+  let su = 0
+  let sv = 0
+  let sw = 0
+  pm.mesh.triangles.forEach(([i, j, k], t) => {
+    su += ((pm.param[i][0] + pm.param[j][0] + pm.param[k][0]) / 3) * areas[t]
+    sv += ((pm.param[i][1] + pm.param[j][1] + pm.param[k][1]) / 3) * areas[t]
+    sw += areas[t]
+  })
+  return sw > 0 ? [su / sw, sv / sw] : [0, 0]
+}
+
+function polyCentroid(poly: Polygon): [number, number] {
+  const r = poly[0]
+  let cx = 0
+  let cy = 0
+  for (const [u, v] of r) {
+    cx += u
+    cy += v
+  }
+  return [cx / r.length, cy / r.length]
+}
+
+/** Split a parameter-space polygon along u = c or v = c. */
+function splitPoly(poly: Polygon, axis: 'u' | 'v', c: number): Polygon[] {
+  const big = 10
+  const lo: MultiPolygon =
+    axis === 'u'
+      ? [[[[-big, -big], [c, -big], [c, big], [-big, big], [-big, -big]]]]
+      : [[[[-big, -big], [big, -big], [big, c], [-big, c], [-big, -big]]]]
+  const hi: MultiPolygon =
+    axis === 'u'
+      ? [[[[c, -big], [big, -big], [big, big], [c, big], [c, -big]]]]
+      : [[[[-big, c], [big, c], [big, big], [-big, big], [-big, c]]]]
+  try {
+    const a = polygonClipping.intersection([poly], lo)
+    const b = polygonClipping.intersection([poly], hi)
+    return [...a, ...b]
+  } catch {
+    return []
+  }
+}
+
+function mirrorMulti(g: MultiPolygon): MultiPolygon {
+  return g.map((p) => mirrorPoly(p))
+}
+
+function multiArea(g: MultiPolygon): number {
+  let a = 0
+  for (const poly of g) {
+    a += Math.abs(ringArea(poly[0]))
+    for (let i = 1; i < poly.length; i++) a -= Math.abs(ringArea(poly[i]))
+  }
+  return a
+}
+
+/** True when two parameter-space regions cover the same area (within a tiny tolerance). */
+function sameGeom(a: MultiPolygon, b: MultiPolygon): boolean {
+  try {
+    const x = polygonClipping.xor(a, b)
+    return multiArea(x) < 1e-6 + 1e-4 * Math.max(multiArea(a), multiArea(b))
+  } catch {
+    return false
+  }
+}
+
+/** Map a point in a piece's parameter space onto its flattened mesh (barycentric). */
+function paramToFlat(w: { pm: PieceMesh; flat: FlattenResult }, u: number, v: number): [number, number] | null {
+  const P = w.pm.param
+  const uv = w.flat.uv
+  let best: [number, number] | null = null
+  let bestOut = Infinity
+  for (const [i, j, k] of w.pm.mesh.triangles) {
+    const [x1, y1] = P[i]
+    const [x2, y2] = P[j]
+    const [x3, y3] = P[k]
+    const det = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+    if (Math.abs(det) < 1e-18) continue
+    const a = ((y2 - y3) * (u - x3) + (x3 - x2) * (v - y3)) / det
+    const b = ((y3 - y1) * (u - x3) + (x1 - x3) * (v - y3)) / det
+    const c = 1 - a - b
+    const out = Math.max(0, -a) + Math.max(0, -b) + Math.max(0, -c)
+    if (out < bestOut) {
+      bestOut = out
+      best = [a * uv[2 * i] + b * uv[2 * j] + c * uv[2 * k], a * uv[2 * i + 1] + b * uv[2 * j + 1] + c * uv[2 * k + 1]]
+      if (out === 0) break
+    }
+  }
+  return bestOut < 0.05 ? best : null
+}
+
+// ---------------------------------------------------------------------------
+
+class SegmentIndex {
+  private cells = new Map<string, { key: string; a: Vec3; b: Vec3 }[]>()
+  private cell: number
+  constructor(cell = 6) {
+    this.cell = cell
+  }
+  private k(x: number, y: number, z: number) {
+    return `${Math.floor(x / this.cell)},${Math.floor(y / this.cell)},${Math.floor(z / this.cell)}`
+  }
+  add(key: string, a: Vec3, b: Vec3) {
+    const m: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+    const id = this.k(m[0], m[1], m[2])
+    let list = this.cells.get(id)
+    if (!list) this.cells.set(id, (list = []))
+    list.push({ key, a, b })
+  }
+  /** Closest other-piece segment to point p. */
+  nearest(p: Vec3, exclude: string, maxDist: number): string | null {
+    const cx = Math.floor(p[0] / this.cell)
+    const cy = Math.floor(p[1] / this.cell)
+    const cz = Math.floor(p[2] / this.cell)
+    let best: string | null = null
+    let bestD = maxDist
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const list = this.cells.get(`${cx + dx},${cy + dy},${cz + dz}`)
+          if (!list) continue
+          for (const s of list) {
+            if (s.key === exclude) continue
+            const d = pointSegDist(p, s.a, s.b)
+            if (d < bestD) {
+              bestD = d
+              best = s.key
+            }
+          }
+        }
+    return best
+  }
+}
+
+function pointSegDist(p: Vec3, a: Vec3, b: Vec3): number {
+  const ab = sub(b, a)
+  const ap = sub(p, a)
+  const l2 = dot(ab, ab)
+  const t = l2 > 1e-12 ? Math.max(0, Math.min(1, dot(ap, ab) / l2)) : 0
+  return Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t)
+}
+
+// ---------------------------------------------------------------------------
+
+export function buildPattern(design: Design, options: PatternOptions = DEFAULT_PATTERN_OPTIONS): PatternResult {
+  const t0 = performance.now()
+  const q = QUALITY[options.quality]
+  const model = designHead(design)
+  const regions = buildRegions(model, design)
+  // The ear pieces' base edge follows the head's curve where it is sewn on. The right ear is
+  // built in the left ear's frame (from its own shape when it has one) and mirrored.
+  const ear = new EarModel(earParamsFor(design, 'left')).fitTo(model)
+  const ownRightEar = earsDiffer(design)
+  const earR = ownRightEar ? new EarModel(earParamsFor(design, 'right')).fitTo(model) : ear
+  const warnings: string[] = []
+  const hs = headSurface(model)
+
+  const headOpening = makeHeadOpeningClassifier(regions, design.skirt.enabled)
+  const works: Work[] = []
+  const ghosts: Ghost[] = []
+
+  const flatten = (
+    surface: ParamSurface,
+    poly: Polygon,
+  ): { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null => {
+    try {
+      const pm = meshPolygon(surface, poly, { boundary: q.boundary, interior: q.interior })
+      if (pm.mesh.triangles.length < 4 || !pm.rings.length) return null
+      const flat = flattenMesh(pm.mesh, pm.rings[0], q.arap)
+      const ringPos = pm.rings.map((r) => r.map((i) => pm.mesh.positions[i]))
+      return { pm, flat, ringPos }
+    } catch (e) {
+      warnings.push(`Could not flatten a piece: ${(e as Error).message}`)
+      return null
+    }
+  }
+
+  // ---- automatic splitting of pieces that would need too much stretch
+  const autoSplit = options.autoSplit ?? 0
+  const draftQ = QUALITY.draft
+  const quickStretch = (surface: ParamSurface, poly: Polygon): number | null => {
+    try {
+      const pm = meshPolygon(surface, poly, { boundary: draftQ.boundary, interior: draftQ.interior })
+      if (pm.mesh.triangles.length < 4 || !pm.rings.length) return null
+      const flat = flattenMesh(pm.mesh, pm.rings[0], draftQ.arap)
+      return stretchOf(pm, flat)
+    } catch {
+      return null
+    }
+  }
+  type Piece = { poly: Polygon; res: NonNullable<ReturnType<typeof flatten>>; tags: string[] }
+  const flattenWithSplits = (surface: ParamSurface, poly: Polygon, depth = 0): Piece[] => {
+    const res = flatten(surface, poly)
+    if (!res) return []
+    const st = stretchOf(res.pm, res.flat)
+    const area = meshArea(res.pm)
+    if (!autoSplit || st <= autoSplit || depth >= 2 || area < 1500) return [{ poly, res, tags: [] }]
+    // Hot spot: where the stretch is worst, in parameter space.
+    const [hu, hv] = stretchHotspot(res.pm, res.flat)
+    const [cu, cv] = paramCentroid(res.pm)
+    let best: { parts: Polygon[]; score: number; axis: 'u' | 'v' } | null = null
+    for (const axis of ['u', 'v'] as const) {
+      for (const c of axis === 'u' ? [hu, cu] : [hv, cv]) {
+        const parts = splitPoly(poly, axis, c)
+        if (parts.length < 2) continue
+        const areas = parts.map((q) => Math.abs(ringArea(q[0])))
+        const total = areas.reduce((a, b) => a + b, 0)
+        if (Math.min(...areas) < 0.15 * total) continue
+        let score = 0
+        for (const q of parts) {
+          const st2 = quickStretch(surface, q)
+          if (st2 === null) {
+            score = Infinity
+            break
+          }
+          score = Math.max(score, st2)
+        }
+        if (!best || score < best.score) best = { parts, score, axis }
+      }
+    }
+    if (!best || best.score > st * 0.75) return [{ poly, res, tags: [] }]
+    const ordered = best.parts
+      .map((q) => ({ q, c: polyCentroid(q) }))
+      .sort((a, b) => (best!.axis === 'u' ? Math.abs(a.c[0]) - Math.abs(b.c[0]) : a.c[1] - b.c[1]))
+    const names = best.axis === 'u' ? ['upper', 'lower', 'lowest'] : ['front', 'back', 'rear']
+    const out: Piece[] = []
+    ordered.forEach(({ q }, i) => {
+      for (const sub of flattenWithSplits(surface, q, depth + 1)) out.push({ ...sub, tags: [names[i] ?? `${i + 1}`, ...sub.tags] })
+    })
+    splitCount++
+    return out
+  }
+  let splitCount = 0
+
+  // ---- left/right pairing: a right-hand region that is the mirror image of a
+  // left-hand one is cut as a mirrored pair; anything else gets its own piece.
+  const mirrorTwin = (list: Region[], r: Region): Region | undefined => {
+    const want = r.side === 'L' ? 'R' : 'L'
+    const mirrored = mirrorMulti(r.geom)
+    return list.find(
+      (q) =>
+        q.side === want &&
+        q.panelId === r.panelId &&
+        (q.marking?.id ?? '') === (r.marking?.id ?? '') &&
+        (q.fill?.id ?? '') === (r.fill?.id ?? '') &&
+        q.color === r.color &&
+        sameGeom(mirrored, q.geom),
+    )
+  }
+
+  const foamT = design.params.foamThickness
+  const addHeadRegions = (list: Region[], group: PieceGroup) => {
+    const surface = group === 'foam' ? foamMidSurface(model, foamT) : hs
+    list.forEach((r, ri) => {
+      const twin = r.side === 'C' ? undefined : mirrorTwin(list, r)
+      if (r.side === 'R' && twin) return // cut as the mirror of the left piece
+      const paired = r.side === 'L' && !!twin
+      const sideName = r.side === 'C' || paired ? '' : r.side === 'L' ? ' (left)' : ' (right)'
+      r.geom.forEach((poly, idx) => {
+        const pieces = flattenWithSplits(surface, poly)
+        pieces.forEach((pc, k) => {
+          const res = pc.res
+          const markingKey = (r.marking ? `-${r.marking.id}` : '') + (r.fill ? `-${r.fill.id}` : '')
+          const suffix = r.geom.length > 1 ? ` (${idx + 1})` : ''
+          const splitKey = pc.tags.length ? `.${k}` : ''
+          const splitName = pc.tags.length ? ` · ${pc.tags.join(' ')}` : ''
+          const key = `${group}:${r.panelId}-${r.side}${markingKey}@${ri}#${idx}${splitKey}`
+          const baseKey = paired || r.side === 'C' ? `${group}:${r.panelId}${markingKey}@${ri}#${idx}${splitKey}` : key
+          const w: Work = {
+            key,
+            baseKey,
+            group,
+            surfaceId: 'head',
+            name: (group === 'foam' ? r.panelName : r.name) + suffix + splitName + sideName,
+            material: group === 'foam' ? `Foam ${foamThicknessText(foamT)}` : 'Fur',
+            color: group === 'foam' ? '#e8d36a' : r.color,
+            quantity: paired ? 2 : 1,
+            mirrored: paired,
+            seamAllowance: group === 'fur' ? options.seamAllowance : 0,
+            ...res,
+            furDir: group === 'fur' ? () => HEAD_FUR_FLOW : null,
+            pile: group === 'fur' ? regionPile(design, r) : undefined,
+            extraInfo: group === 'foam' ? ['Trace on the outside face of the foam'] : undefined,
+            opening: headOpening,
+            side: r.side,
+            panelId: r.panelId,
+            lowerJaw: group === 'fur' ? !!r.lowerJaw : r.panelId === 'jaw',
+          }
+          works.push(w)
+          if (paired) {
+            ghosts.push({
+              key: `${key}~mirror`,
+              baseKey,
+              surfaceId: 'head',
+              group,
+              name: w.name,
+              rings: res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
+            })
+          }
+        })
+      })
+    })
+  }
+
+  addHeadRegions(regions.fur, 'fur')
+  const flow = options.flow || options.flowOnly ? headFlow(works) : undefined
+  if (options.flowOnly) {
+    return { pieces: [], seams: [], warnings, dimensions: model.dimensions(), millis: performance.now() - t0, flow }
+  }
+  if (design.features.baseType === 'foam') addHeadRegions(regions.foam, 'foam')
+  if (splitCount) warnings.push(`${splitCount} high-stretch piece${splitCount > 1 ? 's were' : ' was'} split into smaller pieces to lie flat.`)
+
+  // ---------------- ears
+  const earInnerL: ParamSurface = { eval: (u, v) => ear.inner(u, v), orientation: 1 }
+  const earOuterL: ParamSurface = { eval: (u, v) => ear.outer(u, v), orientation: -1 }
+  const earInnerR: ParamSurface = { eval: (u, v) => earR.inner(u, v), orientation: 1 }
+  const earOuterR: ParamSurface = { eval: (u, v) => earR.outer(u, v), orientation: -1 }
+  const mirrorSurface = (sf: ParamSurface): ParamSurface => ({
+    eval: (u, v) => {
+      const p = sf.eval(-u, v)
+      return [-p[0], p[1], p[2]]
+    },
+    orientation: sf.orientation,
+  })
+  const rect = (s0: number, s1: number): Polygon => [
+    [
+      [-1, s0],
+      [1, s0],
+      [1, s1],
+      [-1, s1],
+      [-1, s0],
+    ],
+  ]
+  const tipL = earTipFor(design, 'left')
+  const tipR = earTipFor(design, 'right')
+  const earSides: { side: 'left' | 'right' | 'both'; tip: Marking | undefined }[] =
+    tipL === tipR && !ownRightEar ? [{ side: 'both', tip: tipL }] : [{ side: 'left', tip: tipL }, { side: 'right', tip: tipR }]
+  for (const es of earSides) {
+    const right = es.side === 'right'
+    const earInner = right ? mirrorSurface(earInnerR) : earInnerL
+    const earOuter = right ? mirrorSurface(earOuterR) : earOuterL
+    const tip = es.tip
+    const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
+    const innerTips = !!tip && tip.extent >= 0.5
+    const backPile = design.earFur.back ?? design.fur.pile
+    const innerPile = design.earFur.inner ?? design.fur.pile
+    const tipPile = tip?.pile ?? backPile
+    const earPieces: { surface: ParamSurface; id: string; name: string; color: string; poly: Polygon; pile?: number }[] = []
+    if (tip && tipStart < 0.98) {
+      earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, tipStart), pile: backPile })
+      earPieces.push({ surface: earOuter, id: 'earOuterTip', name: `Ear back · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
+      if (innerTips) {
+        earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, tipStart), pile: innerPile })
+        earPieces.push({ surface: earInner, id: 'earInnerTip', name: `Inner ear · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
+      } else {
+        earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1), pile: innerPile })
+      }
+    } else {
+      earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, 1), pile: backPile })
+      earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1), pile: innerPile })
+    }
+    const both = es.side === 'both'
+    const sideKey = both ? '' : right ? 'R' : 'L'
+    for (const ep of earPieces) {
+      const res = flatten(ep.surface, ep.poly)
+      if (!res) continue
+      works.push({
+        key: `fur:${ep.id}${sideKey}`,
+        baseKey: `fur:${ep.id}${sideKey}`,
+        group: 'fur',
+        surfaceId: `ear${sideKey}`,
+        name: ep.name + (both ? '' : right ? ' (right)' : ' (left)'),
+        material: 'Fur',
+        color: ep.color,
+        quantity: both ? 2 : 1,
+        mirrored: both,
+        seamAllowance: options.seamAllowance,
+        ...res,
+        furDir: () => [0, 1, 0],
+        pile: ep.pile ?? design.fur.pile,
+        opening: (_u, v) => (v < 0.02 ? 'Ear base · sew to head' : ''),
+        side: right ? 'R' : 'L',
+      })
+    }
+  }
+
+  // ---------------- neck skirt
+  if (design.skirt.enabled) {
+    const surface = buildSkirt(model, design.skirt)
+    if (!surface) warnings.push('The fur neck could not be built: the head has no neck opening.')
+    else {
+      const skirtSurface: ParamSurface = { eval: surface.eval, orientation: -1 }
+      const color = design.skirt.color ?? design.colors.base
+      for (const panel of skirtPanels(design.skirt)) {
+        const res = flatten(skirtSurface, [panel.ring])
+        if (!res) continue
+        const paired = panel.side === 'L'
+        const key = `fur:skirt-${panel.id}`
+        const top = panel.tier === 'lower' ? 'the upper neck' : 'the neck opening of the head'
+        works.push({
+          key,
+          baseKey: key,
+          group: 'fur',
+          surfaceId: 'skirt',
+          name: panel.name,
+          material: 'Fur',
+          color: panel.throat && design.skirt.throat ? design.skirt.throat : color,
+          quantity: paired ? 2 : 1,
+          mirrored: paired,
+          seamAllowance: options.seamAllowance,
+          ...res,
+          furDir: () => [0, -1, 0],
+          pile: design.fur.pile,
+          opening: (_u, v) => (v < 0.02 ? 'Sew to the head' : v > 0.98 ? 'Hem' : ''),
+          side: paired ? 'L' : 'C',
+          extraInfo: [`Fur neck: the top edge is sewn to ${top}`],
+        })
+        if (paired)
+          ghosts.push({
+            key: `${key}~mirror`,
+            baseKey: key,
+            surfaceId: 'skirt',
+            group: 'fur',
+            name: panel.name,
+            rings: res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
+          })
+      }
+    }
+  }
+
+  // ---------------- hair puff
+  if (design.hair.enabled) works.push(...hairWorks(model, design, options, flatten, ghosts, works, warnings))
+  // ---------------- cheek fluff
+  if (design.cheekFluff.enabled) works.push(...cheekFluffWorks(model, design, options, flatten, ghosts, works, warnings))
+
+  // ---------------- templates
+  const followMe = design.features.eyeStyle === 'followMe'
+  if (followMe) works.push(...followMeTemplate(model, design, flatten))
+  const eyeRes = followMe ? null : flatten(hs, [regions.eyes.L])
+  if (eyeRes) {
+    const e = model.eye
+    const ir = design.params.irisSize * Math.min(e.a, e.b)
+    const circle = (r: number) => {
+      const ring = surfaceEllipse(model, e.param, e.e1, e.e2, e.center, r, r, undefined, 48)
+      return ring.map(([u, v]) => [u, v] as [number, number])
+    }
+    const style = design.features.eyeStyle
+    const eyeInfo =
+      style === 'flat'
+        ? ['Flat eye: cut from rigid sheet, it stays flat', 'The base is flat around the opening, so it sits flush', 'Paint iris and pupil to the guide lines']
+        : ['Domed eye: shape over a dome or use a cabochon', 'Paint iris and pupil to the guide lines']
+    if (design.features.heterochromia) {
+      eyeInfo.push(`Left iris ${colorName(design.colors.iris)}, right iris ${colorName(design.colors.irisRight)}`)
+    }
+    works.push({
+      key: 'template:eye',
+      baseKey: 'template:eye',
+      group: 'template',
+      surfaceId: 'eye',
+      name: 'Eye opening',
+      material: 'Eye mesh / buckram',
+      color: design.colors.sclera,
+      quantity: 2,
+      mirrored: true,
+      seamAllowance: 0,
+      ...eyeRes,
+      furDir: null,
+      opening: () => '',
+      side: 'L',
+      guidesParam: [circle(ir), circle(ir * 0.48)],
+      extraInfo: eyeInfo,
+    })
+  }
+  const insertSides: { side: 'both' | 'left' | 'right'; surface: ParamSurface }[] = ownRightEar
+    ? [
+        { side: 'left', surface: earInnerL },
+        { side: 'right', surface: mirrorSurface(earInnerR) },
+      ]
+    : [{ side: 'both', surface: earInnerL }]
+  for (const is of insertSides) {
+    const earInsert = flatten(is.surface, rect(0, 0.97))
+    if (!earInsert) continue
+    const both = is.side === 'both'
+    const sideKey = both ? '' : is.side === 'right' ? 'R' : 'L'
+    works.push({
+      key: `template:earInsert${sideKey}`,
+      baseKey: `template:earInsert${sideKey}`,
+      group: 'template',
+      surfaceId: `earInsert${sideKey}`,
+      name: 'Ear insert' + (both ? '' : ` (${is.side})`),
+      material: 'Foam / plastic canvas',
+      color: '#e8d36a',
+      quantity: both ? 2 : 1,
+      mirrored: both,
+      seamAllowance: 0,
+      ...earInsert,
+      furDir: null,
+      opening: () => '',
+      side: is.side === 'right' ? 'R' : 'L',
+    })
+  }
+
+  // ---------------- seams
+  const index = new Map<string, SegmentIndex>()
+  const groupSurface = (g: PieceGroup, s: string) => `${g}|${s}`
+  const keyInfo = new Map<string, { baseKey: string; name: string }>()
+  const addRings = (g: PieceGroup, s: string, key: string, rings: Vec3[][]) => {
+    const gs = groupSurface(g, s)
+    let idx = index.get(gs)
+    if (!idx) index.set(gs, (idx = new SegmentIndex()))
+    for (const ring of rings) {
+      for (let i = 0; i < ring.length; i++) idx.add(key, ring[i], ring[(i + 1) % ring.length])
+    }
+  }
+  for (const w of works) {
+    addRings(w.group, w.surfaceId, w.key, w.ringPos)
+    keyInfo.set(w.key, { baseKey: w.baseKey, name: w.name })
+  }
+  for (const g of ghosts) {
+    addRings(g.group, g.surfaceId, g.key, g.rings)
+    keyInfo.set(g.key, { baseKey: g.baseKey, name: g.name })
+  }
+
+  const pairLabels = new Map<string, string>()
+  const groupCounters = new Map<PieceGroup, number>()
+  const seams: SeamInfo[] = []
+  const labelFor = (group: PieceGroup, a: string, b: string, length: number): string => {
+    const ka = keyInfo.get(a)!
+    const kb = keyInfo.get(b)!
+    const pair = [ka.baseKey, kb.baseKey].sort().join('|')
+    let l = pairLabels.get(pair)
+    if (!l) {
+      const n = groupCounters.get(group) ?? 0
+      groupCounters.set(group, n + 1)
+      l = letterCode(n)
+      pairLabels.set(pair, l)
+      const id = (k: string) => k.replace(/~mirror$/, '')
+      seams.push({ group, label: l, a: ka.name, b: kb.name, ids: [id(a), id(b)], length })
+    }
+    return l
+  }
+
+  const bevels = new Map<string, SeamBevel | undefined>()
+  const jawCut = design.features.movingJaw && regions.jaw ? makeJawCutter(model, regions) : null
+
+  const pieces: PatternPiece[] = []
+  const shapes: PieceShape[] = []
+  const earT = ear.transform(model)
+  const earRT = earR.transform(model)
+  for (const w of works) {
+    shapes.push(pieceShape(w, earT, earRT))
+    const idx = index.get(groupSurface(w.group, w.surfaceId))!
+    const uv = w.flat.uv
+    const P2 = (i: number): [number, number] => [uv[2 * i], uv[2 * i + 1]]
+    const notches: PatternNotch[] = []
+    const labels: PatternLabel[] = []
+
+    const rings2D: [number, number][][] = []
+    const outerParam = w.pm.rings[0].map((i) => w.pm.param[i] as [number, number])
+    w.pm.rings.forEach((ring, ri) => {
+      let pts = ring.map(P2)
+      let ringV = ring.slice()
+      const area = signedArea2(pts)
+      const wantCCW = ri === 0
+      if ((area > 0) !== wantCCW) {
+        pts = pts.reverse()
+        ringV = ringV.reverse()
+      }
+      rings2D.push(pts)
+      const pos3 = ringV.map((i) => w.pm.mesh.positions[i])
+      const m = ringV.length
+      // neighbour per edge
+      const nb: (string | null)[] = []
+      for (let e = 0; e < m; e++) {
+        const a = pos3[e]
+        const b = pos3[(e + 1) % m]
+        const cut =
+          jawCut && w.surfaceId === 'head'
+            ? jawCut(w.group, !!w.lowerJaw, w.pm.param[ringV[e]], w.pm.param[ringV[(e + 1) % m]], outerParam)
+            : null
+        if (cut) {
+          // A pseudo-neighbour keeps each cut edge kind in its own run.
+          nb.push(CUT + cut)
+          continue
+        }
+        const mid: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+        nb.push(idx.nearest(mid, w.key, 0.9))
+      }
+      const elen = (e: number) => {
+        const a = pos3[e]
+        const b = pos3[(e + 1) % m]
+        return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+      }
+      // smooth: absorb tiny runs into the previous one
+      const runs = splitRuns(nb, elen)
+      for (const run of runs) {
+        const L = run.edges.reduce((s, e) => s + elen(e), 0)
+        if (L < 3) continue
+        // canonical direction: start at the front-most end
+        const startV = run.edges[0]
+        const endV = (run.edges[run.edges.length - 1] + 1) % m
+        const ps = pos3[startV]
+        const pe = pos3[endV]
+        const forward = canonicalForward(ps, pe)
+        const at = (s: number) => {
+          // point + outward normal at arc length s from the canonical start
+          const edges = forward ? run.edges : run.edges.slice().reverse()
+          let acc = 0
+          for (const e of edges) {
+            const l = elen(e)
+            if (acc + l >= s || e === edges[edges.length - 1]) {
+              const t = l > 0 ? Math.min(1, Math.max(0, (s - acc) / l)) : 0
+              const ta = forward ? t : 1 - t
+              const a = pts[e]
+              const b = pts[(e + 1) % m]
+              const x = a[0] + (b[0] - a[0]) * ta
+              const y = a[1] + (b[1] - a[1]) * ta
+              const dx = b[0] - a[0]
+              const dy = b[1] - a[1]
+              const dl = Math.hypot(dx, dy) || 1
+              return { x, y, nx: dy / dl, ny: -dx / dl }
+            }
+            acc += l
+          }
+          return { x: pts[0][0], y: pts[0][1], nx: 0, ny: 1 }
+        }
+        const mid = at(L / 2)
+        if (run.neighbor?.startsWith(CUT)) {
+          if (L > 25) labels.push({ x: mid.x - mid.nx * 7, y: mid.y - mid.ny * 7, text: run.neighbor.slice(CUT.length), size: 6 })
+        } else if (run.neighbor && L < MIN_LETTERED_SEAM) {
+          // A corner where three pieces meet: too short to be worth a letter.
+        } else if (run.neighbor) {
+          const label = labelFor(w.group, w.key, run.neighbor, L)
+          const fr = L < 70 ? [0.5] : L < 170 ? [1 / 3, 2 / 3] : [0.25, 0.5, 0.75]
+          for (const f of fr) {
+            const pt = at(L * f)
+            notches.push({ x: pt.x, y: pt.y, nx: pt.nx, ny: pt.ny })
+          }
+          const off = L < 70 ? at(L * 0.5) : at(L * (fr.length === 2 ? 0.5 : 0.375))
+          labels.push({ x: off.x - off.nx * 7, y: off.y - off.ny * 7, text: label, size: 9 })
+          if (w.group === 'foam' && w.surfaceId === 'head') {
+            const seamKey = `${w.group}|${label}`
+            if (!bevels.has(seamKey)) {
+              // Sample the seam about every 15 mm, away from its ends.
+              const count = Math.max(3, Math.round(L / 15))
+              const samples: { u: number; v: number; along: Vec3 }[] = []
+              let acc = 0
+              let next = 0
+              for (const e of run.edges) {
+                const l = elen(e)
+                const target = (L * (next + 0.5)) / count
+                if (acc + l >= target && next < count) {
+                  const [u, v] = w.pm.param[ringV[e]]
+                  samples.push({ u, v, along: normalize(sub(pos3[(e + 1) % m], pos3[e]), [0, 0, 1]) })
+                  next++
+                }
+                acc += l
+              }
+              const bevel = measureBevel(model, foamT, samples)
+              bevels.set(seamKey, bevel)
+              const info = seams.find((sm) => sm.group === w.group && sm.label === label)
+              if (info && bevel) info.bevel = bevel
+            }
+            const bevel = bevels.get(seamKey)
+            if (bevel) labels.push({ x: off.x - off.nx * 12.5, y: off.y - off.ny * 12.5, text: bevelText(bevel), size: 6 })
+          }
+        } else {
+          // opening / free edge
+          const mi = run.edges[Math.floor(run.edges.length / 2)]
+          const pa = w.pm.param[ringV[mi]]
+          const text = w.opening(pa[0], pa[1])
+          if (text && L > 25) labels.push({ x: mid.x - mid.nx * 7, y: mid.y - mid.ny * 7, text, size: 6 })
+        }
+      }
+    })
+
+    // ---- fur direction + page orientation
+    const dir = averageDirection2D(w)
+    let angle = 0
+    if (dir) {
+      // rotate so that dir -> (0, -1)
+      angle = Math.atan2(-1, 0) - Math.atan2(dir[1], dir[0])
+    } else {
+      angle = minBoxAngle(rings2D[0])
+    }
+    const ca = Math.cos(angle)
+    const sa = Math.sin(angle)
+    const rot = (x: number, y: number): [number, number] => [x * ca - y * sa, x * sa + y * ca]
+    const outline = rings2D[0].map(([x, y]) => rot(x, y))
+    const holes = rings2D.slice(1).map((r) => r.map(([x, y]) => rot(x, y)))
+    let minX = Infinity
+    let minY = Infinity
+    for (const [x, y] of outline) {
+      minX = Math.min(minX, x)
+      minY = Math.min(minY, y)
+    }
+    const tr = (p: [number, number]): [number, number] => [p[0] - minX, p[1] - minY]
+    const outlineT = outline.map(tr)
+    const holesT = holes.map((h) => h.map(tr))
+    const notchesT = notches.map((n) => {
+      const [x, y] = tr(rot(n.x, n.y))
+      const [nx, ny] = rot(n.nx, n.ny)
+      return { x, y, nx, ny }
+    })
+    const labelsT = labels.map((l) => {
+      const [x, y] = tr(rot(l.x, l.y))
+      return { ...l, x, y }
+    })
+    const guidesT: [number, number][][] = []
+    ;(w.guidesParam ?? []).forEach((g, gi) => {
+      // A line that leaves the piece is broken there, not joined across the gap.
+      const runs: [number, number][][] = [[]]
+      for (const [u, v] of g) {
+        const f = paramToFlat(w, u, v)
+        if (f) runs[runs.length - 1].push(tr(rot(f[0], f[1])))
+        else if (runs[runs.length - 1].length) runs.push([])
+      }
+      const lines = runs.filter((r) => r.length > 1)
+      guidesT.push(...lines)
+      const name = w.guideNames?.[gi]
+      const longest = lines.reduce<[number, number][] | null>((a, r) => (!a || polylineLength(r) > polylineLength(a) ? r : a), null)
+      if (name && longest && polylineLength(longest) > 40) {
+        const [x, y] = longest[Math.floor(longest.length / 2)]
+        labelsT.push({ x, y: y - 3, text: name, size: 6 })
+      }
+    })
+    const anchor = polylabel([outlineT, ...holesT], 0.5)
+    let arrow: PatternPiece['arrow'] = null
+    if (dir) {
+      const xs = outlineT.map((p) => p[0])
+      const ys = outlineT.map((p) => p[1])
+      const span = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+      const length = Math.max(18, Math.min(70, span * 0.45))
+      arrow = { x: anchor[0], y: anchor[1] - 8, dx: 0, dy: -1, length }
+    }
+
+    const triAreas = w.pm.mesh.triangles.map(([i, j, k]) => {
+      const P = w.pm.mesh.positions
+      return 0.5 * Math.hypot(...cross(sub(P[j], P[i]), sub(P[k], P[i])))
+    })
+    const area = triAreas.reduce((s, a) => s + a, 0)
+    const maxStretch = percentile(w.flat.triStretch, triAreas, 0.97)
+    const cut = w.mirrored ? `Cut ${w.quantity} (mirror pair)` : `Cut ${w.quantity}`
+    // Foam is cut from whatever colour it comes in, so only its thickness matters.
+    const info = [cut, w.group === 'foam' ? w.material : `${w.material}: ${colorName(w.color)}${w.pile !== undefined ? ` · ${pileText(w.pile)}` : ''}`]
+    if (w.seamAllowance > 0) info.push(`Seam allowance ${formatMm(w.seamAllowance)} included`)
+    if (maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
+    if (w.extraInfo) info.push(...w.extraInfo)
+
+    pieces.push({
+      id: w.key,
+      name: w.name,
+      group: w.group,
+      material: w.material,
+      color: w.color,
+      colorName: w.group === 'foam' ? '' : colorName(w.color),
+      quantity: w.quantity,
+      mirrored: w.mirrored,
+      seamAllowance: w.seamAllowance,
+      outline: outlineT,
+      holes: holesT,
+      notches: notchesT,
+      labels: labelsT,
+      arrow,
+      guides: guidesT,
+      anchor: [anchor[0], anchor[1]],
+      info,
+      stats: { area, meanStretch: w.flat.meanDistortion, maxStretch },
+    })
+    if (maxStretch > 0.15) {
+      const advice = w.surfaceId === 'skirt' ? 'use the upper & lower neck layout, shorten it or use a stretchy fur' : 'consider adding a dart or a marking seam'
+      warnings.push(`${w.name} (${w.group}) needs up to ${Math.round(maxStretch * 100)}% stretch to fit; ${advice}.`)
+    }
+  }
+
+  // ---------------- mouth lining, tongue and teeth (drawn directly in 2D)
+  if (design.features.movingJaw || design.features.teeth !== 'none') {
+    try {
+      const mouth = buildMouth(model, regions)
+      for (const fp of mouthPieces(mouth, design, options.seamAllowance)) pieces.push(flatToPiece(fp))
+    } catch (e) {
+      warnings.push(`Could not build the mouth pieces: ${(e as Error).message}`)
+    }
+  }
+
+  return {
+    pieces,
+    seams,
+    warnings,
+    dimensions: model.dimensions(),
+    foamThickness: pieces.some((p) => p.group === 'foam') ? foamT : undefined,
+    millis: performance.now() - t0,
+    flow,
+    shapes,
+  }
+}
+
+/** A piece's triangles on the head. Ear pieces are made in the ear's own frame: place them. */
+function pieceShape(w: Work, earT: (p: Vec3) => Vec3, earRT: (p: Vec3) => Vec3): PieceShape {
+  const P = w.pm.mesh.positions
+  const ear = w.surfaceId.startsWith('ear')
+  // Right-ear pieces are mirrored right-ear surfaces: place them with the right ear's own frame.
+  const right = w.surfaceId.endsWith('R') && ear
+  const place = (p: Vec3): Vec3 => {
+    if (!ear) return p
+    if (!right) return earT(p)
+    const q = earRT([-p[0], p[1], p[2]])
+    return [-q[0], q[1], q[2]]
+  }
+  const positions = new Float32Array(P.length * 3)
+  P.forEach((p, i) => positions.set(place(p), i * 3))
+  const indices = new Uint32Array(w.pm.mesh.triangles.length * 3)
+  w.pm.mesh.triangles.forEach((t, i) => indices.set(t, i * 3))
+  return { id: w.key, positions, indices, mirror: w.mirrored }
+}
+
+/**
+ * Where the nap of each sewn head piece points on the 3D head. A piece of fur
+ * has one nap direction (its arrow); the flattening maps that arrow back onto
+ * every triangle, so neighbouring pieces can disagree at the seams just as
+ * they will on the real costume.
+ */
+function headFlow(works: Work[]): Float32Array {
+  const out: number[] = []
+  for (const w of works) {
+    if (w.group !== 'fur' || w.surfaceId !== 'head') continue
+    const dir = averageDirection2D(w)
+    if (!dir) continue
+    const { positions, triangles } = w.pm.mesh
+    const uv = w.flat.uv
+    const param = w.pm.param
+    for (const [i, j, k] of triangles) {
+      // 3D edges E = [P1-P0, P2-P0], flat edges F = [f1-f0, f2-f0]; t = E F^-1 dir
+      const f1x = uv[2 * j] - uv[2 * i]
+      const f1y = uv[2 * j + 1] - uv[2 * i + 1]
+      const f2x = uv[2 * k] - uv[2 * i]
+      const f2y = uv[2 * k + 1] - uv[2 * i + 1]
+      const det = f1x * f2y - f2x * f1y
+      if (Math.abs(det) < 1e-12) continue
+      const a = (f2y * dir[0] - f2x * dir[1]) / det
+      const b = (-f1y * dir[0] + f1x * dir[1]) / det
+      const E1 = sub(positions[j], positions[i])
+      const E2 = sub(positions[k], positions[i])
+      const t: Vec3 = [a * E1[0] + b * E2[0], a * E1[1] + b * E2[1], a * E1[2] + b * E2[2]]
+      const l = Math.hypot(t[0], t[1], t[2])
+      if (l < 1e-9) continue
+      const [p0, p1, p2] = [param[i], param[j], param[k]]
+      out.push(p0[0], p0[1], p1[0], p1[1], p2[0], p2[1], t[0] / l, t[1] / l, t[2] / l)
+      // The mirror twin is cut from the flipped piece: same arrow, mirrored on the head.
+      if (w.mirrored) out.push(-p0[0], p0[1], -p1[0], p1[1], -p2[0], p2[1], -t[0] / l, t[1] / l, t[2] / l)
+    }
+  }
+  return new Float32Array(out)
+}
+
+/** Edges that are cut open for a moving jaw: the lip line and the foam hinge line. */
+function makeJawCutter(
+  model: HeadModel,
+  regions: HeadRegions,
+): (group: PieceGroup, jaw: boolean, a: [number, number], b: [number, number], outline: [number, number][]) => string | null {
+  const lip = regions.lip
+  const tMo = regions.seamKey.thetaMouth
+  const vC = model.vOfZ(model.zMouthCorner)
+  const tol = 3e-4
+  const onLip = (u: number, v: number) => {
+    const au = Math.abs(u)
+    for (let i = 1; i < lip.length; i++) {
+      const [x0, y0] = lip[i - 1]
+      const [x1, y1] = lip[i]
+      const dx = x1 - x0
+      const dy = y1 - y0
+      const l2 = dx * dx + dy * dy
+      const t = l2 > 0 ? Math.max(0, Math.min(1, ((au - x0) * dx + (v - y0) * dy) / l2)) : 0
+      if (Math.hypot(au - (x0 + t * dx), v - (y0 + t * dy)) < tol) return true
+    }
+    return false
+  }
+  const onHinge = (u: number, v: number) => Math.abs(v - vC) < tol && Math.abs(u) >= tMo - tol
+  // Which lip an edge is: the piece lies below it (on the jaw) or above it. The fur pieces
+  // run on past the mouth corner, so the piece as a whole can be mostly off the jaw.
+  const jawSide = (a: [number, number], b: [number, number], outline: [number, number][], fallback: boolean) => {
+    const mu = (a[0] + b[0]) / 2
+    const mv = (a[1] + b[1]) / 2
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (!regions.jaw || l < 1e-9) return fallback
+    for (const s of [1, -1]) {
+      const d = (0.004 * s) / l
+      const u = mu - (b[1] - a[1]) * d
+      const v = mv + (b[0] - a[0]) * d
+      if (pointInRing(u, v, outline)) return pointInPoly(u, v, u >= 0 ? regions.jaw.L : regions.jaw.R)
+    }
+    return fallback
+  }
+  return (group, jaw, a, b, outline) => {
+    const mu = (a[0] + b[0]) / 2
+    const mv = (a[1] + b[1]) / 2
+    if (onLip(a[0], a[1]) && onLip(b[0], b[1]) && onLip(mu, mv)) return jawSide(a, b, outline, jaw) ? 'Lower lip edge' : 'Upper lip edge'
+    if (group === 'foam' && onHinge(a[0], a[1]) && onHinge(b[0], b[1])) return jaw ? 'Jaw back · hinge' : 'Jaw opening'
+    return null
+  }
+}
+
+function flatToPiece(fp: FlatPiece): PatternPiece {
+  let outline = fp.outline.slice()
+  if (signedArea2(outline) < 0) outline = outline.reverse()
+  let minX = Infinity
+  let minY = Infinity
+  for (const [x, y] of outline) {
+    minX = Math.min(minX, x)
+    minY = Math.min(minY, y)
+  }
+  const tr = (x: number, y: number): [number, number] => [x - minX, y - minY]
+  const outlineT = outline.map(([x, y]) => tr(x, y))
+  const anchor = polylabel([outlineT], 0.5)
+  const area = Math.abs(signedArea2(outlineT)) / 2
+  let arrow: PatternPiece['arrow'] = null
+  if (fp.group === 'fur') {
+    const ys = outlineT.map((p) => p[1])
+    const xs = outlineT.map((p) => p[0])
+    const span = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+    arrow = { x: anchor[0], y: anchor[1] - 8, dx: 0, dy: -1, length: Math.max(14, Math.min(50, span * 0.4)) }
+  }
+  const cut = fp.mirrored ? `Cut ${fp.quantity} (mirror pair)` : `Cut ${fp.quantity}`
+  const info = [cut, `${fp.material}: ${colorName(fp.color)}`]
+  if (fp.seamAllowance > 0) info.push(`Seam allowance ${formatMm(fp.seamAllowance)} included`)
+  info.push(...fp.info)
+  return {
+    id: fp.key,
+    name: fp.name,
+    group: fp.group,
+    material: fp.material,
+    color: fp.color,
+    colorName: colorName(fp.color),
+    quantity: fp.quantity,
+    mirrored: fp.mirrored,
+    seamAllowance: fp.seamAllowance,
+    outline: outlineT,
+    holes: [],
+    notches: fp.notches.map((n) => ({ ...n, x: n.x - minX, y: n.y - minY })),
+    labels: fp.labels.map((l) => ({ ...l, x: l.x - minX, y: l.y - minY })),
+    arrow,
+    guides: fp.guides.map((g) => g.map(([x, y]) => tr(x, y))),
+    anchor: [anchor[0], anchor[1]],
+    info,
+    stats: { area, meanStretch: 0, maxStretch: 0 },
+  }
+}
+
+function formatMm(mm: number): string {
+  const inch = mm / 25.4
+  const frac = Math.round(inch * 16)
+  const g = gcd(frac, 16)
+  return `${mm.toFixed(1)} mm (${frac / g}/${16 / g}")`
+}
+
+function gcd(a: number, b: number): number {
+  return b ? gcd(b, a % b) : Math.max(1, a)
+}
+
+export function letterCode(i: number): string {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+  if (i < A.length) return A[i]
+  return A[Math.floor(i / A.length) - 1] + A[i % A.length]
+}
+
+function canonicalForward(a: Vec3, b: Vec3): boolean {
+  if (Math.abs(a[2] - b[2]) > 1) return a[2] > b[2]
+  if (Math.abs(a[1] - b[1]) > 1) return a[1] > b[1]
+  return a[0] >= b[0]
+}
+
+interface Run {
+  neighbor: string | null
+  edges: number[]
+}
+
+function splitRuns(nb: (string | null)[], elen: (e: number) => number): Run[] {
+  const m = nb.length
+  if (!m) return []
+  // Absorb isolated short disagreements (junction noise).
+  const fixed = nb.slice()
+  for (let pass = 0; pass < 2; pass++) {
+    const runs = rawRuns(fixed)
+    if (runs.length <= 1) break
+    for (let r = 0; r < runs.length; r++) {
+      const L = runs[r].edges.reduce((s, e) => s + elen(e), 0)
+      if (L < 4) {
+        const prev = runs[(r - 1 + runs.length) % runs.length]
+        for (const e of runs[r].edges) fixed[e] = prev.neighbor
+      }
+    }
+  }
+  return rawRuns(fixed)
+}
+
+function rawRuns(nb: (string | null)[]): Run[] {
+  const m = nb.length
+  // find a start where the neighbour changes so wrap-around runs stay whole
+  let start = 0
+  for (let i = 0; i < m; i++) {
+    if (nb[i] !== nb[(i - 1 + m) % m]) {
+      start = i
+      break
+    }
+  }
+  const runs: Run[] = []
+  for (let k = 0; k < m; k++) {
+    const e = (start + k) % m
+    const last = runs[runs.length - 1]
+    if (last && last.neighbor === nb[e]) last.edges.push(e)
+    else runs.push({ neighbor: nb[e], edges: [e] })
+  }
+  return runs
+}
+
+function minBoxAngle(ring: [number, number][]): number {
+  let best = 0
+  let bestA = Infinity
+  for (let deg = 0; deg < 180; deg += 3) {
+    const a = (deg * Math.PI) / 180
+    const c = Math.cos(a)
+    const s = Math.sin(a)
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (const [x, y] of ring) {
+      const rx = x * c - y * s
+      const ry = x * s + y * c
+      minX = Math.min(minX, rx)
+      maxX = Math.max(maxX, rx)
+      minY = Math.min(minY, ry)
+      maxY = Math.max(maxY, ry)
+    }
+    const area = (maxX - minX) * (maxY - minY)
+    if (area < bestA) {
+      bestA = area
+      best = a
+    }
+  }
+  return best
+}
+
+function makeHeadOpeningClassifier(regions: HeadRegions, skirt = false): (u: number, v: number) => string {
+  const candidates: { name: string; ring: Ring }[] = [
+    { name: 'Eye opening', ring: regions.eyes.L },
+    { name: 'Eye opening', ring: regions.eyes.R },
+  ]
+  for (const p of regions.nose) candidates.push({ name: 'Nose · glue to nose', ring: p[0] })
+  for (const p of regions.neck) candidates.push({ name: skirt ? 'Neck opening · sew fur neck here' : 'Neck opening · hem', ring: p[0] })
+  return (u, v) => {
+    let best = ''
+    let bestD = 0.05
+    for (const c of candidates) {
+      const d = minDistToRing(u, v, c.ring)
+      if (d < bestD) {
+        bestD = d
+        best = c.name
+      }
+    }
+    return best
+  }
+}
+
+/**
+ * Follow-me eye artwork: the flat eye that is glued over the back of the printed socket, drawn
+ * true size in the eye's plane. The dashed line is the part that shows through the socket.
+ */
+function followMeTemplate(
+  model: HeadModel,
+  design: Design,
+  flatten: (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null,
+): Work[] {
+  const e = model.eye
+  const plane: ParamSurface = { eval: (u, v) => eyeFrameToWorld(model, u, v, 0), orientation: 1 }
+  const ring = (rho: number, n = SOCKET_SEGMENTS): [number, number][] => {
+    const pts: [number, number][] = []
+    for (let i = 0; i <= n; i++) pts.push(eyeOutlineXY(model, (2 * Math.PI * (i % n)) / n, rho))
+    return pts
+  }
+  const circle = (r: number, n = 72): [number, number][] =>
+    Array.from({ length: n + 1 }, (_, i) => [r * Math.cos((2 * Math.PI * i) / n), r * Math.sin((2 * Math.PI * i) / n)] as [number, number])
+  const res = flatten(plane, [ring(RHO_PLATE)])
+  if (!res) return []
+  const ir = design.params.irisSize * Math.min(e.a, e.b)
+  const info = [
+    'Follow-me eye: print or paint this artwork, glue it onto 1 mm plastic sheet and cut to the outline',
+    `Glue it over the back of the eye socket (3D print page); it sits ${formatMm(design.params.followMeDepth)} behind the opening`,
+    'Guides: the part that shows through the socket, then iris and pupil',
+  ]
+  if (design.features.heterochromia) {
+    info.push(`Left iris ${colorName(design.colors.iris)}, right iris ${colorName(design.colors.irisRight)}`)
+  }
+  return [
+    {
+      key: 'template:eye',
+      baseKey: 'template:eye',
+      group: 'template',
+      surfaceId: 'eye',
+      name: 'Follow-me eye',
+      material: 'Eye artwork on plastic sheet',
+      color: design.colors.sclera,
+      quantity: 2,
+      mirrored: true,
+      seamAllowance: 0,
+      ...res,
+      furDir: null,
+      opening: () => '',
+      side: 'L',
+      guidesParam: [ring(RHO_HOLE), circle(ir), circle(ir * 0.48)],
+      extraInfo: info,
+    },
+  ]
+}
+
+// ---------------------------------------------------------------------------
+// Fur seam check
+
+/** Stretch (97th percentile) a fur piece can take before it needs another seam. */
+export const STRETCH_SNUG = 0.08
+export const STRETCH_LIMIT = 0.15
+/** Pieces narrower than this (widest inscribed circle, mm) are hard to sew. */
+export const NARROW_PIECE = 14
+
+export type PieceStatus = 'ok' | 'snug' | 'stretch' | 'narrow' | 'failed'
+
+export interface PieceCheck {
+  /** `${region.id}#${polygon index}`, as in PieceTint. */
+  key: string
+  name: string
+  side: Side
+  color: string
+  /** Also cut as the mirror image for the other side. */
+  pair: boolean
+  area: number
+  stretch: number
+  /** Width of the widest circle that fits in the flat piece (mm). */
+  width: number
+  status: PieceStatus
+  /** Where the stretch is worst, in head parameter space. */
+  hotspot: [number, number]
+}
+
+export interface FurCheck {
+  pieces: PieceCheck[]
+  dangling: string[]
+  layoutFailed: boolean
+  millis: number
+}
+
+/**
+ * Quick check of every fur piece as laid out by the seams: how much it would
+ * have to stretch to lie on the head, and whether it is too narrow to sew.
+ * Uses draft flattening and no automatic splitting.
+ */
+export function checkFurPieces(design: Design): FurCheck {
+  const t0 = performance.now()
+  const model = designHead(design)
+  const regions = buildRegions(model, design)
+  const hs = headSurface(model)
+  const q = QUALITY.draft
+  const pieces: PieceCheck[] = []
+  for (const r of regions.fur) {
+    let pair = false
+    if (r.side === 'R') {
+      const twin = regions.fur.find(
+        (o) =>
+          o.side === 'L' &&
+          o.panelId === r.panelId &&
+          (o.marking?.id ?? '') === (r.marking?.id ?? '') &&
+          (o.fill?.id ?? '') === (r.fill?.id ?? '') &&
+          o.color === r.color &&
+          o.geom.length === r.geom.length,
+      )
+      if (twin) continue
+    } else if (r.side === 'L') {
+      pair = regions.fur.some((o) => o.side === 'R' && o.panelId === r.panelId && (o.fill?.id ?? '') === (r.fill?.id ?? '') && o.color === r.color)
+    }
+    r.geom.forEach((poly, i) => {
+      const key = `${r.id}#${i}`
+      const base = { key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), side: r.side, color: r.color, pair }
+      try {
+        const pm = meshPolygon(hs, poly, { boundary: q.boundary, interior: q.interior })
+        if (pm.mesh.triangles.length < 4 || !pm.rings.length) throw new Error('empty')
+        const flat = flattenMesh(pm.mesh, pm.rings[0], q.arap)
+        const stretch = stretchOf(pm, flat)
+        const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
+        const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))
+        const width = 2 * (polylabel([ring, ...holes], 0.5) as unknown as { distance: number }).distance
+        const status: PieceStatus = stretch > STRETCH_LIMIT ? 'stretch' : width < NARROW_PIECE ? 'narrow' : stretch > STRETCH_SNUG ? 'snug' : 'ok'
+        pieces.push({ ...base, area: meshArea(pm), stretch, width, status, hotspot: stretchHotspot(pm, flat) })
+      } catch {
+        pieces.push({ ...base, area: 0, stretch: 0, width: 0, status: 'failed', hotspot: polyCentroid(poly) })
+      }
+    })
+  }
+  return { pieces, dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
+}
+
+function polylineLength(line: [number, number][]): number {
+  let L = 0
+  for (let i = 1; i < line.length; i++) L += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])
+  return L
+}
+
+type Flattener = (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null
+
+/**
+ * The hair puff's fur pieces, flattened from its stuffed dome. A dome that would need too much
+ * stretch is cut in gores like a hat crown: left and right halves (a mirror pair when the style
+ * is symmetric), then front and back. The hair line is also drawn on the head fur pieces it
+ * covers, as the placement line the hair is sewn along.
+ */
+function hairWorks(
+  model: HeadModel,
+  design: Design,
+  options: PatternOptions,
+  flatten: Flattener,
+  ghosts: Ghost[],
+  headWorks: Work[],
+  warnings: string[],
+): Work[] {
+  const hair = new HairModel(model, design.hair)
+  const st = hair.style
+  const surface = hair.surface()
+  const outline: Ring = [...hair.outlineUV, hair.outlineUV[0]]
+  const whole: Polygon = [outline]
+  const limit = options.autoSplit ? options.autoSplit : Infinity
+  const symmetric = st.turn === 0
+  const B = 10
+  const box = (u0: number, u1: number, v0: number, v1: number): Polygon => [[[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]]]
+  const [, vc] = hair.toParam(hair.center[0], 0)
+  const halves: { tag: string; side: Side; clip: Polygon }[] = [{ tag: symmetric ? '' : 'left', side: 'L', clip: box(0, B, -B, B) }]
+  if (!symmetric) halves.push({ tag: 'right', side: 'R', clip: box(-B, 0, -B, B) })
+  const ends = [
+    { tag: 'front', clip: box(-B, B, -B, vc) },
+    { tag: 'back', clip: box(-B, B, vc, B) },
+  ]
+  type Cut = { tag: string; side: Side; res: NonNullable<ReturnType<Flattener>> }
+  const clip = (a: Polygon, b: Polygon): Polygon[] => {
+    try {
+      return polygonClipping.intersection(a, b).filter((p) => Math.abs(ringArea(p[0])) > 1e-6)
+    } catch {
+      return []
+    }
+  }
+  const cutsOf = (polys: Polygon[], tag: string, side: Side): Cut[] =>
+    polys.flatMap((p) => {
+      const res = flatten(surface, p)
+      return res ? [{ tag, side, res }] : []
+    })
+  const tooCurved = (c: Cut) => stretchOf(c.res.pm, c.res.flat) > limit
+
+  let cuts = cutsOf([whole], '', 'C')
+  if (!cuts.length) {
+    warnings.push('The hair could not be flattened into a pattern piece.')
+    return []
+  }
+  if (tooCurved(cuts[0])) {
+    let gores = halves.flatMap((h) => cutsOf(clip(whole, h.clip), h.tag, h.side))
+    if (gores.some(tooCurved)) {
+      const quarters = halves.flatMap((h) =>
+        ends.flatMap((e) => cutsOf(clip(whole, h.clip).flatMap((p) => clip(p, e.clip)), [e.tag, h.tag].filter(Boolean).join(' '), h.side)),
+      )
+      if (quarters.length) gores = quarters
+    }
+    if (gores.length) cuts = gores
+  }
+  const split = cuts[0].side !== 'C'
+
+  const color = design.hair.color ?? design.colors.base
+  // A symmetric style is cut as left gores, each a mirror pair.
+  const paired = symmetric && split
+  const together = split
+  const info = ['Hair: sew it onto the head fur along the hair line marked on the head pieces']
+  if (together) info.push('Sew the hair pieces to each other first, fur side in')
+  if (design.hair.puff >= 3) info.push(`Stuff it about ${Math.round(design.hair.puff)} mm high with fiberfill before closing the last of the edge`)
+  const out: Work[] = []
+  const seen = new Map<string, number>()
+  for (const c of cuts) {
+    const n = (seen.get(c.tag) ?? 0) + 1
+    seen.set(c.tag, n)
+    const id = (c.tag || (split ? 'half' : 'whole')).replace(/ /g, '-') + (n > 1 ? `-${n}` : '')
+    const key = `fur:hair-${id}`
+    const name = `Hair (${st.name})` + (c.tag ? ` · ${c.tag}` : '') + (n > 1 ? ` (${n})` : '')
+    out.push({
+      key,
+      baseKey: key,
+      group: 'fur',
+      surfaceId: 'hair',
+      name,
+      material: 'Fur',
+      color,
+      quantity: paired ? 2 : 1,
+      mirrored: paired,
+      seamAllowance: options.seamAllowance,
+      ...c.res,
+      furDir: (p) => hair.combAt(p),
+      pile: design.hair.pile,
+      opening: () => 'Sew to the head fur · hair line',
+      side: c.side,
+      extraInfo: info,
+    })
+    if (paired)
+      ghosts.push({
+        key: `${key}~mirror`,
+        baseKey: key,
+        surfaceId: 'hair',
+        group: 'fur',
+        name,
+        rings: c.res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
+      })
+  }
+
+  // The placement line on the head fur under the hair.
+  const line: [number, number][] = outline.map(([u, v]) => [u, v])
+  for (const w of headWorks) {
+    if (w.group !== 'fur' || w.surfaceId !== 'head') continue
+    if (!line.some(([u, v]) => paramToFlat(w, u, v) !== null)) continue
+    const names = w.guideNames ?? []
+    w.guidesParam = [...(w.guidesParam ?? []), line]
+    w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), 'Hair line']
+    if (w.mirrored && !symmetric)
+      w.extraInfo = [...(w.extraInfo ?? []), 'The hair line is drawn for the left piece; the hair is not symmetric, so mark the right piece from the 3D view']
+  }
+  return out
+}
+
+/**
+ * The cheek fluff's fur pieces: the left patch flattened from its stuffed dome and cut as a mirror
+ * pair. A patch that would need too much stretch is cut in two along its length (upper and lower),
+ * then front and back. The fluff line is drawn on the head fur pieces it covers, on both sides.
+ */
+function cheekFluffWorks(
+  model: HeadModel,
+  design: Design,
+  options: PatternOptions,
+  flatten: Flattener,
+  ghosts: Ghost[],
+  headWorks: Work[],
+  warnings: string[],
+): Work[] {
+  const cf = new CheekFluffModel(model, design.cheekFluff)
+  const st = cf.style
+  const surface = cf.surface()
+  const outline: Ring = [...cf.outlineUV, cf.outlineUV[0]]
+  const whole: Polygon = [outline]
+  // Long fluff hides a little puckering, so a small patch is only cut in two once it would need more stretch than fur gives.
+  const limit = options.autoSplit ? Math.min(options.autoSplit * 1.5, STRETCH_LIMIT) : Infinity
+  const B = 10
+  const box = (u0: number, u1: number, v0: number, v1: number): Polygon => [[[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]]]
+  // On the left side u grows down the head and v toward the back.
+  const [uc, vc] = cf.toParam(cf.center[0], cf.center[1])
+  const halves = [
+    { tag: 'upper', clip: box(-B, uc, -B, B) },
+    { tag: 'lower', clip: box(uc, B, -B, B) },
+  ]
+  const ends = [
+    { tag: 'front', clip: box(-B, B, -B, vc) },
+    { tag: 'back', clip: box(-B, B, vc, B) },
+  ]
+  type Cut = { tag: string; res: NonNullable<ReturnType<Flattener>> }
+  const clip = (a: Polygon, b: Polygon): Polygon[] => {
+    try {
+      return polygonClipping.intersection(a, b).filter((p) => Math.abs(ringArea(p[0])) > 1e-6)
+    } catch {
+      return []
+    }
+  }
+  const cutsOf = (polys: Polygon[], tag: string): Cut[] =>
+    polys.flatMap((p) => {
+      const res = flatten(surface, p)
+      return res ? [{ tag, res }] : []
+    })
+  const tooCurved = (c: Cut) => stretchOf(c.res.pm, c.res.flat) > limit
+
+  let cuts = cutsOf([whole], '')
+  if (!cuts.length) {
+    warnings.push('The cheek fluff could not be flattened into a pattern piece.')
+    return []
+  }
+  if (tooCurved(cuts[0])) {
+    let parts = halves.flatMap((h) => cutsOf(clip(whole, h.clip), h.tag))
+    if (parts.some(tooCurved)) {
+      const quarters = halves.flatMap((h) =>
+        ends.flatMap((e) => cutsOf(clip(whole, h.clip).flatMap((p) => clip(p, e.clip)), `${h.tag} ${e.tag}`)),
+      )
+      if (quarters.length) parts = quarters
+    }
+    if (parts.length) cuts = parts
+  }
+  const split = cuts.length > 1
+
+  const color = design.cheekFluff.color ?? design.colors.base
+  const info = ['Cheek fluff: sew one piece onto each cheek along the fluff line marked on the head pieces']
+  if (split) info.push('Sew the pieces of each patch to each other first, fur side in')
+  if (design.cheekFluff.puff >= 3) info.push(`Stuff it about ${Math.round(design.cheekFluff.puff)} mm high with fiberfill before closing the last of the edge`)
+  const out: Work[] = []
+  const seen = new Map<string, number>()
+  for (const c of cuts) {
+    const n = (seen.get(c.tag) ?? 0) + 1
+    seen.set(c.tag, n)
+    const id = (c.tag || 'whole').replace(/ /g, '-') + (n > 1 ? `-${n}` : '')
+    const key = `fur:cheekfluff-${id}`
+    const name = `Cheek fluff (${st.name})` + (c.tag ? ` · ${c.tag}` : '') + (n > 1 ? ` (${n})` : '')
+    out.push({
+      key,
+      baseKey: key,
+      group: 'fur',
+      surfaceId: 'cheekFluff',
+      name,
+      material: 'Fur',
+      color,
+      quantity: 2,
+      mirrored: true,
+      seamAllowance: options.seamAllowance,
+      ...c.res,
+      furDir: (p) => cf.combAt(p),
+      pile: design.cheekFluff.pile,
+      opening: () => 'Sew to the head fur · fluff line',
+      side: 'L',
+      extraInfo: info,
+    })
+    ghosts.push({
+      key: `${key}~mirror`,
+      baseKey: key,
+      surfaceId: 'cheekFluff',
+      group: 'fur',
+      name,
+      rings: c.res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
+    })
+  }
+
+  // The placement line on the head fur under each patch.
+  for (const line of cf.outlinesUV().map((r) => [...r, r[0]])) {
+    for (const w of headWorks) {
+      if (w.group !== 'fur' || w.surfaceId !== 'head') continue
+      if (!line.some(([u, v]) => paramToFlat(w, u, v) !== null)) continue
+      const names = w.guideNames ?? []
+      w.guidesParam = [...(w.guidesParam ?? []), line]
+      w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), 'Cheek fluff line']
+    }
+  }
+  return out
+}

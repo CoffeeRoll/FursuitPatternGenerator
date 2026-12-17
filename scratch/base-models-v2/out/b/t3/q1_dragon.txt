@@ -1,0 +1,33 @@
+== realistic:dragon  zFront 325.3 zNose 326.7 noseY -21.6
+fur Brow #0: area 14385 p97 0.185 max 0.304 tris 544
+   bbox x 22..97 y -4..135 z -45..151
+   hot s 0.304 a 10.9 at x 59.1 y 59.3 z 111.8 (u 0.687 v 0.4775)  dNose 220.8 dLip 131.4
+   hot s 0.300 a 7.2 at x 65.9 y 58.2 z 107.0 (u 0.757 v 0.4908)  dNose 226.3 dLip 132.3
+   hot s 0.287 a 10.8 at x 57.7 y 59.1 z 112.8 (u 0.673 v 0.4744)  dNose 219.6 dLip 130.8
+   hot s 0.283 a 10.0 at x 35.9 y 85.8 z 116.9 (u 0.349 v 0.4798)  dNose 223.3 dLip 155.9
+   hot s 0.274 a 7.1 at x 64.4 y 58.3 z 107.8 (u 0.742 v 0.4879)  dNose 225.3 dLip 132.0
+   hot s 0.260 a 10.8 at x 60.5 y 59.4 z 110.9 (u 0.701 v 0.4806)  dNose 222.0 dLip 131.8
+   hot s 0.255 a 9.5 at x 34.8 y 75.0 z 126.0 (u 0.349 v 0.4541)  dNose 210.2 dLip 142.9
+   hot s 0.246 a 18.2 at x 36.7 y 80.7 z 122.9 (u 0.359 v 0.4669)  dNose 215.8 dLip 149.0
+   hot s 0.242 a 38.0 at x 55.5 y 76.9 z 124.9 (u 0.542 v 0.4771)  dNose 215.3 dLip 143.5
+   hot s 0.241 a 42.5 at x 61.2 y 76.8 z 122.3 (u 0.594 v 0.4856)  dNose 218.7 dLip 144.4
+   hot s 0.237 a 25.5 at x 61.0 y 81.9 z 123.2 (u 0.567 v 0.4899)  dNose 220.2 dLip 148.9
+   hot s 0.236 a 45.9 at x 66.7 y 79.7 z 118.2 (u 0.630 v 0.4984)  dNose 224.7 dLip 148.7
+   hot s 0.223 a 29.8 at x 65.8 y 84.4 z 118.0 (u 0.603 v 0.5027)  dNose 226.8 dLip 153.2
+   hot s 0.221 a 7.0 at x 67.4 y 58.0 z 106.1 (u 0.772 v 0.4937)  dNose 227.4 dLip 132.5
+foam Brow #0: area 13124 p97 0.227 max 0.610 tris 532
+   bbox x 21..92 y -8..129 z -44..146
+   hot s 0.610 a 7.7 at x 51.7 y 55.6 z 108.9 (u 0.652 v 0.4671)  dNose 220.9 dLip 129.1
+   hot s 0.598 a 5.9 at x 55.7 y 78.9 z 120.0 (u 0.540 v 0.4854)  dNose 220.6 dLip 147.0
+   hot s 0.509 a 5.3 at x 58.1 y 55.8 z 104.7 (u 0.714 v 0.4805)  dNose 226.1 dLip 130.7
+   hot s 0.427 a 7.4 at x 50.3 y 55.2 z 109.9 (u 0.639 v 0.4639)  dNose 219.6 dLip 128.4
+   hot s 0.410 a 9.6 at x 63.1 y 56.6 z 101.5 (u 0.758 v 0.4908)  dNose 230.2 dLip 132.7
+   hot s 0.398 a 5.2 at x 56.6 y 55.7 z 105.6 (u 0.701 v 0.4775)  dNose 224.9 dLip 130.3
+   hot s 0.372 a 10.4 at x 36.5 y 80.3 z 113.7 (u 0.350 v 0.4784)  dNose 223.7 dLip 151.7
+   hot s 0.365 a 9.5 at x 64.6 y 56.4 z 100.7 (u 0.773 v 0.4936)  dNose 231.3 dLip 132.9
+   hot s 0.364 a 6.6 at x 57.4 y 79.9 z 119.3 (u 0.567 v 0.4897)  dNose 221.9 dLip 148.2
+   hot s 0.355 a 26.2 at x 57.0 y 77.2 z 117.4 (u 0.602 v 0.4854)  dNose 222.4 dLip 146.3
+   hot s 0.331 a 13.8 at x 37.7 y 75.9 z 118.8 (u 0.359 v 0.4652)  dNose 217.4 dLip 145.7
+   hot s 0.318 a 14.4 at x 54.7 y 58.0 z 107.2 (u 0.677 v 0.4744)  dNose 223.8 dLip 131.8
+   hot s 0.311 a 11.8 at x 37.6 y 74.4 z 119.8 (u 0.359 v 0.4608)  dNose 215.8 dLip 144.0
+   hot s 0.301 a 13.9 at x 50.3 y 77.4 z 120.6 (u 0.480 v 0.4769)  dNose 218.4 dLip 145.5

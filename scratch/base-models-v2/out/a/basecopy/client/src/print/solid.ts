@@ -1,0 +1,465 @@
+import { constrainedTriangles } from '../pattern/meshPiece'
+import { type Vec3, cross, normalize } from '../geometry/vec'
+
+/**
+ * A triangle mesh for 3D printing: flat xyz positions and counter-clockwise
+ * (outward facing) triangles. Closed ("watertight") meshes are solids.
+ */
+export interface Solid {
+  positions: number[]
+  indices: number[]
+}
+
+const P = (s: Solid, i: number): Vec3 => [s.positions[3 * i], s.positions[3 * i + 1], s.positions[3 * i + 2]]
+
+/** Merge vertices closer than tol and drop triangles that collapse. */
+export function weld(s: Solid, tol = 1e-3): Solid {
+  const cell = tol * 4
+  const grid = new Map<string, number[]>()
+  const out: number[] = []
+  const remap = new Int32Array(s.positions.length / 3)
+  const n = s.positions.length / 3
+  for (let i = 0; i < n; i++) {
+    const x = s.positions[3 * i]
+    const y = s.positions[3 * i + 1]
+    const z = s.positions[3 * i + 2]
+    const cx = Math.floor(x / cell)
+    const cy = Math.floor(y / cell)
+    const cz = Math.floor(z / cell)
+    let found = -1
+    search: for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const bucket = grid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+          if (!bucket) continue
+          for (const j of bucket) {
+            if (Math.abs(out[3 * j] - x) <= tol && Math.abs(out[3 * j + 1] - y) <= tol && Math.abs(out[3 * j + 2] - z) <= tol) {
+              found = j
+              break search
+            }
+          }
+        }
+    if (found < 0) {
+      found = out.length / 3
+      out.push(x, y, z)
+      const k = `${cx},${cy},${cz}`
+      const b = grid.get(k)
+      if (b) b.push(found)
+      else grid.set(k, [found])
+    }
+    remap[i] = found
+  }
+  const indices: number[] = []
+  for (let t = 0; t < s.indices.length; t += 3) {
+    const a = remap[s.indices[t]]
+    const b = remap[s.indices[t + 1]]
+    const c = remap[s.indices[t + 2]]
+    if (a === b || b === c || a === c) continue
+    indices.push(a, b, c)
+  }
+  return compact({ positions: out, indices })
+}
+
+/** Remove unused vertices. */
+export function compact(s: Solid): Solid {
+  const map = new Map<number, number>()
+  const positions: number[] = []
+  const indices = s.indices.map((i) => {
+    let j = map.get(i)
+    if (j === undefined) {
+      j = positions.length / 3
+      map.set(i, j)
+      positions.push(s.positions[3 * i], s.positions[3 * i + 1], s.positions[3 * i + 2])
+    }
+    return j
+  })
+  return { positions, indices }
+}
+
+export function merge(...parts: Solid[]): Solid {
+  const positions: number[] = []
+  const indices: number[] = []
+  for (const p of parts) {
+    const base = positions.length / 3
+    positions.push(...p.positions)
+    for (const i of p.indices) indices.push(i + base)
+  }
+  return { positions, indices }
+}
+
+/** Area-weighted vertex normals. */
+export function vertexNormals(s: Solid): Vec3[] {
+  const n = s.positions.length / 3
+  const acc: Vec3[] = Array.from({ length: n }, () => [0, 0, 0] as Vec3)
+  for (let t = 0; t < s.indices.length; t += 3) {
+    const a = s.indices[t]
+    const b = s.indices[t + 1]
+    const c = s.indices[t + 2]
+    const pa = P(s, a)
+    const pb = P(s, b)
+    const pc = P(s, c)
+    const f = cross([pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]], [pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]])
+    for (const i of [a, b, c]) {
+      acc[i][0] += f[0]
+      acc[i][1] += f[1]
+      acc[i][2] += f[2]
+    }
+  }
+  return acc.map((v) => normalize(v))
+}
+
+/**
+ * Average each normal with its neighbours' a few times. Offsetting along
+ * smoothed normals folds less at sharp creases (e.g. where the lip meets the nose).
+ */
+export function smoothNormals(s: Solid, normals: Vec3[], iterations: number): Vec3[] {
+  const n = normals.length
+  const nbrs: Set<number>[] = Array.from({ length: n }, () => new Set<number>())
+  for (let t = 0; t < s.indices.length; t += 3) {
+    const a = s.indices[t]
+    const b = s.indices[t + 1]
+    const c = s.indices[t + 2]
+    nbrs[a].add(b).add(c)
+    nbrs[b].add(a).add(c)
+    nbrs[c].add(a).add(b)
+  }
+  let cur = normals
+  for (let it = 0; it < iterations; it++) {
+    cur = cur.map((v, i) => {
+      const acc: Vec3 = [v[0], v[1], v[2]]
+      for (const j of nbrs[i]) {
+        acc[0] += cur[j][0]
+        acc[1] += cur[j][1]
+        acc[2] += cur[j][2]
+      }
+      return normalize(acc)
+    })
+  }
+  return cur
+}
+
+const edgeKey = (a: number, b: number) => a * 4294967296 + b
+
+/** Closed loops of boundary edges, each following the triangles' winding. */
+export function boundaryLoops(s: Solid): number[][] {
+  const directed = new Set<number>()
+  for (let t = 0; t < s.indices.length; t += 3) {
+    for (let k = 0; k < 3; k++) directed.add(edgeKey(s.indices[t + k], s.indices[t + ((k + 1) % 3)]))
+  }
+  const next = new Map<number, number[]>()
+  for (let t = 0; t < s.indices.length; t += 3) {
+    for (let k = 0; k < 3; k++) {
+      const a = s.indices[t + k]
+      const b = s.indices[t + ((k + 1) % 3)]
+      if (directed.has(edgeKey(b, a))) continue
+      const l = next.get(a)
+      if (l) l.push(b)
+      else next.set(a, [b])
+    }
+  }
+  const loops: number[][] = []
+  for (const start of [...next.keys()]) {
+    while ((next.get(start)?.length ?? 0) > 0) {
+      const loop = [start]
+      let cur = next.get(start)!.pop()!
+      let guard = 0
+      while (cur !== start && guard++ < 1e6) {
+        loop.push(cur)
+        const l = next.get(cur)
+        if (!l || !l.length) break
+        cur = l.pop()!
+      }
+      if (cur === start && loop.length >= 3) loops.push(loop)
+    }
+  }
+  return loops
+}
+
+/** True when every edge is shared by exactly two triangles with opposite directions. */
+export function isWatertight(s: Solid): boolean {
+  const count = new Map<number, number>()
+  for (let t = 0; t < s.indices.length; t += 3) {
+    for (let k = 0; k < 3; k++) {
+      const key = edgeKey(s.indices[t + k], s.indices[t + ((k + 1) % 3)])
+      count.set(key, (count.get(key) ?? 0) + 1)
+    }
+  }
+  for (const [key, c] of count) {
+    if (c !== 1) return false
+    const a = Math.floor(key / 4294967296)
+    const b = key - a * 4294967296
+    if (count.get(edgeKey(b, a)) !== 1) return false
+  }
+  return true
+}
+
+export function signedVolume(s: Solid): number {
+  let v = 0
+  for (let t = 0; t < s.indices.length; t += 3) {
+    const a = P(s, s.indices[t])
+    const b = P(s, s.indices[t + 1])
+    const c = P(s, s.indices[t + 2])
+    v += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6
+  }
+  return v
+}
+
+/** Flip all triangles. */
+export function flip(s: Solid): Solid {
+  const indices = s.indices.slice()
+  for (let t = 0; t < indices.length; t += 3) {
+    const x = indices[t + 1]
+    indices[t + 1] = indices[t + 2]
+    indices[t + 2] = x
+  }
+  return { positions: s.positions, indices }
+}
+
+/** Make a closed mesh face outward (positive volume). */
+export function orientOutward(s: Solid): Solid {
+  return signedVolume(s) < 0 ? flip(s) : s
+}
+
+/**
+ * Close planar (or nearly planar) boundary loops with flat caps facing
+ * `outward`. Loops inside other loops become holes (even-odd).
+ */
+export function capLoops(s: Solid, loops: number[][], outward: Vec3): Solid {
+  if (!loops.length) return s
+  const n = normalize(outward)
+  const helper: Vec3 = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]
+  const e1 = normalize(cross(helper, n))
+  const e2 = cross(n, e1)
+  const points: [number, number][] = []
+  const ids: number[] = []
+  const edges: [number, number][] = []
+  const rings: [number, number][][] = []
+  for (const loop of loops) {
+    const start = points.length
+    const ring: [number, number][] = []
+    loop.forEach((vi, k) => {
+      const p = P(s, vi)
+      const q: [number, number] = [p[0] * e1[0] + p[1] * e1[1] + p[2] * e1[2], p[0] * e2[0] + p[1] * e2[1] + p[2] * e2[2]]
+      points.push(q)
+      ring.push(q)
+      ids.push(vi)
+      edges.push([start + k, start + ((k + 1) % loop.length)])
+    })
+    rings.push(ring)
+  }
+  const inside = (i: number, j: number, k: number) => {
+    const x = (points[i][0] + points[j][0] + points[k][0]) / 3
+    const y = (points[i][1] + points[j][1] + points[k][1]) / 3
+    let c = false
+    for (const r of rings) {
+      for (let a = 0, b = r.length - 1; a < r.length; b = a++) {
+        if (r[a][1] > y !== r[b][1] > y && x < ((r[b][0] - r[a][0]) * (y - r[a][1])) / (r[b][1] - r[a][1]) + r[a][0]) c = !c
+      }
+    }
+    return c
+  }
+  // Keep every triangle for now: the triangulator's winding is consistent
+  // (robust predicates), so decide inside/outside and facing from topology
+  // where possible rather than from (possibly degenerate) sliver geometry.
+  const tris = constrainedTriangles(points, edges, () => true, true)
+  const area2 = (i: number, j: number, k: number) =>
+    (points[j][0] - points[i][0]) * (points[k][1] - points[i][1]) - (points[j][1] - points[i][1]) * (points[k][0] - points[i][0])
+  let best = 0
+  for (const [i, j, k] of tris) {
+    const a = area2(i, j, k)
+    if (Math.abs(a) > Math.abs(best)) best = a
+  }
+  // (e1, e2, n) is right-handed: counter-clockwise in 2D faces along n.
+  const flipAll = best < 0
+  // Mesh boundary edges run a->b; an inside cap triangle uses them as b->a.
+  const loopDir = new Set<string>()
+  for (const loop of loops) for (let k = 0; k < loop.length; k++) loopDir.add(`${loop[k]},${loop[(k + 1) % loop.length]}`)
+  // Seed inside/outside from triangles on loop edges, then flood across
+  // edges that are not on a loop (the loops separate inside from outside).
+  const oriented = tris.map((t) => (flipAll ? [t[0], t[2], t[1]] : t) as [number, number, number])
+  const label = new Int8Array(oriented.length)
+  const byEdge = new Map<string, number[]>()
+  const ukey = (x: number, y: number) => (x < y ? `${x},${y}` : `${y},${x}`)
+  oriented.forEach(([i, j, k], t) => {
+    const A = ids[i]
+    const B = ids[j]
+    const C = ids[k]
+    let verdict = 0
+    for (const [x, y] of [
+      [A, B],
+      [B, C],
+      [C, A],
+    ]) {
+      if (loopDir.has(`${y},${x}`)) verdict++
+      else if (loopDir.has(`${x},${y}`)) verdict--
+      else {
+        const key = ukey(x, y)
+        const l = byEdge.get(key)
+        if (l) l.push(t)
+        else byEdge.set(key, [t])
+      }
+    }
+    label[t] = Math.sign(verdict)
+  })
+  const queue: number[] = []
+  label.forEach((l, t) => l !== 0 && queue.push(t))
+  while (queue.length) {
+    const t = queue.pop()!
+    const [i, j, k] = oriented[t]
+    for (const [x, y] of [
+      [ids[i], ids[j]],
+      [ids[j], ids[k]],
+      [ids[k], ids[i]],
+    ]) {
+      for (const u of byEdge.get(ukey(x, y)) ?? []) {
+        if (label[u] === 0) {
+          label[u] = label[t]
+          queue.push(u)
+        }
+      }
+    }
+  }
+  const indices = s.indices.slice()
+  oriented.forEach(([i, j, k], t) => {
+    const A = ids[i]
+    const B = ids[j]
+    const C = ids[k]
+    if (A === B || B === C || A === C) return
+    const isIn = label[t] !== 0 ? label[t] > 0 : inside(i, j, k)
+    if (isIn) indices.push(A, B, C)
+  })
+  return { positions: s.positions, indices }
+}
+
+/**
+ * Turn an open surface into a solid shell of the given wall thickness:
+ * the surface is moved `inset` mm inward, an inner copy `wall` mm further in,
+ * and every opening gets a rim joining the two.
+ */
+export function thicken(surface: Solid, wall: number, inset = 0): Solid {
+  const normals = smoothNormals(surface, vertexNormals(surface), 4)
+  const n = surface.positions.length / 3
+  const positions: number[] = new Array(n * 6)
+  for (let i = 0; i < n; i++) {
+    const nn = normals[i]
+    for (let k = 0; k < 3; k++) {
+      const p = surface.positions[3 * i + k]
+      positions[3 * i + k] = p - nn[k] * inset
+      positions[3 * (n + i) + k] = p - nn[k] * (inset + wall)
+    }
+  }
+  const indices: number[] = surface.indices.slice()
+  for (let t = 0; t < surface.indices.length; t += 3) {
+    indices.push(surface.indices[t] + n, surface.indices[t + 2] + n, surface.indices[t + 1] + n)
+  }
+  for (const loop of boundaryLoops(surface)) {
+    for (let k = 0; k < loop.length; k++) {
+      const a = loop[k]
+      const b = loop[(k + 1) % loop.length]
+      // outer edge a->b is used by the surface; the rim uses b->a
+      indices.push(b, a, a + n, b, a + n, b + n)
+    }
+  }
+  return { positions, indices }
+}
+
+/**
+ * Cut a closed solid with the plane n.x = d. Returns the part on the positive
+ * side and the part on the negative side, each closed with a flat cap.
+ */
+export function splitByPlane(s: Solid, normal: Vec3, d: number): [Solid, Solid] {
+  const n = normalize(normal)
+  const nv = s.positions.length / 3
+  const eps = 1e-4
+  const dist = new Float64Array(nv)
+  for (let i = 0; i < nv; i++) {
+    let v = s.positions[3 * i] * n[0] + s.positions[3 * i + 1] * n[1] + s.positions[3 * i + 2] * n[2] - d
+    if (Math.abs(v) < eps) v = 0
+    dist[i] = v
+  }
+  const positions = s.positions.slice()
+  const cache = new Map<number, number>()
+  const cutPoint = (a: number, b: number) => {
+    const key = a < b ? edgeKey(a, b) : edgeKey(b, a)
+    let idx = cache.get(key)
+    if (idx === undefined) {
+      const t = dist[a] / (dist[a] - dist[b])
+      idx = positions.length / 3
+      for (let k = 0; k < 3; k++) positions.push(s.positions[3 * a + k] + t * (s.positions[3 * b + k] - s.positions[3 * a + k]))
+      cache.set(key, idx)
+    }
+    return idx
+  }
+  const pos: number[] = []
+  const neg: number[] = []
+  const fan = (poly: number[], out: number[]) => {
+    for (let k = 1; k + 1 < poly.length; k++) out.push(poly[0], poly[k], poly[k + 1])
+  }
+  for (let t = 0; t < s.indices.length; t += 3) {
+    const tri = [s.indices[t], s.indices[t + 1], s.indices[t + 2]]
+    const ds = tri.map((i) => dist[i])
+    // A triangle lying in the cut plane belongs to neither side: the caps cover it.
+    if (ds.every((v) => v === 0)) continue
+    if (ds.every((v) => v >= 0)) {
+      if (ds.some((v) => v > 0)) pos.push(...tri)
+      continue
+    }
+    if (ds.every((v) => v <= 0)) {
+      neg.push(...tri)
+      continue
+    }
+    const pp: number[] = []
+    const np: number[] = []
+    for (let k = 0; k < 3; k++) {
+      const a = tri[k]
+      const b = tri[(k + 1) % 3]
+      if (dist[a] >= 0) pp.push(a)
+      if (dist[a] <= 0) np.push(a)
+      if ((dist[a] > 0 && dist[b] < 0) || (dist[a] < 0 && dist[b] > 0)) {
+        const c = cutPoint(a, b)
+        pp.push(c)
+        np.push(c)
+      }
+    }
+    if (pp.length >= 3) fan(pp, pos)
+    if (np.length >= 3) fan(np, neg)
+  }
+  const make = (indices: number[], outward: Vec3): Solid => {
+    // Welding merges cut points that landed (almost) on top of each other,
+    // which the cap triangulation could not tell apart.
+    const part = weld({ positions, indices }, 1e-3)
+    return capLoops(part, boundaryLoops(part), outward)
+  }
+  return [make(pos, [-n[0], -n[1], -n[2]]), make(neg, n)]
+}
+
+export function bounds(s: Solid): { min: Vec3; max: Vec3; size: Vec3 } {
+  const min: Vec3 = [Infinity, Infinity, Infinity]
+  const max: Vec3 = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < s.positions.length; i += 3) {
+    for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k], s.positions[i + k])
+      max[k] = Math.max(max[k], s.positions[i + k])
+    }
+  }
+  return { min, max, size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] }
+}
+
+/** Apply a 3x3 rotation (rows) and translation. */
+export function transform(s: Solid, f: (p: Vec3) => Vec3): Solid {
+  const positions: number[] = []
+  for (let i = 0; i < s.positions.length; i += 3) positions.push(...f([s.positions[i], s.positions[i + 1], s.positions[i + 2]]))
+  return { positions, indices: s.indices }
+}
+
+/** Mirror across x = 0 (keeps the mesh facing outward). */
+export function mirrorSolidX(s: Solid): Solid {
+  return flip(transform(s, ([x, y, z]) => [-x, y, z]))
+}
+
+/** Does a box of this size fit the build volume in any axis-aligned orientation? */
+export function fitsBed(size: Vec3, bed: [number, number, number], margin = 4): boolean {
+  const a = size.slice().sort((x, y) => x - y)
+  const b = bed.slice().sort((x, y) => x - y)
+  return a.every((v, i) => v + margin <= b[i])
+}

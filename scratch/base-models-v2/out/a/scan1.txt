@@ -1,0 +1,7 @@
+toony:ferret muzzleVertical=-46: crossed=no fs=39 lobe=55 B=134 ycm=-46.0 hm0=39 zFace=130.1 zTip0=201.6 zFront=204.1 zMC=131.3 zStop=149.1 ycTip=-49.7
+toony:ferret muzzleVertical=-60: crossed=no fs=38 lobe=54 B=134 ycm=-60.0 hm0=39 zFace=117.9 zTip0=189.4 zFront=191.8 zMC=123.1 zStop=144.5 ycTip=-63.7
+toony:ferret muzzleVertical=-70: crossed=46x51 fs=53 lobe=63 B=134 ycm=-70.0 hm0=39 zFace=107.2 zTip0=178.7 zFront=181.2 zMC=123.0 zStop=142.4 ycTip=-73.7
+toony:ferret muzzleVertical=-80: crossed=15x19 fs=38 lobe=57 B=134 ycm=-80.0 hm0=39 zFace=94.9 zTip0=166.4 zFront=168.9 zMC=123.1 zStop=142.5 ycTip=-83.7
+toony:ferret muzzleVertical=-90: crossed=33x41 fs=48 lobe=58 B=134 ycm=-90.0 hm0=39 zFace=80.5 zTip0=152.0 zFront=153.5 zMC=106.5 zStop=80.5 ycTip=-93.7
+toony:ferret muzzleVertical=-100: crossed=33x42 fs=51 lobe=60 B=134 ycm=-91.1 hm0=39 zFace=78.8 zTip0=150.3 zFront=151.7 zMC=106.8 zStop=78.8 ycTip=-94.9
+toony:ferret muzzleVertical=-110: crossed=33x42 fs=51 lobe=60 B=134 ycm=-91.1 hm0=39 zFace=78.8 zTip0=150.3 zFront=151.7 zMC=106.8 zStop=78.8 ycTip=-94.9
