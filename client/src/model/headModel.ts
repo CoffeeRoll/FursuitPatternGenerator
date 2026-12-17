@@ -778,21 +778,27 @@ export class HeadModel {
     const carried = Math.sqrt(Math.max(0.2, 1 - (1 - Math.min(1, (0.65 * p.noseHeight) / hhTip)) ** 2))
     const W = Math.min(p.noseWidth / 2, 0.8 * this.wm0 * this.taper * lerp(carried, 1, this.muzBox))
     const zTipF = this.zTip0 + boss
-    const rSeat = Math.max(this.rTip, Math.min(NOSE_SEAT * 0.5 * p.noseHeight, 0.9 * hhTip, 0.8 * len))
+    // The corner between the bridge and the front of the snout turns through a right angle on a
+    // level snout, more where the tip is turned up, less where it points down. The fillet the
+    // volume is sculpted with comes out tighter than its nominal radius on a sharper turn (and
+    // rounder on a blunter one) by this factor.
+    const turn = Math.PI / 2 - Math.atan(rise)
+    const tight = (1 - Math.cos(turn)) / Math.sqrt(1 + Math.cos(turn))
+    const rSeat = Math.max(this.rTip, Math.min(NOSE_SEAT * 0.5 * p.noseHeight * tight, 0.9 * hhTip, 0.8 * len))
     const seat = seatNose(
       {
         zFront: zTipF,
         yTop,
         rise,
         lean: boss / Math.max(12, 0.5 * p.noseHeight + p.philtrumLength + p.lipCurve),
-        radius: rSeat,
+        radius: rSeat / tight,
         bridgeRoom: Math.max(4, 0.75 * (len - rSeat)),
         faceRoom: Math.max(6, hhTip + 0.35 * this.hm0 - rSeat),
         frontDrop,
       },
       plan,
       p.noseHeight / 2,
-      NOSE_TILT_MAX * p.nosePosition * (1 - Math.atan(rise) / (Math.PI / 2)),
+      NOSE_TILT_MAX * p.nosePosition * (turn / (Math.PI / 2)),
     )
     const H = seat.H
     // A pad much thicker than it is wide would be a spike: the protrusion stops at about its half-size.
@@ -821,8 +827,8 @@ export class HeadModel {
     this.shelf = clamp(1 - (NOSE_DROOP * H) / Math.max(1e-6, droop), 0, 0.75)
     this.shelfZ1 = zTipF - seat.radius - 1.5 * H
     this.shelfZ0 = this.shelfZ1 - Math.max(25, 2.5 * H)
-    const cut = this.rTip - seat.radius
-    const rBig = Math.max(this.rTip, seat.radius)
+    const cut = this.rTip - seat.radius * tight
+    const rBig = Math.max(this.rTip, seat.radius * tight)
     this.seat = Math.abs(cut) > 0.3 ? { cut, x0: 0.7 * W, x1: Math.max(2.2 * W, W + 14), y0: yTop - 1.9 * rBig, y1: yTop - 1.1 * rBig } : null
 
     // The front of the snout leans back from the nose corner down past the upper lip (the
