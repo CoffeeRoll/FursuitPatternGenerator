@@ -1,0 +1,39 @@
+== realistic:fox  zFront 279.2 zNose 281.5 noseY -17.9
+fur Muzzle side · White cheeks #0: area 721 p97 0.191 max 0.203 tris 117
+   bbox x -0..36 y -53..-26 z 227..274
+   dLip  0+ x   0: n   1 area     3 mean 0.004 max 0.004
+   dLip  0+ x   8: n   4 area    35 mean 0.188 max 0.203
+   dLip  0+ x  16: n   1 area     7 mean 0.055 max 0.055
+   dLip  0+ x  24: n   8 area    59 mean 0.023 max 0.085
+   dLip  0+ x  32: n  17 area    55 mean 0.008 max 0.010
+   dLip  4+ x   0: n  16 area    97 mean 0.014 max 0.044
+   dLip  4+ x   8: n   3 area    68 mean 0.127 max 0.173
+   dLip  4+ x  16: n   4 area    56 mean 0.010 max 0.015
+   dLip  4+ x  24: n   4 area    65 mean 0.060 max 0.125
+   dLip  8+ x   0: n   7 area    12 mean 0.038 max 0.039
+   dLip  8+ x  16: n   4 area    99 mean 0.085 max 0.191
+   dLip  8+ x  24: n   2 area    14 mean 0.124 max 0.147
+   dLip 12+ x   0: n   2 area     3 mean 0.040 max 0.040
+   dLip 12+ x   8: n  20 area    55 mean 0.045 max 0.053
+   dLip 12+ x  16: n   3 area    33 mean 0.110 max 0.129
+   dLip 16+ x   8: n   8 area    56 mean 0.036 max 0.086
+   dLip 20+ x   8: n  13 area     3 mean 0.007 max 0.019
+   hot s 0.203 a 8.6 at x 14.8 y -50.6 z 266.9 (u 2.325 v 0.0697)  dNose 19.6 dLip 3.0
+   hot s 0.201 a 8.8 at x 13.6 y -50.4 z 267.5 (u 2.379 v 0.0677)  dNose 18.5 dLip 3.0
+fur Muzzle side · White cheeks #1: area 538 p97 0.004 max 0.005 tris 70
+   bbox x 40..107 y -61..-49 z 131..180
+   dLip  0+ x  40: n  16 area    24 mean 0.000 max 0.000
+   dLip  0+ x  48: n   8 area    38 mean 0.000 max 0.000
+   dLip  0+ x  56: n   5 area    36 mean 0.000 max 0.000
+   dLip  4+ x  56: n   2 area    15 mean 0.000 max 0.000
+   dLip  4+ x  64: n   3 area    35 mean 0.000 max 0.000
+   dLip  8+ x  64: n   2 area    28 mean 0.000 max 0.000
+   dLip 12+ x  72: n   3 area    40 mean 0.000 max 0.000
+   dLip 16+ x  72: n   2 area    31 mean 0.000 max 0.000
+   dLip 20+ x  80: n   5 area    74 mean 0.000 max 0.000
+   dLip 20+ x  88: n   6 area    78 mean 0.000 max 0.000
+   dLip 20+ x  96: n  11 area   109 mean 0.002 max 0.005
+   dLip 20+ x 104: n   7 area    30 mean 0.001 max 0.002
+   hot s 0.005 a 6.4 at x 100.5 y -58.9 z 135.9 (u 1.933 v 0.3565)  dNose 154.8 dLip 44.4
+   hot s 0.004 a 12.6 at x 103.2 y -56.2 z 134.7 (u 1.900 v 0.3616)  dNose 156.5 dLip 47.5
+   hot s 0.003 a 5.3 at x 102.8 y -52.1 z 137.0 (u 1.830 v 0.3523)  dNose 153.4 dLip 46.8

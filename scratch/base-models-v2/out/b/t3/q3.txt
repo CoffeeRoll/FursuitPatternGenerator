@@ -1,0 +1,94 @@
+== realistic:fox zFront 279.2 frontStart 45 lobe 59 n 72  L.zFront 236.9 zCorner 155.3 zJoin 236.4
+ 0 x  60.6 y  -60.8 z  155.3 nz 0.88 nx 0.29  padMax 0.02
+ 3 x  54.9 y  -60.0 z  157.8 nz 0.87 nx 0.35  padMax 0.04
+ 6 x  49.6 y  -59.1 z  160.9 nz 0.81 nx 0.49  padMax 0.10
+ 9 x  45.5 y  -57.9 z  165.1 nz 0.63 nx 0.71  padMax 0.22
+12 x  42.8 y  -56.4 z  170.4 nz 0.46 nx 0.85  padMax 0.42
+15 x  40.8 y  -55.0 z  176.0 nz 0.32 nx 0.92  padMax 0.70
+18 x  39.4 y  -53.6 z  181.9 nz 0.21 nx 0.96  padMax 1.06
+21 x  38.5 y  -52.4 z  187.8 nz 0.13 nx 0.98  padMax 1.45
+24 x  37.7 y  -51.3 z  193.8 nz 0.12 nx 0.98  padMax 1.80
+27 x  36.8 y  -50.4 z  199.8 nz 0.12 nx 0.98  padMax 2.14
+30 x  36.0 y  -49.5 z  205.9 nz 0.12 nx 0.99  padMax 2.42
+33 x  35.1 y  -48.9 z  211.9 nz 0.10 nx 0.99  padMax 2.58
+36 x  34.2 y  -48.4 z  218.0 nz 0.14 nx 0.99  padMax 2.73
+39 x  33.3 y  -48.2 z  224.1 nz 0.19 nx 0.98  padMax 2.86
+42 x  32.4 y  -48.2 z  230.2 nz 0.23 nx 0.97  padMax 2.96
+45 x  31.4 y  -48.5 z  236.3 nz 0.25 nx 0.96  padMax 3.03
+46 x  31.1 y  -48.7 z  238.3 nz 0.26 nx 0.96  padMax 3.04
+47 x  30.8 y  -48.8 z  240.3 nz 0.27 nx 0.96  padMax 3.05
+48 x  30.4 y  -49.0 z  242.3 nz 0.32 nx 0.94  padMax 3.07
+49 x  29.9 y  -49.2 z  244.3 nz 0.37 nx 0.92  padMax 3.09
+50 x  29.2 y  -49.5 z  246.2 nz 0.41 nx 0.90  padMax 3.11
+51 x  28.5 y  -49.9 z  248.1 nz 0.44 nx 0.87  padMax 3.13
+52 x  27.8 y  -50.3 z  250.0 nz 0.47 nx 0.85  padMax 3.15
+53 x  26.9 y  -50.7 z  251.8 nz 0.50 nx 0.83  padMax 3.17
+54 x  25.9 y  -51.2 z  253.5 nz 0.53 nx 0.80  padMax 3.18
+55 x  24.9 y  -51.8 z  255.2 nz 0.56 nx 0.77  padMax 3.19
+56 x  23.7 y  -52.3 z  256.8 nz 0.58 nx 0.74  padMax 3.20
+57 x  22.5 y  -52.7 z  258.4 nz 0.61 nx 0.71  padMax 3.20
+58 x  21.1 y  -53.1 z  259.9 nz 0.64 nx 0.67  padMax 3.20
+59 x  19.7 y  -53.3 z  261.4 nz 0.67 nx 0.64  padMax 3.19
+60 x  18.3 y  -53.3 z  262.8 nz 0.71 nx 0.59  padMax 3.16
+61 x  16.7 y  -53.3 z  264.1 nz 0.75 nx 0.55  padMax 3.11
+62 x  15.0 y  -53.2 z  265.3 nz 0.79 nx 0.48  padMax 3.00
+63 x  13.2 y  -52.9 z  266.2 nz 0.85 nx 0.40  padMax 2.80
+64 x  11.4 y  -52.4 z  267.1 nz 0.88 nx 0.34  padMax 2.51
+65 x   9.7 y  -51.6 z  267.9 nz 0.89 nx 0.30  padMax 2.14
+66 x   8.0 y  -50.7 z  268.7 nz 0.90 nx 0.26  padMax 1.71
+67 x   6.5 y  -49.6 z  269.5 nz 0.92 nx 0.22  padMax 1.26
+68 x   5.0 y  -48.4 z  270.1 nz 0.93 nx 0.17  padMax 0.89
+69 x   3.5 y  -47.1 z  270.8 nz 0.94 nx 0.12  padMax 0.60
+70 x   1.9 y  -45.9 z  271.3 nz 0.95 nx 0.07  padMax 0.37
+71 x   0.0 y  -45.3 z  271.6 nz 0.95 nx 0.03  padMax 0.29
+== realistic:husky zFront 258.2 frontStart 33 lobe 54 n 72  L.zFront 210.7 zCorner 154.2 zJoin 210.2
+ 0 x  63.5 y  -68.8 z  154.2 nz 0.73 nx 0.53  padMax 0.16
+ 3 x  61.1 y  -65.8 z  158.3 nz 0.62 nx 0.68  padMax 0.28
+ 6 x  59.3 y  -62.9 z  162.8 nz 0.56 nx 0.76  padMax 0.44
+ 9 x  57.6 y  -60.1 z  167.3 nz 0.51 nx 0.82  padMax 0.66
+12 x  56.1 y  -57.5 z  172.1 nz 0.45 nx 0.87  padMax 0.96
+15 x  54.7 y  -55.1 z  177.0 nz 0.40 nx 0.91  padMax 1.32
+18 x  53.7 y  -53.0 z  182.1 nz 0.35 nx 0.93  padMax 1.71
+21 x  52.9 y  -51.2 z  187.4 nz 0.29 nx 0.96  padMax 2.06
+24 x  52.3 y  -49.7 z  192.8 nz 0.22 nx 0.98  padMax 2.37
+27 x  51.6 y  -48.7 z  198.2 nz 0.15 nx 0.99  padMax 2.55
+30 x  50.7 y  -48.0 z  203.8 nz 0.18 nx 0.98  padMax 2.72
+33 x  49.4 y  -47.9 z  209.2 nz 0.30 nx 0.95  padMax 2.81
+34 x  48.8 y  -47.9 z  211.0 nz 0.33 nx 0.94  padMax 2.83
+35 x  48.3 y  -48.1 z  212.8 nz 0.37 nx 0.93  padMax 2.84
+36 x  47.6 y  -48.2 z  214.6 nz 0.40 nx 0.91  padMax 2.86
+37 x  47.0 y  -48.3 z  216.3 nz 0.44 nx 0.90  padMax 2.88
+38 x  46.3 y  -48.5 z  218.0 nz 0.47 nx 0.88  padMax 2.90
+39 x  45.5 y  -48.7 z  219.8 nz 0.50 nx 0.87  padMax 2.92
+40 x  44.8 y  -48.9 z  221.4 nz 0.52 nx 0.85  padMax 2.95
+41 x  43.9 y  -49.2 z  223.1 nz 0.55 nx 0.83  padMax 2.98
+42 x  43.1 y  -49.4 z  224.7 nz 0.58 nx 0.81  padMax 3.00
+43 x  42.1 y  -49.8 z  226.3 nz 0.60 nx 0.79  padMax 3.03
+44 x  41.2 y  -50.1 z  227.9 nz 0.62 nx 0.77  padMax 3.06
+45 x  40.1 y  -50.4 z  229.4 nz 0.64 nx 0.75  padMax 3.09
+46 x  39.1 y  -50.8 z  230.9 nz 0.66 nx 0.72  padMax 3.12
+47 x  37.9 y  -51.2 z  232.4 nz 0.68 nx 0.70  padMax 3.14
+48 x  36.7 y  -51.6 z  233.8 nz 0.70 nx 0.68  padMax 3.16
+49 x  35.5 y  -52.0 z  235.1 nz 0.72 nx 0.65  padMax 3.18
+50 x  34.2 y  -52.4 z  236.4 nz 0.73 nx 0.62  padMax 3.19
+51 x  32.8 y  -52.7 z  237.7 nz 0.75 nx 0.59  padMax 3.19
+52 x  31.4 y  -53.0 z  238.8 nz 0.77 nx 0.56  padMax 3.20
+53 x  29.9 y  -53.2 z  240.0 nz 0.79 nx 0.52  padMax 3.20
+54 x  28.4 y  -53.3 z  241.0 nz 0.82 nx 0.48  padMax 3.20
+55 x  26.8 y  -53.4 z  242.0 nz 0.84 nx 0.43  padMax 3.20
+56 x  25.1 y  -53.3 z  242.8 nz 0.87 nx 0.38  padMax 3.20
+57 x  23.4 y  -53.2 z  243.6 nz 0.88 nx 0.35  padMax 3.19
+58 x  21.6 y  -53.2 z  244.3 nz 0.88 nx 0.34  padMax 3.16
+59 x  19.9 y  -53.0 z  245.0 nz 0.89 nx 0.32  padMax 3.11
+60 x  18.1 y  -52.8 z  245.6 nz 0.89 nx 0.30  padMax 3.01
+61 x  16.4 y  -52.5 z  246.2 nz 0.90 nx 0.28  padMax 2.86
+62 x  14.7 y  -52.0 z  246.9 nz 0.91 nx 0.26  padMax 2.64
+63 x  13.0 y  -51.5 z  247.5 nz 0.91 nx 0.23  padMax 2.35
+64 x  11.3 y  -50.9 z  248.0 nz 0.92 nx 0.21  padMax 1.99
+65 x   9.7 y  -50.1 z  248.6 nz 0.92 nx 0.18  padMax 1.63
+66 x   8.1 y  -49.3 z  249.2 nz 0.93 nx 0.15  padMax 1.25
+67 x   6.6 y  -48.4 z  249.7 nz 0.93 nx 0.13  padMax 0.94
+68 x   5.0 y  -47.4 z  250.2 nz 0.94 nx 0.10  padMax 0.69
+69 x   3.5 y  -46.5 z  250.6 nz 0.94 nx 0.07  padMax 0.48
+70 x   1.8 y  -45.7 z  251.0 nz 0.95 nx 0.03  padMax 0.31
+71 x   0.0 y  -45.3 z  251.1 nz 0.95 nx 0.03  padMax 0.23
