@@ -16,3 +16,16 @@ deleted once the round is finished.
 
 The attempts themselves are on the sibling branches `claude/base-models-v2-wip-a`, `-b` and `-c`
 (each a snapshot of that attempt's whole working tree, on top of commit 2dead80).
+
+## Picking the round up again on a fresh machine
+
+1. Copy this folder to a scratch directory and point the absolute paths at it (the top of
+   `tools/*.sh`, `tools/snap.sh`, and the paths quoted in `BRIEF.md`).
+2. For each attempt, create a working copy from its snapshot branch:
+   `git worktree add <scratch>/wt/a origin/claude/base-models-v2-wip-a` (same for b, c), then give
+   each a `client/node_modules` (hard-link copy of an installed one: `cp -al`).
+3. Rebuild the baseline outputs from commit 2dead80 with `tools/eval.sh <checkout-at-2dead80> <scratch>/base`
+   (the comparison scripts read `base/clay/metrics.json`, `base/patstat.json`, `base/sweep/sweep.txt`).
+4. The orchestration script in `workflow/` runs three stages per attempt (implement, critique,
+   refine); its journal shows which stages had finished. A stage that was cut off should continue
+   from the files in its working copy (the brief tells it to).

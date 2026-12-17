@@ -256,6 +256,11 @@ worth it, and look at single PNGs (520 px) for detail.
 - Work only inside the checkout you were given. Do not touch `/home/user/FursuitPatternGenerator`
   or any other checkout, do not push anything, do not create pull requests, do not stop
   processes you did not start, and stop your own dev server when you are done.
+- If the checkout you were given already contains changes or commits that your instructions do
+  not account for, a colleague working on the same task was interrupted part-way (the machine
+  can be paused at any time). Do not start over and do not throw their work away: read
+  `git status`, `git diff` and their notes under your output directory, work out how far they
+  got, and carry on from there.
 - Commit your work on the branch that is already checked out there (`git add -A && git commit`,
   plain descriptive message, no trailers, no tool or model names anywhere in code, comments or
   commit messages). Check `git status` shows no `tests/_*` file staged.
