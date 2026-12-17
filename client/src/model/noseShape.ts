@@ -131,6 +131,8 @@ export interface SnoutCorner {
   /** Room on the bridge behind the corner and on the face below it (mm). */
   bridgeRoom: number
   faceRoom: number
+  /** How far below the corner's fillet the snout's frontmost point really is, where the built snout differs from this simple corner (mm). */
+  frontDrop?: number
 }
 
 /** Where the nose sits on the corner (see `seatNose`). */
@@ -210,7 +212,7 @@ export function seatNose(k: SnoutCorner, plan: NosePlan, halfHeight: number, til
     return { prof, c: (lo + hi) / 2 }
   }
   // The soft edge of the pad must lie wholly below the frontmost point of the snout.
-  const tipMargin = (H: number) => (0.2 * H) / Math.cos(Math.min(tilt + Math.atan(k.lean), 80 * (Math.PI / 180))) + 1.5
+  const tipMargin = (H: number) => (0.2 * H) / Math.cos(Math.min(tilt + Math.atan(k.lean), 80 * (Math.PI / 180))) + 1.5 + (k.frontDrop ?? 0)
   const tipSlack = (r: number, H: number) => {
     const { prof, c } = place(r, H)
     return -prof.along(c - H) - tipMargin(H)
