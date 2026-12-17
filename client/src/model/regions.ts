@@ -254,31 +254,22 @@ export function buildEyeRing(model: HeadModel): Ring {
   return surfaceEllipse(model, e.param, e.e1, e.e2, e.center, e.a, e.b, (t) => model.eyeShape(t), 96)
 }
 
+/**
+ * The nose: a cap around the front pole, bounded by the nose outline (`HeadModel.noseOutline`,
+ * the edge of the sculpted nose pad) and its mirror image.
+ */
 export function buildNose(model: HeadModel): MultiPolygon {
-  const p = model.p
-  const W = p.noseWidth / 2
-  const H = p.noseHeight / 2
-  const s = p.noseShape
-  const pts: [number, number][] = []
-  const n = 48
-  for (let i = 0; i <= n; i++) {
-    const phi = (Math.PI * i) / n
-    const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
-    const y = model.noseY + H * Math.cos(phi) - H * 0.08 * s
-    const loc = i === 0 ? { theta: 0, z: model.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: model.frontLocate(0.01, y).z } : model.frontLocate(x, y)
-    const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
-    pts.push([theta, model.vOfZ(loc.z)])
-  }
-  pts.sort((a, b) => a[0] - b[0])
-  // Make theta strictly increasing.
-  const clean: [number, number][] = []
-  for (const q of pts) {
-    if (clean.length && q[0] - clean[clean.length - 1][0] < 1e-6) continue
-    clean.push(q)
+  // Left half, from the top centre (theta = 0) round the side to the bottom point (theta = PI).
+  const half: [number, number][] = []
+  for (const q of model.noseOutline) {
+    const pt: [number, number] = [q.theta, Math.max(model.vOfZ(q.z), 1e-6)]
+    const last = half[half.length - 1]
+    if (last && Math.abs(last[0] - pt[0]) < 1e-9 && Math.abs(last[1] - pt[1]) < 1e-9) continue
+    half.push(pt)
   }
   const ring: Ring = [[-Math.PI, 0], [Math.PI, 0]]
-  for (let i = clean.length - 1; i >= 0; i--) ring.push([clean[i][0], clean[i][1]])
-  for (let i = 1; i < clean.length; i++) ring.push([-clean[i][0], clean[i][1]])
+  for (let i = half.length - 1; i >= 0; i--) ring.push([half[i][0], half[i][1]])
+  for (let i = 1; i < half.length; i++) ring.push([-half[i][0], half[i][1]])
   ring.push([-Math.PI, 0])
   return [[ring]]
 }

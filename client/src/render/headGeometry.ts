@@ -10,8 +10,9 @@ export interface MeshArrays {
 }
 
 /**
- * Regular (u, v) grid over the whole head. Column nu duplicates column 0 so
- * the texture can wrap; normals are shared across that seam and at the poles.
+ * (u, v) grid over the whole head: columns evenly spaced around it, rows from the front pole to
+ * the back, closer together over the front of the snout (see `HeadModel.meshRows`). Column nu
+ * duplicates column 0 so the texture can wrap; normals are shared across that seam and at the poles.
  */
 export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays {
   const cols = nu + 1
@@ -20,8 +21,9 @@ export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays 
   const uvs = new Float32Array(cols * rows * 2)
   const thetas = new Float64Array(cols)
   for (let i = 0; i < cols; i++) thetas[i] = -Math.PI + (2 * Math.PI * i) / nu
+  const vs = model.meshRows(nv)
   for (let j = 0; j < rows; j++) {
-    const v = j / nv
+    const v = vs[j]
     model.ring(model.zOfV(v), thetas, positions, j * cols * 3)
     for (let i = 0; i < cols; i++) {
       uvs[(j * cols + i) * 2] = i / nu
