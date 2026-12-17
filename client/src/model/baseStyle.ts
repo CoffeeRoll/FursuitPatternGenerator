@@ -47,7 +47,7 @@ export function toonify(p: HeadParams): HeadParams {
     // Nose: bigger and rounder.
     noseWidth: p.noseWidth * 1.12,
     noseHeight: p.noseHeight * 1.12,
-    noseShape: p.noseShape * 0.8,
+    noseShape: p.noseShape,
     // Eyes: bigger and rounder, a little further apart.
     eyeSize: p.eyeSize * 1.1,
     eyeAspect: lerp(p.eyeAspect, 1, 0.3),
