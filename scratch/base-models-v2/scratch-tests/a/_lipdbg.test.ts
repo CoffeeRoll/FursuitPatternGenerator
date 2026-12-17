@@ -53,26 +53,31 @@ it('lipdbg', () => {
     type Hit = { ang: number; j: number; i: number; kind: string; p: number[]; d: number; area: number }
     const hits: Hit[] = []
     const ang = (a: number[], b: number[]) => (Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180) / Math.PI
-    for (let j = 0; j + 1 < rows; j++)
-      for (let i = 0; i + 1 < cols; i++) {
-        const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1
-        const vs = [a, b, c, d]
-        if (!vs.every((v) => dLip[v] < 24 && !isNose[v])) continue
-        const line = vs.some((v) => dLip[v] < 3.5)
-        if (line) continue
-        const t0 = fn(a, b, d), t1 = fn(a, d, c)
-        const mid = [(pos[a * 3] + pos[d * 3]) / 2, (pos[a * 3 + 1] + pos[d * 3 + 1]) / 2, (pos[a * 3 + 2] + pos[d * 3 + 2]) / 2]
-        const dl = Math.min(dLip[a], dLip[b], dLip[c], dLip[d])
-        hits.push({ ang: ang(t0, t1), j, i, kind: 'diag', p: mid, d: dl, area: Math.min(t0[3], t1[3]) })
-        if (i + 2 < cols) {
-          const t2 = fn(b, b + 1, d + 1)
-          hits.push({ ang: ang(t0, [t2[0], t2[1], t2[2]]), j, i, kind: 'col', p: mid, d: dl, area: Math.min(t0[3], t2[3]) })
-        }
-        if (j + 2 < rows) {
-          const t3 = fn(c, d, d + cols)
-          hits.push({ ang: ang(t1, [t3[0], t3[1], t3[2]]), j, i, kind: 'row', p: mid, d: dl, area: Math.min(t1[3], t3[3]) })
-        }
+    const idx = m.indices
+    const qcols = cols - 1
+    const quads = idx.length / 6
+    const tn = (t: number) => fn(idx[t], idx[t + 1], idx[t + 2])
+    for (let q = 0; q < quads; q++) {
+      const t = q * 6
+      const j = Math.floor(q / qcols), i = q % qcols
+      const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1
+      const vs = [a, b, c, d]
+      if (!vs.every((v) => dLip[v] < 24 && !isNose[v])) continue
+      if (vs.some((v) => dLip[v] < 3.5)) continue
+      const t0 = tn(t), t1 = tn(t + 3)
+      const mid = [(pos[a * 3] + pos[d * 3]) / 2, (pos[a * 3 + 1] + pos[d * 3 + 1]) / 2, (pos[a * 3 + 2] + pos[d * 3 + 2]) / 2]
+      const dl = Math.min(dLip[a], dLip[b], dLip[c], dLip[d])
+      const flipped = idx[t + 2] === c ? 'F' : 'S'
+      hits.push({ ang: ang(t0, t1), j, i, kind: 'diag' + flipped, p: mid, d: dl, area: Math.min(t0[3], t1[3]) })
+      if ((q + 1) % qcols !== 0) {
+        const t2 = tn(t + 9)
+        hits.push({ ang: ang(t0, t2), j, i, kind: 'col' + flipped, p: mid, d: dl, area: Math.min(t0[3], t2[3]) })
       }
+      if (q + qcols < quads) {
+        const t3 = tn(t + qcols * 6)
+        hits.push({ ang: ang(t1, t3), j, i, kind: 'row' + flipped, p: mid, d: dl, area: Math.min(t1[3], t3[3]) })
+      }
+    }
     hits.sort((x, y) => y.ang - x.ang)
     const L = anyM.lipShape
     out.push(`== ${w} ${JSON.stringify(over)} rows ${rows} cols ${cols} zFront ${model.zFront.toFixed(1)} zNoseFront ${anyM.zNoseFront.toFixed(1)}`)
