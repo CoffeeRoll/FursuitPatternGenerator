@@ -9,31 +9,33 @@ export interface MeshArrays {
   flow?: Float32Array
 }
 
-/** The front of the head, as far back as the nose's edge and the lip's curves reach (mm along the surface from the nose). */
-const FRONT_ROWS_MM = 70
-/** Rows in front lie this many times closer together than evenly spaced ones would. */
-const FRONT_ROWS_DENSITY = 2
-
 /**
  * Where the rows of the head mesh lie along v (0 at the nose .. 1 at the back of the head).
  *
- * The front of the muzzle carries the nose's edge and the lip crease, which evenly spaced rows
- * (3 to 4 mm apart) turn into steps. So the rows there lie twice as close together, easing over
- * the next few cm to rows a little further apart than even ones over the rest of the head, which
- * is smooth enough not to show it. The number of rows stays the same.
+ * The front of the muzzle carries the nose's edge and the lip's curves, which evenly spaced rows
+ * (3 to 4 mm apart) turn into steps: there the rows lie twice as close together. Back past the
+ * mouth corners they are spaced as evenly spaced rows would be, and over the rest of the head,
+ * which is smooth enough not to show it, a little further apart, so the number of rows stays
+ * the same.
  */
 export function headMeshRows(model: HeadModel, nv: number): Float64Array {
-  const v1 = Math.min(0.25, FRONT_ROWS_MM / model.meridianLength)
-  const v2 = 1.6 * v1
-  const mid = (v1 + v2) / 2
-  const front = FRONT_ROWS_DENSITY
-  const back = (1 - front * mid) / (1 - mid)
-  // Rows per unit of v are `front` up to v1 and `back` from v2 on; this is how many lie before v.
-  const before = (v: number) => {
-    if (v <= v1) return front * v
-    const x = Math.min(1, (v - v1) / (v2 - v1))
-    return back * v + (front - back) * (v1 + (v2 - v1) * (x - x * x * x + (x * x * x * x) / 2))
+  const mm = 1 / model.meridianLength
+  // Twice as close up to 60 mm from the nose, easing to even spacing by 85 mm; even spacing to
+  // 180 mm, easing to the wider spacing by 225 mm (all along the surface; less on a tiny head).
+  const s = Math.min(1, 0.55 / (225 * mm))
+  const v1 = 60 * mm * s
+  const v2 = 85 * mm * s
+  const v3 = 180 * mm * s
+  const v4 = 225 * mm * s
+  const back = (1 - (v1 + v2) / 2 - (v3 + v4) / 2) / (1 - (v3 + v4) / 2)
+  // How much of v up to `v` lies before an eased step down between a and b.
+  const eased = (a: number, b: number, v: number) => {
+    if (v <= a) return v
+    const x = Math.min(1, (v - a) / (b - a))
+    return a + (b - a) * (x - x * x * x + (x * x * x * x) / 2)
   }
+  // Rows per unit of v, relative to even rows, are 2, then 1, then `back`; this is how many lie before v.
+  const before = (v: number) => back * v + eased(v1, v2, v) + (1 - back) * eased(v3, v4, v)
   const rows = new Float64Array(nv + 1)
   for (let j = 1; j < nv; j++) {
     let lo = 0

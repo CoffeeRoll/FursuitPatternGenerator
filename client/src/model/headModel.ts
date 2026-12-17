@@ -83,7 +83,7 @@ interface LipCurve {
 
 /** The upper lip's pads and the tuck under them (see `lipDisp`). */
 interface LipShape extends LipCurve {
-  /** Along the side the line climbs from yCorner at zCorner to yJoin at zJoin. */
+  /** Toward the mouth corner the whole line comes down (or up) from the front curve's height, by yJoin - yCorner at zCorner and not at all from zJoin forward. */
   yCorner: number
   zCorner: number
   zJoin: number
@@ -101,6 +101,8 @@ interface LipShape extends LipCurve {
   yTip: number
   noseSlope: number
   noseRound: number
+  /** Top of the front of the snout: the pads end below it. */
+  yTop: number
   box: { x1: number; y0: number; y1: number; z0: number }
 }
 
@@ -134,6 +136,8 @@ interface NosePad {
   yBridge: number
   /** How much thinner the pad is at its bottom tip (0 = as thick as the rest). */
   thin: number
+  /** Share of the way from the middle to the edge over which the pad comes down to nothing (see PAD_RIM). */
+  rim: number
 }
 
 /** Options that change the head's shape beyond its parameters. */
@@ -301,12 +305,15 @@ const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
 /** Tilt of the nose's axis above straight ahead at nose position 1 (on top of the snout). */
 const NOSE_TILT_MAX = 80 * DEG
 /**
- * Thickness of the nose pad, as a fraction of its greatest: full up to PAD_RIM of the way out to
- * the edge, then an S-curve down to nothing at the edge (it meets the snout without a step and
- * rounds over at the top), all under a low dome that is PAD_DOME lower at the edge than in the
- * middle. The dome follows rounder contours than the outline, so no ridges run in from the corners.
+ * Thickness of the nose pad, as a fraction of its greatest: full in the middle, then over the
+ * outer PAD_RIM of the way to the edge (more on a small nose, whose edge would otherwise be a
+ * wall: at least PAD_RIM_MM wide) an S-curve down to nothing at the edge, so it meets the snout
+ * without a step and rounds over at the top. All under a low dome that is PAD_DOME lower at the
+ * edge than in the middle; the dome follows rounder contours than the outline, so no ridges run
+ * in from the corners.
  */
-const PAD_RIM = 0.6
+const PAD_RIM = 0.4
+const PAD_RIM_MM = 4.5
 const PAD_DOME = 0.35
 /** Share of the pad's thickness that is sculpted into the volume as a soft dome (see `noseLift`). */
 const PAD_CORE = 0.6
@@ -741,6 +748,7 @@ export class HeadModel {
       yFace: (-seat.radius * this.noseSin - seat.offset) / H,
       yBridge: (seat.radius * Math.cos(seat.tilt + Math.atan(rise)) - seat.offset) / H,
       thin: 0.6 * triangleShare(p.noseShape),
+      rim: clamp(PAD_RIM_MM / lerp(Math.min(W, H), (W * H) / Math.sqrt(4 * H * H + W * W), triangleShare(p.noseShape)), PAD_RIM, 0.75),
     }
     this.noseMid = seat.yCentre
     const cut = this.rTip - seat.radius
@@ -783,7 +791,7 @@ export class HeadModel {
   /** Thickness of the nose pad (mm) by its gauge g, its gauge on rounder contours gi, and the height Y on its outline (see PAD_RIM). */
   private padThick(g: number, gi: number, Y: number): number {
     if (g >= 1) return 0
-    const s = (1 - g) / (1 - PAD_RIM)
+    const s = (1 - g) / this.nosePad!.rim
     const rim = s >= 1 ? 1 : s * s * s * (10 - s * (15 - 6 * s))
     const d = gi < 1.3 ? gi : 1.3
     return this.padTop(Y) * rim * (1 - PAD_DOME * d * d)
@@ -897,37 +905,64 @@ export class HeadModel {
     const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
     const curve: LipCurve = { ySplit, drop: D, xLobe, xJoin, yJoin, peak: clamp(0.2 * xLobe, 1.5, 4) }
 
+    // The line runs on to the mouth corner, which is usually lower (or higher) than the front
+    // curve: over the last stretch before the corner, behind zEase, the whole line comes down
+    // (or up) by `fall` to pass through it, level at both ends.
+    const cornerPt = this.hull(zMC, tMo)
+    // (Measured from the curve's height at the corner's own x, so the line passes through the
+    // corner even where the head is narrower there than the curve is wide.)
+    const ySide = cornerPt[1] + yJoin - lipFrontY(curve, Math.abs(cornerPt[0]))
+    const fall = yJoin - ySide
+    let zEase = zMC + 1e-3
+    const lineY = (x: number, z: number) => lipFrontY(curve, x) - fall * (1 - smoothstep(zMC, zEase, z))
+
     // Front curve, from the split outward.
     // It ends early where the muzzle turns away to the side (seen from the front a narrow snout
     // runs out of front before the curve does); the side part carries on from there.
-    const front: SurfaceParam[] = []
     const NF = 32
-    let xEnd = xJoin
-    for (let k = 0; k <= NF; k++) {
-      const t = k / NF
-      const x = t <= 0.5 ? xLobe * Math.pow(2 * t, 1.5) : xLobe + (xJoin - xLobe) * (2 * t - 1)
-      const loc = this.frontLocate(Math.max(0.01, x), lipFrontY(curve, x))
-      const q: SurfaceParam = { z: loc.z, theta: k === 0 ? Math.PI : Math.abs(loc.theta) }
-      if (k > 2) {
-        const prev = front[front.length - 1]
-        if (q.z < prev.z - 6 || this.normal(q.z, q.theta)[2] < 0.25) break
+    const traceFront = () => {
+      const front: SurfaceParam[] = []
+      let xEnd = xJoin
+      for (let k = 0; k <= NF; k++) {
+        const t = k / NF
+        const x = t <= 0.5 ? xLobe * Math.pow(2 * t, 1.5) : xLobe + (xJoin - xLobe) * (2 * t - 1)
+        const xx = Math.max(0.01, x)
+        let ya = lipFrontY(curve, x)
+        let loc = this.frontLocate(xx, ya)
+        if (fall !== 0 && loc.z < zEase) {
+          // Behind zEase the line's height depends on how far back the surface is: find the
+          // height at which the two agree, between no fall and all of it.
+          let yb = ya - fall
+          for (let it = 0; it < 12; it++) {
+            const ym = (ya + yb) / 2
+            loc = this.frontLocate(xx, ym)
+            if (ym - lineY(x, loc.z) > 0 === fall > 0) ya = ym
+            else yb = ym
+          }
+        }
+        const q: SurfaceParam = { z: loc.z, theta: k === 0 ? Math.PI : Math.abs(loc.theta) }
+        if (k > 2) {
+          const prev = front[front.length - 1]
+          if (q.z < prev.z - 6 || this.normal(q.z, q.theta)[2] < 0.25) break
+        }
+        front.push(q)
+        xEnd = x
       }
-      front.push(q)
-      xEnd = x
+      return { front, xEnd }
+    }
+    let { front, xEnd } = traceFront()
+    {
+      let zEnd = Infinity
+      for (const q of front) zEnd = Math.min(zEnd, q.z)
+      // A long way to the corner: the side alone takes up the fall. A short way: the outer
+      // part of the front curve shares it (never the part between the two lobes), so the line
+      // does not drop steeply at its end.
+      const zLobe = front[Math.min(front.length - 1, NF / 2)].z
+      zEase = Math.max(zEnd - 0.5, zMC + 1, Math.min(zMC + Math.max(20, 2.5 * Math.abs(fall)), zLobe))
+      if (zEase > zEnd) ({ front, xEnd } = traceFront())
     }
     const nf = front.length - 1
-    // Side: from the end of the front curve back to the mouth corner. The line's height eases
-    // from the corner's up to the front curve's, level at both ends; the front curve is all
-    // ahead of zJoin, so there the line is the front curve alone.
     const join = front[nf]
-    const yCorner = this.point(zMC, tMo)[1]
-    let zJoin = join.z
-    for (const q of front) zJoin = Math.min(zJoin, q.z)
-    zJoin = Math.max(zJoin - 0.5, zMC + 1)
-    // (Shifted so the line passes through the corner even where the head is narrower there than the curve is wide.)
-    const cornerPt = this.point(zMC, tMo)
-    const ySide = yCorner + yJoin - lipFrontY(curve, Math.abs(cornerPt[0]))
-    const lineY = (x: number, z: number) => lipFrontY(curve, x) - yJoin + lerp(ySide, yJoin, smoothstep(zMC, zJoin, z))
     const side: SurfaceParam[] = []
     const NS = 24
     if (join.z > zMC + 4) {
@@ -1040,9 +1075,9 @@ export class HeadModel {
       amp > 0.05
         ? {
             ...curve,
-            yCorner,
+            yCorner: ySide,
             zCorner: zMC,
-            zJoin,
+            zJoin: zEase,
             zFront: this.hull(join.z, join.theta)[2],
             rSide,
             rFront,
@@ -1052,6 +1087,7 @@ export class HeadModel {
             yTip: yNose,
             noseSlope: Number.isFinite(noseSlope) ? clamp(noseSlope, 0.15, 4) : 1,
             noseRound: Math.max(1, 0.3 * xWide),
+            yTop: this.yLean,
             box: { x1: x1 + reach, y0: y0 - 24, y1: y1 + reach + roll, z0: zMC - 4 },
           }
         : null
@@ -1077,11 +1113,11 @@ export class HeadModel {
     const { box } = L
     if (x > box.x1 || q[1] < box.y0 || q[1] > box.y1 || q[2] < box.z0) return 0
     const z = q[2]
-    let fade = smoothstep(L.zCorner, lerp(L.zCorner, L.zFront, 0.6) + 6, z)
+    let fade = smoothstep(L.zCorner, Math.max(lerp(L.zCorner, L.zFront, 0.6) + 6, L.zCorner + 20), z)
     if (fade <= 0) return 0
     const yLine = lipFrontY(L, x) - L.yJoin + lerp(L.yCorner, L.yJoin, smoothstep(L.zCorner, L.zJoin, z))
     const b = q[1] - yLine
-    const toFront = smoothstep(L.zCorner, L.zFront, z)
+    const toFront = smoothstep(L.zCorner, Math.max(L.zFront, L.zCorner + 20), z)
     const reach = lerp(L.rSide, L.rFront, toFront)
     if (b >= reach + L.roll || b <= -24) return 0
     // Never onto the nose itself: everything fades out toward its edge.
@@ -1094,8 +1130,9 @@ export class HeadModel {
     }
     // Room up to the nose: with less than the pad's full height, the whole pad shrinks.
     const full = L.amp * lerp(0.45, 1, toFront)
-    const room = L.yTip + L.noseSlope * (Math.sqrt(x * x + L.noseRound * L.noseRound) - L.noseRound) - yLine
-    const size = Math.max(0, smin((0.9 * room) / (reach + Math.max(LIP_ROLL, LIP_ROLL_WIDE * (full + L.tuck))), 1, 0.3))
+    // (Beside the nose the room is up to where the front of the snout turns over into its top.)
+    const room = smin(0.9 * (L.yTip + L.noseSlope * (Math.sqrt(x * x + L.noseRound * L.noseRound) - L.noseRound) - yLine), L.yTop - yLine, 6)
+    const size = Math.max(0, smin(room / (reach + Math.max(LIP_ROLL, LIP_ROLL_WIDE * (full + L.tuck))), 1, 0.3))
     const pad = full * size * size * fade
     // The roll: an arc of a circle that leaves the line at 60 degrees and is level at the top
     // (stretched wider where the pad is low).
