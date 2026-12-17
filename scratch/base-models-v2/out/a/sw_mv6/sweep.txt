@@ -1,0 +1,46 @@
+72 builds: 7 FAIL, 29 WARN
+FAIL toony:cat muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.96 deg
+FAIL toony:deer muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.45 deg
+FAIL toony:ferret muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 180 deg
+FAIL toony:ferret muzzleVertical=30: nose area 1409 mm2 does not fit its outline 32.9 x 30.3 (ratio 1.41)
+FAIL toony:otter muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.97 deg
+FAIL toony:rabbit muzzleVertical=-110: nose area 7274 mm2 does not fit its outline 27.4 x 95.7 (ratio 2.77); the lip line crosses itself; lip off-line dihedral max 179.97 deg
+FAIL realistic:rabbit muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.97 deg
+WARN toony:base muzzleVertical=-110: lip off-line dihedral max 179.92 deg
+WARN toony:bear muzzleVertical=-110: lip off-line dihedral max 179.83 deg
+WARN toony:cat (unchanged): lip off-line dihedral max 94.14 deg
+WARN toony:cat muzzleVertical=30: lip off-line dihedral max 178.39 deg
+WARN toony:dragon muzzleVertical=-110: lip off-line dihedral max 178.34 deg
+WARN toony:fox muzzleVertical=-110: lip off-line dihedral max 179.67 deg
+WARN toony:husky muzzleVertical=-110: lip off-line dihedral max 179.81 deg
+WARN toony:otter muzzleVertical=30: lip off-line dihedral max 176.68 deg
+WARN toony:rabbit (unchanged): lip off-line dihedral max 63.16 deg
+WARN toony:rabbit muzzleVertical=30: lip off-line dihedral max 179.73 deg
+WARN toony:raccoon muzzleVertical=-110: lip off-line dihedral max 179.93 deg
+WARN toony:wolf muzzleVertical=-110: lip off-line dihedral max 179.78 deg
+WARN realistic:base muzzleVertical=-110: lip off-line dihedral max 79.57 deg
+WARN realistic:bear muzzleVertical=-110: lip off-line dihedral max 179.91 deg
+WARN realistic:cat muzzleVertical=-110: lip off-line dihedral max 179.91 deg
+WARN realistic:cat muzzleVertical=30: lip off-line dihedral max 46.57 deg
+WARN realistic:deer muzzleVertical=-110: lip off-line dihedral max 164.09 deg
+WARN realistic:dragon muzzleVertical=-110: lip off-line dihedral max 52.12 deg
+WARN realistic:ferret muzzleVertical=-110: lip off-line dihedral max 179.75 deg
+WARN realistic:fox muzzleVertical=-110: lip off-line dihedral max 71.47 deg
+WARN realistic:fox muzzleVertical=30: lip off-line dihedral max 51.96 deg
+WARN realistic:husky muzzleVertical=-110: lip off-line dihedral max 105.8 deg
+WARN realistic:otter muzzleVertical=-110: lip off-line dihedral max 179.55 deg
+WARN realistic:otter muzzleVertical=30: lip off-line dihedral max 179.41 deg
+WARN realistic:rabbit (unchanged): lip off-line dihedral max 56.36 deg
+WARN realistic:raccoon muzzleVertical=-110: lip off-line dihedral max 178.96 deg
+WARN realistic:raccoon muzzleVertical=30: lip off-line dihedral max 110.53 deg
+WARN realistic:wolf muzzleVertical=-110: lip off-line dihedral max 84.38 deg
+WARN realistic:wolf muzzleVertical=30: lip off-line dihedral max 35.46 deg
+
+ms max = 120 (toony:cat (unchanged))
+lead min = 2.3 (toony:rabbit (unchanged))
+offMax max = 180 (toony:ferret muzzleVertical=-110)
+offP99 max = 166.76 (realistic:rabbit muzzleVertical=-110)
+tri min = -48.42 (toony:rabbit muzzleVertical=-110)
+tri max = 0.56 (realistic:rabbit (unchanged))
+tilt min = 4.3 (toony:rabbit muzzleVertical=-110)
+tilt max = 50.6 (realistic:fox muzzleVertical=-110)
