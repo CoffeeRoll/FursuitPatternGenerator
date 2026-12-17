@@ -1,0 +1,18 @@
+toony:ferret cols 201 rows 171 zFront 207.5
+  row 42 v 0.1247 z 174.33 pos  -33.4  -36.8  175.4 hull  -30.6  -37.1  174.3 bump 3.02 lip 0.00 step 0.00 turn   0.0 hull turn   0.0 cran 40.3 muz 0.0
+  row 43 v 0.1284 z 172.50 pos  -34.1  -36.9  173.5 hull  -31.3  -37.3  172.5 bump 3.03 lip 0.00 step 2.00 turn   0.0 hull turn   0.0 cran 38.8 muz 0.0
+  row 44 v 0.1325 z 170.50 pos  -34.7  -37.1  171.4 hull  -32.0  -37.4  170.5 bump 2.94 lip 0.00 step 2.18 turn   3.5 hull turn   1.1 cran 37.1 muz -0.0
+  row 45 v 0.1370 z 168.28 pos  -35.3  -37.2  169.1 hull  -32.7  -37.6  168.3 bump 2.73 lip 0.00 step 2.40 turn   3.7 hull turn   1.2 cran 35.2 muz 0.0
+  row 46 v 0.1420 z 165.79 pos  -35.7  -37.4  166.4 hull  -33.5  -37.7  165.8 bump 2.39 lip 0.00 step 2.67 turn   3.6 hull turn   1.4 cran 33.1 muz -0.0
+  row 47 v 0.1476 z 163.05 pos  -36.1  -37.6  163.5 hull  -34.2  -37.8  163.0 bump 1.92 lip 0.00 step 2.94 turn   3.2 hull turn   1.6 cran 30.8 muz 0.0
+  row 48 v 0.1535 z 160.13 pos  -36.3  -37.7  160.4 hull  -35.0  -37.9  160.1 bump 1.37 lip 0.00 step 3.10 turn   2.5 hull turn   1.8 cran 28.3 muz -0.0
+  row 49 v 0.1593 z 157.17 pos  -36.4  -37.8  157.3 hull  -35.6  -37.9  157.2 bump 0.84 lip 0.00 step 3.10 turn   1.6 hull turn   2.2 cran 25.7 muz 0.0
+  row 50 v 0.1652 z 154.30 pos  -36.4  -37.2  154.4 hull  -36.1  -37.3  154.3 bump 0.38 lip 0.00 step 2.99 turn  12.0 hull turn  12.4 cran 22.9 muz -0.0
+  row 51 v 0.1711 z 152.17 pos  -36.6  -35.8  152.3 hull  -36.4  -35.9  152.2 bump 0.11 lip 0.00 step 2.51 turn  23.9 hull turn  21.3 cran 20.4 muz 0.2
+  row 52 v 0.1770 z 150.54 pos  -37.5  -33.9  151.0 hull  -37.2  -34.1  150.5 bump 0.01 lip 0.00 step 2.50 turn  27.8 hull turn  17.2 cran 18.4 muz 1.0
+  row 53 v 0.1829 z 149.21 pos  -39.0  -31.8  150.2 hull  -38.3  -32.2  149.2 bump 0.00 lip 0.00 step 2.68 turn  16.6 hull turn   9.4 cran 16.8 muz 2.1
+  row 54 v 0.1888 z 148.06 pos  -40.6  -29.6  149.8 hull  -39.6  -30.3  148.1 bump 0.00 lip 0.00 step 2.81 turn   7.5 hull turn   5.3 cran 15.4 muz 3.5
+  row 55 v 0.1946 z 147.04 pos  -42.4  -27.3  149.4 hull  -40.9  -28.3  147.0 bump 0.00 lip 0.00 step 2.88 turn   3.2 hull turn   3.5 cran 14.2 muz 5.0
+  row 56 v 0.2005 z 146.10 pos  -44.0  -25.1  149.1 hull  -42.2  -26.3  146.1 bump -0.00 lip 0.00 step 2.80 turn   0.5 hull turn   1.4 cran 13.1 muz 6.6
+  row 57 v 0.2064 z 145.21 pos  -45.6  -22.9  148.8 hull  -43.5  -24.4  145.2 bump -0.00 lip 0.00 step 2.71 turn   1.5 hull turn   1.2 cran 12.1 muz 8.2
+  row 58 v 0.2123 z 144.36 pos  -47.1  -20.8  148.3 hull  -44.7  -22.5  144.4 bump -0.02 lip 0.00 step 2.60 turn   3.1 hull turn   0.4 cran 11.3 muz 10.0

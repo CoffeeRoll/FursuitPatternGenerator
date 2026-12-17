@@ -1,0 +1,9 @@
+toony:base         new 104.5 base 91.4 ratio 1.14
+toony:cat          new 115.9 base 107.0 ratio 1.08
+toony:dragon       new 110.5 base 101.9 ratio 1.08
+toony:ferret       new 105.1 base 94.0 ratio 1.12
+toony:wolf         new 107.3 base 100.9 ratio 1.06
+realistic:bear     new 103.4 base 92.1 ratio 1.12
+realistic:rabbit   new 105.6 base 96.3 ratio 1.10
+realistic:wolf     new 103.4 base 97.3 ratio 1.06
+total new 856 base 781 ratio 1.096

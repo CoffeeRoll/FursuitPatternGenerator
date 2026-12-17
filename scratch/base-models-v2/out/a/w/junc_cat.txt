@@ -1,0 +1,17 @@
+zFace 126.64 zTip0 171.64 zFront 173.73 muzLen 45.00 wm0 55.00 hm0 36.00 taper 0.82 A 125.00 B 142.50 C 137.50 kStop 104.70 kCheek 30.74 zMouthCorner 128.80
+cheek {"cx":73.7,"cy":-25.7,"cz":72.5,"rx":64.6,"ry":58,"rz":46.3} tuft {"cx":93.3,"cy":-57.3,"cz":22.6,"rx":34.8,"ry":28.2,"rz":49.7}
+bumps [{"cx":44.1,"cy":-58.6,"cz":154.5,"rx":41.3,"ry":28.8,"rz":34,"a":12,"mirror":true},{"cx":0,"cy":78.4,"cz":68.8,"rx":82.5,"ry":74.1,"rz":82.5,"a":26,"mirror":false},{"cx":72.8,"cy":90.6,"cz":105.6,"rx":83.2,"ry":42.7,"rz":64,"a":2.4,"mirror":true},{"cx":72.8,"cy":26,"cz":118.4,"rx":85.4,"ry":74.4,"rz":64,"a":-3,"mirror":true}]
+row 40 z 150.72 hull -47.35,-55.40,150.72 cran 31.03 muz -0.00 cheekRadius(1=on) 1.81 stopBlend 4.07 sculpt -0.00
+row 42 z 148.19 hull -48.68,-56.06,148.19 cran 29.51 muz 0.00 cheekRadius(1=on) 1.76 stopBlend 5.43 sculpt 0.00
+row 44 z 145.63 hull -49.83,-56.71,145.63 cran 27.95 muz 0.00 cheekRadius(1=on) 1.71 stopBlend 8.46 sculpt 0.00
+row 46 z 143.04 hull -50.88,-56.88,143.04 cran 26.16 muz -0.00 cheekRadius(1=on) 1.65 stopBlend 12.97 sculpt -0.00
+row 48 z 141.23 hull -51.60,-56.06,141.23 cran 24.53 muz 0.02 cheekRadius(1=on) 1.61 stopBlend 16.89 sculpt 0.00
+row 50 z 140.03 hull -52.06,-54.89,140.03 cran 23.20 muz 0.08 cheekRadius(1=on) 1.58 stopBlend 19.78 sculpt -0.01
+row 52 z 139.13 hull -52.40,-53.55,139.13 cran 22.01 muz 0.20 cheekRadius(1=on) 1.55 stopBlend 22.08 sculpt 0.02
+row 54 z 138.48 hull -52.65,-52.11,138.48 cran 20.97 muz 0.39 cheekRadius(1=on) 1.53 stopBlend 23.83 sculpt 0.01
+row 56 z 138.06 hull -52.82,-50.52,138.06 cran 20.06 muz 0.66 cheekRadius(1=on) 1.51 stopBlend 24.96 sculpt -0.01
+row 58 z 137.75 hull -52.93,-48.85,137.75 cran 19.21 muz 0.98 cheekRadius(1=on) 1.50 stopBlend 25.82 sculpt -0.03
+row 60 z 137.47 hull -53.04,-47.13,137.47 cran 18.37 muz 1.40 cheekRadius(1=on) 1.48 stopBlend 26.63 sculpt -0.04
+row 62 z 137.16 hull -53.20,-45.36,137.16 cran 17.54 muz 1.95 cheekRadius(1=on) 1.47 stopBlend 27.50 sculpt -0.02
+row 64 z 136.79 hull -53.48,-43.58,136.79 cran 16.72 muz 2.67 cheekRadius(1=on) 1.45 stopBlend 28.57 sculpt 0.00
+row 66 z 136.36 hull -53.92,-42.02,136.36 cran 16.02 muz 3.52 cheekRadius(1=on) 1.44 stopBlend 29.82 sculpt 0.01

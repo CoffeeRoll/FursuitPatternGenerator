@@ -35,3 +35,15 @@ TODO (worst first): lips look + robustness; rabbit; sweep; all 24; app shots; te
 
 Next: toonify lipCurve, all-24 look, nose polish, sweep (3 FAIL at muzzleVertical=-110), app shots,
 tests, README, eval.sh full, check.sh, stop server 5201, final commit, StructuredOutput.
+- commit (dome): noseDome (round middle -> outline at rim; no Y ridges), default noseTilt 36 (front view
+  reads as a triangle; at 42 it looked like a cape: sides concave because the upper half is
+  foreshortened), TIP_FILLET. Measured tilt at 36: 32.2..48.8 over the 24 bases.
+- LESSON: never `git checkout <file>` to undo an experiment (lost uncommitted edits once; redone).
+  Commit before experiments; undo experiments with a targeted edit.
+- Tried: whisker pads inside the sculpted volume with a flat cap behind the apex -> flat cut is a
+  face perpendicular to z -> curtains (180 deg). Dropped.
+- toony cat/rabbit offMax 100-120: fold where bump+lip (2-6 mm) is pushed along normals in the tight
+  hollow between snout side and defined cheek (z~138-141, theta~+-80..99). Plan: whisker pad ends at
+  the cheek front for defined cheeks (asymmetric rz) and is fitted to the room at the front.
+- Scalloped faint streaks beside the nose of short snouts (curvature map only): hull table ringing at
+  the tight top-front corner fillet (topR ~3 mm on small noses) crossing rows obliquely. Known issue.
