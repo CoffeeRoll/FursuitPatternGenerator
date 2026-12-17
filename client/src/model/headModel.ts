@@ -335,6 +335,9 @@ const BOSS_MAX = 14
 const NOSE_WRAP = 0.7
 /** Meridians the nose's edge is traced on (over theta 0..PI). */
 const NOSE_RIM_N = 120
+/** Walking back along the surface in steps of about half a millimetre, a step longer than this (mm) is a jump to another part of the head; the nose's edge keeps this many steps away from one. */
+const NOSE_TEAR_MM = 8
+const NOSE_TEAR_STEPS = 5
 /** The upper lip's lean starts over about this height below the nose corner (mm). */
 const LEAN_SOFT = 4
 /** Least height above the lip line over which a pad rolls under to the line (mm) ... */
@@ -895,22 +898,32 @@ export class HeadModel {
     for (let i = 0; i <= NOSE_RIM_N; i++) {
       const th = (Math.PI * i) / NOSE_RIM_N
       // Steps of s^2 in z are even steps along the surface near the pole, where it faces forward.
-      const off = (s: number) => {
-        const q = this.hull(this.zFront - span * s * s, th)
-        return this.noseGaugeAt(q[0], q[1], q[2], 1.5) >= 1
-      }
+      const at = (s: number) => this.hull(this.zFront - span * s * s, th)
+      const off = (q: Vec3) => this.noseGaugeAt(q[0], q[1], q[2], 1.5) >= 1
       let a = 0
       let b = 1
-      for (let k = 1; k <= K; k++) {
-        if (off(k / K)) {
-          b = k / K
+      let last = at(0)
+      // A snout set so low on the face that the forehead overhangs its tip has no top from there
+      // back: the surface jumps up to the forehead. The nose ends a little short of such a jump
+      // (also one just behind its edge), so it is never painted across it.
+      let edge = -1
+      for (let k = 1; k <= K && (edge < 0 || k <= edge + NOSE_TEAR_STEPS); k++) {
+        const q = at(k / K)
+        if (dist3(q, last) > NOSE_TEAR_MM) {
+          a = b = Math.max(0, k - NOSE_TEAR_STEPS) / K
           break
         }
-        a = k / K
+        if (edge < 0) {
+          if (off(q)) {
+            edge = k
+            b = k / K
+          } else a = k / K
+        }
+        last = q
       }
       for (let it = 0; it < 22 && a < b; it++) {
         const mid = (a + b) / 2
-        if (off(mid)) b = mid
+        if (off(at(mid))) b = mid
         else a = mid
       }
       rim[i] = this.zFront - span * b * b
