@@ -241,8 +241,10 @@ const NOSE_RISE_MIN = 2
 const NOSE_RISE_GAIN = 0.8
 /** However far the protrusion slider goes, the pad is never higher than this times the smaller of its half-width and half-height. */
 const NOSE_RISE_MOST = 1
-/** Where the middle of the outline sits above the corner point, as a fraction of its half-height. */
-const NOSE_SIT = 0
+/** Nor is its surface more than this times the area of the box round its outline (seen the way the nose faces). */
+const NOSE_AREA_MOST = 1.25
+/** The head's surface is the muzzle's own bridge from the nose's top edge to this far behind it (mm). */
+const NOSE_CLEAR = 4
 /**
  * The corner of the snout under the nose ends this far below the nose's middle (fraction of its
  * half-height, measured up the nose): from there down the front of the snout falls away, so the
@@ -530,6 +532,7 @@ export class HeadModel {
       // width and height, seen along n. It cannot be bigger than the tip of the snout it sits on.
       const tri = 1 - Math.pow(1 - p.noseShape, 1.3)
       let aU = 0
+      let bWideU = 0
       let b0U = Infinity
       let b1U = -Infinity
       const NR = 256
@@ -540,7 +543,10 @@ export class HeadModel {
         const ua = Math.sin(phi) / g
         const ub = Math.cos(phi) / g
         unit.push([ua, ub])
-        aU = Math.max(aU, ua)
+        if (ua > aU) {
+          aU = ua
+          bWideU = ub
+        }
         b0U = Math.min(b0U, ub)
         b1U = Math.max(b1U, ub)
       }
@@ -638,10 +644,38 @@ export class HeadModel {
           return t === null ? null : far - t
         }
 
-        const ka = aU / W
-        const kb = (b1U - b0U) / (2 * H)
-        const bMid = NOSE_SIT * H
-        const bc = bMid - (b0U + b1U) / (2 * kb)
+        // The nose is W to each side and H up and down from its middle, measured on the snout
+        // (straight from the middle to the edge). Where the snout falls away steeply under the
+        // nose the outline is that much smaller as seen along n; measured along n instead, it
+        // would run on down the slope until it looked big enough from that one direction.
+        const span = (ext: number, drop: (s: number) => number | null): number => {
+          let lo = 0
+          let hi = ext
+          for (let it = 0; it < 10; it++) {
+            const mid = (lo + hi) / 2
+            const d = drop(mid)
+            if (d === null || mid * mid + d * d > ext * ext) hi = mid
+            else lo = mid
+          }
+          return Math.max(lo, 0.15 * ext)
+        }
+        const bUp = span(H, (s) => column(cranMuz, 0, s))
+        let bDown = span(H, (s) => column(cranMuz, 0, -s))
+        // Room for the lip and the chin below the nose's real bottom point.
+        const cLow = column(muzOnly, 0, -bDown)
+        chin = chinFor(cLow === null ? oy - H : oy - bDown * ty + cLow * ny, 2 * H)
+        this.hhChin = chin.hhChin
+        this.yRecede = chin.yRecede
+        bDown = span(H, (s) => column(cranMuz, 0, -s))
+        const kb = (b1U - b0U) / (bUp + bDown)
+        const bc = bUp - b1U / kb
+        const bWide = bc + bWideU / kb
+        const cWide = column(cranMuz, 0, bWide) ?? 0
+        const aW = span(W, (s) => {
+          const c = column(cranMuz, s, bWide)
+          return c === null ? null : c - cWide
+        })
+        const ka = aU / aW
         // The outline in the frame, evenly spaced along itself.
         const fine = unit.map(([ua, ub]) => [ua / ka, bc + ub / kb] as [number, number])
         const arc = [0]
@@ -655,37 +689,128 @@ export class HeadModel {
         }
         rim[0][0] = 0
         rim[NRIM][0] = 0
-        // Room for the lip and the chin below the nose's real bottom point.
-        const cLow = column(muzOnly, 0, bMid - H)
-        chin = chinFor(cLow === null ? oy - H : oy + (bMid - H) * ty + cLow * ny, 2 * H)
-        this.hhChin = chin.hhChin
-        this.yRecede = chin.yRecede
         // Carry the outline onto the snout. It must land on one continuous patch of it: an
         // outline that runs off the tip (onto the face behind, or into the air) is too big.
         let ok = true
         let cMin = Infinity
-        let prev = 0
+        const cRim: number[] = []
         for (let k = 0; k <= NRIM && ok; k++) {
           const c = column(cranMuz, rim[k][0], rim[k][1])
           if (c === null) ok = false
           else {
-            if (k > 0 && Math.abs(c - prev) > 3 + 6 * h2(rim[k][0] - rim[k - 1][0], rim[k][1] - rim[k - 1][1])) ok = false
-            prev = c
+            if (k > 0 && Math.abs(c - cRim[k - 1]) > 3 + 6 * h2(rim[k][0] - rim[k - 1][0], rim[k][1] - rim[k - 1][1])) ok = false
+            cRim.push(c)
             cMin = Math.min(cMin, c)
           }
         }
+        if (ok) {
+          // The bridge under the nose must be the top of the head there. On a very short snout,
+          // or one set low under the forehead, the face comes forward over the bridge; the part
+          // of the bridge under it is not on the finished surface, so the nose cannot be either.
+          let zRear = Infinity
+          for (let k = 0; k <= NRIM; k++) zRear = Math.min(zRear, oz + rim[k][1] * tz + cRim[k] * nz)
+          zRear -= NOSE_CLEAR
+          const yHi = this.B + 260
+          const tTop = this.march(cranMuz, 0, yHi, zRear, 0, -1, 0, 2 * yHi)
+          if (tTop !== null) {
+            const yTop = yHi - tTop
+            const yAxis = this.ycm + this.slope * softplus(zRear - this.zFace, 12)
+            // Straight down from the top of the head at that depth there is no gap before the middle of the snout.
+            if (yTop - 0.5 > yAxis && this.march((x, y, z) => -cranMuz(x, y, z), 0, yTop - 0.5, zRear, 0, -1, 0, yTop - 0.5 - yAxis) !== null) ok = false
+          }
+        }
+        // The pad's height: what the protrusion slider asks for, but never a spike (a small nose stays a low dome).
+        const asked = NOSE_RISE_MIN + NOSE_RISE_GAIN * p.noseProtrusion
+        const most = NOSE_RISE_MOST * Math.min(aW, 0.5 * (bUp + bDown))
+        let rise = asked / Math.sqrt(Math.sqrt(1 + (asked / most) ** 4))
+        if (ok) {
+          // Nor a plug: the pad's surface is at most NOSE_AREA_MOST times the area of the box
+          // round its outline, seen the way the nose faces. That holds for a dome on a gentle
+          // snout whatever its height; where the snout bends sharply under the nose the dome is
+          // lowered until it holds, and if the bare snout already breaks it the nose is too big.
+          const M = 5
+          const cMid = column(cranMuz, 0, bc) ?? 0
+          const rings: Float64Array[] = []
+          for (let j = 1; j < M; j++) {
+            const ring = new Float64Array(NRIM + 1)
+            for (let k = 0; k <= NRIM; k++) ring[k] = column(cranMuz, (j / M) * rim[k][0], bc + (j / M) * (rim[k][1] - bc)) ?? lerp(cMid, cRim[k], j / M)
+            rings.push(ring)
+          }
+          const P = new Float64Array(3 * (M + 1) * (NRIM + 1))
+          const fill = (r: number): number => {
+            const toe = Math.min(2.5, 0.4 * r)
+            const full = r + toe / 2
+            for (let j = 0; j <= M; j++) {
+              const rho = j / M
+              const d = full * (1 - rho * rho)
+              const h = d >= toe ? d - toe / 2 : (d * d) / (2 * toe)
+              for (let k = 0; k <= NRIM; k++) {
+                const o = 3 * (j * (NRIM + 1) + k)
+                P[o] = rho * rim[k][0]
+                P[o + 1] = bc + rho * (rim[k][1] - bc)
+                P[o + 2] = (j === 0 ? cMid : j === M ? cRim[k] : rings[j - 1][k]) + h
+              }
+            }
+            let area = 0
+            let mb = 0
+            let mc = 0
+            const tri3 = (i0: number, i1: number, i2: number) => {
+              const ua = P[i1] - P[i0]
+              const ub = P[i1 + 1] - P[i0 + 1]
+              const uc = P[i1 + 2] - P[i0 + 2]
+              const va = P[i2] - P[i0]
+              const vb = P[i2 + 1] - P[i0 + 1]
+              const vc = P[i2 + 2] - P[i0 + 2]
+              const xa = ub * vc - uc * vb
+              const xb = uc * va - ua * vc
+              const xc = ua * vb - ub * va
+              area += 0.5 * h3(xa, xb, xc)
+              mb += xb
+              mc += xc
+            }
+            for (let j = 0; j < M; j++)
+              for (let k = 0; k < NRIM; k++) {
+                const o = 3 * (j * (NRIM + 1) + k)
+                const o2 = o + 3 * (NRIM + 1)
+                tri3(o, o2, o2 + 3)
+                if (j > 0) tri3(o, o2 + 3, o + 3)
+              }
+            // Its height seen along the way it faces on average.
+            const ml = h2(mb, mc) || 1
+            let lo = Infinity
+            let hi = -Infinity
+            for (let k = 0; k <= NRIM; k++) {
+              const s = (rim[k][1] * mc - cRim[k] * mb) / ml
+              lo = Math.min(lo, s)
+              hi = Math.max(hi, s)
+            }
+            return area / (aW * Math.max(1e-6, Math.abs(hi - lo)))
+          }
+          if (fill(rise) > NOSE_AREA_MOST) {
+            let lo = Math.min(rise, NOSE_RISE_MIN)
+            if (fill(lo) > NOSE_AREA_MOST) {
+              ok = false
+              rise = lo
+            } else {
+              let hi = rise
+              for (let it = 0; it < 8; it++) {
+                const mid = (lo + hi) / 2
+                if (fill(mid) > NOSE_AREA_MOST) hi = mid
+                else lo = mid
+              }
+              rise = lo
+            }
+          }
+        }
         if (ok || attempt >= 12) {
-          if (!ok) cMin = -(hTop + hBot)
+          if (!cRim.length) cMin = -(hTop + hBot)
           const cNear = cMin - 4
-          // The pad's height: what the protrusion slider asks for, but never a spike (a small nose stays a low dome).
-          const asked = NOSE_RISE_MIN + NOSE_RISE_GAIN * p.noseProtrusion
-          const most = NOSE_RISE_MOST * Math.min(W, H)
-          const rise = asked / Math.sqrt(Math.sqrt(1 + (asked / most) ** 4))
           const toe = Math.min(2.5, 0.4 * rise)
-          this.nose = { oy, oz, ny, nz, ty, tz, ka, kb, bc, tri, halfW: W, halfH: H, rise: rise + toe / 2, toe, cNear, cFar: cNear - Math.max(8, 0.5 * H), aMax: W * 1.001, bLo: bc + (b0U / kb) * 1.001, bHi: bc + (b1U / kb) * 1.001, far }
+          const halfH = 0.5 * (bUp + bDown)
+          this.nose = { oy, oz, ny, nz, ty, tz, ka, kb, bc, tri, halfW: aW, halfH, rise: rise + toe / 2, toe, cNear, cFar: cNear - Math.max(8, 0.5 * halfH), aMax: aW * 1.001, bLo: -bDown - 0.001 * halfH, bHi: bUp + 0.001 * halfH, far }
           this.noseRim = rim
           this.noseY = oy
-          this.noseFrame = { origin: [0, oy, oz], normal: [0, ny, nz], up: [0, ty, tz], halfWidth: W, halfHeight: H }
+          this.noseFrame = { origin: [0, oy, oz], normal: [0, ny, nz], up: [0, ty, tz], halfWidth: aW, halfHeight: halfH }
           break
         }
         W *= 0.85
