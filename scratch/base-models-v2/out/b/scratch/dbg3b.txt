@@ -1,0 +1,48 @@
+toony:base off-line edges 10875 p99 14.5 max 21.9  lip: amp 3.20 rFront 13.1 rSide 23.6 xLobe 29.5 xJoin 53.6 ySplit -44.7 drop 8.0 yJoin -47.1 yCorner -55.9 zCorner 135.0 zJoin 186.8 zFrontL 187.3 yTip -37.7 noseSlope 0.85 lean 0.20 boss 5.5
+  21.9 right row 46 col 153 pos (53.6,-43.1,197.0) hull (48.1,-42.5,194.4) dLine 7.1 gauge 2.36 lip 2.67 bump 3.45
+toony:bear off-line edges 10347 p99 14.3 max 24.9  lip: amp 3.20 rFront 13.1 rSide 23.6 xLobe 31.1 xJoin 56.5 ySplit -44.9 drop 8.0 yJoin -47.3 yCorner -59.6 zCorner 139.0 zJoin 169.8 zFrontL 167.5 yTip -37.9 noseSlope 0.69 lean 0.24 boss 5.9
+  24.9 down row 57 col 53 pos (-61.2,-38.8,148.5) hull (-60.9,-38.9,148.4) dLine 15.9 gauge 9.00 lip 0.20 bump 0.20
+toony:cat off-line edges 14052 p99 27.6 max 71.3  lip: amp 3.20 rFront 13.1 rSide 16.2 xLobe 19.0 xJoin 41.9 ySplit -55.1 drop 8.0 yJoin -57.5 yCorner -50.8 zCorner 128.8 zJoin 151.2 zFrontL 151.7 yTip -48.1 noseSlope 1.14 lean 0.32 boss 6.0
+  71.3 down row 48 col 55 pos (-53.1,-44.6,142.2) hull (-50.5,-45.5,140.9) dLine 8.9 gauge 9.00 lip 0.08 bump 2.46
+toony:deer off-line edges 12499 p99 14.6 max 21.6  lip: amp 3.20 rFront 13.1 rSide 21.4 xLobe 21.1 xJoin 38.3 ySplit -63.7 drop 8.0 yJoin -66.1 yCorner -53.2 zCorner 123.4 zJoin 201.7 zFrontL 202.2 yTip -56.7 noseSlope 0.45 lean 0.21 boss 5.1
+  21.6 right row 50 col 149 pos (43.5,-59.0,180.7) hull (38.6,-59.2,180.0) dLine 5.5 gauge 1.94 lip 1.55 bump 3.40
+toony:dragon off-line edges 14113 p99 7.2 max 18.3  lip: amp 0.96 rFront 12.0 rSide 21.4 xLobe 22.4 xJoin 42.6 ySplit -35.8 drop 3.0 yJoin -36.7 yCorner -57.2 zCorner 135.1 zJoin 256.3 zFrontL 256.8 yTip -31.8 noseSlope 0.32 lean 0.11 boss 2.8
+  18.3 down row 72 col 50 pos (-63.0,-40.8,144.9) hull (-63.0,-40.8,144.9) dLine 16.3 gauge 9.00 lip 0.01 bump 0.00
+toony:ferret off-line edges 13631 p99 13.7 max 38.6  lip: amp 3.20 rFront 13.1 rSide 17.6 xLobe 20.2 xJoin 36.8 ySplit -52.8 drop 8.0 yJoin -55.2 yCorner -44.5 zCorner 131.3 zJoin 172.6 zFrontL 173.1 yTip -45.8 noseSlope 0.80 lean 0.22 boss 4.7
+  38.6 down row 51 col 53 pos (-38.1,-42.1,152.8) hull (-37.2,-42.2,152.6) dLine 7.6 gauge 9.00 lip 0.26 bump 0.65
+toony:fox off-line edges 13214 p99 12.5 max 16.8  lip: amp 3.20 rFront 13.1 rSide 19.1 xLobe 20.5 xJoin 37.3 ySplit -48.3 drop 8.0 yJoin -50.7 yCorner -49.9 zCorner 134.3 zJoin 212.9 zFrontL 213.4 yTip -41.3 noseSlope 0.86 lean 0.17 boss 4.7
+  16.8 right row 43 col 155 pos (39.4,-48.0,213.2) hull (33.8,-47.5,212.3) dLine 5.7 gauge 2.15 lip 2.02 bump 3.63
+toony:husky off-line edges 10804 p99 14.1 max 21.9  lip: amp 3.20 rFront 13.1 rSide 22.5 xLobe 28.6 xJoin 52.1 ySplit -50.5 drop 8.0 yJoin -52.9 yCorner -57.0 zCorner 134.8 zJoin 192.2 zFrontL 192.7 yTip -43.5 noseSlope 0.96 lean 0.19 boss 5.5
+  21.9 right row 43 col 157 pos (48.4,-50.4,208.1) hull (44.1,-49.4,205.5) dLine 6.9 gauge 2.67 lip 2.61 bump 2.52
+toony:otter off-line edges 11717 p99 12.0 max 19.7  lip: amp 3.20 rFront 13.1 rSide 19.1 xLobe 29.1 xJoin 64.1 ySplit -52.4 drop 8.0 yJoin -54.8 yCorner -66.8 zCorner 140.1 zJoin 170.2 zFrontL 155.3 yTip -45.4 noseSlope 0.65 lean 0.24 boss 4.7
+  19.7 down row 58 col 44 pos (-72.6,-56.9,140.2) hull (-69.7,-56.5,138.9) dLine 12.0 gauge 9.00 lip 0.00 bump 3.26
+toony:rabbit off-line edges 14919 p99 14.3 max 49.5  lip: amp 3.20 rFront 13.1 rSide 16.9 xLobe 14.6 xJoin 32.0 ySplit -39.9 drop 8.0 yJoin -42.3 yCorner -42.3 zCorner 127.2 zJoin 148.1 zFrontL 148.6 yTip -32.9 noseSlope 1.30 lean 0.45 boss 8.3
+  49.5 down row 49 col 41 pos (-48.7,-51.2,143.9) hull (-43.6,-49.7,139.9) dLine 8.6 gauge 9.00 lip -0.55 bump 6.78
+toony:raccoon off-line edges 12955 p99 12.9 max 21.6  lip: amp 3.20 rFront 13.1 rSide 18.0 xLobe 21.5 xJoin 39.1 ySplit -47.0 drop 8.0 yJoin -49.4 yCorner -49.1 zCorner 132.1 zJoin 181.5 zFrontL 182.0 yTip -40.0 noseSlope 0.91 lean 0.18 boss 4.5
+  21.6 down row 52 col 65 pos (-38.3,-27.9,154.8) hull (-38.3,-27.9,154.8) dLine 21.6 gauge 9.00 lip 0.00 bump 0.01
+toony:wolf off-line edges 10813 p99 13.4 max 20.4  lip: amp 3.20 rFront 13.1 rSide 22.5 xLobe 25.0 xJoin 45.4 ySplit -59.9 drop 8.0 yJoin -62.3 yCorner -59.8 zCorner 135.4 zJoin 212.6 zFrontL 213.1 yTip -52.9 noseSlope 0.84 lean 0.17 boss 5.7
+  20.4 right row 42 col 158 pos (45.3,-58.9,226.2) hull (41.3,-58.0,224.4) dLine 7.0 gauge 2.41 lip 2.59 bump 1.95
+realistic:base off-line edges 10925 p99 15.0 max 24.8  lip: amp 3.20 rFront 13.1 rSide 23.6 xLobe 28.5 xJoin 51.9 ySplit -40.9 drop 8.0 yJoin -43.3 yCorner -66.7 zCorner 153.9 zJoin 212.4 zFrontL 207.5 yTip -33.9 noseSlope 0.90 lean 0.19 boss 5.1
+  24.8 right row 52 col 49 pos (-58.6,-48.2,190.6) hull (-53.2,-48.0,189.8) dLine 4.1 gauge 9.00 lip 1.55 bump 3.88
+realistic:bear off-line edges 9519 p99 11.7 max 16.1  lip: amp 3.20 rFront 13.1 rSide 23.6 xLobe 31.0 xJoin 65.0 ySplit -40.5 drop 8.0 yJoin -42.9 yCorner -61.2 zCorner 176.6 zJoin 208.3 zFrontL 172.1 yTip -33.5 noseSlope 0.67 lean 0.26 boss 5.4
+  16.1 down row 32 col 169 pos (32.5,-44.7,211.8) hull (31.4,-43.9,209.9) dLine 6.2 gauge 2.06 lip 2.27 bump 0.05
+realistic:cat off-line edges 14678 p99 8.9 max 13.6  lip: amp 3.20 rFront 13.1 rSide 16.2 xLobe 17.0 xJoin 37.4 ySplit -51.6 drop 8.0 yJoin -54.0 yCorner -63.0 zCorner 145.6 zJoin 168.1 zFrontL 152.6 yTip -44.6 noseSlope 1.17 lean 0.22 boss 3.9
+  13.6 right row 28 col 163 pos (35.4,-50.8,172.1) hull (33.6,-49.9,168.4) dLine 5.4 gauge 9.00 lip 1.37 bump 2.91
+realistic:deer off-line edges 12994 p99 14.5 max 22.2  lip: amp 3.20 rFront 13.1 rSide 21.4 xLobe 20.1 xJoin 36.5 ySplit -63.9 drop 8.0 yJoin -66.3 yCorner -68.1 zCorner 136.5 zJoin 235.3 zFrontL 235.8 yTip -56.9 noseSlope 0.46 lean 0.21 boss 4.8
+  22.2 down row 23 col 171 pos (17.9,-68.0,261.2) hull (16.9,-67.5,259.6) dLine 5.8 gauge 1.78 lip 1.92 bump 0.01
+realistic:dragon off-line edges 13785 p99 7.5 max 14.9  lip: amp 0.96 rFront 12.0 rSide 21.4 xLobe 20.0 xJoin 40.0 ySplit -36.8 drop 3.0 yJoin -37.7 yCorner -70.5 zCorner 140.6 zJoin 306.3 zFrontL 306.8 yTip -32.8 noseSlope 0.32 lean 0.09 boss 2.6
+  14.9 down row 69 col 54 pos (-57.6,-49.2,161.6) hull (-57.5,-49.2,161.6) dLine 19.8 gauge 9.00 lip 0.01 bump 0.00
+realistic:ferret off-line edges 14084 p99 12.4 max 27.0  lip: amp 3.20 rFront 13.1 rSide 17.6 xLobe 19.9 xJoin 36.2 ySplit -51.0 drop 8.0 yJoin -53.4 yCorner -55.0 zCorner 144.4 zJoin 186.3 zFrontL 186.8 yTip -44.0 noseSlope 0.82 lean 0.22 boss 4.4
+  27.0 down row 52 col 52 pos (-38.8,-45.6,160.9) hull (-37.9,-45.6,160.5) dLine 9.1 gauge 9.00 lip 0.38 bump 0.59
+realistic:fox off-line edges 13097 p99 13.7 max 20.0  lip: amp 3.20 rFront 13.1 rSide 19.1 xLobe 19.4 xJoin 35.2 ySplit -46.4 drop 8.0 yJoin -48.8 yCorner -60.8 zCorner 155.3 zJoin 241.9 zFrontL 242.4 yTip -39.4 noseSlope 0.91 lean 0.15 boss 4.4
+  20.0 down row 21 col 181 pos (11.7,-49.4,271.7) hull (11.4,-48.7,269.8) dLine 5.5 gauge 2.08 lip 2.12 bump 0.00
+realistic:husky off-line edges 10881 p99 14.8 max 22.7  lip: amp 3.20 rFront 13.1 rSide 22.5 xLobe 27.9 xJoin 50.7 ySplit -46.3 drop 8.0 yJoin -48.7 yCorner -68.8 zCorner 154.2 zJoin 222.0 zFrontL 222.5 yTip -39.3 noseSlope 1.03 lean 0.18 boss 5.1
+  22.7 right row 39 col 154 pos (45.6,-45.5,236.8) hull (42.4,-45.0,234.7) dLine 6.9 gauge 9.00 lip 2.70 bump 1.16
+realistic:otter off-line edges 10225 p99 10.2 max 18.3  lip: amp 3.20 rFront 13.1 rSide 19.1 xLobe 26.0 xJoin 57.2 ySplit -48.8 drop 8.0 yJoin -51.2 yCorner -65.7 zCorner 161.0 zJoin 183.0 zFrontL 163.9 yTip -41.8 noseSlope 0.64 lean 0.23 boss 4.4
+  18.3 diag row 33 col 145 pos (42.5,-35.6,183.0) hull (42.4,-35.7,182.9) dLine 20.4 gauge 9.00 lip 0.00 bump 0.06
+realistic:rabbit off-line edges 16008 p99 10.7 max 42.7  lip: amp 3.20 rFront 13.1 rSide 16.9 xLobe 13.0 xJoin 28.6 ySplit -35.9 drop 8.0 yJoin -38.3 yCorner -54.5 zCorner 144.5 zJoin 168.8 zFrontL 151.3 yTip -28.9 noseSlope 1.29 lean 0.19 boss 3.6
+  42.7 right row 6 col 41 pos (-5.9,-22.5,173.9) hull (-5.9,-22.5,173.9) dLine 14.8 gauge 1.23 lip 0.00 bump 0.00
+realistic:raccoon off-line edges 12767 p99 13.9 max 19.9  lip: amp 3.20 rFront 13.1 rSide 18.0 xLobe 20.0 xJoin 37.7 ySplit -44.9 drop 8.0 yJoin -47.3 yCorner -60.6 zCorner 153.8 zJoin 196.6 zFrontL 197.1 yTip -37.9 noseSlope 0.97 lean 0.16 boss 4.3
+  19.9 down row 49 col 55 pos (-48.9,-41.9,163.9) hull (-48.7,-41.9,163.6) dLine 17.5 gauge 9.00 lip 0.11 bump 0.31
+realistic:wolf off-line edges 10582 p99 14.8 max 22.3  lip: amp 3.20 rFront 13.1 rSide 22.5 xLobe 24.2 xJoin 44.0 ySplit -57.3 drop 8.0 yJoin -59.7 yCorner -73.3 zCorner 156.3 zJoin 253.9 zFrontL 254.4 yTip -50.3 noseSlope 0.94 lean 0.16 boss 5.3
+  22.3 right row 37 col 156 pos (42.9,-56.0,263.0) hull (39.6,-55.5,261.4) dLine 6.8 gauge 2.63 lip 2.60 bump 1.08

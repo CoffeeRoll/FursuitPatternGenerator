@@ -1,0 +1,9 @@
+realistic:rabbit off-line edges 16049 p99 9.6 max 46.5  lip: amp 3.20 rFront 13.1 rSide 16.9 xLobe 13.0 xJoin 28.6 ySplit -35.7 drop 8.0 yJoin -38.1 yCorner -54.5 zCorner 144.1 zJoin 169.1 zFrontL 151.4 yTip -28.7 noseSlope 1.27 lean 0.26 boss 4.0
+  46.5 right row 6 col 166 pos (3.9,-23.6,174.4) hull (3.9,-23.6,174.4) dLine 12.8 gauge 1.07 lip 0.00 bump 0.00
+  39.7 diag row 6 col 166 pos (3.9,-23.6,174.4) hull (3.9,-23.6,174.4) dLine 12.8 gauge 1.07 lip 0.00 bump 0.00
+  33.9 right row 8 col 44 pos (-6.8,-22.5,174.3) hull (-6.8,-22.5,174.3) dLine 14.9 gauge 1.35 lip 0.00 bump 0.00
+  22.5 right row 5 col 32 pos (-3.7,-23.8,174.5) hull (-3.7,-23.8,174.5) dLine 12.6 gauge 1.05 lip 0.00 bump 0.00
+  19.4 down row 22 col 24 pos (-17.5,-37.8,172.1) hull (-17.4,-37.5,171.1) dLine 5.4 gauge 3.66 lip 1.13 bump 0.01
+  17.9 down row 22 col 23 pos (-16.7,-38.0,172.2) hull (-16.6,-37.7,171.1) dLine 5.6 gauge 9.00 lip 1.19 bump 0.01
+  17.8 down row 22 col 175 pos (18.3,-37.6,172.1) hull (18.2,-37.3,171.1) dLine 5.1 gauge 3.74 lip 1.07 bump 0.03
+  17.0 down row 22 col 172 pos (20.5,-36.6,172.0) hull (20.3,-36.4,171.1) dLine 4.9 gauge 9.00 lip 0.88 bump 0.08

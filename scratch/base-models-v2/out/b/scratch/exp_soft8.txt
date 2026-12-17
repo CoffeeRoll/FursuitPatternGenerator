@@ -1,0 +1,12 @@
+toony:cat off-line edges 14087 p99 26.7 max 76.7  lip: amp 3.20 rFront 13.1 rSide 16.2 xLobe 19.0 xJoin 41.9 ySplit -55.3 drop 8.0 yJoin -57.7 yCorner -50.8 zCorner 128.8 zJoin 149.4 zFrontL 149.9 yTip -48.3 noseSlope 1.15 lean 0.37 boss 6.2
+  76.7 down row 51 col 40 pos (-55.0,-61.2,140.3) hull (-51.4,-60.2,138.6) dLine 6.0 gauge 9.00 lip -0.47 bump 4.65
+toony:ferret off-line edges 13505 p99 13.9 max 36.8  lip: amp 3.20 rFront 13.1 rSide 17.6 xLobe 20.2 xJoin 36.8 ySplit -52.8 drop 8.0 yJoin -55.2 yCorner -44.5 zCorner 131.3 zJoin 173.0 zFrontL 173.5 yTip -45.8 noseSlope 0.80 lean 0.24 boss 4.7
+  36.8 down row 51 col 52 pos (-38.3,-43.4,153.0) hull (-37.3,-43.5,152.8) dLine 6.4 gauge 9.00 lip 0.19 bump 0.82
+toony:rabbit off-line edges 14986 p99 14.6 max 51.9  lip: amp 3.20 rFront 13.1 rSide 16.9 xLobe 14.6 xJoin 32.0 ySplit -40.3 drop 8.0 yJoin -42.7 yCorner -42.3 zCorner 126.9 zJoin 148.9 zFrontL 149.4 yTip -33.3 noseSlope 1.31 lean 0.50 boss 8.3
+  51.9 down row 49 col 51 pos (-50.1,-37.5,143.6) hull (-46.2,-38.1,139.7) dLine 4.8 gauge 9.00 lip 0.59 bump 3.41
+toony:wolf off-line edges 10890 p99 13.5 max 21.4  lip: amp 3.20 rFront 13.1 rSide 22.5 xLobe 25.0 xJoin 45.4 ySplit -59.7 drop 8.0 yJoin -62.1 yCorner -59.8 zCorner 135.4 zJoin 213.2 zFrontL 213.7 yTip -52.7 noseSlope 0.83 lean 0.18 boss 5.7
+  21.4 right row 42 col 158 pos (45.4,-58.9,226.2) hull (41.4,-58.1,224.4) dLine 6.7 gauge 2.42 lip 2.47 bump 1.95
+realistic:cat off-line edges 14653 p99 8.9 max 15.0  lip: amp 3.20 rFront 13.1 rSide 16.2 xLobe 17.0 xJoin 37.4 ySplit -51.8 drop 8.0 yJoin -54.2 yCorner -63.1 zCorner 145.4 zJoin 167.6 zFrontL 151.7 yTip -44.8 noseSlope 1.18 lean 0.24 boss 3.9
+  15.0 right row 28 col 162 pos (35.7,-50.9,171.8) hull (34.0,-50.2,168.3) dLine 5.1 gauge 9.00 lip 1.04 bump 3.03
+realistic:rabbit off-line edges 16068 p99 10.4 max 20.3  lip: amp 3.20 rFront 13.1 rSide 16.9 xLobe 13.0 xJoin 28.6 ySplit -36.2 drop 8.0 yJoin -38.6 yCorner -54.6 zCorner 144.2 zJoin 169.2 zFrontL 151.7 yTip -29.2 noseSlope 1.31 lean 0.24 boss 4.1
+  20.3 right row 7 col 44 pos (-6.1,-21.7,173.9) hull (-6.1,-21.7,173.9) dLine 15.8 gauge 1.18 lip 0.00 bump 0.00
