@@ -1,14 +1,15 @@
-15 builds: 2 FAIL, 2 WARN
-FAIL realistic:bear muzzleSlope=25: nose area 3682 mm2 does not fit its outline 56.9 x 40.4 (ratio 1.60)
-FAIL toony:base muzzleSlope=25: nose area 3485 mm2 does not fit its outline 59.8 x 41.3 (ratio 1.41)
+18 builds: 0 FAIL, 5 WARN
 WARN toony:ferret (unchanged): lip off-line dihedral max 36 deg
 WARN toony:ferret muzzleSlope=25: lip off-line dihedral max 42.16 deg
+WARN toony:cat (unchanged): lip off-line dihedral max 55.02 deg
+WARN toony:cat muzzleSlope=-25: lip off-line dihedral max 101.41 deg
+WARN toony:cat muzzleSlope=25: lip off-line dihedral max 56.28 deg
 
-ms max = 119 (toony:wolf muzzleSlope=25)
+ms max = 117 (toony:cat (unchanged))
 lead min = 1.6 (realistic:rabbit muzzleSlope=25)
-offMax max = 42.16 (toony:ferret muzzleSlope=25)
-offP99 max = 18.45 (toony:wolf muzzleSlope=25)
-tri min = 0.17 (realistic:bear muzzleSlope=25)
+offMax max = 101.41 (toony:cat muzzleSlope=-25)
+offP99 max = 33.23 (toony:cat muzzleSlope=-25)
+tri min = 0.28 (realistic:bear muzzleSlope=25)
 tri max = 0.63 (realistic:rabbit (unchanged))
 tilt min = 35.3 (realistic:rabbit (unchanged))
-tilt max = 56.3 (realistic:bear muzzleSlope=25)
+tilt max = 48.7 (toony:base muzzleSlope=25)

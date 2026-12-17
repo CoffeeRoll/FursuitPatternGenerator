@@ -1,0 +1,23 @@
+realistic:bear W 31.0 H 21.0 T 8.7 deep 53.8 fade 21.8 yLow -2.4 zFront 221.6 tilt 49.9
+  th   0 back  32.5 hull x    0.0 y   31.4 z  189.2  X  0.00 Y  1.00 depth  17.5 plan g 1.000 g 1.000  point x 0.0
+  th   9 back  32.2 hull x    7.4 y   31.2 z  189.4  X  0.24 Y  0.99 depth  17.5 plan g 1.000 g 1.000  point x 7.4
+  th  18 back  31.6 hull x   14.8 y   30.6 z  190.1  X  0.48 Y  0.94 depth  17.5 plan g 1.000 g 1.000  point x 14.1
+  th  27 back  30.8 hull x   21.9 y   29.2 z  190.9  X  0.71 Y  0.87 depth  18.1 plan g 1.000 g 1.000  point x 19.7
+  th  36 back  29.3 hull x   28.2 y   27.0 z  192.4  X  0.91 Y  0.75 depth  18.8 plan g 1.000 g 1.000  point x 24.7
+  th  45 back  23.8 hull x   30.9 y   25.0 z  197.8  X  1.00 Y  0.49 depth  16.9 plan g 1.000 g 1.000  point x 27.6
+  th  54 back  17.4 hull x   30.4 y   22.5 z  204.3  X  0.98 Y  0.18 depth  14.6 plan g 1.000 g 1.000  point x 28.2
+  th  63 back  12.4 hull x   28.3 y   19.9 z  209.2  X  0.91 Y -0.08 depth  13.4 plan g 1.000 g 1.000  point x 27.3
+  th  72 back   9.1 hull x   25.7 y   17.6 z  212.6  X  0.83 Y -0.27 depth  13.0 plan g 1.000 g 1.000  point x 25.5
+  th  81 back   6.9 hull x   23.1 y   15.8 z  214.8  X  0.75 Y -0.41 depth  12.9 plan g 1.000 g 1.000  point x 23.1
+  th  90 back   5.4 hull x   20.8 y   14.3 z  216.2  X  0.67 Y -0.51 depth  13.2 plan g 1.000 g 1.000  point x 20.8
+  th  99 back   4.4 hull x   18.6 y   12.8 z  217.3  X  0.60 Y -0.59 depth  13.6 plan g 1.000 g 1.000  point x 18.6
+  th 108 back   3.7 hull x   16.6 y   11.4 z  217.9  X  0.53 Y -0.66 depth  14.3 plan g 1.000 g 1.000  point x 16.6
+  th 117 back   3.3 hull x   14.6 y   10.0 z  218.3  X  0.47 Y -0.72 depth  15.1 plan g 1.000 g 1.000  point x 14.6
+  th 126 back   3.2 hull x   12.7 y    8.4 z  218.5  X  0.41 Y -0.77 depth  16.2 plan g 1.000 g 1.000  point x 12.7
+  th 135 back   3.2 hull x   10.9 y    6.9 z  218.5  X  0.35 Y -0.82 depth  17.4 plan g 1.000 g 1.000  point x 10.9
+  th 144 back   3.2 hull x    9.0 y    5.3 z  218.4  X  0.29 Y -0.87 depth  18.6 plan g 1.000 g 1.000  point x 9.0
+  th 153 back   3.3 hull x    7.0 y    3.8 z  218.3  X  0.23 Y -0.91 depth  19.9 plan g 1.000 g 1.000  point x 7.0
+  th 162 back   3.5 hull x    4.9 y    2.2 z  218.1  X  0.16 Y -0.95 depth  21.2 plan g 1.000 g 1.000  point x 4.9
+  th 171 back   3.7 hull x    2.6 y    0.8 z  217.9  X  0.08 Y -0.99 depth  22.4 plan g 1.000 g 1.000  point x 2.6
+  th 180 back   3.8 hull x    0.0 y    0.2 z  217.8  X  0.00 Y -1.00 depth  22.9 plan g 1.000 g 1.000  point x 0.0
+  max |x| on the rim 28.2
