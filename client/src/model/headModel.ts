@@ -125,15 +125,6 @@ interface NosePad {
   fade: number
   /** ... and below this height, so it can never show on another part of the head. */
   yLow: number
-  /**
-   * The snout's top falls away to the sides (by `drop` at the snout's half-width `wrapW`), so an
-   * outline drawn flat would sweep far back along the bridge at its top corners. Between yFace
-   * and yBridge (up the pad's plane) the outline is let down toward the sides by `wrap` of that.
-   */
-  wrap: number
-  wrapW: number
-  yFace: number
-  yBridge: number
   /** How much thinner the pad is at its bottom tip (0 = as thick as the rest). */
   thin: number
   /** Share of the way from the middle to the edge over which the pad comes down to nothing (see PAD_RIM). */
@@ -331,8 +322,13 @@ const PAD_CORE = 0.6
 const NOSE_LEAD = 2.5
 /** Most the nose corner is carved forward of the snout's front to make room for the pads under it (mm). */
 const BOSS_MAX = 14
-/** How far the nose's top corners follow the snout down its sides (0 = outline drawn flat, 1 = top edge straight across the bridge). */
-const NOSE_WRAP = 0.7
+/**
+ * The snout's top front corner is carved to suit the nose that sits on it: under the nose its
+ * fillet radius is at least this share of the nose's half-height, however sharp the corner is
+ * elsewhere. A nose bent over a sharp corner shows as a thin strip from the front and from above;
+ * over a round one it keeps its shape from every side.
+ */
+const NOSE_SEAT = 0.9
 /** Meridians the nose's edge is traced on (over theta 0..PI). */
 const NOSE_RIM_N = 120
 /** Walking back along the surface in steps of about half a millimetre, a step longer than this (mm) is a jump to another part of the head; the nose's edge keeps this many steps away from one. */
@@ -694,13 +690,8 @@ export class HeadModel {
     const dz = z - n.qz
     const Y = (dy * n.cos - dz * n.sin - n.offset) / n.H
     if (Y >= box || Y <= -box) return 9
-    if (n.wrap > 0) {
-      const xi = Math.min(0.96, Math.abs(x) / n.wrapW)
-      const Yg = Y + n.wrap * (1 - Math.sqrt(1 - xi * xi)) * smoothstep(n.yFace, n.yBridge, Y)
-      if (Yg >= box) return 9
-      this.padY = Yg
-    } else this.padY = Y
-    let g = n.plan.gauge(X, this.padY)
+    this.padY = Y
+    let g = n.plan.gauge(X, Y)
     let gi = n.plan.inner
     const deep = -(dz * n.cos + dy * n.sin) - n.deep
     if (deep > 0 || y < n.yLow) {
@@ -767,15 +758,16 @@ export class HeadModel {
     const carried = Math.sqrt(Math.max(0.2, 1 - (1 - Math.min(1, (0.65 * p.noseHeight) / hhTip)) ** 2))
     const W = Math.min(p.noseWidth / 2, 0.92 * this.wm0 * this.taper * lerp(carried, 1, this.muzBox))
     const zTipF = this.zTip0 + boss
+    const rSeat = Math.max(this.rTip, Math.min(NOSE_SEAT * 0.5 * p.noseHeight, 0.9 * hhTip, 0.8 * len))
     const seat = seatNose(
       {
         zFront: zTipF,
         yTop,
         rise,
         lean: boss / Math.max(12, 0.5 * p.noseHeight + p.philtrumLength + p.lipCurve),
-        radius: this.rTip,
-        bridgeRoom: Math.max(4, 0.75 * (len - this.rTip)),
-        faceRoom: Math.max(6, hhTip + 0.35 * this.hm0 - this.rTip),
+        radius: rSeat,
+        bridgeRoom: Math.max(4, 0.75 * (len - rSeat)),
+        faceRoom: Math.max(6, hhTip + 0.35 * this.hm0 - rSeat),
         frontDrop,
       },
       plan,
@@ -800,18 +792,13 @@ export class HeadModel {
       deep: Math.max(seat.depthTop, seat.depthTip) + 0.6 * hhTip + 4,
       fade: Math.max(10, 2.5 * T),
       yLow: seat.yTip - 4,
-      // (On a very tall, narrow snout the top corners would droop right down the sides: they come
-      // down by a quarter of the nose's height at most. A round button nose stays round.)
-      wrap: smoothstep(0, 0.35, p.noseShape) * Math.min((NOSE_WRAP * hhTip * (1 - 0.6 * this.muzBox) * this.noseCos) / H, 0.5 / (1 - Math.sqrt(1 - Math.min(0.96, W / (this.wm0 * this.taper)) ** 2))),
-      wrapW: this.wm0 * this.taper,
-      yFace: (-seat.radius * this.noseSin - seat.offset) / H,
-      yBridge: (seat.radius * Math.cos(seat.tilt + Math.atan(rise)) - seat.offset) / H,
       thin: 0.6 * triangleShare(p.noseShape),
       rim: clamp(PAD_RIM_MM / lerp(Math.min(W, H), (W * H) / Math.sqrt(4 * H * H + W * W), triangleShare(p.noseShape)), PAD_RIM, 0.75),
     }
     this.noseMid = seat.yCentre
     const cut = this.rTip - seat.radius
-    this.seat = cut > 0.3 ? { cut, x0: 0.7 * W, x1: Math.max(2.2 * W, W + 14), y0: yTop - 1.7 * this.rTip, y1: yTop - 0.9 * this.rTip } : null
+    const rBig = Math.max(this.rTip, seat.radius)
+    this.seat = Math.abs(cut) > 0.3 ? { cut, x0: 0.7 * W, x1: Math.max(2.2 * W, W + 14), y0: yTop - 1.9 * rBig, y1: yTop - 1.1 * rBig } : null
 
     // The front of the snout leans back from the nose corner down past the upper lip (the
     // philtrum and the lip's curves); the lower lip and chin are below that, receding, so the
