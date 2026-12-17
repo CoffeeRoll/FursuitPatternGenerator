@@ -1134,15 +1134,17 @@ export class HeadModel {
    * everywhere, and even in x, so nothing built on it can crease except along the line itself.
    */
   private lipLevel(L: LipShape, x: number, y: number, z: number): number {
-    // Along the side the lip's height eases from the corner's to the join's.
+    // Along the side the lip leaves the join's height gently and comes to the mouth corner's
+    // at a slope: most of the way to the corner's height is made along the back half of the
+    // snout, so a low mouth corner does not pull the line down across the front.
     let ys = L.yJoin
     let dys = 0
     if (z < L.zEnd) {
-      const t = (z - L.zCorner) / (L.zEnd - L.zCorner)
-      if (t <= 0) ys = L.yCorner
+      const s = (L.zEnd - z) / (L.zEnd - L.zCorner)
+      if (s >= 1) ys = L.yCorner
       else {
-        ys = L.yCorner + (L.yJoin - L.yCorner) * t * t * t * (10 + t * (6 * t - 15))
-        dys = ((L.yJoin - L.yCorner) * 30 * t * t * (1 - t) * (1 - t)) / (L.zEnd - L.zCorner)
+        ys = L.yJoin + (L.yCorner - L.yJoin) * s * s * s * (2.5 - 1.5 * s)
+        dys = ((L.yJoin - L.yCorner) * s * s * (7.5 - 6 * s)) / (L.zEnd - L.zCorner)
       }
     }
     // In front the two curves hang below (and, at the split, stand above) that height.
@@ -1204,15 +1206,16 @@ export class HeadModel {
       const c = 1 + h / L.wLow
       disp = -L.tuck * c * c
     }
-    // Nothing of the lip on the nose itself.
+    // Nothing of the lip on the nose itself (as far back from the nose's face as the nose pad goes).
     const N = this.nose
     if (N) {
       const dy = q[1] - N.oy
       const dz = q[2] - N.oz
       const b = dy * N.ty + dz * N.tz
-      if (b > N.bLo * PAD_CLEAR && x < N.aMax * PAD_CLEAR && dy * N.ny + dz * N.nz > N.cFar) {
+      const c = dy * N.ny + dz * N.nz
+      if (b > N.bLo * PAD_CLEAR && x < N.aMax * PAD_CLEAR && c > N.cFar) {
         const g = noseGauge(x * N.ka, (b - N.bc) * N.kb, N.tri)
-        if (g < PAD_CLEAR) disp *= smoothstep(1, PAD_CLEAR, g)
+        if (g < PAD_CLEAR) disp *= 1 - (1 - smoothstep(1, PAD_CLEAR, g)) * smoothstep(N.cFar, N.cNear, c)
       }
     }
     return disp * fade
