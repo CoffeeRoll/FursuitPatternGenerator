@@ -14,6 +14,16 @@ export interface MeshArrays {
  * the back, closer together over the front of the snout (see `HeadModel.meshRows`). Column nu
  * duplicates column 0 so the texture can wrap; normals are shared across that seam and at the poles.
  */
+/** A cell is cut along its other diagonal when that one is shorter than this times the usual one (squared lengths). */
+const SKEW = 0.6
+
+function dist2(p: Float32Array, i: number, j: number): number {
+  const x = p[i * 3] - p[j * 3]
+  const y = p[i * 3 + 1] - p[j * 3 + 1]
+  const z = p[i * 3 + 2] - p[j * 3 + 2]
+  return x * x + y * y + z * z
+}
+
 export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays {
   const cols = nu + 1
   const rows = nv + 1
@@ -38,13 +48,24 @@ export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays 
       const b = a + 1
       const c = a + cols
       const d = c + 1
-      // CCW in (u, v) faces outward
-      indices[k++] = a
-      indices[k++] = b
-      indices[k++] = d
-      indices[k++] = a
-      indices[k++] = d
-      indices[k++] = c
+      // CCW in (u, v) faces outward. A cell is cut along its shorter diagonal: where the rows
+      // run askew to the columns (a short snout meeting the face) the long one would leave two
+      // slivers, which do not lie flat on a curved surface.
+      if (dist2(positions, b, c) < SKEW * dist2(positions, a, d)) {
+        indices[k++] = a
+        indices[k++] = b
+        indices[k++] = c
+        indices[k++] = b
+        indices[k++] = d
+        indices[k++] = c
+      } else {
+        indices[k++] = a
+        indices[k++] = b
+        indices[k++] = d
+        indices[k++] = a
+        indices[k++] = d
+        indices[k++] = c
+      }
     }
   }
   // Normals with wrap-around and pole sharing.
