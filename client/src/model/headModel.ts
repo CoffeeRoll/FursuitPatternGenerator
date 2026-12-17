@@ -241,6 +241,8 @@ const NOSE_RISE_MIN = 2
 const NOSE_RISE_GAIN = 0.8
 /** However far the protrusion slider goes, the pad is never higher than this times the smaller of its half-width and half-height. */
 const NOSE_RISE_MOST = 1
+/** The forehead may stand this far (mm) in front of the face at the height of the muzzle's bridge; a muzzle set lower than that stays where this is reached. */
+const BROW_MOST = Number(process.env.BROW_MOST ?? 6)
 /** Nor is its surface more than this times the area of the box round its outline (seen the way the nose faces). */
 const NOSE_AREA_MOST = 1.25
 /** The head's surface is the muzzle's own bridge from the nose's top edge to this far behind it (mm). */
@@ -481,7 +483,6 @@ export class HeadModel {
 
     this.wm0 = p.muzzleWidth / 2
     this.hm0 = p.muzzleHeight / 2
-    this.ycm = clamp(p.muzzleVertical, -0.68 * this.B, 0.35 * this.B)
     this.slope = Math.tan(p.muzzleSlope * DEG)
     this.taper = p.muzzleTaper
     this.muzBox = p.muzzleBoxiness * 0.85
@@ -489,6 +490,33 @@ export class HeadModel {
 
     // Front of the cranium at muzzle height, where the muzzle comes out of the face.
     const cranOnly: Field = (x, y, z) => this.cran(x, y, z)
+    {
+      // The muzzle can be set low on the face, but not under it: once the forehead stands more
+      // than BROW_MOST in front of the face at the height of the bridge, the bridge runs in
+      // under the forehead, and a head like that has no single surface from nose to brow.
+      const front = (y: number) => this.marchZ(cranOnly, 0, y, this.C + 50, -1) ?? -Infinity
+      let zBrow = -Infinity
+      let yBrow = 0
+      for (let k = 0; k <= 24; k++) {
+        const y = lerp(-0.3, 0.5, k / 24) * this.B
+        const z = front(y)
+        if (z > zBrow) {
+          zBrow = z
+          yBrow = y
+        }
+      }
+      let lo = -0.68 * this.B + this.hm0
+      let hi = Math.max(lo, yBrow)
+      if (zBrow - front(lo) > BROW_MOST) {
+        for (let it = 0; it < 14; it++) {
+          const mid = (lo + hi) / 2
+          if (zBrow - front(mid) > BROW_MOST) lo = mid
+          else hi = mid
+        }
+        lo = hi
+      }
+      this.ycm = clamp(p.muzzleVertical, Math.min(lo - this.hm0, 0.35 * this.B), 0.35 * this.B)
+    }
     this.zFace = this.marchZ(cranOnly, 0, this.ycm, this.C + 50, -1) ?? 0.7 * this.C
     const tipCenter = this.ycm + this.slope * p.muzzleLength
     // The cranium stays behind the tip of even the shortest snout (measured a little above the tip's centre line).
