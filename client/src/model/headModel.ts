@@ -326,9 +326,7 @@ const NOSE_WRAP = 0.7
 /** Meridians the nose's edge is traced on (over theta 0..PI). */
 const NOSE_RIM_N = 120
 /** The upper lip's lean starts over about this height below the nose corner (mm). */
-const LEAN_SOFT = +((globalThis as any).process?.env?.X3 ?? 4)
-const X1 = +((globalThis as any).process?.env?.X1 ?? 1)
-const X2 = +((globalThis as any).process?.env?.X2 ?? 0)
+const LEAN_SOFT = 4
 /** Least height above the lip line over which a pad rolls under to the line (mm) ... */
 const LIP_ROLL = 7
 /** Height of the upper lip pads at lip puff 1 (mm). About 3 mm at the default 0.5: fur lies over that without darts. */
@@ -478,9 +476,11 @@ export class HeadModel {
     const tipHalf = Math.min(this.wm0, this.hm0) * this.taper
     this.rTip = clamp(lerp(6, 0.95 * tipHalf, p.muzzleTipRound), 3, Math.max(3, 0.8 * this.muzLen + 6))
 
-    // Seen from above the front of the snout is gently rounded, not cut off square: the nose in
-    // the middle is then its one frontmost point, which the surface coordinates centre on.
-    this.bow = 1 / (2 * X1 * Math.max(60, 2.5 * this.wm0 * this.taper))
+    // Seen from above the front of the snout is rounded, not cut off square: the nose in the
+    // middle is then its one frontmost point, which the surface coordinates centre on. (Flatter
+    // than this and the surface around a small nose is too nearly square to the head's length
+    // for the slices along it to follow.)
+    this.bow = 1 / (2 * Math.max(34, 1.3 * this.wm0 * this.taper))
 
     // ----- Nose: a pad seated on the top front corner of the snout -----
     // Made like the real thing: the nose is its own piece with its own outline (a rounded
@@ -489,7 +489,7 @@ export class HeadModel {
     // before anything is ray-marched, because the chin and the lips are set out from it.
     // The corner stands a little forward of the mouth, so the upper lip under the nose leans
     // back; a nose on the front of the snout keeps a nearly upright front.
-    const boss0 = X2 + lerp(1, clamp(0.17 * (0.5 * p.noseHeight + p.philtrumLength + 0.5 * p.lipCurve), 2, 7), smoothstep(0, 0.45, p.nosePosition))
+    const boss0 = lerp(1, clamp(0.17 * (0.5 * p.noseHeight + p.philtrumLength + 0.5 * p.lipCurve), 2, 7), smoothstep(0, 0.45, p.nosePosition))
     const placed = this.seatNosePad(boss0)
 
     // ----- Cheeks and tufts: placed on the cranium + muzzle -----
@@ -749,7 +749,10 @@ export class HeadModel {
     const yTop = this.ycm + this.slope * softplus(len, 12) + hhTip
     const rise = (this.hm0 * 0.45 * (1 - this.taper)) / this.muzLen - this.slope / (1 + Math.exp(-len / 12))
     const plan = nosePlan(p.noseShape)
-    const W = Math.min(p.noseWidth / 2, 0.92 * this.wm0 * this.taper)
+    // No wider than the snout's top front corner can carry: on a tall, narrow snout the corner
+    // is a narrow ridge, and a wide nose would hang down its sides.
+    const carried = Math.sqrt(Math.max(0.2, 1 - (1 - Math.min(1, (0.65 * p.noseHeight) / hhTip)) ** 2))
+    const W = Math.min(p.noseWidth / 2, 0.92 * this.wm0 * this.taper * lerp(carried, 1, this.muzBox))
     const zTipF = this.zTip0 + boss
     const seat = seatNose(
       {
