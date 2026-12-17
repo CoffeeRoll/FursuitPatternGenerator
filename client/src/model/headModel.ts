@@ -260,8 +260,11 @@ const TOP_STRETCH = 2.2
 const LEAN = 0.3
 const LEAN_SOFT = 12
 const LEAN_WIDE = 1.5
-/** The last few mm of the snout are the muzzle alone: no cheek or tuft fillet reaches them, so its foremost point stays on the centre line. */
-const TIP_OWN = 4
+/** Render meshes have this many times as many rows over the front of the snout as elsewhere (see `meshRows`). */
+const MESH_FRONT = 2.5
+/** Within TIP_OWN mm of its foremost point the snout is the muzzle alone; the fillets of cheeks and tufts are back in full TIP_FREE mm from it. */
+const TIP_OWN = 8
+const TIP_FREE = 32
 /** Nothing raised from the surface (lip pads, whisker pads) may come closer than this to the front of the nose (mm along Z). */
 const NOSE_LEAD = 2
 /**
@@ -420,9 +423,6 @@ export class HeadModel {
 
   private cheek: Ellipsoid | null = null
   private kCheek = 0
-  /** The cheeks' and tufts' fillets shrink to nothing between these depths, so the tip of the snout is the snout's own. */
-  private tipZ0 = Infinity
-  private tipZ1 = Infinity
   private tuft: Ellipsoid | null = null
   private kTuft = 0
   private nose: NoseShape | null = null
@@ -691,9 +691,6 @@ export class HeadModel {
         H *= 0.85
       }
     }
-
-    this.tipZ1 = this.apexZ - TIP_OWN
-    this.tipZ0 = this.tipZ1 - 20
 
     // ----- Cheeks and tufts: placed on the cranium + muzzle -----
     const baseField: Field = (x, y, z) => smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
@@ -1272,7 +1269,21 @@ export class HeadModel {
       const R = 0.5 * Math.min(hw, hh)
       const qx = Math.abs(x) - hw + R
       const qy = Math.abs(dy) - hh + R
-      const dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R
+      let dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R
+      if (dR < 0) {
+        // Inside, the true distance has an edge along each diagonal (the corners of the box
+        // shrink to points R below the surface), and the rounded tip, which is shaped by the
+        // depth below the surface, would get a ridge there. So the depth is measured with
+        // boxes whose corners shrink in proportion instead: they stay round all the way in.
+        const tSide = R - qx
+        const tTop = R - qy
+        if (qy + 0.5 * tSide <= 0) dR = -tSide
+        else if (qx + 0.5 * tTop <= 0) dR = -tTop
+        else {
+          const b = qx + qy + R
+          dR = 2 * (b - Math.sqrt(Math.max(0, b * b - (qx * qx + qy * qy - R * R))))
+        }
+      }
       d += (dR - d) * this.muzBox
     }
     // Front face: it leans back in every direction from its foremost point under the nose, and
@@ -1336,12 +1347,25 @@ export class HeadModel {
     let d = smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
     const ax = Math.abs(x)
     const c = this.cheek
-    // On a very short snout the fillet of a cheek would reach round to the front and swell it
-    // more beside the centre line than on it: the fillets stop short of the tip instead.
-    const soft = z <= this.tipZ0 ? 1 : 1 - smoothstep(this.tipZ0, this.tipZ1, z)
-    if (c) d = smin(d, ellipsoid(ax - c.cx, y - c.cy, z - c.cz, c.rx, c.ry, c.rz), this.kCheek * soft)
     const t = this.tuft
-    if (t) d = smin(d, ellipsoid(ax - t.cx, y - t.cy, z - t.cz, t.rx, t.ry, t.rz), this.kTuft * soft)
+    if (!c && !t) return d
+    // On a very short snout the fillet of a cheek reaches round to the front and swells it more
+    // beside the centre line than on it. Around the foremost point of the snout the fillets
+    // fade out, so that point stays where it is: on the centre line, under the nose.
+    const ya = y - this.apexY
+    const za = z - this.apexZ
+    const r2 = x * x + ya * ya + za * za
+    const own = r2 >= TIP_FREE * TIP_FREE ? 1 : smoothstep(TIP_OWN, TIP_FREE, Math.sqrt(r2))
+    if (c) {
+      const e = ellipsoid(ax - c.cx, y - c.cy, z - c.cz, c.rx, c.ry, c.rz)
+      const lo = d < e ? d : e
+      d = own >= 1 ? smin(d, e, this.kCheek) : lo - own * (lo - smin(d, e, this.kCheek))
+    }
+    if (t) {
+      const e = ellipsoid(ax - t.cx, y - t.cy, z - t.cz, t.rx, t.ry, t.rz)
+      const lo = d < e ? d : e
+      d = own >= 1 ? smin(d, e, this.kTuft) : lo - own * (lo - smin(d, e, this.kTuft))
+    }
     return d
   }
 
@@ -1978,6 +2002,35 @@ export class HeadModel {
     }
     const t = (v - vt[lo]) / Math.max(1e-12, vt[hi] - vt[lo])
     return this.zTable[lo] + (this.zTable[hi] - this.zTable[lo]) * t
+  }
+
+  /**
+   * The v of each of the nv + 1 rows of a render mesh, from the front pole to the back. The
+   * rows are MESH_FRONT times as close together over the front of the snout, where the nose and
+   * the lips are (small round shapes that an even spacing would cut into facets), and evenly
+   * spaced over the rest of the head; in between the spacing changes gradually.
+   */
+  meshRows(nv: number): Float64Array {
+    let zFine = this.zFront - 12
+    for (const q of this.noseOutline) zFine = Math.min(zFine, q.z)
+    for (let k = this.lip.frontStart; k < this.lip.params.length; k++) zFine = Math.min(zFine, this.lip.params[k].z)
+    const vA = this.vOfZ(zFine - 4)
+    const vB = Math.max(this.vOfZ(zFine - 34), vA + 0.02)
+    // Rows per unit of v, up to a constant; its running total places the rows.
+    const M = 512
+    const cum = new Float64Array(M + 1)
+    for (let i = 1; i <= M; i++) {
+      const v = (i - 0.5) / M
+      cum[i] = cum[i - 1] + 1 + (MESH_FRONT - 1) * (1 - smoothstep(vA, vB, v))
+    }
+    const rows = new Float64Array(nv + 1)
+    for (let j = 1, i = 1; j < nv; j++) {
+      const want = (cum[M] * j) / nv
+      while (cum[i] < want) i++
+      rows[j] = (i - 1 + (want - cum[i - 1]) / (cum[i] - cum[i - 1])) / M
+    }
+    rows[nv] = 1
+    return rows
   }
 
   /** Surface point from parameter-space coordinates (u = theta, v). */
