@@ -1,0 +1,51 @@
+55 builds: 1 FAIL, 40 WARN
+FAIL toony:ferret muzzleVertical=-110: nose area 2046 mm2 does not fit its outline 36 x 36.4 (ratio 1.56); lip off-line dihedral max 179.94 deg
+WARN toony:ferret (unchanged): lip off-line dihedral max 36.41 deg
+WARN toony:ferret muzzleLength=0: lip off-line dihedral max 179.27 deg
+WARN toony:ferret muzzleWidth=60: lip off-line dihedral max 41.68 deg
+WARN toony:ferret muzzleHeight=50: lip off-line dihedral max 35.45 deg
+WARN toony:ferret muzzleHeight=180: lip off-line dihedral max 40.65 deg
+WARN toony:ferret muzzleTaper=0.3: lip off-line dihedral max 45.98 deg
+WARN toony:ferret muzzleVertical=30: lip off-line dihedral max 60.83 deg
+WARN toony:ferret muzzleSlope=25: lip off-line dihedral max 44.7 deg
+WARN toony:ferret muzzleBoxiness=0: lip off-line dihedral max 35.25 deg
+WARN toony:ferret muzzleBoxiness=1: lip off-line dihedral max 41.52 deg
+WARN toony:ferret muzzleTipRound=0: lip off-line dihedral max 37.97 deg
+WARN toony:ferret chinRecede=0: lip off-line dihedral max 36.5 deg
+WARN toony:ferret jawDrop=70: lip off-line dihedral max 42.77 deg
+WARN toony:ferret whiskerPads=1: lip off-line dihedral max 45.4 deg
+WARN toony:ferret noseWidth=20: lip off-line dihedral max 35.5 deg
+WARN toony:ferret noseWidth=120: lip off-line dihedral max 36.34 deg
+WARN toony:ferret noseHeight=15: lip off-line dihedral max 35.1 deg
+WARN toony:ferret noseHeight=90: lip off-line dihedral max 36.48 deg
+WARN toony:ferret noseProtrusion=35: lip off-line dihedral max 37.03 deg
+WARN toony:ferret noseShape=0: lip off-line dihedral max 35.14 deg
+WARN toony:ferret noseShape=1: lip off-line dihedral max 35.38 deg
+WARN toony:ferret nosePosition=0: lip off-line dihedral max 37.89 deg
+WARN toony:ferret mouthCornerOffset=-60: lip off-line dihedral max 40.34 deg
+WARN toony:ferret philtrumLength=40: lip off-line dihedral max 42.38 deg
+WARN toony:ferret lipCurve=30: lip off-line dihedral max 36.99 deg
+WARN toony:ferret lipWidth=0.5: lip off-line dihedral max 35.56 deg
+WARN toony:ferret lipWidth=1.6: lip off-line dihedral max 36.41 deg
+WARN toony:ferret lipPuff=1: lip off-line dihedral max 38.02 deg
+WARN toony:ferret mouthDepth=8: lip off-line dihedral max 36.41 deg
+WARN toony:ferret mouthDepth=70: lip off-line dihedral max 36.41 deg
+WARN toony:ferret jawHingeBack=10: lip off-line dihedral max 36.41 deg
+WARN toony:ferret jawHingeBack=140: lip off-line dihedral max 36.41 deg
+WARN toony:ferret toothSize=4: lip off-line dihedral max 36.41 deg
+WARN toony:ferret toothSize=25: lip off-line dihedral max 36.41 deg
+WARN toony:ferret fangSize=8: lip off-line dihedral max 36.41 deg
+WARN toony:ferret fangSize=45: lip off-line dihedral max 36.41 deg
+WARN toony:ferret tongueLength=0.3: lip off-line dihedral max 36.41 deg
+WARN toony:ferret tongueLength=1: lip off-line dihedral max 36.41 deg
+WARN toony:ferret tongueWidth=0.3: lip off-line dihedral max 36.41 deg
+WARN toony:ferret tongueWidth=0.95: lip off-line dihedral max 36.41 deg
+
+ms max = 116 (toony:ferret muzzleVertical=30)
+lead min = 0.8 (toony:ferret nosePosition=1)
+offMax max = 179.94 (toony:ferret muzzleVertical=-110)
+offP99 max = 157.32 (toony:ferret muzzleVertical=-110)
+tri min = -0.25 (toony:ferret noseShape=0)
+tri max = 0.82 (toony:ferret nosePosition=1)
+tilt min = 5.9 (toony:ferret nosePosition=0)
+tilt max = 49.1 (toony:ferret nosePosition=1)
