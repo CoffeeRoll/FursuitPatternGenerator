@@ -1,0 +1,179 @@
+== toony:cat  zFront 176.8 zNose 178.2 noseY -30.1
+fur Muzzle side · White muzzle #0: area 3151 p97 0.087 max 0.190 tris 276
+   bbox x 7..81 y -64..-10 z 129..175
+   hot s 0.190 a 5.0 at x 46.2 y -57.9 z 161.7 (u 1.787 v 0.1085)  dNose 41.3 dLip 2.4
+   hot s 0.185 a 4.9 at x 46.8 y -57.7 z 161.0 (u 1.773 v 0.1100)  dNose 41.7 dLip 2.4
+   hot s 0.174 a 5.0 at x 45.6 y -58.1 z 162.4 (u 1.802 v 0.1069)  dNose 41.0 dLip 2.3
+   hot s 0.164 a 4.8 at x 47.3 y -57.5 z 160.2 (u 1.761 v 0.1116)  dNose 42.0 dLip 2.3
+   hot s 0.148 a 5.0 at x 44.9 y -58.3 z 163.0 (u 1.818 v 0.1055)  dNose 40.7 dLip 2.3
+   hot s 0.137 a 4.8 at x 47.8 y -57.3 z 159.4 (u 1.749 v 0.1132)  dNose 42.3 dLip 2.4
+   hot s 0.131 a 0.4 at x 43.5 y -22.8 z 142.1 (u 1.070 v 0.1736)  dNose 32.6 dLip 32.8
+   hot s 0.127 a 4.1 at x 52.8 y -51.7 z 137.8 (u 1.874 v 0.2111)  dNose 49.6 dLip 2.4
+   hot s 0.122 a 4.0 at x 41.1 y -26.6 z 142.3 (u 0.958 v 0.1533)  dNose 30.5 dLip 30.0
+   hot s 0.118 a 4.3 at x 41.7 y -26.1 z 142.2 (u 0.980 v 0.1563)  dNose 31.1 dLip 30.2
+   hot s 0.112 a 3.7 at x 40.4 y -26.9 z 142.4 (u 0.936 v 0.1507)  dNose 29.9 dLip 29.9
+   hot s 0.108 a 5.2 at x 43.2 y -24.7 z 142.0 (u 1.038 v 0.1652)  dNose 32.3 dLip 31.0
+   hot s 0.108 a 4.1 at x 54.3 y -51.1 z 136.4 (u 1.903 v 0.2297)  dNose 51.1 dLip 2.3
+   hot s 0.107 a 5.1 at x 51.1 y -46.8 z 139.6 (u 1.630 v 0.1727)  dNose 45.1 dLip 7.5
+fur Muzzle side · White chin #0: area 379 p97 0.011 max 0.012 tris 76
+   bbox x -0..28 y -64..-40 z 167..175
+   hot s 0.012 a 4.1 at x 5.1 y -54.4 z 171.1 (u 2.894 v 0.0505)  dNose 9.3 dLip 2.4
+   hot s 0.012 a 4.1 at x 5.7 y -54.9 z 170.8 (u 2.872 v 0.0517)  dNose 10.0 dLip 2.3
+   hot s 0.011 a 4.1 at x 4.5 y -53.9 z 171.3 (u 2.917 v 0.0494)  dNose 8.5 dLip 2.3
+   hot s 0.011 a 4.1 at x 6.2 y -55.4 z 170.6 (u 2.852 v 0.0529)  dNose 10.8 dLip 2.3
+   hot s 0.010 a 3.8 at x 3.9 y -53.5 z 171.6 (u 2.945 v 0.0484)  dNose 7.9 dLip 2.3
+foam Muzzle side #0: area 3070 p97 0.178 max 0.625 tris 216
+   bbox x -0..78 y -61..-12 z 123..169
+   hot s 0.625 a 6.3 at x 49.8 y -37.6 z 133.4 (u 1.528 v 0.1863)  dNose 44.6 dLip 16.4
+   hot s 0.574 a 4.9 at x 49.1 y -44.0 z 134.1 (u 1.614 v 0.1802)  dNose 45.8 dLip 10.8
+   hot s 0.430 a 10.2 at x 48.2 y -52.1 z 134.0 (u 1.822 v 0.1911)  dNose 49.1 dLip 5.8
+   hot s 0.404 a 3.2 at x 47.6 y -53.6 z 134.9 (u 1.776 v 0.1761)  dNose 49.0 dLip 5.6
+   hot s 0.302 a 1.7 at x 49.2 y -48.8 z 133.4 (u 1.797 v 0.1993)  dNose 48.4 dLip 7.1
+   hot s 0.277 a 8.1 at x 46.9 y -53.8 z 136.0 (u 1.740 v 0.1668)  dNose 48.1 dLip 5.6
+   hot s 0.270 a 8.2 at x 51.4 y -46.9 z 132.0 (u 1.828 v 0.2185)  dNose 49.8 dLip 7.9
+   hot s 0.253 a 10.4 at x 49.0 y -50.5 z 133.0 (u 1.864 v 0.2101)  dNose 49.5 dLip 6.4
+   hot s 0.251 a 3.6 at x 34.0 y -58.7 z 162.4 (u 1.997 v 0.0898)  dNose 34.7 dLip 6.4
+   hot s 0.242 a 3.5 at x 34.8 y -58.6 z 162.1 (u 1.974 v 0.0910)  dNose 35.0 dLip 6.4
+   hot s 0.220 a 3.4 at x 35.4 y -58.5 z 161.9 (u 1.952 v 0.0922)  dNose 35.4 dLip 6.4
+   hot s 0.218 a 4.9 at x 48.3 y -50.5 z 133.9 (u 1.848 v 0.2032)  dNose 48.4 dLip 6.5
+   hot s 0.216 a 14.9 at x 48.2 y -51.1 z 134.3 (u 1.761 v 0.1842)  dNose 48.4 dLip 6.1
+   hot s 0.202 a 4.4 at x 50.9 y -41.2 z 132.9 (u 1.662 v 0.1985)  dNose 46.7 dLip 12.7
+== realistic:fox  zFront 279.2 zNose 281.5 noseY -17.9
+fur Muzzle side #0: area 7239 p97 0.084 max 0.191 tris 342
+   bbox x 11..107 y -56..-8 z 134..274
+   hot s 0.191 a 0.5 at x 40.9 y -51.0 z 179.8 (u 1.681 v 0.2125)  dNose 90.5 dLip 3.2
+   hot s 0.144 a 7.1 at x 50.7 y -53.4 z 162.2 (u 1.725 v 0.2466)  dNose 109.7 dLip 5.9
+   hot s 0.137 a 8.8 at x 33.4 y -12.2 z 162.5 (u 0.677 v 0.2457)  dNose 98.5 dLip 45.5
+   hot s 0.137 a 11.3 at x 44.4 y -52.9 z 169.3 (u 1.705 v 0.2296)  dNose 101.4 dLip 4.0
+   hot s 0.135 a 11.5 at x 43.6 y -52.7 z 171.0 (u 1.703 v 0.2266)  dNose 99.6 dLip 3.8
+   hot s 0.123 a 7.1 at x 49.5 y -53.5 z 163.1 (u 1.724 v 0.2437)  dNose 108.6 dLip 5.5
+   hot s 0.118 a 10.7 at x 45.3 y -53.0 z 167.8 (u 1.707 v 0.2326)  dNose 103.1 dLip 4.3
+   hot s 0.114 a 0.3 at x 37.1 y -46.0 z 228.0 (u 1.654 v 0.1397)  dNose 47.7 dLip 2.9
+   hot s 0.111 a 18.8 at x 30.4 y -14.0 z 168.3 (u 0.703 v 0.2315)  dNose 92.3 dLip 43.0
+   hot s 0.109 a 11.8 at x 42.9 y -52.5 z 172.8 (u 1.702 v 0.2236)  dNose 97.7 dLip 3.6
+   hot s 0.106 a 9.7 at x 40.8 y -50.9 z 180.5 (u 1.678 v 0.2115)  dNose 89.8 dLip 3.3
+   hot s 0.105 a 7.0 at x 41.0 y -51.1 z 179.3 (u 1.681 v 0.2133)  dNose 91.0 dLip 3.2
+   hot s 0.101 a 9.7 at x 40.7 y -50.6 z 181.8 (u 1.674 v 0.2094)  dNose 88.5 dLip 3.2
+   hot s 0.101 a 10.9 at x 32.1 y -12.6 z 164.0 (u 0.677 v 0.2412)  dNose 96.8 dLip 45.0
+fur Muzzle side · White cheeks #0: area 721 p97 0.191 max 0.203 tris 117
+   bbox x -0..36 y -53..-26 z 227..274
+   hot s 0.203 a 8.6 at x 14.8 y -50.6 z 266.9 (u 2.325 v 0.0697)  dNose 19.6 dLip 3.0
+   hot s 0.201 a 8.8 at x 13.6 y -50.4 z 267.5 (u 2.379 v 0.0677)  dNose 18.5 dLip 3.0
+fur Muzzle side · White cheeks #1: area 538 p97 0.004 max 0.005 tris 70
+   bbox x 40..107 y -61..-49 z 131..180
+   hot s 0.005 a 6.4 at x 100.5 y -58.9 z 135.9 (u 1.933 v 0.3565)  dNose 154.8 dLip 44.4
+   hot s 0.004 a 12.6 at x 103.2 y -56.2 z 134.7 (u 1.900 v 0.3616)  dNose 156.5 dLip 47.5
+   hot s 0.003 a 5.3 at x 102.8 y -52.1 z 137.0 (u 1.830 v 0.3523)  dNose 153.4 dLip 46.8
+foam Muzzle side #0: area 7291 p97 0.125 max 0.264 tris 333
+   bbox x -0..102 y -59..-11 z 128..269
+   hot s 0.264 a 5.5 at x 4.6 y -21.6 z 268.4 (u 0.976 v 0.0197)  dNose 9.5 dLip 24.2
+   hot s 0.235 a 29.8 at x 11.9 y -42.3 z 263.5 (u 2.168 v 0.0601)  dNose 14.9 dLip 10.2
+   hot s 0.229 a 7.3 at x 12.7 y -47.7 z 261.1 (u 2.229 v 0.0702)  dNose 19.5 dLip 6.5
+   hot s 0.224 a 4.8 at x 7.5 y -23.8 z 267.8 (u 1.286 v 0.0324)  dNose 7.4 dLip 22.9
+   hot s 0.208 a 7.9 at x 13.5 y -47.7 z 260.5 (u 2.186 v 0.0722)  dNose 20.4 dLip 6.6
+   hot s 0.204 a 6.2 at x 10.6 y -21.1 z 264.3 (u 0.841 v 0.0633)  dNose 7.5 dLip 27.1
+   hot s 0.188 a 4.3 at x 3.4 y -21.8 z 268.8 (u 0.976 v 0.0140)  dNose 10.0 dLip 23.7
+   hot s 0.182 a 8.2 at x 14.3 y -47.7 z 259.8 (u 2.148 v 0.0742)  dNose 21.3 dLip 6.7
+   hot s 0.175 a 8.5 at x 21.7 y -46.9 z 252.1 (u 1.820 v 0.0950)  dNose 30.5 dLip 6.4
+   hot s 0.174 a 5.5 at x 9.7 y -21.1 z 265.1 (u 0.841 v 0.0575)  dNose 7.8 dLip 26.6
+   hot s 0.164 a 20.4 at x 14.8 y -38.8 z 263.8 (u 1.821 v 0.0643)  dNose 15.0 dLip 14.1
+   hot s 0.156 a 8.4 at x 15.1 y -47.7 z 259.0 (u 2.113 v 0.0763)  dNose 22.2 dLip 6.7
+   hot s 0.146 a 9.7 at x 17.9 y -47.3 z 256.4 (u 1.945 v 0.0847)  dNose 25.4 dLip 7.0
+   hot s 0.144 a 8.4 at x 22.3 y -46.8 z 251.1 (u 1.797 v 0.0970)  dNose 31.6 dLip 6.4
+== realistic:husky  zFront 258.2 zNose 260.5 noseY -13.8
+fur Muzzle side #0: area 6400 p97 0.076 max 0.171 tris 313
+   bbox x 15..107 y -60..-7 z 138..254
+   hot s 0.171 a 6.2 at x 52.8 y -12.8 z 159.2 (u 0.830 v 0.2508)  dNose 80.4 dLip 46.2
+   hot s 0.154 a 6.5 at x 54.9 y -13.4 z 158.8 (u 0.852 v 0.2531)  dNose 81.5 dLip 45.8
+   hot s 0.132 a 7.8 at x 65.9 y -16.4 z 156.3 (u 0.965 v 0.2654)  dNose 88.3 dLip 45.1
+   hot s 0.120 a 8.7 at x 56.2 y -51.2 z 179.1 (u 1.571 v 0.2118)  dNose 75.7 dLip 3.2
+   hot s 0.119 a 8.7 at x 56.1 y -50.7 z 180.2 (u 1.564 v 0.2100)  dNose 74.6 dLip 3.2
+   hot s 0.111 a 8.7 at x 56.3 y -51.7 z 177.9 (u 1.578 v 0.2136)  dNose 76.9 dLip 3.1
+   hot s 0.109 a 8.6 at x 56.0 y -50.3 z 181.4 (u 1.557 v 0.2082)  dNose 73.4 dLip 3.1
+   hot s 0.104 a 10.4 at x 57.7 y -54.0 z 171.5 (u 1.613 v 0.2242)  dNose 83.5 dLip 3.8
+   hot s 0.102 a 4.7 at x 51.1 y -12.3 z 159.7 (u 0.810 v 0.2488)  dNose 79.4 dLip 46.6
+   hot s 0.101 a 5.7 at x 68.3 y -57.7 z 156.8 (u 1.693 v 0.2634)  dNose 100.8 dLip 10.9
+   hot s 0.100 a 10.4 at x 57.9 y -54.6 z 170.4 (u 1.622 v 0.2261)  dNose 84.7 dLip 3.8
+   hot s 0.099 a 8.7 at x 56.4 y -52.2 z 176.8 (u 1.586 v 0.2155)  dNose 78.0 dLip 3.2
+   hot s 0.098 a 7.9 at x 68.3 y -17.1 z 155.8 (u 0.987 v 0.2678)  dNose 89.9 dLip 45.3
+   hot s 0.098 a 10.4 at x 57.5 y -53.5 z 172.7 (u 1.605 v 0.2224)  dNose 82.3 dLip 3.7
+fur Muzzle side · White mask #0: area 950 p97 0.158 max 0.210 tris 118
+   bbox x -0..46 y -53..-23 z 224..254
+   hot s 0.210 a 6.8 at x 27.8 y -51.4 z 242.7 (u 2.113 v 0.0921)  dNose 30.5 dLip 2.6
+   hot s 0.207 a 6.9 at x 26.8 y -51.4 z 243.3 (u 2.147 v 0.0901)  dNose 29.5 dLip 2.6
+   hot s 0.181 a 6.9 at x 25.6 y -51.4 z 243.8 (u 2.184 v 0.0882)  dNose 28.4 dLip 2.5
+fur Muzzle side · White mask #1: area 583 p97 0.002 max 0.002 tris 57
+   bbox x 57..107 y -69..-52 z 133..168
+   hot s 0.002 a 7.4 at x 99.9 y -55.9 z 141.1 (u 1.776 v 0.3277)  dNose 127.6 dLip 40.8
+   hot s 0.002 a 8.0 at x 98.5 y -56.3 z 141.9 (u 1.775 v 0.3247)  dNose 126.4 dLip 39.1
+   hot s 0.002 a 6.9 at x 101.2 y -55.5 z 140.3 (u 1.777 v 0.3308)  dNose 128.8 dLip 42.3
+foam Muzzle side #0: area 7155 p97 0.117 max 0.209 tris 327
+   bbox x -0..103 y -66..-12 z 129..249
+   hot s 0.209 a 7.5 at x 33.6 y -47.8 z 230.9 (u 1.793 v 0.1132)  dNose 37.1 dLip 5.9
+   hot s 0.181 a 7.5 at x 34.4 y -47.7 z 230.2 (u 1.770 v 0.1153)  dNose 37.4 dLip 5.9
+   hot s 0.178 a 8.1 at x 15.0 y -16.8 z 243.3 (u 0.789 v 0.0670)  dNose 8.3 dLip 32.5
+   hot s 0.175 a 8.4 at x 29.5 y -48.0 z 234.4 (u 1.895 v 0.1023)  dNose 33.9 dLip 6.3
+   hot s 0.171 a 10.5 at x 20.2 y -15.4 z 238.1 (u 0.735 v 0.0947)  dNose 7.5 dLip 37.2
+   hot s 0.162 a 9.5 at x 56.9 y -18.6 z 153.3 (u 0.910 v 0.2565)  dNose 87.8 dLip 43.3
+   hot s 0.157 a 8.5 at x 30.3 y -47.8 z 233.7 (u 1.868 v 0.1044)  dNose 34.7 dLip 6.4
+   hot s 0.152 a 7.5 at x 35.2 y -47.5 z 229.3 (u 1.750 v 0.1174)  dNose 37.7 dLip 5.9
+   hot s 0.151 a 7.9 at x 38.2 y -46.6 z 225.7 (u 1.658 v 0.1262)  dNose 38.7 dLip 6.2
+   hot s 0.149 a 8.8 at x 17.0 y -47.6 z 241.0 (u 2.362 v 0.0754)  dNose 21.7 dLip 6.3
+   hot s 0.148 a 34.8 at x 15.1 y -43.2 z 243.5 (u 2.372 v 0.0645)  dNose 16.8 dLip 9.1
+   hot s 0.147 a 4.8 at x 7.1 y -17.8 z 247.2 (u 0.873 v 0.0271)  dNose 11.3 dLip 28.4
+   hot s 0.146 a 7.8 at x 13.9 y -17.1 z 244.1 (u 0.789 v 0.0609)  dNose 8.6 dLip 31.6
+   hot s 0.144 a 5.9 at x 20.4 y -26.2 z 244.0 (u 1.461 v 0.0638)  dNose 10.0 dLip 26.4
+== realistic:raccoon  zFront 233.8 zNose 236.2 noseY -18.6
+fur Muzzle side #0: area 2985 p97 0.042 max 0.062 tris 168
+   bbox x 27..116 y -62..-14 z 131..168
+   hot s 0.062 a 13.6 at x 83.1 y -24.1 z 153.8 (u 1.057 v 0.2559)  dNose 89.1 dLip 44.9
+   hot s 0.058 a 4.9 at x 111.0 y -29.9 z 139.8 (u 1.438 v 0.3309)  dNose 119.7 dLip 64.0
+   hot s 0.052 a 7.3 at x 94.7 y -61.4 z 144.7 (u 1.931 v 0.3094)  dNose 112.7 dLip 39.1
+   hot s 0.050 a 20.0 at x 90.0 y -24.3 z 151.6 (u 1.098 v 0.2738)  dNose 95.6 dLip 49.2
+   hot s 0.049 a 4.9 at x 110.4 y -28.9 z 140.1 (u 1.416 v 0.3293)  dNose 118.8 dLip 63.8
+   hot s 0.048 a 5.7 at x 115.2 y -43.8 z 135.7 (u 1.704 v 0.3501)  dNose 127.7 dLip 63.6
+   hot s 0.044 a 11.4 at x 102.4 y -59.7 z 140.8 (u 1.912 v 0.3261)  dNose 119.8 dLip 47.6
+   hot s 0.043 a 20.4 at x 96.2 y -23.6 z 148.5 (u 1.144 v 0.2920)  dNose 102.2 dLip 54.3
+   hot s 0.042 a 10.8 at x 81.0 y -24.2 z 154.3 (u 1.051 v 0.2512)  dNose 87.2 dLip 43.6
+   hot s 0.042 a 11.4 at x 83.3 y -61.0 z 149.4 (u 1.921 v 0.2872)  dNose 102.1 dLip 26.9
+   hot s 0.040 a 23.9 at x 93.6 y -55.0 z 148.6 (u 1.773 v 0.2911)  dNose 107.1 dLip 37.6
+   hot s 0.040 a 8.4 at x 113.2 y -36.9 z 138.4 (u 1.570 v 0.3376)  dNose 123.2 dLip 63.3
+   hot s 0.039 a 17.4 at x 87.7 y -24.5 z 152.5 (u 1.087 v 0.2678)  dNose 93.3 dLip 47.5
+fur Muzzle side · Bandit mask #0: area 538 p97 0.003 max 0.003 tris 51
+   bbox x 44..102 y -22..-10 z 143..156
+   hot s 0.003 a 8.6 at x 77.3 y -20.3 z 153.8 (u 0.958 v 0.2563)  dNose 84.8 dLip 45.2
+   hot s 0.003 a 13.1 at x 75.3 y -12.6 z 150.2 (u 0.833 v 0.2803)  dNose 86.2 dLip 51.6
+   hot s 0.002 a 5.1 at x 67.2 y -11.6 z 151.2 (u 0.754 v 0.2750)  dNose 80.4 dLip 50.0
+   hot s 0.002 a 5.4 at x 65.8 y -11.7 z 151.5 (u 0.743 v 0.2738)  dNose 79.3 dLip 49.4
+fur Muzzle side · Pale muzzle #0: area 3410 p97 0.078 max 0.130 tris 274
+   bbox x -0..64 y -61..-14 z 153..229
+   hot s 0.130 a 5.4 at x 30.3 y -47.7 z 210.7 (u 1.770 v 0.0982)  dNose 32.1 dLip 2.5
+   hot s 0.124 a 5.4 at x 31.0 y -47.5 z 210.0 (u 1.751 v 0.0997)  dNose 32.3 dLip 2.4
+   hot s 0.124 a 5.4 at x 29.6 y -48.0 z 211.4 (u 1.790 v 0.0967)  dNose 31.8 dLip 2.4
+   hot s 0.109 a 5.4 at x 28.9 y -48.2 z 212.1 (u 1.812 v 0.0952)  dNose 31.6 dLip 2.4
+   hot s 0.109 a 5.4 at x 31.6 y -47.3 z 209.2 (u 1.734 v 0.1012)  dNose 32.6 dLip 2.4
+   hot s 0.096 a 6.1 at x 35.6 y -45.5 z 203.3 (u 1.624 v 0.1120)  dNose 34.8 dLip 2.7
+   hot s 0.096 a 6.1 at x 35.0 y -45.6 z 204.2 (u 1.636 v 0.1104)  dNose 34.4 dLip 2.7
+   hot s 0.093 a 8.1 at x 51.1 y -37.9 z 162.1 (u 1.320 v 0.1831)  dNose 65.8 dLip 17.9
+   hot s 0.090 a 9.1 at x 52.7 y -39.4 z 161.7 (u 1.355 v 0.1851)  dNose 67.4 dLip 17.3
+   hot s 0.089 a 6.1 at x 36.1 y -45.3 z 202.5 (u 1.614 v 0.1135)  dNose 35.3 dLip 2.7
+   hot s 0.088 a 6.1 at x 34.5 y -45.8 z 205.0 (u 1.649 v 0.1089)  dNose 33.9 dLip 2.7
+   hot s 0.088 a 6.8 at x 18.1 y -49.1 z 220.9 (u 2.166 v 0.0726)  dNose 21.8 dLip 3.3
+   hot s 0.086 a 6.8 at x 17.3 y -49.0 z 221.3 (u 2.201 v 0.0711)  dNose 21.0 dLip 3.3
+   hot s 0.084 a 6.9 at x 18.9 y -49.1 z 220.4 (u 2.134 v 0.0741)  dNose 22.5 dLip 3.2
+foam Muzzle side #0: area 5928 p97 0.146 max 0.324 tris 353
+   bbox x -0..111 y -59..-14 z 127..224
+   hot s 0.324 a 5.4 at x 21.4 y -47.0 z 210.9 (u 1.876 v 0.0879)  dNose 27.9 dLip 5.9
+   hot s 0.293 a 5.4 at x 22.1 y -46.9 z 210.3 (u 1.852 v 0.0893)  dNose 28.5 dLip 5.9
+   hot s 0.258 a 5.3 at x 22.7 y -46.7 z 209.7 (u 1.829 v 0.0908)  dNose 29.2 dLip 5.9
+   hot s 0.222 a 5.3 at x 23.3 y -46.6 z 209.1 (u 1.808 v 0.0922)  dNose 29.8 dLip 5.9
+   hot s 0.217 a 5.1 at x 27.3 y -45.6 z 204.4 (u 1.667 v 0.1031)  dNose 31.6 dLip 6.0
+   hot s 0.205 a 4.9 at x 33.3 y -19.4 z 154.9 (u 0.663 v 0.2026)  dNose 62.4 dLip 37.6
+   hot s 0.204 a 5.3 at x 10.3 y -46.5 z 217.6 (u 2.425 v 0.0617)  dNose 17.3 dLip 6.2
+   hot s 0.201 a 6.9 at x 11.4 y -22.0 z 218.9 (u 0.805 v 0.0626)  dNose 7.7 dLip 25.4
+   hot s 0.189 a 5.2 at x 23.9 y -46.5 z 208.5 (u 1.788 v 0.0937)  dNose 30.1 dLip 5.9
+   hot s 0.182 a 5.5 at x 11.1 y -46.7 z 217.3 (u 2.384 v 0.0632)  dNose 18.0 dLip 6.2
+   hot s 0.181 a 4.9 at x 27.8 y -45.5 z 203.7 (u 1.653 v 0.1047)  dNose 31.9 dLip 6.0
+   hot s 0.178 a 7.0 at x 43.5 y -18.5 z 150.6 (u 0.663 v 0.2345)  dNose 69.4 dLip 38.8
+   hot s 0.175 a 0.0 at x 54.3 y -14.3 z 147.0 (u 0.645 v 0.2674)  dNose 77.0 dLip 45.0
+   hot s 0.173 a 43.5 at x 18.7 y -42.7 z 214.7 (u 1.877 v 0.0745)  dNose 21.6 dLip 9.5

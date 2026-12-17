@@ -1,45 +1,43 @@
-# Handover: attempt A (conforming geometry)
+# Handover: attempt A (conforming geometry), from the coordinator
 
-An engineer worked on this attempt for about 2 h 50 min and was cut off mid-task when the usage
-allowance ran out. Their uncommitted work is in the checkout. You are continuing it, not
-restarting it.
+Two engineers have worked on this attempt, one after the other. Each was cut off when the machine
+was restarted; nothing was wrong with their work. You are the third. Continue; do not start over.
 
-## State when they were cut off (checked afterwards)
+## Read first
+`NOTES.md` in this directory: the second engineer's running notes (design, what each commit
+contains, diagnoses, things tried and dropped, the to-do list). It is accurate up to about ten
+minutes before the cut-off. Trust it; do not re-derive what it already says.
+(`HANDOVER_1.md` is the older note for the second engineer; `second_engineer_log.txt` lists every
+command the second engineer ran, with times, if you need to see what they were doing at the end.)
 
-- Type check: clean.
-- Quick evaluation of the current tree (`out/a/resume_q/metrics.txt`, sheet in
-  `out/a/resume_q/clay/sheet_1.png`): nose tilt 38-47 deg (baseline about 4), triangularity
-  0.24-0.56 with a median of 0.48 (baseline 0.19), off-line lip dihedral p99 median 13 deg
-  (baseline 24), the frontmost point is on the nose on all 8 key bases, the nose leads by
-  2.3-6.7 mm. Head build time about the same as the baseline.
-- Files changed: `client/src/model/headModel.ts` (about +1000 lines), `params.ts` (new slider
-  `noseTilt`, 0-60 deg, default 42), `regions.ts` (`buildNose`), `render/headGeometry.ts` (denser
-  mesh rows at the front, from `model.meshRows`).
-- Last full slider sweep (`out/a/sweep3`, taken *before* their final two edits): 440 builds,
-  4 FAIL, 115 WARN (baseline 13 FAIL / 292 WARN). All 4 FAILs were "the lip line crosses itself"
-  at `muzzleVertical = -110` or `muzzleLength = 0`.
-- Their final edits (16:38-16:40, never swept in full): "lay the nose pad on after the flat eye
-  bed and trace its outline on the bedded surface", then "make eye beds give way to the nose;
-  simplify the outline trace". They were dealing with the nose colliding with the flat eye beds
-  when the muzzle is very short or set very high. Re-run the sweep before trusting this state.
-- Weak spots they were looking at, or that show in the quick sheet: the toony cat's lips
-  (off-line max 94 deg, lip max 149 deg); the realistic rabbit is lumpy around its tiny nose;
-  the nose outline at `muzzleLength = 0` and at the `muzzleVertical` extremes; on several bases
-  the lip reads as a shallow M rather than a clear omega with two plump lobes.
-- A temporary debug hook is still in the code (search `headModel.ts` for `dbgNose`): remove it
-  before committing. Their scratch tests (`client/tests/_dbg*.test.ts`, `_time.test.ts`,
-  `_base/`) are ignored by git.
+## State at the cut-off (21:02)
+- Branch `wip/v2-a`, three commits on top of 2dead80; the last is 4fce531 (20:53) "Nose pad as a
+  smooth dome, default tilt 36 degrees, small fillets left at the snout tip".
+- One uncommitted change: `client/src/render/headGeometry.ts` (+28 -7), an experiment started at
+  20:58: cut skewed mesh cells along their shorter diagonal, to tame the sliver triangles where a
+  short snout meets the cheek. It had not been evaluated yet. Decide quickly: keep it only if it
+  measurably helps and nothing that reads the mesh index buffer breaks (they had started checking
+  the users of `buildHeadMesh`); otherwise undo that one file with `git checkout -- <that file>`.
+- Last quick evaluation (`q8/metrics.txt`, 8 key bases; baseline in brackets): nose tilt 33-44 deg
+  (about 4), triangularity median 0.48 (0.19), off-line lip fold p99 median 12 (24) and max median
+  20 (37), worst 72 on the toony cat; build and mesh times at baseline level.
+- Last sweep they recorded: 3 FAIL ("lip crosses itself" at `muzzleVertical = -110` on the toony
+  ferret, wolf and generic base), about 116 WARN. Not re-run since the lip and dome changes.
+- The `dbgNose` debug hook is still in the constructor: remove it before the final commit.
 
-## Not done yet
+## What is left, in this order
+1. The uncommitted experiment: keep or undo (above).
+2. Slider sweep: get the 3 FAILs to 0, or explain exactly why one cannot go.
+3. All 24 bases, in clay: look, and tune presets / `toonify` where a base needs it (their note:
+   `toonify` and `lipCurve`).
+4. The app: screenshots (none taken so far for this attempt).
+5. Tests for the new behaviour; README.
+6. Full `eval.sh`, `check.sh`, final commit, report.
 
-- A pass over all 24 bases after the last edits; per-base tuning (no preset or `toonify`
-  change has been made so far).
-- Looking at it in the real app: no screenshots were taken.
-- Tests for the new behaviour; README.
-- The full `eval.sh` and `check.sh`; commit; report.
-
-## Where things are
-
-- `out/a/previous_engineer_log.txt`: every command they ran, in order, with timestamps.
-- `out/a/proto/`: their prototypes of the nose outline function and the omega curve.
-  `out/a/dbg*.txt`: debug dumps. `out/a/all1/`: all 24 bases rendered mid-way (15:42).
+## One thing to time-box
+The fold where the short snout meets the cheek on the toony cat and rabbit (lip-zone max
+80-120 deg) has now had most of an hour from two engineers. It is partly older than this work
+(the code you started from measures 86 deg on the toony cat). If you have one concrete idea, give
+it one bounded try; otherwise write it up under known issues and move on. The reviewer and the
+judges look at pictures of all 24 bases first: a finished attempt with a documented blemish beats
+an unfinished one.

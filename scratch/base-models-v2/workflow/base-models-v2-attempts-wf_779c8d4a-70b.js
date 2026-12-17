@@ -138,7 +138,8 @@ const common = (L) => `Read the brief first, all of it: ${BRIEF}
 Your checkout: ${S}/wt/${L.key}  (git branch wip/v2-${L.key}, already checked out; it starts at commit 2dead80, the code described in the brief)
 Your dev-server port: ${L.port}
 Your output directory for renders and logs: ${S}/out/${L.key}/
-Tools: ${TOOLS}  (eval.sh, check.sh, the clay renderer, the slider sweep, pattern stats, app screenshots: see section 7 of the brief)`
+Tools: ${TOOLS}  (eval.sh, check.sh, the clay renderer, the slider sweep, pattern stats, app screenshots: see section 7 of the brief)
+If someone was doing this same job before you and was cut off, their trail is in a NOTES.md under your output directory: read it right after the brief and carry on from it.`
 
 const implementPrompt = (L) => `You are one of three engineers working independently on the same problem, each in a separate checkout of the same repository. Afterwards a panel compares the three results blind (renders of all 24 bases, in clay and in the app) and the best ideas get merged, so a complete, robust, good-looking result matters more than a clever fragment.
 
@@ -159,27 +160,25 @@ Priorities if time runs short: nose position and shape first, then smooth lips, 
 
 Your final message is your report (the structured fields you are asked for), not a chat reply.`
 
-const continuePrompt = (L) => `You are taking over one of three independent attempts at the same problem, each in a separate checkout of the same repository. The engineer who built this one worked on it for nearly three hours and was cut off before finishing (the usage allowance ran out). Their work is in the checkout, uncommitted. Your job is to finish it: complete, robust, good-looking, committed and reported. Afterwards a reviewer checks it, and then a panel compares the three results blind (renders of all 24 bases, in clay and in the app) and the best ideas get merged, so a complete, robust, good-looking result matters more than a clever fragment.
+const continuePrompt = (L) => `You are taking over one of three independent attempts at the same problem, each in a separate checkout of the same repository. Other engineers worked on this attempt before you, one after the other, and each was cut off part-way (the machine was restarted; nothing was wrong with their work). Their work is in the checkout, committed on the branch, possibly with a last uncommitted change. Your job is to finish it: complete, robust, good-looking, committed and reported. Afterwards a reviewer checks it, and then a panel compares the three results blind (renders of all 24 bases, in clay and in the app) and the best ideas get merged, so a complete, robust, good-looking result matters more than a clever fragment.
 
 ${common(L)}
-(The checkout holds the first engineer's uncommitted work on top of 2dead80. Keep working there, on the same branch. You are continuing their design, not starting over.)
+(Keep working in that checkout, on the same branch. You are continuing their design, not starting over.)
 
 The angle this attempt follows (stay in its spirit):
 ${L.lens}
 
 Read, in this order
 1. The brief.
-2. The handover note: ${S}/out/${L.key}/HANDOVER.md (what is built, what was verified and when, what they were in the middle of, what is left, where their outputs are).
-3. The change so far: git -C ${S}/wt/${L.key} status --short, then git -C ${S}/wt/${L.key} diff --stat, then the diff itself. It is large: read it file by file and in parts, once, and take notes rather than reading it again.
+2. ${S}/out/${L.key}/HANDOVER.md: the coordinator's note on where things stand and what is left, in order.
+3. ${S}/out/${L.key}/NOTES.md: the running notes of the engineers before you. Trust them; do not re-derive what they already say. Keep adding to that file as you go (a few lines per step), so that the next person could take over from you just as easily.
+4. The code as it stands: git -C ${S}/wt/${L.key} log --oneline 2dead80..HEAD and git -C ${S}/wt/${L.key} status --short, then read the parts of the diff against 2dead80 that your next step needs. It is large: read it in parts, once.
 
 What to do
 1. Get your bearings cheaply: "${TOOLS}/eval.sh ${S}/wt/${L.key} ${S}/out/${L.key}/q quick" (15 seconds: numbers next to the baseline, plus one clay sheet). Look at that sheet next to the two reference photos.
-2. Save the state before you change anything: once the type check passes, commit the work as it stands (a plain "work in progress" message is fine; no tests/_* files). Commit again after each step that leaves things better, so nothing can be lost.
-3. Finish what the handover lists as unfinished or weak, worst first. Judge the shape in clay first; the fur hides problems.
-4. Go through all 24 bases (Toony and Realistic), tune the presets and the Toony derivation where a base needs it, and check the slider extremes with the sweep.
-5. Look at it in the real app before you call it done (if the handover says screenshots exist, look at a few and retake only what your changes affect): Fur colours, zoomed, Front and three-quarter and Side and Top; and Fluffy fur; at least Toony Ferret, Wolf, Cat, Rabbit, Dragon and Realistic Wolf, plus one base with a moving jaw. That is what the user will look at.
-6. Tests: add tests that pin the new behaviour (nose is a rounded triangle, sits on the top-front edge, outline matches the bulge and encloses the front pole; lips are smooth; slider extremes stay valid). Update existing tests only where the intended behaviour changed. README: keep the nose and mouth descriptions true.
-7. Before you report: run "${TOOLS}/eval.sh ${S}/wt/${L.key} ${S}/out/${L.key}/impl2" (full, about 6 minutes) and "${TOOLS}/check.sh ${S}/wt/${L.key}" (about 4 minutes), fix what they show, stop your dev server, and commit everything on the branch (no tests/_* files).
+2. Work through the handover's list in its order. Commit after each step that leaves things better (plain messages; no tests/_* files), so nothing can be lost. Judge the shape in clay first; the fur hides problems.
+3. The usual finish, where the handover does not already say it is done: all 24 bases looked at (Toony and Realistic) and tuned where needed; slider extremes checked with the sweep; the real app looked at (Fur colours, zoomed, Front and three-quarter and Side and Top; and Fluffy fur; at least Toony Ferret, Wolf, Cat, Rabbit, Dragon and Realistic Wolf, plus one base with a moving jaw); tests that pin the new behaviour (nose is a rounded triangle, sits on the top-front edge, outline matches the bulge and encloses the front pole; lips are smooth; slider extremes stay valid), existing tests changed only where the intended behaviour changed; README true.
+4. Before you report: run "${TOOLS}/eval.sh ${S}/wt/${L.key} ${S}/out/${L.key}/impl2" (full, about 6 minutes) and "${TOOLS}/check.sh ${S}/wt/${L.key}" (about 4 minutes), fix what they show, stop your dev server, and commit everything on the branch (no tests/_* files).
 
 Priorities if time runs short: nose position and shape first, then smooth lips, then robustness at the slider extremes, then per-base tuning, then tests and README. An honest list of known issues is worth more than a claim that everything is perfect: the next person to see this work is a reviewer who will check.
 
@@ -189,7 +188,7 @@ const critiquePrompt = (L, impl) => `You are reviewing one of three independent 
 
 ${common(L)}
 
-You must NOT edit any tracked file in the checkout (the eval tools copy two scratch tests into client/tests/_*; that is fine). Write your own scratch output only under ${S}/out/${L.key}/critic/.
+You must NOT edit any tracked file in the checkout (the eval tools copy two scratch tests into client/tests/_*; that is fine). Write your own scratch output only under ${S}/out/${L.key}/critic/, and keep your own running notes in ${S}/out/${L.key}/critic/NOTES.md (findings so far, what you have and have not checked); do not edit the engineers' NOTES.md one level up.
 
 The engineer's own report:
 ${JSON.stringify(impl, null, 1)}

@@ -1,0 +1,437 @@
+19:58:27 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/BRIEF.md
+19:58:28 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/HANDOVER.md
+19:58:31 Bash Show checkout status, diff stat and output directory | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git status --short && git diff --stat && git log --oneline | head -5 && ls /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/ && ls /tmp/claude-0/s/720324897355/scratchpad/v2/tools
+19:58:32 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/ref/ref_23878_5.png
+19:58:32 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/ref/ref_23878_4.png
+19:58:36 Bash Read the evaluation and check tool scripts | cd /tmp/claude-0/s/720324897355/scratchpad/v2/tools && cat eval.sh && echo ---- && cat check.sh && echo ---- && cat wt.sh && echo ---- && cat RESTORE.md
+19:58:39 Bash Show diff of the three smaller changed files | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git diff client/src/model/params.ts client/src/model/regions.ts client/src/render/headGeometry.ts
+19:58:43 Bash Outline the head model file structure | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && wc -l src/model/headModel.ts src/model/regions.ts src/model/params.ts src/model/baseStyle.ts && grep -n "^  [a-zA-Z_]*(.*{$\|^  private [a-zA-Z_]*(.*{$\|^  readonly \|^  private readonly \|^export \|^function \|^const \|^  get \|^  static 
+19:58:46 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client/src/model/headModel.ts
+19:58:49 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client/src/model/headModel.ts
+19:58:52 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client/src/model/headModel.ts
+19:58:55 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client/src/model/headModel.ts
+19:58:58 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client/src/model/headModel.ts
+19:59:02 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client/src/model/headModel.ts
+19:59:09 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client/src/model/headModel.ts
+19:59:17 Bash Type-check the checkout and list scratch test files | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && time npx tsc -p tsconfig.app.json --noEmit 2>&1 | tail -5; echo "tsc exit ${PIPESTATUS[0]}"; ls tests | grep '^_' ; git -C .. status --short --ignored | head -20
+19:59:22 Bash Commit the inherited work in progress | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git add -A && git status --short && git commit -q -m "Work in progress: nose pad on the top-front corner, mouth sheet lips, denser front mesh rows" && git log --oneline | head -2
+19:59:30 Bash Check repo conventions for commit messages | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && ls -a | head -30 && (cat CLAUDE.md 2>/dev/null | head -60); git log -5 --format='%H%n%an <%ae>%n%B---' | head -60
+19:59:44 Bash Amend the work-in-progress commit message with attribution | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git commit -q --amend -m "Work in progress: nose pad on the top-front corner, mouth sheet lips, denser front mesh rows
+
+State of the first pass as it was handed over, before any further change.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic
+19:59:48 Bash Run the quick evaluation on the checkout | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && time tools/eval.sh wt/a out/a/q quick 2>&1 | tail -40
+19:59:56 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/q/clay/sheet_1.png
+20:00:03 Bash List baseline outputs and view the sheet tool | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && ls base/ base/clay | head -40 && cat tools/claysheet.py | head -40
+20:00:06 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/base/clay/toony_ferret_front.png
+20:00:10 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/q/clay/toony_ferret_front.png
+20:00:23 Bash Run the full slider sweep on the inherited state | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && mkdir -p ../../../out/a/sw5 && (time SWEEP=1 OUT=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/sw5 npx vitest run tests/_clay.test.ts 2>&1 | grep -E "passed|failed|Error|FAIL" | head -20) > /tmp/claude-0/s/720324897355/scratchpad/v2/out
+20:00:24 Bash Read the clay renderer test tool (first part) | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && sed -n 1,140p tools/_clay.test.ts
+20:00:29 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/q/clay/toony_cat_front.png
+20:00:29 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/q/clay/realistic_rabbit_front.png
+20:01:20 Bash Read the tail of the previous engineer's command log | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a && wc -l previous_engineer_log.txt && tail -c 6000 previous_engineer_log.txt
+20:01:23 Bash Find the sweep's FAIL and WARN criteria | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && grep -n "FAIL\|WARN" tools/_clay.test.ts | head -60
+20:01:26 Bash Read the sweep section of the clay tool | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && sed -n 560,680p tools/_clay.test.ts
+20:01:29 Bash Wait briefly and check the sweep progress | sleep 60; cat /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/sw5/log.txt; ls /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/sw5/
+20:02:38 Bash Show preset values, mouth parameter definitions and the toony derivation | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a && head -c 3000 presets.txt; echo; cd ../../wt/a/client && ls src/presets/ && grep -n "philtrumLength\|lipCurve\|lipWidth\|lipPuff\|chinRecede\|mouthCornerOffset\|whiskerPads" src/model/params.ts && cat src/model/baseStyle.ts | sed -n 1,103p
+20:02:58 Bash Wait and check the sweep progress again | sleep 100; cat /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/sw5/log.txt; ls /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/sw5/
+20:04:50 Bash Show the sweep results | cat /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/sw5/sweep.txt | cut -c1-260
+20:04:57 Bash Read the fine mesh and metrics code of the clay tool | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && sed -n 140,175p tools/_clay.test.ts && grep -n "^function metrics" -A 120 tools/_clay.test.ts | head -170
+20:06:02 Bash Write and run a debug script locating the worst lip-zone dihedral angles | mkdir -p /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat tests/presetLoader.ts | head -40 && cat > tests/_lipdbg.test.ts <<'EOF'
+/**
+ * Where the lip zone of the viewport mesh is rough: the worst dihedral angles with their place.
+20:06:43 Bash Render four bases without overlay lines to see the true crease | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && O=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/l0 && OUT=$O WHO=toony:ferret,toony:cat,realistic:rabbit,toony:wolf VIEWS=front,low34,nose LINES=0 npx vitest run tests/_clay.test.ts 2>&1 | grep -E "passed|failed|Error"; python3 ../../
+20:06:56 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/l0/sheet_1.png
+20:07:39 Bash Read the app screenshot tool | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && sed -n 1,60p tools/shots.cjs && cat tools/appshots.sh && ls base/app | head -30
+20:08:04 Bash Write initial notes and start the dev server on port 5201 | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && cat > out/a/NOTES.md <<'EOF'
+# NOTES: attempt A (conforming geometry), second engineer
+
+Design (inherited, see headModel.ts):
+- sculpt = cranium + muzzle + cheeks; ray tables are built from it. Snout tip has its foremost
+  point (apexY/apexZ) under th
+20:08:14 Bash Take app screenshots of three toony bases in the current state | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && time (PORT=5201 VIEW="Fur colours" ZOOM=5 CAMS="Front,¾" node tools/shots.cjs out/a/w/app0 "Ferret,Wolf,Cat" "Toony" ; cat out/a/w/app0/errors.txt; ls out/a/w/app0; python3 tools/grid.py out/a/w/app0 out/a/w/app0/grid.png "Toony_Ferret,Toony_Wolf,Toon
+20:08:52 Bash Tile the screenshots into a grid | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && cat tools/grid.py | head -30; python3 tools/grid.py out/a/w/app0 out/a/w/app0/grid.png "Toony_Ferret,Toony_Wolf,Toony_Cat" "Front,¾"; ls -la out/a/w/app0/ | head; python3 -c "
+from PIL import Image
+im=Image.open('out/a/w/app0/Toony_Ferret_Front.png');
+20:08:54 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/app0/grid.png
+20:09:00 Bash Tile the baseline app screenshots for comparison | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && ls base/app/col5 | head -8 && python3 tools/grid.py base/app/col5 out/a/w/app0/grid_base.png "Toony_Ferret,Toony_Wolf,Toony_Cat" "Front,¾" && python3 -c "
+from PIL import Image
+im=Image.open('base/app/col5/Toony_Ferret_Front.png'); print(im.size)"
+20:09:04 Bash Tile baseline screenshots with the high-resolution crop box | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && python3 tools/grid.py base/app/col5 out/a/w/app0/grid_base.png "Toony_Ferret,Toony_Wolf,Toony_Cat" "Front,¾" "960,260,2480,1760" 0.25
+20:09:05 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/app0/grid_base.png
+20:09:36 Bash Render two failing slider extremes for ferret and wolf | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && O=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/ex1 && OUT=$O WHO=toony:ferret,toony:wolf VIEWS=front,q34,side PARAMS='{"muzzleVertical":-110}' SIZE=360 npx vitest run tests/_clay.test.ts 2>&1 | grep -E "passed|failed|Error"; O2=/tmp/
+20:09:42 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/ex12.png
+20:09:47 Bash List baseline sweep failures for comparison | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && grep -n "FAIL" base/sweep/sweep.txt | cut -c1-200; grep -c "muzzleVertical=-110" base/sweep/sweep.txt; grep "muzzleVertical=-110\|muzzleLength=0" base/sweep/sweep.txt | cut -c1-160
+20:09:55 Bash Locate the worst dihedrals at muzzle length zero | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && W=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && OUT=$W/lipdbg_ml0.txt WHO=toony:ferret,toony:wolf PARAMS='{"muzzleLength":0}' npx vitest run tests/_lipdbg.test.ts 2>&1 | grep -E "failed|Error" ; cut -c1-330 $W/lipdbg_ml0.txt | grep
+20:11:31 Bash Render mean-curvature views of the true surface for four bases | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && O=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/cv0 && OUT=$O WHO=toony:ferret,toony:cat,realistic:rabbit,toony:wolf VIEWS=front,low34 MESH=fine SHADE=curv LINES=0 npx vitest run tests/_clay.test.ts 2>&1 | grep -E "passed|failed|Error
+20:11:37 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/cv0/sheet_1.png
+20:12:34 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/l0/toony_ferret_low34.png
+20:14:56 Bash Print the centre-line profile of the toony ferret snout tip | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_prof.test.ts <<'EOF'
+/** Centre-line profile of the snout tip: hull and final surface, with nose frame and outline ends. */
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from 
+20:15:12 Bash Render a close-up of the toony ferret snout tip on the fine mesh | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && O=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/zoom0 && OUT=$O WHO=toony:ferret VIEWS=front,low34,side,under MESH=fine HALF=42 SIZE=480 npx vitest run tests/_clay.test.ts 2>&1 | grep -E "passed|failed|Error"; python3 ../../../tools/c
+20:15:15 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/zoom0/sheet_1.png
+20:15:30 Bash Crop the muzzle from the app screenshots | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/app0 && python3 -c "
+from PIL import Image
+im=Image.open('Toony_Ferret_Front.png'); print(im.size)
+# find muzzle region roughly: centre of canvas
+c=im.crop((700,380,1020,640)).resize((960,780),Image.LANCZOS); c.save('crop_ferret_front.png')
+im=Im
+20:15:31 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/app0/crop_ferret_front.png
+20:15:38 Bash Crop the muzzle lower in the screenshot | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/app0 && python3 -c "
+from PIL import Image
+im=Image.open('Toony_Ferret_Front.png')
+c=im.crop((690,520,1030,760)).resize((1020,720),Image.LANCZOS); c.save('crop_ferret_front.png')
+"
+20:15:39 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/app0/crop_ferret_front.png
+20:15:58 Bash Render all 24 bases in clay and print the metrics table | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && O=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all0 && (time OUT=$O WHO=all VIEWS=front,q34,side,top npx vitest run tests/_clay.test.ts 2>&1 | grep -E "passed|failed|Error") 2>&1 | grep -E "passed|failed|real"; python3 ../../../tools
+20:16:15 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all0/sheet_1.png
+20:16:22 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all0/sheet_2.png
+20:17:24 Bash Find users of the field, the nose frame and outline across the code | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -rn "\.field(\|entryDistance\|exitDistance\|radialOffset\|noseFrame\|noseOutline\|\.noseY\|meshRows" src --include=*.ts --include=*.tsx | grep -v "^src/model/headModel.ts" | cut -c1-220; echo ---; grep -n "this\.volume(\|this\.field(\
+20:17:52 Bash Render the toony ferret with several mouth slider settings to compare lobes | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && W=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && run() { OUT=$W/$1 WHO=toony:ferret VIEWS=front,q34 LINES=0 SIZE=400 PARAMS="$2" npx vitest run tests/_clay.test.ts 2>&1 | grep -E "failed|Error"; }; run e1 '{}'; run e2 '{"lipCurve":1
+20:17:53 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/exp1.png
+20:19:05 Bash Read the viewport mesh builder | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 17,110p src/render/headGeometry.ts
+20:19:41 Bash Measure the hull's radial profile near the front pole | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_pole.test.ts <<'EOF'
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from './presetLoader'
+import { designHead } from '../src/model/designHead'
+
+it('pole', () => {
+  const out: 
+20:20:25 Bash Make the hull come to its poles as a smooth cap and re-measure | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+
+# 1. hull(): odd reflection of the radius rows beyond the poles
+old="""    const R = this.rT
+    const row = (i: number) => {
+      const ii = clamp(i, 0, NW - 1) * NT
+      re
+20:22:11 Bash Rewrite the lip displacement with a rounded groove and broader pad profile | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+
+# --- pad profile and constants
+a=s.index("/**\n * Profile of a lip pad from the lip line (0) to the top of its reach (1)")
+b=s.index("/** Smooth displacement: amplitude * (1 -
+20:22:31 Bash Update lip sizing in the lip builder and run the quick evaluation | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+
+old="""    const xJoin = Math.max(6, Math.min(1.1 * p.noseWidth * p.lipWidth, 0.95 * faceEdge(yJoin)))
+    // The bottom of each curve must still be on the front of the snout a
+20:22:48 Bash Create a render helper script and render four bases after the lip change | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/look.sh <<'EOF'
+#!/bin/bash
+# look.sh <name> [WHO] [VIEWS] [PARAMS] : app-mesh clay without lines, one sheet at out/a/w/<name>/sheet_1.png
+W=/tmp/claude-0/s/720324897355/scratchpad/v
+20:22:54 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/l1/sheet_1.png
+20:23:06 Bash Print lip shape numbers for rabbit, cat and ferret | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && W=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && OUT=$W/lipdbg2.txt WHO=realistic:rabbit,toony:cat,toony:ferret npx vitest run tests/_lipdbg.test.ts 2>&1 | grep -E "failed|Error" ; grep -B1 -A3 "^lipShape" $W/lipdbg2.txt | cut -c1-5
+20:24:01 Bash Find where the pads are closest to the nose tip limit | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='tests/_lipdbg.test.ts'
+s=open(p).read()
+old="    for (const h of hits.slice(0, 14)) {"
+new="""    {
+      // where the pads come closest to the nose's tip (what holds their height back)
+      const rows2: { r: number; 
+20:24:26 Bash Widen the dip between the pads and re-render | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+old="""      xPhil: clamp(0.5 * xLobe, 3, 12),
+"""
+new="""      xPhil: Math.max(xLobe, 0.6 * xJoin),
+"""
+assert old in s; s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+/tmp/clau
+20:24:40 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/l2/sheet_1.png
+20:24:47 Bash Render four toony bases with a deeper lip curve | W=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w; $W/look.sh l3 toony:ferret,toony:cat,toony:rabbit,toony:wolf front,q34,low34 '{"lipCurve":11.5}'
+20:24:53 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/l3/sheet_1.png
+20:25:06 Bash Tile baseline and current curvature renders for ferret and cat | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && ls base/curv | head -5 && python3 - <<'EOF'
+from PIL import Image
+a=Image.open('base/curv/toony_ferret_front.png'); b=Image.open('out/a/w/cv0/toony_ferret_front.png')
+c=Image.open('base/curv/toony_cat_front.png'); d=Image.open('out/a/w/cv0/toony_cat_f
+20:25:07 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/curv_cmp.png
+20:25:42 Bash Tighten the pad sizing against the nose tip and re-run the quick evaluation | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+old="""      amp = Math.min(amp, Math.max(0, 0.95 * most))
+"""
+new="""      amp = Math.min(amp, Math.max(0, 0.85 * most))
+"""
+assert old in s; s=s.replace(old,new)
+old="""      
+20:26:03 Bash Print one mesh column of the toony cat across the fold | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_col.test.ts <<'EOF'
+/** One mesh column: hull and final points row by row. WHO=toony:cat THETA=-82.8 ROWS=44,60 */
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from './preset
+20:26:38 Bash Locate the rabbit's remaining rough spots | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && W=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && OUT=$W/lipdbg4.txt WHO=realistic:rabbit,toony:rabbit NHITS=5 npx vitest run tests/_lipdbg.test.ts 2>&1 | grep -E "failed|Error" ; grep "^==\|room/pad\|deg\|amp" $W/lipdbg4.txt | cut -
+20:26:53 Bash Render a close-up of the realistic rabbit muzzle in clay and curvature | W=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w; cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && OUT=$W/rb1 WHO=realistic:rabbit VIEWS=front,low34 MESH=app HALF=40 SIZE=480 LINES=0 npx vitest run tests/_clay.test.ts 2>&1 | grep -E "failed|Error"; OUT=$W/rb2 WHO=realistic:rabbit VIE
+20:26:54 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/rb12.png
+20:27:35 Bash Make the room limit leave sized pads untouched and re-evaluate | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+old="""      amp = Math.min(amp, Math.max(0, 0.85 * most))
+"""
+new="""      amp = Math.min(amp, Math.max(0, PAD_ROOM * most))
+"""
+assert old in s; s=s.replace(old,new)
+old="""  
+20:29:47 Bash Show working tree state and recent commits | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git status --short | head -20 && git log --oneline | head -5 && git diff --stat
+20:29:55 Bash Commit lip groove and pole cap progress | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git add -A && git status --short | head && git commit -q -m "Lip crease as a rounded groove, smoother lip pads, smooth cap at the hull poles
+
+The lip line is now the bottom of a rounded groove instead of a sharp fold, the
+pads start level at the 
+20:29:59 Bash Read the toonify style code | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat src/model/baseStyle.ts | head -120
+20:30:03 Bash Recall scratch scripts, eval tool and notes | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && cat out/a/w/look.sh && echo ---- && cat tools/eval.sh && echo ---- && ls out/a/w/ | head -50 && cat out/a/NOTES.md | head -80
+20:30:13 Bash Update notes and render all 24 bases in clay | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && cat >> out/a/NOTES.md <<'EOF'
+
+## Progress (second engineer)
+- commit 29739e8: lip crease = rounded groove (LIP_SOFT), pad profile u(1-u)^3 starting level at the
+  line, wide philtrum dip (xPhil = max(xLobe, 0.6 xJoin)), lips sized by max(noseWidth, 0
+20:30:29 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all1/sheet_1.png
+20:30:29 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all1/sheet_2.png
+20:30:42 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all1/sheet_3.png
+20:30:43 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all1/sheet_4.png
+20:30:49 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/ref/ref_23878_5.png
+20:30:58 Bash Find the metric definitions in the clay test tool | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && grep -n "tri\b\|triang\|topFr\|tilt\|lead\|frontmost\|noseW\|noseH\|areaFit\|fits" tools/_clay.test.ts | head -80
+20:31:01 Bash Read the nose metric code | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && sed -n 330,410p tools/_clay.test.ts
+20:31:05 Bash Read the triangularity formula and the brief's opening | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && sed -n 440,465p tools/_clay.test.ts && sed -n 1,60p BRIEF.md
+20:31:59 Bash Read the nose gauge function | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "function noseGauge" -B 30 -A 40 src/model/headModel.ts | head -150
+20:32:10 Bash Locate nose gauge and lift usages | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "noseGauge\|noseLift\|private traceNose\|noseClear\|dbgNose\|interface NoseShape" src/model/headModel.ts
+20:32:14 Bash Read the NoseShape interface and where the gauge is sampled | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 100,135p src/model/headModel.ts && sed -n 520,560p src/model/headModel.ts
+20:32:17 Bash Read the nose frame construction | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 560,700p src/model/headModel.ts
+20:32:20 Bash Read the rest of nose frame construction | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 700,860p src/model/headModel.ts
+20:32:25 Bash Read traceNose, noseClear, noseLift and volume | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 1018,1075p src/model/headModel.ts && sed -n 1404,1432p src/model/headModel.ts && sed -n 1505,1600p src/model/headModel.ts
+20:33:41 Bash Explore outline gauge shapes numerically | mkdir -p /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g && cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g && cat > gauge.py <<'EOF'
+import math, sys
+from PIL import Image, ImageDraw
+H=1.6; LEN=math.hypot(1,H); RHO=H/(1+LEN); CY=H-RHO
+def gauge(a,b,tri,p=4.0,side_bow=0.0):
+    e=math.h
+20:33:48 Bash Look at scratch test helpers | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 1,60p tests/_prof.test.ts && ls tests/_*.ts && grep -n "presetDesign\|styledPreset\|function design\|loadPreset" /tmp/claude-0/s/720324897355/scratchpad/v2/tools/_clay.test.ts | head
+20:34:07 Bash Dump and plot nose outlines seen from front, normal and top | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_outl.test.ts <<'EOF'
+/** Nose outline as seen from the front, along its own normal and from above (JSON for plotting). */
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from '.
+20:34:13 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/o0.png
+20:34:44 Bash Summarise metrics for all 24 bases | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && python3 tools/metsum.py out/a/w/all1/metrics.json base/clay/metrics.json | cut -c1-200
+20:34:54 Bash List nose and mouth parameters of every preset | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && for f in src/presets/*.json; do python3 - "$f" <<'EOF'
+import json,sys
+d=json.load(open(sys.argv[1]))
+p=d.get('design',d).get('params',{})
+v=d.get('variants')
+keys=['noseWidth','noseHeight','noseProtrusion','noseShape','noseTilt','philtrum
+20:35:16 Bash Dump the snout height field in the nose frame | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_cgrid.test.ts <<'EOF'
+/** Height of the sculpted snout above the nose frame on a grid (JSON, for trying outline shapes offline). */
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets
+20:35:53 Bash Plot candidate outlines in front, normal and top views | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g && cat > explore.py <<'EOF'
+import json, math, sys
+from PIL import Image, ImageDraw
+from gauge import metric
+D=json.load(open('cg.json'))
+H=1.6; LEN=math.hypot(1,H); RHO=H/(1+LEN); CY=H-RHO
+def g_tri(a,b,p=4.0,ptop=None):
+    k=1/(LEN*RHO)
+    
+20:35:56 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/ex0.png
+20:36:40 Bash Compute the planform that would look like the designed triangle from the front | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g && cat > explore2.py <<'EOF'
+import json, math, sys
+from PIL import Image, ImageDraw
+from gauge import metric
+from explore import D, mk, unit_outline, cval, views
+# What planform (frame view) would show the designed rounded triangle from the fr
+20:36:44 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/ex1.png
+20:37:10 Bash Plot nose outlines at tilt 30, 36 and 42 | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && for t in 30 36; do OUT=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/o_t$t.json PARAMS="{\"noseTilt\":$t}" WHO=toony:wolf,toony:ferret,toony:base,toony:cat,realistic:wolf npx vitest run tests/_outl.test.ts 2>&1 | grep -E "failed|Err
+20:37:17 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/o_tilt.png
+20:37:37 Bash Render clay at nose tilt 36 and 42 side by side | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && ./look.sh t36 toony:wolf,toony:ferret,toony:cat,realistic:wolf front,q34,side,top '{"noseTilt":36}' && ./look.sh t42 toony:wolf,toony:ferret,toony:cat,realistic:wolf front,q34,side,top '{"noseTilt":42}' && python3 - <<'EOF'
+from PIL import Ima
+20:37:46 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/t36_42.png
+20:37:54 Bash Metrics for all 24 bases at nose tilt 36 versus 42 | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && OUT=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/all_t36 WHO=all VIEWS=front PARAMS='{"noseTilt":36}' LINES=0 MESH=app SIZE=200 npx vitest run tests/_clay.test.ts 2>&1 | grep -E "failed|Error" ; cd /tmp/claude-0/s/720324897355/scratc
+20:38:26 Bash Set the default nose tilt to 36 degrees | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/params.ts'
+s=open(p).read()
+old="d('noseTilt', 'Tilt', 'nose', 0, 60, 42, 1, 'deg',"
+assert old in s
+s=s.replace(old,"d('noseTilt', 'Tilt', 'nose', 0, 60, 36, 1, 'deg',")
+open(p,'w').write(s)
+EOF
+grep -n "nos
+20:38:31 Bash Render fine-mesh close-ups of the nose in clay and curvature | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && MESH=fine SIZE=560 CELL=460 ./look.sh n1 toony:wolf,toony:ferret,realistic:rabbit front,nose,q34 && MESH=fine SHADE=curv SIZE=560 CELL=460 ./look.sh n1c toony:wolf,toony:ferret,realistic:rabbit front,nose,q34
+20:38:41 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/n1/sheet_1.png
+20:39:36 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/n1c/sheet_1.png
+20:39:55 Bash Zoomed curvature and clay render of the realistic rabbit muzzle | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && HALF=24 MESH=fine SHADE=curv SIZE=900 CELL=860 ./look.sh rbz realistic:rabbit front && HALF=24 MESH=fine SHADE=clay SIZE=900 CELL=860 ./look.sh rbzc realistic:rabbit front
+20:40:02 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/rbz/sheet_1.png
+20:40:19 Bash Find whisker pad bump placement and nose-front usage | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "whiskerPads\|this.bumps.push\|bumps = \[\]\|zNoseFront" src/model/headModel.ts | head -40
+20:40:25 Bash Read whisker bump setup, nose front and the room limit | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 866,882p src/model/headModel.ts && sed -n 985,1016p src/model/headModel.ts && sed -n 1868,1905p src/model/headModel.ts
+20:40:33 Bash Read lip pad amplitude sizing against the nose tip | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 1262,1330p src/model/headModel.ts
+20:41:15 Bash Recall the lip debug scratch test | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat tests/_lipdbg.test.ts | sed -n 1,140p
+20:41:37 Bash Probe how bumps and lip pads fit behind the nose tip | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_room.test.ts <<'EOF'
+/** How the raised features (whisker bumps, lip pads) fit in the room behind the nose tip. */
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from './preset
+20:41:50 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/rbzc/sheet_1.png
+20:42:33 Bash Check the outline lies within the unit circle | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g && python3 - <<'EOF'
+import math
+from gauge import outline
+for tri in (1.0,0.8,0.5):
+    o=outline(tri)
+    r=[math.hypot(a,b) for a,b in o]
+    i=max(range(len(r)),key=lambda k:r[k]); j=min(range(len(r)),key=lambda k:r[k])
+    print('tri',tri,
+20:42:49 Bash Give the nose pad a dome that is round in the middle | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+
+# 1. dome helper after noseGauge
+old="""  return (1 - tri) * e + tri * Math.sqrt(Math.sqrt(q))
+}
+"""
+new="""  return (1 - tri) * e + tri * Math.sqrt(Math.sqrt(q))
+}
+
+/**
+ * Hei
+20:42:54 Bash Show the noseLift doc comment | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+i=s.index("   * How far the nose pad lifts the surface at a point")
+j=s.index("  private noseLift(", i)
+print(s[i-6:j])
+EOF
+20:43:02 Bash Type-check and render the new nose dome | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+old="""sits on) and it starts exactly at the outline. It is a dome, rise * (1 - gauge^2) high, that
+   * leaves the snout in a small hollow (over the first `toe` mm of height, j
+20:43:15 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/n2/sheet_1.png
+20:43:29 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/n2c/sheet_1.png
+20:44:30 Bash Map second differences of hull, features and final surface on the rabbit front | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_lap.test.ts <<'EOF'
+/** Front-view height fields z(x, y) of the hull and of the finished surface, and the fields laid on the hull (for finding where a ridge comes from). */
+import { it } from 'vitest'
+import { writeFileSync } 
+20:44:37 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/lap_rb.png
+20:45:01 Bash Read the muzzle volume function | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+i=s.index("  private muz(")
+j=s.index("  /**\n   * How far the nose pad lifts", i)
+k=s.rfind("  /**", 0, i)
+print(s[k:j])
+EOF
+20:45:38 Bash Read smooth-min helpers and tip fade constants | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "^function smin\|^const smin\|function roundMax\|function softplus\|function smoothstep" -A 12 src/model/headModel.ts | head -80; grep -n "TIP_OWN\|TIP_FREE" src/model/headModel.ts
+20:45:45 Bash Find the smin definition and cheek fillet sizes | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "smin\b" src/model/headModel.ts | head -5; grep -rn "export function smin\|export const smin\|function smin" src/ | head; grep -n "kCheek =\|kTuft =\|this.kCheek\b" src/model/headModel.ts | head
+20:45:50 Bash Read smax and check vec.ts is unchanged | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 30,45p src/geometry/vec.ts; cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git diff 2dead80 --stat -- client/src/geometry/vec.ts | tail -1
+20:46:00 Bash Read the sculpt function before editing | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 1553,1590p src/model/headModel.ts
+20:46:15 Bash Shrink cheek fillets near the snout tip instead of mixing in a hard union | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+old="""    // On a very short snout the fillet of a cheek reaches round to the front and swells it more
+    // beside the centre line than on it. Around the foremost point of th
+20:46:21 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/lap_rb2.png
+20:46:45 Bash Render short-snout bases after the fillet change | cd /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w && ./look.sh own1 realistic:rabbit,toony:rabbit,toony:cat,toony:otter front,q34,low34,top
+20:46:50 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/own1/sheet_1.png
+20:47:18 Bash Fade cheek fillets near the tip to a small fillet instead of a hard union | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+old="""    // On a very short snout the fillet of a cheek reaches round to the front and swells it more
+    // beside the centre line than on it. Around the foremost point of th
+20:47:22 Read  | /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/g/lap_rb3.png
+20:48:15 Bash Quick evaluation after dome, tilt and fillet changes | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && tools/eval.sh wt/a out/a/q4 quick 2>&1 | grep -A22 "^base" | cut -c1-200
+20:48:26 Bash List the worst lip-zone dihedrals on the toony cat | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && OUT=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/lipdbg_cat2.txt WHO=toony:cat NHITS=14 npx vitest run tests/_lipdbg.test.ts 2>&1 | grep -E "failed|Error"; cut -c1-330 /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/lipdbg_cat2.tx
+20:48:43 Bash Recall the column scratch test | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat tests/_col.test.ts | head -50
+20:48:47 Bash Print one mesh column through the worst spot on the toony cat | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && OUT=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/col_cat2.txt WHO=toony:cat THETA=-97.2 ROWS=40,66 npx vitest run tests/_col.test.ts 2>&1 | grep -E "failed|Error"; cat /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/col_cat2.txt
+20:51:04 Bash Read the ray-march and extremeZ routines | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "  private march(" -B 6 -A 40 src/model/headModel.ts | head -90; grep -n "private extremeZ" -A 40 src/model/headModel.ts | head -60
+20:51:39 Bash Find all uses of the bump list | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "bumps" src/model/headModel.ts | head -30 && grep -n "interface Bump" -A 14 src/model/headModel.ts
+20:51:46 Bash Compare apexZ with zFront in the profile dump | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && grep -o "apexY [^z]*zTip0 [0-9.]*\|zFront [0-9.]* zNoseFront [0-9.]*" out/a/w/prof_ferret.txt | head -4
+20:51:59 Bash Make the whisker pads part of the sculpted volume and evaluate | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+
+old="""  private bumps: Bump[] = []
+"""
+new="""  private bumps: Bump[] = []
+  /** The whisker pad of the +x side (mirrored): part of the sculpted volume, see `sculpt`. */
+  pri
+20:52:11 Bash Locate the flipped triangles after moving whisker pads into the volume | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && OUT=/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/w/lipdbg_cat3.txt WHO=toony:cat,realistic:rabbit NHITS=8 npx vitest run tests/_lipdbg.test.ts 2>&1 | grep -E "failed|Error"; grep -E "deg|==" /tmp/claude-0/s/720324897355/scratchpad/v2/o
+20:53:08 Bash Check working tree state before reverting the experiment | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && git checkout src/model/headModel.ts 2>/dev/null; git status --short; git stash list | head -3
+20:53:35 Bash Re-apply the nose dome and tip fillet edits lost by the checkout | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+
+# 1. dome helper after noseGauge
+old="""  return (1 - tri) * e + tri * Math.sqrt(Math.sqrt(q))
+}
+"""
+new="""  return (1 - tri) * e + tri * Math.sqrt(Math.sqrt(q))
+}
+
+/**
+ * Hei
+20:53:40 Bash Confirm metrics match the state before the lost edits | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && tools/eval.sh wt/a out/a/q6 quick 2>&1 | grep -A10 "^base" | cut -c1-200; diff <(grep -A9 "^base" out/a/q4/metrics.txt | cut -c22-32,48-200) <(grep -A9 "^base" out/a/q6/metrics.txt | cut -c22-32,48-200) | head -20
+20:53:55 Bash Commit the nose dome, tilt and tip fillet changes | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a && git add -A && git status --short && git commit -q -m "Nose pad as a smooth dome, default tilt 36 degrees, small fillets left at the snout tip
+
+The pad's height is round about its middle and takes the outline's shape toward
+the edge, so the ridges
+20:54:00 Bash Read cheek and whisker pad placement code | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 866,908p src/model/headModel.ts && grep -n "CHEEK_DEF_FREE\|CHEEK_CRISP" src/model/headModel.ts | head -5
+20:54:19 Bash Identify which volumes form the hollow beside the cat's snout | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_junc.test.ts <<'EOF'
+/** What the surface is made of at given points (which volumes are near). */
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from './presetLoader'
+import { 
+20:55:18 Bash Read the hull evaluation function | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "  hull(z: number, theta: number)" -B 8 -A 42 src/model/headModel.ts | head -80
+20:55:21 Bash Locate and read the hull function | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "hull(z" src/model/headModel.ts | head -8; grep -n "  private hull(\|  hull(" -A 45 src/model/headModel.ts | head -75
+20:55:56 Bash Limit raised features in hollows of the surface and evaluate | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+
+old="""  private featured(z: number, theta: number, b: Vec3, lift: number): Vec3 {
+    let d = this.bumpAt(b[0], b[1], b[2]) + this.lipDisp(b)
+    if (d === 0) return b
+    con
+20:56:13 Bash Dump the mesh neighbourhood of the worst quad on the toony cat | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && cat > tests/_quad.test.ts <<'EOF'
+/** Mesh neighbourhood of a (row, col): hull points, normals, displacement, final points. */
+import { it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from './presetL
+20:56:41 Bash Read how the ray table and slice centres are built | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "  private buildTable" -A 75 src/model/headModel.ts | head -120
+20:57:22 Bash Check how viewport mesh normals are computed | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "normal" src/render/headGeometry.ts | head -30
+20:57:25 Bash Read mesh construction and the meshRows spacing | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 14,96p src/render/headGeometry.ts && grep -n "meshRows" -B 3 -A 40 src/model/headModel.ts | grep -v "^--$" | head -90
+20:57:45 Bash Remove the hollow limiter experiment with a targeted edit | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/model/headModel.ts'
+s=open(p).read()
+# drop the hollow limiter experiment (it did not address the cause: the cells there are slivers, the surface is not folded)
+old="""    if (d > HOLLOW_FREE) {
+      // In a hollo
+20:58:27 Bash Find users of the head mesh builder | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -rn "buildHeadMesh" src tests --include=*.ts --include=*.tsx | grep -v "tests/_" | head -20; sed -n 96,142p src/render/headGeometry.ts
+20:58:33 Bash Find code that reads the head mesh index buffer | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -rn "head\.indices\|\.indices\b" src --include=*.ts --include=*.tsx | grep -v "geometry.setIndex\|new THREE" | head -30
+20:58:37 Bash Check for code assuming two-triangle quad order | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && grep -n "+= 6\|/ 6\|\* 6\|quad" src/render/splitHead.ts src/render/featureGeometry.ts src/render/strands.ts src/render/mouthGeometry.ts src/guide/renderSteps.ts src/components/Viewport.tsx 2>/dev/null | head -20
+20:58:48 Bash Cut skewed mesh cells along their shorter diagonal and evaluate | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='src/render/headGeometry.ts'
+s=open(p).read()
+old="""      const a = j * cols + i
+      const b = a + 1
+      const c = a + cols
+      const d = c + 1
+      // CCW in (u, v) faces outward
+      indices[k++] = a
+      in
+20:58:57 Bash Check how the lip debug test walks triangles | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && sed -n 44,60p tests/_lipdbg.test.ts
+20:59:01 Bash Read the eval tool's dihedral computation | cd /tmp/claude-0/s/720324897355/scratchpad/v2 && sed -n 411,449p tools/_clay.test.ts
+20:59:26 Bash Update the debug test to follow the mesh index buffer and list worst spots | cd /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client && python3 - <<'EOF'
+p='tests/_lipdbg.test.ts'
+s=open(p).read()
+i=s.index("    for (let j = 0; j + 1 < rows; j++)\n      for (let i = 0; i + 1 < cols; i++) {")
+j=s.index("    hits.sort(")
+new="""    const idx = m.indices
+    const qcols = col
