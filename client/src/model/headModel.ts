@@ -272,23 +272,25 @@ const TIP_FREE = 32
 const NOSE_LEAD = 2
 /**
  * Profile of a lip pad from the lip line (0) to the top of its reach (1): it leaves the line
- * at a slope, rounds over evenly to its full height at PAD_PEAK and eases out above. The two
- * halves bend equally where they meet (which is what fixes PAD_PEAK), so the pad is one even curve.
+ * at a slope, rounds over to its full height a quarter of the way up and eases out above, one
+ * even curve with nothing to catch the light but the pad itself.
  */
-const PAD_PEAK = 1 / (1 + Math.sqrt(3))
 function padProfile(u: number): number {
-  if (u < PAD_PEAK) {
-    const v = 1 - u / PAD_PEAK
-    return 1 - v * v
-  }
-  const t = (u - PAD_PEAK) / (1 - PAD_PEAK)
-  const v = 1 - t * t
-  return v * v * v
+  const v = 1 - u
+  return (256 / 27) * u * v * v * v
 }
 /** Along the side of the snout the pads are this fraction of their height in front. */
 const PAD_SIDE = 0.45
 /** The pads give way to the nose: none inside its outline, full from this gauge outward (1 = the outline). */
 const PAD_CLEAR = 1.6
+/** Between the two pads, under the nose, their height dips to this fraction (the philtrum). */
+const PHILTRUM = 0.25
+/**
+ * The lip line is the bottom of a rounded groove, not a sharp fold: the pad above it and the
+ * tuck on both sides start level and bend over this distance (mm). A fold as narrow as the
+ * render mesh's cells would come out as a row of steps.
+ */
+const LIP_SOFT = 1.6
 
 /** Smooth displacement: amplitude * (1 - d^2)^3 inside an ellipsoid. Mirrored ones use |x|. */
 interface Bump {
@@ -904,15 +906,17 @@ export class HeadModel {
       this.ghT = tables.ghT
     } else {
       const ySpan = this.B + Math.max(0, p.jawDrop) + 160
-      this.zFront = this.extremeZ(field, this.zTip0 + 80, -1, this.apexY, ySpan)
-      this.zBack = this.extremeZ(field, -this.C - 80, 1, 0, ySpan)
+      const front = this.extremeZ(field, this.zTip0 + 80, -1, this.apexY, ySpan)
+      const back = this.extremeZ(field, -this.C - 80, 1, 0, ySpan)
+      this.zFront = front.z
+      this.zBack = back.z
 
       // ----- Ray table -----
       this.rT = new Float64Array(NW * NT)
       this.cyT = new Float64Array(NW)
       this.gwT = new Float64Array(NW)
       this.ghT = new Float64Array(NW)
-      this.buildTable(field)
+      this.buildTable(field, front.y, back.y)
     }
 
     // ----- Arc length table -----
@@ -1083,9 +1087,12 @@ export class HeadModel {
       }
       return best
     }
-    const xJoin = Math.max(6, Math.min(1.1 * p.noseWidth * p.lipWidth, 0.95 * faceEdge(yJoin)))
+    // The curves are sized by the nose; under a small nose on a wide snout (a cat, a rabbit) by
+    // the tip of the snout instead, or they would be two little knobs beside the nose.
+    const wide = Math.max(p.noseWidth, 0.9 * this.wm0 * this.taper) * p.lipWidth
+    const xJoin = Math.max(6, Math.min(1.1 * wide, 0.95 * faceEdge(yJoin)))
     // The bottom of each curve must still be on the front of the snout at its own height.
-    const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
+    const xLobe = Math.max(3, Math.min(0.5 * wide, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
 
     // The mouth sheet. In front: the two curves, from the split (0.3 D above the join height)
     // steeply down to the bottom of the curve and back up, rounded on the centre line.
@@ -1100,7 +1107,8 @@ export class HeadModel {
     const zEnd = Math.max(zMC + 4, Math.min(this.frontLocate(0.01, yJoin).z, this.zFront - 0.5))
     const yCorner = this.hull(zMC, tMo)[1]
     const rSide = 0.45 * this.hm0
-    const rFront = Math.max(10, P + D + 0.6 * H)
+    // In front the pads are broad: they ease out beside the upper part of the nose.
+    const rFront = Math.max(12, 0.85 * (P + D + 2 * H))
     const wLow = 8
     const wUp = 6
     const shape: LipShape = {
@@ -1119,7 +1127,7 @@ export class HeadModel {
       zPadA: zMC,
       zPadB: zEnd,
       zFade: zEnd,
-      xPhil: 0.45 * xLobe,
+      xPhil: clamp(0.5 * xLobe, 3, 12),
       tuck: 0,
       wLow,
       wUp,
@@ -1280,7 +1288,7 @@ export class HeadModel {
     shape.zPadB = Math.max(zJoin, zMC + 8)
     shape.zPadA = Math.max(zMC, shape.zPadB - Math.max(14, 0.4 * (shape.zPadB - zMC)))
     shape.zFade = Math.min(shape.zPadB, lerp(zMC, shape.zPadB, 0.6) + 6)
-    shape.box = { x1: x1 + reach, y0: y0 - wLow, y1: y1 + 2.5 * reach, z0: zMC - 4 }
+    shape.box = { x1: x1 + reach, y0: y0 - wLow - LIP_SOFT, y1: y1 + 2.5 * reach, z0: zMC - 4 }
     if (amp > 0.05) {
       // The pads stay behind the tip of the nose: measure them at height 1 over the front of the
       // snout and hold their height to the room there is.
@@ -1356,10 +1364,11 @@ export class HeadModel {
 
   /**
    * Upper lip shape at a point of the sculpted volume: the pads stand above the lip line (they
-   * leave it at a slope, round over and ease out toward the nose and up the side of the muzzle),
-   * with a dip between them under the nose (the philtrum), and the surface tucks in along the
-   * line from both sides, so the upper lip closes over the lower one in one crease. Everything
-   * fades out toward the mouth corner, and gives way to the nose.
+   * round up from it, reach their height a quarter of the way up and ease out beside the nose
+   * and up the side of the muzzle), with a dip between them under the nose (the philtrum), and
+   * the surface tucks in along the line from both sides, so the upper lip closes over the lower
+   * one in one soft groove whose bottom is the line. Everything fades out toward the mouth
+   * corner, and gives way to the nose.
    */
   private lipDisp(q: Vec3): number {
     const L = this.lipShape
@@ -1372,19 +1381,22 @@ export class HeadModel {
     const toFront = smoothstep(L.zPadA, L.zPadB, q[2])
     const reach = lerp(L.rSide, L.rFront, toFront)
     const h = this.lipLevel(L, x, q[1], q[2])
-    if (h >= reach || h <= -L.wLow) return 0
-    let disp: number
-    if (h >= 0) {
-      const dip = 0.3 + (0.7 * x * x) / (x * x + L.xPhil * L.xPhil)
-      disp = L.amp * lerp(PAD_SIDE, 1, toFront) * dip * padProfile(h / reach)
-      if (h < L.wUp) {
-        const c = 1 - h / L.wUp
-        disp -= L.tuck * c * c
+    if (h >= reach + LIP_SOFT || h <= -L.wLow - LIP_SOFT) return 0
+    let disp = 0
+    if (h > 0) {
+      // The pad: level at the line, then up its profile.
+      const u = (h < 2 * LIP_SOFT ? (h * h) / (4 * LIP_SOFT) : h - LIP_SOFT) / reach
+      let dip = 1
+      if (x < L.xPhil) {
+        const t = 1 - (x * x) / (L.xPhil * L.xPhil)
+        dip = 1 - (1 - PHILTRUM) * t * t * t
       }
-    } else {
-      const c = 1 + h / L.wLow
-      disp = -L.tuck * c * c
+      disp = L.amp * lerp(PAD_SIDE, 1, toFront) * dip * padProfile(u)
     }
+    // The tuck: deepest on the line, gone a few mm above and below it.
+    const w = h > 0 ? L.wUp : L.wLow
+    const c = 1 - (Math.sqrt(h * h + LIP_SOFT * LIP_SOFT) - LIP_SOFT) / w
+    if (c > 0) disp -= L.tuck * c * c
     // Nothing of the lip on the nose itself.
     return disp * fade * this.noseClear(x, q[1], q[2])
   }
@@ -1660,7 +1672,7 @@ export class HeadModel {
   }
 
   /** Front-most (dir = -1, marching backward from zStart) or back-most z of the centre plane. */
-  private extremeZ(f: Field, zStart: number, dir: 1 | -1, yGuess: number, ySpan: number): number {
+  private extremeZ(f: Field, zStart: number, dir: 1 | -1, yGuess: number, ySpan: number): { z: number; y: number } {
     let best = -Infinity
     let bestY = yGuess
     const n = 160
@@ -1689,7 +1701,7 @@ export class HeadModel {
         }
       }
     }
-    return -dir * best
+    return { z: -dir * best, y: bestY }
   }
 
   // ------------------------------------------------------------ ray table
@@ -1702,7 +1714,7 @@ export class HeadModel {
     return Math.acos(c) / Math.PI
   }
 
-  private buildTable(f: Field) {
+  private buildTable(f: Field, yFront: number, yBack: number) {
     const yHi = this.B + 260
     const yLo = -(this.B + Math.max(0, this.p.jawDrop) + 260)
     const xHi = this.A * 1.6 + 200
@@ -1775,12 +1787,12 @@ export class HeadModel {
         rPrev = r[row + j]
       }
     }
-    // Poles: zero radius; centre and guides from the neighbours.
-    for (const [i, n] of [
-      [0, 1],
-      [NW - 1, NW - 2],
+    // Poles: zero radius, centred on the pole itself; guides from the neighbours.
+    for (const [i, n, y] of [
+      [0, 1, yFront],
+      [NW - 1, NW - 2, yBack],
     ]) {
-      this.cyT[i] = this.cyT[n]
+      this.cyT[i] = y
       this.gwT[i] = this.gwT[n]
       this.ghT[i] = this.ghT[n]
       for (let j = 0; j < NT; j++) r[i * NT + j] = 0
@@ -1824,7 +1836,11 @@ export class HeadModel {
     const i2 = i1 + 1
     const i3 = Math.min(NW - 1, i1 + 2)
     const g = (T: Float64Array) => cr(T[i0], T[i1], T[i2], T[i3], t)
-    return { cy: g(this.cyT), gw: Math.max(0.1, g(this.gwT)), gh: Math.max(0.1, g(this.ghT)) }
+    // The slice centre moves steadily toward a pole (the tip is rarely the same above and below
+    // it), so past the pole it is continued in a straight line.
+    const C = this.cyT
+    const cy = cr(i1 === 0 ? 2 * C[0] - C[1] : C[i0], C[i1], C[i2], i1 === NW - 2 ? 2 * C[NW - 1] - C[NW - 2] : C[i3], t)
+    return { cy, gw: Math.max(0.1, g(this.gwT)), gh: Math.max(0.1, g(this.ghT)) }
   }
 
   /**
@@ -2117,8 +2133,13 @@ export class HeadModel {
     const j2 = j1 + 1
     const j3 = jj(j1 + 2)
     const R = this.rT
-    const row = (i: number) => {
-      const ii = clamp(i, 0, NW - 1) * NT
+    // Past a pole the rows continue as their mirror image with the sign turned (the radius
+    // grows in proportion to w away from a pole), so the surface comes to the pole as a smooth
+    // cap rather than a small flat spot.
+    const row = (i: number): number => {
+      if (i < 0) return -row(-i)
+      if (i > NW - 1) return -row(2 * (NW - 1) - i)
+      const ii = i * NT
       return cr(R[ii + j0], R[ii + j1], R[ii + j2], R[ii + j3], s)
     }
     const r = Math.max(0, cr(row(i1 - 1), row(i1), row(i1 + 1), row(i1 + 2), t))
