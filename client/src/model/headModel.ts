@@ -236,6 +236,17 @@ function noseGauge(a: number, b: number, tri: number): number {
   return (1 - tri) * e + tri * Math.sqrt(Math.sqrt(q))
 }
 
+/**
+ * Height of the nose pad's dome, 1 at the middle and 0 on the outline, where the outline gauge
+ * is g and the plain round one (the gauge at noseShape 0, never the larger) is e, both squared.
+ * Around the middle the dome is round whatever the outline, and toward the edge it takes the
+ * outline's shape: a pad cut straight from the gauge would be a low pyramid, with a ridge
+ * running from its middle to each corner of the triangle.
+ */
+function noseDome(e2: number, g2: number): number {
+  return 1 - e2 - (g2 - e2) * g2
+}
+
 /** The nose pad is this high at noseProtrusion = 0 (mm), and gains this much per mm of protrusion. */
 const NOSE_RISE_MIN = 2
 const NOSE_RISE_GAIN = 0.8
@@ -757,14 +768,15 @@ export class HeadModel {
             rings.push(ring)
           }
           const P = new Float64Array(3 * (M + 1) * (NRIM + 1))
+          const round2 = rim.map(([a, b]) => (a * ka) ** 2 + ((b - bc) * kb) ** 2)
           const fill = (r: number): number => {
             const toe = Math.min(2.5, 0.4 * r)
             const full = r + toe / 2
             for (let j = 0; j <= M; j++) {
               const rho = j / M
-              const d = full * (1 - rho * rho)
-              const h = d >= toe ? d - toe / 2 : (d * d) / (2 * toe)
               for (let k = 0; k <= NRIM; k++) {
+                const d = full * noseDome(rho * rho * round2[k], rho * rho)
+                const h = d >= toe ? d - toe / 2 : (d * d) / (2 * toe)
                 const o = 3 * (j * (NRIM + 1) + k)
                 P[o] = rho * rim[k][0]
                 P[o + 1] = bc + rho * (rim[k][1] - bc)
@@ -1512,7 +1524,7 @@ export class HeadModel {
   /**
    * How far the nose pad lifts the surface at a point, along the nose's normal (mm): the pad is
    * laid on the snout, so it follows whatever the snout does underneath (it wraps the corner it
-   * sits on) and it starts exactly at the outline. It is a dome, rise * (1 - gauge^2) high, that
+   * sits on) and it starts exactly at the outline. It is a dome `rise` high (see `noseDome`) that
    * leaves the snout in a small hollow (over the first `toe` mm of height, just inside the
    * outline) instead of at an edge.
    */
@@ -1526,9 +1538,11 @@ export class HeadModel {
     if (b <= N.bLo || b >= N.bHi) return 0
     const a = x < 0 ? -x : x
     if (a >= N.aMax) return 0
-    const g = noseGauge(a * N.ka, (b - N.bc) * N.kb, N.tri)
+    const ua = a * N.ka
+    const ub = (b - N.bc) * N.kb
+    const g = noseGauge(ua, ub, N.tri)
     if (g >= 1) return 0
-    const r = N.rise * (1 - g * g)
+    const r = N.rise * noseDome(ua * ua + ub * ub, g * g)
     let h = r >= N.toe ? r - 0.5 * N.toe : (r * r) / (2 * N.toe)
     if (c < N.cNear) h *= smoothstep(N.cFar, N.cNear, c)
     return h
