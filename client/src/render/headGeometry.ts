@@ -23,8 +23,8 @@ export function headMeshRows(model: HeadModel, nv: number): Float64Array {
   // Twice as close up to 60 mm from the nose, easing to even spacing by 85 mm; even spacing to
   // 180 mm, easing to the wider spacing by 225 mm (all along the surface; less on a tiny head).
   const s = Math.min(1, 0.55 / (225 * mm))
-  const v1 = 60 * mm * s
-  const v2 = 85 * mm * s
+  const v1 = 85 * mm * s
+  const v2 = 110 * mm * s
   const v3 = 180 * mm * s
   const v4 = 225 * mm * s
   const back = (1 - (v1 + v2) / 2 - (v3 + v4) / 2) / (1 - (v3 + v4) / 2)
