@@ -1,0 +1,32 @@
+toony:base off-line edges 11524 p99 13.0 max 26.7  lip: amp 5.00 rFront 16.4 rSide 23.6 xLobe 29.5 xJoin 53.5 ySplit -44.3 drop 8.0 yJoin -46.7 yCorner -55.8 zCorner 135.0 zJoin 187.2 zFrontL 187.7 yTip -37.3 noseSlope 0.83 lean 0.23 boss 5.5
+  26.7 down row 62 col 56 pos (-57.9,-35.8,155.7) hull (-56.7,-36.0,155.4) dLine 16.4 gauge 9.00 lip 0.89 bump 0.20
+  26.4 down row 62 col 57 pos (-57.3,-34.2,155.7) hull (-56.4,-34.4,155.4) dLine 17.9 gauge 9.00 lip 0.66 bump 0.16
+  25.9 down row 62 col 55 pos (-58.4,-37.5,155.7) hull (-57.0,-37.7,155.4) dLine 14.8 gauge 9.00 lip 1.13 bump 0.24
+  25.5 down row 63 col 52 pos (-59.2,-41.4,152.6) hull (-57.9,-41.5,152.3) dLine 11.9 gauge 9.00 lip 1.10 bump 0.13
+  25.2 down row 63 col 53 pos (-58.9,-39.6,152.7) hull (-57.8,-39.8,152.3) dLine 13.5 gauge 9.00 lip 0.96 bump 0.11
+  25.1 down row 62 col 58 pos (-56.7,-32.6,155.7) hull (-56.1,-32.8,155.4) dLine 19.4 gauge 9.00 lip 0.44 bump 0.12
+  24.9 down row 63 col 51 pos (-59.3,-43.1,152.6) hull (-58.0,-43.2,152.3) dLine 10.3 gauge 9.00 lip 1.21 bump 0.15
+toony:cat off-line edges 14900 p99 25.2 max 80.4  lip: amp 5.00 rFront 16.4 rSide 16.2 xLobe 19.0 xJoin 41.9 ySplit -54.6 drop 8.0 yJoin -57.0 yCorner -49.0 zCorner 128.8 zJoin 156.2 zFrontL 156.7 yTip -47.6 noseSlope 1.11 lean 0.55 boss 8.3
+  80.4 down row 54 col 54 pos (-54.4,-44.1,142.3) hull (-50.8,-45.3,140.0) dLine 6.8 gauge 9.00 lip 1.58 bump 2.12
+  74.7 down row 54 col 55 pos (-53.7,-43.0,142.3) hull (-50.5,-44.2,140.0) dLine 8.0 gauge 9.00 lip 1.57 bump 1.76
+  68.4 down row 52 col 60 pos (-51.6,-39.7,143.2) hull (-48.6,-41.2,141.9) dLine 11.8 gauge 9.00 lip 1.68 bump 1.26
+  67.7 down row 54 col 53 pos (-55.1,-45.3,142.2) hull (-51.1,-46.5,140.0) dLine 5.7 gauge 9.00 lip 1.49 bump 2.51
+  66.5 down row 55 col 53 pos (-54.0,-44.2,142.0) hull (-51.1,-45.1,139.3) dLine 6.7 gauge 9.00 lip 1.38 bump 1.82
+  66.3 down row 55 col 54 pos (-53.4,-43.0,141.9) hull (-50.8,-43.9,139.3) dLine 7.9 gauge 9.00 lip 1.38 bump 1.47
+  66.1 down row 54 col 56 pos (-52.9,-41.9,142.3) hull (-50.1,-43.1,140.0) dLine 9.2 gauge 9.00 lip 1.52 bump 1.41
+realistic:rabbit off-line edges 16565 p99 14.2 max 34.8  lip: amp 5.00 rFront 16.4 rSide 16.9 xLobe 13.0 xJoin 28.6 ySplit -36.0 drop 8.0 yJoin -38.4 yCorner -52.4 zCorner 144.6 zJoin 167.8 zFrontL 168.3 yTip -29.0 noseSlope 1.27 lean 0.46 boss 6.9
+  34.8 right row 7 col 159 pos (4.9,-22.2,177.1) hull (4.9,-22.2,177.1) dLine 14.9 gauge 1.08 lip 0.00 bump 0.00
+  30.2 diag row 7 col 159 pos (4.9,-22.2,177.1) hull (4.9,-22.2,177.1) dLine 14.9 gauge 1.08 lip 0.00 bump 0.00
+  26.2 down row 23 col 155 pos (24.7,-26.6,175.9) hull (22.7,-27.3,172.5) dLine 14.0 gauge 9.00 lip 4.66 bump 0.00
+  25.8 right row 6 col 39 pos (-5.3,-22.8,177.2) hull (-5.3,-22.8,177.2) dLine 14.5 gauge 1.18 lip 0.00 bump 0.00
+  24.5 down row 24 col 152 pos (25.5,-25.6,175.4) hull (23.4,-26.6,171.8) dLine 14.7 gauge 9.00 lip 4.67 bump 0.00
+  23.8 right row 24 col 155 pos (26.1,-27.4,175.5) hull (24.0,-28.0,171.8) dLine 13.1 gauge 9.00 lip 4.80 bump 0.00
+  22.8 right row 25 col 152 pos (27.0,-26.4,175.1) hull (24.9,-27.1,171.2) dLine 13.7 gauge 9.00 lip 4.86 bump 0.00
+realistic:wolf off-line edges 11163 p99 13.5 max 21.0  lip: amp 5.00 rFront 16.4 rSide 22.5 xLobe 24.2 xJoin 44.0 ySplit -56.9 drop 8.0 yJoin -59.3 yCorner -73.3 zCorner 156.3 zJoin 254.2 zFrontL 254.7 yTip -49.9 noseSlope 0.93 lean 0.18 boss 5.3
+  21.0 down row 21 col 188 pos (9.7,-57.1,281.0) hull (9.6,-56.8,279.9) dLine 5.5 gauge 1.61 lip 1.21 bump 0.00
+  20.4 right row 55 col 45 pos (-52.2,-63.8,204.3) hull (-47.9,-63.3,203.7) dLine 5.1 gauge 9.00 lip 1.67 bump 2.69
+  20.3 down row 22 col 186 pos (11.8,-58.7,280.8) hull (11.6,-58.1,279.2) dLine 5.7 gauge 1.77 lip 1.69 bump 0.00
+  19.5 down row 23 col 184 pos (13.9,-60.0,280.3) hull (13.7,-59.3,278.5) dLine 5.7 gauge 1.94 lip 1.93 bump 0.00
+  18.5 right row 56 col 44 pos (-51.4,-65.7,199.5) hull (-48.2,-65.2,199.1) dLine 3.8 gauge 9.00 lip 1.06 bump 2.18
+  18.5 down row 21 col 187 pos (10.5,-57.0,281.1) hull (10.3,-56.5,279.9) dLine 6.1 gauge 1.64 lip 1.32 bump 0.00
+  18.4 down row 22 col 185 pos (12.6,-58.4,280.9) hull (12.4,-57.8,279.2) dLine 6.3 gauge 1.80 lip 1.86 bump 0.00

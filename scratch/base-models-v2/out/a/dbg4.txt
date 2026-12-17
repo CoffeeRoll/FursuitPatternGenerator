@@ -1,0 +1,99 @@
+== realistic:rabbit zFront 172.8783 apexY -21.77 apexZ 173.012 topR 10.74 topK 2.20 rTip 25.43 zNoseFront 178.04
+slice 0 dz 0.0000 cy -21.344 gw 1.668 gh 0.885 rTop 0.000 rSide 0.000 rBot 0.000
+slice 1 dz 0.0160 cy -21.344 gw 1.668 gh 0.885 rTop 0.885 rSide 1.668 rBot 0.885
+slice 2 dz 0.0639 cy -21.697 gw 3.292 gh 1.620 rTop 1.620 rSide 3.292 rBot 1.620
+slice 3 dz 0.1437 cy -22.056 gw 4.927 gh 2.352 rTop 2.352 rSide 4.927 rBot 2.352
+slice 4 dz 0.2554 cy -22.420 gw 6.590 gh 3.088 rTop 3.088 rSide 6.590 rBot 3.088
+slice 5 dz 0.3990 cy -22.792 gw 8.290 gh 3.830 rTop 3.830 rSide 8.290 rBot 3.830
+slice 6 dz 0.5745 cy -23.173 gw 10.037 gh 4.581 rTop 4.581 rSide 10.037 rBot 4.581
+slice 7 dz 0.7818 cy -23.566 gw 11.840 gh 5.340 rTop 5.340 rSide 11.840 rBot 5.340
+slice 8 dz 1.0208 cy -23.972 gw 13.458 gh 6.111 rTop 6.111 rSide 13.458 rBot 6.111
+slice 9 dz 1.2916 cy -24.391 gw 14.711 gh 6.893 rTop 6.893 rSide 14.711 rBot 6.893
+slice 10 dz 1.5940 cy -24.825 gw 15.828 gh 7.686 rTop 7.686 rSide 15.828 rBot 7.686
+slice 11 dz 1.9281 cy -25.271 gw 16.884 gh 8.495 rTop 8.495 rSide 16.884 rBot 8.495
+slice 12 dz 2.2937 cy -25.724 gw 17.918 gh 9.321 rTop 9.321 rSide 17.918 rBot 9.321
+slice 13 dz 2.6907 cy -26.189 gw 18.938 gh 10.159 rTop 10.159 rSide 18.938 rBot 10.159
+offset (dx, dy) from apex: exact z, hull z-roundtrip error (mm)
+  0,1: z 172.876 (dz 0.002) theta 0.000 hull err 0.321  normal err deg 8.58
+  0,-1: z 172.843 (dz 0.036) theta 3.142 hull err 0.013  normal err deg 3.03
+  1,0: z 172.867 (dz 0.011) theta 2.264 hull err 0.006  normal err deg 2.88
+  2,0: z 172.851 (dz 0.027) theta 1.889 hull err 0.011  normal err deg 2.27
+  3,0: z 172.823 (dz 0.055) theta 1.655 hull err 0.001  normal err deg 1.88
+  0,3: z 172.391 (dz 0.487) theta 0.000 hull err 0.000  normal err deg 3.91
+  0,-3: z 172.701 (dz 0.177) theta 3.142 hull err 0.000  normal err deg 2.07
+  3,-3: z 172.653 (dz 0.225) theta 2.617 hull err 0.000  normal err deg 1.75
+  5,0: z 172.737 (dz 0.142) theta 1.454 hull err 0.000  normal err deg 1.38
+  0,-5: z 172.458 (dz 0.420) theta 3.142 hull err 0.000  normal err deg 1.44
+  0,5: z 170.942 (dz 1.936) theta 0.000 hull err 0.000  normal err deg 0.87
+  5,-5: z 172.332 (dz 0.546) theta 2.582 hull err 0.000  normal err deg 1.13
+  8,0: z 172.533 (dz 0.345) theta 1.335 hull err 0.010  normal err deg 1.97
+  0,-8: z 171.924 (dz 0.954) theta 3.142 hull err 0.000  normal err deg 0.89
+  8,-8: z 171.638 (dz 1.241) theta 2.542 hull err 0.000  normal err deg 0.68
+  12,0: z 171.904 (dz 0.974) theta 1.197 hull err 0.000  normal err deg 3.24
+  0,-12: z 170.950 (dz 1.929) theta 3.142 hull err 0.000  normal err deg 0.56
+== toony:rabbit zFront 169.3875 apexY -23.56 apexZ 169.531 topR 12.03 topK 2.20 rTip 24.57 zNoseFront 174.51
+slice 0 dz 0.0000 cy -23.099 gw 1.655 gh 0.867 rTop 0.000 rSide 0.000 rBot 0.000
+slice 1 dz 0.0158 cy -23.099 gw 1.655 gh 0.867 rTop 0.867 rSide 1.655 rBot 0.867
+slice 2 dz 0.0631 cy -23.440 gw 3.273 gh 1.604 rTop 1.604 rSide 3.273 rBot 1.604
+slice 3 dz 0.1421 cy -23.785 gw 4.903 gh 2.340 rTop 2.340 rSide 4.903 rBot 2.340
+slice 4 dz 0.2525 cy -24.134 gw 6.561 gh 3.078 rTop 3.078 rSide 6.561 rBot 3.078
+slice 5 dz 0.3945 cy -24.491 gw 8.256 gh 3.822 rTop 3.822 rSide 8.256 rBot 3.822
+slice 6 dz 0.5680 cy -24.857 gw 9.997 gh 4.573 rTop 4.573 rSide 9.997 rBot 4.573
+slice 7 dz 0.7730 cy -25.233 gw 11.793 gh 5.333 rTop 5.333 rSide 11.793 rBot 5.333
+slice 8 dz 1.0093 cy -25.620 gw 13.254 gh 6.103 rTop 6.103 rSide 13.254 rBot 6.103
+slice 9 dz 1.2771 cy -26.021 gw 14.409 gh 6.884 rTop 6.884 rSide 14.409 rBot 6.884
+slice 10 dz 1.5761 cy -26.434 gw 15.442 gh 7.676 rTop 7.676 rSide 15.442 rBot 7.676
+slice 11 dz 1.9064 cy -26.860 gw 16.414 gh 8.478 rTop 8.478 rSide 16.414 rBot 8.478
+slice 12 dz 2.2679 cy -27.288 gw 17.374 gh 9.301 rTop 9.301 rSide 17.374 rBot 9.301
+slice 13 dz 2.6605 cy -27.726 gw 18.322 gh 10.135 rTop 10.135 rSide 18.322 rBot 10.135
+offset (dx, dy) from apex: exact z, hull z-roundtrip error (mm)
+  0,1: z 169.386 (dz 0.001) theta 0.000 hull err 0.326  normal err deg 8.34
+  0,-1: z 169.349 (dz 0.038) theta 3.142 hull err 0.012  normal err deg 3.02
+  1,0: z 169.376 (dz 0.012) theta 2.310 hull err 0.008  normal err deg 2.93
+  2,0: z 169.359 (dz 0.028) theta 1.922 hull err 0.012  normal err deg 2.29
+  3,0: z 169.332 (dz 0.056) theta 1.683 hull err 0.001  normal err deg 1.89
+  0,3: z 168.948 (dz 0.439) theta 0.000 hull err 0.000  normal err deg 3.97
+  0,-3: z 169.205 (dz 0.183) theta 3.142 hull err 0.000  normal err deg 2.07
+  3,-3: z 169.156 (dz 0.231) theta 2.626 hull err 0.000  normal err deg 1.75
+  5,0: z 169.245 (dz 0.142) theta 1.477 hull err 0.000  normal err deg 1.38
+  0,-5: z 168.957 (dz 0.431) theta 3.142 hull err 0.000  normal err deg 1.44
+  0,5: z 167.644 (dz 1.744) theta 0.000 hull err 0.001  normal err deg 1.17
+  5,-5: z 168.830 (dz 0.557) theta 2.591 hull err 0.000  normal err deg 1.14
+  8,0: z 169.042 (dz 0.346) theta 1.355 hull err 0.010  normal err deg 2.08
+  0,-8: z 168.413 (dz 0.975) theta 3.142 hull err 0.000  normal err deg 0.90
+  8,-8: z 168.126 (dz 1.261) theta 2.541 hull err 0.000  normal err deg 0.70
+  12,0: z 168.403 (dz 0.985) theta 1.220 hull err 0.000  normal err deg 3.33
+  0,-12: z 167.418 (dz 1.970) theta 3.142 hull err 0.000  normal err deg 0.57
+== realistic:cat zFront 175.2093 apexY -35.31 apexZ 175.355 topR 12.88 topK 2.20 rTip 22.15 zNoseFront 181.03
+slice 0 dz 0.0000 cy -34.841 gw 1.671 gh 0.874 rTop 0.000 rSide 0.000 rBot 0.000
+slice 1 dz 0.0161 cy -34.841 gw 1.671 gh 0.874 rTop 0.874 rSide 1.671 rBot 0.874
+slice 2 dz 0.0643 cy -35.179 gw 3.306 gh 1.623 rTop 1.623 rSide 3.306 rBot 1.623
+slice 3 dz 0.1448 cy -35.521 gw 4.956 gh 2.370 rTop 2.370 rSide 4.956 rBot 2.370
+slice 4 dz 0.2573 cy -35.867 gw 6.633 gh 3.121 rTop 3.121 rSide 6.633 rBot 3.121
+slice 5 dz 0.4020 cy -36.221 gw 8.349 gh 3.877 rTop 3.877 rSide 8.349 rBot 3.877
+slice 6 dz 0.5788 cy -36.583 gw 10.114 gh 4.641 rTop 4.641 rSide 10.114 rBot 4.641
+slice 7 dz 0.7876 cy -36.955 gw 11.935 gh 5.414 rTop 5.414 rSide 11.935 rBot 5.414
+slice 8 dz 1.0285 cy -37.339 gw 13.822 gh 6.196 rTop 6.196 rSide 13.822 rBot 6.196
+slice 9 dz 1.3013 cy -37.736 gw 15.780 gh 6.989 rTop 6.989 rSide 15.780 rBot 6.989
+slice 10 dz 1.6060 cy -38.145 gw 17.490 gh 7.793 rTop 7.793 rSide 17.490 rBot 7.793
+slice 11 dz 1.9426 cy -38.566 gw 18.953 gh 8.606 rTop 8.606 rSide 18.953 rBot 8.606
+slice 12 dz 2.3109 cy -38.993 gw 20.331 gh 9.436 rTop 9.436 rSide 20.331 rBot 9.436
+slice 13 dz 2.7109 cy -39.428 gw 21.673 gh 10.277 rTop 10.277 rSide 21.673 rBot 10.277
+offset (dx, dy) from apex: exact z, hull z-roundtrip error (mm)
+  0,1: z 175.208 (dz 0.001) theta 0.000 hull err 0.328  normal err deg 8.18
+  0,-1: z 175.171 (dz 0.039) theta 3.142 hull err 0.012  normal err deg 3.02
+  1,0: z 175.197 (dz 0.012) theta 2.320 hull err 0.008  normal err deg 2.93
+  2,0: z 175.181 (dz 0.029) theta 1.932 hull err 0.012  normal err deg 2.30
+  3,0: z 175.153 (dz 0.056) theta 1.694 hull err 0.001  normal err deg 1.89
+  0,3: z 174.796 (dz 0.414) theta 0.000 hull err 0.000  normal err deg 3.99
+  0,-3: z 175.025 (dz 0.184) theta 3.142 hull err 0.000  normal err deg 2.07
+  3,-3: z 174.977 (dz 0.233) theta 2.629 hull err 0.000  normal err deg 1.75
+  5,0: z 175.067 (dz 0.143) theta 1.488 hull err 0.000  normal err deg 1.39
+  0,-5: z 174.776 (dz 0.434) theta 3.142 hull err 0.000  normal err deg 1.44
+  0,5: z 173.572 (dz 1.637) theta 0.000 hull err 0.000  normal err deg 1.69
+  5,-5: z 174.649 (dz 0.560) theta 2.594 hull err 0.000  normal err deg 1.14
+  8,0: z 174.863 (dz 0.346) theta 1.365 hull err 0.000  normal err deg 0.91
+  0,-8: z 174.229 (dz 0.981) theta 3.142 hull err 0.000  normal err deg 0.91
+  8,-8: z 173.942 (dz 1.267) theta 2.579 hull err 0.000  normal err deg 0.67
+  12,0: z 174.464 (dz 0.745) theta 1.291 hull err 0.005  normal err deg 1.91
+  0,-12: z 173.226 (dz 1.983) theta 3.142 hull err 0.000  normal err deg 0.58
