@@ -283,6 +283,8 @@ function padProfile(u: number): number {
 const PAD_SIDE = 0.45
 /** The pads give way to the nose: none inside its outline, full from this gauge outward (1 = the outline). */
 const PAD_CLEAR = 1.6
+/** The pads are no higher than this fraction of the room left behind the tip of the nose. */
+const PAD_ROOM = 0.8
 /** Between the two pads, under the nose, their height dips to this fraction (the philtrum). */
 const PHILTRUM = 0.25
 /**
@@ -1127,7 +1129,7 @@ export class HeadModel {
       zPadA: zMC,
       zPadB: zEnd,
       zFade: zEnd,
-      xPhil: clamp(0.5 * xLobe, 3, 12),
+      xPhil: Math.max(xLobe, 0.6 * xJoin),
       tuck: 0,
       wLow,
       wUp,
@@ -1307,7 +1309,7 @@ export class HeadModel {
           if (n[2] > 0.05) most = Math.min(most, (this.zNoseFront - NOSE_LEAD - q[2]) / (n[2] * d))
         }
       }
-      amp = Math.min(amp, Math.max(0, 0.95 * most))
+      amp = Math.min(amp, Math.max(0, PAD_ROOM * most))
     }
     shape.amp = amp
     shape.tuck = 0.6 + 0.12 * amp
@@ -1888,14 +1890,11 @@ export class HeadModel {
       // Nothing raised from the surface stands out in front of the nose: close to its tip the
       // height is held back, smoothly, to the room left behind it.
       const room = (this.zNoseFront - NOSE_LEAD - b[2] - (lift > 0 ? lift * this.nose!.nz : 0)) / n[2]
-      if (room < 4 * d) {
-        if (room <= 0) d = 0
-        else {
-          const r2 = room * room
-          const d2 = d * d
-          d = (d * room) / Math.sqrt(Math.sqrt(r2 * r2 + d2 * d2))
-        }
-      }
+      // Up to most of the room a feature is left as it is (the lip pads are sized to stay under
+      // that, so this does not touch them); beyond, it levels off smoothly at the room there is.
+      const free = (PAD_ROOM + 0.05) * room
+      if (room <= 0) d = 0
+      else if (d > free) d = room - (room - free) * Math.exp(-(d - free) / (room - free))
     }
     return [b[0] + n[0] * d, b[1] + n[1] * d, b[2] + n[2] * d]
   }
