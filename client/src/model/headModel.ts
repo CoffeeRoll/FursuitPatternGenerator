@@ -1019,6 +1019,8 @@ export class HeadModel {
       // The surface keeps one point for every direction out of the middle of a slice: where the
       // line landed must be that point, or the outline would be drawn on some other part of the head.
       if (!force && dist3(this.hull(z, theta), at) > 1) return null
+      // Nor may a flat eye bed reach it (a snout set high between the eyes): the bed would pull the nose's corners onto the eye's plane.
+      if (!force && this.bed && dist3(this.flatten(at, this.bed), at) > 0.4) return null
       out.push({ z, theta })
     }
     out[0].theta = 0
