@@ -9,6 +9,12 @@
 export interface NosePlan {
   /** 1 on the outline, less inside, more outside. Smooth, and it grows steadily outward. */
   gauge: (X: number, Y: number) => number
+  /**
+   * The same measure on rounder contours, for the point `gauge` was last asked about: never
+   * less than the gauge, so its contours lie inside the outline's. A dome shaped on it has no
+   * ridges running in from the outline's corners.
+   */
+  inner: number
   /** The right half of the outline, from the tip at the bottom (0, -1) round to the top (0, 1). */
   outline: [number, number][]
 }
@@ -23,9 +29,13 @@ const ARCH = 0.1
  * Unscaled gauge: a mix of a circle and a triangle with corners (+-1, 1) and (0, -1) whose
  * corners are rounded by taking the 6-norm of the three edge distances.
  */
+let rawInner = 0
 function rawGauge(share: number, X: number, Y: number): number {
   const round = Math.sqrt(X * X + Y * Y)
-  if (share <= 0) return round
+  if (share <= 0) {
+    rawInner = round
+    return round
+  }
   const e1 = Math.max(0, Y + ARCH * X * X)
   const e2 = Math.max(0, 2 * X - Y)
   const e3 = Math.max(0, -2 * X - Y)
@@ -33,6 +43,8 @@ function rawGauge(share: number, X: number, Y: number): number {
   const b = e2 * e2
   const c = e3 * e3
   const tri = Math.cbrt(Math.sqrt(a * a * a + b * b * b + c * c * c))
+  // The plain sum rounds the corners far more than the 6-norm and is never smaller.
+  rawInner = (1 - share) * round + share * Math.sqrt(a + b + c)
   return (1 - share) * round + share * tri
 }
 
@@ -66,7 +78,12 @@ export function nosePlan(shape: number): NosePlan {
   const yMid = (y0 + y1) / 2
   const yHalf = (y1 - y0) / 2
   const plan: NosePlan = {
-    gauge: (X, Y) => rawGauge(share, X * xMax, yMid + Y * yHalf),
+    gauge: (X, Y) => {
+      const g = rawGauge(share, X * xMax, yMid + Y * yHalf)
+      plan.inner = rawInner
+      return g
+    },
+    inner: 0,
     outline: raw.map((q) => [q[0] / xMax, (q[1] - yMid) / yHalf]),
   }
   if (cache.size > 64) cache.clear()
@@ -135,6 +152,8 @@ export interface NoseSeat {
   /** Height of the middle of the nose and of its bottom tip on the snout. */
   yCentre: number
   yTip: number
+  /** How far the snout lies behind the tilted plane, `up` mm up that plane from (qz, qy). */
+  depth: (up: number) => number
 }
 
 /** The centre-line profile around the corner, in the nose's tilted frame. */
@@ -230,5 +249,5 @@ export function seatNose(k: SnoutCorner, plan: NosePlan, halfHeight: number, til
   const qz = k.zFront - r + r * cos
   const qy = k.yTop - r * (1 - k.rise) + r * sin
   const yAt = (Y: number) => qy + Y * cos - prof.depth(Y) * sin
-  return { tilt, radius: r, H, qz, qy, offset: c, depthTop: prof.depth(c + H), depthTip: prof.depth(c - H), yCentre: yAt(c), yTip: yAt(c - H) }
+  return { tilt, radius: r, H, qz, qy, offset: c, depthTop: prof.depth(c + H), depthTip: prof.depth(c - H), yCentre: yAt(c), yTip: yAt(c - H), depth: prof.depth }
 }
