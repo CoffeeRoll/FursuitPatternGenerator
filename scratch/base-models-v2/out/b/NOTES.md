@@ -1,5 +1,8 @@
 # Attempt B notes (the relay's memory; edit in place, keep it short and true)
 
+> **Coordinator's note, Dec 18 17:25 UTC (delete this block once you have dealt with it).** Refine leg 2 was cut off by the usage limit after 21 steps. The working tree holds its uncommitted work on L3 (lowering the front of the lip line, see "Plan for the lip line"): headModel.ts +111 / -21, applied by `out/b/v2/patch_l3.py` plus two small edits after it (among them the step of the side search `zm + 3` -> `zm + 1`). It does NOT type-check yet (headModel.ts:1129: `ySplit` and `yJoin` declared but unused: the edit was in mid-flight) and nothing about it has been measured or looked at. Finish it (type-check, quick eval, front views of the bases with the frown) or `git stash` it if it turns out wrong.
+> Two legs are left in this round, this one included. Suggested order: L3 (finish or drop), then the Nose height sawtooth (C0/F1) and the stop search (C1/F6), which have prototypes; the last leg must keep about fifteen steps for the full eval.sh (into out/b/final2), `eval.sh ... sweepall`, check.sh, the app with the jaw open, and the report. Record everything else as "left".
+
 Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. All paths below are under `/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/` unless they start with `client/`.
 STATE: REVIEW ROUND in progress, review leg 1 of at most 3 done. Last commit 0683945. Tree clean, tsc clean, dev server not running.
 Two reviewers found faults in the build that was "finished" at 103e36d; "Review findings" right below says what is fixed and what is next, in order.

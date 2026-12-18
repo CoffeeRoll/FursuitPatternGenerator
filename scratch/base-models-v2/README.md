@@ -41,5 +41,5 @@ The attempts themselves are on the sibling branches `claude/base-models-v2-wip-a
 The user's words: "Yes, keep scheduling it after each reset until the work is complete."
 - At the start of every new usage window (the first turn after a reset, time T0), schedule the next pick-up with
   send_later at T0 + 5 h + about 8 min, and a backup 30 min after that; cancel a backup once the main one has worked.
-- Scheduled so far: 17:30 UTC Dec 18 (trig_015oMJpbcWYUwRfeCjhQu1Er), backup 18:00 UTC (trig_01MLJqPjkuSPq74LU8W2Vm6L).
+- Scheduled now: 22:30 UTC Dec 18 (trig_018HSZNbhbfK4bpokXDhJysN), backup 23:00 UTC (trig_01S4zAyxihot1RaZDP1EWvbu). (The 17:30 / 18:00 pair was deleted: the user came back at 17:22 UTC, which started that window.)
 - Stop scheduling when the work is complete (winner merged, verified, pushed, comparison sent to the user).

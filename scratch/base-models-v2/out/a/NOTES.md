@@ -1,4 +1,6 @@
 # NOTES: attempt A (conforming geometry). Relay memory, kept current
+
+> **Coordinator's note, Dec 18 17:25 UTC (delete this block once you have dealt with it).** Two legs are left in this round (the leg after refine leg 1 was cut off before it did anything; the tree is clean at 6a62e8b). Suggested order: the four failing tests first (the branch must be green), then the pattern cost of the lobes and the 'Muzzle top (foam)' warnings on short snouts, then the app with the moving jaw open (the gap blocker has not been looked at since the lip went back down). The last leg must keep about fifteen steps for the 24 clay sheets, the full eval.sh (into out/a/final2), `eval.sh ... sweepall`, check.sh and the report. Record the majors that are not started as "left" unless one turns out to be quick.
 (last edit: end of REFINE leg 1 of at most 3. NOT finished. HEAD 6a62e8b, tree clean, type-checks, 4 tests fail: see "Left".
 The notes of the build round as they were when it ended are in NOTES_build_round.md; everything still true is carried over here.)
 
