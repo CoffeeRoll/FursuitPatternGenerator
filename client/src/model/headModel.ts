@@ -974,7 +974,12 @@ export class HeadModel {
       // toward the corner's diagonal. The plain "nearer wall" has a crease along that diagonal,
       // and the rounding of the tip, which reaches deeper than the corner's radius, carried it
       // out onto the front shoulders of a broad boxy snout as a ridge (otter).
-      const inner = qx < 0 && qy < 0 ? -(qx * qy) / h2(qx, qy) : 0
+      let inner = 0
+      if (qx < 0 && qy < 0) {
+        const kb = -0.25 * (qx + qy)
+        const hb = Math.max(kb - Math.abs(qx - qy), 0)
+        inner = Math.max(qx, qy) + (hb * hb) / (4 * kb)
+      }
       const dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + inner - R
       d += (dR - d) * this.muzBox
     }
