@@ -1,7 +1,8 @@
 #!/bin/bash
 # Standard evaluation of one checkout. Everything is written under <outdir>.
-#   eval.sh <checkout-dir> <outdir> [quick]
+#   eval.sh <checkout-dir> <outdir> [quick|sweepall]
 # quick: shape renders + metrics for the 8 key bases only (about 15 s)
+# sweepall: only the slider sweep, on all 24 bases (about 8 min), into <outdir>/sweep24
 # full : all 24 bases (clay sheets, metrics), curvature sheets, slider sweep, pattern stats vs baseline (about 6 min)
 set -u
 T=/tmp/claude-0/s/720324897355/scratchpad/v2/tools
@@ -12,6 +13,12 @@ cp "$T/_clay.test.ts" "$T/_patstat.test.ts" "$dir/client/tests/"
 cd "$dir/client" || exit 1
 run() { "$@" 2>&1 | grep -E "passed|failed|Error|FAIL" | head -20; }
 KEY=toony:ferret,toony:wolf,toony:cat,toony:base,toony:dragon,realistic:wolf,realistic:rabbit,realistic:bear
+if [ "$mode" = sweepall ]; then
+  # the slider sweep on all 24 bases instead of the 8 key ones (about 3 times as long); written to <outdir>/sweep24
+  SWEEP=1 WHO=all OUT="$out/sweep24" run npx vitest run tests/_clay.test.ts
+  head -90 "$out/sweep24/sweep.txt"; [ -f "$BASE/sweep24/sweep.txt" ] && echo "(baseline: $(head -1 $BASE/sweep24/sweep.txt))"
+  exit 0
+fi
 if [ "$mode" = quick ]; then
   OUT="$out/clay" WHO=$KEY VIEWS=front,q34,side,top run npx vitest run tests/_clay.test.ts
   python3 "$T/claysheet.py" "$out/clay" --rows 8 --cell 240

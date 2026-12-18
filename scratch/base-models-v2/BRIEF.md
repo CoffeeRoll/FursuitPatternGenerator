@@ -274,3 +274,12 @@ worth it, and look at single PNGs (520 px) for detail.
 - Commit your work on the branch that is already checked out there (`git add -A && git commit`,
   plain descriptive message, no trailers, no tool or model names anywhere in code, comments or
   commit messages). Check `git status` shows no `tests/_*` file staged.
+
+## What the reviewers check beyond the gates (learned from the first review; applies to every attempt)
+
+- **The slider sweep on all 24 bases**, not only the 8 key ones: `tools/eval.sh <checkout> <outdir> sweepall` (about 8 minutes, writes `<outdir>/sweep24/sweep.txt`; the starting code's result is in `base/sweep24/sweep.txt`). Nothing may throw; each FAIL is fixed or explained.
+- **Moving jaw on, mouth open** (`OPEN=25` and a last argument `jaw` for shots.cjs; see section 7): look at the nose outline, the lip line and the inside of the mouth. No stray or stretched triangles across the lip line (the lower-jaw mesh must not have edges much longer than the mesh size), no see-through gap between the upper lip and the mouth lining.
+- **Every slider of the nose and mouth still does something over its whole range at the defaults, and responds smoothly**: Lip puff 0 -> 1 makes the lobes visibly plumper all the way; nose width, height and protrusion have no dead stretch around the default and no jump while dragging (step a slider in 1 mm steps and look at the built size).
+- **The mouth from the front** reads as a relaxed ":3": the lip line does not end in down-hooks at the corners (a frown), and has no hairpin at the mouth corner.
+- **Nothing outside the nose and the lips changes shape unless it has to**, and then the report says what and by how much: snout planform, chin, mouth corner, where the 'stop' seam sits (the stop search must not land on the nose pad).
+- **Old designs**: a saved design without the new parameters loads with sensible defaults and looks the same elsewhere.

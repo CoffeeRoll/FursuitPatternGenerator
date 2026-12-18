@@ -15,11 +15,12 @@ import glob, json, os, re, sys
 S = '/tmp/claude-0/s/720324897355/scratchpad/v2'
 ROOT = '/root/.claude/projects/-home-user-FursuitPatternGenerator/26d65405-ccbf-5323-8664-65a8d1b49e2c/subagents/workflows'
 MAX_BUILD = {'a': 5, 'b': 5, 'c': 10}
-MAX_REFINE = 4
+MAX_REFINE = 3
+MAX_CRITIC = 2
 write = '--write' in sys.argv
 
 runs = sorted(glob.glob(ROOT + '/wf_*/journal.jsonl'), key=os.path.getmtime)
-st = {k: dict(buildLegs=0, build=None, report=None, look=None, code=None, refineLegs=0, refine=None, final=None, running=[]) for k in 'abc'}
+st = {k: dict(buildLegs=0, build=None, report=None, look=None, code=None, lookLegs=0, codeLegs=0, refineLegs=0, refine=None, final=None, running=[]) for k in 'abc'}
 for jp in runs:
     labels = {}
     done = set()
@@ -34,10 +35,10 @@ for jp in runs:
             done.add(j['agentId'])
             label = labels.get(j['agentId'], '')
             r = j.get('result')
-            m = re.match(r'(build|refine|critique|report):([abc])(?: leg (\d+)| (look|code|final))?$', label)
+            m = re.match(r'(build|refine|critique|report):([abc])(?: (look|code|final))?(?: leg (\d+))?$', label)
             if not m or r is None:
                 continue
-            kind, k, leg, what = m.group(1), m.group(2), m.group(3), m.group(4)
+            kind, k, what, leg = m.group(1), m.group(2), m.group(3), m.group(4)
             s = st[k]
             if kind == 'build':
                 s['buildLegs'] = max(s['buildLegs'], int(leg))
@@ -48,7 +49,10 @@ for jp in runs:
             elif kind == 'report' and what is None:
                 s['report'] = r
             elif kind == 'critique':
-                s[what] = r
+                if leg is None or r.get('complete') or int(leg) >= MAX_CRITIC:
+                    s[what] = r
+                else:
+                    s[what + 'Legs'] = max(s[what + 'Legs'], int(leg))
             elif kind == 'refine':
                 # a refine relay belongs to the reviews before it: legs count from the last reviews on
                 s['refineLegs'] = max(s['refineLegs'], int(leg))
@@ -73,10 +77,17 @@ for k in 'abc':
         p['build'] = True
     elif s['buildLegs']:
         p['buildStart'] = s['buildLegs'] + 1
-    if s['look']:
-        p['look'] = True
-    if s['code']:
-        p['code'] = True
+    for w in ('look', 'code'):
+        if s[w]:
+            p[w] = True
+        elif s[w + 'Legs']:
+            p[w + 'Start'] = s[w + 'Legs'] + 1
+    ov = f'{S}/out/{k}/OVERRIDE.json'
+    if os.path.exists(ov):
+        p.update(json.load(open(ov)))
+        for w in ('look', 'code'):
+            if p.get(w):
+                p.pop(w + 'Start', None)
     refine_done = bool(s['refine']) or s['refineLegs'] >= MAX_REFINE
     if refine_done:
         p['refine'] = True
@@ -90,7 +101,7 @@ for k in 'abc':
             c[d['severity']] = c.get(d['severity'], 0) + 1
         return ', '.join(f"{c[x]} {x}" for x in ('blocker', 'major', 'minor', 'polish') if x in c) or 'none'
     print(f"== {k}: build {'DONE at ' + str(s['build']) if build_done else 'legs done ' + str(s['buildLegs'])}"
-          f" | look {'done (' + sev(s['look']) + ')' if s['look'] else '-'} | code {'done (' + sev(s['code']) + ')' if s['code'] else '-'}"
+          f" | look {'done (' + sev(s['look']) + ')' if s['look'] else ('on file' if p.get('look') else 'legs done ' + str(s['lookLegs']))} | code {'done (' + sev(s['code']) + ')' if s['code'] else ('on file' if p.get('code') else 'legs done ' + str(s['codeLegs']))}"
           f" | refine {'DONE at ' + str(s['refine']) if s['refine'] else 'legs done ' + str(s['refineLegs'])}"
           f" | final report {'yes' if s['final'] else 'no'}")
     for x in s['running']:

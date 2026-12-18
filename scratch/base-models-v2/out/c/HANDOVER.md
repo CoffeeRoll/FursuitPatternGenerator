@@ -20,3 +20,11 @@ This attempt is built as a relay of short legs. NOTES.md is the relay's memory.
 6. The real app: screenshots.
 7. Tests for the new behaviour; README.
 8. Full evaluation and check on the final commit.
+
+## Coordinator's note after leg 4 (which was cut off; its commits d43c5ca and 0c90c99 and its interim notes are in place)
+
+The budget is tight: plan on **at most four more legs** before the reviewers start. In this order:
+1. The defaults of all 24 bases, in clay and in the app. That is what the judging panel compares, so that is where this attempt is won or lost: finish the per-species values (presets and toonify), fix what still shows at a default (realistic otter fold, toony rabbit nose lead), look at every sheet after the last change of shape.
+2. The app (port 5203): Fur colours zoomed, Fluffy fur, and one base with the moving jaw on and the mouth open. Read the new last section of the brief ("What the reviewers check beyond the gates") first: those checks found the blockers in another attempt.
+3. Sliders: `eval.sh ... sweepall` once (all 24 bases). Fix what throws or breaks near a default; explain the far extremes in the notes instead of chasing them (the starting code fails 13 of the 8-base sweep).
+4. Tests for the new behaviour, the README, the final full evaluation and check.sh, and the report.

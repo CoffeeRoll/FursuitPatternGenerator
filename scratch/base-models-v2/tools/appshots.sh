@@ -8,4 +8,6 @@ mkdir -p "$out"
 PORT=$port DSF=2 VIEW="Fur colours" ZOOM=5 CAMS="Front,¾" node $T/shots.cjs "$out/col5" "$P" "$St" || echo "col5 failed"
 PORT=$port VIEW="Fur colours" ZOOM=1 CAMS="Side,Top" node $T/shots.cjs "$out/col1" "$P" "$St" || echo "col1 failed"
 PORT=$port VIEW="Fluffy fur" ZOOM=3 CAMS="Front,¾" node $T/shots.cjs "$out/fluf3" "$P" "$St" || echo "fluf3 failed"
-for d in col5 col1 fluf3; do echo "$d errors: $(cat $out/$d/errors.txt 2>/dev/null)"; done
+# moving jaw on, mouth open 25 degrees (four species, both styles)
+PORT=$port DSF=2 VIEW="Fur colours" ZOOM=4 OPEN=25 CAMS="Front,¾" node $T/shots.cjs "$out/jaw" "${JAWP:-Wolf,Cat,Ferret,Otter}" "$St" jaw || echo "jaw failed"
+for d in col5 col1 fluf3 jaw; do echo "$d errors: $(cat $out/$d/errors.txt 2>/dev/null)"; done
