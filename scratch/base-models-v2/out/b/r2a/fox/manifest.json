@@ -1,0 +1,61 @@
+{
+ "views": [
+  "front",
+  "q34",
+  "side",
+  "top"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "fox",
+   "view": "front",
+   "file": "toony_fox_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "fox",
+   "view": "q34",
+   "file": "toony_fox_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "fox",
+   "view": "side",
+   "file": "toony_fox_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "fox",
+   "view": "top",
+   "file": "toony_fox_top.png"
+  },
+  {
+   "style": "realistic",
+   "id": "raccoon",
+   "view": "front",
+   "file": "realistic_raccoon_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "raccoon",
+   "view": "q34",
+   "file": "realistic_raccoon_q34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "raccoon",
+   "view": "side",
+   "file": "realistic_raccoon_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "raccoon",
+   "view": "top",
+   "file": "realistic_raccoon_top.png"
+  }
+ ]
+}

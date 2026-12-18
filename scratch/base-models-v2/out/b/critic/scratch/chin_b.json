@@ -1,0 +1,17 @@
+{
+ "builds": 168,
+ "problems": [
+  {
+   "base": "toony:bear",
+   "combo": "{\"chinRecede\":1}",
+   "stage": "regions",
+   "msg": "Infinite loop when passing sweep line over endpoints (too many sweep line segments)."
+  },
+  {
+   "base": "toony:bear",
+   "combo": "{\"chinRecede\":0.98}",
+   "stage": "regions",
+   "msg": "Unable to find segment #1727055 [-1.6755160819145563, 0.2501527708975531] -> [-1.6703450824980512, 0.24998291680155402] in SweepLine tree."
+  }
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "views": [
+  "front",
+  "side"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "front",
+   "file": "toony_base_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "side",
+   "file": "toony_base_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "bear",
+   "view": "front",
+   "file": "toony_bear_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "bear",
+   "view": "side",
+   "file": "toony_bear_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "front",
+   "file": "toony_dragon_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "side",
+   "file": "toony_dragon_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "husky",
+   "view": "front",
+   "file": "toony_husky_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "husky",
+   "view": "side",
+   "file": "toony_husky_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "base",
+   "view": "front",
+   "file": "realistic_base_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "base",
+   "view": "side",
+   "file": "realistic_base_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "dragon",
+   "view": "front",
+   "file": "realistic_dragon_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "dragon",
+   "view": "side",
+   "file": "realistic_dragon_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "wolf",
+   "view": "front",
+   "file": "realistic_wolf_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "wolf",
+   "view": "side",
+   "file": "realistic_wolf_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "otter",
+   "view": "front",
+   "file": "realistic_otter_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "otter",
+   "view": "side",
+   "file": "realistic_otter_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "husky",
+   "view": "front",
+   "file": "realistic_husky_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "husky",
+   "view": "side",
+   "file": "realistic_husky_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "fox",
+   "view": "front",
+   "file": "realistic_fox_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "fox",
+   "view": "side",
+   "file": "realistic_fox_side.png"
+  }
+ ]
+}

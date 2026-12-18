@@ -1,0 +1,35 @@
+{
+ "toony:ferret": {
+  "buildMs": 149,
+  "meshMs": 40,
+  "noseTiltDeg": 33.8,
+  "noseTopAreaFrac": 0.41,
+  "noseTriangularity": 0.43,
+  "noseWidthSeen": 40.7,
+  "noseHeightSeen": 30.4,
+  "noseAreaMm2": 1513,
+  "noseCenter": [
+   0,
+   -44.1,
+   187.8
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 7,
+  "frontmost": [
+   0,
+   -44.8,
+   197.9
+  ],
+  "lipDihedralDeg": {
+   "p50": 2.93,
+   "p90": 11.41,
+   "p99": 59.9,
+   "max": 179.79
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 9.46,
+   "p99": 40.4,
+   "max": 179.79
+  }
+ }
+}

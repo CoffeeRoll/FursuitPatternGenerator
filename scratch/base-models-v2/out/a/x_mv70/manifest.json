@@ -1,0 +1,37 @@
+{
+ "views": [
+  "front",
+  "q34",
+  "side",
+  "low34"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "front",
+   "file": "toony_ferret_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "q34",
+   "file": "toony_ferret_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "side",
+   "file": "toony_ferret_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "low34",
+   "file": "toony_ferret_low34.png"
+  }
+ ]
+}

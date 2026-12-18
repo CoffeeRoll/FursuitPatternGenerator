@@ -1,0 +1,143 @@
+{
+ "summary": "Attempt B (wip/v2-b, HEAD 103e36d, tree clean) gets the nose right and the lip surface much cleaner, but it is not shippable as it stands. Good: a rounded-triangle pad seated over the top-front corner on all 24 bases (tilt 32.8-37.2 deg, top share 0.40-0.51, lead 2.3-7.7 mm, frontmost everywhere), paint and bulge from one outline, a sensible Front/top slider, W spikes and the centre kink gone from the lips (off-line p99 10.5-39.8 -> 6.8-13.7 deg, sweep fold-overs 72 -> 16, no 'lip line crosses itself' left), auto-split pieces 78 -> 24, check.sh fully green, head build only +6 % (interleaved A/B), app console clean in all nine screenshot runs. Not good: (1) with the moving jaw on, the new fine front mesh of the lower jaw contains 37-71 mm triangles that bridge the lip line on 22 of 24 bases (dark flaps inside the open mouth; root cause found in the mesher keep-test), and the raised lip line uncovers a see-through slot above the lining; (2) the sweep gate is missed (1 FAIL on the key bases; 20 FAIL when the same sweep runs on all 24 bases, one of them a new throw at Toony Bear, Chin recede 0.98-1, which the baseline does not have); (3) the lip line was lifted 10-20 mm at the front while the mouth corner stayed, so the mouth ends in down-hooks (a frown) in front views; (4) Lip puff does nothing above 0.5 (the pad even gets lower), so the plump lobes of the reference photo cannot be reached with that slider. Gate numbers are from the critic's own check.sh / eval.sh runs at this commit; the baseline for A/B checks was a private copy of 2dead80 inside the critic folder. Everything is under /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic (running notes: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/NOTES.md). Dev server on 5202 is stopped; no tracked file was touched.",
+ "defects": [
+  {
+   "severity": "blocker",
+   "area": "code",
+   "title": "Moving jaw: the lower-jaw mesh has 37-71 mm triangles that bridge the lip line (dark flaps in the open mouth)",
+   "evidence": "With movingJaw on, longest edge at the front of split.jaw is 37-71 mm on 22 of 24 bases (baseline 4.0-11.5 mm on all 24; mesh is meant to be 2 mm). More than 200 mm2 of jaw mesh lies above the lip line on 18 of 24 bases (toony otter 1451, toony base 1099, toony husky 972, toony bear 947, toony cat 871 mm2; up to 7.9 mm above the line and up to 13 mm inside the muzzle); baseline 0 on 21 bases, worst 124 mm2. Hidden while the jaw is closed, visible at OPEN=25 as dark triangles inside the lower jaw on Toony generic base, Wolf and Cat: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/jaw_base_vs_new.png, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/jaw_wolf_low.png, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/jaw_cat_base_vs_new.png. Numbers: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/scratch/jawmesh_b_all.json vs jawmesh_basewt_all.json (test scratch/_crit7.test.ts). Root cause: client/src/pattern/meshPiece.ts about lines 215-221: the triangles are now chosen on the flat front map (new option plane, passed by client/src/render/splitHead.ts:239-246) but the keep-test still takes the centroid of the (u, v) parameters; near the front pole the two disagree, so hull triangles in the dip of the lip line are kept. Only the viewport's moving-jaw mesh uses plane; the pattern is not affected. The test suite does not notice.",
+   "suggestedFix": "Do the keep-test in the space the triangles were chosen in: map the polygon rings through plane and test the centroid of the triangle's plane coordinates (or keep triangles by flood fill across the constrained edges). Add a test on all 24 bases with movingJaw: no edge longer than about 8 mm in the fine front band of split.upper / split.jaw, and no jaw triangle on the upper side of regions.lip."
+  },
+  {
+   "severity": "blocker",
+   "area": "robustness",
+   "title": "Slider sweep gate missed (1 FAIL on key bases, 20 on all 24) and a new throw at Toony Bear, Chin recede 0.98-1",
+   "evidence": "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/sweep/sweep.txt: '440 builds: 1 FAIL, 51 WARN', FAIL realistic:bear muzzleWidth=60 nose area / outline ratio 1.41 (brief: 0 FAIL; the render is a clean thimble nose, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/brkclay/bear_mw60/). Same sweep on the other 16 bases, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/sweep16/sweep.txt: '878 builds: 19 FAIL, 87 WARN' = 17 x nose area does not fit its outline (ratio 1.41-1.63 at muzzleWidth=60, muzzleTaper=0.3, muzzleSlope=25, noseProtrusion=35 on deer / fox / raccoon / bear, and at noseShape=0 on fox and raccoon; renders are clean domes, cmp/brk_noseshape0.png), 1 x toony rabbit muzzleVertical=-110 nose region empty (baseline fails there too), 1 x throw: toony bear chinRecede=1 'Infinite loop when passing sweep line over endpoints'. The throw is real in the app: Toony Bear, Chin recede = 0.98 -> console 'Region build failed Error: Unable to find segment ... in SweepLine tree' and the paint stays stale (/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/chin/bear_chin098_log.json). Baseline: 0 problems in the same 168 builds (scratch/chin_b.json vs scratch/chin_basewt.json). Multi-slider throws are no worse than baseline (1 in 264 builds each).",
+   "suggestedFix": "Throw: snap-round ring coordinates before polygon clipping in regions.ts and retry once with a tiny nudge when the clipper throws; find what becomes collinear on the bear when the chin recedes fully (lip line against the chin panel edge). Ratio FAILs: limit how far the pad wraps a narrow snout tip (scale the whole plan when its half-width passes about 45 % of the snout half-girth at the seat) so the ratio stays under 1.4. Add the single-slider sweep over all 24 bases as a test (must not throw)."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Jaw open: see-through slot between the upper lip and the mouth lining (raised lip line uncovers the back of the cavity)",
+   "evidence": "App, Fur colours, Front, OPEN=25: the backdrop colour #eef0f4 shows through the head between the upper lip and the lining. Backdrop-coloured share of the mouth box: Toony generic base 6.3 % (baseline served on the same port) -> 24.9 %, Toony Dragon 5.0 % -> 27.5 %: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/jaw_base_vs_new.png. Straight-on raster at 25 deg (scratch/_crit5.test.ts, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/scratch/jaw_b.json vs jaw_basewt.json): height of the unlined slot on the centre line toony base 15 -> 24 mm, wolf 7 -> 19, rabbit 7 -> 14, cat 3 -> 9, ferret 0 -> 5 (realistic bases were already 21-24 and stay there); unlined share of the opening toony base 32 % -> 57 %, cat 14 -> 44 %, wolf 17 -> 41 %. Cause: front of the lip line is 14 mm higher on toony base (y -56.8 -> -42.4) with the corner unchanged (-55.8); mouth.ts and mouthGeometry.ts are unchanged: the back wall turns with the jaw from corner height and nothing closes the gap above it. The slot is inherited, but the baseline's low upper lip hid it in the app's Front view.",
+   "suggestedFix": "Either bring the front of the lip line back down (see next item), or close the cavity for good: add a fixed throat wall (jaw: false) from the back edge of the palate down behind the turning back wall, or a strip between the palate's back edge and the posed back wall's top edge. Add a test: at 25 deg no ray through the mouth opening reaches the inside of the head shell."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Lip line lifted 10-20 mm at the front, corner left in place: the mouth ends in down-hooks (frown)",
+   "evidence": "Height of the split under the nose, baseline -> new: toony base -57.0 -> -42.4, toony dragon -55.4 -> -35.6, realistic dragon -57.2 -> -36.6, realistic base -54.9 -> -38.7, cats about +10 mm; mouth corner unchanged. Front-start height minus corner height: toony base -5.2 -> +10.5 mm, toony bear -1.2 -> +9.9, toony dragon -0.8 -> +20.8, realistic dragon 6.3 -> 33.0, realistic base 7.4 -> 22.7, realistic husky 6.4 -> 21.9, realistic wolf 1.8 -> 15.9; the side part falls at 21-39 deg (/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/scratch/crit2.json). Seen as hooks at both ends of the lip line in clay and app front views, strongest on bear, generic base and dragon (dragon gets green 'fangs' beside the mouth): /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/front_hooks.png, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/colT_front.png, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/fluf_cmp.png. The reference fursuit has a level, slightly smiling line. Knock-on effects: larger lower-jaw piece stretch and the open-jaw slot above.",
+   "suggestedFix": "Decouple the lip height from the nose's bottom tip: keep the line near its old height at the front (a longer philtrum under the tip) or raise the mouth corner with it. Cap front-minus-corner at about 5 mm and the fall of the side part at about 10 deg, and add both numbers to the eval metrics."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Lip puff does nothing above 0.5 (the pad gets lower); lobes stay a low roll, not the plump lobes of the reference",
+   "evidence": "Max pad height (lipDisp on the hull), lipPuff 0.5 -> 1: toony base 2.8 -> 2.6 mm (baseline 2.9 -> 5.8), bear 2.5 -> 2.2, cat 2.4 -> 2.2, deer 2.0 -> 1.6, otter 2.3 -> 1.9, raccoon 2.4 -> 2.1; a slight rise only on toony wolf 3.1 -> 3.3, realistic wolf 3.2 -> 3.6, realistic fox 2.4 -> 3.0 (/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/scratch/crit2.json). Renders at 0.5 and 1 cannot be told apart: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/puff_series.png. Cause in client/src/model/headModel.ts lipDisp (about lines 1263-1317): pad = full * size * size * fade with size = smin(room / (reach + max(LIP_ROLL, LIP_ROLL_WIDE * (full + tuck))), 1, 0.3): the roll widens with full while the room to the nose is fixed, so size squared falls faster than full rises. So 'smooth at lipPuff = 1' is met only because nothing grows. Default pad is also lower than baseline on deer (x0.66-0.69) and realistic rabbit (x0.72). Big smooth lobes do exist with lipCurve 30 + lipWidth 1.6 + lipPuff 1 (pad up to 6.3 mm, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/brk_lipmax_ml0.png). The slider hint still says 'above 0.5 the fur over them needs more stretch'.",
+   "suggestedFix": "Make the pad height monotonic in lipPuff: take the roll width from the room alone (drop full from the denominator, or cap the roll at the room) and use height = full * size rather than size squared; lowering the lip line (previous item) gives the pad room. Add a test: max lipDisp at lipPuff 1 is at least 1.5 x the value at 0.5 on every base. Consider a toony default with more lipCurve so the two lobes read as in the reference."
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Realistic bear (default): lip line has a hairpin at the mouth corner",
+   "evidence": "model.lip: corner [61.2, -64.2, 171.3] -> next point [66.4, -63.5, 166.7] (4.6 mm back in z), then the line reverses: largest turn 175.8 deg (baseline 97.8; every other base <= 26.4). Visible in the app as a small spur past the mouth corner: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/bear_corner.png. The brief asks for a clean line from the mouth corner to the centre under the nose (it is also the seam and the jaw cut).",
+   "suggestedFix": "Let the clean-up of back-stepping samples (steadyLip) also cover the first segments after the corner (here frontStart = 1), or start the line at the sample nearest the true corner. Add a test: largest turn along model.lip <= about 45 deg on all 24 bases."
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Off-line dihedral targets missed on some bases; a short crease from the nose corner to the lip remains",
+   "evidence": "Default bases: off-line max 33.5 deg toony cat, 30.9 toony ferret, 25.5 toony rabbit (target about 25); p99 above 12 deg on toony cat 13.67, deer 13.06 / 13.21, toony base 12.64, realistic base 12.53, raccoon 12.44 (/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/metrics.txt). Curvature view: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/curv_cat_ferret_low34.png (W spikes gone; crease from nose corner to lip, fan streaks at the cheek as in baseline). Sweep: 4 new fold-overs against 60 removed: toony cat noseHeight=90 (177 deg), philtrumLength=40 (179), nosePosition=0 (180), realistic rabbit muzzleVertical=30 (180, baseline looks worse there): /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/brk_newfolds.png (only small specks at the lip line).",
+   "suggestedFix": "Widen the blend between the nose seat and the lip pad on short muzzles (cat, ferret, rabbit) and fade the pad out where less than about 4 mm is left between the nose tip and the lip line (short philtrum, tall nose)."
+  },
+  {
+   "severity": "minor",
+   "area": "performance",
+   "title": "Moving-jaw mesh build is 1.25-2.7 times slower",
+   "evidence": "buildSplitHead, two runs per copy on an idle machine (scratch/jaw_b.json, jaw_b2.json vs jaw_basewt.json, jaw_basewt2.json in /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/scratch/): toony base 83 -> 168 ms, toony cat 98 -> 268, toony rabbit 95 -> 167, realistic cat 101 -> 191, realistic bear 109 -> 183, realistic wolf 131 -> 169; median x1.68, +30 to +170 ms on every rebuild while the moving jaw is on; triangles 22-29 thousand -> 28-39 thousand. Regions build with the jaw on is about 13 % faster, so regions + split together are about +24 % at the median and +82 % on toony cat. The named gate metrics are fine: head build 108.2 -> 114.8 ms median (+6 %, interleaved, worst base +16 %), viewport mesh 26.5 -> 26 ms.",
+   "suggestedFix": "Fine-mesh only a strip round the nose rim and the lip roll rather than the whole front 50-110 mm, or raise the interior spacing to about 3 mm; check whether the slow fallback triangulation mentioned in splitHead.ts still triggers once the keep-test bug is fixed."
+  },
+  {
+   "severity": "minor",
+   "area": "nose outline",
+   "title": "Very short muzzle: nose outline breaks on Toony Wolf and the bulge leaves the paint; narrow tall noses get cusps",
+   "evidence": "muzzleLength = 0: toony wolf outline has spikes at the top corners (smallest corner angle 9 deg) and the bulge stands up to 7.6 mm outside the painted nose on 733 vertices; bare bulge also on toony ferret 5.1 mm, realistic wolf 3.9, toony fox 2.3: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/brk_lipmax_ml0.png. With noseWidth 120 + noseHeight 90 + muzzleLength 0 the bare bulge is 3.6-8.2 mm on 11 of 12 bases and toony base has a 12 deg corner; noseWidth 20 x noseHeight 90 gives outline corners of 38-66 deg (/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/brk/sweep.txt). At defaults there is no bare bulge and no corner under 94 deg. Huge nose (120 x 90) on a tiny snout (60 x 50) holds.",
+   "suggestedFix": "When the pad does not fit the snout (muzzle shorter than the pad is deep), shrink gauge and lift together instead of clipping one of them; give the plan corners a radius floor in mm and limit the plan's aspect ratio."
+  },
+  {
+   "severity": "minor",
+   "area": "nose shape",
+   "title": "Small noses get a sharp bottom tip and tight top corners",
+   "evidence": "Tip radius is a share of the plan box: 0.207 at shape 0.6, 0.165 at 0.725, 0.122 at 0.85, 0.099 at 1.0 (/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/scratch/plan.txt) -> about 10 mm on toony base, 7 mm toony wolf, 4.3 mm toony cat, 2.4 mm realistic cat, 1.7 mm realistic rabbit. Front renders: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/real_cat_rabbit_front.png. On realistic wolf / cat / rabbit the sides read slightly concave after wrapping round the tip. The reference nose has fat, soft corners. Triangularity is low by preset on bear 0.27-0.28, otter 0.31, deer and dragon 0.20 (fine as a choice, but those four do not read as triangles).",
+   "suggestedFix": "Floor the tip and corner radii in mm (about 4 mm tip, 5 mm top corners) and ease the side bow above shape 0.85 so the sides stay straight to convex once wrapped."
+  },
+  {
+   "severity": "minor",
+   "area": "snout",
+   "title": "Realistic rabbit and cat: boxy pedestal and lumps round the nose",
+   "evidence": "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/real_cat_rabbit_front.png, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/catrabbit_q34.png, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/curv_cat_rabbit.png: the seat of the pad shows as a flat-sided pedestal on the realistic rabbit and as lumps beside the nose on the realistic cat. Realistic rabbit also has the smallest nose lead, 2.3 mm (target about 2 or more). The centre-line crease on the rabbit's bridge and chin is inherited.",
+   "suggestedFix": "On short muzzles (muzzleLength 45 or less) blend the seat into the dome over a wider band and flatten less when the nose is small against the dome."
+  },
+  {
+   "severity": "minor",
+   "area": "pattern",
+   "title": "13 pieces are more than 0.03 worse in max stretch; realistic dragon Brow warning rises from 16 % to 19 %",
+   "evidence": "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/patdiff.txt: realistic rabbit Lower jaw 0.013 -> 0.096, toony otter Lower jaw 0.018 -> 0.097 and Lower jaw Pale muzzle 0.016 -> 0.078, realistic otter Lower jaw 0.023 -> 0.078 and Pale muzzle 0.019 -> 0.078, realistic raccoon Muzzle side 0.046 -> 0.100 (now unsplit), realistic cat Lower jaw 0.013 -> 0.065, toony raccoon Muzzle side 0.025 -> 0.077, realistic cat Head top strip White muzzle 0.076 -> 0.111, toony ferret foam Cheek 0.086 -> 0.116; toony base worst fur 0.092 -> 0.117. All stay under 0.15. patdiff counts 2 new warnings: realistic dragon Brow (fur) 16 % -> 19 %, with and without jaw (the same piece warned before; two foam warnings are gone).",
+   "suggestedFix": "Lowering the front of the lip line should bring the lower-jaw pieces back near 0.02-0.03; look at the dragon Brow piece where the nose seat sits on a tight corner; state the reason for each remaining piece in the report."
+  },
+  {
+   "severity": "minor",
+   "area": "tests",
+   "title": "No test covers the moving-jaw mesh, the all-base sweep or the lip slider response",
+   "evidence": "check.sh is green (27 files, 530 tests) while split.jaw holds 70 mm triangles on 22 bases, buildRegions throws on toony bear chinRecede = 1, lipPuff 1 gives a lower pad than 0.5 and the realistic bear lip line turns 176 deg. eval.sh sweeps 8 key bases only; the other 16 hold 19 of the 20 FAILs.",
+   "suggestedFix": "Add four cheap tests on all 24 bases: split-head edge length and side of the lip line; buildRegions does not throw at each single-slider extreme; pad height rises with lipPuff; largest turn of model.lip."
+  },
+  {
+   "severity": "polish",
+   "area": "nose position",
+   "title": "Slider end 'top' (nosePosition = 1) loses the lead and paints nose on flat snout",
+   "evidence": "At 1: tilt 52-56 deg; lead realistic rabbit 0.8 mm, dragon 1.8, cat 1.9 (under 2 mm). With noseProtrusion 0: lead 0.3-2.5 mm and up to 24 % of the painted nose lies flat on the snout; with muzzleSlope 25: flat share up to 29 %, lead 0.2 mm, 3.0 mm left to the front pole on realistic rabbit (/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/brk/sweep.txt, /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/cmp/brk_nosepos_wolf.png). All corners of nosePosition x noseProtrusion still give one valid outline; 0 gives the old front button (tilt 0-1.3 deg).",
+   "suggestedFix": "Keep a minimum lift of about 2 mm at position 1, or end the slider's effect near 0.85 on short muzzles."
+  },
+  {
+   "severity": "polish",
+   "area": "lips",
+   "title": "Jaw closed, Fluffy fur: more lining peeks out along the lip",
+   "evidence": "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic/app/jawfluf_cmp.png (Toony Cat, moving jaw on, jaw closed): red lining shows at the centre and at both ends of the lip line, more than in the baseline. The raster of the opened jaw shows the same thing: just under the lip line the lining lies in front of the tucked fur surface.",
+   "suggestedFix": "Inset the lining edge by the depth of the lower-lip tuck, or start palate and trough 1-2 mm inside the surface."
+  },
+  {
+   "severity": "polish",
+   "area": "docs",
+   "title": "Slider wording: shape label reads the wrong way round; Lip puff hint is out of date",
+   "evidence": "client/src/model/params.ts: noseShape is labelled 'Triangle <-> round' with the hint '0 = round button, 1 = canine triangle' (inherited, but this slider is now the centre of the feature); lipPuff hint says the fur needs more stretch above 0.5 although nothing changes there now.",
+   "suggestedFix": "Label it 'Round <-> triangle'; update the Lip puff hint when the slider works again."
+  }
+ ],
+ "keep": [
+  "client/src/model/noseShape.ts shield plan: round button at 0, rounded triangle from about 0.6, mesh triangularity follows the plan (0.41-0.57 on canines, felines, mustelids, rodents), no cusps at any default (smallest outline corner 94 deg); the Toony Ferret nose (preset 0.65) is close to the reference photo.",
+  "Nose seated tilted on the top-front corner (placeNose / seatNosePad): tilt 32.8-37.2 deg on all 24 bases, 40-51 % of the nose seen from above, caps the corner in side view, frontmost point everywhere, works on tight corners (dragon, fox, wolf) and on domes (ferret, otter, rabbit, cat). Reads as a made nose in the app in Front, 3/4 and Side.",
+  "Paint and bulge from one gauge (traceNoseRim -> noseRim -> regions.nose): one outline, 0 mm bare bulge at defaults; a 120 x 90 nose on a 60 x 50 snout still holds.",
+  "nosePosition slider (default 0.5) wired through sanitizeParams: 0 gives the old front button (tilt 0-1.3 deg), 1 puts it on top (52-56 deg), every corner with noseProtrusion gives one valid outline.",
+  "lipDisp as a function of height above the lip line: curvature sheet clean, W spikes and centre kink gone, off-line p99 10.5-39.8 -> 6.8-13.7 deg and max up to 177 -> at most 33.5 deg at defaults, sweep fold-overs 72 -> 16, no 'lip line crosses itself' FAIL left on any of the 24 bases, lobes stay smooth at lipCurve 30 + lipWidth 1.6 + lipPuff 1.",
+  "Pattern result: auto-split fur pieces 78 -> 24, fewer on 13 bases and never more; two foam stretch warnings gone.",
+  "The idea in client/src/render/splitHead.ts (fine front mesh, flat front map, own pole vertex per triangle, pole normals): with the moving jaw on the nose outline is clean where the baseline shows a ragged star. Keep it and fix the keep-test in meshPiece.ts.",
+  "Head build speed: 108.2 -> 114.8 ms median (+6 %, interleaved A/B on all 24 bases), viewport mesh unchanged.",
+  "check.sh fully green (tsc clean, 15 lint warnings, 0 errors, build OK, 530 tests) and errors.txt is [] in every app screenshot run (Fur colours Front and 3/4, Fluffy fur, moving jaw)."
+ ],
+ "scores": {
+  "noseShape": 7.5,
+  "nosePosition": 8.5,
+  "lipSmoothness": 7,
+  "overallLook": 6,
+  "robustness": 4
+ },
+ "checks": {
+  "tsc": "clean (exit 0)",
+  "lintWarnings": 15,
+  "build": "OK (built in 722 ms)",
+  "tests": "27 files, 530 passed (187 s)",
+  "sweep": "440 builds: 1 FAIL, 51 WARN | FAIL realistic:bear muzzleWidth=60: nose area 2162 mm2 does not fit its outline 36.4 x 42.2 (ratio 1.41) | Baseline: 13 FAIL, 292 WARN of 424. Not part of eval.sh: the same sweep on the other 16 bases gives '878 builds: 19 FAIL, 87 WARN' (17 x nose area / outline ratio 1.41-1.63, 1 x toony:rabbit muzzleVertical=-110 nose region empty, 1 x throw at toony:bear chinRecede=1).",
+  "patterns": "Auto-split pieces over all bases 78 -> 24; fewer on 13 bases, never more on any. patdiff reports '2 new warnings/errors': realistic dragon Brow (fur) needs up to 19 % stretch (was 16 %), with and without jaw; warnings gone: realistic dragon Brow front lower (foam) 16 %, realistic cat Muzzle side lower front (foam) 28 %. 13 pieces are more than 0.03 worse in max stretch, all under 0.15 (worst: realistic rabbit Lower jaw 0.013 -> 0.096, toony otter Lower jaw 0.018 -> 0.097, realistic raccoon Muzzle side 0.046 -> 0.100); toony base worst fur 0.092 -> 0.117, worst foam 0.125 -> 0.090."
+ }
+}

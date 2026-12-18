@@ -1,0 +1,16 @@
+{
+ "views": [
+  "front"
+ ],
+ "frame": "muzzle",
+ "mesh": "fine",
+ "mode": "curv",
+ "items": [
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "front",
+   "file": "realistic_rabbit_front.png"
+  }
+ ]
+}

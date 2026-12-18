@@ -1,0 +1,35 @@
+{
+ "toony:wolf": {
+  "buildMs": 140,
+  "meshMs": 37,
+  "noseTiltDeg": 46.6,
+  "noseTopAreaFrac": 0.38,
+  "noseTriangularity": 0.43,
+  "noseWidthSeen": 37,
+  "noseHeightSeen": 42.5,
+  "noseAreaMm2": 2525,
+  "noseCenter": [
+   0,
+   -17.7,
+   238.6
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 10.2,
+  "frontmost": [
+   0,
+   -23.4,
+   256.5
+  ],
+  "lipDihedralDeg": {
+   "p50": 1.66,
+   "p90": 6.62,
+   "p99": 15.93,
+   "max": 32.18
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 5.94,
+   "p99": 12.18,
+   "max": 22.36
+  }
+ }
+}

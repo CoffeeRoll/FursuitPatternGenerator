@@ -1,0 +1,74 @@
+diff --git a/README.md b/README.md
+index 2437bc2..f036263 100644
+--- a/README.md
++++ b/README.md
+@@ -175,12 +175,28 @@ Features (in the tabs of the part they belong to):
+   flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
+   binary STL files in a ZIP.
+   The sewing pattern then leaves out the foam pieces.
++* **Nose** (Muzzle › Nose). The nose is a rounded pad that caps the top-front edge of the snout: it
++  starts on the bridge, turns the corner and ends on the front, so it shows from the front, from
++  the side and from above. *Tilt* sets how far it leans back over that edge (0 faces straight
++  ahead; a small nose on a big round snout tip leans back only as far as that tip lets it).
++  *Round ↔ triangle* goes from a round button to a triangle with a flat top edge, sides that
++  converge and a narrow rounded bottom that runs into the philtrum. *Width* and *Height* are the
++  size of the nose's outline, which is also the opening in the fur and follows the real edge of
++  the pad; the nose is never wider than the tip of the snout can carry. *Protrusion* makes the pad
++  thicker, and levels off on a small nose so it stays a pad instead of a ball. Each species has its
++  own values: a small sharp triangle on the cat and the rabbit, a broad shield on the dogs, a
++  blunt wide nose on the bear, a wide low one on the deer, only a small tip on the dragon.
+ * **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
+   nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
+-  ω, or :3) that dip by *Lip curve* and sweep back to the mouth corners. *Lip width* sets how far
+-  the curves reach out next to the nose, and *Lip puff* how much the two upper lip pads bulge
+-  over the lower lip, with a soft crease along the line. The snout keeps room for this below
+-  the nose and a small chin under it, on every base; the dragon presets use a flatter lip.
++  ω, or :3) that dip by *Lip curve* and sweep back to the mouth corners. On a deep snout the
++  philtrum is longer than the slider says, by as much as it takes for the line to run level into
++  the mouth corners instead of hooking down at its ends; *Philtrum* and *Lip curve* move the line
++  from there. *Lip width* sets how far the curves reach out next to the nose, and *Lip puff* how
++  much the two upper lip pads bulge over the lower lip: two smooth lobes that rise steadily out
++  of a soft crease along the line, with a shallow groove between them under the nose. The pads
++  are held back only where they would come in front of the nose. The snout keeps room for all
++  this below the nose and a small chin under it, on every base; the dragon presets use a flatter
++  lip.
+ * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
+   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
+   and adds the mouth lining and tongue. On a printed base the jaw prints with a hinge: an arm on
+@@ -375,17 +391,21 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
+ 
+ 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
+    cranium is an ellipsoid that can be pushed toward a rounded box; the muzzle is a tapered section
+-   with a rounded front, flared where it meets the face; cheeks, cheek tufts and the nose are
+-   ellipsoids. They are joined with a smooth union whose blend radius is largest at the stop, so the
++   with a rounded front that leans back a little all round the nose, flared where it meets the
++   face; cheeks and cheek tufts are ellipsoids; the nose is a crowned pad laid over the top-front
++   corner of the snout, with an outline between an ellipse and a rounded triangle. They are joined with a smooth union whose blend radius is largest at the stop, so the
+    muzzle grows out of the face instead of being stuck on. The volume is sampled into a table of
+    rays (angle around, position front to back) and read back with bicubic interpolation, so the
+    surface is smooth everywhere. Ray-marching that table is most of the work, so in the editor a
+    web worker does it (only the newest slider value counts) and the page rebuilds the model from
+    the finished table. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
+-   along the surface normal on top of that. The lip line is traced on the surface (philtrum,
+-   then the two lip curves found from the front, then back along the side to the mouth corner);
+-   the upper lip pads are a displacement that rises above that line and fades out toward the
+-   cheeks, with a soft crease on the line itself. All slider values are in millimetres of the finished
++   along the surface normal on top of that. The lip line is one smooth curve (its height as a
++   function of the distance from the centre and of the depth), traced on the surface: philtrum,
++   then the two lip curves found from the front, then back along the side to the mouth corner.
++   The upper lip pads and the crease are a displacement that depends only on the height above
++   that curve, so they are as smooth as the curve itself, and they fade out toward the cheeks.
++   The viewport mesh has its rows closer together over the nose and lips than over the back of
++   the head. All slider values are in millimetres of the finished
+    head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
+    width), a rounded cranium and ears high on the top corners of the head.
+    Ears are shells (a cupped inner surface and a rounded back) placed by spread, position and tilt.
+@@ -473,6 +493,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
+ * The designed head surface is the **outside of the foam** (the fur goes on top of it). Bent foam
+   keeps its length along the middle of the wall while the outside stretches and the inside
+   squashes, so foam pieces are flattened from a surface half the foam thickness inside the head.
++  Under the nose that surface is the snout itself: the nose is made separately and glued on (the
++  fur has an opening for it), so its pad is not something a foam sheet has to form.
+   Cut to the outside size instead, ½" foam would come out about 6 mm bigger all round and the fur
+   would be tight. Foam pieces and the PDF name the thickness they were made for.
+ * **Bevels.** Foam bends smoothly over long distances but not around a tight fillet or a crease, so

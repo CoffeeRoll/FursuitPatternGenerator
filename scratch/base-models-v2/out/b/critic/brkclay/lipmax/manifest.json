@@ -1,0 +1,47 @@
+{
+ "views": [
+  "front",
+  "q34"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "front",
+   "file": "toony_base_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "q34",
+   "file": "toony_base_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "front",
+   "file": "toony_cat_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "q34",
+   "file": "toony_cat_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "wolf",
+   "view": "front",
+   "file": "toony_wolf_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "wolf",
+   "view": "q34",
+   "file": "toony_wolf_q34.png"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "views": [
+  "front",
+  "low34"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "front",
+   "file": "realistic_rabbit_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "low34",
+   "file": "realistic_rabbit_low34.png"
+  }
+ ]
+}

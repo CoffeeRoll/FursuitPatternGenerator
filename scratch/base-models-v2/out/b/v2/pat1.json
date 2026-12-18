@@ -1,0 +1,9048 @@
+{
+ "toony:base": {
+  "pieces": 22,
+  "ms": 1688,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.102,
+   "foam": 0.09,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 2761,
+    "mean": 0.005,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 5147,
+    "mean": 0.028,
+    "max": 0.084
+   },
+   {
+    "name": "Muzzle side · Lower face",
+    "group": "fur",
+    "area": 924,
+    "mean": 0.029,
+    "max": 0.102
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 689,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Lower jaw · Lower face",
+    "group": "fur",
+    "area": 5378,
+    "mean": 0.012,
+    "max": 0.034
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 27149,
+    "mean": 0.027,
+    "max": 0.083
+   },
+   {
+    "name": "Cheek · Lower face",
+    "group": "fur",
+    "area": 8423,
+    "mean": 0.004,
+    "max": 0.009
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 31854,
+    "mean": 0.036,
+    "max": 0.093
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 20570,
+    "mean": 0.008,
+    "max": 0.024
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13866,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3174,
+    "mean": 0.013,
+    "max": 0.04
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18875,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 5648,
+    "mean": 0.029,
+    "max": 0.085
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5348,
+    "mean": 0.012,
+    "max": 0.036
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12601,
+    "mean": 0.007,
+    "max": 0.02
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 16941,
+    "mean": 0.009,
+    "max": 0.029
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 15391,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 28864,
+    "mean": 0.036,
+    "max": 0.09
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11299,
+    "mean": 0.01,
+    "max": 0.052
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9090,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 6633,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9066,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "toony:base+jaw": {
+  "pieces": 25,
+  "ms": 1436,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.102,
+   "foam": 0.09,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 2761,
+    "mean": 0.005,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 5147,
+    "mean": 0.028,
+    "max": 0.084
+   },
+   {
+    "name": "Muzzle side · Lower face",
+    "group": "fur",
+    "area": 924,
+    "mean": 0.029,
+    "max": 0.102
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 689,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Lower jaw · Lower face",
+    "group": "fur",
+    "area": 5378,
+    "mean": 0.012,
+    "max": 0.034
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 27149,
+    "mean": 0.027,
+    "max": 0.083
+   },
+   {
+    "name": "Cheek · Lower face",
+    "group": "fur",
+    "area": 8423,
+    "mean": 0.004,
+    "max": 0.009
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 31854,
+    "mean": 0.036,
+    "max": 0.093
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 20570,
+    "mean": 0.008,
+    "max": 0.024
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13866,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3174,
+    "mean": 0.013,
+    "max": 0.04
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18875,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 5648,
+    "mean": 0.029,
+    "max": 0.085
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5348,
+    "mean": 0.012,
+    "max": 0.036
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12601,
+    "mean": 0.007,
+    "max": 0.02
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 16941,
+    "mean": 0.009,
+    "max": 0.029
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 15391,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 28864,
+    "mean": 0.036,
+    "max": 0.09
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11299,
+    "mean": 0.01,
+    "max": 0.052
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9090,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 6633,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9066,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 4061,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 4768,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1039,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:bear": {
+  "pieces": 24,
+  "ms": 1767,
+  "warnings": [
+   "2 high-stretch pieces were split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.11,
+   "foam": 0.115,
+   "template": 0.005
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Tan muzzle",
+    "group": "fur",
+    "area": 1885,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Muzzle side · Tan muzzle",
+    "group": "fur",
+    "area": 4871,
+    "mean": 0.029,
+    "max": 0.085
+   },
+   {
+    "name": "Lower jaw · Tan muzzle",
+    "group": "fur",
+    "area": 4310,
+    "mean": 0.01,
+    "max": 0.031
+   },
+   {
+    "name": "Cheek · front",
+    "group": "fur",
+    "area": 18562,
+    "mean": 0.016,
+    "max": 0.056
+   },
+   {
+    "name": "Cheek · back",
+    "group": "fur",
+    "area": 17850,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek · Tan muzzle (1)",
+    "group": "fur",
+    "area": 306,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Cheek · Tan muzzle (2)",
+    "group": "fur",
+    "area": 463,
+    "mean": 0.002,
+    "max": 0.014
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 41171,
+    "mean": 0.045,
+    "max": 0.11
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 30063,
+    "mean": 0.014,
+    "max": 0.036
+   },
+   {
+    "name": "Head top strip · Tan muzzle",
+    "group": "fur",
+    "area": 508,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 9647,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Brow · Tan muzzle",
+    "group": "fur",
+    "area": 364,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2667,
+    "mean": 0.013,
+    "max": 0.046
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 28153,
+    "mean": 0.014,
+    "max": 0.037
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 4768,
+    "mean": 0.029,
+    "max": 0.08
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3722,
+    "mean": 0.008,
+    "max": 0.026
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 9300,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Cheek · front",
+    "group": "foam",
+    "area": 16286,
+    "mean": 0.013,
+    "max": 0.049
+   },
+   {
+    "name": "Cheek · back",
+    "group": "foam",
+    "area": 17653,
+    "mean": 0.01,
+    "max": 0.026
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 37506,
+    "mean": 0.046,
+    "max": 0.115
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6163,
+    "mean": 0.019,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5122,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3410,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5102,
+    "mean": 0.002,
+    "max": 0.005
+   }
+  ]
+ },
+ "toony:bear+jaw": {
+  "pieces": 27,
+  "ms": 1746,
+  "warnings": [
+   "2 high-stretch pieces were split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.11,
+   "foam": 0.115,
+   "template": 0.005
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Tan muzzle",
+    "group": "fur",
+    "area": 1885,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Muzzle side · Tan muzzle",
+    "group": "fur",
+    "area": 4871,
+    "mean": 0.029,
+    "max": 0.085
+   },
+   {
+    "name": "Lower jaw · Tan muzzle",
+    "group": "fur",
+    "area": 4310,
+    "mean": 0.01,
+    "max": 0.031
+   },
+   {
+    "name": "Cheek · front",
+    "group": "fur",
+    "area": 18562,
+    "mean": 0.016,
+    "max": 0.056
+   },
+   {
+    "name": "Cheek · back",
+    "group": "fur",
+    "area": 17850,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek · Tan muzzle (1)",
+    "group": "fur",
+    "area": 306,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Cheek · Tan muzzle (2)",
+    "group": "fur",
+    "area": 463,
+    "mean": 0.002,
+    "max": 0.014
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 41171,
+    "mean": 0.045,
+    "max": 0.11
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 30063,
+    "mean": 0.014,
+    "max": 0.036
+   },
+   {
+    "name": "Head top strip · Tan muzzle",
+    "group": "fur",
+    "area": 508,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 9647,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Brow · Tan muzzle",
+    "group": "fur",
+    "area": 364,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2667,
+    "mean": 0.013,
+    "max": 0.046
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 28153,
+    "mean": 0.014,
+    "max": 0.037
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 4768,
+    "mean": 0.029,
+    "max": 0.08
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3722,
+    "mean": 0.008,
+    "max": 0.026
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 9300,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Cheek · front",
+    "group": "foam",
+    "area": 16286,
+    "mean": 0.013,
+    "max": 0.049
+   },
+   {
+    "name": "Cheek · back",
+    "group": "foam",
+    "area": 17653,
+    "mean": 0.01,
+    "max": 0.026
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 37506,
+    "mean": 0.046,
+    "max": 0.115
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6163,
+    "mean": 0.019,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5122,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3410,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5102,
+    "mean": 0.002,
+    "max": 0.005
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2922,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 3362,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 966,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:cat": {
+  "pieces": 24,
+  "ms": 1151,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.104,
+   "foam": 0.101,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · White muzzle",
+    "group": "fur",
+    "area": 857,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Muzzle side · White muzzle",
+    "group": "fur",
+    "area": 3057,
+    "mean": 0.032,
+    "max": 0.103
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 370,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Lower jaw · White muzzle",
+    "group": "fur",
+    "area": 1043,
+    "mean": 0.03,
+    "max": 0.075
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 2096,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 28978,
+    "mean": 0.04,
+    "max": 0.104
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 3873,
+    "mean": 0.007,
+    "max": 0.018
+   },
+   {
+    "name": "Cheek · White muzzle",
+    "group": "fur",
+    "area": 604,
+    "mean": 0.002,
+    "max": 0.013
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 31042,
+    "mean": 0.034,
+    "max": 0.084
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 28135,
+    "mean": 0.021,
+    "max": 0.065
+   },
+   {
+    "name": "Head top strip · White muzzle",
+    "group": "fur",
+    "area": 1201,
+    "mean": 0.01,
+    "max": 0.019
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13399,
+    "mean": 0.007,
+    "max": 0.018
+   },
+   {
+    "name": "Brow · White muzzle",
+    "group": "fur",
+    "area": 705,
+    "mean": 0.007,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 991,
+    "mean": 0.011,
+    "max": 0.035
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 26452,
+    "mean": 0.017,
+    "max": 0.061
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 2899,
+    "mean": 0.025,
+    "max": 0.07
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2872,
+    "mean": 0.027,
+    "max": 0.067
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12890,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 29994,
+    "mean": 0.036,
+    "max": 0.101
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 28246,
+    "mean": 0.034,
+    "max": 0.085
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 9427,
+    "mean": 0.012,
+    "max": 0.063
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 7331,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 7870,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 7317,
+    "mean": 0.001,
+    "max": 0.004
+   }
+  ]
+ },
+ "toony:cat+jaw": {
+  "pieces": 27,
+  "ms": 1111,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.104,
+   "foam": 0.101,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · White muzzle",
+    "group": "fur",
+    "area": 857,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Muzzle side · White muzzle",
+    "group": "fur",
+    "area": 3057,
+    "mean": 0.032,
+    "max": 0.103
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 370,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Lower jaw · White muzzle",
+    "group": "fur",
+    "area": 1043,
+    "mean": 0.03,
+    "max": 0.075
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 2096,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 28978,
+    "mean": 0.04,
+    "max": 0.104
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 3873,
+    "mean": 0.007,
+    "max": 0.018
+   },
+   {
+    "name": "Cheek · White muzzle",
+    "group": "fur",
+    "area": 604,
+    "mean": 0.002,
+    "max": 0.013
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 31042,
+    "mean": 0.034,
+    "max": 0.084
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 28135,
+    "mean": 0.021,
+    "max": 0.065
+   },
+   {
+    "name": "Head top strip · White muzzle",
+    "group": "fur",
+    "area": 1201,
+    "mean": 0.01,
+    "max": 0.019
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13399,
+    "mean": 0.007,
+    "max": 0.018
+   },
+   {
+    "name": "Brow · White muzzle",
+    "group": "fur",
+    "area": 705,
+    "mean": 0.007,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 991,
+    "mean": 0.011,
+    "max": 0.035
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 26452,
+    "mean": 0.017,
+    "max": 0.061
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 2899,
+    "mean": 0.025,
+    "max": 0.07
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2872,
+    "mean": 0.027,
+    "max": 0.067
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12890,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 29994,
+    "mean": 0.036,
+    "max": 0.101
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 28246,
+    "mean": 0.034,
+    "max": 0.085
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 9427,
+    "mean": 0.012,
+    "max": 0.063
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 7331,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 7870,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 7317,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2010,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 2247,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1047,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:deer": {
+  "pieces": 22,
+  "ms": 1185,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.095,
+   "foam": 0.103,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 3661,
+    "mean": 0.014,
+    "max": 0.054
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 5799,
+    "mean": 0.024,
+    "max": 0.074
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 336,
+    "mean": 0.023,
+    "max": 0.076
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 1931,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 5018,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 23935,
+    "mean": 0.039,
+    "max": 0.095
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 4769,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29774,
+    "mean": 0.033,
+    "max": 0.082
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 33438,
+    "mean": 0.018,
+    "max": 0.045
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 14282,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3867,
+    "mean": 0.018,
+    "max": 0.053
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 30318,
+    "mean": 0.018,
+    "max": 0.047
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 5661,
+    "mean": 0.025,
+    "max": 0.079
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 6049,
+    "mean": 0.019,
+    "max": 0.051
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12992,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 26025,
+    "mean": 0.04,
+    "max": 0.103
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26988,
+    "mean": 0.034,
+    "max": 0.085
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11456,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Ear back · Dark ear tips",
+    "group": "fur",
+    "area": 736,
+    "mean": 0.022,
+    "max": 0.047
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9359,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5344,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9339,
+    "mean": 0.001,
+    "max": 0.002
+   }
+  ]
+ },
+ "toony:deer+jaw": {
+  "pieces": 25,
+  "ms": 1198,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.095,
+   "foam": 0.103,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 3661,
+    "mean": 0.014,
+    "max": 0.054
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 5799,
+    "mean": 0.024,
+    "max": 0.074
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 336,
+    "mean": 0.023,
+    "max": 0.076
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 1931,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 5018,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 23935,
+    "mean": 0.039,
+    "max": 0.095
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 4769,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29774,
+    "mean": 0.033,
+    "max": 0.082
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 33438,
+    "mean": 0.018,
+    "max": 0.045
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 14282,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3867,
+    "mean": 0.018,
+    "max": 0.053
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 30318,
+    "mean": 0.018,
+    "max": 0.047
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 5661,
+    "mean": 0.025,
+    "max": 0.079
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 6049,
+    "mean": 0.019,
+    "max": 0.051
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12992,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 26025,
+    "mean": 0.04,
+    "max": 0.103
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26988,
+    "mean": 0.034,
+    "max": 0.085
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11456,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Ear back · Dark ear tips",
+    "group": "fur",
+    "area": 736,
+    "mean": 0.022,
+    "max": 0.047
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9359,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5344,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9339,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 4195,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 5288,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1125,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:dragon": {
+  "pieces": 22,
+  "ms": 1450,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.078,
+   "foam": 0.079,
+   "template": 0.001
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 7706,
+    "mean": 0.006,
+    "max": 0.034
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 7452,
+    "mean": 0.021,
+    "max": 0.066
+   },
+   {
+    "name": "Muzzle side · Belly scales",
+    "group": "fur",
+    "area": 480,
+    "mean": 0.002,
+    "max": 0.005
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 1745,
+    "mean": 0.002,
+    "max": 0.008
+   },
+   {
+    "name": "Lower jaw · Belly scales",
+    "group": "fur",
+    "area": 9695,
+    "mean": 0.014,
+    "max": 0.051
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 28796,
+    "mean": 0.017,
+    "max": 0.048
+   },
+   {
+    "name": "Cheek · Belly scales",
+    "group": "fur",
+    "area": 10356,
+    "mean": 0.009,
+    "max": 0.019
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 27502,
+    "mean": 0.031,
+    "max": 0.078
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 27793,
+    "mean": 0.012,
+    "max": 0.03
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13044,
+    "mean": 0.015,
+    "max": 0.077
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 7616,
+    "mean": 0.008,
+    "max": 0.035
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 25324,
+    "mean": 0.012,
+    "max": 0.03
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 7007,
+    "mean": 0.023,
+    "max": 0.076
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 9860,
+    "mean": 0.019,
+    "max": 0.067
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11905,
+    "mean": 0.015,
+    "max": 0.073
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 22859,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 12843,
+    "mean": 0.01,
+    "max": 0.022
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 24909,
+    "mean": 0.03,
+    "max": 0.079
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6972,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5548,
+    "mean": 0.001,
+    "max": 0.001
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4180,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5543,
+    "mean": 0.001,
+    "max": 0.001
+   }
+  ]
+ },
+ "toony:dragon+jaw": {
+  "pieces": 25,
+  "ms": 1474,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.078,
+   "foam": 0.079,
+   "template": 0.001
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 7706,
+    "mean": 0.006,
+    "max": 0.034
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 7452,
+    "mean": 0.021,
+    "max": 0.066
+   },
+   {
+    "name": "Muzzle side · Belly scales",
+    "group": "fur",
+    "area": 480,
+    "mean": 0.002,
+    "max": 0.005
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 1745,
+    "mean": 0.002,
+    "max": 0.008
+   },
+   {
+    "name": "Lower jaw · Belly scales",
+    "group": "fur",
+    "area": 9695,
+    "mean": 0.014,
+    "max": 0.051
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 28796,
+    "mean": 0.017,
+    "max": 0.048
+   },
+   {
+    "name": "Cheek · Belly scales",
+    "group": "fur",
+    "area": 10356,
+    "mean": 0.009,
+    "max": 0.019
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 27502,
+    "mean": 0.031,
+    "max": 0.078
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 27793,
+    "mean": 0.012,
+    "max": 0.03
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13044,
+    "mean": 0.015,
+    "max": 0.077
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 7616,
+    "mean": 0.008,
+    "max": 0.035
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 25324,
+    "mean": 0.012,
+    "max": 0.03
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 7007,
+    "mean": 0.023,
+    "max": 0.076
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 9860,
+    "mean": 0.019,
+    "max": 0.067
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11905,
+    "mean": 0.015,
+    "max": 0.073
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 22859,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 12843,
+    "mean": 0.01,
+    "max": 0.022
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 24909,
+    "mean": 0.03,
+    "max": 0.079
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6972,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5548,
+    "mean": 0.001,
+    "max": 0.001
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4180,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5543,
+    "mean": 0.001,
+    "max": 0.001
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 7200,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 8727,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1000,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:ferret": {
+  "pieces": 27,
+  "ms": 1096,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.102,
+   "foam": 0.116,
+   "template": 0.007
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Cream muzzle (1)",
+    "group": "fur",
+    "area": 546,
+    "mean": 0.009,
+    "max": 0.021
+   },
+   {
+    "name": "Muzzle top · Cream muzzle (2)",
+    "group": "fur",
+    "area": 546,
+    "mean": 0.009,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 406,
+    "mean": 0.003,
+    "max": 0.012
+   },
+   {
+    "name": "Muzzle side · Cream muzzle",
+    "group": "fur",
+    "area": 4240,
+    "mean": 0.034,
+    "max": 0.102
+   },
+   {
+    "name": "Lower jaw · Cream muzzle",
+    "group": "fur",
+    "area": 3607,
+    "mean": 0.019,
+    "max": 0.054
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 23756,
+    "mean": 0.024,
+    "max": 0.079
+   },
+   {
+    "name": "Cheek · Cream muzzle",
+    "group": "fur",
+    "area": 1598,
+    "mean": 0.002,
+    "max": 0.016
+   },
+   {
+    "name": "Cheek · Cream cheeks",
+    "group": "fur",
+    "area": 6407,
+    "mean": 0.007,
+    "max": 0.016
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29007,
+    "mean": 0.036,
+    "max": 0.091
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 18643,
+    "mean": 0.005,
+    "max": 0.018
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6332,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Head top strip · Cream muzzle (1)",
+    "group": "fur",
+    "area": 292,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Head top strip · Cream muzzle (2)",
+    "group": "fur",
+    "area": 292,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12819,
+    "mean": 0.007,
+    "max": 0.02
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 569,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Brow · Cream muzzle",
+    "group": "fur",
+    "area": 810,
+    "mean": 0.005,
+    "max": 0.011
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 1737,
+    "mean": 0.019,
+    "max": 0.044
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 23376,
+    "mean": 0.008,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3728,
+    "mean": 0.027,
+    "max": 0.083
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3220,
+    "mean": 0.02,
+    "max": 0.054
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12744,
+    "mean": 0.008,
+    "max": 0.021
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 28593,
+    "mean": 0.038,
+    "max": 0.116
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26184,
+    "mean": 0.037,
+    "max": 0.091
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5844,
+    "mean": 0.02,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 4623,
+    "mean": 0.003,
+    "max": 0.008
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 7250,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 4605,
+    "mean": 0.002,
+    "max": 0.007
+   }
+  ]
+ },
+ "toony:ferret+jaw": {
+  "pieces": 30,
+  "ms": 1151,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.102,
+   "foam": 0.116,
+   "template": 0.007
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Cream muzzle (1)",
+    "group": "fur",
+    "area": 546,
+    "mean": 0.009,
+    "max": 0.021
+   },
+   {
+    "name": "Muzzle top · Cream muzzle (2)",
+    "group": "fur",
+    "area": 546,
+    "mean": 0.009,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 406,
+    "mean": 0.003,
+    "max": 0.012
+   },
+   {
+    "name": "Muzzle side · Cream muzzle",
+    "group": "fur",
+    "area": 4240,
+    "mean": 0.034,
+    "max": 0.102
+   },
+   {
+    "name": "Lower jaw · Cream muzzle",
+    "group": "fur",
+    "area": 3607,
+    "mean": 0.019,
+    "max": 0.054
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 23756,
+    "mean": 0.024,
+    "max": 0.079
+   },
+   {
+    "name": "Cheek · Cream muzzle",
+    "group": "fur",
+    "area": 1598,
+    "mean": 0.002,
+    "max": 0.016
+   },
+   {
+    "name": "Cheek · Cream cheeks",
+    "group": "fur",
+    "area": 6407,
+    "mean": 0.007,
+    "max": 0.016
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29007,
+    "mean": 0.036,
+    "max": 0.091
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 18643,
+    "mean": 0.005,
+    "max": 0.018
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6332,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Head top strip · Cream muzzle (1)",
+    "group": "fur",
+    "area": 292,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Head top strip · Cream muzzle (2)",
+    "group": "fur",
+    "area": 292,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12819,
+    "mean": 0.007,
+    "max": 0.02
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 569,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Brow · Cream muzzle",
+    "group": "fur",
+    "area": 810,
+    "mean": 0.005,
+    "max": 0.011
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 1737,
+    "mean": 0.019,
+    "max": 0.044
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 23376,
+    "mean": 0.008,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3728,
+    "mean": 0.027,
+    "max": 0.083
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3220,
+    "mean": 0.02,
+    "max": 0.054
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12744,
+    "mean": 0.008,
+    "max": 0.021
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 28593,
+    "mean": 0.038,
+    "max": 0.116
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26184,
+    "mean": 0.037,
+    "max": 0.091
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5844,
+    "mean": 0.02,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 4623,
+    "mean": 0.003,
+    "max": 0.008
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 7250,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 4605,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2307,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 2758,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1039,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:fox": {
+  "pieces": 23,
+  "ms": 1445,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.089,
+   "foam": 0.089,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 3082,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 3864,
+    "mean": 0.011,
+    "max": 0.042
+   },
+   {
+    "name": "Muzzle side · White cheeks",
+    "group": "fur",
+    "area": 1522,
+    "mean": 0.018,
+    "max": 0.072
+   },
+   {
+    "name": "Lower jaw · White cheeks",
+    "group": "fur",
+    "area": 6039,
+    "mean": 0.017,
+    "max": 0.05
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 24235,
+    "mean": 0.02,
+    "max": 0.079
+   },
+   {
+    "name": "Cheek · White cheeks",
+    "group": "fur",
+    "area": 12049,
+    "mean": 0.013,
+    "max": 0.04
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32781,
+    "mean": 0.036,
+    "max": 0.089
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 27331,
+    "mean": 0.012,
+    "max": 0.031
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12542,
+    "mean": 0.007,
+    "max": 0.02
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2918,
+    "mean": 0.006,
+    "max": 0.034
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 24933,
+    "mean": 0.012,
+    "max": 0.033
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 4686,
+    "mean": 0.022,
+    "max": 0.071
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5203,
+    "mean": 0.017,
+    "max": 0.047
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11496,
+    "mean": 0.008,
+    "max": 0.023
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 20950,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 11690,
+    "mean": 0.012,
+    "max": 0.036
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29847,
+    "mean": 0.036,
+    "max": 0.089
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 10956,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Ear back · Black ear tips",
+    "group": "fur",
+    "area": 1156,
+    "mean": 0.022,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 8485,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Inner ear · Black ear tips",
+    "group": "fur",
+    "area": 769,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4962,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9255,
+    "mean": 0.001,
+    "max": 0.002
+   }
+  ]
+ },
+ "toony:fox+jaw": {
+  "pieces": 26,
+  "ms": 1463,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.089,
+   "foam": 0.089,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 3082,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 3864,
+    "mean": 0.011,
+    "max": 0.042
+   },
+   {
+    "name": "Muzzle side · White cheeks",
+    "group": "fur",
+    "area": 1522,
+    "mean": 0.018,
+    "max": 0.072
+   },
+   {
+    "name": "Lower jaw · White cheeks",
+    "group": "fur",
+    "area": 6039,
+    "mean": 0.017,
+    "max": 0.05
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 24235,
+    "mean": 0.02,
+    "max": 0.079
+   },
+   {
+    "name": "Cheek · White cheeks",
+    "group": "fur",
+    "area": 12049,
+    "mean": 0.013,
+    "max": 0.04
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32781,
+    "mean": 0.036,
+    "max": 0.089
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 27331,
+    "mean": 0.012,
+    "max": 0.031
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12542,
+    "mean": 0.007,
+    "max": 0.02
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2918,
+    "mean": 0.006,
+    "max": 0.034
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 24933,
+    "mean": 0.012,
+    "max": 0.033
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 4686,
+    "mean": 0.022,
+    "max": 0.071
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5203,
+    "mean": 0.017,
+    "max": 0.047
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11496,
+    "mean": 0.008,
+    "max": 0.023
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 20950,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 11690,
+    "mean": 0.012,
+    "max": 0.036
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29847,
+    "mean": 0.036,
+    "max": 0.089
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 10956,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Ear back · Black ear tips",
+    "group": "fur",
+    "area": 1156,
+    "mean": 0.022,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 8485,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Inner ear · Black ear tips",
+    "group": "fur",
+    "area": 769,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4962,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9255,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 3981,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 4887,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 974,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:husky": {
+  "pieces": 25,
+  "ms": 1494,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.093,
+   "foam": 0.091,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 1229,
+    "mean": 0.007,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 1228,
+    "mean": 0.006,
+    "max": 0.027
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 945,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 4221,
+    "mean": 0.021,
+    "max": 0.071
+   },
+   {
+    "name": "Muzzle side · White mask",
+    "group": "fur",
+    "area": 1910,
+    "mean": 0.021,
+    "max": 0.093
+   },
+   {
+    "name": "Lower jaw · White mask",
+    "group": "fur",
+    "area": 6441,
+    "mean": 0.016,
+    "max": 0.05
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 22379,
+    "mean": 0.01,
+    "max": 0.023
+   },
+   {
+    "name": "Cheek · White mask",
+    "group": "fur",
+    "area": 14408,
+    "mean": 0.013,
+    "max": 0.034
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32201,
+    "mean": 0.036,
+    "max": 0.089
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 18719,
+    "mean": 0.005,
+    "max": 0.02
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6031,
+    "mean": 0.006,
+    "max": 0.02
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12068,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 632,
+    "mean": 0.007,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3898,
+    "mean": 0.014,
+    "max": 0.048
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 22501,
+    "mean": 0.01,
+    "max": 0.027
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 5692,
+    "mean": 0.031,
+    "max": 0.086
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5636,
+    "mean": 0.014,
+    "max": 0.039
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11569,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Cheek · front",
+    "group": "foam",
+    "area": 13265,
+    "mean": 0.017,
+    "max": 0.059
+   },
+   {
+    "name": "Cheek · back",
+    "group": "foam",
+    "area": 20062,
+    "mean": 0.017,
+    "max": 0.055
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29257,
+    "mean": 0.036,
+    "max": 0.091
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8491,
+    "mean": 0.009,
+    "max": 0.051
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6625,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5201,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6615,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "toony:husky+jaw": {
+  "pieces": 28,
+  "ms": 1511,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.093,
+   "foam": 0.091,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 1229,
+    "mean": 0.007,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 1228,
+    "mean": 0.006,
+    "max": 0.027
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 945,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 4221,
+    "mean": 0.021,
+    "max": 0.071
+   },
+   {
+    "name": "Muzzle side · White mask",
+    "group": "fur",
+    "area": 1910,
+    "mean": 0.021,
+    "max": 0.093
+   },
+   {
+    "name": "Lower jaw · White mask",
+    "group": "fur",
+    "area": 6441,
+    "mean": 0.016,
+    "max": 0.05
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 22379,
+    "mean": 0.01,
+    "max": 0.023
+   },
+   {
+    "name": "Cheek · White mask",
+    "group": "fur",
+    "area": 14408,
+    "mean": 0.013,
+    "max": 0.034
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32201,
+    "mean": 0.036,
+    "max": 0.089
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 18719,
+    "mean": 0.005,
+    "max": 0.02
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6031,
+    "mean": 0.006,
+    "max": 0.02
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12068,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 632,
+    "mean": 0.007,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3898,
+    "mean": 0.014,
+    "max": 0.048
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 22501,
+    "mean": 0.01,
+    "max": 0.027
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 5692,
+    "mean": 0.031,
+    "max": 0.086
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5636,
+    "mean": 0.014,
+    "max": 0.039
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11569,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Cheek · front",
+    "group": "foam",
+    "area": 13265,
+    "mean": 0.017,
+    "max": 0.059
+   },
+   {
+    "name": "Cheek · back",
+    "group": "foam",
+    "area": 20062,
+    "mean": 0.017,
+    "max": 0.055
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29257,
+    "mean": 0.036,
+    "max": 0.091
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8491,
+    "mean": 0.009,
+    "max": 0.051
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6625,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5201,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6615,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 4310,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 5092,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1003,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:otter": {
+  "pieces": 23,
+  "ms": 1693,
+  "warnings": [
+   "2 high-stretch pieces were split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.108,
+   "foam": 0.096,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Pale muzzle",
+    "group": "fur",
+    "area": 1612,
+    "mean": 0.002,
+    "max": 0.004
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 4210,
+    "mean": 0.036,
+    "max": 0.096
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 3933,
+    "mean": 0.02,
+    "max": 0.07
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "fur",
+    "area": 17960,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "fur",
+    "area": 16777,
+    "mean": 0.014,
+    "max": 0.041
+   },
+   {
+    "name": "Cheek · Pale muzzle",
+    "group": "fur",
+    "area": 6376,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 30297,
+    "mean": 0.042,
+    "max": 0.108
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 31300,
+    "mean": 0.017,
+    "max": 0.043
+   },
+   {
+    "name": "Head top strip · Pale muzzle",
+    "group": "fur",
+    "area": 2820,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 10681,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Brow · Pale muzzle",
+    "group": "fur",
+    "area": 996,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2360,
+    "mean": 0.008,
+    "max": 0.021
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 31399,
+    "mean": 0.016,
+    "max": 0.042
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3909,
+    "mean": 0.024,
+    "max": 0.064
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3460,
+    "mean": 0.02,
+    "max": 0.068
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 10642,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 19208,
+    "mean": 0.014,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 18118,
+    "mean": 0.009,
+    "max": 0.027
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 27222,
+    "mean": 0.037,
+    "max": 0.096
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 3029,
+    "mean": 0.023,
+    "max": 0.084
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 2203,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3845,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 2199,
+    "mean": 0.001,
+    "max": 0.004
+   }
+  ]
+ },
+ "toony:otter+jaw": {
+  "pieces": 26,
+  "ms": 1693,
+  "warnings": [
+   "2 high-stretch pieces were split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.108,
+   "foam": 0.096,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Pale muzzle",
+    "group": "fur",
+    "area": 1612,
+    "mean": 0.002,
+    "max": 0.004
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 4210,
+    "mean": 0.036,
+    "max": 0.096
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 3933,
+    "mean": 0.02,
+    "max": 0.07
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "fur",
+    "area": 17960,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "fur",
+    "area": 16777,
+    "mean": 0.014,
+    "max": 0.041
+   },
+   {
+    "name": "Cheek · Pale muzzle",
+    "group": "fur",
+    "area": 6376,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 30297,
+    "mean": 0.042,
+    "max": 0.108
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 31300,
+    "mean": 0.017,
+    "max": 0.043
+   },
+   {
+    "name": "Head top strip · Pale muzzle",
+    "group": "fur",
+    "area": 2820,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 10681,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Brow · Pale muzzle",
+    "group": "fur",
+    "area": 996,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2360,
+    "mean": 0.008,
+    "max": 0.021
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 31399,
+    "mean": 0.016,
+    "max": 0.042
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3909,
+    "mean": 0.024,
+    "max": 0.064
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3460,
+    "mean": 0.02,
+    "max": 0.068
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 10642,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 19208,
+    "mean": 0.014,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 18118,
+    "mean": 0.009,
+    "max": 0.027
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 27222,
+    "mean": 0.037,
+    "max": 0.096
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 3029,
+    "mean": 0.023,
+    "max": 0.084
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 2203,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3845,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 2199,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2885,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 3126,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1050,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:rabbit": {
+  "pieces": 22,
+  "ms": 1260,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.089,
+   "foam": 0.117,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 658,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 1838,
+    "mean": 0.025,
+    "max": 0.089
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 522,
+    "mean": 0.018,
+    "max": 0.051
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 627,
+    "mean": 0.005,
+    "max": 0.015
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 2839,
+    "mean": 0.025,
+    "max": 0.061
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 22825,
+    "mean": 0.031,
+    "max": 0.086
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 7060,
+    "mean": 0.004,
+    "max": 0.009
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29223,
+    "mean": 0.035,
+    "max": 0.089
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 33071,
+    "mean": 0.023,
+    "max": 0.064
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 14668,
+    "mean": 0.006,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 631,
+    "mean": 0.007,
+    "max": 0.024
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 30161,
+    "mean": 0.023,
+    "max": 0.065
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 2009,
+    "mean": 0.023,
+    "max": 0.062
+   },
+   {
+    "name": "Lower jaw · upper",
+    "group": "foam",
+    "area": 788,
+    "mean": 0.015,
+    "max": 0.042
+   },
+   {
+    "name": "Lower jaw · lower",
+    "group": "foam",
+    "area": 2309,
+    "mean": 0.018,
+    "max": 0.043
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13464,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 26684,
+    "mean": 0.047,
+    "max": 0.117
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26454,
+    "mean": 0.032,
+    "max": 0.082
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 18478,
+    "mean": 0.003,
+    "max": 0.014
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 15426,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 7347,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 15357,
+    "mean": 0.001,
+    "max": 0.002
+   }
+  ]
+ },
+ "toony:rabbit+jaw": {
+  "pieces": 25,
+  "ms": 1255,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.089,
+   "foam": 0.117,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 658,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 1838,
+    "mean": 0.025,
+    "max": 0.089
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 522,
+    "mean": 0.018,
+    "max": 0.051
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 627,
+    "mean": 0.005,
+    "max": 0.015
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 2839,
+    "mean": 0.025,
+    "max": 0.061
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 22825,
+    "mean": 0.031,
+    "max": 0.086
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 7060,
+    "mean": 0.004,
+    "max": 0.009
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29223,
+    "mean": 0.035,
+    "max": 0.089
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 33071,
+    "mean": 0.023,
+    "max": 0.064
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 14668,
+    "mean": 0.006,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 631,
+    "mean": 0.007,
+    "max": 0.024
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 30161,
+    "mean": 0.023,
+    "max": 0.065
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 2009,
+    "mean": 0.023,
+    "max": 0.062
+   },
+   {
+    "name": "Lower jaw · upper",
+    "group": "foam",
+    "area": 788,
+    "mean": 0.015,
+    "max": 0.042
+   },
+   {
+    "name": "Lower jaw · lower",
+    "group": "foam",
+    "area": 2309,
+    "mean": 0.018,
+    "max": 0.043
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13464,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 26684,
+    "mean": 0.047,
+    "max": 0.117
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26454,
+    "mean": 0.032,
+    "max": 0.082
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 18478,
+    "mean": 0.003,
+    "max": 0.014
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 15426,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 7347,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 15357,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 1644,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 1865,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1117,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:raccoon": {
+  "pieces": 34,
+  "ms": 1418,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.093,
+   "foam": 0.088,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 232,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 232,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top · Nose stripe",
+    "group": "fur",
+    "area": 524,
+    "mean": 0.002,
+    "max": 0.011
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (1)",
+    "group": "fur",
+    "area": 684,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (2)",
+    "group": "fur",
+    "area": 683,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 809,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Muzzle side · Bandit mask",
+    "group": "fur",
+    "area": 725,
+    "mean": 0.002,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 2852,
+    "mean": 0.025,
+    "max": 0.089
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 609,
+    "mean": 0,
+    "max": 0.002
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 3867,
+    "mean": 0.018,
+    "max": 0.049
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 31883,
+    "mean": 0.032,
+    "max": 0.093
+   },
+   {
+    "name": "Cheek · Bandit mask",
+    "group": "fur",
+    "area": 6017,
+    "mean": 0.006,
+    "max": 0.014
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 31069,
+    "mean": 0.034,
+    "max": 0.086
+   },
+   {
+    "name": "Head top strip (1)",
+    "group": "fur",
+    "area": 228,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Head top strip (2)",
+    "group": "fur",
+    "area": 18358,
+    "mean": 0.009,
+    "max": 0.029
+   },
+   {
+    "name": "Head top strip (3)",
+    "group": "fur",
+    "area": 228,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Head top strip · Nose stripe",
+    "group": "fur",
+    "area": 4191,
+    "mean": 0.004,
+    "max": 0.014
+   },
+   {
+    "name": "Head top strip · Bandit mask (1)",
+    "group": "fur",
+    "area": 944,
+    "mean": 0,
+    "max": 0.002
+   },
+   {
+    "name": "Head top strip · Bandit mask (2)",
+    "group": "fur",
+    "area": 944,
+    "mean": 0.002,
+    "max": 0.013
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 9048,
+    "mean": 0.007,
+    "max": 0.018
+   },
+   {
+    "name": "Brow · Bandit mask",
+    "group": "fur",
+    "area": 3582,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2600,
+    "mean": 0.017,
+    "max": 0.043
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 22509,
+    "mean": 0.011,
+    "max": 0.028
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3934,
+    "mean": 0.027,
+    "max": 0.079
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3901,
+    "mean": 0.018,
+    "max": 0.04
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11444,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Cheek · front",
+    "group": "foam",
+    "area": 10172,
+    "mean": 0.014,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek · back",
+    "group": "foam",
+    "area": 24009,
+    "mean": 0.018,
+    "max": 0.058
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 28221,
+    "mean": 0.035,
+    "max": 0.088
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5830,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Ear back · White ear rims",
+    "group": "fur",
+    "area": 650,
+    "mean": 0.018,
+    "max": 0.034
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5256,
+    "mean": 0.002,
+    "max": 0.012
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4583,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5236,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "toony:raccoon+jaw": {
+  "pieces": 37,
+  "ms": 1401,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.093,
+   "foam": 0.088,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 232,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 232,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top · Nose stripe",
+    "group": "fur",
+    "area": 524,
+    "mean": 0.002,
+    "max": 0.011
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (1)",
+    "group": "fur",
+    "area": 684,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (2)",
+    "group": "fur",
+    "area": 683,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 809,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Muzzle side · Bandit mask",
+    "group": "fur",
+    "area": 725,
+    "mean": 0.002,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 2852,
+    "mean": 0.025,
+    "max": 0.089
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 609,
+    "mean": 0,
+    "max": 0.002
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 3867,
+    "mean": 0.018,
+    "max": 0.049
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 31883,
+    "mean": 0.032,
+    "max": 0.093
+   },
+   {
+    "name": "Cheek · Bandit mask",
+    "group": "fur",
+    "area": 6017,
+    "mean": 0.006,
+    "max": 0.014
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 31069,
+    "mean": 0.034,
+    "max": 0.086
+   },
+   {
+    "name": "Head top strip (1)",
+    "group": "fur",
+    "area": 228,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Head top strip (2)",
+    "group": "fur",
+    "area": 18358,
+    "mean": 0.009,
+    "max": 0.029
+   },
+   {
+    "name": "Head top strip (3)",
+    "group": "fur",
+    "area": 228,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Head top strip · Nose stripe",
+    "group": "fur",
+    "area": 4191,
+    "mean": 0.004,
+    "max": 0.014
+   },
+   {
+    "name": "Head top strip · Bandit mask (1)",
+    "group": "fur",
+    "area": 944,
+    "mean": 0,
+    "max": 0.002
+   },
+   {
+    "name": "Head top strip · Bandit mask (2)",
+    "group": "fur",
+    "area": 944,
+    "mean": 0.002,
+    "max": 0.013
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 9048,
+    "mean": 0.007,
+    "max": 0.018
+   },
+   {
+    "name": "Brow · Bandit mask",
+    "group": "fur",
+    "area": 3582,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2600,
+    "mean": 0.017,
+    "max": 0.043
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 22509,
+    "mean": 0.011,
+    "max": 0.028
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3934,
+    "mean": 0.027,
+    "max": 0.079
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3901,
+    "mean": 0.018,
+    "max": 0.04
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11444,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Cheek · front",
+    "group": "foam",
+    "area": 10172,
+    "mean": 0.014,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek · back",
+    "group": "foam",
+    "area": 24009,
+    "mean": 0.018,
+    "max": 0.058
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 28221,
+    "mean": 0.035,
+    "max": 0.088
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5830,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Ear back · White ear rims",
+    "group": "fur",
+    "area": 650,
+    "mean": 0.018,
+    "max": 0.034
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5256,
+    "mean": 0.002,
+    "max": 0.012
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4583,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5236,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2851,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 3486,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 952,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "toony:wolf": {
+  "pieces": 22,
+  "ms": 1441,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.096,
+   "foam": 0.088,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 4644,
+    "mean": 0.011,
+    "max": 0.039
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 6457,
+    "mean": 0.024,
+    "max": 0.083
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 728,
+    "mean": 0.03,
+    "max": 0.09
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 975,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 6464,
+    "mean": 0.012,
+    "max": 0.041
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 29861,
+    "mean": 0.034,
+    "max": 0.096
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 9075,
+    "mean": 0.007,
+    "max": 0.016
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32180,
+    "mean": 0.035,
+    "max": 0.086
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 25834,
+    "mean": 0.011,
+    "max": 0.03
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12195,
+    "mean": 0.007,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 5026,
+    "mean": 0.014,
+    "max": 0.045
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 23464,
+    "mean": 0.011,
+    "max": 0.029
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6657,
+    "mean": 0.029,
+    "max": 0.083
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 6478,
+    "mean": 0.013,
+    "max": 0.044
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11119,
+    "mean": 0.007,
+    "max": 0.023
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 19613,
+    "mean": 0.012,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 15663,
+    "mean": 0.023,
+    "max": 0.071
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29307,
+    "mean": 0.036,
+    "max": 0.088
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8626,
+    "mean": 0.009,
+    "max": 0.052
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6596,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4648,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6588,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "toony:wolf+jaw": {
+  "pieces": 25,
+  "ms": 1451,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat."
+  ],
+  "worstStretch": {
+   "fur": 0.096,
+   "foam": 0.088,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 4644,
+    "mean": 0.011,
+    "max": 0.039
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 6457,
+    "mean": 0.024,
+    "max": 0.083
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 728,
+    "mean": 0.03,
+    "max": 0.09
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 975,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 6464,
+    "mean": 0.012,
+    "max": 0.041
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 29861,
+    "mean": 0.034,
+    "max": 0.096
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 9075,
+    "mean": 0.007,
+    "max": 0.016
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32180,
+    "mean": 0.035,
+    "max": 0.086
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 25834,
+    "mean": 0.011,
+    "max": 0.03
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12195,
+    "mean": 0.007,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 5026,
+    "mean": 0.014,
+    "max": 0.045
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 23464,
+    "mean": 0.011,
+    "max": 0.029
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6657,
+    "mean": 0.029,
+    "max": 0.083
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 6478,
+    "mean": 0.013,
+    "max": 0.044
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11119,
+    "mean": 0.007,
+    "max": 0.023
+   },
+   {
+    "name": "Cheek · upper",
+    "group": "foam",
+    "area": 19613,
+    "mean": 0.012,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek · lower",
+    "group": "foam",
+    "area": 15663,
+    "mean": 0.023,
+    "max": 0.071
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29307,
+    "mean": 0.036,
+    "max": 0.088
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8626,
+    "mean": 0.009,
+    "max": 0.052
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6596,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 4648,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6588,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 5016,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 6033,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 974,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:base": {
+  "pieces": 20,
+  "ms": 1233,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.106,
+   "foam": 0.095,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 4241,
+    "mean": 0.003,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 8081,
+    "mean": 0.029,
+    "max": 0.068
+   },
+   {
+    "name": "Muzzle side · Lower face",
+    "group": "fur",
+    "area": 1659,
+    "mean": 0.025,
+    "max": 0.106
+   },
+   {
+    "name": "Lower jaw · Lower face",
+    "group": "fur",
+    "area": 5467,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 32079,
+    "mean": 0.016,
+    "max": 0.052
+   },
+   {
+    "name": "Cheek · Lower face",
+    "group": "fur",
+    "area": 11070,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 34324,
+    "mean": 0.038,
+    "max": 0.095
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19345,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13113,
+    "mean": 0.011,
+    "max": 0.035
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4479,
+    "mean": 0.011,
+    "max": 0.036
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 17794,
+    "mean": 0.006,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 8589,
+    "mean": 0.035,
+    "max": 0.092
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 4779,
+    "mean": 0.01,
+    "max": 0.033
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11999,
+    "mean": 0.011,
+    "max": 0.035
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 39795,
+    "mean": 0.025,
+    "max": 0.061
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 31181,
+    "mean": 0.037,
+    "max": 0.095
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11220,
+    "mean": 0.01,
+    "max": 0.051
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9062,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5214,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9038,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "realistic:base+jaw": {
+  "pieces": 23,
+  "ms": 1244,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.106,
+   "foam": 0.095,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 4241,
+    "mean": 0.003,
+    "max": 0.013
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 8081,
+    "mean": 0.029,
+    "max": 0.068
+   },
+   {
+    "name": "Muzzle side · Lower face",
+    "group": "fur",
+    "area": 1659,
+    "mean": 0.025,
+    "max": 0.106
+   },
+   {
+    "name": "Lower jaw · Lower face",
+    "group": "fur",
+    "area": 5467,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 32079,
+    "mean": 0.016,
+    "max": 0.052
+   },
+   {
+    "name": "Cheek · Lower face",
+    "group": "fur",
+    "area": 11070,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 34324,
+    "mean": 0.038,
+    "max": 0.095
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19345,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13113,
+    "mean": 0.011,
+    "max": 0.035
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4479,
+    "mean": 0.011,
+    "max": 0.036
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 17794,
+    "mean": 0.006,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 8589,
+    "mean": 0.035,
+    "max": 0.092
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 4779,
+    "mean": 0.01,
+    "max": 0.033
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11999,
+    "mean": 0.011,
+    "max": 0.035
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 39795,
+    "mean": 0.025,
+    "max": 0.061
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 31181,
+    "mean": 0.037,
+    "max": 0.095
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11220,
+    "mean": 0.01,
+    "max": 0.051
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9062,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5214,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9038,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 4036,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 4677,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1011,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:bear": {
+  "pieces": 23,
+  "ms": 1303,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.108,
+   "foam": 0.108,
+   "template": 0.005
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Tan muzzle",
+    "group": "fur",
+    "area": 2444,
+    "mean": 0.003,
+    "max": 0.008
+   },
+   {
+    "name": "Muzzle side · Tan muzzle",
+    "group": "fur",
+    "area": 7568,
+    "mean": 0.021,
+    "max": 0.063
+   },
+   {
+    "name": "Lower jaw · Tan muzzle",
+    "group": "fur",
+    "area": 2735,
+    "mean": 0.007,
+    "max": 0.017
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 41442,
+    "mean": 0.038,
+    "max": 0.086
+   },
+   {
+    "name": "Cheek · Tan muzzle (1)",
+    "group": "fur",
+    "area": 631,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Cheek · Tan muzzle (2)",
+    "group": "fur",
+    "area": 2920,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 45275,
+    "mean": 0.045,
+    "max": 0.108
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 21161,
+    "mean": 0.007,
+    "max": 0.021
+   },
+   {
+    "name": "Head top strip · Tan muzzle",
+    "group": "fur",
+    "area": 488,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow (1)",
+    "group": "fur",
+    "area": 11886,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Brow (2)",
+    "group": "fur",
+    "area": 174,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow · Tan muzzle",
+    "group": "fur",
+    "area": 743,
+    "mean": 0.004,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3120,
+    "mean": 0.009,
+    "max": 0.04
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 20242,
+    "mean": 0.007,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6906,
+    "mean": 0.02,
+    "max": 0.05
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2361,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11983,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 41196,
+    "mean": 0.037,
+    "max": 0.089
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 41495,
+    "mean": 0.045,
+    "max": 0.108
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6119,
+    "mean": 0.015,
+    "max": 0.048
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5098,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 2774,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5078,
+    "mean": 0.002,
+    "max": 0.005
+   }
+  ]
+ },
+ "realistic:bear+jaw": {
+  "pieces": 26,
+  "ms": 1309,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.108,
+   "foam": 0.108,
+   "template": 0.005
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Tan muzzle",
+    "group": "fur",
+    "area": 2444,
+    "mean": 0.003,
+    "max": 0.008
+   },
+   {
+    "name": "Muzzle side · Tan muzzle",
+    "group": "fur",
+    "area": 7568,
+    "mean": 0.021,
+    "max": 0.063
+   },
+   {
+    "name": "Lower jaw · Tan muzzle",
+    "group": "fur",
+    "area": 2735,
+    "mean": 0.007,
+    "max": 0.017
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 41442,
+    "mean": 0.038,
+    "max": 0.086
+   },
+   {
+    "name": "Cheek · Tan muzzle (1)",
+    "group": "fur",
+    "area": 631,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Cheek · Tan muzzle (2)",
+    "group": "fur",
+    "area": 2920,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 45275,
+    "mean": 0.045,
+    "max": 0.108
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 21161,
+    "mean": 0.007,
+    "max": 0.021
+   },
+   {
+    "name": "Head top strip · Tan muzzle",
+    "group": "fur",
+    "area": 488,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow (1)",
+    "group": "fur",
+    "area": 11886,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Brow (2)",
+    "group": "fur",
+    "area": 174,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Brow · Tan muzzle",
+    "group": "fur",
+    "area": 743,
+    "mean": 0.004,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3120,
+    "mean": 0.009,
+    "max": 0.04
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 20242,
+    "mean": 0.007,
+    "max": 0.023
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6906,
+    "mean": 0.02,
+    "max": 0.05
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2361,
+    "mean": 0.006,
+    "max": 0.015
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11983,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 41196,
+    "mean": 0.037,
+    "max": 0.089
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 41495,
+    "mean": 0.045,
+    "max": 0.108
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6119,
+    "mean": 0.015,
+    "max": 0.048
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5098,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 2774,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5078,
+    "mean": 0.002,
+    "max": 0.005
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 1810,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 2040,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 944,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:cat": {
+  "pieces": 24,
+  "ms": 1199,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.098,
+   "foam": 0.087,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · White muzzle",
+    "group": "fur",
+    "area": 613,
+    "mean": 0.003,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side · White muzzle",
+    "group": "fur",
+    "area": 3810,
+    "mean": 0.024,
+    "max": 0.066
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 464,
+    "mean": 0.014,
+    "max": 0.06
+   },
+   {
+    "name": "Lower jaw · White muzzle",
+    "group": "fur",
+    "area": 506,
+    "mean": 0.006,
+    "max": 0.026
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 1519,
+    "mean": 0.006,
+    "max": 0.012
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 33729,
+    "mean": 0.026,
+    "max": 0.072
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 5609,
+    "mean": 0.005,
+    "max": 0.011
+   },
+   {
+    "name": "Cheek · White muzzle",
+    "group": "fur",
+    "area": 1815,
+    "mean": 0.006,
+    "max": 0.028
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 33191,
+    "mean": 0.036,
+    "max": 0.086
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 18798,
+    "mean": 0.008,
+    "max": 0.026
+   },
+   {
+    "name": "Head top strip · White muzzle",
+    "group": "fur",
+    "area": 1759,
+    "mean": 0.035,
+    "max": 0.098
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13737,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Brow · White muzzle",
+    "group": "fur",
+    "area": 1196,
+    "mean": 0.016,
+    "max": 0.072
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 739,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18905,
+    "mean": 0.011,
+    "max": 0.053
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3559,
+    "mean": 0.017,
+    "max": 0.046
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 1711,
+    "mean": 0.008,
+    "max": 0.027
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13691,
+    "mean": 0.011,
+    "max": 0.029
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 37397,
+    "mean": 0.026,
+    "max": 0.074
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 30233,
+    "mean": 0.036,
+    "max": 0.087
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 9359,
+    "mean": 0.012,
+    "max": 0.063
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 7294,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 6088,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 7280,
+    "mean": 0.001,
+    "max": 0.004
+   }
+  ]
+ },
+ "realistic:cat+jaw": {
+  "pieces": 27,
+  "ms": 1204,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.098,
+   "foam": 0.087,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · White muzzle",
+    "group": "fur",
+    "area": 613,
+    "mean": 0.003,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side · White muzzle",
+    "group": "fur",
+    "area": 3810,
+    "mean": 0.024,
+    "max": 0.066
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 464,
+    "mean": 0.014,
+    "max": 0.06
+   },
+   {
+    "name": "Lower jaw · White muzzle",
+    "group": "fur",
+    "area": 506,
+    "mean": 0.006,
+    "max": 0.026
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 1519,
+    "mean": 0.006,
+    "max": 0.012
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 33729,
+    "mean": 0.026,
+    "max": 0.072
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 5609,
+    "mean": 0.005,
+    "max": 0.011
+   },
+   {
+    "name": "Cheek · White muzzle",
+    "group": "fur",
+    "area": 1815,
+    "mean": 0.006,
+    "max": 0.028
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 33191,
+    "mean": 0.036,
+    "max": 0.086
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 18798,
+    "mean": 0.008,
+    "max": 0.026
+   },
+   {
+    "name": "Head top strip · White muzzle",
+    "group": "fur",
+    "area": 1759,
+    "mean": 0.035,
+    "max": 0.098
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13737,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Brow · White muzzle",
+    "group": "fur",
+    "area": 1196,
+    "mean": 0.016,
+    "max": 0.072
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 739,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18905,
+    "mean": 0.011,
+    "max": 0.053
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 3559,
+    "mean": 0.017,
+    "max": 0.046
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 1711,
+    "mean": 0.008,
+    "max": 0.027
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13691,
+    "mean": 0.011,
+    "max": 0.029
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 37397,
+    "mean": 0.026,
+    "max": 0.074
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 30233,
+    "mean": 0.036,
+    "max": 0.087
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 9359,
+    "mean": 0.012,
+    "max": 0.063
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 7294,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 6088,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 7280,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 1622,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 1713,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 882,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:deer": {
+  "pieces": 22,
+  "ms": 1204,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.09,
+   "foam": 0.086,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 5051,
+    "mean": 0.011,
+    "max": 0.044
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 8035,
+    "mean": 0.025,
+    "max": 0.081
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 281,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 2379,
+    "mean": 0.004,
+    "max": 0.009
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 5689,
+    "mean": 0.013,
+    "max": 0.042
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 28238,
+    "mean": 0.018,
+    "max": 0.05
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 6101,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32067,
+    "mean": 0.036,
+    "max": 0.09
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 32020,
+    "mean": 0.014,
+    "max": 0.039
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13943,
+    "mean": 0.012,
+    "max": 0.04
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4999,
+    "mean": 0.012,
+    "max": 0.039
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 29260,
+    "mean": 0.013,
+    "max": 0.034
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 7485,
+    "mean": 0.025,
+    "max": 0.082
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 7000,
+    "mean": 0.018,
+    "max": 0.055
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12620,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 31531,
+    "mean": 0.018,
+    "max": 0.047
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29116,
+    "mean": 0.034,
+    "max": 0.086
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11391,
+    "mean": 0.003,
+    "max": 0.012
+   },
+   {
+    "name": "Ear back · Dark ear tips",
+    "group": "fur",
+    "area": 736,
+    "mean": 0.022,
+    "max": 0.047
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9331,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3928,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9312,
+    "mean": 0.001,
+    "max": 0.002
+   }
+  ]
+ },
+ "realistic:deer+jaw": {
+  "pieces": 25,
+  "ms": 1239,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.09,
+   "foam": 0.086,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 5051,
+    "mean": 0.011,
+    "max": 0.044
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 8035,
+    "mean": 0.025,
+    "max": 0.081
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 281,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 2379,
+    "mean": 0.004,
+    "max": 0.009
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 5689,
+    "mean": 0.013,
+    "max": 0.042
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 28238,
+    "mean": 0.018,
+    "max": 0.05
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 6101,
+    "mean": 0.002,
+    "max": 0.006
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32067,
+    "mean": 0.036,
+    "max": 0.09
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 32020,
+    "mean": 0.014,
+    "max": 0.039
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13943,
+    "mean": 0.012,
+    "max": 0.04
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4999,
+    "mean": 0.012,
+    "max": 0.039
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 29260,
+    "mean": 0.013,
+    "max": 0.034
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 7485,
+    "mean": 0.025,
+    "max": 0.082
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 7000,
+    "mean": 0.018,
+    "max": 0.055
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12620,
+    "mean": 0.013,
+    "max": 0.038
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 31531,
+    "mean": 0.018,
+    "max": 0.047
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29116,
+    "mean": 0.034,
+    "max": 0.086
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 11391,
+    "mean": 0.003,
+    "max": 0.012
+   },
+   {
+    "name": "Ear back · Dark ear tips",
+    "group": "fur",
+    "area": 736,
+    "mean": 0.022,
+    "max": 0.047
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 9331,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3928,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9312,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 4889,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 6302,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1080,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:dragon": {
+  "pieces": 22,
+  "ms": 1451,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat.",
+   "Brow (fur) needs up to 18% stretch to fit; consider adding a dart or a marking seam."
+  ],
+  "worstStretch": {
+   "fur": 0.184,
+   "foam": 0.087,
+   "template": 0.001
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 11277,
+    "mean": 0.004,
+    "max": 0.021
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 12959,
+    "mean": 0.022,
+    "max": 0.077
+   },
+   {
+    "name": "Muzzle side · Belly scales",
+    "group": "fur",
+    "area": 651,
+    "mean": 0.009,
+    "max": 0.068
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 804,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Lower jaw · Belly scales",
+    "group": "fur",
+    "area": 12905,
+    "mean": 0.014,
+    "max": 0.066
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 30584,
+    "mean": 0.009,
+    "max": 0.024
+   },
+   {
+    "name": "Cheek · Belly scales",
+    "group": "fur",
+    "area": 10961,
+    "mean": 0.01,
+    "max": 0.026
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29406,
+    "mean": 0.031,
+    "max": 0.08
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 27562,
+    "mean": 0.011,
+    "max": 0.029
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 14386,
+    "mean": 0.033,
+    "max": 0.184
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 10899,
+    "mean": 0.005,
+    "max": 0.031
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 25279,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 11934,
+    "mean": 0.023,
+    "max": 0.083
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 11879,
+    "mean": 0.013,
+    "max": 0.072
+   },
+   {
+    "name": "Brow · front",
+    "group": "foam",
+    "area": 2257,
+    "mean": 0.022,
+    "max": 0.077
+   },
+   {
+    "name": "Brow · back",
+    "group": "foam",
+    "area": 10851,
+    "mean": 0.014,
+    "max": 0.064
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 38211,
+    "mean": 0.032,
+    "max": 0.087
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26710,
+    "mean": 0.032,
+    "max": 0.082
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6950,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5539,
+    "mean": 0.001,
+    "max": 0.001
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 2858,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5534,
+    "mean": 0.001,
+    "max": 0.001
+   }
+  ]
+ },
+ "realistic:dragon+jaw": {
+  "pieces": 25,
+  "ms": 1464,
+  "warnings": [
+   "1 high-stretch piece was split into smaller pieces to lie flat.",
+   "Brow (fur) needs up to 18% stretch to fit; consider adding a dart or a marking seam."
+  ],
+  "worstStretch": {
+   "fur": 0.184,
+   "foam": 0.087,
+   "template": 0.001
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 11277,
+    "mean": 0.004,
+    "max": 0.021
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 12959,
+    "mean": 0.022,
+    "max": 0.077
+   },
+   {
+    "name": "Muzzle side · Belly scales",
+    "group": "fur",
+    "area": 651,
+    "mean": 0.009,
+    "max": 0.068
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 804,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Lower jaw · Belly scales",
+    "group": "fur",
+    "area": 12905,
+    "mean": 0.014,
+    "max": 0.066
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 30584,
+    "mean": 0.009,
+    "max": 0.024
+   },
+   {
+    "name": "Cheek · Belly scales",
+    "group": "fur",
+    "area": 10961,
+    "mean": 0.01,
+    "max": 0.026
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 29406,
+    "mean": 0.031,
+    "max": 0.08
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 27562,
+    "mean": 0.011,
+    "max": 0.029
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 14386,
+    "mean": 0.033,
+    "max": 0.184
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 10899,
+    "mean": 0.005,
+    "max": 0.031
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 25279,
+    "mean": 0.01,
+    "max": 0.028
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 11934,
+    "mean": 0.023,
+    "max": 0.083
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 11879,
+    "mean": 0.013,
+    "max": 0.072
+   },
+   {
+    "name": "Brow · front",
+    "group": "foam",
+    "area": 2257,
+    "mean": 0.022,
+    "max": 0.077
+   },
+   {
+    "name": "Brow · back",
+    "group": "foam",
+    "area": 10851,
+    "mean": 0.014,
+    "max": 0.064
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 38211,
+    "mean": 0.032,
+    "max": 0.087
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 26710,
+    "mean": 0.032,
+    "max": 0.082
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 6950,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5539,
+    "mean": 0.001,
+    "max": 0.001
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 2858,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5534,
+    "mean": 0.001,
+    "max": 0.001
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 9019,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 10840,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 962,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:ferret": {
+  "pieces": 26,
+  "ms": 1145,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.095,
+   "foam": 0.095,
+   "template": 0.007
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Cream muzzle (1)",
+    "group": "fur",
+    "area": 816,
+    "mean": 0.007,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle top · Cream muzzle (2)",
+    "group": "fur",
+    "area": 816,
+    "mean": 0.007,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 600,
+    "mean": 0.003,
+    "max": 0.014
+   },
+   {
+    "name": "Muzzle side · Cream muzzle",
+    "group": "fur",
+    "area": 5466,
+    "mean": 0.031,
+    "max": 0.095
+   },
+   {
+    "name": "Lower jaw · Cream muzzle",
+    "group": "fur",
+    "area": 3630,
+    "mean": 0.019,
+    "max": 0.048
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 26539,
+    "mean": 0.014,
+    "max": 0.041
+   },
+   {
+    "name": "Cheek · Cream muzzle (1)",
+    "group": "fur",
+    "area": 202,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Cheek · Cream muzzle (2)",
+    "group": "fur",
+    "area": 2093,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Cheek · Cream cheeks",
+    "group": "fur",
+    "area": 6754,
+    "mean": 0.003,
+    "max": 0.011
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 30366,
+    "mean": 0.037,
+    "max": 0.093
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 13566,
+    "mean": 0.004,
+    "max": 0.014
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6573,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13603,
+    "mean": 0.008,
+    "max": 0.021
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 587,
+    "mean": 0.003,
+    "max": 0.006
+   },
+   {
+    "name": "Brow · Cream muzzle",
+    "group": "fur",
+    "area": 747,
+    "mean": 0.004,
+    "max": 0.007
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2359,
+    "mean": 0.019,
+    "max": 0.053
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18453,
+    "mean": 0.005,
+    "max": 0.015
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 4738,
+    "mean": 0.029,
+    "max": 0.093
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3206,
+    "mean": 0.018,
+    "max": 0.049
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13429,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 32305,
+    "mean": 0.017,
+    "max": 0.044
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 27464,
+    "mean": 0.038,
+    "max": 0.095
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5777,
+    "mean": 0.02,
+    "max": 0.066
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 4588,
+    "mean": 0.002,
+    "max": 0.008
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5699,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 4570,
+    "mean": 0.002,
+    "max": 0.007
+   }
+  ]
+ },
+ "realistic:ferret+jaw": {
+  "pieces": 29,
+  "ms": 1179,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.095,
+   "foam": 0.095,
+   "template": 0.007
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Cream muzzle (1)",
+    "group": "fur",
+    "area": 816,
+    "mean": 0.007,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle top · Cream muzzle (2)",
+    "group": "fur",
+    "area": 816,
+    "mean": 0.007,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 600,
+    "mean": 0.003,
+    "max": 0.014
+   },
+   {
+    "name": "Muzzle side · Cream muzzle",
+    "group": "fur",
+    "area": 5466,
+    "mean": 0.031,
+    "max": 0.095
+   },
+   {
+    "name": "Lower jaw · Cream muzzle",
+    "group": "fur",
+    "area": 3630,
+    "mean": 0.019,
+    "max": 0.048
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 26539,
+    "mean": 0.014,
+    "max": 0.041
+   },
+   {
+    "name": "Cheek · Cream muzzle (1)",
+    "group": "fur",
+    "area": 202,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Cheek · Cream muzzle (2)",
+    "group": "fur",
+    "area": 2093,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Cheek · Cream cheeks",
+    "group": "fur",
+    "area": 6754,
+    "mean": 0.003,
+    "max": 0.011
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 30366,
+    "mean": 0.037,
+    "max": 0.093
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 13566,
+    "mean": 0.004,
+    "max": 0.014
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6573,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13603,
+    "mean": 0.008,
+    "max": 0.021
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 587,
+    "mean": 0.003,
+    "max": 0.006
+   },
+   {
+    "name": "Brow · Cream muzzle",
+    "group": "fur",
+    "area": 747,
+    "mean": 0.004,
+    "max": 0.007
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2359,
+    "mean": 0.019,
+    "max": 0.053
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18453,
+    "mean": 0.005,
+    "max": 0.015
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 4738,
+    "mean": 0.029,
+    "max": 0.093
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 3206,
+    "mean": 0.018,
+    "max": 0.049
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13429,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 32305,
+    "mean": 0.017,
+    "max": 0.044
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 27464,
+    "mean": 0.038,
+    "max": 0.095
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5777,
+    "mean": 0.02,
+    "max": 0.066
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 4588,
+    "mean": 0.002,
+    "max": 0.008
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5699,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 4570,
+    "mean": 0.002,
+    "max": 0.007
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2428,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 2928,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1002,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:fox": {
+  "pieces": 22,
+  "ms": 1246,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.109,
+   "foam": 0.113,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 5171,
+    "mean": 0.008,
+    "max": 0.038
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 7218,
+    "mean": 0.018,
+    "max": 0.063
+   },
+   {
+    "name": "Muzzle side · White cheeks",
+    "group": "fur",
+    "area": 2287,
+    "mean": 0.018,
+    "max": 0.06
+   },
+   {
+    "name": "Lower jaw · White cheeks",
+    "group": "fur",
+    "area": 5182,
+    "mean": 0.007,
+    "max": 0.028
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 29444,
+    "mean": 0.016,
+    "max": 0.064
+   },
+   {
+    "name": "Cheek · White cheeks",
+    "group": "fur",
+    "area": 14591,
+    "mean": 0.007,
+    "max": 0.022
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 36839,
+    "mean": 0.045,
+    "max": 0.109
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19350,
+    "mean": 0.006,
+    "max": 0.02
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13122,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4975,
+    "mean": 0.01,
+    "max": 0.038
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 17760,
+    "mean": 0.005,
+    "max": 0.015
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 7991,
+    "mean": 0.027,
+    "max": 0.087
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 4437,
+    "mean": 0.007,
+    "max": 0.028
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11942,
+    "mean": 0.012,
+    "max": 0.048
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 40203,
+    "mean": 0.036,
+    "max": 0.113
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 33568,
+    "mean": 0.04,
+    "max": 0.098
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 10899,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Ear back · Black ear tips",
+    "group": "fur",
+    "area": 1156,
+    "mean": 0.022,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 8468,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Inner ear · Black ear tips",
+    "group": "fur",
+    "area": 769,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3596,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9238,
+    "mean": 0.001,
+    "max": 0.002
+   }
+  ]
+ },
+ "realistic:fox+jaw": {
+  "pieces": 25,
+  "ms": 1231,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.109,
+   "foam": 0.113,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 5171,
+    "mean": 0.008,
+    "max": 0.038
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 7218,
+    "mean": 0.018,
+    "max": 0.063
+   },
+   {
+    "name": "Muzzle side · White cheeks",
+    "group": "fur",
+    "area": 2287,
+    "mean": 0.018,
+    "max": 0.06
+   },
+   {
+    "name": "Lower jaw · White cheeks",
+    "group": "fur",
+    "area": 5182,
+    "mean": 0.007,
+    "max": 0.028
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 29444,
+    "mean": 0.016,
+    "max": 0.064
+   },
+   {
+    "name": "Cheek · White cheeks",
+    "group": "fur",
+    "area": 14591,
+    "mean": 0.007,
+    "max": 0.022
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 36839,
+    "mean": 0.045,
+    "max": 0.109
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19350,
+    "mean": 0.006,
+    "max": 0.02
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13122,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4975,
+    "mean": 0.01,
+    "max": 0.038
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 17760,
+    "mean": 0.005,
+    "max": 0.015
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 7991,
+    "mean": 0.027,
+    "max": 0.087
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 4437,
+    "mean": 0.007,
+    "max": 0.028
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 11942,
+    "mean": 0.012,
+    "max": 0.048
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 40203,
+    "mean": 0.036,
+    "max": 0.113
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 33568,
+    "mean": 0.04,
+    "max": 0.098
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 10899,
+    "mean": 0.003,
+    "max": 0.009
+   },
+   {
+    "name": "Ear back · Black ear tips",
+    "group": "fur",
+    "area": 1156,
+    "mean": 0.022,
+    "max": 0.06
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 8468,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Inner ear · Black ear tips",
+    "group": "fur",
+    "area": 769,
+    "mean": 0.004,
+    "max": 0.011
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3596,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 9238,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 3935,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 4644,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 927,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:husky": {
+  "pieces": 24,
+  "ms": 1292,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.112,
+   "foam": 0.099,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 1722,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 1722,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 1254,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 6819,
+    "mean": 0.024,
+    "max": 0.076
+   },
+   {
+    "name": "Muzzle side · White mask",
+    "group": "fur",
+    "area": 3101,
+    "mean": 0.022,
+    "max": 0.089
+   },
+   {
+    "name": "Lower jaw · White mask",
+    "group": "fur",
+    "area": 5997,
+    "mean": 0.012,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 27784,
+    "mean": 0.009,
+    "max": 0.024
+   },
+   {
+    "name": "Cheek · White mask",
+    "group": "fur",
+    "area": 16888,
+    "mean": 0.009,
+    "max": 0.022
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 35662,
+    "mean": 0.045,
+    "max": 0.112
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 12934,
+    "mean": 0.004,
+    "max": 0.013
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6576,
+    "mean": 0.004,
+    "max": 0.013
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12823,
+    "mean": 0.009,
+    "max": 0.028
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 821,
+    "mean": 0.019,
+    "max": 0.05
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4799,
+    "mean": 0.006,
+    "max": 0.034
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18017,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 8695,
+    "mean": 0.033,
+    "max": 0.094
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5217,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12578,
+    "mean": 0.011,
+    "max": 0.037
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 40985,
+    "mean": 0.028,
+    "max": 0.072
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 32343,
+    "mean": 0.039,
+    "max": 0.099
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8443,
+    "mean": 0.009,
+    "max": 0.049
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6610,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3867,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6599,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "realistic:husky+jaw": {
+  "pieces": 27,
+  "ms": 1322,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.112,
+   "foam": 0.099,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 1722,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 1722,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle top · Blaze",
+    "group": "fur",
+    "area": 1254,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 6819,
+    "mean": 0.024,
+    "max": 0.076
+   },
+   {
+    "name": "Muzzle side · White mask",
+    "group": "fur",
+    "area": 3101,
+    "mean": 0.022,
+    "max": 0.089
+   },
+   {
+    "name": "Lower jaw · White mask",
+    "group": "fur",
+    "area": 5997,
+    "mean": 0.012,
+    "max": 0.043
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 27784,
+    "mean": 0.009,
+    "max": 0.024
+   },
+   {
+    "name": "Cheek · White mask",
+    "group": "fur",
+    "area": 16888,
+    "mean": 0.009,
+    "max": 0.022
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 35662,
+    "mean": 0.045,
+    "max": 0.112
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 12934,
+    "mean": 0.004,
+    "max": 0.013
+   },
+   {
+    "name": "Head top strip · Blaze",
+    "group": "fur",
+    "area": 6576,
+    "mean": 0.004,
+    "max": 0.013
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12823,
+    "mean": 0.009,
+    "max": 0.028
+   },
+   {
+    "name": "Brow · Brow spots",
+    "group": "fur",
+    "area": 821,
+    "mean": 0.019,
+    "max": 0.05
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 4799,
+    "mean": 0.006,
+    "max": 0.034
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18017,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 8695,
+    "mean": 0.033,
+    "max": 0.094
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 5217,
+    "mean": 0.011,
+    "max": 0.038
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12578,
+    "mean": 0.011,
+    "max": 0.037
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 40985,
+    "mean": 0.028,
+    "max": 0.072
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 32343,
+    "mean": 0.039,
+    "max": 0.099
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8443,
+    "mean": 0.009,
+    "max": 0.049
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6610,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3867,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6599,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 4432,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 5142,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 971,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:otter": {
+  "pieces": 21,
+  "ms": 1354,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.124,
+   "foam": 0.111,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Pale muzzle",
+    "group": "fur",
+    "area": 2290,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 7829,
+    "mean": 0.047,
+    "max": 0.124
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 2799,
+    "mean": 0.003,
+    "max": 0.008
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 38378,
+    "mean": 0.024,
+    "max": 0.055
+   },
+   {
+    "name": "Cheek · Pale muzzle",
+    "group": "fur",
+    "area": 7396,
+    "mean": 0.004,
+    "max": 0.017
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 34141,
+    "mean": 0.042,
+    "max": 0.11
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 21127,
+    "mean": 0.008,
+    "max": 0.027
+   },
+   {
+    "name": "Head top strip · Pale muzzle",
+    "group": "fur",
+    "area": 2346,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12965,
+    "mean": 0.007,
+    "max": 0.021
+   },
+   {
+    "name": "Brow · Pale muzzle",
+    "group": "fur",
+    "area": 1642,
+    "mean": 0.006,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2733,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 21852,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6637,
+    "mean": 0.035,
+    "max": 0.099
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2531,
+    "mean": 0.005,
+    "max": 0.017
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13612,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 41920,
+    "mean": 0.032,
+    "max": 0.069
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 30938,
+    "mean": 0.043,
+    "max": 0.111
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 2985,
+    "mean": 0.023,
+    "max": 0.081
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 2186,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3022,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 2183,
+    "mean": 0.001,
+    "max": 0.004
+   }
+  ]
+ },
+ "realistic:otter+jaw": {
+  "pieces": 24,
+  "ms": 1364,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.124,
+   "foam": 0.111,
+   "template": 0.004
+  },
+  "list": [
+   {
+    "name": "Muzzle top · Pale muzzle",
+    "group": "fur",
+    "area": 2290,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 7829,
+    "mean": 0.047,
+    "max": 0.124
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 2799,
+    "mean": 0.003,
+    "max": 0.008
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 38378,
+    "mean": 0.024,
+    "max": 0.055
+   },
+   {
+    "name": "Cheek · Pale muzzle",
+    "group": "fur",
+    "area": 7396,
+    "mean": 0.004,
+    "max": 0.017
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 34141,
+    "mean": 0.042,
+    "max": 0.11
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 21127,
+    "mean": 0.008,
+    "max": 0.027
+   },
+   {
+    "name": "Head top strip · Pale muzzle",
+    "group": "fur",
+    "area": 2346,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 12965,
+    "mean": 0.007,
+    "max": 0.021
+   },
+   {
+    "name": "Brow · Pale muzzle",
+    "group": "fur",
+    "area": 1642,
+    "mean": 0.006,
+    "max": 0.019
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 2733,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 21852,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6637,
+    "mean": 0.035,
+    "max": 0.099
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2531,
+    "mean": 0.005,
+    "max": 0.017
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 13612,
+    "mean": 0.008,
+    "max": 0.022
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 41920,
+    "mean": 0.032,
+    "max": 0.069
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 30938,
+    "mean": 0.043,
+    "max": 0.111
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 2985,
+    "mean": 0.023,
+    "max": 0.081
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 2186,
+    "mean": 0.001,
+    "max": 0.005
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3022,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 2183,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2112,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 2252,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1018,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:rabbit": {
+  "pieces": 21,
+  "ms": 1236,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.087,
+   "foam": 0.088,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 365,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 2852,
+    "mean": 0.017,
+    "max": 0.045
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 712,
+    "mean": 0.009,
+    "max": 0.028
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 133,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 2053,
+    "mean": 0.008,
+    "max": 0.02
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 32646,
+    "mean": 0.025,
+    "max": 0.07
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 9465,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32330,
+    "mean": 0.035,
+    "max": 0.087
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19937,
+    "mean": 0.011,
+    "max": 0.042
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13829,
+    "mean": 0.007,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 372,
+    "mean": 0.004,
+    "max": 0.016
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18354,
+    "mean": 0.01,
+    "max": 0.042
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 2928,
+    "mean": 0.014,
+    "max": 0.046
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 1993,
+    "mean": 0.008,
+    "max": 0.018
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12671,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 38290,
+    "mean": 0.034,
+    "max": 0.088
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29359,
+    "mean": 0.035,
+    "max": 0.088
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 18486,
+    "mean": 0.003,
+    "max": 0.014
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 15433,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5937,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 15364,
+    "mean": 0.001,
+    "max": 0.002
+   }
+  ]
+ },
+ "realistic:rabbit+jaw": {
+  "pieces": 24,
+  "ms": 1220,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.087,
+   "foam": 0.088,
+   "template": 0.002
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 365,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 2852,
+    "mean": 0.017,
+    "max": 0.045
+   },
+   {
+    "name": "Muzzle side · White chin",
+    "group": "fur",
+    "area": 712,
+    "mean": 0.009,
+    "max": 0.028
+   },
+   {
+    "name": "Lower jaw",
+    "group": "fur",
+    "area": 133,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Lower jaw · White chin",
+    "group": "fur",
+    "area": 2053,
+    "mean": 0.008,
+    "max": 0.02
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 32646,
+    "mean": 0.025,
+    "max": 0.07
+   },
+   {
+    "name": "Cheek · White chin",
+    "group": "fur",
+    "area": 9465,
+    "mean": 0.006,
+    "max": 0.017
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 32330,
+    "mean": 0.035,
+    "max": 0.087
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19937,
+    "mean": 0.011,
+    "max": 0.042
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13829,
+    "mean": 0.007,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 372,
+    "mean": 0.004,
+    "max": 0.016
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18354,
+    "mean": 0.01,
+    "max": 0.042
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 2928,
+    "mean": 0.014,
+    "max": 0.046
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 1993,
+    "mean": 0.008,
+    "max": 0.018
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12671,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 38290,
+    "mean": 0.034,
+    "max": 0.088
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 29359,
+    "mean": 0.035,
+    "max": 0.088
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 18486,
+    "mean": 0.003,
+    "max": 0.014
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 15433,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 5937,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 15364,
+    "mean": 0.001,
+    "max": 0.002
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 1294,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 1375,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 1024,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:raccoon": {
+  "pieces": 31,
+  "ms": 1313,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.094,
+   "foam": 0.096,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 549,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 549,
+    "mean": 0.008,
+    "max": 0.024
+   },
+   {
+    "name": "Muzzle top · Nose stripe",
+    "group": "fur",
+    "area": 768,
+    "mean": 0.002,
+    "max": 0.031
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (1)",
+    "group": "fur",
+    "area": 828,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (2)",
+    "group": "fur",
+    "area": 828,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 2976,
+    "mean": 0.018,
+    "max": 0.046
+   },
+   {
+    "name": "Muzzle side · Bandit mask",
+    "group": "fur",
+    "area": 538,
+    "mean": 0.003,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 4331,
+    "mean": 0.032,
+    "max": 0.092
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 3289,
+    "mean": 0.01,
+    "max": 0.03
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 40022,
+    "mean": 0.025,
+    "max": 0.071
+   },
+   {
+    "name": "Cheek · Bandit mask",
+    "group": "fur",
+    "area": 4906,
+    "mean": 0.008,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek · Pale muzzle",
+    "group": "fur",
+    "area": 680,
+    "mean": 0.002,
+    "max": 0.011
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 34415,
+    "mean": 0.037,
+    "max": 0.094
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 12808,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Head top strip · Nose stripe",
+    "group": "fur",
+    "area": 5695,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Head top strip · Bandit mask (1)",
+    "group": "fur",
+    "area": 523,
+    "mean": 0.001,
+    "max": 0.012
+   },
+   {
+    "name": "Head top strip · Bandit mask (2)",
+    "group": "fur",
+    "area": 523,
+    "mean": 0.001,
+    "max": 0.009
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 9955,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Brow · Bandit mask",
+    "group": "fur",
+    "area": 3710,
+    "mean": 0.014,
+    "max": 0.043
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3702,
+    "mean": 0.009,
+    "max": 0.037
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 17848,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6536,
+    "mean": 0.038,
+    "max": 0.093
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2806,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12540,
+    "mean": 0.013,
+    "max": 0.055
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 41833,
+    "mean": 0.027,
+    "max": 0.071
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 31355,
+    "mean": 0.038,
+    "max": 0.096
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5774,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Ear back · White ear rims",
+    "group": "fur",
+    "area": 650,
+    "mean": 0.018,
+    "max": 0.034
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5233,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3561,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5217,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "realistic:raccoon+jaw": {
+  "pieces": 34,
+  "ms": 1306,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.094,
+   "foam": 0.096,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top (1)",
+    "group": "fur",
+    "area": 549,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Muzzle top (2)",
+    "group": "fur",
+    "area": 549,
+    "mean": 0.008,
+    "max": 0.024
+   },
+   {
+    "name": "Muzzle top · Nose stripe",
+    "group": "fur",
+    "area": 768,
+    "mean": 0.002,
+    "max": 0.031
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (1)",
+    "group": "fur",
+    "area": 828,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle top · Pale muzzle (2)",
+    "group": "fur",
+    "area": 828,
+    "mean": 0,
+    "max": 0.001
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 2976,
+    "mean": 0.018,
+    "max": 0.046
+   },
+   {
+    "name": "Muzzle side · Bandit mask",
+    "group": "fur",
+    "area": 538,
+    "mean": 0.003,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle side · Pale muzzle",
+    "group": "fur",
+    "area": 4331,
+    "mean": 0.032,
+    "max": 0.092
+   },
+   {
+    "name": "Lower jaw · Pale muzzle",
+    "group": "fur",
+    "area": 3289,
+    "mean": 0.01,
+    "max": 0.03
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 40022,
+    "mean": 0.025,
+    "max": 0.071
+   },
+   {
+    "name": "Cheek · Bandit mask",
+    "group": "fur",
+    "area": 4906,
+    "mean": 0.008,
+    "max": 0.019
+   },
+   {
+    "name": "Cheek · Pale muzzle",
+    "group": "fur",
+    "area": 680,
+    "mean": 0.002,
+    "max": 0.011
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 34415,
+    "mean": 0.037,
+    "max": 0.094
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 12808,
+    "mean": 0.004,
+    "max": 0.012
+   },
+   {
+    "name": "Head top strip · Nose stripe",
+    "group": "fur",
+    "area": 5695,
+    "mean": 0.003,
+    "max": 0.01
+   },
+   {
+    "name": "Head top strip · Bandit mask (1)",
+    "group": "fur",
+    "area": 523,
+    "mean": 0.001,
+    "max": 0.012
+   },
+   {
+    "name": "Head top strip · Bandit mask (2)",
+    "group": "fur",
+    "area": 523,
+    "mean": 0.001,
+    "max": 0.009
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 9955,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Brow · Bandit mask",
+    "group": "fur",
+    "area": 3710,
+    "mean": 0.014,
+    "max": 0.043
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 3702,
+    "mean": 0.009,
+    "max": 0.037
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 17848,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 6536,
+    "mean": 0.038,
+    "max": 0.093
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 2806,
+    "mean": 0.008,
+    "max": 0.025
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12540,
+    "mean": 0.013,
+    "max": 0.055
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 41833,
+    "mean": 0.027,
+    "max": 0.071
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 31355,
+    "mean": 0.038,
+    "max": 0.096
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 5774,
+    "mean": 0.007,
+    "max": 0.019
+   },
+   {
+    "name": "Ear back · White ear rims",
+    "group": "fur",
+    "area": 650,
+    "mean": 0.018,
+    "max": 0.034
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 5233,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3561,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 5217,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 2428,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 2864,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 871,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ },
+ "realistic:wolf": {
+  "pieces": 20,
+  "ms": 1275,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.114,
+   "foam": 0.098,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 6849,
+    "mean": 0.004,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 10677,
+    "mean": 0.028,
+    "max": 0.084
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 1431,
+    "mean": 0.027,
+    "max": 0.114
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 7371,
+    "mean": 0.009,
+    "max": 0.042
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 34241,
+    "mean": 0.02,
+    "max": 0.053
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 11786,
+    "mean": 0.003,
+    "max": 0.007
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 35710,
+    "mean": 0.038,
+    "max": 0.093
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19642,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13856,
+    "mean": 0.013,
+    "max": 0.053
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 6993,
+    "mean": 0.007,
+    "max": 0.03
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18058,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 10704,
+    "mean": 0.032,
+    "max": 0.098
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 6394,
+    "mean": 0.008,
+    "max": 0.032
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12709,
+    "mean": 0.014,
+    "max": 0.057
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 42225,
+    "mean": 0.03,
+    "max": 0.08
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 32588,
+    "mean": 0.039,
+    "max": 0.097
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8577,
+    "mean": 0.009,
+    "max": 0.052
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6580,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3385,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6571,
+    "mean": 0.001,
+    "max": 0.003
+   }
+  ]
+ },
+ "realistic:wolf+jaw": {
+  "pieces": 23,
+  "ms": 1309,
+  "warnings": [],
+  "worstStretch": {
+   "fur": 0.114,
+   "foam": 0.098,
+   "template": 0.003
+  },
+  "list": [
+   {
+    "name": "Muzzle top",
+    "group": "fur",
+    "area": 6849,
+    "mean": 0.004,
+    "max": 0.022
+   },
+   {
+    "name": "Muzzle side",
+    "group": "fur",
+    "area": 10677,
+    "mean": 0.028,
+    "max": 0.084
+   },
+   {
+    "name": "Muzzle side · Pale underside",
+    "group": "fur",
+    "area": 1431,
+    "mean": 0.027,
+    "max": 0.114
+   },
+   {
+    "name": "Lower jaw · Pale underside",
+    "group": "fur",
+    "area": 7371,
+    "mean": 0.009,
+    "max": 0.042
+   },
+   {
+    "name": "Cheek",
+    "group": "fur",
+    "area": 34241,
+    "mean": 0.02,
+    "max": 0.053
+   },
+   {
+    "name": "Cheek · Pale underside",
+    "group": "fur",
+    "area": 11786,
+    "mean": 0.003,
+    "max": 0.007
+   },
+   {
+    "name": "Back of head",
+    "group": "fur",
+    "area": 35710,
+    "mean": 0.038,
+    "max": 0.093
+   },
+   {
+    "name": "Head top strip",
+    "group": "fur",
+    "area": 19642,
+    "mean": 0.006,
+    "max": 0.018
+   },
+   {
+    "name": "Brow",
+    "group": "fur",
+    "area": 13856,
+    "mean": 0.013,
+    "max": 0.053
+   },
+   {
+    "name": "Muzzle top",
+    "group": "foam",
+    "area": 6993,
+    "mean": 0.007,
+    "max": 0.03
+   },
+   {
+    "name": "Head top strip",
+    "group": "foam",
+    "area": 18058,
+    "mean": 0.005,
+    "max": 0.016
+   },
+   {
+    "name": "Muzzle side",
+    "group": "foam",
+    "area": 10704,
+    "mean": 0.032,
+    "max": 0.098
+   },
+   {
+    "name": "Lower jaw",
+    "group": "foam",
+    "area": 6394,
+    "mean": 0.008,
+    "max": 0.032
+   },
+   {
+    "name": "Brow",
+    "group": "foam",
+    "area": 12709,
+    "mean": 0.014,
+    "max": 0.057
+   },
+   {
+    "name": "Cheek",
+    "group": "foam",
+    "area": 42225,
+    "mean": 0.03,
+    "max": 0.08
+   },
+   {
+    "name": "Back of head",
+    "group": "foam",
+    "area": 32588,
+    "mean": 0.039,
+    "max": 0.097
+   },
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "area": 8577,
+    "mean": 0.009,
+    "max": 0.052
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "area": 6580,
+    "mean": 0.001,
+    "max": 0.004
+   },
+   {
+    "name": "Eye opening",
+    "group": "template",
+    "area": 3385,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "area": 6571,
+    "mean": 0.001,
+    "max": 0.003
+   },
+   {
+    "name": "Mouth roof (palate)",
+    "group": "fur",
+    "area": 5352,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth bed (lower lining)",
+    "group": "fur",
+    "area": 6346,
+    "mean": 0,
+    "max": 0
+   },
+   {
+    "name": "Mouth back",
+    "group": "fur",
+    "area": 945,
+    "mean": 0,
+    "max": 0
+   }
+  ]
+ }
+}

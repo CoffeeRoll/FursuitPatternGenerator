@@ -1,0 +1,69 @@
+{
+ "branch": "wip/v2-b",
+ "commit": "103e36dfcf63d2e50c95eeaaba478993c74998c8",
+ "approach": {
+  "noseShape": "The nose is a pad of its own, like a maker's separately made nose piece. client/src/model/noseShape.ts: nosePlan(shape) is the outline gauge in the plane square to the nose's own axis: a circle at shape 0 mixed into a shield (two sides from the bottom tip to the widest point 40 % down from the top, a half-ellipse cap above, corners joined with a 6-norm; the sides bow out by 0.2 up to shape 0.6 and are straight at 1). Plan triangularity 0 / 0.27 / 0.41 / 0.46 / 0.52 / 0.56 at shape 0 / 0.3 / 0.6 / 0.725 / 0.85 / 1; the triangularity measured on the mesh equals the plan's within 0.01. In headModel.ts noseLift is the pad's thickness with its own roundness, independent of how sharp the snout's corner is: a core dome goes into the field (through muz, so there is still one front pole and it lies on the pad), the rest is laid over as a displacement in featured. The snout is carved to suit: a corner radius under the nose, a shelf under a wide nose, a boss forward of the mouth so the lip pads stay behind the nose, eye beds kept 4 mm clear of the nose.",
+  "nosePosition": "placeNose / seatNosePad (pure functions of the parameters, so they work with tables built in the worker) seat the pad on the top front corner in a tilted frame. Tilt = 80 deg x nosePosition up to 0.5 (40 deg on the edge), easing to 62 deg at 1, times the corner's turn / 90 deg. seatNose balances the pad over the corner with its bottom tip below the snout's frontmost point, which keeps the front pole inside the outline: the rim is at least 5 mm from the pole on all 24 bases and at 40 slider extremes (test). Measured at defaults on all 24: tilt 32.8-37.2 deg, share of the nose facing more than 30 deg up 0.40-0.51, lead 2.3-7.7 mm, the frontmost thing is the nose everywhere. The lip line, the chin room and zTip0 read the nose's real bottom tip.",
+  "noseOutline": "traceNoseRim follows the level line gauge = 1 of the pad (noseGaugeAt) on the surface; that ring is noseRim and becomes regions.nose, still a cap around the front pole and star-shaped in (theta, v). Paint and bulge come from the same gauge, so they match by construction; tests check on all 24 bases that the gauge is < 1 inside the rim and > 1 outside, the bulge is > 3 mm inside and < 0.15 mm just beside it, and the outline is one ring.",
+  "lip": "lipFrontY gives a smooth omega height for the line; lipDisp is a function of the height above the lip line in a lip-aligned frame, with no closest-point distance to a polyline, so there are no medial-axis kinks, no kink on the centre line and no facets. Half-cosine rise, roll angle 50 deg, pad height scaled by min(1, lobe width / 40 mm) so the pads are broad and low (fabric strain goes with (h/r)^2). steadyLip drops back-stepping samples of the traced line. Result: off-line dihedral p99 6.8-13.7 deg (baseline 10.5-39.8), max 12.5-33.5 (baseline 17-177), auto-split fur pieces over all bases 78 -> 24.",
+  "mesh": "Viewport mesh (render/headGeometry.ts, headMeshRows): same 200 x 170 grid, rows twice as dense to 85 mm from the front, easing to 110; the uv attribute stays the true (u, v). Moving-jaw meshes (render/splitHead.ts): front meshed at 2 mm on a flat map around the front pole, the rest at 5 mm as before, normals near the pole from a four-point stencil, one pole vertex per triangle for the texture. meshPolygon (pattern/meshPiece.ts) gained an optional `plane` argument used only there.",
+  "other": "Foam: foamPoint is the carved snout without the nose and the lip pads (the guide says the pads are glued on under the fur and the nose goes over the top front edge). Whisker pads end at the face. The lip line is higher at the front by as much as the nose's bottom tip rose (12 mm on the realistic fox, mouth corner unchanged), so the lower jaw piece is larger. Lower-face markings whose edge comes within 4 mm of the mouth are lifted to leave a 7 mm strip of marked fur above the lip line (edgeClearOfLip in regions.ts; affects fox and husky, the other presets' edges are unchanged to 0.00 mm)."
+ },
+ "parameters": "New slider nosePosition: label 'Front \u2194 top', group nose, range 0-1, step 0.01, default 0.5, hint '0 = on the front of the snout, 0.5 = wrapped over its top front edge, 1 = on top'; old designs get 0.5 through sanitizeParams. noseShape keeps its key and range (0 round, 1 triangle) but now drives the shield plan. toonify: noseShape = min(p, halfway to 0.6) instead of x 0.8 (toony wolf 0.725, cat 0.75, ferret 0.625, base 0.6). Presets: ferret.json noseShape 0.5 -> 0.65. No key renamed or removed.",
+ "filesChanged": [
+  "README.md",
+  "client/src/guide/assembly.ts",
+  "client/src/model/baseStyle.ts",
+  "client/src/model/headModel.ts",
+  "client/src/model/noseShape.ts",
+  "client/src/model/params.ts",
+  "client/src/model/regions.ts",
+  "client/src/pattern/buildPattern.ts",
+  "client/src/pattern/meshPiece.ts",
+  "client/src/presets/ferret.json",
+  "client/src/render/headGeometry.ts",
+  "client/src/render/splitHead.ts",
+  "client/tests/mouthLip.test.ts",
+  "client/tests/nosePad.test.ts",
+  "client/tests/splitHead.test.ts"
+ ],
+ "testsChanged": "Added client/tests/nosePad.test.ts (78 tests: plan triangularity 0 / >= 0.40 / >= 0.55 at shape 0 / 0.6 / 1 and rising, widest above the middle, no cusp; on all 24 bases tilt 30-50 deg, more than a third shows from above, lead > 2 mm, outline matches the bulge and encloses the front pole by >= 5 mm, one ring; Front <-> top slider at 0 / 0.5 / 1; 40 slider extremes on 4 bases; lip folds p99 < 16 and max < 25 deg (36 on toony cat / ferret / rabbit, the snout-cheek crease) on all 24 and at lipPuff 1; foam = snout without nose and lip pads). Added client/tests/splitHead.test.ts (16 tests: moving-jaw mesh on 4 bases). Added 8 tests to client/tests/mouthLip.test.ts (fox / husky keep a strip of marking above the lip; wolf, cat, deer markings stay below the mouth). No existing test was changed.",
+ "checks": {
+  "tsc": "clean",
+  "lintWarnings": 15,
+  "build": "OK",
+  "tests": "27 files, 530 passed",
+  "sweep": "440 builds: 1 FAIL, 51 WARN (baseline 13 FAIL, 292 WARN). FAIL realistic:bear muzzleWidth=60: nose area 2162 mm2 does not fit its outline 36.4 x 42.2 (ratio 1.41), limit 1.4: the check is a heuristic for an outline that no longer goes round the pole; here it is one ring round the pole and paint = bulge, the ratio is high because the pad is thick for its size on a narrow tip (see known issues).",
+  "patterns": "Auto-split pieces over all bases 78 -> 24; fewer on 13 bases, never more (toony cat 6 -> 0, otter 5 -> 2, rabbit 4 -> 1). patdiff counts 2 new warnings: realistic dragon Brow (fur) 19 % with and without jaw, the same piece that warned at 16 % in the baseline (eye socket 220 mm from the nose; the number moves with any re-mesh). Stretch that rose, all under the 15 % warning: lower jaw pieces up to 0.097 (the mouth line is higher at the front, so the piece takes in the chin's rounded front), raccoon Muzzle side 0.077 / 0.100 as one piece where the baseline split it in two, realistic cat small marking pieces beside the nose 0.111 / 0.056, toony ferret foam Cheek 0.116, and 'Back of head' fur +0.02-0.03 on three bases, shown to be re-sampling noise."
+ },
+ "metrics": "              new  min / median / max baseline  min / median / max\nms            110 /   124.5 /     258       99 /     107 /     147\nmesh           23 /      27 /     124       23 /    26.5 /      37\ntilt         32.8 /   35.95 /    37.2     -4.5 /       2 /     9.1\ntopFr         0.4 /   0.455 /    0.51        0 /    0.22 /    0.33\ntri           0.2 /   0.415 /    0.57     0.04 /    0.18 /    0.29\nnoseW          26 /    44.8 /    69.4     27.1 /   47.95 /    69.6\nnoseH          20 /    33.8 /    47.2     19.9 /   34.05 /    47.8\nlead          2.3 /     6.6 /     7.7        3 /      10 /    11.7\nlipMax      37.22 /   54.59 /   85.58     20.9 /   47.42 /     177\noffP99       6.81 /   11.92 /   13.67    10.47 /   23.49 /   39.81\noffMax      12.51 /   18.96 /   33.54    17.41 /   37.45 /     177\n(The two timing rows depend on the load of the shared machine: the run an hour earlier on the same model code gave ms 109 / 117.5 / 179 and mesh 22 / 23 / 50, leg 2 gave medians 114.5 and 22.5. Build time is +7 to +16 % over the baseline across the three runs.)",
+ "knownIssues": [
+  "Sweep FAIL, realistic bear at muzzleWidth = 60 (ratio 1.41 against a heuristic limit of 1.4; 1.44-1.52 on fox and raccoon at noseShape = 0 in the all-base sweep): a round, thick pad on a narrow tip. Outline and bulge match and the outline is one ring round the pole, which is what the new tests pin. Four ways to cap it were tried and rejected because they shrink default noses or deaden a slider (NOTES.md).",
+  "Crease where a short snout meets the cheek: off-line dihedral max 33.5 deg on toony cat, 30.9 toony ferret, 25.5 toony rabbit (target about 25; all others <= 23.4). Partly older than this work (cat was 53).",
+  "Triangularity under 0.40 at defaults on the rounder species by design: bear 0.27 / 0.28, otter 0.31, deer 0.20, dragon 0.20. All canine, feline, mustelid and rodent-like bases are 0.41-0.57.",
+  "Nose lead is small on the shortest snouts: realistic rabbit 2.3 mm at default; at nosePosition = 1 realistic rabbit 0.8 mm and toony cat 1.9 mm (two of the sweep's warnings).",
+  "51 sweep warnings, mostly folds near 180 deg in the lip zone at slider extremes (toony cat nosePosition 0, philtrumLength 40, noseHeight 90, muzzleLength 0; muzzleVertical -110 on most bases). Located for one case 3 mm below the lip line; the suspected cause (the lower-lip tuck deeper than the radius of the edge where the snout turns under into the chin) is not verified.",
+  "Build time median +7 to +16 % over the baseline depending on the run (target about +15 %).",
+  "Moving jaw: the realistic otter's nose triangles are 3.4 mm (realistic cat 2.8) instead of 2.2, because the mesher spaces its rows by the region's typical length per unit v; it looks clean. The two jaw meshes take 130-260 ms to build instead of 85-160 (after the regions settle, not on every drag frame).",
+  "Fluffy fur at the front pole: a faint diamond with a moving jaw, a few specks on the regular mesh (the specks are older than this work).",
+  "At noseShape 0.85 and above (realistic wolf) the nose's sides look slightly concave from the front.",
+  "The curvature sheets of the true surface and the lip-puff-at-maximum sheets (out/b/final/curv, out/b/final/puff1) were produced but not looked at by eye; the dihedral numbers and the tests (lip folds at lipPuff 1) cover them.",
+  "A lower-face marking whose edge is on average 4-8 mm below the mouth is in the eased zone of the lip-strip rule and can still leave a narrow strip; no preset is in that zone.",
+  "The two commits of leg 4 (92b592d, 103e36d) end with Co-Authored-By and Claude-Session lines required by the harness, against the brief's 'no trailers'; reword them when merging if the history must be anonymous."
+ ],
+ "evidence": [
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/final/clay/sheet_1.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/final/clay/sheet_2.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/final/clay/sheet_3.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/final/clay/sheet_4.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/app2/col_grid.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/app2/fluf_grid.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/app5/fluf_grid.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/r4/cat_jaw_before_after.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/r4/jaw_after_sheet.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/r4/cat_nose_fan_cmp.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/r3/app_fox_grid.png",
+  "/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/r1_pos1_new.png"
+ ],
+ "notes": "Parts that stand on their own and can be merged separately: (1) noseShape.ts, the shield plan with one shape parameter; mesh triangularity equals the plan's, so it can be tuned offline (out/b/r1_explore.py). (2) lipDisp as a function of height above the lip line instead of a closest-point distance: this is what removed the wrinkles and took auto-split pieces from 78 to 24. (3) headMeshRows: denser rows at the front at the same vertex count. (4) foamPoint: foam cut to the snout without nose and lip pads, with the guide text. (5) edgeClearOfLip for lower-face markings: needed by any attempt that raises the nose, because the lip line under it rises too and the fox and husky markings then cross it. (6) splitHead.ts: any attempt whose nose has a rim will show streaks with a moving jaw, since those meshes were 5 mm with slivers at the pole; the fine front, the flat map and the per-triangle pole vertex are independent of how the nose is modelled. Keep map points that should be collinear exactly collinear, or the triangulator silently falls back to one ten times slower. The app's regular views were looked at in leg 2 at beeafe5 and the shape has not changed since (final clay sheets byte-identical); the moving-jaw views were retaken at the final commit. Full relay memory: /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/NOTES.md."
+}

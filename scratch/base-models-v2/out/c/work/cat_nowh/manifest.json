@@ -1,0 +1,16 @@
+{
+ "views": [
+  "nose"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "nose",
+   "file": "toony_cat_nose.png"
+  }
+ ]
+}

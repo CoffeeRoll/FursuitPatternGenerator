@@ -1,0 +1,44 @@
+{
+ "views": [
+  "front",
+  "q34",
+  "side",
+  "top",
+  "nose"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "front",
+   "file": "realistic_bear_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "q34",
+   "file": "realistic_bear_q34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "side",
+   "file": "realistic_bear_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "top",
+   "file": "realistic_bear_top.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "nose",
+   "file": "realistic_bear_nose.png"
+  }
+ ]
+}

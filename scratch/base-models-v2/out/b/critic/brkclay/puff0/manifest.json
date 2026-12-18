@@ -1,0 +1,22 @@
+{
+ "views": [
+  "front"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "front",
+   "file": "toony_base_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "wolf",
+   "view": "front",
+   "file": "toony_wolf_front.png"
+  }
+ ]
+}

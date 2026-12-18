@@ -1,0 +1,59 @@
+{
+ "views": [
+  "side",
+  "q34"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "side",
+   "file": "toony_ferret_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "q34",
+   "file": "toony_ferret_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "side",
+   "file": "toony_cat_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "q34",
+   "file": "toony_cat_q34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "wolf",
+   "view": "side",
+   "file": "realistic_wolf_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "wolf",
+   "view": "q34",
+   "file": "realistic_wolf_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "side",
+   "file": "toony_dragon_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "q34",
+   "file": "toony_dragon_q34.png"
+  }
+ ]
+}

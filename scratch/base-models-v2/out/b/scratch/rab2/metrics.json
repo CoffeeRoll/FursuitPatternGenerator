@@ -1,0 +1,68 @@
+{
+ "realistic:rabbit": {
+  "buildMs": 174,
+  "meshMs": 38,
+  "noseTiltDeg": 35.6,
+  "noseTopAreaFrac": 0.48,
+  "noseTriangularity": 0.64,
+  "noseWidthSeen": 26,
+  "noseHeightSeen": 20.4,
+  "noseAreaMm2": 412,
+  "noseCenter": [
+   0,
+   -14.7,
+   172.2
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 1.9,
+  "frontmost": [
+   0,
+   -17.3,
+   176.7
+  ],
+  "lipDihedralDeg": {
+   "p50": 1.74,
+   "p90": 5.62,
+   "p99": 20.88,
+   "max": 56.23
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 4.74,
+   "p99": 8.36,
+   "max": 13.95
+  }
+ },
+ "toony:rabbit": {
+  "buildMs": 141,
+  "meshMs": 30,
+  "noseTiltDeg": 37.6,
+  "noseTopAreaFrac": 0.5,
+  "noseTriangularity": 0.64,
+  "noseWidthSeen": 29.1,
+  "noseHeightSeen": 22.7,
+  "noseAreaMm2": 525,
+  "noseCenter": [
+   0,
+   -16.3,
+   170.8
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 2.3,
+  "frontmost": [
+   0,
+   -19.1,
+   176.2
+  ],
+  "lipDihedralDeg": {
+   "p50": 2.19,
+   "p90": 7.52,
+   "p99": 28.19,
+   "max": 84.43
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 5.98,
+   "p99": 12.86,
+   "max": 43.76
+  }
+ }
+}

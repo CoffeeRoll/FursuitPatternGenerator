@@ -1,0 +1,61 @@
+{
+ "views": [
+  "front",
+  "q34",
+  "side",
+  "top"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "front",
+   "file": "toony_dragon_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "q34",
+   "file": "toony_dragon_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "side",
+   "file": "toony_dragon_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "top",
+   "file": "toony_dragon_top.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "front",
+   "file": "realistic_bear_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "q34",
+   "file": "realistic_bear_q34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "side",
+   "file": "realistic_bear_side.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "top",
+   "file": "realistic_bear_top.png"
+  }
+ ]
+}

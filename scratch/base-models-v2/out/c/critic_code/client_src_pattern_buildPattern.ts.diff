@@ -1,0 +1,19 @@
+diff --git a/client/src/pattern/buildPattern.ts b/client/src/pattern/buildPattern.ts
+index 858ac75..53a02a2 100644
+--- a/client/src/pattern/buildPattern.ts
++++ b/client/src/pattern/buildPattern.ts
+@@ -190,6 +190,14 @@ function foamMidSurface(model: HeadModel, thickness: number): ParamSurface {
+   return {
+     eval: (u, v) => {
+       const z = model.zOfV(v)
++      // Under the nose the foam is the snout itself: the nose is made separately and glued on
++      // (the fur has an opening for it), so its pad is not something the foam sheet has to form.
++      const under = model.underNose(z, u)
++      if (under) {
++        const q = under.point
++        const m = under.normal
++        return [q[0] - m[0] * h, q[1] - m[1] * h, q[2] - m[2] * h]
++      }
+       const p = model.point(z, u)
+       const n = model.normal(z, u)
+       return [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h]

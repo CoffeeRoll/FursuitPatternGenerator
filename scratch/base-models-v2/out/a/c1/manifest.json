@@ -1,0 +1,109 @@
+{
+ "views": [
+  "front",
+  "q34",
+  "low34",
+  "nose"
+ ],
+ "frame": "muzzle",
+ "mesh": "fine",
+ "mode": "curv",
+ "items": [
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "front",
+   "file": "toony_ferret_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "q34",
+   "file": "toony_ferret_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "low34",
+   "file": "toony_ferret_low34.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "nose",
+   "file": "toony_ferret_nose.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "front",
+   "file": "toony_cat_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "q34",
+   "file": "toony_cat_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "low34",
+   "file": "toony_cat_low34.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "nose",
+   "file": "toony_cat_nose.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "front",
+   "file": "realistic_rabbit_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "q34",
+   "file": "realistic_rabbit_q34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "low34",
+   "file": "realistic_rabbit_low34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "nose",
+   "file": "realistic_rabbit_nose.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "front",
+   "file": "toony_dragon_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "q34",
+   "file": "toony_dragon_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "low34",
+   "file": "toony_dragon_low34.png"
+  },
+  {
+   "style": "toony",
+   "id": "dragon",
+   "view": "nose",
+   "file": "toony_dragon_nose.png"
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "toony:wolf": {
+  "buildMs": 170,
+  "meshMs": 41,
+  "noseTiltDeg": 24.3,
+  "noseTopAreaFrac": 0.48,
+  "noseTriangularity": 0.44,
+  "noseWidthSeen": 59.3,
+  "noseHeightSeen": 42.9,
+  "noseAreaMm2": 2099,
+  "noseCenter": [
+   0,
+   -29.6,
+   245.8
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 2.9,
+  "frontmost": [
+   0,
+   -34.3,
+   253.3
+  ],
+  "lipDihedralDeg": {
+   "p50": 1.99,
+   "p90": 6.48,
+   "p99": 15.29,
+   "max": 31.4
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 5.65,
+   "p99": 11.16,
+   "max": 20.02
+  }
+ },
+ "toony:cat": {
+  "buildMs": 122,
+  "meshMs": 31,
+  "noseTiltDeg": 16.6,
+  "noseTopAreaFrac": 0.38,
+  "noseTriangularity": 0.51,
+  "noseWidthSeen": 37.6,
+  "noseHeightSeen": 25.4,
+  "noseAreaMm2": 740,
+  "noseCenter": [
+   0,
+   -40.7,
+   172.6
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 2,
+  "frontmost": [
+   0,
+   -43.8,
+   175.8
+  ],
+  "lipDihedralDeg": {
+   "p50": 2.41,
+   "p90": 8.35,
+   "p99": 18.99,
+   "max": 40.31
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 7.99,
+   "p99": 18.54,
+   "max": 40.31
+  }
+ },
+ "realistic:rabbit": {
+  "buildMs": 119,
+  "meshMs": 33,
+  "noseTiltDeg": 11.8,
+  "noseTopAreaFrac": 0.29,
+  "noseTriangularity": 0.56,
+  "noseWidthSeen": 25.8,
+  "noseHeightSeen": 19.5,
+  "noseAreaMm2": 359,
+  "noseCenter": [
+   0,
+   -33.2,
+   172.7
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 2.2,
+  "frontmost": [
+   0,
+   -34.5,
+   174.8
+  ],
+  "lipDihedralDeg": {
+   "p50": 1.32,
+   "p90": 4.04,
+   "p99": 9.47,
+   "max": 20.89
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 3.78,
+   "p99": 8.98,
+   "max": 20.89
+  }
+ }
+}

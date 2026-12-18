@@ -1,0 +1,37 @@
+{
+ "views": [
+  "front",
+  "q34",
+  "side",
+  "top"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "front",
+   "file": "toony_base_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "q34",
+   "file": "toony_base_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "side",
+   "file": "toony_base_side.png"
+  },
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "top",
+   "file": "toony_base_top.png"
+  }
+ ]
+}

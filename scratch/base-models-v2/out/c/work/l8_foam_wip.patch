@@ -1,0 +1,127 @@
+diff --git a/README.md b/README.md
+index ae15382..f036263 100644
+--- a/README.md
++++ b/README.md
+@@ -493,6 +493,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
+ * The designed head surface is the **outside of the foam** (the fur goes on top of it). Bent foam
+   keeps its length along the middle of the wall while the outside stretches and the inside
+   squashes, so foam pieces are flattened from a surface half the foam thickness inside the head.
++  Under the nose that surface is the snout itself: the nose is made separately and glued on (the
++  fur has an opening for it), so its pad is not something a foam sheet has to form.
+   Cut to the outside size instead, ½" foam would come out about 6 mm bigger all round and the fur
+   would be tight. Foam pieces and the PDF name the thickness they were made for.
+ * **Bevels.** Foam bends smoothly over long distances but not around a tight fillet or a crease, so
+diff --git a/client/src/model/headModel.ts b/client/src/model/headModel.ts
+index 1c79577..5fb40e1 100644
+--- a/client/src/model/headModel.ts
++++ b/client/src/model/headModel.ts
+@@ -1272,6 +1272,53 @@ export class HeadModel {
+     return this.volume(x, y, z)
+   }
+ 
++  /**
++   * The head without its nose under the surface point (z, theta): how far to move that point to
++   * get onto it, and its normal there. Null where no nose lies over the surface. The foam base is
++   * built as the snout alone (the nose is made separately and glued on), so the foam pieces are
++   * cut for this surface and not for the pad. `weight` runs from 0 at the nose's edge to 1 where
++   * the nose is more than half a millimetre thick: whoever replaces a normal of the finished
++   * surface (which also leans with the lip pads next to the nose) by this one blends with it.
++   */
++  underNose(z: number, theta: number): { shift: Vec3; normal: Vec3; weight: number } | null {
++    const n = this.nose
++    if (!n || z < n.ez - n.rb - 8) return null
++    const h = this.hull(z, theta)
++    let x = h[0]
++    let y = h[1]
++    let zz = h[2]
++    const reach = n.rb + 8
++    if (x * x + (y - n.ey) * (y - n.ey) + (zz - n.ez) * (zz - n.ez) > reach * reach) return null
++    let d = this.bare(x, y, zz)
++    if (d < 0.02) return null
++    const weight = smoothstep(0.02, 0.6, d)
++    const e = 0.25
++    let gx = 0
++    let gy = 0
++    let gz = 1
++    /** Sets the unit gradient of the bare head at (x, y, zz); returns its length (1 for a true distance). */
++    const grad = (): number => {
++      const ax = this.bare(x + e, y, zz) - this.bare(x - e, y, zz)
++      const ay = this.bare(x, y + e, zz) - this.bare(x, y - e, zz)
++      const az = this.bare(x, y, zz + e) - this.bare(x, y, zz - e)
++      const g = Math.hypot(ax, ay, az)
++      if (g < 1e-9) return 1
++      gx = ax / g
++      gy = ay / g
++      gz = az / g
++      return g / (2 * e)
++    }
++    for (let it = 0; it < 6 && Math.abs(d) > 0.005; it++) {
++      const step = d / Math.max(0.5, grad())
++      x -= gx * step
++      y -= gy * step
++      zz -= gz * step
++      d = this.bare(x, y, zz)
++    }
++    grad()
++    return { shift: [x - h[0], y - h[1], zz - h[2]], normal: [gx, gy, gz], weight }
++  }
++
+   private bumpAt(x: number, y: number, z: number): number {
+     let disp = 0
+     for (const b of this.bumps) {
+diff --git a/client/src/pattern/buildPattern.ts b/client/src/pattern/buildPattern.ts
+index 858ac75..4d70a89 100644
+--- a/client/src/pattern/buildPattern.ts
++++ b/client/src/pattern/buildPattern.ts
+@@ -191,7 +191,18 @@ function foamMidSurface(model: HeadModel, thickness: number): ParamSurface {
+     eval: (u, v) => {
+       const z = model.zOfV(v)
+       const p = model.point(z, u)
++      // Under the nose the foam is the snout itself: the nose is made separately and glued on
++      // (the fur has an opening for it), so its pad is not something the foam sheet has to form.
++      const under = model.underNose(z, u)
+       const n = model.normal(z, u)
++      if (under) {
++        const { shift, normal, weight } = under
++        const nx = n[0] + (normal[0] - n[0]) * weight
++        const ny = n[1] + (normal[1] - n[1]) * weight
++        const nz = n[2] + (normal[2] - n[2]) * weight
++        const k = h / (Math.hypot(nx, ny, nz) || 1)
++        return [p[0] + shift[0] - nx * k, p[1] + shift[1] - ny * k, p[2] + shift[2] - nz * k]
++      }
+       return [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h]
+     },
+     orientation: 1,
+diff --git a/client/tests/noseLip.test.ts b/client/tests/noseLip.test.ts
+index dd55774..8858302 100644
+--- a/client/tests/noseLip.test.ts
++++ b/client/tests/noseLip.test.ts
+@@ -449,4 +449,28 @@ describe('what carries the new nose and lips', () => {
+     const sides = result.pieces.filter((p) => p.group === 'fur' && p.name.startsWith('Muzzle side'))
+     expect(sides.map((p) => p.name)).toEqual(['Muzzle side · Tan muzzle'])
+   }, 60000)
++
++  // The foam base is the snout alone: the nose is made separately and glued on. With the pad in
++  // them the foam pieces over the top-front corner needed 36 to 41% of stretch on the short snouts.
++  it('the snout under the nose: found under the pad, nothing to find away from it', () => {
++    const { model } = base('toony wolf')
++    const onNose = model.underNose(model.zFront - 0.5, 0.4)!
++    expect(onNose).not.toBeNull()
++    expect(Math.hypot(...onNose.shift)).toBeGreaterThan(1.5)
++    expect(onNose.weight).toBeCloseTo(1, 6)
++    // the bare snout's normal there faces forward and outward like the snout does, and is a unit vector
++    expect(Math.hypot(...onNose.normal)).toBeCloseTo(1, 6)
++    expect(onNose.normal[2]).toBeGreaterThan(0.3)
++    expect(model.underNose(model.zFront - 90, 0.4)).toBeNull()
++    expect(model.underNose(model.zFront - 45, Math.PI / 2)).toBeNull()
++  }, 30000)
++
++  it.each([['realistic cat'], ['realistic rabbit'], ['realistic raccoon']] as const)('%s: the foam pieces are cut for the snout under the nose and lie flat', (name) => {
++    const [style, id] = name.split(' ')
++    const result = buildPattern(designOf(style as Style, id), { seamAllowance: 6.35, quality: 'draft' })
++    const muzzle = result.pieces.filter((p) => p.group === 'foam' && p.name.startsWith('Muzzle'))
++    expect(muzzle.length).toBeGreaterThan(1)
++    for (const p of muzzle) expect(p.stats.maxStretch, p.name).toBeLessThan(0.13)
++    expect(result.warnings.filter((w) => w.includes('(foam)'))).toEqual([])
++  }, 120000)
+ })

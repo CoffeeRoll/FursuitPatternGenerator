@@ -1,0 +1,109 @@
+{
+ "views": [
+  "front",
+  "q34",
+  "low34",
+  "top"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "front",
+   "file": "realistic_rabbit_front.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "q34",
+   "file": "realistic_rabbit_q34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "low34",
+   "file": "realistic_rabbit_low34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "rabbit",
+   "view": "top",
+   "file": "realistic_rabbit_top.png"
+  },
+  {
+   "style": "toony",
+   "id": "rabbit",
+   "view": "front",
+   "file": "toony_rabbit_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "rabbit",
+   "view": "q34",
+   "file": "toony_rabbit_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "rabbit",
+   "view": "low34",
+   "file": "toony_rabbit_low34.png"
+  },
+  {
+   "style": "toony",
+   "id": "rabbit",
+   "view": "top",
+   "file": "toony_rabbit_top.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "front",
+   "file": "toony_cat_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "q34",
+   "file": "toony_cat_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "low34",
+   "file": "toony_cat_low34.png"
+  },
+  {
+   "style": "toony",
+   "id": "cat",
+   "view": "top",
+   "file": "toony_cat_top.png"
+  },
+  {
+   "style": "toony",
+   "id": "otter",
+   "view": "front",
+   "file": "toony_otter_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "otter",
+   "view": "q34",
+   "file": "toony_otter_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "otter",
+   "view": "low34",
+   "file": "toony_otter_low34.png"
+  },
+  {
+   "style": "toony",
+   "id": "otter",
+   "view": "top",
+   "file": "toony_otter_top.png"
+  }
+ ]
+}

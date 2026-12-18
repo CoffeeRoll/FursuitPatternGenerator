@@ -1,0 +1,11 @@
+{
+ "builds": 264,
+ "problems": [
+  {
+   "base": "realistic:cat",
+   "combo": "{\"noseWidth\":120,\"noseHeight\":90,\"muzzleWidth\":60,\"muzzleHeight\":50,\"muzzleLength\":20}",
+   "stage": "regions",
+   "msg": "Infinite loop when passing sweep line over endpoints (queue size too big)."
+  }
+ ]
+}

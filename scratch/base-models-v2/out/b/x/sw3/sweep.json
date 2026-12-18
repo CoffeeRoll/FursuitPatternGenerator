@@ -1,0 +1,2533 @@
+[
+ {
+  "base": "toony:ferret",
+  "change": "(unchanged)",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 36.91 deg"
+  ],
+  "m": {
+   "ms": 121,
+   "tilt": 34.2,
+   "tri": 0.48,
+   "w": 41.9,
+   "h": 33.8,
+   "area": 1566,
+   "lead": 5.1,
+   "top": 0.42,
+   "offMax": 36.91,
+   "offP99": 13.96
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleWidth=60",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 43.07 deg"
+  ],
+  "m": {
+   "ms": 116,
+   "tilt": 34.7,
+   "tri": 0.48,
+   "w": 29.9,
+   "h": 33.8,
+   "area": 1229,
+   "lead": 6.2,
+   "top": 0.4,
+   "offMax": 43.07,
+   "offP99": 14.31
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleWidth=210",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 116,
+   "tilt": 36.1,
+   "tri": 0.47,
+   "w": 44.8,
+   "h": 33.6,
+   "area": 1524,
+   "lead": 4.3,
+   "top": 0.49,
+   "offMax": 14.22,
+   "offP99": 8.34
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleHeight=50",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 121,
+   "tilt": 34.7,
+   "tri": 0.48,
+   "w": 44.3,
+   "h": 29.8,
+   "area": 1520,
+   "lead": 6.4,
+   "top": 0.44,
+   "offMax": 34.32,
+   "offP99": 17.75
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleHeight=180",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 35.35 deg"
+  ],
+  "m": {
+   "ms": 116,
+   "tilt": 38.4,
+   "tri": 0.38,
+   "w": 27.6,
+   "h": 33.4,
+   "area": 1185,
+   "lead": 3.2,
+   "top": 0.38,
+   "offMax": 35.35,
+   "offP99": 21.09
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 179.9 deg"
+  ],
+  "m": {
+   "ms": 118,
+   "tilt": 21.1,
+   "tri": 0.31,
+   "w": 36.6,
+   "h": 32.6,
+   "area": 1460,
+   "lead": 5,
+   "top": 0.26,
+   "offMax": 179.9,
+   "offP99": 159.92
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleVertical=30",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 115,
+   "tilt": 34.5,
+   "tri": 0.38,
+   "w": 35.3,
+   "h": 33.8,
+   "area": 1607,
+   "lead": 5,
+   "top": 0.38,
+   "offMax": 22.84,
+   "offP99": 9.5
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleSlope=-25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 108,
+   "tilt": 29.8,
+   "tri": 0.47,
+   "w": 42,
+   "h": 33.5,
+   "area": 1450,
+   "lead": 4.6,
+   "top": 0.41,
+   "offMax": 25.63,
+   "offP99": 12.04
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleSlope=25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 121,
+   "tilt": 50,
+   "tri": 0.47,
+   "w": 41.9,
+   "h": 33.5,
+   "area": 1888,
+   "lead": 5.2,
+   "top": 0.48,
+   "offMax": 31.96,
+   "offP99": 16.87
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleTipRound=0",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 39.63 deg"
+  ],
+  "m": {
+   "ms": 116,
+   "tilt": 34.8,
+   "tri": 0.48,
+   "w": 41.9,
+   "h": 33.8,
+   "area": 1624,
+   "lead": 6.7,
+   "top": 0.44,
+   "offMax": 39.63,
+   "offP99": 13.64
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "muzzleTipRound=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 115,
+   "tilt": 33.8,
+   "tri": 0.48,
+   "w": 41.9,
+   "h": 33.8,
+   "area": 1564,
+   "lead": 4.8,
+   "top": 0.41,
+   "offMax": 33.98,
+   "offP99": 13.35
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "noseWidth=20",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 109,
+   "tilt": 36.2,
+   "tri": 0.47,
+   "w": 20,
+   "h": 33.6,
+   "area": 746,
+   "lead": 4.4,
+   "top": 0.41,
+   "offMax": 34.48,
+   "offP99": 12.73
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "noseWidth=120",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 36.91 deg"
+  ],
+  "m": {
+   "ms": 113,
+   "tilt": 34.2,
+   "tri": 0.48,
+   "w": 41.9,
+   "h": 33.8,
+   "area": 1566,
+   "lead": 5.1,
+   "top": 0.42,
+   "offMax": 36.91,
+   "offP99": 13.96
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "noseHeight=15",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 35.19 deg"
+  ],
+  "m": {
+   "ms": 119,
+   "tilt": 35.9,
+   "tri": 0.47,
+   "w": 32.5,
+   "h": 15,
+   "area": 537,
+   "lead": 3.7,
+   "top": 0.46,
+   "offMax": 35.19,
+   "offP99": 12.68
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "noseHeight=90",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 37.28 deg"
+  ],
+  "m": {
+   "ms": 114,
+   "tilt": 31.8,
+   "tri": 0.49,
+   "w": 44.4,
+   "h": 48.2,
+   "area": 2397,
+   "lead": 7.1,
+   "top": 0.38,
+   "offMax": 37.28,
+   "offP99": 21.1
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "nosePosition=0",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 35.05 deg"
+  ],
+  "m": {
+   "ms": 111,
+   "tilt": 3.3,
+   "tri": 0.48,
+   "w": 42.7,
+   "h": 29.5,
+   "area": 1302,
+   "lead": 8.5,
+   "top": 0.22,
+   "offMax": 35.05,
+   "offP99": 18.54
+  }
+ },
+ {
+  "base": "toony:ferret",
+  "change": "nosePosition=1",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 36.46 deg"
+  ],
+  "m": {
+   "ms": 125,
+   "tilt": 60.3,
+   "tri": 0.67,
+   "w": 41.8,
+   "h": 39.2,
+   "area": 1561,
+   "lead": 1.1,
+   "top": 0.59,
+   "offMax": 36.46,
+   "offP99": 13.51
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "(unchanged)",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 122,
+   "tilt": 35.7,
+   "tri": 0.53,
+   "w": 61.7,
+   "h": 45.1,
+   "area": 2892,
+   "lead": 7.3,
+   "top": 0.46,
+   "offMax": 20.68,
+   "offP99": 13.38
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleWidth=60",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 122,
+   "tilt": 34.6,
+   "tri": 0.53,
+   "w": 32.2,
+   "h": 45.3,
+   "area": 1768,
+   "lead": 7.3,
+   "top": 0.38,
+   "offMax": 21.03,
+   "offP99": 14.43
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleWidth=210",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 122,
+   "tilt": 36.4,
+   "tri": 0.52,
+   "w": 67.2,
+   "h": 45,
+   "area": 2981,
+   "lead": 6.6,
+   "top": 0.5,
+   "offMax": 19.94,
+   "offP99": 12.08
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleHeight=50",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 125,
+   "tilt": 34.7,
+   "tri": 0.53,
+   "w": 64.5,
+   "h": 31,
+   "area": 2144,
+   "lead": 6.5,
+   "top": 0.46,
+   "offMax": 23.46,
+   "offP99": 11.52
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleHeight=180",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 131,
+   "tilt": 37.6,
+   "tri": 0.51,
+   "w": 53.6,
+   "h": 44.7,
+   "area": 2427,
+   "lead": 5.3,
+   "top": 0.47,
+   "offMax": 29.68,
+   "offP99": 20.47
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 179.81 deg"
+  ],
+  "m": {
+   "ms": 121,
+   "tilt": 35.6,
+   "tri": 0.53,
+   "w": 61.7,
+   "h": 45.2,
+   "area": 2920,
+   "lead": 7.6,
+   "top": 0.46,
+   "offMax": 179.81,
+   "offP99": 155.57
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleVertical=30",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 119,
+   "tilt": 35.7,
+   "tri": 0.53,
+   "w": 61.7,
+   "h": 45.1,
+   "area": 2904,
+   "lead": 7.2,
+   "top": 0.46,
+   "offMax": 17.7,
+   "offP99": 12.47
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleSlope=-25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 116,
+   "tilt": 29.2,
+   "tri": 0.51,
+   "w": 61.8,
+   "h": 44.7,
+   "area": 2648,
+   "lead": 6.8,
+   "top": 0.43,
+   "offMax": 18.95,
+   "offP99": 12.02
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleSlope=25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 125,
+   "tilt": 54.4,
+   "tri": 0.48,
+   "w": 61.7,
+   "h": 43.8,
+   "area": 3530,
+   "lead": 6.6,
+   "top": 0.52,
+   "offMax": 32.74,
+   "offP99": 17.11
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleTipRound=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 126,
+   "tilt": 36.5,
+   "tri": 0.52,
+   "w": 61.8,
+   "h": 45,
+   "area": 2995,
+   "lead": 8,
+   "top": 0.47,
+   "offMax": 23.31,
+   "offP99": 13.62
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "muzzleTipRound=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 122,
+   "tilt": 35.6,
+   "tri": 0.52,
+   "w": 61.8,
+   "h": 45.1,
+   "area": 2783,
+   "lead": 4.8,
+   "top": 0.44,
+   "offMax": 21.26,
+   "offP99": 11.68
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "noseWidth=20",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 125,
+   "tilt": 37.5,
+   "tri": 0.52,
+   "w": 20,
+   "h": 44.8,
+   "area": 941,
+   "lead": 4.6,
+   "top": 0.43,
+   "offMax": 19.29,
+   "offP99": 14.01
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "noseWidth=120",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 122,
+   "tilt": 35.7,
+   "tri": 0.53,
+   "w": 61.7,
+   "h": 45.1,
+   "area": 2892,
+   "lead": 7.3,
+   "top": 0.46,
+   "offMax": 20.68,
+   "offP99": 13.38
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "noseHeight=15",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 125,
+   "tilt": 36.7,
+   "tri": 0.52,
+   "w": 46.3,
+   "h": 15,
+   "area": 737,
+   "lead": 3.3,
+   "top": 0.48,
+   "offMax": 19.92,
+   "offP99": 11.74
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "noseHeight=90",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 130,
+   "tilt": 34.5,
+   "tri": 0.53,
+   "w": 64.5,
+   "h": 62,
+   "area": 4082,
+   "lead": 7.3,
+   "top": 0.42,
+   "offMax": 25.4,
+   "offP99": 17.29
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "nosePosition=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 136,
+   "tilt": 3,
+   "tri": 0.52,
+   "w": 61.8,
+   "h": 44.7,
+   "area": 2535,
+   "lead": 9.8,
+   "top": 0.21,
+   "offMax": 31.19,
+   "offP99": 13.38
+  }
+ },
+ {
+  "base": "toony:wolf",
+  "change": "nosePosition=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 126,
+   "tilt": 66.7,
+   "tri": 0.57,
+   "w": 59.5,
+   "h": 49.2,
+   "area": 2664,
+   "lead": 0.9,
+   "top": 0.66,
+   "offMax": 24.97,
+   "offP99": 15.31
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "(unchanged)",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 53.54 deg"
+  ],
+  "m": {
+   "ms": 126,
+   "tilt": 36.8,
+   "tri": 0.54,
+   "w": 38.1,
+   "h": 27,
+   "area": 918,
+   "lead": 2.8,
+   "top": 0.49,
+   "offMax": 53.54,
+   "offP99": 20.03
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleWidth=60",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 85.56 deg"
+  ],
+  "m": {
+   "ms": 119,
+   "tilt": 36.1,
+   "tri": 0.54,
+   "w": 35.6,
+   "h": 27.1,
+   "area": 924,
+   "lead": 3.3,
+   "top": 0.45,
+   "offMax": 85.56,
+   "offP99": 28.5
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleWidth=210",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 130.14 deg"
+  ],
+  "m": {
+   "ms": 132,
+   "tilt": 36.8,
+   "tri": 0.54,
+   "w": 38,
+   "h": 27,
+   "area": 904,
+   "lead": 2.5,
+   "top": 0.51,
+   "offMax": 130.14,
+   "offP99": 13.94
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleHeight=50",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 178.71 deg"
+  ],
+  "m": {
+   "ms": 120,
+   "tilt": 36.5,
+   "tri": 0.54,
+   "w": 38,
+   "h": 27.1,
+   "area": 962,
+   "lead": 3.6,
+   "top": 0.49,
+   "offMax": 178.71,
+   "offP99": 57.98
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleHeight=180",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 143,
+   "tilt": 39.5,
+   "tri": 0.41,
+   "w": 31.7,
+   "h": 26.7,
+   "area": 926,
+   "lead": 1.8,
+   "top": 0.4,
+   "offMax": 34.51,
+   "offP99": 15.96
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 180 deg"
+  ],
+  "m": {
+   "ms": 121,
+   "tilt": 25.4,
+   "tri": 0.57,
+   "w": 35,
+   "h": 25.7,
+   "area": 796,
+   "lead": 2.8,
+   "top": 0.33,
+   "offMax": 180,
+   "offP99": 162.02
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleVertical=30",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 160.88 deg"
+  ],
+  "m": {
+   "ms": 124,
+   "tilt": 36,
+   "tri": 0.5,
+   "w": 35.8,
+   "h": 27.1,
+   "area": 923,
+   "lead": 2.9,
+   "top": 0.46,
+   "offMax": 160.88,
+   "offP99": 10.91
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleSlope=-25",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 139.51 deg"
+  ],
+  "m": {
+   "ms": 117,
+   "tilt": 32.1,
+   "tri": 0.52,
+   "w": 38,
+   "h": 26.7,
+   "area": 863,
+   "lead": 2,
+   "top": 0.48,
+   "offMax": 139.51,
+   "offP99": 36.51
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleSlope=25",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 46.77 deg"
+  ],
+  "m": {
+   "ms": 127,
+   "tilt": 51.6,
+   "tri": 0.49,
+   "w": 36.5,
+   "h": 26.5,
+   "area": 1120,
+   "lead": 3.3,
+   "top": 0.54,
+   "offMax": 46.77,
+   "offP99": 12.76
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleTipRound=0",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 86.3 deg"
+  ],
+  "m": {
+   "ms": 128,
+   "tilt": 36.6,
+   "tri": 0.54,
+   "w": 38.1,
+   "h": 27.1,
+   "area": 1009,
+   "lead": 4.4,
+   "top": 0.49,
+   "offMax": 86.3,
+   "offP99": 35.03
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "muzzleTipRound=1",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 50.81 deg"
+  ],
+  "m": {
+   "ms": 124,
+   "tilt": 37.2,
+   "tri": 0.53,
+   "w": 38,
+   "h": 27,
+   "area": 933,
+   "lead": 2.8,
+   "top": 0.5,
+   "offMax": 50.81,
+   "offP99": 19.94
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "noseWidth=20",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 54.1 deg"
+  ],
+  "m": {
+   "ms": 122,
+   "tilt": 37.5,
+   "tri": 0.53,
+   "w": 19.9,
+   "h": 27,
+   "area": 490,
+   "lead": 2.4,
+   "top": 0.48,
+   "offMax": 54.1,
+   "offP99": 20.07
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "noseWidth=120",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 64.48 deg"
+  ],
+  "m": {
+   "ms": 134,
+   "tilt": 35.1,
+   "tri": 0.54,
+   "w": 65.4,
+   "h": 27.2,
+   "area": 1600,
+   "lead": 3.5,
+   "top": 0.49,
+   "offMax": 64.48,
+   "offP99": 25.04
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "noseHeight=15",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 42.95 deg"
+  ],
+  "m": {
+   "ms": 144,
+   "tilt": 37,
+   "tri": 0.53,
+   "w": 38.1,
+   "h": 15.1,
+   "area": 556,
+   "lead": 3.2,
+   "top": 0.49,
+   "offMax": 42.95,
+   "offP99": 17.47
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "noseHeight=90",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 175.64 deg"
+  ],
+  "m": {
+   "ms": 121,
+   "tilt": 37.2,
+   "tri": 0.53,
+   "w": 38.1,
+   "h": 47.7,
+   "area": 1576,
+   "lead": 2.8,
+   "top": 0.51,
+   "offMax": 175.64,
+   "offP99": 30.55
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "nosePosition=0",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 54.28 deg"
+  ],
+  "m": {
+   "ms": 120,
+   "tilt": 1.9,
+   "tri": 0.53,
+   "w": 38.2,
+   "h": 26.9,
+   "area": 820,
+   "lead": 5.8,
+   "top": 0.22,
+   "offMax": 54.28,
+   "offP99": 25.2
+  }
+ },
+ {
+  "base": "toony:cat",
+  "change": "nosePosition=1",
+  "status": "WARN",
+  "notes": [
+   "nose leads by only 0.3 mm",
+   "lip off-line dihedral max 53.61 deg"
+  ],
+  "m": {
+   "ms": 128,
+   "tilt": 65,
+   "tri": 0.74,
+   "w": 38,
+   "h": 32.7,
+   "area": 978,
+   "lead": 0.3,
+   "top": 0.69,
+   "offMax": 53.61,
+   "offP99": 24.33
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "(unchanged)",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 117,
+   "tilt": 36.8,
+   "tri": 0.47,
+   "w": 64.9,
+   "h": 42.8,
+   "area": 2982,
+   "lead": 6.7,
+   "top": 0.46,
+   "offMax": 23.25,
+   "offP99": 14.71
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleWidth=60",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 35.8,
+   "tri": 0.47,
+   "w": 32.6,
+   "h": 42.9,
+   "area": 1795,
+   "lead": 7.4,
+   "top": 0.39,
+   "offMax": 32.93,
+   "offP99": 17.63
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleWidth=210",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 116,
+   "tilt": 37.7,
+   "tri": 0.47,
+   "w": 64.5,
+   "h": 42.6,
+   "area": 2865,
+   "lead": 6.2,
+   "top": 0.5,
+   "offMax": 14.78,
+   "offP99": 10.19
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleHeight=50",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 124,
+   "tilt": 35.6,
+   "tri": 0.48,
+   "w": 64.9,
+   "h": 33.4,
+   "area": 2410,
+   "lead": 7,
+   "top": 0.47,
+   "offMax": 34.58,
+   "offP99": 11.42
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleHeight=180",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 117,
+   "tilt": 40.8,
+   "tri": 0.37,
+   "w": 50.6,
+   "h": 42.2,
+   "area": 2648,
+   "lead": 4.4,
+   "top": 0.43,
+   "offMax": 34.07,
+   "offP99": 18.96
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 179.99 deg"
+  ],
+  "m": {
+   "ms": 110,
+   "tilt": 36.9,
+   "tri": 0.47,
+   "w": 65,
+   "h": 42.8,
+   "area": 2964,
+   "lead": 6.9,
+   "top": 0.47,
+   "offMax": 179.99,
+   "offP99": 164.17
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleVertical=30",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 36.1,
+   "tri": 0.44,
+   "w": 61.6,
+   "h": 42.9,
+   "area": 2969,
+   "lead": 7,
+   "top": 0.45,
+   "offMax": 20.54,
+   "offP99": 11.94
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleSlope=-25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 115,
+   "tilt": 29.9,
+   "tri": 0.46,
+   "w": 64.9,
+   "h": 42.4,
+   "area": 2695,
+   "lead": 6.1,
+   "top": 0.44,
+   "offMax": 22.16,
+   "offP99": 12.69
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleSlope=25",
+  "status": "FAIL",
+  "notes": [
+   "nose area 3640 mm2 does not fit its outline 57.5 x 42.1 (ratio 1.50)"
+  ],
+  "m": {
+   "ms": 114,
+   "tilt": 54.9,
+   "tri": 0.34,
+   "w": 57.5,
+   "h": 42.1,
+   "area": 3640,
+   "lead": 6.4,
+   "top": 0.48,
+   "offMax": 29.24,
+   "offP99": 13.63
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleTipRound=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 36.8,
+   "tri": 0.47,
+   "w": 64.9,
+   "h": 42.8,
+   "area": 3092,
+   "lead": 8,
+   "top": 0.47,
+   "offMax": 25.75,
+   "offP99": 14.18
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "muzzleTipRound=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 117,
+   "tilt": 36.8,
+   "tri": 0.47,
+   "w": 64.9,
+   "h": 42.7,
+   "area": 2862,
+   "lead": 5.1,
+   "top": 0.46,
+   "offMax": 25.25,
+   "offP99": 12.69
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "noseWidth=20",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 108,
+   "tilt": 38,
+   "tri": 0.46,
+   "w": 20,
+   "h": 42.6,
+   "area": 912,
+   "lead": 4.2,
+   "top": 0.43,
+   "offMax": 22.28,
+   "offP99": 13.92
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "noseWidth=120",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 112,
+   "tilt": 36.4,
+   "tri": 0.47,
+   "w": 67.7,
+   "h": 42.8,
+   "area": 3116,
+   "lead": 7.1,
+   "top": 0.46,
+   "offMax": 24.71,
+   "offP99": 14.77
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "noseHeight=15",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 120,
+   "tilt": 37.3,
+   "tri": 0.47,
+   "w": 49.8,
+   "h": 15,
+   "area": 824,
+   "lead": 3.4,
+   "top": 0.48,
+   "offMax": 23.06,
+   "offP99": 11.87
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "noseHeight=90",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 36.3,
+   "tri": 0.47,
+   "w": 64.3,
+   "h": 70.1,
+   "area": 4679,
+   "lead": 7.5,
+   "top": 0.45,
+   "offMax": 29.38,
+   "offP99": 16.69
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "nosePosition=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 111,
+   "tilt": 2.8,
+   "tri": 0.46,
+   "w": 65,
+   "h": 42.5,
+   "area": 2592,
+   "lead": 9.8,
+   "top": 0.21,
+   "offMax": 21.99,
+   "offP99": 14.05
+  }
+ },
+ {
+  "base": "toony:base",
+  "change": "nosePosition=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 122,
+   "tilt": 63.9,
+   "tri": 0.63,
+   "w": 63.9,
+   "h": 43.1,
+   "area": 2667,
+   "lead": 1.4,
+   "top": 0.64,
+   "offMax": 24.82,
+   "offP99": 15.42
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "(unchanged)",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 120,
+   "tilt": 36.9,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 1053,
+   "lead": 2.6,
+   "top": 0.52,
+   "offMax": 17.94,
+   "offP99": 7.8
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleWidth=60",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 116,
+   "tilt": 35.6,
+   "tri": 0.24,
+   "w": 30,
+   "h": 22.4,
+   "area": 742,
+   "lead": 2.4,
+   "top": 0.46,
+   "offMax": 22.27,
+   "offP99": 8.97
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleWidth=210",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 133,
+   "tilt": 36.6,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 1016,
+   "lead": 2.6,
+   "top": 0.53,
+   "offMax": 15.21,
+   "offP99": 5.47
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleHeight=50",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 117,
+   "tilt": 28.1,
+   "tri": 0.27,
+   "w": 44.8,
+   "h": 23,
+   "area": 1128,
+   "lead": 5.1,
+   "top": 0.45,
+   "offMax": 16.27,
+   "offP99": 7.82
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleHeight=180",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 124,
+   "tilt": 35.8,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 989,
+   "lead": 2.1,
+   "top": 0.51,
+   "offMax": 27.98,
+   "offP99": 9.57
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 179.82 deg"
+  ],
+  "m": {
+   "ms": 120,
+   "tilt": 36.8,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 1043,
+   "lead": 2.5,
+   "top": 0.52,
+   "offMax": 179.82,
+   "offP99": 144.89
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleVertical=30",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 124,
+   "tilt": 36.8,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 1047,
+   "lead": 2.6,
+   "top": 0.52,
+   "offMax": 16.11,
+   "offP99": 7.97
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleSlope=-25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 118,
+   "tilt": 30.8,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 1060,
+   "lead": 3.6,
+   "top": 0.49,
+   "offMax": 21.71,
+   "offP99": 8.01
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleSlope=25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 118,
+   "tilt": 54.5,
+   "tri": 0.21,
+   "w": 44.8,
+   "h": 22.3,
+   "area": 1372,
+   "lead": 3,
+   "top": 0.56,
+   "offMax": 14.07,
+   "offP99": 8.54
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleTipRound=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 123,
+   "tilt": 36.6,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 1113,
+   "lead": 3.3,
+   "top": 0.51,
+   "offMax": 18.34,
+   "offP99": 8.02
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "muzzleTipRound=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 124,
+   "tilt": 36.9,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 1054,
+   "lead": 2.6,
+   "top": 0.51,
+   "offMax": 18.03,
+   "offP99": 8.28
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "noseWidth=20",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 120,
+   "tilt": 37.5,
+   "tri": 0.24,
+   "w": 20,
+   "h": 22.4,
+   "area": 473,
+   "lead": 2.4,
+   "top": 0.5,
+   "offMax": 17.95,
+   "offP99": 7.67
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "noseWidth=120",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 128,
+   "tilt": 34.1,
+   "tri": 0.23,
+   "w": 60.1,
+   "h": 22.5,
+   "area": 1401,
+   "lead": 2.6,
+   "top": 0.48,
+   "offMax": 17.95,
+   "offP99": 8.04
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "noseHeight=15",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 129,
+   "tilt": 36.5,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 15,
+   "area": 747,
+   "lead": 2.5,
+   "top": 0.51,
+   "offMax": 18.43,
+   "offP99": 8.41
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "noseHeight=90",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 120,
+   "tilt": 32.6,
+   "tri": 0.26,
+   "w": 44.8,
+   "h": 62,
+   "area": 2761,
+   "lead": 5.6,
+   "top": 0.51,
+   "offMax": 24.08,
+   "offP99": 8.04
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "nosePosition=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 0.7,
+   "tri": 0.24,
+   "w": 44.8,
+   "h": 22.4,
+   "area": 961,
+   "lead": 5.6,
+   "top": 0.19,
+   "offMax": 17.59,
+   "offP99": 7.72
+  }
+ },
+ {
+  "base": "toony:dragon",
+  "change": "nosePosition=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 120,
+   "tilt": 55,
+   "tri": 0.44,
+   "w": 44.8,
+   "h": 26,
+   "area": 1164,
+   "lead": 1.2,
+   "top": 0.62,
+   "offMax": 18.35,
+   "offP99": 8.57
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "(unchanged)",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 118,
+   "tilt": 35.6,
+   "tri": 0.59,
+   "w": 59.2,
+   "h": 40.4,
+   "area": 2439,
+   "lead": 7.4,
+   "top": 0.46,
+   "offMax": 23.8,
+   "offP99": 14.61
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleWidth=60",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 35.8,
+   "tri": 0.59,
+   "w": 30.8,
+   "h": 40.4,
+   "area": 1397,
+   "lead": 6.8,
+   "top": 0.4,
+   "offMax": 24.47,
+   "offP99": 15.69
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleWidth=210",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 36.4,
+   "tri": 0.58,
+   "w": 60,
+   "h": 40.3,
+   "area": 2382,
+   "lead": 6.9,
+   "top": 0.49,
+   "offMax": 22.25,
+   "offP99": 13.27
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleHeight=50",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 112,
+   "tilt": 35.5,
+   "tri": 0.59,
+   "w": 60,
+   "h": 31.4,
+   "area": 1938,
+   "lead": 6.4,
+   "top": 0.47,
+   "offMax": 21.58,
+   "offP99": 11.18
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleHeight=180",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 116,
+   "tilt": 37.5,
+   "tri": 0.57,
+   "w": 52,
+   "h": 39.9,
+   "area": 2067,
+   "lead": 5.7,
+   "top": 0.47,
+   "offMax": 31.61,
+   "offP99": 20.98
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 90.22 deg"
+  ],
+  "m": {
+   "ms": 111,
+   "tilt": 35.7,
+   "tri": 0.59,
+   "w": 59.2,
+   "h": 40.4,
+   "area": 2441,
+   "lead": 7.4,
+   "top": 0.46,
+   "offMax": 90.22,
+   "offP99": 34.45
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleVertical=30",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 120,
+   "tilt": 36,
+   "tri": 0.58,
+   "w": 59.2,
+   "h": 40.3,
+   "area": 2444,
+   "lead": 7.5,
+   "top": 0.46,
+   "offMax": 34.55,
+   "offP99": 15.25
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleSlope=-25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 111,
+   "tilt": 28.5,
+   "tri": 0.57,
+   "w": 59.3,
+   "h": 39.9,
+   "area": 2216,
+   "lead": 7.4,
+   "top": 0.44,
+   "offMax": 20.28,
+   "offP99": 13.38
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleSlope=25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 115,
+   "tilt": 55.9,
+   "tri": 0.54,
+   "w": 59.2,
+   "h": 38.6,
+   "area": 2970,
+   "lead": 6.7,
+   "top": 0.52,
+   "offMax": 29.98,
+   "offP99": 18.07
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleTipRound=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 119,
+   "tilt": 35.9,
+   "tri": 0.58,
+   "w": 59.1,
+   "h": 40.4,
+   "area": 2441,
+   "lead": 7.4,
+   "top": 0.46,
+   "offMax": 24.04,
+   "offP99": 14.11
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "muzzleTipRound=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 119,
+   "tilt": 36.3,
+   "tri": 0.58,
+   "w": 59.1,
+   "h": 40.2,
+   "area": 2270,
+   "lead": 4.4,
+   "top": 0.45,
+   "offMax": 24.2,
+   "offP99": 12.11
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "noseWidth=20",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 117,
+   "tilt": 37.4,
+   "tri": 0.58,
+   "w": 20,
+   "h": 40.1,
+   "area": 828,
+   "lead": 4.8,
+   "top": 0.43,
+   "offMax": 21.68,
+   "offP99": 15.15
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "noseWidth=120",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 35.6,
+   "tri": 0.59,
+   "w": 59.2,
+   "h": 40.4,
+   "area": 2439,
+   "lead": 7.4,
+   "top": 0.46,
+   "offMax": 23.8,
+   "offP99": 14.61
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "noseHeight=15",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 121,
+   "tilt": 36,
+   "tri": 0.58,
+   "w": 47.4,
+   "h": 15.1,
+   "area": 716,
+   "lead": 3.2,
+   "top": 0.48,
+   "offMax": 21.75,
+   "offP99": 11.26
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "noseHeight=90",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 34.6,
+   "tri": 0.59,
+   "w": 60,
+   "h": 62.1,
+   "area": 3494,
+   "lead": 6.7,
+   "top": 0.43,
+   "offMax": 32.54,
+   "offP99": 21.51
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "nosePosition=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 3.2,
+   "tri": 0.57,
+   "w": 59.2,
+   "h": 39.9,
+   "area": 2089,
+   "lead": 9.6,
+   "top": 0.24,
+   "offMax": 20.05,
+   "offP99": 13.17
+  }
+ },
+ {
+  "base": "realistic:wolf",
+  "change": "nosePosition=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 126,
+   "tilt": 69,
+   "tri": 0.57,
+   "w": 52.5,
+   "h": 43.3,
+   "area": 2118,
+   "lead": 0.8,
+   "top": 0.65,
+   "offMax": 25.3,
+   "offP99": 16.47
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "(unchanged)",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 115,
+   "tilt": 34.1,
+   "tri": 0.62,
+   "w": 26,
+   "h": 20.3,
+   "area": 422,
+   "lead": 2.2,
+   "top": 0.48,
+   "offMax": 14.11,
+   "offP99": 8.53
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleWidth=60",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 47.53 deg"
+  ],
+  "m": {
+   "ms": 117,
+   "tilt": 33.3,
+   "tri": 0.63,
+   "w": 26,
+   "h": 20.4,
+   "area": 436,
+   "lead": 2.4,
+   "top": 0.45,
+   "offMax": 47.53,
+   "offP99": 16.87
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleWidth=210",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 121,
+   "tilt": 37.5,
+   "tri": 0.61,
+   "w": 26,
+   "h": 20.1,
+   "area": 422,
+   "lead": 2.1,
+   "top": 0.5,
+   "offMax": 15.58,
+   "offP99": 9.59
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleHeight=50",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 33.1,
+   "tri": 0.63,
+   "w": 26,
+   "h": 20.5,
+   "area": 418,
+   "lead": 2.1,
+   "top": 0.47,
+   "offMax": 14.93,
+   "offP99": 9.26
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleHeight=180",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 40 deg"
+  ],
+  "m": {
+   "ms": 118,
+   "tilt": 41.7,
+   "tri": 0.55,
+   "w": 24.7,
+   "h": 19.8,
+   "area": 427,
+   "lead": 1.5,
+   "top": 0.51,
+   "offMax": 40,
+   "offP99": 12.18
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 179.8 deg"
+  ],
+  "m": {
+   "ms": 110,
+   "tilt": 36.5,
+   "tri": 0.62,
+   "w": 26,
+   "h": 20.2,
+   "area": 437,
+   "lead": 2.4,
+   "top": 0.49,
+   "offMax": 179.8,
+   "offP99": 156.46
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleVertical=30",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 180 deg"
+  ],
+  "m": {
+   "ms": 118,
+   "tilt": 37.2,
+   "tri": 0.62,
+   "w": 26,
+   "h": 20.1,
+   "area": 432,
+   "lead": 2.3,
+   "top": 0.49,
+   "offMax": 180,
+   "offP99": 11.26
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleSlope=-25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 28.7,
+   "tri": 0.61,
+   "w": 26,
+   "h": 20,
+   "area": 404,
+   "lead": 2.4,
+   "top": 0.46,
+   "offMax": 22.17,
+   "offP99": 10.2
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleSlope=25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 118,
+   "tilt": 47.2,
+   "tri": 0.62,
+   "w": 25.8,
+   "h": 20.3,
+   "area": 501,
+   "lead": 2.4,
+   "top": 0.52,
+   "offMax": 14.08,
+   "offP99": 8.1
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleTipRound=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 34.3,
+   "tri": 0.62,
+   "w": 26,
+   "h": 20.4,
+   "area": 451,
+   "lead": 3.1,
+   "top": 0.48,
+   "offMax": 15.56,
+   "offP99": 9.15
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "muzzleTipRound=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 116,
+   "tilt": 34.2,
+   "tri": 0.62,
+   "w": 25.9,
+   "h": 20.3,
+   "area": 424,
+   "lead": 2.2,
+   "top": 0.48,
+   "offMax": 14.69,
+   "offP99": 9.69
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "noseWidth=20",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 41.71 deg"
+  ],
+  "m": {
+   "ms": 116,
+   "tilt": 34.7,
+   "tri": 0.62,
+   "w": 20,
+   "h": 20.3,
+   "area": 329,
+   "lead": 1.9,
+   "top": 0.47,
+   "offMax": 41.71,
+   "offP99": 9.69
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "noseWidth=120",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 118,
+   "tilt": 32,
+   "tri": 0.63,
+   "w": 56.5,
+   "h": 20.5,
+   "area": 919,
+   "lead": 2.7,
+   "top": 0.47,
+   "offMax": 13.34,
+   "offP99": 7.76
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "noseHeight=15",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 117,
+   "tilt": 35.3,
+   "tri": 0.62,
+   "w": 26,
+   "h": 15.2,
+   "area": 335,
+   "lead": 2.3,
+   "top": 0.48,
+   "offMax": 17,
+   "offP99": 9.51
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "noseHeight=90",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 33.2,
+   "tri": 0.63,
+   "w": 25.9,
+   "h": 48.7,
+   "area": 910,
+   "lead": 2,
+   "top": 0.49,
+   "offMax": 28.28,
+   "offP99": 10.66
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "nosePosition=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 109,
+   "tilt": 0.7,
+   "tri": 0.61,
+   "w": 26,
+   "h": 20,
+   "area": 388,
+   "lead": 4.3,
+   "top": 0.23,
+   "offMax": 16.1,
+   "offP99": 9.52
+  }
+ },
+ {
+  "base": "realistic:rabbit",
+  "change": "nosePosition=1",
+  "status": "WARN",
+  "notes": [
+   "nose leads by only 0.1 mm"
+  ],
+  "m": {
+   "ms": 120,
+   "tilt": 53.6,
+   "tri": 0.79,
+   "w": 24.9,
+   "h": 27.6,
+   "area": 452,
+   "lead": 0.1,
+   "top": 0.6,
+   "offMax": 17.06,
+   "offP99": 11.22
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "(unchanged)",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 120,
+   "tilt": 37.5,
+   "tri": 0.32,
+   "w": 62,
+   "h": 42.1,
+   "area": 2959,
+   "lead": 6.4,
+   "top": 0.48,
+   "offMax": 17.68,
+   "offP99": 12.1
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleWidth=60",
+  "status": "FAIL",
+  "notes": [
+   "nose area 2183 mm2 does not fit its outline 36.4 x 42.3 (ratio 1.42)"
+  ],
+  "m": {
+   "ms": 115,
+   "tilt": 35.1,
+   "tri": 0.33,
+   "w": 36.4,
+   "h": 42.3,
+   "area": 2183,
+   "lead": 8.1,
+   "top": 0.39,
+   "offMax": 25.01,
+   "offP99": 16.65
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleWidth=210",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 115,
+   "tilt": 37.4,
+   "tri": 0.32,
+   "w": 62,
+   "h": 42.1,
+   "area": 2821,
+   "lead": 5.8,
+   "top": 0.5,
+   "offMax": 15.22,
+   "offP99": 9.61
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleHeight=50",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 34.6,
+   "tri": 0.33,
+   "w": 62,
+   "h": 32.9,
+   "area": 2456,
+   "lead": 7.4,
+   "top": 0.47,
+   "offMax": 33.72,
+   "offP99": 9.25
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleHeight=180",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 118,
+   "tilt": 41,
+   "tri": 0.23,
+   "w": 57.3,
+   "h": 41.8,
+   "area": 2926,
+   "lead": 4.7,
+   "top": 0.48,
+   "offMax": 28.54,
+   "offP99": 16.19
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleVertical=-110",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 178.37 deg"
+  ],
+  "m": {
+   "ms": 121,
+   "tilt": 36.3,
+   "tri": 0.32,
+   "w": 62,
+   "h": 42.2,
+   "area": 2882,
+   "lead": 6.2,
+   "top": 0.47,
+   "offMax": 178.37,
+   "offP99": 66.95
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleVertical=30",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 36.3,
+   "tri": 0.32,
+   "w": 62,
+   "h": 42.2,
+   "area": 2902,
+   "lead": 6.4,
+   "top": 0.47,
+   "offMax": 20.53,
+   "offP99": 9.38
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleSlope=-25",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 111,
+   "tilt": 31.6,
+   "tri": 0.32,
+   "w": 62,
+   "h": 42,
+   "area": 2654,
+   "lead": 4.7,
+   "top": 0.45,
+   "offMax": 18.03,
+   "offP99": 12.26
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleSlope=25",
+  "status": "FAIL",
+  "notes": [
+   "nose area 3925 mm2 does not fit its outline 56 x 40.5 (ratio 1.73)"
+  ],
+  "m": {
+   "ms": 115,
+   "tilt": 59.9,
+   "tri": 0.16,
+   "w": 56,
+   "h": 40.5,
+   "area": 3925,
+   "lead": 6.9,
+   "top": 0.55,
+   "offMax": 23.02,
+   "offP99": 13.72
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleTipRound=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 113,
+   "tilt": 36.6,
+   "tri": 0.33,
+   "w": 62,
+   "h": 42.2,
+   "area": 3170,
+   "lead": 8.8,
+   "top": 0.48,
+   "offMax": 17.53,
+   "offP99": 12.74
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "muzzleTipRound=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 114,
+   "tilt": 36.9,
+   "tri": 0.32,
+   "w": 62,
+   "h": 42.2,
+   "area": 2926,
+   "lead": 6.4,
+   "top": 0.48,
+   "offMax": 19.14,
+   "offP99": 11.72
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "noseWidth=20",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 111,
+   "tilt": 38,
+   "tri": 0.32,
+   "w": 20,
+   "h": 42.1,
+   "area": 989,
+   "lead": 4.1,
+   "top": 0.43,
+   "offMax": 16.59,
+   "offP99": 12.09
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "noseWidth=120",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 118,
+   "tilt": 36,
+   "tri": 0.32,
+   "w": 78.9,
+   "h": 42.2,
+   "area": 3773,
+   "lead": 6.5,
+   "top": 0.46,
+   "offMax": 19.67,
+   "offP99": 12.01
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "noseHeight=15",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 121,
+   "tilt": 34.2,
+   "tri": 0.3,
+   "w": 62,
+   "h": 15,
+   "area": 1134,
+   "lead": 3.7,
+   "top": 0.46,
+   "offMax": 22.95,
+   "offP99": 10.97
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "noseHeight=90",
+  "status": "WARN",
+  "notes": [
+   "lip off-line dihedral max 36.72 deg"
+  ],
+  "m": {
+   "ms": 114,
+   "tilt": 36.7,
+   "tri": 0.33,
+   "w": 62,
+   "h": 70,
+   "area": 4681,
+   "lead": 7.9,
+   "top": 0.48,
+   "offMax": 36.72,
+   "offP99": 15.53
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "nosePosition=0",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 106,
+   "tilt": 1.6,
+   "tri": 0.32,
+   "w": 62,
+   "h": 42,
+   "area": 2601,
+   "lead": 9.8,
+   "top": 0.19,
+   "offMax": 21.15,
+   "offP99": 12.98
+  }
+ },
+ {
+  "base": "realistic:bear",
+  "change": "nosePosition=1",
+  "status": "ok",
+  "notes": [],
+  "m": {
+   "ms": 125,
+   "tilt": 55.6,
+   "tri": 0.63,
+   "w": 61.8,
+   "h": 42.1,
+   "area": 2713,
+   "lead": 2.1,
+   "top": 0.58,
+   "offMax": 18.95,
+   "offP99": 14.24
+  }
+ }
+]

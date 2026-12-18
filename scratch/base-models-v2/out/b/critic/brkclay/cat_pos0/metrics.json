@@ -1,0 +1,35 @@
+{
+ "toony:cat": {
+  "buildMs": 167,
+  "meshMs": 42,
+  "noseTiltDeg": 0.3,
+  "noseTopAreaFrac": 0.19,
+  "noseTriangularity": 0.47,
+  "noseWidthSeen": 38.5,
+  "noseHeightSeen": 26.9,
+  "noseAreaMm2": 860,
+  "noseCenter": [
+   0,
+   -49.2,
+   174.1
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 5.7,
+  "frontmost": [
+   0,
+   -46.9,
+   177.5
+  ],
+  "lipDihedralDeg": {
+   "p50": 2.06,
+   "p90": 7.5,
+   "p99": 25.47,
+   "max": 179.82
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 6.34,
+   "p99": 22.76,
+   "max": 179.82
+  }
+ }
+}

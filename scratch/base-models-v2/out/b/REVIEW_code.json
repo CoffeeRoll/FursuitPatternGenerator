@@ -1,0 +1,99 @@
+{
+ "summary": "The code reviewer was cut off by a usage limit after about 100 steps, before writing the final review. This file is the coordinator's index of that reviewer's verified findings; the findings themselves, with the numbers, are in /tmp/claude-0/s/720324897355/scratchpad/v2/out/b/critic_code/NOTES.md under 'Findings (verified)', updates 2 to 4 (F1 to F16), and the probe outputs are beside it (sweeps.txt, jumps.txt, stop*.txt, shape.txt, elsewhere.txt, cost*.txt, low.txt, extremes.txt, lipline.txt, split.txt, foam_bevels.txt). Read the notes for the item you are working on. Not reviewed: the tests (nosePad, splitHead, mouthLip) and the README.",
+ "complete": false,
+ "notChecked": [
+  "tests: nosePad.test.ts, splitHead.test.ts, mouthLip.test.ts",
+  "README diff"
+ ],
+ "defects": [
+  {
+   "severity": "major",
+   "area": "nose shape",
+   "title": "F1: the Nose height slider is a sawtooth above the fit limit (the built height jumps down and climbs again while dragging; the lip line jumps with it)",
+   "evidence": "NOTES.md F1 and F1+; noseShape.ts:262-265 (H = max(4, H * 0.88) in a 12-pass loop); toony cat 53 -> 54: half-height 26.5 -> 23.76, nose tip jumps 4.5 mm; realistic wolf 71 -> 72: 6.3 mm",
+   "suggestedFix": "bisect for the largest height that fits instead of shrinking in fixed steps"
+  },
+  {
+   "severity": "major",
+   "area": "pattern",
+   "title": "F6: the 'stop' search reads the top line with the nose pad on it, so the stop seam jumps onto the nose's back edge at some nose settings and pattern pieces vanish",
+   "evidence": "NOTES.md F6 and F6+; headModel.ts findStop, regions.ts:161 and :420; toony bear noseProtrusion 18 -> 19: stop 152.2 -> 181.9, fur 'Muzzle top' piece disappears; toony base nosePosition 0.75 -> 0.8 likewise",
+   "suggestedFix": "search on the carved snout (foamPoint(z, 0)) and start behind the nose rim"
+  },
+  {
+   "severity": "major",
+   "area": "snout",
+   "title": "F7: shape changes outside the nose and lips, larger than the report says: snout planform bowed (up to -15.6 mm half-width at mid-snout), chin underside +8 to 9.6 mm, mouth corner moved (toony otter -21.8 mm)",
+   "evidence": "NOTES.md F7; critic_code/shape.txt, elsewhere.txt",
+   "suggestedFix": "limit each to what the nose and lips need, or justify each and state it; the report says the mouth corner is unchanged"
+  },
+  {
+   "severity": "major",
+   "area": "nose shape",
+   "title": "F2: dead slider ranges: Nose width is already capped at the default on 8 of 24 bases (toony ferret: nothing happens from 41.9 to 120), Nose protrusion does nothing above 11 to 20 of 35",
+   "evidence": "NOTES.md F2; critic_code/sweeps.txt, defaults.txt; headModel.ts placeNose width cap and protrusion cap",
+   "suggestedFix": "let the caps ease in instead of clipping, and make the defaults sit inside the live range"
+  },
+  {
+   "severity": "minor",
+   "area": "performance",
+   "title": "F8: head build +8 to 15 %, the rebuild on the main thread from the worker's tables +16 to 29 % (+5 to 9 ms per drag); muz() twice as slow in the snout region",
+   "evidence": "NOTES.md F8; cost.txt, cost2.txt, cost_parts.txt",
+   "suggestedFix": "profile muz() and the constructor's nose rim / lip tracing"
+  },
+  {
+   "severity": "minor",
+   "area": "nose outline",
+   "title": "F11: paint and bulge do not match at muzzle extremes (muzzleVertical -110: lift continues 1.5 to 5.8 mm outside the painted cap; a 2.4 mm ghost of the pad on the bridge of the realistic dragon at muzzleSlope 25 + nosePosition 0)",
+   "evidence": "NOTES.md F11; low.txt, extremes.txt",
+   "suggestedFix": "cut the lift with the same guard that cuts the rim"
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "F12: at extremes steadyLip drops lip-line samples (59 to 62 of 72 points, longest step up to 20 mm)",
+   "evidence": "NOTES.md F12; lipline.txt",
+   "suggestedFix": "resample after dropping"
+  },
+  {
+   "severity": "minor",
+   "area": "performance",
+   "title": "F13: moving-jaw meshes 151-179 ms against 100-109, +75 % vertices on toony cat",
+   "evidence": "NOTES.md F13; split.txt",
+   "suggestedFix": "see the look review's blocker on the same mesh"
+  },
+  {
+   "severity": "minor",
+   "area": "pattern",
+   "title": "F14: foam bevel angles are still measured on the finished surface (with nose and lip pads) while the foam pieces are flattened from the foam surface",
+   "evidence": "NOTES.md F14; buildPattern.ts:234-262; foam_bevels.txt",
+   "suggestedFix": "measure on foamPoint / foamNormal"
+  },
+  {
+   "severity": "minor",
+   "area": "snout",
+   "title": "F16: Tip roundness has no effect on the nose / top corner below about 0.5 on toony wolf",
+   "evidence": "NOTES.md F16; jumps.txt",
+   "suggestedFix": "check against the starting code first"
+  },
+  {
+   "severity": "polish",
+   "area": "code",
+   "title": "F4: noseFrame getter unused; noseY getter only used by a guess and by one old test whose 'noseBottom' is no longer the nose's bottom",
+   "evidence": "NOTES.md F4; headModel.ts:933",
+   "suggestedFix": "remove or use"
+  },
+  {
+   "severity": "polish",
+   "area": "code",
+   "title": "F5: headMeshRows comment says 60 / 85 mm, the code has 85 / 110",
+   "evidence": "NOTES.md F5; headGeometry.ts",
+   "suggestedFix": "fix the comment"
+  }
+ ],
+ "keep": [
+  "F3: a saved design without nosePosition loads at 0.5 and no other key changes",
+  "F9: the model rebuilt from the worker's tables is bit-identical, also with another model built in between",
+  "F10: no lip displacement above 0.05 mm further than 30 mm from the lip line, and no nose lift outside the rim at the defaults on all 24 bases"
+ ]
+}

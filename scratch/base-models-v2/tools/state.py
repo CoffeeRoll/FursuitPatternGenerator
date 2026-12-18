@@ -68,10 +68,26 @@ for jp in runs:
             if m:
                 st[m.group(1)]['running'].append(f'{label} [{os.path.basename(os.path.dirname(jp))}]')
 
+# what earlier machines finished (their journals are gone): STATE.json holds the args printed at the last freeze
+frozen = {}
+if os.path.exists(S + '/STATE.json'):
+    frozen = json.load(open(S + '/STATE.json')).get('pre', {})
+
 pre = {}
 for k in 'abc':
     s = st[k]
     p = {}
+    f = frozen.get(k, {})
+    if f.get('build') and not s['report']:
+        s['report'] = True; s['build'] = s['build'] or 'frozen'
+    s['buildLegs'] = max(s['buildLegs'], f.get('buildStart', 1) - 1)
+    for w in ('look', 'code'):
+        if f.get(w) and not s[w]:
+            s[w] = {'defects': [], 'frozen': True}
+        s[w + 'Legs'] = max(s[w + 'Legs'], f.get(w + 'Start', 1) - 1)
+    if f.get('refine') and not s['refine']:
+        s['refine'] = 'frozen'
+    s['refineLegs'] = max(s['refineLegs'], f.get('refineStart', 1) - 1)
     build_done = bool(s['report']) and (s['build'] or s['buildLegs'] >= MAX_BUILD[k])
     if build_done:
         p['build'] = True
@@ -109,7 +125,7 @@ for k in 'abc':
     if write:
         o = f'{S}/out/{k}'
         for name, val in (('REPORT.json', s['report'] if build_done else None), ('REVIEW_look.json', s['look']), ('REVIEW_code.json', s['code']), ('FINAL_REPORT.json', s['final'])):
-            if val:
+            if val and val is not True and not (isinstance(val, dict) and val.get('frozen')):
                 json.dump(val, open(f'{o}/{name}', 'w'), indent=1)
                 print('     wrote', f'{o}/{name}')
 print()

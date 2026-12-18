@@ -1,0 +1,134 @@
+{
+ "toony:ferret": {
+  "buildMs": 125,
+  "meshMs": 38,
+  "noseTiltDeg": 7.1,
+  "noseTopAreaFrac": 0.17,
+  "noseTriangularity": 0.46,
+  "noseWidthSeen": 43.8,
+  "noseHeightSeen": 32.9,
+  "noseAreaMm2": 1279,
+  "noseCenter": [
+   0,
+   -43.5,
+   199.4
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 5.9,
+  "frontmost": [
+   0,
+   -46.5,
+   204.4
+  ],
+  "lipDihedralDeg": {
+   "p50": 1.7,
+   "p90": 5.86,
+   "p99": 14.15,
+   "max": 35
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 5.34,
+   "p99": 13.7,
+   "max": 35
+  }
+ },
+ "toony:cat": {
+  "buildMs": 130,
+  "meshMs": 28,
+  "noseTiltDeg": 6.5,
+  "noseTopAreaFrac": 0.23,
+  "noseTriangularity": 0.55,
+  "noseWidthSeen": 37.7,
+  "noseHeightSeen": 26.3,
+  "noseAreaMm2": 772,
+  "noseCenter": [
+   0,
+   -45.6,
+   170.9
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 3.1,
+  "frontmost": [
+   0,
+   -48.6,
+   173.6
+  ],
+  "lipDihedralDeg": {
+   "p50": 2.01,
+   "p90": 6.87,
+   "p99": 22.39,
+   "max": 69.11
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 6.09,
+   "p99": 19.35,
+   "max": 69.11
+  }
+ },
+ "realistic:wolf": {
+  "buildMs": 106,
+  "meshMs": 23,
+  "noseTiltDeg": 7.3,
+  "noseTopAreaFrac": 0.18,
+  "noseTriangularity": 0.53,
+  "noseWidthSeen": 57.9,
+  "noseHeightSeen": 39.2,
+  "noseAreaMm2": 1824,
+  "noseCenter": [
+   0,
+   -38.2,
+   279
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 6.1,
+  "frontmost": [
+   0,
+   -42.8,
+   283.7
+  ],
+  "lipDihedralDeg": {
+   "p50": 1.75,
+   "p90": 5.66,
+   "p99": 11.81,
+   "max": 24.22
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 5.33,
+   "p99": 10.28,
+   "max": 12.1
+  }
+ },
+ "toony:dragon": {
+  "buildMs": 105,
+  "meshMs": 22,
+  "noseTiltDeg": 4.6,
+  "noseTopAreaFrac": 0.26,
+  "noseTriangularity": 0.34,
+  "noseWidthSeen": 38.1,
+  "noseHeightSeen": 19,
+  "noseAreaMm2": 664,
+  "noseCenter": [
+   0,
+   -36.2,
+   279.5
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 4.9,
+  "frontmost": [
+   0,
+   -37.2,
+   282.4
+  ],
+  "lipDihedralDeg": {
+   "p50": 0.99,
+   "p90": 3.15,
+   "p99": 6.9,
+   "max": 19.77
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 3.13,
+   "p99": 7.15,
+   "max": 19.77
+  }
+ }
+}

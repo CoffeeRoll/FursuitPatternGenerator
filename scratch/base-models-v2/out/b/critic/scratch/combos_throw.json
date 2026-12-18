@@ -1,0 +1,13 @@
+[
+ {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20},
+ {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":0},
+ {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":40},
+ {"noseWidth":120,"noseHeight":90,"muzzleLength":0},
+ {"noseWidth":120,"noseHeight":90,"muzzleLength":20},
+ {"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20},
+ {"muzzleLength":0},
+ {"muzzleLength":10},
+ {"muzzleLength":0,"nosePosition":1},
+ {"muzzleLength":0,"nosePosition":0},
+ {"noseWidth":120,"noseHeight":90,"noseProtrusion":35,"muzzleLength":20,"muzzleWidth":60,"muzzleHeight":50}
+]

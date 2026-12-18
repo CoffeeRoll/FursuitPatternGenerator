@@ -1,0 +1,23 @@
+{
+ "views": [
+  "front",
+  "nose"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "front",
+   "file": "toony_ferret_front.png"
+  },
+  {
+   "style": "toony",
+   "id": "ferret",
+   "view": "nose",
+   "file": "toony_ferret_nose.png"
+  }
+ ]
+}

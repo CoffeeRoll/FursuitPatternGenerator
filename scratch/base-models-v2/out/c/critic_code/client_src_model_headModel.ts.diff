@@ -1,0 +1,1075 @@
+diff --git a/client/src/model/headModel.ts b/client/src/model/headModel.ts
+index 75ffff3..132701d 100644
+--- a/client/src/model/headModel.ts
++++ b/client/src/model/headModel.ts
+@@ -65,24 +65,29 @@ export interface LipLine {
+   lobe: number
+ }
+ 
+-/** The lip line's pads and crease (see `lipDisp`). */
++/** The upper lip: its line as a height over (|x|, z), and the pads and crease along it (see `lipDisp`). */
+ interface LipShape {
+-  pts: Vec3[]
+-  /** Unit vectors along the surface, across the line toward the upper lip. */
+-  up: Vec3[]
++  /** The front curve seen from the front (see `lipLineAt`). */
+   ySplit: number
+-  /** The front curve seen from the front (see `lipCurveY`). */
+   drop: number
+-  /** Half-width of the inner curve: the philtrum dips over this. */
+   xLobe: number
+   xJoin: number
++  /** How far the outer arm of each curve climbs from the bottom of the lobe to `yJoin`. */
++  arm: number
++  yJoin: number
++  /** Along the side the line runs from the front curve's outer height (at zJoin) to the mouth corner. */
+   zCorner: number
+-  zFront: number
++  zJoin: number
++  yCorner: number
++  /** The pads and the crease fade in from the mouth corner to here. */
++  zFade: number
+   /** How far the pads reach above the line along the side and in front. */
+   rSide: number
+   rFront: number
+   amp: number
+   crease: number
++  /** Half-width of the philtrum's groove between the two pads. */
++  wPhil: number
+   box: { x1: number; y0: number; y1: number; z0: number }
+ }
+ 
+@@ -143,15 +148,76 @@ export interface EarAnchor {
+ }
+ 
+ /**
+- * The upper lip's front curve seen from the front, for 0 <= x <= xJoin: from the split under
+- * the nose it drops steeply, rounds out at xLobe (`drop` below the split) and rises again.
++ * Height of the upper lip line over (|x|, z), written to `out` as [y, dy/dx, dy/dz].
++ *
++ * Seen from the front the line is the :3: from the split under the nose (a narrow rounded peak
++ * on the centre line) each half drops to its lowest point at xLobe and rises again to yJoin at
++ * xJoin; further out it stays level. Seen from the side it runs from that level back to the
++ * mouth corner. The two are simply added, so the line is one smooth function of the position:
++ * the pads and the crease are built from the height above it, with no search for the nearest
++ * point of the line (which is what used to put folds and facets into the lip).
+  */
+-function lipCurveY(x: number, ySplit: number, drop: number, xLobe: number, xJoin: number): number {
+-  return x <= xLobe
+-    ? ySplit - drop * Math.pow(Math.sin((Math.PI / 2) * (x / xLobe)), 0.6)
+-    : ySplit - drop + 0.7 * drop * (1 - Math.cos((Math.PI / 2) * ((x - xLobe) / Math.max(1e-6, xJoin - xLobe))))
++function lipLineAt(L: LipShape, ax: number, z: number, out: Float64Array): void {
++  let y: number
++  let yx: number
++  if (ax < L.xLobe) {
++    const t = ax / L.xLobe
++    const m = 1 - t * t
++    const m3 = m * m * m
++    y = L.ySplit - L.drop * (1 - m3 * m)
++    yx = (-8 * L.drop * t * m3) / L.xLobe
++  } else if (ax < L.xJoin) {
++    const k = Math.PI / (L.xJoin - L.xLobe)
++    const t = k * (ax - L.xLobe)
++    y = L.ySplit - L.drop + 0.5 * L.arm * (1 - Math.cos(t))
++    yx = 0.5 * L.arm * k * Math.sin(t)
++  } else {
++    y = L.yJoin
++    yx = 0
++  }
++  const span = L.zJoin - L.zCorner
++  const t = clamp((z - L.zCorner) / span, 0, 1)
++  const dy = L.yCorner - L.yJoin
++  out[0] = y + dy * (1 - t * t * (3 - 2 * t))
++  out[1] = yx
++  out[2] = (-6 * dy * t * (1 - t)) / span
+ }
+ 
++const LIP_TMP = new Float64Array(3)
++/** Above the line the lip's climb starts rounded: over about twice LIP_SOFT (mm). The pads round out over LIP_RISE. */
++/**
++ * Where the lip line runs out to at the front with the mouth sliders at their defaults, below the
++ * bottom of the nose (mm): philtrum 7 plus 0.3 of the lip curve 8.
++ */
++const LIP_STD_DROP = 9.4
++/** The front of the lip line may sit this far above the mouth corner before the philtrum lengthens (mm). */
++const LIP_CORNER_SLACK = 2
++/** Most the philtrum lengthens by itself, as a share of the room between the nose and the chin. */
++const LIP_SETTLE_MAX = 0.45
++/**
++ * The outer arm of each lip curve climbs this share of the curve's depth from the bottom of the
++ * lobe (the line then runs on at that height), and never less than the second share.
++ */
++const LIP_ARM = 0.7
++const LIP_ARM_MIN = 0.1
++const LIP_SOFT = 2.5
++const LIP_RISE = 6
++/** The crease: how far up the lip its dip is gone (in the rounded height), and the lower lip's tuck below the line (mm). */
++const LIP_CREASE = 8
++const LIP_TUCK = 10
++/** Share of the pads' height the philtrum's groove takes out on the centre line. */
++const LIP_PHILTRUM = 0.75
++/**
++ * The pads and the crease grow from nothing at the nose's outline to their full height this far
++ * outside it (as a share of the nose's size): the lip swells away from the nose instead of
++ * standing against it like a step.
++ */
++const LIP_NOSE_CLEAR = 0.9
++/** The lip pads keep this far behind the nose's frontmost point (mm). */
++const LIP_BEHIND_NOSE = 2.5
++/** The pads stand at most about this share of their nominal height (`amp`) above the snout. */
++const LIP_PAD_MAX = 0.6
++
+ /** Smooth displacement: amplitude * (1 - d^2)^3 inside an ellipsoid. Mirrored ones use |x|. */
+ interface Bump {
+   cx: number
+@@ -173,6 +239,97 @@ interface Ellipsoid {
+   rz: number
+ }
+ 
++/**
++ * The nose: a dome over a rounded-triangle outline, laid across the top-front corner of the
++ * snout. Local coordinates of a point q: a = |x|, b = (q - e) . t up the nose's face (toward the
++ * bridge), c = (q - e) . n out of it, with n = (0, sn, cs) and t = (0, cs, -sn).
++ */
++interface NoseSolid {
++  ey: number
++  ez: number
++  sn: number
++  cs: number
++  /** Half width and half height of the outline. */
++  W: number
++  H: number
++  /** Height of the dome above its base, and how deep the solid reaches below it. */
++  D: number
++  Din: number
++  /** The base bends back with the sides of the snout: c + q a^2. */
++  q: number
++  /** The outline (see `noseOutlineShape`). */
++  w: number
++  g: number
++  kb: number
++  sa: number
++  /** Fillet where the nose meets the snout, and a radius that holds the whole solid. */
++  k: number
++  rb: number
++  /** The nose is a pad: nowhere further off the snout under it than this (mm, at its middle), eased in over `kc`. */
++  cap: number
++  kc: number
++}
++
++/** Where the dome of the nose is checked against the snout under it: (a / W, b / H). */
++const NOSE_SAMPLES: [number, number][] = [
++  [0, 0], [0, 0.3], [0, 0.6], [0, -0.3], [0, -0.6],
++  [0.45, 0.3], [0.45, 0], [0.45, -0.3], [0.7, 0.4],
++]
++
++/**
++ * Squared gauge of the nose outline at (ea, eb) = (a / W, b / H): 1 on the outline, growing in
++ * proportion to the square of the distance from the centre. An ellipse blended (by `w`) with a
++ * rounded shield: a flat top edge at eb = 1, two sides that would meet at eb = -g, and a short
++ * bottom edge at eb = -1 that blunts the apex (`kb`; none when the sides meet there).
++ */
++export function noseGauge2(ea: number, eb: number, w: number, g: number, kb: number): number {
++  const re2 = ea * ea + eb * eb
++  if (w <= 0) return re2
++  const t = eb > 0 ? eb : 0
++  const b = eb < 0 ? -kb * eb : 0
++  const sp = (ea * (1 + g) - eb) / g
++  const sm = (-ea * (1 + g) - eb) / g
++  const s1 = sp > 0 ? sp : 0
++  const s2 = sm > 0 ? sm : 0
++  return (1 - w) * re2 + w * Math.sqrt(t * t * t * t + b * b * b * b + s1 * s1 * s1 * s1 + s2 * s2 * s2 * s2)
++}
++
++/**
++ * The nose outline for a `noseShape` value: 0 is an ellipse, toward 1 it turns into a shield
++ * and then a triangle with a flat top and a narrow rounded apex. `sa` scales the width so the
++ * outline stays `noseWidth` wide.
++ */
++export function noseOutlineShape(noseShape: number): { w: number; g: number; kb: number; sa: number } {
++  const s = clamp(noseShape, 0, 1)
++  const w = s * (2 - s)
++  // Where the sides would meet below the centre: at the bottom edge itself for a full triangle.
++  const g = lerp(1.45, NOSE_APEX, smoothstep(0.5, 1, s))
++  const kb = Math.pow(Math.max(0, 1 - 2 / (g * g * g * g)), 0.25)
++  let sa = 0
++  for (let i = 1; i < 96; i++) {
++    const psi = (Math.PI * i) / 96
++    const ea = Math.sin(psi)
++    sa = Math.max(sa, ea / Math.sqrt(noseGauge2(ea, Math.cos(psi), w, g, kb)))
++  }
++  return { w, g, kb, sa }
++}
++
++/** Width of the fillet between nose and snout, as a share of the nose's smaller half-size. */
++const NOSE_FILLET = 0.14
++/** The most a nose stands off the snout, as a share of its smaller half-size: beyond that it would be a ball on a stalk. */
++const NOSE_LIFT_MAX = 0.65
++/** How much thinner the pad of the nose is at its rim than at its middle. */
++const NOSE_CROWN = 0.6
++/** The furthest the snout may have fallen away at the nose's widest, as a share of the half width, before the nose is narrowed to fit. */
++const NOSE_WRAP = 0.4
++/** The steepest the front of the snout leans back under the nose (rise over run): about 27 degrees. */
++const RAKE_MAX = 0.5
++/** How much of that lean is there a little way below the cone's rounded point, where it matters. */
++const RAKE_GRIP = 0.85
++
++/** The sides of a full triangle meet in a rounded apex exactly at the bottom of the outline. */
++const NOSE_APEX = Math.pow(2, 0.25)
++
+ type Field = (x: number, y: number, z: number) => number
+ 
+ /** Gap (mm) the wearer's head rests at from the inside of the foam, above and behind. */
+@@ -271,8 +428,13 @@ export class HeadModel {
+   private kCheek = 0
+   private tuft: Ellipsoid | null = null
+   private kTuft = 0
+-  private nose: Ellipsoid | null = null
+-  private noseTri = 0
++  private nose: NoseSolid | null = null
++  /** The front of the snout leans back below the nose: slope and the height where it starts. */
++  private readonly rake: number
++  /** The furthest the nose can face upward on this snout (radians), see the constructor. */
++  private readonly tiltMax: number
++  private readonly rakeSoft: number
++  private readonly yRake: number
+   private bed: EyeBed | null = null
+   private bumps: Bump[] = []
+ 
+@@ -302,6 +464,8 @@ export class HeadModel {
+   /** The upper lip line (left side), apart from the nose. */
+   readonly lip: LipLine
+   private lipShape: LipShape | null = null
++  /** How much longer than the slider's value the philtrum is, so the mouth does not run downhill to its corner (mm). */
++  lipSettle = 0
+ 
+   /** `tables`, when given, must come from a model with the same params (see `tables`). */
+   constructor(params: HeadParams, tables?: HeadTables, opts: HeadOptions = {}) {
+@@ -325,24 +489,48 @@ export class HeadModel {
+     const cranOnly: Field = (x, y, z) => this.cran(x, y, z)
+     this.zFace = this.marchZ(cranOnly, 0, this.ycm, this.C + 50, -1) ?? 0.7 * this.C
+     const tipCenter = this.ycm + this.slope * p.muzzleLength
+-    this.noseY = tipCenter + this.hm0 * this.taper * 0.45
+-    const zCranAtNose = this.marchZ(cranOnly, 0, this.noseY, this.C + 50, -1) ?? this.zFace
++    // The snout keeps the length it had when the nose sat on its front: the tip stays clear of
++    // the skull at that height.
++    const yNoseRef = tipCenter + this.hm0 * this.taper * 0.45
++    const zCranAtNose = this.marchZ(cranOnly, 0, yNoseRef, this.C + 50, -1) ?? this.zFace
+     this.zTip0 = Math.max(this.zFace + p.muzzleLength, zCranAtNose + 14 + p.noseProtrusion * 0.3)
+     this.muzLen = Math.max(1, this.zTip0 - this.zFace)
+     this.ycTip = this.ycm + this.slope * this.muzLen
+     this.zM0 = this.zFace - 0.55 * this.C
+     this.recede = p.chinRecede * 1.25
++    const tipHalf = Math.min(this.wm0, this.hm0) * this.taper
++    this.rTip = clamp(lerp(6, 0.95 * tipHalf, p.muzzleTipRound), 3, Math.max(3, 0.8 * this.muzLen + 6))
+     {
+-      // The front of the snout stays upright down past the upper lip (the nose, the philtrum
+-      // and the lip's curves); the lower lip and chin are below that, receding, so the lower jaw
++      // The tip of the snout in profile: the nose caps the top-front corner; below it the front
++      // leans back a little past the upper lip (the philtrum and the lip's curves), so the lip
++      // stays behind the nose; the lower lip and chin are below that, receding, and the lower jaw
+       // reaches down far enough near the tip to leave room for them.
+-      const lipLow = this.noseY - (p.noseHeight / 2) * (1 + 0.08 * p.noseShape) - p.philtrumLength - p.lipCurve
++      // The snout's own frontmost point has to lie under the nose, not below it: a spot of bare
++      // snout facing straight ahead cannot be tabulated (see below), and the nose would sit above
++      // the tip rather than on it. On a tight corner the nose spans the whole rounding. On a big
++      // round tip a small nose only covers part of it, so there the front below the nose leans
++      // back more (the rounding's frontmost point moves up under the nose), and past the steepest
++      // lean we allow the nose stops climbing: a small nose on a big dome cannot face far up.
++      const noseHalf = p.noseHeight / 2 - (NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight)) / 2
++      const cover = Math.asin(Math.min(1, (0.55 * noseHalf) / this.rTip))
++      this.tiltMax = Math.atan(RAKE_GRIP * RAKE_MAX) + cover
++      const tau = Math.min(p.noseTilt * DEG, this.tiltMax)
++      const yTopTip = this.ycTip + this.hm0 * lerp(1, this.taper, 0.45)
++      // About where the nose ends on the front (its top end is on the bridge, or on the
++      // rounding of the tip when the nose faces forward).
++      const noseLow = yTopTip - this.rTip * Math.max(0, 1 - Math.sin(tau + 25 * DEG)) - p.noseHeight * Math.cos(tau)
++      const lipLow = noseLow - p.philtrumLength - p.lipCurve
+       this.hhChin = clamp(this.ycTip - (lipLow - 0.4 * p.noseHeight), 0, 1.1 * this.hm0)
+       const hhB = Math.max(this.hm0 * this.taper, this.hhChin)
+       this.yRecede = Math.min(this.ycTip, Math.max(lipLow, this.ycTip - 0.8 * hhB))
++      // The front of the snout is a shallow cone with its (rounded) point under the middle of the
++      // nose: everything that shows of it leans back from the nose, the lip pads below it and to
++      // its sides stay behind it, and no part of the front stands square to the head's long axis
++      // (the surface is tabulated in slices across that axis, which cannot hold such a face).
++      this.rake = Math.max(clamp(0.4 * this.recede, 0.14, 0.22), Math.tan(tau - cover) / RAKE_GRIP)
++      this.yRake = noseLow + 0.5 * p.noseHeight * Math.cos(tau)
++      this.rakeSoft = 0.15 * p.noseHeight
+     }
+-    const tipHalf = Math.min(this.wm0, this.hm0) * this.taper
+-    this.rTip = clamp(lerp(6, 0.95 * tipHalf, p.muzzleTipRound), 3, Math.max(3, 0.8 * this.muzLen + 6))
+ 
+     // ----- Cheeks, tufts and nose: placed on the cranium + muzzle -----
+     const baseField: Field = (x, y, z) => smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
+@@ -373,15 +561,7 @@ export class HeadModel {
+       }
+     }
+     this.cheekCenter = cheekBase
+-    {
+-      const W = p.noseWidth / 2
+-      const H = p.noseHeight / 2
+-      const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
+-      const zn = this.marchZ(muzOnly, 0, this.noseY, this.zTip0 + 60, -1) ?? this.zTip0
+-      const rz = Math.max(W, H) * 0.75 + 4
+-      this.nose = { cx: 0, cy: this.noseY, cz: zn - rz + 2 + p.noseProtrusion * 0.9, rx: W * 1.05, ry: H * 1.05, rz }
+-      this.noseTri = p.noseShape
+-    }
++    this.noseY = this.placeNose()
+ 
+     // ----- Whisker pads and forehead dome -----
+     const preEye: Field = (x, y, z) => this.volume(x, y, z)
+@@ -493,23 +673,41 @@ export class HeadModel {
+   /**
+    * The upper lip line, drawn the way it reads from the front: the lip splits a philtrum's
+    * length below the nose, each half curves down and out (the :3) and rises again, then the
+-   * line runs back along the side of the muzzle to the mouth corner. Also sets up the pads
+-   * above it and the crease along it (see `lipDisp`).
++   * line runs back along the side of the muzzle to the mouth corner. The line is where the
++   * sculpted volume has the height `lipLineAt` gives, so the crease (see `lipDisp`, which uses
++   * the same function) lies exactly on it. Also sets up the pads above it.
+    */
+   private buildLip(): LipLine {
+     const p = this.p
+     const H = p.noseHeight / 2
+     const zMC = this.zMouthCorner
+     const tMo = THETA_MOUTH
+-    const yNose = this.noseY - H * (1 + 0.08 * p.noseShape)
++    const tmp = LIP_TMP
++    const yNose = this.hull(this.noseEdgeZ(Math.PI), Math.PI)[1]
+     // Room below the nose: down to the chin under the front half of the snout.
+     let yFloor = Infinity
+     for (let k = 0; k <= 24; k++) yFloor = Math.min(yFloor, this.point(lerp(this.zFront - 1, lerp(zMC, this.zFront, 0.5), k / 24), Math.PI)[1])
+     const room = Math.max(6, yNose - yFloor)
+-    const P = Math.min(p.philtrumLength, 0.4 * room)
+-    const D = Math.min(p.lipCurve, Math.max(0, 0.75 * room - P))
++    // The mouth runs level or uphill to its corner, not downhill: with the nose up on the top-front
++    // edge, a philtrum of the slider's length alone leaves the front of the line well above the
++    // corner on a deep snout, and seen from the front the ends of the mouth hook down (a frown). So
++    // the philtrum is longer by as much as the line at the sliders' default values would sit above
++    // the corner; the Philtrum and Lip curve sliders move the line about that level as before. It
++    // never takes room from the two curves, nor more of the chin than the sliders could: on a short
++    // snout, whose chin at the front is higher than the mouth corner, the line still runs downhill.
++    const P0 = Math.min(p.philtrumLength, 0.4 * room)
++    const D = Math.min(p.lipCurve, Math.max(0, 0.75 * room - P0))
++    const excess = yNose - LIP_STD_DROP - LIP_CORNER_SLACK - this.hull(zMC, tMo)[1]
++    const settle = clamp(excess, 0, Math.max(0, Math.min(LIP_SETTLE_MAX * room, 0.75 * room - P0 - D)))
++    this.lipSettle = settle
++    const P = P0 + settle
+     const ySplit = yNose - P
+-    const yJoin = ySplit - 0.3 * D
++    // Where the chin leaves the philtrum too little room for that (a short snout whose mouth
++    // corner is lower than its chin at the front), the rest comes out of the outer arm of each
++    // curve: it climbs less from the bottom of the lobe, down to a small rest so the mouth still
++    // reads as a 3, and the line runs out level instead of over a crest and down to the corner.
++    const arm = LIP_ARM * D - clamp(excess - settle, 0, (LIP_ARM - LIP_ARM_MIN) * D)
++    const yJoin = ySplit - D + arm
+ 
+     // The front curve stays on the part of the muzzle that faces forward.
+     const faceEdge = (y: number): number => {
+@@ -526,7 +724,31 @@ export class HeadModel {
+     const xJoin = Math.max(6, Math.min(1.1 * p.noseWidth * p.lipWidth, 0.95 * faceEdge(yJoin)))
+     // The bottom of each curve must still be on the front of the snout at its own height.
+     const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
+-    const curveY = (x: number) => lipCurveY(x, ySplit, D, xLobe, xJoin)
++
++    const L: LipShape = {
++      ySplit,
++      drop: D,
++      xLobe,
++      xJoin,
++      arm,
++      yJoin,
++      zCorner: zMC,
++      zJoin: zMC + 1,
++      yCorner: yJoin,
++      zFade: zMC + 1,
++      rSide: 0.45 * this.hm0,
++      rFront: 10,
++      amp: 0,
++      crease: 0,
++      wPhil: clamp(0.45 * xLobe, 3, 9),
++      box: { x1: 0, y0: 0, y1: 0, z0: zMC - 4 },
++    }
++    /** Height of the surface point above the line (0 on the line). */
++    const above = (z: number, theta: number): number => {
++      const q = this.hull(z, theta)
++      lipLineAt(L, Math.abs(q[0]), q[2], tmp)
++      return q[1] - tmp[0]
++    }
+ 
+     // Front curve, from the split outward.
+     // It ends early where the muzzle turns away to the side (seen from the front a narrow snout
+@@ -537,42 +759,83 @@ export class HeadModel {
+     for (let k = 0; k <= NF; k++) {
+       const t = k / NF
+       const x = t <= 0.5 ? xLobe * Math.pow(2 * t, 1.5) : xLobe + (xJoin - xLobe) * (2 * t - 1)
+-      const loc = this.frontLocate(Math.max(0.01, x), curveY(x))
++      lipLineAt(L, x, 1e9, tmp)
++      const loc = this.frontLocate(Math.max(0.01, x), tmp[0])
+       const q: SurfaceParam = { z: loc.z, theta: k === 0 ? Math.PI : Math.abs(loc.theta) }
+       if (k > 2) {
+         const prev = front[front.length - 1]
+-        if (q.z < prev.z - 6 || this.normal(q.z, q.theta)[2] < 0.25) break
++        // ... or where it would pass behind the mouth corner (a very wide lip on a short
++        // snout): the line ends at the corner.
++        if (q.z < prev.z - 6 || q.z < zMC || this.normal(q.z, q.theta)[2] < 0.25) break
+       }
+       front.push(q)
+       xEnd = x
+     }
+     const nf = front.length - 1
+-    // Side: from the end of the front curve back to the mouth corner.
++
++    // The side: behind the whole front curve the line leaves its level for the mouth corner's.
++    const corner = this.hull(zMC, tMo)
++    lipLineAt(L, corner[0], 1e9, tmp)
++    L.yCorner = corner[1] - tmp[0] + yJoin
++    let zFrontMin = Infinity
++    for (const q of front) zFrontMin = Math.min(zFrontMin, q.z)
++    // Never steeper than about 2 in 1, however close the corner is to the front.
++    L.zJoin = zMC + Math.max(4, zFrontMin - zMC, 0.75 * Math.abs(L.yCorner - yJoin))
++    // Put the front points on the line as it is now (they move only where the corner is so far
++    // forward that the side's change of height reaches the front curve).
++    for (let k = 0; k <= nf; k++) {
++      let z = Math.min(front[k].z, this.zFront - 0.05)
++      let th = front[k].theta
++      for (let it = 0; it < 4; it++) {
++        const f = above(z, th)
++        if (Math.abs(f) < 0.005) break
++        const hz = z + 0.25 < this.zFront - 0.02 ? 0.25 : -0.25
++        const fz = (above(z + hz, th) - f) / hz
++        let ft = 0
++        let r = 1
++        if (k > 0) {
++          const ht = 0.004
++          r = Math.max(1, dist3(this.hull(z, th), this.hull(z, th - ht)) / ht)
++          ft = (above(z, th - ht) - f) / (-ht * r)
++        }
++        const g2 = fz * fz + ft * ft
++        if (g2 < 1e-9) break
++        z = clamp(z + clamp((-f * fz) / g2, -3, 3), zMC, this.zFront - 0.05)
++        th = clamp(th + clamp((-f * ft) / g2, -3, 3) / r, 0.05, Math.PI)
++      }
++      front[k] = { z, theta: k === 0 ? Math.PI : th }
++    }
+     const join = front[nf]
+-    const yCorner = this.point(zMC, tMo)[1]
+     const side: SurfaceParam[] = [{ z: zMC, theta: tMo }]
+-    const NS = 24
++    const NS = 28
++    // A slice ahead of the rearmost point of the front curve cuts that curve as well as the line
++    // behind it. That happens when the curves end in the middle of the snout's front (a narrow
++    // nose on a wide snout: the bottoms of the two lobes then lie further down the front, and so
++    // further back, than the ends of the curves). There the line carries on outward from the end
++    // of the curve, which is the crossing above that end's own angle round the slice.
++    let zCut = Infinity
++    for (const q of front) zCut = Math.min(zCut, q.z)
+     if (join.z > zMC + 4) {
++      let th = tMo
+       for (let k = 1; k < NS; k++) {
++        // Closer together toward the front, where the line turns the corner of the snout.
+         const t = k / NS
+-        const z = lerp(zMC, join.z, t)
+-        const y = lerp(yCorner, yJoin, smoothstep(0, 1, t))
+-        side.push({ z, theta: clamp(this.sideLocate(z, y), Math.PI / 2, Math.PI) })
++        const z = lerp(zMC, join.z, 1 - (1 - t) * (1 - t))
++        const cutsFront = z > zCut
++        let lo = 0.2 * Math.PI
++        let hi = cutsFront ? join.theta : Math.PI
++        if (above(z, lo) > 0 && above(z, hi) < 0) {
++          for (let i = 0; i < 26; i++) {
++            const mid = (lo + hi) / 2
++            if (above(z, mid) > 0) lo = mid
++            else hi = mid
++          }
++          th = (lo + hi) / 2
++        } else if (cutsFront) continue
++        side.push({ z, theta: th })
+       }
+     }
+     const raw = [...side, ...front.slice().reverse()]
+-    // Round off the corner where the front curve turns back along the side of the muzzle.
+-    if (side.length > 3) {
+-      const j = side.length
+-      const lo = Math.max(1, j - 8)
+-      const hi = Math.min(raw.length - 2, j + 6)
+-      for (let it = 0; it < 12; it++) {
+-        const prev = raw.map((q) => ({ ...q }))
+-        for (let i = lo; i <= hi; i++) {
+-          raw[i] = { z: (prev[i - 1].z + 2 * prev[i].z + prev[i + 1].z) / 4, theta: (prev[i - 1].theta + 2 * prev[i].theta + prev[i + 1].theta) / 4 }
+-        }
+-      }
+-    }
+     const rawPts = raw.map((q) => this.hull(q.z, q.theta))
+ 
+     // Resample evenly along the line.
+@@ -597,122 +860,113 @@ export class HeadModel {
+       if (s <= sLobe + 1e-9) lobe = k
+     }
+     params[0] = { z: zMC, theta: tMo }
++    // Where the mouth corner lies right behind the front of the snout (a wide flat muzzle) the
++    // line has no side of its own: the front curve then starts at the first point after the corner.
++    frontStart = Math.max(1, frontStart)
+     params[N - 1] = { z: params[N - 1].z, theta: Math.PI }
+ 
+     // Pads and crease.
+-    const pts = params.map((q) => this.hull(q.z, q.theta))
+-    const up: Vec3[] = []
+-    for (let i = 0; i < N; i++) {
+-      const tan = normalize(sub(pts[Math.min(N - 1, i + 1)], pts[Math.max(0, i - 1)]), [0, 0, 1])
+-      const n = this.normal(params[i].z, params[i].theta)
+-      up.push(normalize(cross(tan, n), [0, 1, 0]))
+-    }
+-    const rSide = 0.45 * this.hm0
+-    const rFront = Math.max(10, P + D + 0.15 * H)
+-    // 5 mm at the default 0.5: fur lies over that without darts; puffier pads need stretchy fur.
+-    // Narrow lips (short curves on a slim snout) get lower pads, which would otherwise be too
+-    // curved across for the fur.
+-    const amp = p.lipPuff * 10 * Math.min(1, xEnd / 25)
++    // The pads end below the bridge of the snout, however long the lip's curves are.
++    const yBridge = this.hull(this.noseEdgeZ(0), 0)[1]
++    L.rFront = Math.max(8, Math.min(P + D + 0.5 * H, 0.8 * (yBridge - yJoin)))
++    L.zFade = lerp(zMC, join.z, 0.6) + 6
++    // About 3 mm of pad at the default 0.5 (the pads reach half of `amp` at their fullest): fur
++    // lies over that without darts; puffier pads need stretchy fur. Narrow lips (short curves on
++    // a slim snout) get lower pads, which would otherwise be too curved across for the fur.
++    // A small lip gets lower pads too: the pad's height goes with how far it reaches up the
++    // snout, or it would stand steep. The nose stays in front all the same: `lipDisp` holds each
++    // pad back where it would come too close behind the nose's frontmost point, and only there,
++    // so the lobes still get plumper below and beside the nose on a short snout.
++    L.amp = p.lipPuff * 12 * Math.min(1, xEnd / 25, L.rFront / 24)
++    L.crease = 0.7 + 0.07 * L.amp
+     let x1 = 0
+     let y0 = Infinity
+     let y1 = -Infinity
+-    for (const q of pts) {
+-      x1 = Math.max(x1, q[0])
+-      y0 = Math.min(y0, q[1])
+-      y1 = Math.max(y1, q[1])
++    for (const q of params) {
++      const pt = this.hull(q.z, q.theta)
++      x1 = Math.max(x1, pt[0])
++      y0 = Math.min(y0, pt[1])
++      y1 = Math.max(y1, pt[1])
+     }
+-    const reach = Math.max(rSide, rFront)
+-    this.lipShape =
+-      amp > 0.05
+-        ? {
+-            pts,
+-            up,
+-            ySplit,
+-            drop: D,
+-            xLobe,
+-            xJoin: Math.max(xEnd, 1),
+-            zCorner: zMC,
+-            zFront: this.hull(join.z, join.theta)[2],
+-            rSide,
+-            rFront,
+-            amp,
+-            crease: 0.5 + 0.15 * amp,
+-            box: { x1: x1 + reach, y0: y0 - 12, y1: y1 + reach, z0: zMC - 4 },
+-          }
+-        : null
++    // The height above the line is measured square to it: where the line is steep the pads
++    // reach further up and down than their reach.
++    const steep = h3(1, Math.max((1.9 * D) / xLobe, (0.5 * arm * Math.PI) / Math.max(1e-6, xJoin - xLobe)), (1.5 * (L.yCorner - yJoin)) / (L.zJoin - zMC))
++    const reach = Math.max(L.rSide, L.rFront)
++    L.box = { x1: x1 + reach, y0: y0 - LIP_TUCK * steep, y1: Math.max(y1, ySplit) + reach * steep, z0: zMC - 4 }
++    this.lipShape = p.lipPuff > 0.005 ? L : null
+     return { params, frontStart, lobe }
+   }
+ 
+   /**
+-   * Upper lip shape at a point of the sculpted volume: the pads bulge just above the lip line
+-   * and fall away toward the nose and up the side of the muzzle, and a crease runs along the
+-   * line, so the upper lip sits over the lower one. Fades out toward the mouth corner.
++   * Upper lip shape at a point of the sculpted volume: the pads swell above the lip line and
++   * fall away toward the nose and up the side of the muzzle, the philtrum runs down between
++   * them, and a crease follows the line, with the lower lip tucked in under it. Everything is a
++   * smooth function of the height above the line (`lipLineAt`), so the lip has no folds of its
++   * own. Fades out toward the mouth corner, and stops short of the nose.
+    */
+-  private lipDisp(q: Vec3): number {
++  private lipDisp(q: Vec3, bump: number): number {
+     const L = this.lipShape
+     if (!L) return 0
+     const x = Math.abs(q[0])
++    const y = q[1]
++    const z = q[2]
+     const { box } = L
+-    if (x > box.x1 || q[1] < box.y0 || q[1] > box.y1 || q[2] < box.z0) return 0
+-    const pts = L.pts
+-    let best = Infinity
+-    let bi = 0
+-    let bt = 0
+-    for (let i = 0; i < pts.length - 1; i++) {
+-      const a = pts[i]
+-      const b = pts[i + 1]
+-      const ex = b[0] - a[0]
+-      const ey = b[1] - a[1]
+-      const ez = b[2] - a[2]
+-      const qx = x - a[0]
+-      const qy = q[1] - a[1]
+-      const qz = q[2] - a[2]
+-      const ee = ex * ex + ey * ey + ez * ez
+-      const t = ee > 1e-12 ? clamp((qx * ex + qy * ey + qz * ez) / ee, 0, 1) : 0
+-      const dx = qx - t * ex
+-      const dy = qy - t * ey
+-      const dz = qz - t * ez
+-      const d2 = dx * dx + dy * dy + dz * dz
+-      if (d2 < best) {
+-        best = d2
+-        bi = i
+-        bt = t
+-      }
+-    }
+-    const d = Math.sqrt(best)
+-    const last = pts.length - 1
+-    let s: number
+-    if (bi === last - 1 && bt >= 1 - 1e-9 && q[1] > L.ySplit) {
+-      // Above the split: the philtrum, between the two pads.
+-      s = d
+-    } else {
+-      const a = pts[bi]
+-      const b = pts[bi + 1]
+-      const u0 = L.up[bi]
+-      const u1 = L.up[bi + 1]
+-      const ux = lerp(u0[0], u1[0], bt)
+-      const uy = lerp(u0[1], u1[1], bt)
+-      const uz = lerp(u0[2], u1[2], bt)
+-      // The distance with the side's sign: continuous where the nearest part of the line jumps.
+-      const side = (x - lerp(a[0], b[0], bt)) * ux + (q[1] - lerp(a[1], b[1], bt)) * uy + (q[2] - lerp(a[2], b[2], bt)) * uz
+-      s = side >= 0 ? d : -d
+-    }
+-    const toFront = smoothstep(L.zCorner, L.zFront, q[2])
+-    const fade = smoothstep(L.zCorner, lerp(L.zCorner, L.zFront, 0.6) + 6, q[2])
++    if (x > box.x1 || y < box.y0 || y > box.y1 || z < box.z0) return 0
++    const fade = smoothstep(L.zCorner, L.zFade, z)
+     if (fade <= 0) return 0
++    lipLineAt(L, x, z, LIP_TMP)
++    // Height above the line, square to it.
++    const s = (y - LIP_TMP[0]) / Math.sqrt(1 + LIP_TMP[1] * LIP_TMP[1] + LIP_TMP[2] * LIP_TMP[2])
++    const toFront = smoothstep(L.zCorner, L.zJoin, z)
+     const reach = lerp(L.rSide, L.rFront, toFront)
+-    const dip = 0.35 + 0.65 * smoothstep(0, 0.6 * L.xLobe, x)
+-    // In front the pads rise with the height above the curve (seen from the front), which stays
+-    // smooth where the nearest part of a tightly curved line jumps from one arm to the other.
+-    const wFront = (1 - smoothstep(0.85 * L.xJoin, 1.15 * L.xJoin, x)) * smoothstep(L.zFront - 12, L.zFront, q[2])
+-    const sPad = wFront > 0 ? lerp(s, q[1] - lipCurveY(Math.min(x, L.xJoin), L.ySplit, L.drop, L.xLobe, L.xJoin), wFront) : s
++    if (s >= reach || s <= -LIP_TUCK) return 0
+     let disp = 0
+-    if (sPad > 0 && sPad < reach) {
+-      const r = sPad / reach
+-      disp += L.amp * lerp(0.45, 1, toFront) * dip * (1 - Math.exp(-sPad / 4)) * (1 - r * r) * (1 - r * r)
++    if (s <= 0) {
++      // Below the line: the lower lip's tuck, deepest on the line.
++      const t = s / LIP_TUCK
++      const m = 1 - t * t
++      disp = -L.crease * m * m * m
++    } else {
++      // Above it the upper lip swells out of the crease in one steady climb, like a stuffed
++      // cushion running into a seam: `rise` is the height above the line with a rounded start,
++      // so the crease is a soft valley and not a kink, and there is no ledge or rolled edge on
++      // the way up for the mesh to turn into a ridge.
++      const rise = (s * s) / (s + 2 * LIP_SOFT)
++      if (rise < LIP_CREASE) {
++        const m = 1 - rise / LIP_CREASE
++        disp = -L.crease * m * m * m
++      }
++      if (L.amp > 0) {
++        const r = s / reach
++        const e = 1 - r * r
++        let a = L.amp * lerp(0.45, 1, toFront) * (1 - Math.exp(-rise / LIP_RISE)) * e * e
++        const tp = x / L.wPhil
++        if (tp < 1) {
++          const m = 1 - tp * tp
++          a *= 1 - LIP_PHILTRUM * m * m * m
++        }
++        // The nose stays the frontmost thing on the head: where the snout under the pad (with its
++        // whisker pad, which swells the same place) comes close behind the nose's front, the pad
++        // is lower in proportion, down to nothing at `LIP_BEHIND_NOSE`. On a short round snout
++        // that is the part right under and beside the nose; the lobes still swell below it.
++        const v = this.zFront - LIP_BEHIND_NOSE - z - bump
++        const t = (0.5 * (v + Math.sqrt(v * v + 0.25))) / (LIP_PAD_MAX * L.amp)
++        const t2 = t * t
++        a *= t / Math.sqrt(Math.sqrt(1 + t2 * t2))
++        disp += a
++      }
++    }
++    // Nothing on the nose itself, and nothing right against it.
++    const n = this.nose
++    if (n) {
++      const dy = y - n.ey
++      const dz = z - n.ez
++      const g2 = noseGauge2((x * n.sa) / n.W, (dy * n.cs - dz * n.sn) / n.H, n.w, n.g, n.kb)
++      const edge = 1 + n.k / Math.min(n.W, n.H)
++      const out = edge + LIP_NOSE_CLEAR
++      if (g2 <= edge * edge) return 0
++      if (g2 < out * out) disp *= smoothstep(edge, out, Math.sqrt(g2))
+     }
+-    const c = (s + 1) / 7
+-    disp -= L.crease * Math.exp(-c * c)
+     return disp * fade
+   }
+ 
+@@ -767,38 +1021,249 @@ export class HeadModel {
+       const R = 0.5 * Math.min(hw, hh)
+       const qx = Math.abs(x) - hw + R
+       const qy = Math.abs(dy) - hh + R
+-      const dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R
++      // Inside the box the depth is that below the nearer wall, with the two walls blended smoothly
++      // toward the corner's diagonal. The plain "nearer wall" has a crease along that diagonal,
++      // and the rounding of the tip, which reaches deeper than the corner's radius, carried it
++      // out onto the front shoulders of a broad boxy snout as a ridge (otter).
++      let inner = 0
++      if (qx < 0 && qy < 0) {
++        const kb = -0.25 * (qx + qy)
++        const hb = Math.max(kb - Math.abs(qx - qy), 0)
++        inner = Math.max(qx, qy) + (hb * hb) / (4 * kb)
++      }
++      const dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + inner - R
+       d += (dR - d) * this.muzBox
+     }
+     // Front face, sloping back below the nose for the chin.
+-    const rc = this.recede
+-    const dF = (z - this.zTip0 + rc * softplus(this.yRecede - y, 8)) / Math.sqrt(1 + rc * rc)
++    const rk = this.rake
++    const rc = Math.max(this.recede, rk)
++    const dyR = y - this.yRake
++    const lean = Math.sqrt(x * x + dyR * dyR + this.rakeSoft * this.rakeSoft) - this.rakeSoft
++    const dF = (z - this.zTip0 + rk * lean + (rc - rk) * softplus(this.yRecede - y, 8)) / Math.sqrt(1 + rc * rc)
+     d = roundMax(d, dF, this.rTip)
+     d = roundMax(d, this.zM0 - z, 0.4 * this.C)
+     return d
+   }
+ 
+-  private noseField(x: number, y: number, z: number): number {
+-    const n = this.nose!
+-    const yn = clamp((y - n.cy) / n.ry, -1, 1)
+-    const wx = 1 + this.noseTri * 0.38 * yn
+-    return ellipsoid(x / wx, y - n.cy, z - n.cz, n.rx, n.ry, n.rz)
++  /**
++   * The nose: a dome with a rounded-triangle outline that caps the top-front corner of the snout.
++   * Its base faces `noseTilt` above straight ahead and lies across the corner like a chord, the
++   * top end on the bridge and the bottom end on the front of the snout, so the dome takes the
++   * corner's place and the nose shows from the front and from above. Returns the height of the
++   * nose's own frontmost point.
++   */
++  private placeNose(): number {
++    const p = this.p
++    // The nose's outline (the hole in the fur) is noseWidth x noseHeight and takes in the fillet
++    // where the nose runs into the snout, so the solid itself is that much smaller.
++    const fillet = NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight) / 2
++    const wAsked = p.noseWidth / 2 - fillet
++    const H = p.noseHeight / 2 - fillet
++    const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
++    const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
++    // A point inside the tip, about the centre of its top-front rounding.
++    const y0 = this.ycTip + this.hm0 * lerp(1, this.taper, 0.45) - this.rTip
++    const z0 = this.zTip0 - this.rTip
++    const far = 300
++    let tau = Math.min(p.noseTilt * DEG, this.tiltMax)
++    for (let pass = 0; ; pass++) {
++      const sn = Math.sin(tau)
++      const cs = Math.cos(tau)
++      // Height of the bare snout seen along the way the nose faces: b up the nose's face, a to the side.
++      const surf = (b: number, a = 0): number => {
++        const t = this.march(muzOnly, a, y0 + b * cs + far * sn, z0 - b * sn + far * cs, 0, -sn, -cs, 2 * far)
++        return t === null ? -far : far - t
++      }
++      // The corner: where the snout reaches furthest that way.
++      const span = 2 * H + this.rTip + 30
++      let bA = 0
++      let cA = -Infinity
++      for (let i = 0; i <= 24; i++) {
++        const b = lerp(-span, span, i / 24)
++        const c = surf(b)
++        if (c > cA) {
++          cA = c
++          bA = b
++        }
++      }
++      for (let k = 0, step = span / 12; k < 8; k++) {
++        step /= 2
++        for (const b of [bA - step, bA + step]) {
++          const c = surf(b)
++          if (c > cA) {
++            cA = c
++            bA = b
++          }
++        }
++      }
++      // The chord: both ends of the nose on the snout (where a flat front leaves a choice, the highest).
++      let lo = bA - H
++      let hi = bA + H
++      for (let k = 0; k < 18; k++) {
++        const mid = (lo + hi) / 2
++        if (surf(mid + H) - surf(mid - H) >= -1e-3) lo = mid
++        else hi = mid
++      }
++      const b0 = lo
++      const c0 = Math.min(surf(b0 + H), surf(b0 - H))
++      // A nose is no wider than the tip of the snout can carry: asked to be wider, it would wrap
++      // round the sides of the tip. So it stops where the snout has fallen away too far.
++      const bWide = b0 + 0.35 * w * H
++      const wraps = (a: number) => c0 - surf(bWide, a) > NOSE_WRAP * a
++      let W = wAsked
++      if (wraps(W)) {
++        let fits = 0
++        for (let k = 0; k < 12; k++) {
++          const mid = (fits + W) / 2
++          if (wraps(mid)) W = mid
++          else fits = mid
++        }
++        W = Math.max(fits, 0.2 * wAsked, 2)
++      }
++      // How far the nose stands off the snout: the slider's full effect on a nose big enough to
++      // carry it, levelling off on a small one.
++      const liftMax = NOSE_LIFT_MAX * Math.min(W, H)
++      const liftAsked = 2 + 0.55 * p.noseProtrusion
++      const liftKnee = 0.6 * liftMax
++      const lift = liftAsked <= liftKnee ? liftAsked : liftMax - (liftMax - liftKnee) * Math.exp(-(liftAsked - liftKnee) / (liftMax - liftKnee))
++      // The base bends back with the sides of the snout, so the rim lies on it at the nose's widest too.
++      const q = clamp((c0 - surf(bWide, W)) / (W * W), 0, 0.5 / W)
++      // The dome stands `lift` proud of the corner, and clear of the snout under it everywhere.
++      let sag = 0
++      for (const [fa, fb] of NOSE_SAMPLES) {
++        const rho2 = noseGauge2(fa * sa, fb, w, g, kb)
++        if (rho2 > 0.85) continue
++        const a = fa * W
++        sag = Math.max(sag, (surf(b0 + fb * H, a) - (c0 - q * a * a)) / Math.sqrt(1 - rho2))
++      }
++      let D = sag + lift
++      // The nose's own frontmost point has to be well inside its outline (the outline goes round
++      // the front of the head): a low nose cannot lean far back, so it faces forward more.
++      const tanMax = (1.04 * D) / H
++      if (Math.tan(tau) > tanMax + 1e-6) {
++        if (pass < 3) {
++          tau = Math.atan(tanMax)
++          continue
++        }
++        D = (H * Math.tan(tau)) / 1.04
++      }
++      const ey = y0 + b0 * cs + c0 * sn
++      const ez = z0 - b0 * sn + c0 * cs
++      // ... and ahead of the bare snout.
++      const need = this.zTip0 + 2 - ez
++      if (need > 0 && need * need > H * H * sn * sn + D * D * cs * cs) D = Math.sqrt(need * need - H * H * sn * sn) / cs
++      // Below its base the solid only has to reach the snout under its rim. Any deeper and, where
++      // the snout's flanks run steeply away from the base (a narrow or upturned tip), the nose
++      // would trail down them in two horns.
++      const Din = Math.max(0.6 * Math.min(W, H), 0.4 * Math.max(W, H))
++      const k = clamp(fillet, 1.5, 5)
++      // On a sharp corner the dome over the chord would be a tall bulb standing well ahead of the
++      // snout. A nose is a pad: it follows the corner under it, about `lift` thick.
++      const cap = 1.1 * lift + 0.5
++      this.nose = { ey, ez, sn, cs, W, H, D, Din, q, w, g, kb, sa, k, rb: h3(W, H, Math.max(D, Din + q * W * W)), cap, kc: 0.5 * cap }
++      return ey + (sn * cs * (D * D - H * H)) / Math.sqrt(H * H * sn * sn + D * D * cs * cs)
++    }
+   }
+ 
+-  /** Fillet between skull and muzzle: generous at the stop and cheeks, none toward the nose. */
+-  private stopBlend(z: number): number {
+-    const t = clamp((z - (this.zFace - 0.15 * this.C)) / (0.15 * this.C + 0.55 * this.muzLen), 0, 1)
+-    return lerp(this.kStop, 4, t * t * (3 - 2 * t))
++  /**
++   * Approximate signed distance to the nose solid: the dome over its outline, kept to a pad that
++   * follows the snout under it (`bare` = the field of the head without its nose at this point),
++   * thickest in the middle and thinner toward the rim.
++   */
++  private noseField(x: number, y: number, z: number, bare: number): number {
++    const n = this.nose!
++    const dy = y - n.ey
++    const dz = z - n.ez
++    const a = Math.abs(x)
++    const b = dy * n.cs - dz * n.sn
++    const c = dy * n.sn + dz * n.cs + n.q * a * a
++    const ea = (a * n.sa) / n.W
++    const eb = b / n.H
++    // Squared gauge of the outline and half its gradient (see `noseGauge2`).
++    const t = eb > 0 ? eb : 0
++    const bt = eb < 0 ? -n.kb * eb : 0
++    const sp = (ea * (1 + n.g) - eb) / n.g
++    const sm = (-ea * (1 + n.g) - eb) / n.g
++    const s1 = sp > 0 ? sp : 0
++    const s2 = sm > 0 ? sm : 0
++    const rt2 = Math.sqrt(t * t * t * t + bt * bt * bt * bt + s1 * s1 * s1 * s1 + s2 * s2 * s2 * s2)
++    const rho2 = (1 - n.w) * (ea * ea + eb * eb) + n.w * rt2
++    let ga = (1 - n.w) * ea
++    let gb = (1 - n.w) * eb
++    if (rt2 > 1e-12) {
++      const s13 = s1 * s1 * s1
++      const s23 = s2 * s2 * s2
++      ga += (n.w * (s13 - s23) * (1 + n.g)) / (n.g * rt2)
++      gb += (n.w * (t * t * t - n.kb * bt * bt * bt - (s13 + s23) / n.g)) / rt2
++    }
++    const dd = c > 0 ? n.D : n.Din
++    const gc = c / (dd * dd)
++    const k0 = Math.sqrt(rho2 + c * gc)
++    const k1 = h3((ga * n.sa) / n.W + gc * 2 * n.q * a, gb / n.H, gc)
++    const pad = bare - n.cap * (1 - NOSE_CROWN * Math.min(1, rho2))
++    if (k1 < 1e-12) return Math.max(-Math.min(n.W, n.H, dd), pad)
++    return -smin(-(k0 * (k0 - 1)) / k1, -pad, n.kc)
+   }
+ 
+-  private volume(x: number, y: number, z: number): number {
++  /** The head without its nose. */
++  private bare(x: number, y: number, z: number): number {
+     let d = smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
+     const ax = Math.abs(x)
+     const c = this.cheek
+     if (c) d = smin(d, ellipsoid(ax - c.cx, y - c.cy, z - c.cz, c.rx, c.ry, c.rz), this.kCheek)
+     const t = this.tuft
+     if (t) d = smin(d, ellipsoid(ax - t.cx, y - t.cy, z - t.cz, t.rx, t.ry, t.rz), this.kTuft)
+-    if (this.nose) d = smin(d, this.noseField(x, y, z), 10)
++    return d
++  }
++
++  /**
++   * Where the nose ends along the meridian `theta`: going back from the front pole, the z of the
++   * first point of the surface that is plain snout: past the fillet in which the nose runs into
++   * it. The nose region is drawn through these points, so it matches the bulge, and the fur
++   * around it lies on the smooth snout.
++   */
++  noseEdgeZ(theta: number): number {
++    const n = this.nose
++    const zCap = this.zFront - 0.5
++    if (!n) return zCap
++    const own = (z: number) => {
++      const q = this.hull(z, theta)
++      const bare = this.bare(q[0], q[1], q[2])
++      return this.noseField(q[0], q[1], q[2], bare) - bare - 0.9 * n.k
++    }
++    let zIn = this.zFront - 0.05
++    if (own(zIn) >= 0) return zCap
++    const zMin = this.zFront - (2 * (n.W + n.H) + n.D + 20)
++    let zOut = zIn
++    while (zOut > zMin) {
++      zOut -= 0.75
++      if (own(zOut) >= 0) break
++      zIn = zOut
++    }
++    for (let k = 0; k < 14; k++) {
++      const zm = (zIn + zOut) / 2
++      if (own(zm) >= 0) zOut = zm
++      else zIn = zm
++    }
++    return Math.min(zCap, (zIn + zOut) / 2)
++  }
++
++  /** Fillet between skull and muzzle: generous at the stop and cheeks, none toward the nose. */
++  private stopBlend(z: number): number {
++    const t = clamp((z - (this.zFace - 0.15 * this.C)) / (0.15 * this.C + 0.55 * this.muzLen), 0, 1)
++    return lerp(this.kStop, 4, t * t * (3 - 2 * t))
++  }
++
++  private volume(x: number, y: number, z: number): number {
++    let d = this.bare(x, y, z)
++    const n = this.nose
++    if (n) {
++      // Far from the nose it cannot be the nearer solid.
++      const dy = y - n.ey
++      const dz = z - n.ez
++      const reach = n.rb + 2 * Math.max(d, 0) + 30
++      if (x * x + dy * dy + dz * dz < reach * reach) d = smin(d, this.noseField(x, y, z, d), n.k)
++    }
+     return d
+   }
+ 
+@@ -807,6 +1272,66 @@ export class HeadModel {
+     return this.volume(x, y, z)
+   }
+ 
++  /**
++   * The head as the foam base has it, without the nose, under the surface point (z, theta): the
++   * point of the snout there and the normal of the foam's outside. Null away from the nose. The
++   * nose is made separately and glued on, so the foam pieces are cut for the snout under it and
++   * not for its pad. Everything here runs smoothly into the finished surface round the nose: the
++   * snout point is the surface point itself wherever no nose lies over it, the lip and whisker
++   * pads lift and tilt the foam as they do the finished surface, and the whole correction fades
++   * out a little way outside the nose, on plain snout where it has nothing left to do. (Switching
++   * to the snout's normal at the nose's edge, or blending by how thick the nose is, leaves a pleat
++   * in the foam's middle surface along the pad's wall: the finished surface's normal swings
++   * through a right angle within a millimetre there.)
++   */
++  underNose(z: number, theta: number): { point: Vec3; normal: Vec3 } | null {
++    const n = this.nose
++    if (!n || z < n.ez - n.rb - 8) return null
++    const b = this.hull(z, theta)
++    const w = 1 - smoothstep(n.rb + 2, n.rb + 8, h3(b[0], b[1] - n.ey, b[2] - n.ez))
++    if (w <= 0) return null
++    let x = b[0]
++    let y = b[1]
++    let zz = b[2]
++    let d = this.bare(x, y, zz)
++    const e = 0.25
++    let gx = 0
++    let gy = 0
++    let gz = 1
++    /** Sets the unit gradient of the bare head at (x, y, zz); returns its length (1 for a true distance). */
++    const grad = (): number => {
++      const ax = this.bare(x + e, y, zz) - this.bare(x - e, y, zz)
++      const ay = this.bare(x, y + e, zz) - this.bare(x, y - e, zz)
++      const az = this.bare(x, y, zz + e) - this.bare(x, y, zz - e)
++      const g = Math.hypot(ax, ay, az)
++      if (g < 1e-9) return 1
++      gx = ax / g
++      gy = ay / g
++      gz = az / g
++      return g / (2 * e)
++    }
++    // down the gradient onto the head without its nose (nothing to do on plain snout)
++    for (let it = 0; it < 8 && Math.abs(d) > 0.005; it++) {
++      const step = d / Math.max(0.5, grad())
++      x -= gx * step
++      y -= gy * step
++      zz -= gz * step
++      d = this.bare(x, y, zz)
++    }
++    grad()
++    const p = this.point(z, theta)
++    const nm = this.normal(z, theta)
++    const nh = this.hullNormal(z, theta)
++    // what the small features add on top of the sculpted volume: a lift along its normal and a
++    // tilt of the normal; the foam gets both on top of the snout
++    const lift = (p[0] - b[0]) * nh[0] + (p[1] - b[1]) * nh[1] + (p[2] - b[2]) * nh[2]
++    const normal = normalize([nm[0] + w * (gx - nh[0]), nm[1] + w * (gy - nh[1]), nm[2] + w * (gz - nh[2])], nm)
++    return {
++      point: [p[0] + w * (x + gx * lift - p[0]), p[1] + w * (y + gy * lift - p[1]), p[2] + w * (zz + gz * lift - p[2])],
++      normal,
++    }
++  }
++
+   private bumpAt(x: number, y: number, z: number): number {
+     let disp = 0
+     for (const b of this.bumps) {
+@@ -1075,7 +1600,8 @@ export class HeadModel {
+   /** The sculpted volume plus the small features (brow, sockets, pads) along its normal. */
+   private featured(z: number, theta: number): Vec3 {
+     const b = this.hull(z, theta)
+-    const disp = this.bumpAt(b[0], b[1], b[2]) + this.lipDisp(b)
++    const bump = this.bumpAt(b[0], b[1], b[2])
++    const disp = bump + this.lipDisp(b, bump)
+     if (disp === 0) return b
+     const dz = z - this.zBack > 1 ? -0.4 : 0.4
+     const pz = this.hull(z + dz, theta)
+@@ -1366,6 +1892,18 @@ export class HeadModel {
+   }
+ 
+   /** Outward normal of the final surface. */
++  /** The normal of the sculpted volume alone, without the small features: taken exactly as `normal` takes the finished one. */
++  private hullNormal(z: number, theta: number): Vec3 {
++    const p0 = this.hull(z, theta)
++    const dz = z - this.zBack > 1.5 ? -0.6 : 0.6
++    const pz = this.hull(z + dz, theta)
++    const pt = this.hull(z, theta + 0.012)
++    const Fz = scale(sub(pz, p0), 1 / dz)
++    const Ft = sub(pt, p0)
++    if (h3(Ft[0], Ft[1], Ft[2]) < 1e-7) return z > 0 ? [0, 0, 1] : [0, 0, -1]
++    return normalize(cross(Fz, Ft), z > 0 ? [0, 0, 1] : [0, 0, -1])
++  }
++
+   normal(z: number, theta: number): Vec3 {
+     const p0 = this.point(z, theta)
+     const dz = z - this.zBack > 1.5 ? -0.6 : 0.6

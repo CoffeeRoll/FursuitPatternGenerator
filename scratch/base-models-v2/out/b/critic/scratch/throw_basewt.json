@@ -1,0 +1,11 @@
+{
+ "builds": 264,
+ "problems": [
+  {
+   "base": "realistic:otter",
+   "combo": "{\"noseWidth\":120,\"noseHeight\":90,\"noseProtrusion\":35,\"muzzleLength\":20,\"muzzleWidth\":60,\"muzzleHeight\":50}",
+   "stage": "regions",
+   "msg": "Unable to complete output ring starting at [-0.3505221053200209, 0.9619654125320071]. Last matching segment found ends at [-0.35052210532002037, 0.2751334855847"
+  }
+ ]
+}

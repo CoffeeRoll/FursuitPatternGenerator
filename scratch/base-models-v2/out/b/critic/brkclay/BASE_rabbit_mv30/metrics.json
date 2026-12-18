@@ -1,0 +1,35 @@
+{
+ "realistic:rabbit": {
+  "buildMs": 151,
+  "meshMs": 56,
+  "noseTiltDeg": -0.7,
+  "noseTopAreaFrac": 0.09,
+  "noseTriangularity": 0.28,
+  "noseWidthSeen": 27.1,
+  "noseHeightSeen": 20.4,
+  "noseAreaMm2": 518,
+  "noseCenter": [
+   0,
+   44,
+   177.7
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 4.3,
+  "frontmost": [
+   0,
+   44,
+   181
+  ],
+  "lipDihedralDeg": {
+   "p50": 0.75,
+   "p90": 9.96,
+   "p99": 66.65,
+   "max": 150.12
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 8.33,
+   "p99": 59.79,
+   "max": 82.4
+  }
+ }
+}

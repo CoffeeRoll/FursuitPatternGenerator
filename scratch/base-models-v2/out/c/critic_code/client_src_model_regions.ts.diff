@@ -1,0 +1,67 @@
+diff --git a/client/src/model/regions.ts b/client/src/model/regions.ts
+index 0830036..badca47 100644
+--- a/client/src/model/regions.ts
++++ b/client/src/model/regions.ts
+@@ -255,19 +255,12 @@ export function buildEyeRing(model: HeadModel): Ring {
+ }
+ 
+ export function buildNose(model: HeadModel): MultiPolygon {
+-  const p = model.p
+-  const W = p.noseWidth / 2
+-  const H = p.noseHeight / 2
+-  const s = p.noseShape
++  // The outline is where the nose's bulge meets the snout, meridian by meridian around the front pole.
+   const pts: [number, number][] = []
+-  const n = 48
++  const n = 64
+   for (let i = 0; i <= n; i++) {
+-    const phi = (Math.PI * i) / n
+-    const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
+-    const y = model.noseY + H * Math.cos(phi) - H * 0.08 * s
+-    const loc = i === 0 ? { theta: 0, z: model.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: model.frontLocate(0.01, y).z } : model.frontLocate(x, y)
+-    const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
+-    pts.push([theta, model.vOfZ(loc.z)])
++    const theta = (Math.PI * i) / n
++    pts.push([theta, Math.max(1e-4, model.vOfZ(model.noseEdgeZ(theta)))])
+   }
+   pts.sort((a, b) => a[0] - b[0])
+   // Make theta strictly increasing.
+@@ -571,9 +564,35 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
+         next.push(r)
+         continue
+       }
+-      const rest = clean(polygonClipping.difference(r.geom, big), model)
+-      // Fold slivers of the remaining base colour into the marking.
+-      const markGeom = rest.small.length ? polygonClipping.union(big, rest.small) : big
++      let rest: ReturnType<typeof clean>
++      try {
++        rest = clean(polygonClipping.difference(r.geom, big), model)
++      } catch {
++        next.push(r)
++        continue
++      }
++      // Fold slivers of the remaining base colour into the marking. Where nothing but slivers is
++      // left the marking simply takes the whole region: no clipping, so both sides of the head
++      // get the same shape and stay a mirrored pair. (Merging a sliver that runs along the
++      // marking's own edge is the one thing the clipping library can choke on, and it takes
++      // seconds to give up: on the toony bear it did so on one side only.) Otherwise the slivers
++      // are merged; if that fails the marking is the region less what stays in the base colour,
++      // and if that fails too the slivers are left out: they are smaller than anything that is
++      // cut or painted.
++      let markGeom = big
++      if (!rest.big.length) {
++        markGeom = r.geom
++      } else if (rest.small.length) {
++        try {
++          markGeom = polygonClipping.union(big, rest.small)
++        } catch {
++          try {
++            markGeom = polygonClipping.difference(r.geom, rest.big)
++          } catch {
++            markGeom = big
++          }
++        }
++      }
+       if (rest.big.length) next.push({ ...r, geom: rest.big })
+       next.push({
+         id: `${r.panelId}-${r.side}-${mk.id}`,

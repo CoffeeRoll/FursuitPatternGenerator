@@ -1,0 +1,168 @@
+diff --git a/client/src/presets/bear.json b/client/src/presets/bear.json
+index eff64d1..b67b91a 100644
+--- a/client/src/presets/bear.json
++++ b/client/src/presets/bear.json
+@@ -22,9 +22,9 @@
+       "muzzleTaper": 0.8,
+       "muzzleBoxiness": 0.55,
+       "muzzleTipRound": 0.7,
+-      "noseWidth": 62,
+-      "noseHeight": 42,
+-      "noseShape": 0.3,
++      "noseWidth": 64,
++      "noseHeight": 40,
++      "noseShape": 0.42,
+       "eyeSize": 61,
+       "eyeAspect": 0.95,
+       "eyeAlmond": 0,
+@@ -32,6 +32,8 @@
+       "eyeHeight": 30,
+       "cheekSize": 30,
+       "cheekSpread": 100,
++      "lipCurve": 6,
++      "lipPuff": 0.42,
+       "earHeight": 70,
+       "earWidth": 85,
+       "earPointiness": 0.05,
+diff --git a/client/src/presets/cat.json b/client/src/presets/cat.json
+index 617667c..1ec0547 100644
+--- a/client/src/presets/cat.json
++++ b/client/src/presets/cat.json
+@@ -28,8 +28,8 @@
+       "whiskerPads": 0.8,
+       "noseWidth": 34,
+       "noseHeight": 24,
+-      "noseProtrusion": 6,
+-      "noseShape": 0.9,
++      "noseProtrusion": 9,
++      "noseShape": 0.92,
+       "eyeSize": 97,
+       "eyeAspect": 0.9,
+       "eyeAlmond": 0.55,
+@@ -40,6 +40,7 @@
+       "cheekSize": 26,
+       "cheekSpread": 90,
+       "cheekTuft": 0.25,
++      "lipWidth": 1.15,
+       "earHeight": 105,
+       "earWidth": 100,
+       "earPointiness": 0.75,
+diff --git a/client/src/presets/deer.json b/client/src/presets/deer.json
+index 1c04f1e..af4d7c8 100644
+--- a/client/src/presets/deer.json
++++ b/client/src/presets/deer.json
+@@ -20,9 +20,9 @@
+       "muzzleVertical": -55,
+       "muzzleSlope": -6,
+       "muzzleTipRound": 0.6,
+-      "noseWidth": 48,
+-      "noseHeight": 34,
+-      "noseShape": 0.2,
++      "noseWidth": 52,
++      "noseHeight": 28,
++      "noseShape": 0.32,
+       "eyeSize": 84,
+       "eyeAspect": 0.78,
+       "eyeAlmond": 0.6,
+@@ -30,6 +30,9 @@
+       "eyeHeight": 22,
+       "eyeTilt": 8,
+       "cheekSize": 15,
++      "philtrumLength": 6,
++      "lipCurve": 5.5,
++      "lipPuff": 0.38,
+       "earHeight": 150,
+       "earWidth": 85,
+       "earPointiness": 0.7,
+diff --git a/client/src/presets/dragon.json b/client/src/presets/dragon.json
+index 99e73d4..0cdf72a 100644
+--- a/client/src/presets/dragon.json
++++ b/client/src/presets/dragon.json
+@@ -24,13 +24,13 @@
+       "chinRecede": 0.3,
+       "jawDrop": 25,
+       "stopSharpness": 0.65,
+-      "noseWidth": 40,
+-      "noseHeight": 20,
+-      "noseShape": 0.2,
+-      "noseProtrusion": 4,
+-      "philtrumLength": 4,
++      "noseWidth": 34,
++      "noseHeight": 17,
++      "noseShape": 0.3,
++      "noseProtrusion": 3,
++      "philtrumLength": 8.5,
+       "lipCurve": 3,
+-      "lipPuff": 0.15,
++      "lipPuff": 0.1,
+       "browRidge": 22,
+       "eyeSize": 79,
+       "eyeAspect": 0.66,
+diff --git a/client/src/presets/ferret.json b/client/src/presets/ferret.json
+index 40b7c54..870885c 100644
+--- a/client/src/presets/ferret.json
++++ b/client/src/presets/ferret.json
+@@ -35,7 +35,7 @@
+       "noseWidth": 40,
+       "noseHeight": 30,
+       "noseProtrusion": 10,
+-      "noseShape": 0.5,
++      "noseShape": 0.62,
+       "eyeSize": 92,
+       "eyeAspect": 0.88,
+       "eyeSpacing": 138,
+diff --git a/client/src/presets/fox.json b/client/src/presets/fox.json
+index 5f33350..357b7cf 100644
+--- a/client/src/presets/fox.json
++++ b/client/src/presets/fox.json
+@@ -25,7 +25,7 @@
+       "stopSharpness": 0.4,
+       "noseWidth": 42,
+       "noseHeight": 30,
+-      "noseShape": 0.7,
++      "noseShape": 0.75,
+       "eyeSize": 82,
+       "eyeAspect": 0.76,
+       "eyeAlmond": 0.7,
+diff --git a/client/src/presets/otter.json b/client/src/presets/otter.json
+index a559a9f..41f379c 100644
+--- a/client/src/presets/otter.json
++++ b/client/src/presets/otter.json
+@@ -27,11 +27,12 @@
+       "muzzleVertical": -55,
+       "noseWidth": 52,
+       "noseHeight": 30,
+-      "noseShape": 0.35,
++      "noseShape": 0.48,
+       "eyeSize": 67,
+       "eyeSpacing": 134,
+       "eyeHeight": 30,
+       "cheekSize": 25,
++      "lipWidth": 1.15,
+       "earHeight": 45,
+       "earWidth": 55,
+       "earPointiness": 0.1,
+diff --git a/client/src/presets/rabbit.json b/client/src/presets/rabbit.json
+index 1f3fc94..ff9c07f 100644
+--- a/client/src/presets/rabbit.json
++++ b/client/src/presets/rabbit.json
+@@ -25,8 +25,8 @@
+       "chinRecede": 0.5,
+       "noseWidth": 26,
+       "noseHeight": 20,
+-      "noseProtrusion": 5,
+-      "noseShape": 0.95,
++      "noseProtrusion": 10,
++      "noseShape": 1,
+       "eyeSize": 90,
+       "eyeAspect": 0.95,
+       "eyeAlmond": 0.1,
+@@ -36,6 +36,8 @@
+       "cheekSize": 35,
+       "cheekSpread": 100,
+       "cheekHeight": -40,
++      "philtrumLength": 6,
++      "lipWidth": 1.15,
+       "earHeight": 240,
+       "earWidth": 75,
+       "earPointiness": 0.15,

@@ -1,0 +1,35 @@
+{
+ "realistic:wolf": {
+  "buildMs": 141,
+  "meshMs": 35,
+  "noseTiltDeg": 47.1,
+  "noseTopAreaFrac": 0.51,
+  "noseTriangularity": 0.46,
+  "noseWidthSeen": 75.1,
+  "noseHeightSeen": 40.3,
+  "noseAreaMm2": 3781,
+  "noseCenter": [
+   0,
+   -19.1,
+   271.1
+  ],
+  "frontmostIsNose": true,
+  "noseLeadMm": 10.8,
+  "frontmost": [
+   0,
+   -26,
+   289.6
+  ],
+  "lipDihedralDeg": {
+   "p50": 1.74,
+   "p90": 6.04,
+   "p99": 15.59,
+   "max": 32.81
+  },
+  "lipDihedralOffLineDeg": {
+   "p90": 5.51,
+   "p99": 13.25,
+   "max": 16.29
+  }
+ }
+}

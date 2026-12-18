@@ -1,0 +1,554 @@
+{
+ "toony:base": {
+  "lipTop": [
+   68,
+   -55.8,
+   135.3
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 9.8
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.5
+  }
+ },
+ "toony:bear": {
+  "lipTop": [
+   58.4,
+   -59.7,
+   159.6
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 9.6
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.7
+  }
+ },
+ "toony:cat": {
+  "lipTop": [
+   70.6,
+   -49.5,
+   133.4
+  ],
+  "jawAboveLip": {
+   "tris": 4,
+   "areaMm2": 5,
+   "worstMm": 4.4,
+   "longestEdgeOfThoseMm": 5.4,
+   "deepestBehindLipMm": 18.3,
+   "longestFrontEdgeMm": 10
+  },
+  "upperBelowLip": {
+   "tris": 42,
+   "areaMm2": 459,
+   "worstMm": 10.8,
+   "longestEdgeOfThoseMm": 11,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 17.1
+  }
+ },
+ "toony:deer": {
+  "lipTop": [
+   70.7,
+   -51.5,
+   128.8
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 10.3
+  },
+  "upperBelowLip": {
+   "tris": 78,
+   "areaMm2": 860,
+   "worstMm": 12.9,
+   "longestEdgeOfThoseMm": 10.4,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 19.1
+  }
+ },
+ "toony:dragon": {
+  "lipTop": [
+   54,
+   -56.8,
+   209.3
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 9.7
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 18.8
+  }
+ },
+ "toony:ferret": {
+  "lipTop": [
+   66.4,
+   -42.1,
+   138
+  ],
+  "jawAboveLip": {
+   "tris": 22,
+   "areaMm2": 124,
+   "worstMm": 7.2,
+   "longestEdgeOfThoseMm": 6.5,
+   "deepestBehindLipMm": 19.9,
+   "longestFrontEdgeMm": 10.4
+  },
+  "upperBelowLip": {
+   "tris": 50,
+   "areaMm2": 432,
+   "worstMm": 10.4,
+   "longestEdgeOfThoseMm": 7.5,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 17.6
+  }
+ },
+ "toony:fox": {
+  "lipTop": [
+   61,
+   -49.2,
+   137
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 9.2
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 18.9
+  }
+ },
+ "toony:husky": {
+  "lipTop": [
+   63.6,
+   -57,
+   136.7
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 9.6
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.3
+  }
+ },
+ "toony:otter": {
+  "lipTop": [
+   9.7,
+   -66.1,
+   175.4
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 4
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 16.9
+  }
+ },
+ "toony:rabbit": {
+  "lipTop": [
+   73.5,
+   -41.1,
+   135.1
+  ],
+  "jawAboveLip": {
+   "tris": 8,
+   "areaMm2": 12,
+   "worstMm": 4.1,
+   "longestEdgeOfThoseMm": 4.7,
+   "deepestBehindLipMm": 11.9,
+   "longestFrontEdgeMm": 10.8
+  },
+  "upperBelowLip": {
+   "tris": 6,
+   "areaMm2": 31,
+   "worstMm": 3.4,
+   "longestEdgeOfThoseMm": 9.6,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.1
+  }
+ },
+ "toony:raccoon": {
+  "lipTop": [
+   60.2,
+   -49.1,
+   133.3
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 9.8
+  },
+  "upperBelowLip": {
+   "tris": 10,
+   "areaMm2": 127,
+   "worstMm": 2.5,
+   "longestEdgeOfThoseMm": 7.3,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 19.1
+  }
+ },
+ "toony:wolf": {
+  "lipTop": [
+   63.7,
+   -59.8,
+   135.4
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.2
+  },
+  "upperBelowLip": {
+   "tris": 4,
+   "areaMm2": 53,
+   "worstMm": 2.2,
+   "longestEdgeOfThoseMm": 6.8,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.2
+  }
+ },
+ "realistic:base": {
+  "lipTop": [
+   51.3,
+   -58.5,
+   208.6
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.6
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.2
+  }
+ },
+ "realistic:bear": {
+  "lipTop": [
+   65.2,
+   -58.2,
+   182.4
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.9
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.6
+  }
+ },
+ "realistic:cat": {
+  "lipTop": [
+   47.5,
+   -63.9,
+   168.6
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 4.5
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 17.2
+  }
+ },
+ "realistic:deer": {
+  "lipTop": [
+   67.6,
+   -68.1,
+   138.3
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 11.5
+  },
+  "upperBelowLip": {
+   "tris": 18,
+   "areaMm2": 257,
+   "worstMm": 3.2,
+   "longestEdgeOfThoseMm": 8.3,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 18.8
+  }
+ },
+ "realistic:dragon": {
+  "lipTop": [
+   32.5,
+   -59.9,
+   319.1
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 6.9
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 14.3
+  }
+ },
+ "realistic:ferret": {
+  "lipTop": [
+   59.9,
+   -55,
+   145.9
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 11.2
+  },
+  "upperBelowLip": {
+   "tris": 16,
+   "areaMm2": 90,
+   "worstMm": 3.2,
+   "longestEdgeOfThoseMm": 7,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 16.8
+  }
+ },
+ "realistic:fox": {
+  "lipTop": [
+   29.3,
+   -58.7,
+   240.5
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.6
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 18.8
+  }
+ },
+ "realistic:husky": {
+  "lipTop": [
+   50.3,
+   -61.7,
+   216.3
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.5
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.4
+  }
+ },
+ "realistic:otter": {
+  "lipTop": [
+   67.3,
+   -64.6,
+   180.6
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.2
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 21.1
+  }
+ },
+ "realistic:rabbit": {
+  "lipTop": [
+   34.6,
+   -51.6,
+   168.1
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 6.9
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.9
+  }
+ },
+ "realistic:raccoon": {
+  "lipTop": [
+   36.7,
+   -58.4,
+   188.8
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.9
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 19.1
+  }
+ },
+ "realistic:wolf": {
+  "lipTop": [
+   43.2,
+   -71,
+   238
+  ],
+  "jawAboveLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 8.4
+  },
+  "upperBelowLip": {
+   "tris": 0,
+   "areaMm2": 0,
+   "worstMm": 0,
+   "longestEdgeOfThoseMm": 0,
+   "deepestBehindLipMm": 0,
+   "longestFrontEdgeMm": 15.4
+  }
+ }
+}

@@ -1,0 +1,31 @@
+diff --git a/client/tests/vision.test.ts b/client/tests/vision.test.ts
+index bf866b7..652cd60 100644
+--- a/client/tests/vision.test.ts
++++ b/client/tests/vision.test.ts
+@@ -142,8 +142,10 @@ describe('wearer vision', { timeout: 60000 }, () => {
+     expect(eyeOpeningClean(m)).toBe(false)
+   })
+ 
+-  it('never tears the face to line up large eyes; falls back to moving the eyes alone', () => {
+-    // The ferret's large eyes would run onto its small muzzle if the whole face moved down.
++  it('never tears the face to line up large eyes', () => {
++    // The ferret's large eyes sit close above its small muzzle. Moving the whole face down used
++    // to hang the snout off the bottom of the face and tear the openings, so the eyes had to move
++    // alone. The snout now stays on the face however low it is set, and the whole face can move.
+     for (const id of ['ferret', 'cat']) {
+       const p = loadStyledPresets('toony').find((x) => x.id === id)!.design.params
+       const a = alignEyes(p, 'face')
+@@ -151,10 +153,9 @@ describe('wearer vision', { timeout: 60000 }, () => {
+       expect(eyeOpeningClean(m), id).toBe(true)
+       expect(a.reached, id).toBe(true)
+       expect(computeVision(m).status, id).toBe('clear')
+-      if (id === 'ferret') {
+-        expect(a.mode).toBe('eyes')
+-        expect(a.params.muzzleVertical).toBe(p.muzzleVertical)
+-      }
++      // Where the eyes do move alone, the muzzle is left as it was.
++      if (a.mode === 'eyes') expect(a.params.muzzleVertical).toBe(p.muzzleVertical)
++      else expect(a.params.muzzleVertical).toBeLessThan(p.muzzleVertical)
+     }
+   })
+ 

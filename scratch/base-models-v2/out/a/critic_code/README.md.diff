@@ -1,0 +1,62 @@
+diff --git a/README.md b/README.md
+index 2437bc2..20b0400 100644
+--- a/README.md
++++ b/README.md
+@@ -175,12 +175,25 @@ Features (in the tabs of the part they belong to):
+   flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
+   binary STL files in a ZIP.
+   The sewing pattern then leaves out the foam pieces.
++* **Nose** (Muzzle › Nose). The nose is a rounded triangle on the top-front edge of the snout:
++  a wide, gently rounded top edge, sides that come together, and a narrower rounded tip that runs
++  into the philtrum. It caps the corner where the bridge of the snout turns down into the front,
++  so it shows from the front, from the side and from above. *Triangle ↔ round* goes from a round
++  button (0) to the full triangle (1), and *Tilt* leans the nose back over the edge: 0 faces straight
++  ahead, higher shows more of it from above. The painted nose (the opening in the fur where the
++  separately made nose is glued) is the outline of the sculpted nose itself, so the two always
++  match. A nose too big for its snout is made smaller until it fits.
+ * **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
+   nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
+   ω, or :3) that dip by *Lip curve* and sweep back to the mouth corners. *Lip width* sets how far
+   the curves reach out next to the nose, and *Lip puff* how much the two upper lip pads bulge
+-  over the lower lip, with a soft crease along the line. The snout keeps room for this below
+-  the nose and a small chin under it, on every base; the dragon presets use a flatter lip.
++  over the lower lip: two broad, smooth lobes with a soft crease along the line. A lobe is a
++  dome: a fur or foam piece that would have to stretch too much to cover one is cut in two by
++  the pattern (lower the puff for flatter pads and fewer pieces), and the pads never stand out
++  past the tip of the nose, so on a short snout they stay lower. The snout keeps
++  room for this below the nose and a small chin under it, on every base; the dragon presets use
++  a flatter lip. The Toony bases deepen the lip curve under a wide nose, so a broad muzzle gets
++  lobes as full for its width as a small one.
+ * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
+   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
+   and adds the mouth lining and tongue. On a printed base the jaw prints with a hinge: an arm on
+@@ -375,17 +388,24 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
+ 
+ 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
+    cranium is an ellipsoid that can be pushed toward a rounded box; the muzzle is a tapered section
+-   with a rounded front, flared where it meets the face; cheeks, cheek tufts and the nose are
++   with a rounded front, flared where it meets the face; cheeks and cheek tufts are
+    ellipsoids. They are joined with a smooth union whose blend radius is largest at the stop, so the
+    muzzle grows out of the face instead of being stuck on. The volume is sampled into a table of
+    rays (angle around, position front to back) and read back with bicubic interpolation, so the
+    surface is smooth everywhere. Ray-marching that table is most of the work, so in the editor a
+    web worker does it (only the newest slider value counts) and the page rebuilds the model from
+    the finished table. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
+-   along the surface normal on top of that. The lip line is traced on the surface (philtrum,
+-   then the two lip curves found from the front, then back along the side to the mouth corner);
+-   the upper lip pads are a displacement that rises above that line and fades out toward the
+-   cheeks, with a soft crease on the line itself. All slider values are in millimetres of the finished
++   along the surface normal on top of that. The nose is a pad laid on the top-front corner of
++   the snout: its outline is a rounded triangle (three straight edges blended smoothly, eased
++   toward an ellipse by *Triangle ↔ round*) drawn in a plane that leans back by *Tilt*, and the pad rises
++   as a dome along that plane's normal. The same outline, carried onto the surface along the
++   same normal, is the nose region, so the painted nose and the sculpted one are a single curve.
++   The mouth is a smooth sheet through the snout: the height of the lip as a function of the
++   distance from the centre across the front (philtrum, then the two lip curves) and of the
++   distance back along the sides to the mouth corner. The lip line is where that sheet cuts
++   the surface, and the upper lip pads, the philtrum and the crease are a displacement written
++   in the height above the sheet, so the crease runs exactly along the line and nothing folds
++   where the line curves tightly. All slider values are in millimetres of the finished
+    head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
+    width), a rounded cranium and ears high on the top corners of the head.
+    Ears are shells (a cupped inner surface and a rounded back) placed by spread, position and tilt.

@@ -1,0 +1,121 @@
+{
+ "summary": "Code review of attempt A (HEAD 6284971, leg 1 of 2, whole list covered; notes and probe outputs in /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/critic_code/NOTES.md, base/ and new/).\n\nThe core design is sound and worth keeping: the nose is a pad laid along its own frame normal with one gauge function driving outline, dome and clearance, and the mouth is a smooth sheet whose zero set is the lip line. On the constraints of section 5 it holds up under probing: a model rebuilt from its tables is bit-identical (6 cases incl. extremes), 90 random combinations of muzzle/nose/mouth sliders never throw, the front pole is always at least 2.0 mm inside the outline, the outline never crosses itself, and 1 mm stepping of nose width/height/protrusion on four more bases shows no jump (the fixed-step shrink loops x0.85 / x0.8 are not reached in about 1,100 builds). sanitizeParams gives noseTilt 36 for an old design and no key was renamed.\n\nWhat is wrong is mostly at the edges of the new construction, where it meets code that was not updated:\n1. The stop search (findStop, unchanged) now finds the back edge of the nose pad on the bridge: zStop jumps +27 to +61 mm at noseTilt about 46 on the toony bear and at noseHeight 56-78 on five other bases. The brief's checklist names exactly this.\n2. The lips are switched off entirely (pads and crease) when the nose has little lead: at tilt 60 on cat and rabbit even at the default protrusion, at protrusion 0 on cat and rabbits at the default tilt; on short snouts nose protrusion, not lip puff, sets the pad height.\n3. The new lower limit of the snout takes the bottom 34-52 mm off the Vertical position slider (toony cat has 2.9 mm of travel below its default, was 42), moves old low-snout designs up by as much as 39 mm, and alignEyes now writes values 3-29 mm inside the dead zone; the vision test was relaxed to accept it.\n4. lip.frontStart / lip.lobe are degenerate (1 / 2) on the default realistic bear and otter, which puts the canines at the mouth corner (mouth.ts:49).\n5. The page-side rebuild from the worker's tables, which runs on every drag, is 31-51 % slower (+11-14 ms); the buildMs gate does not see it.\n\nThe checks fields below are copied from the other reviewer's logs (critic/check.log, sweep, sweep24, patdiff) and the engineers' report; I did not re-run them. Not verified by me: what the seams and pattern look like once the stop sits on the nose, and the canine placement in the app (only the numbers were measured).",
+ "defects": [
+  {
+   "severity": "major",
+   "area": "robustness",
+   "title": "The stop search lands on the back edge of the nose pad (brief checklist: 'the stop search must not land on the nose pad')",
+   "evidence": "client/src/model/headModel.ts:2544 findStop() is byte-identical to the starting code: largest upward bend of the top line this.point(z, 0), searched from zFront - 0.25*(zFront - zFace) - 5 backward. The pad now lies on the bridge and its toe hollow wins. out/a/critic_code/new/probeF.txt and new/probeG.txt: noseTilt about 46 on toony bear (default 36) zStop 153.0 -> 179.8 (nose top edge 180.0); noseHeight about 56 on toony raccoon (default 31.4) 146.8 -> 185.7; about 70 realistic base 163.0 -> 211.5; about 74 realistic husky -> 218.3; about 78 toony wolf 161.9 -> 214.7; noseHeight 90 alone moves it +34..+61 mm on 5 of 24 bases, tilt 60 + height 90 on 19 of 24. Starting code (base/probeF.txt): zStop constant under the same sliders (toony fox 152.6 throughout). zStop is the lower bound of the stop seam (regions.ts:161) and feeds the mouth-corner and seam-corner clamps (headModel.ts:1001-1013). The slider sweep does not look at zStop, so its 0 FAIL hides this. Seam and pattern result with the stop on the nose not looked at.",
+   "suggestedFix": "Search the top line of the sculpted head without the pad (hull instead of point), or start the search behind noseOutline[0].z; add a test that zStop stays put over the nose height and tilt ranges."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Lip pads and the crease are switched off when the nose has little lead; nose protrusion and tilt, not lip puff, set the pad height on short snouts",
+   "evidence": "headModel.ts:1422 amp = min(amp, PAD_ROOM * room behind zNoseFront - NOSE_LEAD) and :1426 lipShape = amp > 0.05 ? shape : null, which removes the tuck (the visible crease) too. new/probeF.txt, lipPuff 0.5: at noseTilt 60 NONE for every protrusion 0..6 on toony cat, toony rabbit, realistic rabbit, toony wolf; at the default tilt NONE at protrusion 0 on cat and both rabbits, and toony cat pads 1.69 / 2.60 / 3.86 / 4.87 mm at protrusion 1 / 2 / 4 / 6. new/probeG.txt at the DEFAULT protrusion: toony cat 4.87 / 4.10 / 3.32 / 2.21 / NONE at tilt 36 / 42 / 48 / 54 / 60; realistic rabbit 3.03 (already capped at its default, 5 asked) / 2.42 / 1.83 / 0.50 / NONE; realistic fox 5.00 -> 1.98; toony ferret 5 -> 2.14. Starting code: 5.00 in all 40 cases (base/probeF.txt). This is also why lipPuff is dead above the default on cat and rabbit.",
+   "suggestedFix": "Keep the crease independent of the pad height, and make room for the pads another way (lean them back or let the cap fade in smoothly) instead of a hard min and an on/off threshold."
+  },
+  {
+   "severity": "major",
+   "area": "compatibility",
+   "title": "New lower limit of the snout: a third of the Vertical position slider is dead, old low-snout designs move up, and alignEyes writes values inside the dead zone",
+   "evidence": "headModel.ts:533 ycm = clamp(muzzleVertical, max(-0.68 B, yFaceLow - hm0), 0.35 B). Built snout centre at muzzleVertical -110, starting code -> new (base|new/probeF.txt): toony cat -96.9 -> -57.9 (default -55: 2.9 mm of travel left, was 42), toony rabbit -96.9 -> -58.0, toony ferret -91.1 -> -58.2, raccoon -60.9, otter -62.7, fox -63.4, deer / dragon -68.4, husky / wolf -70.9, bear / base -73; realistic -58.4 .. -76.0. Slider range -110..30, so the bottom 34-52 mm does nothing (was 13-21 mm) and a saved design with a lower snout loads up to 39 mm higher. new/probeE.txt: alignEyes(p, 'face') returns muzzleVertical -81 for toony ferret while the snout is built at -58.2 (realistic ferret -89 built -59.6, toony cat -72 built -57.9, toony wolf -74 built -70.9). No default base is clamped (probe A: ycm unchanged on all 24). The report mentions the clamp but not the amounts, old designs or alignEyes.",
+   "suggestedFix": "Either keep the old limit where the old head was valid and fix the tear another way, or make the limit soft and let alignEyes and the slider range respect it (search and store only values the head can hold); state the per-base limits in the report."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "lip.frontStart / lip.lobe are degenerate on the default realistic bear and realistic otter, which puts the canines at the mouth corner",
+   "evidence": "new/probeG.txt vs base/probeG.txt: frontStart / lobe realistic bear 1 / 2 (starting code 5 / 43), realistic otter 1 / 2 (18 / 46); toony otter 1 / 37 (2 / 42, inherited). headModel.ts:1316-1327: the scan from the split outward never meets x >= xJoin or a side-facing normal, so the front curve runs to the mouth corner, and the lowest point of the line is the corner itself (the line slopes down to the corner); :1381-1382 then clamp to 1 and 2. client/src/model/mouth.ts:48-50 places the canine at lerp(arc[frontStart], arc[lobe], 0.4): 0.02 of the lip length from the corner on both bases (was 0.29 and 0.44; the other bases 0.44-0.84). meshRows (headModel.ts:2384) also treats the whole line as front on these bases. Not viewed in the app.",
+   "suggestedFix": "Define the end of the front curve and the lobe from the sheet itself (sJoin and sLobe are known analytically) instead of scanning the traced points; add a test that lobe marks the bottom of the curve on all 24 bases."
+  },
+  {
+   "severity": "major",
+   "area": "performance",
+   "title": "The page-side rebuild from the worker's tables, run on every slider drag, is 31-51 % slower",
+   "evidence": "designHead(design, tables), median of 9 (base|new/probeF.txt): toony wolf 34.4 -> 45.0 ms, toony cat 31.0 -> 45.3, realistic ferret 27.7 -> 41.9, realistic fox 30.9 -> 43.5 (+11 to +14 ms on the main thread). The buildMs gate (107 -> 119, +11 %) passes because the table dominates the full build. The added work is all outside the table and runs again on the page: the nose fit inside the constructor (headModel.ts:606-878: 61 reach marches, 4 bisected spans, 57 rim columns, 171 star-check marches, 228 ring columns, repeated area fills), yFaceLow (14 marches), traceNose (57 marches), the lip tracer and re-projection (1101-1400), the pad-room scan (374 lipDisp calls). Per surface point: lipDisp itself is cheaper than before (no 71-segment loop), but raiseNormal (2001) costs 6 hull evaluations per displaced point instead of 2.",
+   "suggestedFix": "Carry the fitted nose (frame, rim, rise) and the traced lip line in HeadTables so the page does not refit them, or thin out the ring / star-check marches."
+  },
+  {
+   "severity": "major",
+   "area": "pattern",
+   "title": "Pattern cost of the broad pads (engineers' own finding, the 'never more auto-split pieces' target is missed) and one layout change beyond the muzzle",
+   "evidence": "REPORT.json: auto-split events 78 -> 100, 38 new warnings, fur pieces 8 -> 10, foam 32 -> 40, new stretch warnings up to foam toony cat 78 %. headModel.ts:1151 rFront = max(12, 0.85 * (P + D + 2 * H)) makes the pad reach 36-53 mm above the line and couples it to nose height. The report says every extra piece is a 'Muzzle side' piece, but critic/patdiff.txt toony:base shows pieces 22 -> 24, auto-split 1 -> 3 and the cheek re-split into 'Cheek lower / upper' instead of 'Cheek back / front', worst fur stretch 0.092 -> 0.111. Nothing in src/pattern was changed. Not re-measured by me.",
+   "suggestedFix": "Shorten the pad reach and height (the measured 4 mm / 0.6 reach variant in the engineers' notes) until no base splits more than the starting code."
+  },
+  {
+   "severity": "minor",
+   "area": "robustness",
+   "title": "The stop moved at the defaults on two bases and flips with small nose changes",
+   "evidence": "Probe A (base|new/probeA.json): zStop toony fox 152.6 -> 161.6 (+9.0), realistic husky 154.0 -> 163.6 (+9.6), realistic deer -2.4, within 2 mm elsewhere. Not the nose (its top edge is 68 mm further forward): the argmax of a flat bend. new/probeG.txt: realistic husky stop 153.5 at noseHeight 30-32, 163.5 from 34 (default 38), 155.5 from 64; toony wolf +8 mm at noseHeight 54. Not in the report.",
+   "suggestedFix": "Make the stop a smooth function of the profile (e.g. weighted centre of the bend, or fit on the sculpted head only), and report the moves."
+  },
+  {
+   "severity": "minor",
+   "area": "nose shape",
+   "title": "Hard min() caps leave long dead stretches on the nose sliders, close to or at the defaults",
+   "evidence": "headModel.ts:595-596 (W <= 0.9 * tip half-width, H <= mean tip half-height), :783 and :848 (rise cap by size and by the area limit NOSE_AREA_MOST). new/probeC.txt, 1 mm steps: protrusion flat from about 12 of 35 on all four bases stepped (realistic ferret 9.7 mm, realistic dragon 8.1, toony rabbit 8.9, realistic fox 8.8 whose default is 12: nothing happens above the default); width flat from 47-48 of 120 on realistic ferret (41.5) and realistic fox (40.7) with defaults 40 / 42 building 36.4 / 37.5 (9-11 % under the slider value); height flat from 57-58 (ferret, fox), 66 (toony rabbit), 75 (realistic dragon). The starting code followed the slider linearly.",
+   "suggestedFix": "Replace the hard minimums by soft saturations so the last third of each slider still does something, or shorten the slider ranges to what the head can show."
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Lip line still gets hairpins at combined slider settings (mostly inherited, one new)",
+   "evidence": "new/probeD.json: 5 of 90 random combinations have a turn of 81-174 deg between two of the 72 lip points. Same parameters in the starting code (base/probeF.txt): 4 are as bad (170, 79, 151, 128 deg), 1 is new (realistic base, muzzleLength 207, muzzleHeight 57, slope 16.5, philtrum 31, lipCurve 26.5: 14 -> 84 deg at the join). When the tracer stops and the slice-by-slice fallback (headModel.ts:1262-1300) finds nothing, the line jumps straight to the mouth corner; no test covers that path.",
+   "suggestedFix": "Guard the join between the traced part and the mouth corner (and the forced end points) and add a random-combination test for the sharpest turn."
+  },
+  {
+   "severity": "minor",
+   "area": "code",
+   "title": "Render-mesh row spacing lives in the model and thins the rows over the rest of the head",
+   "evidence": "headModel.ts:278 MESH_FRONT and :2381 meshRows(): the model now knows about render meshes. new/probeE.txt at nv = 170: 45-69 rows are packed over the snout front; elsewhere rows are 1.19x (realistic fox), 1.26x (toony wolf), 1.35x (toony cat) further apart than before (eyes, brows, cheeks, back of the head). The guide meshes (guide/renderSteps.ts:158 and :232, 60x50 and 160x130) get the same redistribution. Mesh time +6-13 % (engineers' numbers).",
+   "suggestedFix": "Move the row spacing into headGeometry.ts with the bounds passed in, and check the eye sockets and brows on the coarser rows (or add rows rather than only moving them)."
+  },
+  {
+   "severity": "minor",
+   "area": "tests",
+   "title": "Tests pin today's numbers, one existing test was relaxed, and the failures found here have no test",
+   "evidence": "client/tests/vision.test.ts:145-159: the ferret case used to pin the eyes-only fallback (mode 'eyes', muzzle untouched); now either mode passes, the fallback branch may no longer be exercised, and the accepted result has muzzleVertical inside the dead zone. client/tests/noseAndLips.test.ts: 'straddles the corner' checks noseFrame.normal, which is the slider value itself (the top / bottom normal and depth-from-above checks beside it are the real ones and would fail for a forward-facing button); lip thresholds are today's values (p99 < 16, sharpest < 28, toony cat special-cased at 20 / 55), and 'do not fold over' allows single edges of 65 deg. Missing: stop position against the nose sliders, lips surviving a low nose lead, lobe / frontStart sanity on all bases, 1 mm continuity, equality after a rebuild from tables, lipPuff doing something above 0.5. The mouthLip.test.ts change is a fair update, not a weakening.",
+   "suggestedFix": "Add the missing tests listed, restore a case that pins the eyes-only fallback, and tighten the lip thresholds to the brief's targets where a base already meets them."
+  },
+  {
+   "severity": "minor",
+   "area": "code",
+   "title": "The nose fit is a 270-line retry loop inside the constructor; leftovers of its history remain",
+   "evidence": "headModel.ts:560-878: frame, outline, corner radius, chin room, star check, area cap and retry all inline in the constructor with eight nested closures (below, reach, column, span, fill, tri3, chinFor, at), writing to mutable fields with dummy initialisers (apexY, apexZ, chinSlope, topR, topK, topX0..topY1 at 428-443). :457 nose is typed NoseShape | null and read as this.nose! or behind dead null checks although it is always set. :875 and :1025 fixed-step shrink loops (x0.85, x0.8) scale width and height together; not reached in about 1,100 probe builds, so latent, but a 15-20 % jump if ever hit. The arc-length table is built before the second shrink (1025). frontLocate / paramOf / radialOffset ignore or only approximate the pad (no outside caller of frontLocate today). Comments are otherwise clear and there are no debug leftovers in tracked files.",
+   "suggestedFix": "Extract the fit into a private method returning the NoseShape and the tip parameters, make the fields readonly, drop the nullable, and replace the fixed-step loops by a bisection on size."
+  },
+  {
+   "severity": "polish",
+   "area": "docs",
+   "title": "README overclaims and leaves out the new limits; silent catches; commit trailers",
+   "evidence": "README.md (head model paragraph): 'nothing folds where the line curves tightly' while the report lists a 48.5 deg fold on the default toony cat and about 180 deg at slider extremes; no word on the snout's new lower limit, on the nose being measured on the snout (5-13 % smaller than the slider) or on the protrusion and lip-puff caps. params.ts lipPuff hint still reads 'above 0.5 the fur over them needs more stretch' although on cat and rabbit nothing happens above 0.5. client/src/model/regions.ts:565-581: new bare catch blocks drop a marking on a panel without any notice (the file already had six such catches). git log 2dead80..HEAD: 16 lines of attribution trailers in the commit messages, which the brief forbids (the engineers say so themselves).",
+   "suggestedFix": "Correct the README and the hint, note a dropped marking somewhere visible, and reword the commits when merging."
+  }
+ ],
+ "keep": [
+  "noseGauge (headModel.ts:239-252): one smooth, cusp-free gauge (4-norm of three half-planes blended toward an ellipse) used for the outline, the dome and the clearance, so the painted outline is the pad's edge by construction (traceNose and noseLift share the same columns along the frame normal).",
+  "The nose as a pad laid along its own frame normal instead of a lump in the field: one frontmost point is kept, and in 90 random slider combinations the front pole was always at least 2.0 mm inside the outline, the outline never crossed itself and nothing threw.",
+  "The constructor stays a pure function of the parameters: a model rebuilt from its tables is bit-identical (nose outline, lip line, frame, 300 surface points) on 6 cases including slider extremes.",
+  "The mouth sheet (lipLevel) with the lip line as its zero set and pads, philtrum and tuck as functions of the sheet value: no closest-point-on-polyline, smooth and even in x, and cheaper per surface point than the 71-segment loop it replaces.",
+  "Continuous slider response: no jump in 1 mm steps of nose width, height and protrusion on six bases (four here, two by the other reviewer) and none for +1 mm at 90 random combinations.",
+  "Parameter wiring: noseTilt in HeadParams and PARAM_DEFS with a plain hint, default through sanitizeParams (missing or junk -> 36, clamped to 0..60), no key renamed or removed, toonified lipCurve stays inside its slider range.",
+  "regions.buildNose reduced to reading model.noseOutline; the hull's smooth pole cap (mirrored rows) and the pole-centred cyT; the shorter-diagonal cut in headGeometry.ts with the uv attribute kept true.",
+  "Comments that say why in plain language, named and documented constants, no debug code left in tracked files.",
+  "The model-agnostic measures in tests/noseAndLips.test.ts (triangularity, poleRoom, chartCrossings, lipZone on the viewport mesh, expectCleanLipLine), reusable for whichever attempt wins."
+ ],
+ "complete": true,
+ "notChecked": [],
+ "scores": {
+  "robustness": 5,
+  "codeQuality": 6
+ },
+ "checks": {
+  "tsc": "clean per the engineers' report; not re-run by me",
+  "lintWarnings": 15,
+  "build": "OK (critic/check.log: built in 1.15s); not re-run by me",
+  "tests": "26 files, 441 passed (critic/check.log); not re-run by me",
+  "sweep": "440 builds: 0 FAIL, 60 WARN (critic/sweep/sweep.txt); 24-base sweep 1318 builds: 0 FAIL, 123 WARN (critic/sweep24/sweep.txt). No FAIL lines. The sweep does not check where the stop is found.",
+  "patterns": "Not clean, from the engineers' report and critic/patdiff.txt (not re-measured): auto-split events 78 -> 100, 38 new warnings, fur pieces 8 -> 10, foam 32 -> 40; toony base pieces 22 -> 24 with the cheek re-split lower/upper, worst fur stretch 0.092 -> 0.111; new stretch warnings up to foam toony cat 78 %."
+ }
+}

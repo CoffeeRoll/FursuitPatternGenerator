@@ -1,0 +1,124 @@
+{
+ "summary": "Attempt A (HEAD 6284971) delivers the nose the brief asked for and much smoother lips, but it is not shippable yet: two blockers (patterns got worse; a see-through gap under the upper lip on the Toony cat with the jaw open) and three clear regressions in look and slider behaviour.\n\nWhat I ran myself: full eval, check.sh, the 24-base sweep, a scratch test run in both the checkout and a copy of the starting code (out/a/basecopy, verified identical to 2dead80 on the four key files), app screenshots on port 5201 (server stopped, no page errors in six runs), nine two-slider clay combos and 1 mm slider stepping on Toony wolf and cat. The report's numbers reproduce.\n\n- **Nose:** rounded triangle on every canine, feline, mustelid and rodent-like base (triangularity 0.42-0.56; bear, otter, deer, dragon 0.23-0.39 but wider at the top). It sits on the top-front edge on all 24 (tilt 32-49 deg, 41-52% of its area faces up), and the painted outline sits on the pad in clay and in the app.\n- **Lips:** one clean crease, and the baseline's W spikes and centre kink are gone in the curvature map. Off-line p99 is 8.4-18.0 (baseline 10.5-39.8); only the Toony cat exceeds 25 deg max (48.5).\n- **Toony set in the app:** ferret, wolf, cat and rabbit read as a \":3\" with the nose where the fursuit reference has it.\n- **Realistic set and both dragons:** the mouth now reads as a frown. The lip follows the raised nose (centre 6-19 mm higher) while the mouth corner stayed put.\n- **Sliders:** Lip puff does nothing above the default on cat and rabbit. Lip width does nothing from about 0.78 to 1.6 on wolf and ferret, which includes the default. Nose width, protrusion and philtrum length have long dead ends.\n- **Speed:** build +7% and mesh +7.5% at the median, inside the +15% asked.\n\nNot looked at: where the 'stop' seam lands, the open jaw on bases other than Toony wolf and cat, and slider dead stretches on bases I did not step. Notes and all evidence are in /tmp/claude-0/s/720324897355/scratchpad/v2/out/a/critic/ (NOTES.md first).",
+ "defects": [
+  {
+   "severity": "blocker",
+   "area": "pattern",
+   "title": "Pattern gate missed: more auto-split pieces, seven new stretch warnings, and unexplained stretch on Lower jaw and Muzzle top",
+   "evidence": "/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/critic/patdiff.txt. Auto-split 78 -> 100 over both jaw variants, 38 new warnings. Without jaw: split pieces 34 -> 45; more on 12 bases (toony base, bear, deer, ferret, fox, raccoon, wolf +2 each; realistic ferret +2; realistic deer, dragon, raccoon, wolf +1), fewer on 6 (toony cat, otter, rabbit; realistic cat, fox, otter). New 'needs up to N% stretch' warnings on 7 bases: toony cat foam 'Muzzle side lower back' 78% (worst foam stretch 0.14 -> 0.78), realistic husky foam 34%, realistic rabbit foam 'Muzzle top' 26% (0.007 -> 0.263), toony raccoon foam 21%, realistic ferret fur 18%, realistic base foam 16%, realistic wolf foam 15%. Not in the report: 'Lower jaw' max stretch up by more than 0.03 on 9 bases (realistic rabbit 0.013 -> 0.069, raccoon 0.027 -> 0.077, wolf 0.037 -> 0.076, husky 0.050 -> 0.085, toony dragon 0.073 -> 0.116) and 'Muzzle top' up on 7 (realistic cat 0.012 -> 0.141, toony cat 0.022 -> 0.079, toony rabbit 0.013 -> 0.065). The brief asks for fewer splits than baseline, no new warnings, and no piece more than 0.03 worse without a reason; the report explains only the 'Muzzle side' pieces.",
+   "suggestedFix": "Make the pads lower and shorter-reaching (the report's own 4 mm / 0.6-reach variant, or lipPuff default 0.3) until 'Muzzle side' stays under the 0.12 limit, and find what in the reshaped snout tip and chin stretches 'Muzzle top' and 'Lower jaw'."
+  },
+  {
+   "severity": "blocker",
+   "area": "lips",
+   "title": "See-through gap between the upper lip and the mouth lining on the Toony cat with the moving jaw open (regression)",
+   "evidence": "/tmp/claude-0/s/720324897355/scratchpad/v2/out/a/critic/cmp_jaw.png (baseline vs new, same camera, OPEN=25, DSF=2, zoom 4); source shots in critic/app_jaw/Toony_Cat_Front.png and base/app/jaw/Toony_Cat_Front.png. Baseline: the upper lip sits on the red lining. New: a band of page background about 5-7 mm tall shows between the lip's lower edge and the lining's top rim across the whole mouth, with a small piece of lining poking up at the centre. The cat's lip line moved up 6-8 mm (lobe bottom y -70 -> -64, centre -63 -> -55) and the lining rim did not follow. Toony wolf is fine (lobes still overlap the lining). The ragged white tab at the cat's mouth corner and the thin red slivers at the wolf's lining corners are in the baseline too. Only Toony wolf and cat were opened; rabbit, otter, ferret and the Realistic set are unchecked.",
+   "suggestedFix": "Make the mouth lining's upper rim (mouth.ts) follow the new lip line, then check every base with the jaw open."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Mouth reads as a frown on the Realistic set and both dragons: the lip line now slopes down to the corner (regression)",
+   "evidence": "critic/cmp_front.png, critic/cmp_side.png (baseline vs new clay), critic/clay/sheet_3.png and sheet_4.png, app: critic/app_real_jaw_far_fluffy.png (Realistic wolf front and side, Realistic dragon front: lower-jaw patch is a flat top with vertical drops). Numbers from critic/changed_base.json vs changed_new.json: lip centre is 6-19 mm higher than baseline (median 12) while the mouth corner height is unchanged. Corner height minus lobe-bottom height, baseline -> new (negative = corner below the lobes): realistic base -4.3 -> -19.4 mm, dragon -9.8 -> -29.2, husky -3.0 -> -17.2, wolf +2.2 -> -15.5, fox +3.7 -> -13.9, raccoon +2.5 -> -12.0, rabbit -1.6 -> -8.9, cat +0.1 -> -6.1, toony dragon +1.3 -> -14.3. Slope of the side part down to the corner: realistic base 6.3 -> 20.3 deg, rabbit 8.0 -> 22.5, cat 6.6 -> 18.7, husky 5.0 -> 16.4, raccoon 0.5 -> 15.9, wolf 1.0 -> 11.0, fox 0 -> 9.9. The last 15 mm before the corner drop 3.3-8.7 mm on realistic base, husky, rabbit, bear, otter, cat, wolf, raccoon, dragon (bear 7.2 and otter 8.7 were already 5.9 and 7.8). The Toony set stays level or slightly upturned but lost most of its upturn (toony base +8.4 -> +1.1, fox +15.8 -> +4.6, wolf +16.5 -> +8.1).",
+   "suggestedFix": "Raise the mouth corner with the lip (or keep the side lip height tied to the front lobe height) so the side line runs level or slightly up to the corner, as in the baseline."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Lip puff does nothing above the default on cat and rabbit, and flattens early on the wolves",
+   "evidence": "critic/changed_new_steps.json (pad lift = largest vertex move against lipPuff 0, stepped 0..1). Toony cat: 5.93 mm at 0.5 and unchanged to 1.0. Toony rabbit: 4.26 mm from about 0.42 to 1.0. Realistic cat: 4.59 mm from about 0.46 to 1.0. Realistic wolf: flat from about 0.73 (7.34 mm). Toony wolf: flat 0.9-1.0 (8.77). Linear all the way only on toony ferret (10.2 mm at 1) and toony base (9.1). Clay: critic/puff1/sheet_1.png (toony cat and realistic rabbit at lipPuff 1 look like the default), critic/combo_all.png rows puff0 and lipMax. The default 0.5 sits at the start of the dead stretch on cat and rabbit, the species where the ':3' matters most; the report says the pads are held behind the nose tip (lead only 2.1-2.8 mm there).",
+   "suggestedFix": "Give the pads room on short snouts (more nose lead, or let the pads grow downward and sideways instead of forward) so lift keeps rising to 1.0; failing that, rescale the slider per base so its whole range is used."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Lip width slider is dead from about 0.78 to 1.6, including the default 1.0, on wolf and ferret",
+   "evidence": "critic/changed_new_steps.json, lipWidth stepped 0.5..1.6 in 13 steps. Lobe position x: toony wolf 18.5 mm at 0.5, 24.8 at 0.775, then constant to 1.6; toony ferret constant (18.4) from 0.867; realistic wolf constant (22.3) from 0.775. Where the front curve ends: constant from 0.683 on all three, after a 5.7-6.7 mm change in the single step 0.5 -> 0.59. Toony cat responds up to 1.5 (lobe) and 1.14 (front end). The report admits 'above 1' on toony wolf, ferret, bear and realistic wolf, ferret; measured, the dead stretch starts lower and covers the default.",
+   "suggestedFix": "Map the slider onto the range the snout can actually hold (scale by the available front width) so 0.5-1.6 always changes the lobes, and smooth the step near 0.55."
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Toony cat at its default: fold where the short snout meets the cheek, above the smoothness target",
+   "evidence": "critic/metrics.txt: toony cat off-line dihedral max 48.5 deg, p99 18.0 (targets about 25 and 12; baseline 85.8 and 39.8, so better but still the one base over 25). Visible as a step in the side view: critic/clay/sheet_1.png row 3, critic/cmp_side.png. The lip line bends 44 deg at that spot (changed_new.json turnMax). 36 of the 123 sweep warnings are this base (critic/sweep24/sweep.txt).",
+   "suggestedFix": "Blend the lip sheet and pad out before the snout-cheek junction on very short snouts so the crease does not run into the cheek fillet."
+  },
+  {
+   "severity": "minor",
+   "area": "nose shape",
+   "title": "Nose width has no effect over the top 40% of its range on wide-nosed bases; protrusion, height and philtrum length have dead ends too",
+   "evidence": "critic/changed_new_steps.json, 1 mm steps over the full range. Nose width, toony wolf (default 67): built width follows to 64.6 at 70, then 66.4 for every value 73..120; toony cat follows to 77.3 at 82, then constant. No jumps anywhere (largest step 1.0 mm per mm), so the shrink-to-fit logic is smooth. Nose protrusion: dead above 20 on toony wolf (default 12; pad stops at lead 9.7 mm) and above 16 on toony cat (default 6): 43-54% of the range. Nose height: dead 79..90 (wolf) and 63..90 (cat). Philtrum length (0-40): dead above 20 on wolf and about 13 on cat.",
+   "suggestedFix": "Either rescale each slider to the range that fits the snout or soften the clamps so the last part still moves a little."
+  },
+  {
+   "severity": "minor",
+   "area": "nose shape",
+   "title": "The built nose is 5-13% smaller than the slider values and than the baseline",
+   "evidence": "critic/changed_base.json vs changed_new.json, outline size as built for the same slider values: toony base 65.7 x 43.0 -> 61.8 x 38.3 (sliders 65 x 43), toony wolf 68.7 x 45.2 -> 62.5 x 40.2 (67 x 45), realistic fox 43.0 x 30.6 -> 37.5 x 26.2 (42 x 30), toony ferret 45.2 x 34.0 -> 40.7 x 30.7 (45 x 34). The baseline matched the slider. Saved designs get a visibly smaller nose.",
+   "suggestedFix": "Scale the gauge so the outline as seen along the nose normal matches the slider millimetres, or raise the presets to compensate."
+  },
+  {
+   "severity": "minor",
+   "area": "snout",
+   "title": "Snout changed shape outside the nose and lips by amounts the report does not give",
+   "evidence": "critic/changed_base.json vs changed_new.json (centre-line profiles and slice widths at the same absolute z), critic/cmp_side.png, critic/cmp_top.png. (a) Frontmost point 1-5 mm further back (realistic fox z 285 -> 280). (b) Bridge 30 mm behind the old tip is 2.5-6.5 mm lower (toony bear -6.5, realistic bear -5.8, toony ferret -3.8, toony husky -3.7, toony base -3.5); back to 0 by 50 mm except the bears (-2.6). (c) Chin recedes: centre-line underside 30 mm behind the old tip is 4-9 mm higher on long snouts (realistic wolf +9.4, fox +8.9, base +8.2, husky +7.3, toony fox +7.3) and 7-16 mm higher at 15 mm. (d) Short wide snouts are narrower: widest half-width 20-30 mm behind the old tip, realistic otter -8.8 / -8.1 mm, toony otter -6.5 / -7.3, toony rabbit -7.7 / -5.2, toony cat -6.2 / -5.0, realistic rabbit -5.5 / -5.2 (others within 3 mm). The report says the tip was reshaped and the front leans back, with no amounts; (d) is not mentioned.",
+   "suggestedFix": "State the amounts in the report, and keep the lean and the bridge cut to what the nose needs; check whether the narrower cat, rabbit and otter muzzles are intended."
+  },
+  {
+   "severity": "minor",
+   "area": "robustness",
+   "title": "New folds at slider extremes that the baseline did not have, and the new Tilt slider's top end is fragile",
+   "evidence": "critic/sweep24/sweep.txt against base/sweep24/sweep.txt (1318 builds, 0 FAIL, 123 WARN, all 'lip off-line dihedral max over 35'). New or clearly worse than baseline: toony base muzzleLength=0 161.8 deg (baseline ok), toony deer muzzleLength=0 179.9 (64.9), realistic ferret muzzleLength=0 177.5 (36.8), realistic rabbit noseWidth=120 180 (ok), realistic raccoon whiskerPads=1 150.1 (41.4), toony cat muzzleSlope=-25 169.5 (153.1) and mouthCornerOffset=-60 156.2 (143.7). New slider: realistic rabbit noseTilt=60 gives 97 deg in the sweep, 88.7 with protrusion 0 and 178.5 with protrusion 35 (critic/combo/metrics.txt, critic/combo_all.png). noseTilt 60 with protrusion 0 leaves the nose only 0.7 mm (toony wolf) and 0.5 mm (toony cat, realistic rabbit) ahead of the rest, under the 2 mm asked. Huge nose (120 x 90) on muzzleHeight 50 and muzzleTaper 0.3: the nose shrinks to about 29 x 20 and stays frontmost, but toony cat folds (132.6). Inherited unchanged: muzzleLength=0 on most bases, muzzleVertical=-110 and 30, realistic rabbit muzzleTaper=1.15.",
+   "suggestedFix": "Fade the lip pads out as the snout gets too short or the nose too large for it, and keep a minimum pad height (or cap Tilt per base) so the nose stays about 2 mm proud at Tilt 60."
+  },
+  {
+   "severity": "minor",
+   "area": "nose position",
+   "title": "Nose is barely the frontmost thing on cat and rabbit",
+   "evidence": "critic/metrics.txt, nose lead at the defaults: toony rabbit 2.1 mm, toony cat 2.2, realistic rabbit 2.6, realistic cat 2.8, realistic fox 3.3 (baseline 3.0-9.4). Still frontmost on all 24 and in every sweep build, but this is what caps the lip pads on those bases.",
+   "suggestedFix": "Give short snouts a little more nose protrusion by default, or let the nose frame sit slightly further forward there."
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Smoothness target missed slightly on about half the bases; realistic cat and rabbit have flat lobes with a small sharp peak under the nose",
+   "evidence": "critic/metrics.txt: off-line p99 above 12 on realistic fox 14.9, realistic deer 14.4, realistic raccoon 14.1, realistic ferret 13.2, toony deer 13.2, toony raccoon 13.1, toony ferret 13.0, and 12.2-12.3 on five more. critic/clay/sheet_3.png, sheet_4.png and critic/puff1/sheet_1.png: on realistic cat and rabbit the lobes barely show and the centre of the line is a small sharp '^' touching the nose apex (pad lift only 4.3-4.6 mm at any lipPuff).",
+   "suggestedFix": "Round the centre of the front curve a little more on small noses and widen the pad falloff so the mesh rows resolve it."
+  },
+  {
+   "severity": "polish",
+   "area": "lips",
+   "title": "Small leftovers visible mainly in the curvature map",
+   "evidence": "critic/curv/sheet_1.png and critic/cmp_curv.png: faint ridge lines across each lobe (toony wolf, toony base, realistic wolf); a ridge-and-crease arc at each outer end of the pads on realistic bear; scallops beside the nose on realistic rabbit. The radial streaks at the muzzle-face fillet (toony cat, ferret) and the chin centre-line crease on realistic rabbit are the same as baseline. critic/combo_all.png row lipMax: lipPuff 1 with lipCurve 30 and lipWidth 1.6 leaves a tall thin spike between the lobes on toony wolf (smooth, no fold: off-line max 29.4).",
+   "suggestedFix": "Leave unless cheap; a slightly wider crease radius at high lipCurve would soften the spike."
+  }
+ ],
+ "keep": [
+  "The rounded-triangle nose outline: triangularity 0.42-0.56 on every canine, feline, mustelid and rodent-like base in both styles, and the Shape slider runs smoothly from 0.00 (round button) to about 0.6 with no cusps.",
+  "The nose on the top-front corner: tilt 32-49 deg and 41-52% of its area facing up on all 24 bases, capping the corner in side view on tight tips, big domes and 40 mm muzzles alike; the new Tilt slider is smooth and monotonic over 0-60.",
+  "The painted outline is the edge of the sculpted pad by construction: it sits exactly on the bulge in clay and in the app (critic/app_closeups.png).",
+  "The analytic lip sheet: the crease and the traced lip line are one curve; the baseline's W spikes, medial-axis kinks and centre kink are gone (critic/cmp_curv.png); off-line p99 8.4-18.0 against 10.5-39.8 and max under 25 on 23 of 24 bases.",
+  "The Toony look in the app: ferret, wolf, cat and rabbit read as a relaxed ':3' with the nose where the fursuit reference has it (critic/grid_col_toony.png).",
+  "Robustness of the build: 0 FAIL in 1318 sweep builds (baseline 35 FAIL), nothing throws, the lip line never crosses itself, the nose stays frontmost everywhere, and a too-big nose shrinks without jumps in 1 mm stepping.",
+  "The clamp that keeps the snout on the face at low muzzleVertical (the baseline's torn lip lines there are gone).",
+  "All repository gates green (tsc, lint at 15, build, 441 tests), no page errors in the app, speed within +15% at the median.",
+  "Old designs: sanitizeParams fills noseTilt 36 and leaves every other key unchanged."
+ ],
+ "complete": true,
+ "notChecked": [],
+ "checks": {
+  "tsc": "clean (exit 0)",
+  "lintWarnings": 15,
+  "build": "OK",
+  "tests": "26 files, 441 passed",
+  "sweep": "8 bases: 440 builds: 0 FAIL, 60 WARN. 24 bases: 1318 builds: 0 FAIL, 123 WARN (baseline 1270 builds: 35 FAIL, 893 WARN). No FAIL lines; every WARN is 'lip off-line dihedral max over 35 deg' (36 of them toony cat).",
+  "patterns": "Not clean. Auto-split 78 -> 100 over both jaw variants, 38 new warnings. Without jaw: split pieces 34 -> 45, more on 12 bases, fewer on 6. New stretch warnings on 7 bases (toony cat foam 78%, realistic husky foam 34%, realistic rabbit foam 26%, toony raccoon foam 21%, realistic ferret fur 18%, realistic base foam 16%, realistic wolf foam 15%). 'Lower jaw' max stretch up by more than 0.03 on 9 bases and 'Muzzle top' on 7."
+ },
+ "scores": {
+  "noseShape": 8,
+  "nosePosition": 8,
+  "lipSmoothness": 7,
+  "overallLook": 6.5,
+  "robustness": 5.5
+ }
+}
