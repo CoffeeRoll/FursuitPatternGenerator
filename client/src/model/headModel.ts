@@ -244,6 +244,9 @@ interface NoseSolid {
   /** Fillet where the nose meets the snout, and a radius that holds the whole solid. */
   k: number
   rb: number
+  /** The nose is a pad: nowhere further off the snout under it than this (mm, at its middle), eased in over `kc`. */
+  cap: number
+  kc: number
 }
 
 /** Where the dome of the nose is checked against the snout under it: (a / W, b / H). */
@@ -292,6 +295,10 @@ export function noseOutlineShape(noseShape: number): { w: number; g: number; kb:
 
 /** Width of the fillet between nose and snout, as a share of the nose's smaller half-size. */
 const NOSE_FILLET = 0.14
+/** The most a nose stands off the snout, as a share of its smaller half-size: beyond that it would be a ball on a stalk. */
+const NOSE_LIFT_MAX = 0.65
+/** How much thinner the pad of the nose is at its rim than at its middle. */
+const NOSE_CROWN = 0.3
 /** The steepest the front of the snout leans back under the nose (rise over run): about 27 degrees. */
 const RAKE_MAX = 0.5
 /** How much of that lean is there a little way below the cone's rounded point, where it matters. */
@@ -984,7 +991,12 @@ export class HeadModel {
     const fillet = NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight) / 2
     const W = p.noseWidth / 2 - fillet
     const H = p.noseHeight / 2 - fillet
-    const lift = 2 + 0.55 * p.noseProtrusion
+    // How far the nose stands off the snout: the slider's full effect on a nose big enough to carry
+    // it, levelling off on a small one.
+    const liftMax = NOSE_LIFT_MAX * Math.min(W, H)
+    const liftAsked = 2 + 0.55 * p.noseProtrusion
+    const liftKnee = 0.6 * liftMax
+    const lift = liftAsked <= liftKnee ? liftAsked : liftMax - (liftMax - liftKnee) * Math.exp(-(liftAsked - liftKnee) / (liftMax - liftKnee))
     const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
     const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
     // A point inside the tip, about the centre of its top-front rounding.
@@ -1060,13 +1072,20 @@ export class HeadModel {
       if (need > 0 && need * need > H * H * sn * sn + D * D * cs * cs) D = Math.sqrt(need * need - H * H * sn * sn) / cs
       const Din = Math.max(D, 0.5 * Math.max(W, H))
       const k = clamp(fillet, 1.5, 5)
-      this.nose = { ey, ez, sn, cs, W, H, D, Din, q, w, g, kb, sa, k, rb: h3(W, H, Math.max(D, Din + q * W * W)) }
+      // On a sharp corner the dome over the chord would be a tall bulb standing well ahead of the
+      // snout. A nose is a pad: it follows the corner under it, about `lift` thick.
+      const cap = 1.1 * lift + 0.5
+      this.nose = { ey, ez, sn, cs, W, H, D, Din, q, w, g, kb, sa, k, rb: h3(W, H, Math.max(D, Din + q * W * W)), cap, kc: 0.5 * cap }
       return ey + (sn * cs * (D * D - H * H)) / Math.sqrt(H * H * sn * sn + D * D * cs * cs)
     }
   }
 
-  /** Approximate signed distance to the nose solid. */
-  private noseField(x: number, y: number, z: number): number {
+  /**
+   * Approximate signed distance to the nose solid: the dome over its outline, kept to a pad that
+   * follows the snout under it (`bare` = the field of the head without its nose at this point),
+   * thickest in the middle and thinner toward the rim.
+   */
+  private noseField(x: number, y: number, z: number, bare: number): number {
     const n = this.nose!
     const dy = y - n.ey
     const dz = z - n.ez
@@ -1096,8 +1115,9 @@ export class HeadModel {
     const gc = c / (dd * dd)
     const k0 = Math.sqrt(rho2 + c * gc)
     const k1 = h3((ga * n.sa) / n.W + gc * 2 * n.q * a, gb / n.H, gc)
-    if (k1 < 1e-12) return -Math.min(n.W, n.H, dd)
-    return (k0 * (k0 - 1)) / k1
+    const pad = bare - n.cap * (1 - NOSE_CROWN * Math.min(1, rho2))
+    if (k1 < 1e-12) return Math.max(-Math.min(n.W, n.H, dd), pad)
+    return -smin(-(k0 * (k0 - 1)) / k1, -pad, n.kc)
   }
 
   /** The head without its nose. */
@@ -1123,7 +1143,8 @@ export class HeadModel {
     if (!n) return zCap
     const own = (z: number) => {
       const q = this.hull(z, theta)
-      return this.noseField(q[0], q[1], q[2]) - this.bare(q[0], q[1], q[2]) - 0.9 * n.k
+      const bare = this.bare(q[0], q[1], q[2])
+      return this.noseField(q[0], q[1], q[2], bare) - bare - 0.9 * n.k
     }
     let zIn = this.zFront - 0.05
     if (own(zIn) >= 0) return zCap
@@ -1156,7 +1177,7 @@ export class HeadModel {
       const dy = y - n.ey
       const dz = z - n.ez
       const reach = n.rb + 2 * Math.max(d, 0) + 30
-      if (x * x + dy * dy + dz * dz < reach * reach) d = smin(d, this.noseField(x, y, z), n.k)
+      if (x * x + dy * dy + dz * dz < reach * reach) d = smin(d, this.noseField(x, y, z, d), n.k)
     }
     return d
   }
