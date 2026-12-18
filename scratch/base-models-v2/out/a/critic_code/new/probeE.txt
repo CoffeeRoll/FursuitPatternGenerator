@@ -1,0 +1,7 @@
+toony ferret: alignEyes mode face, reached true; muzzleVertical -46 -> -81; built snout centre (ycm) -58.24; before -46.00
+toony cat: alignEyes mode face, reached true; muzzleVertical -55 -> -72; built snout centre (ycm) -57.93; before -55.00
+toony wolf: alignEyes mode face, reached true; muzzleVertical -50 -> -74; built snout centre (ycm) -70.87; before -50.00
+realistic ferret: alignEyes mode face, reached true; muzzleVertical -46 -> -89; built snout centre (ycm) -59.59; before -46.00
+toony wolf: mesh rows 170: 57 rows closer than 0.75/170; spacing x uniform: narrowest 0.50, widest 1.26
+toony cat: mesh rows 170: 69 rows closer than 0.75/170; spacing x uniform: narrowest 0.54, widest 1.35
+realistic fox: mesh rows 170: 45 rows closer than 0.75/170; spacing x uniform: narrowest 0.47, widest 1.19

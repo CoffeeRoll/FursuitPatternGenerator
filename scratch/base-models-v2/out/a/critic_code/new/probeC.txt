@@ -1,0 +1,12 @@
+realistic ferret noseWidth (default 40): built 19.5 .. 36.4 .. 41.5 | biggest step per mm: W 0.93@22, H 0.00@20, rise 0.19@21, lead 0.13@21 | dead up to 20 and from 47 | ms median 79, max 91@116
+realistic ferret noseHeight (default 30): built 13.7 .. 27.1 .. 48.8 | biggest step per mm: W 0.16@32, H 0.96@46, rise 0.31@16, lead 0.20@16 | dead up to 15 and from 57 | ms median 74, max 84@15
+realistic ferret noseProtrusion (default 10): built 2.0 .. 9.4 .. 9.7 | biggest step per mm: W 0.00@0, H 0.00@0, rise 0.80@1, lead 0.51@6 | dead up to 0 and from 33 | ms median 77, max 78@11
+realistic dragon noseWidth (default 40): built 20.0 .. 39.8 .. 72.1 | biggest step per mm: W 1.00@21, H 0.00@20, rise 0.00@20, lead 0.00@20 | dead up to 20 and from 76 | ms median 82, max 91@113
+realistic dragon noseHeight (default 20): built 13.8 .. 18.3 .. 55.9 | biggest step per mm: W 0.04@17, H 0.91@16, rise 0.07@16, lead 0.04@31 | dead up to 15 and from 75 | ms median 80, max 99@83
+realistic dragon noseProtrusion (default 4): built 2.0 .. 5.1 .. 8.1 | biggest step per mm: W 0.00@0, H 0.00@0, rise 0.80@1, lead 0.51@3 | dead up to 0 and from 31 | ms median 83, max 93@13
+toony rabbit noseWidth (default 29.120000000000005): built 19.8 .. 28.4 .. 68.3 | biggest step per mm: W 0.98@27, H 0.00@20, rise 0.01@21, lead 0.01@21 | dead up to 20 and from 74 | ms median 88, max 101@24
+toony rabbit noseHeight (default 22.400000000000002): built 13.7 .. 19.8 .. 56.9 | biggest step per mm: W 0.06@23, H 0.90@60, rise 0.12@16, lead 0.06@16 | dead up to 15 and from 66 | ms median 84, max 89@31
+toony rabbit noseProtrusion (default 5): built 2.0 .. 5.8 .. 8.9 | biggest step per mm: W 0.00@0, H 0.00@0, rise 0.80@1, lead 0.49@2 | dead up to 0 and from 34 | ms median 86, max 95@25
+realistic fox noseWidth (default 42): built 19.6 .. 37.5 .. 40.7 | biggest step per mm: W 0.94@21, H 0.00@20, rise 0.16@21, lead 0.11@21 | dead up to 20 and from 48 | ms median 80, max 89@60
+realistic fox noseHeight (default 30): built 13.6 .. 26.1 .. 44.3 | biggest step per mm: W 0.21@29, H 0.90@17, rise 0.38@16, lead 0.25@16 | dead up to 15 and from 58 | ms median 79, max 91@26
+realistic fox noseProtrusion (default 12): built 2.0 .. 8.8 .. 8.8 | biggest step per mm: W 0.00@0, H 0.00@0, rise 0.80@1, lead 0.51@6 | dead up to 0 and from 35 | ms median 79, max 83@10

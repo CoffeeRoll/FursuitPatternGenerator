@@ -1,0 +1,42 @@
+rebuild from tables toony wolf: median 34.4 ms (min 33.0)
+rebuild from tables toony cat: median 31.0 ms (min 29.4)
+rebuild from tables realistic ferret: median 27.7 ms (min 27.5)
+rebuild from tables realistic fox: median 30.9 ms (min 29.2)
+snout centre at muzzleVertical -110: toony base -96.9 | toony bear -96.9 | toony cat -96.9 | toony deer -96.9 | toony dragon -96.9 | toony ferret -91.1 | toony fox -96.9 | toony husky -96.9 | toony otter -89.1 | toony rabbit -96.9 | toony raccoon -96.9 | toony wolf -96.9 | realistic base -96.9 | realistic bear -96.9 | realistic cat -96.9 | realistic deer -96.9 | realistic dragon -96.9 | realistic ferret -91.1 | realistic fox -96.9 | realistic husky -96.9 | realistic otter -89.1 | realistic rabbit -96.9 | realistic raccoon -96.9 | realistic wolf -96.9
+lip line #5 toony rabbit: sharpest turn 170 deg at point 23 of 72 (frontStart 43); pads amp 5.00
+lip line #44 toony cat: sharpest turn 79 deg at point 7 of 72 (frontStart 48); pads amp 5.00
+lip line #56 realistic dragon: sharpest turn 151 deg at point 69 of 72 (frontStart 50); pads amp 0.94
+lip line #66 realistic otter: sharpest turn 128 deg at point 18 of 72 (frontStart 46); pads amp 3.46
+lip line #79 realistic base: sharpest turn 14 deg at point 67 of 72 (frontStart 58); pads amp 1.07
+lip line default toony wolf: sharpest turn 17 deg at point 70 of 72 (frontStart 44)
+lip line default toony cat: sharpest turn 47 deg at point 14 of 72 (frontStart 33)
+lip line default realistic dragon: sharpest turn 20 deg at point 60 of 72 (frontStart 54)
+lip line default realistic otter: sharpest turn 20 deg at point 70 of 72 (frontStart 18)
+stop toony base (zFace 128, zFront 233): default: stop 156.6 ; tilt60: stop 156.6 ; h90: stop 156.6 ; tilt60+h90: stop 156.6
+stop toony bear (zFace 127, zFront 214): default: stop 152.8 ; tilt60: stop 152.8 ; h90: stop 144.7 ; tilt60+h90: stop 144.7
+stop toony cat (zFace 127, zFront 179): default: stop 138.6 ; tilt60: stop 138.6 ; h90: stop 137.1 ; tilt60+h90: stop 137.1
+stop toony deer (zFace 121, zFront 245): default: stop 147.0 ; tilt60: stop 147.0 ; h90: stop 147.1 ; tilt60+h90: stop 147.1
+stop toony dragon (zFace 128, zFront 286): default: stop 153.9 ; tilt60: stop 153.9 ; h90: stop 154.1 ; tilt60+h90: stop 154.1
+stop toony ferret (zFace 130, zFront 213): default: stop 148.6 ; tilt60: stop 148.6 ; h90: stop 146.7 ; tilt60+h90: stop 146.7
+stop toony fox (zFace 128, zFront 256): default: stop 152.6 ; tilt60: stop 152.6 ; h90: stop 152.6 ; tilt60+h90: stop 152.6
+stop toony husky (zFace 126, zFront 239): default: stop 158.6 ; tilt60: stop 158.6 ; h90: stop 151.6 ; tilt60+h90: stop 151.6
+stop toony otter (zFace 124, zFront 191): default: stop 137.5 ; tilt60: stop 137.5 ; h90: stop 137.5 ; tilt60+h90: stop 137.5
+stop toony rabbit (zFace 127, zFront 174): default: stop 138.2 ; tilt60: stop 138.2 ; h90: stop 136.0 ; tilt60+h90: stop 136.0
+stop toony raccoon (zFace 128, zFront 222): default: stop 147.8 ; tilt60: stop 147.8 ; h90: stop 147.8 ; tilt60+h90: stop 147.8
+stop toony wolf (zFace 125, zFront 260): default: stop 154.1 ; tilt60: stop 154.1 ; h90: stop 154.1 ; tilt60+h90: stop 154.1
+stop realistic base (zFace 132, zFront 255): default: stop 161.9 ; tilt60: stop 161.9 ; h90: stop 161.9 ; tilt60+h90: stop 161.9
+stop realistic bear (zFace 131, zFront 229): default: stop 157.0 ; tilt60: stop 157.0 ; h90: stop 154.9 ; tilt60+h90: stop 154.9
+stop realistic cat (zFace 128, zFront 181): default: stop 140.1 ; tilt60: stop 140.1 ; h90: stop 137.0 ; tilt60+h90: stop 137.0
+stop realistic deer (zFace 129, zFront 277): default: stop 149.7 ; tilt60: stop 149.7 ; h90: stop 149.7 ; tilt60+h90: stop 149.7
+stop realistic dragon (zFace 132, zFront 328): default: stop 132.9 ; tilt60: stop 132.9 ; h90: stop 133.0 ; tilt60+h90: stop 133.0
+stop realistic ferret (zFace 135, zFront 228): default: stop 155.5 ; tilt60: stop 155.5 ; h90: stop 155.6 ; tilt60+h90: stop 155.6
+stop realistic fox (zFace 132, zFront 285): default: stop 148.6 ; tilt60: stop 148.6 ; h90: stop 148.6 ; tilt60+h90: stop 148.6
+stop realistic husky (zFace 131, zFront 264): default: stop 154.0 ; tilt60: stop 154.0 ; h90: stop 154.0 ; tilt60+h90: stop 154.0
+stop realistic otter (zFace 128, zFront 200): default: stop 139.1 ; tilt60: stop 139.1 ; h90: stop 139.1 ; tilt60+h90: stop 139.1
+stop realistic rabbit (zFace 131, zFront 177): default: stop 143.3 ; tilt60: stop 143.3 ; h90: stop 137.3 ; tilt60+h90: stop 137.3
+stop realistic raccoon (zFace 132, zFront 240): default: stop 150.3 ; tilt60: stop 150.3 ; h90: stop 150.4 ; tilt60+h90: stop 150.4
+stop realistic wolf (zFace 131, zFront 293): default: stop 155.2 ; tilt60: stop 155.2 ; h90: stop 155.2 ; tilt60+h90: stop 155.2
+lip pad height toony cat (lipPuff 0.5): t36/p0: 5.00 t36/p1: 5.00 t36/p2: 5.00 t36/p4: 5.00 t36/p6: 5.00 t60/p0: 5.00 t60/p1: 5.00 t60/p2: 5.00 t60/p4: 5.00 t60/p6: 5.00
+lip pad height toony rabbit (lipPuff 0.5): t36/p0: 5.00 t36/p1: 5.00 t36/p2: 5.00 t36/p4: 5.00 t36/p6: 5.00 t60/p0: 5.00 t60/p1: 5.00 t60/p2: 5.00 t60/p4: 5.00 t60/p6: 5.00
+lip pad height realistic rabbit (lipPuff 0.5): t36/p0: 5.00 t36/p1: 5.00 t36/p2: 5.00 t36/p4: 5.00 t36/p6: 5.00 t60/p0: 5.00 t60/p1: 5.00 t60/p2: 5.00 t60/p4: 5.00 t60/p6: 5.00
+lip pad height toony wolf (lipPuff 0.5): t36/p0: 5.00 t36/p1: 5.00 t36/p2: 5.00 t36/p4: 5.00 t36/p6: 5.00 t60/p0: 5.00 t60/p1: 5.00 t60/p2: 5.00 t60/p4: 5.00 t60/p6: 5.00
