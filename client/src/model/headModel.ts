@@ -1416,11 +1416,10 @@ export class HeadModel {
     // Pads, philtrum and tuck. A fur or foam piece that holds a whole lobe has to stretch over
     // it, and the pattern cuts a piece in two from 12% up, so the pads are low, broad domes
     // (2.5 mm at the default 0.5) and the lobes are drawn as much by the two grooves that run
-    // along seams: the lip line and the philtrum. A narrow lip (short curves on a slim snout, or
-    // curves squeezed onto a small round tip) gets less of all three: the relief would be too
-    // curved across for the fur.
-    const lobeHalf = Math.min(xLobe, Math.max(1, xEnd - xLobe))
-    const size = Math.min(1, xEnd / 25, (2 * lobeHalf) / 25)
+    // along seams: the lip line and the philtrum. A narrow lip (short curves on a slim snout or
+    // on a small round tip) gets less of all three: the relief would be too curved across for
+    // the fur.
+    const size = Math.min(1, xEnd / 25, (2 * xLobe) / 25)
     let full = PAD_HEIGHT * size
     let x1 = 0
     let y0 = Infinity
