@@ -1,0 +1,38 @@
+424 builds: 13 FAIL, 292 WARN (baseline)
+439 builds: 22 FAIL, 63 WARN (new)
+FAIL only in new: 17  in both: 5  only in baseline (fixed): 8
+new-only by kind: {'area': 15, 'cross': 2}
+in-both by kind (new reason): {'area+cross': 1, 'cross': 3, 'front': 1}
+all new FAIL by kind: {'area': 15, 'cross': 5, 'front': 1, 'area+cross': 1}
+new-only by slider: {'muzzleSlope=25': 6, 'muzzleWidth=60': 4, 'muzzleLength=0': 1, 'muzzleVertical=30': 2, 'muzzleTaper=0.3': 2, 'muzzleHeight=180': 2}
+new-only by base: {'realistic:bear': 2, 'realistic:rabbit': 2, 'realistic:wolf': 3, 'toony:base': 3, 'toony:dragon': 1, 'toony:ferret': 3, 'toony:wolf': 3}
+  NEW  realistic:bear muzzleSlope=25 | area
+  NEW  realistic:bear muzzleWidth=60 | area
+  NEW  realistic:rabbit muzzleLength=0 | cross
+  NEW  realistic:rabbit muzzleVertical=30 | cross
+  NEW  realistic:wolf muzzleSlope=25 | area
+  NEW  realistic:wolf muzzleTaper=0.3 | area
+  NEW  realistic:wolf muzzleWidth=60 | area
+  NEW  toony:base muzzleHeight=180 | area
+  NEW  toony:base muzzleSlope=25 | area
+  NEW  toony:base muzzleWidth=60 | area
+  NEW  toony:dragon muzzleSlope=25 | area
+  NEW  toony:ferret muzzleHeight=180 | area
+  NEW  toony:ferret muzzleSlope=25 | area
+  NEW  toony:ferret muzzleVertical=30 | area
+  NEW  toony:wolf muzzleSlope=25 | area
+  NEW  toony:wolf muzzleTaper=0.3 | area
+  NEW  toony:wolf muzzleWidth=60 | area
+  BOTH realistic:rabbit muzzleVertical=-110 | new: area+cross | base: cross
+  BOTH toony:base muzzleVertical=-110 | new: cross | base: cross
+  BOTH toony:cat muzzleLength=0 | new: front | base: cross+front
+  BOTH toony:cat muzzleVertical=-110 | new: cross | base: cross
+  BOTH toony:ferret muzzleVertical=-110 | new: cross | base: cross
+  GONE realistic:rabbit lipCurve=30 | base: cross
+  GONE realistic:rabbit muzzleHeight=50 | base: cross
+  GONE realistic:rabbit philtrumLength=40 | base: cross
+  GONE toony:cat muzzleVertical=30 | base: cross
+  GONE toony:cat noseProtrusion=35 | base: area
+  GONE toony:dragon noseProtrusion=35 | base: area
+  GONE toony:ferret noseWidth=120 | base: area
+  GONE toony:wolf muzzleVertical=-110 | base: cross

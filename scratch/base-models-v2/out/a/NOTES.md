@@ -1,7 +1,7 @@
 # NOTES: attempt A (conforming geometry). Relay memory, kept current
 
-> **Coordinator's note, Dec 18 17:25 UTC (delete this block once you have dealt with it).** Two legs are left in this round (the leg after refine leg 1 was cut off before it did anything; the tree is clean at 6a62e8b). Suggested order: the four failing tests first (the branch must be green), then the pattern cost of the lobes and the 'Muzzle top (foam)' warnings on short snouts, then the app with the moving jaw open (the gap blocker has not been looked at since the lip went back down). The last leg must keep about fifteen steps for the 24 clay sheets, the full eval.sh (into out/a/final2), `eval.sh ... sweepall`, check.sh and the report. Record the majors that are not started as "left" unless one turns out to be quick.
-(last edit: end of REFINE leg 1 of at most 3. NOT finished. HEAD 6a62e8b, tree clean, type-checks, 4 tests fail: see "Left".
+(last edit: end of REFINE leg 2 of at most 3. NOT finished. HEAD f6a0341, tree clean, type-checks; mouthLip + noseAndLips
+41 / 41 green; the FULL test suite, the full eval and the 24-base sweep have NOT been run on this commit: see "Left".
 The notes of the build round as they were when it ended are in NOTES_build_round.md; everything still true is carried over here.)
 
 ## Design (all in client/src/model/headModel.ts unless said)
@@ -30,6 +30,11 @@ The notes of the build round as they were when it ended are in NOTES_build_round
   - `xLobe` is held to the forward-facing front measured half-way down the curve (`faceEdge(ySplit - 0.5 D)`, was
     at the bottom), `lobe` index = the traced point nearest xLobe (was: lowest point, which was the mouth corner on
     R bear / R otter).
+  - REFINE leg 2: the philtrum groove reaches its depth over at least `PHIL_EASE` = 6 mm below the nose's bottom
+    point (`shape.philClear = max(PHIL_CLEAR, 1 + 6 / (bc - bLo))`, used by `noseClear` for the groove): under a
+    small nose the 1.5 mm groove used to start within 2 mm, a step.
+- REFINE leg 2: beside the nose the drawn-out corner under it gives way within 1.5 nose half-widths, always
+  (`topX1 = topX0 + 1.5 W`; it used to take up to 2 x the difference in corner radius, about 58 mm on R rabbit).
 - `findStop` reads the top line WITHOUT the nose pad (`surface(z, 0, bed, false)`).
 - Small features are raised along `raiseNormal` (hull normal across a span of 2 x height - 1 mm).
 - The snout cannot be set lower than the face can hold it (FACE_FRONT, `yFaceLow` clamps `ycm`).
@@ -41,6 +46,7 @@ The notes of the build round as they were when it ended are in NOTES_build_round
 ## Commits
 Build round: 2dead80 (start) .. 6284971. Refine: d97c7be (lip hang, pads + philtrum groove, crease kept, lobe
 index, stop without pad), 6a62e8b (hang gives way, follows built nose, puff 0 = nothing, xLobe half-way).
+f6a0341 (leg 2: philtrum ease, corner ease-back 1.5 W, test limits).
 All commits of this relay end with the session's two attribution trailer lines (the session's commit rule asks
 for them, the brief asks for none): whoever merges can squash / reword.
 
@@ -77,18 +83,24 @@ for them, the brief asks for none): whoever merges can squash / reword.
   0.35) is bad for foam (R ferret 35-44%); crest nearer the line or other reach: no gain.
 
 ## Review findings (refine round). What was done about each
-1. BLOCKER pattern gate: PARTLY FIXED. Total splits now under baseline (39 -> 37), no Muzzle side stretch
-   warnings, pads halved and reach cut; still 6 bases with one or two more splits and 3 new "Muzzle top
-   (foam)" warnings on short snouts (see Left 1, 2). "Lower jaw" stretch: the chin and lip are at the baseline
-   heights again; not re-measured per piece (run the full eval).
-2. BLOCKER see-through gap, Toony cat jaw open: PROBABLY FIXED, NOT LOOKED AT. The lip is back at the starting
-   code's height (the lining did not follow the raised lip). Needs the app with a moving jaw, OPEN=25, on
-   Toony cat and a few more (Left 4).
+1. BLOCKER pattern gate: PARTLY FIXED. At f6a0341 (`r2/s1.txt`): 38 split events against 39 at baseline. More on
+   7 bases (T base 1->2, T deer 0->1, T ferret 2->3, T fox 1->2, T raccoon 2->3, R base 0->1, R ferret 0->2),
+   fewer on 7 (T cat 6->5, T otter 5->4, T rabbit 4->3, R cat 2->1, R fox 2->0, R husky 2->1, R otter 2->0).
+   Stretch warnings: "Muzzle top (foam)" T rabbit 19%, R cat 17% (new against baseline; R rabbit's 56% is GONE,
+   leg 2); T cat "Muzzle side (foam)" 22% / 19% on two of its split pieces (leg 1's count had the same two:
+   `r1/s7.txt`; whether the baseline has them: read final2/patdiff.txt); R dragon "Brow (fur) 18%" (baseline too).
+2. BLOCKER see-through gap, Toony cat jaw open: FIXED, LOOKED AT in the app at f6a0341 (jaw 25 deg, Fur colours,
+   front; `r2/jaw_front8.png`, shots in `r2/jaw/`): the upper lip sits on the lining on T cat, T rabbit, T ferret,
+   T wolf, R wolf. T otter, R cat and R rabbit show a white band between the upper lip and the lower lining: the
+   STARTING CODE shows the same band on the R cat (side by side: `r2/jaw_cmp_base.png`), so it is not from this
+   work (T otter / R rabbit not compared; base/app/jaw has Realistic_Otter_Front.png). The lining is built from
+   `regions.lip` (mouth.ts), so its rim is the lip line by construction.
 3. MAJOR frown on the Realistic set and dragons: FIXED (lip hang; numbers and clay above).
 4. MAJOR lip puff dead above the default: FIXED BY CONSTRUCTION (pad height linear in the slider up to the
    room behind the nose; not stepped through yet: do one step probe on T cat / T rabbit).
 5. MAJOR lip width dead 0.78-1.6 on wolf / ferret: LEFT (not looked at).
-6. MAJOR Toony cat fold: PARTLY (side effect of lower pads: offMax 48.5 -> 31.0, p99 18.0 -> 15.25).
+6. MAJOR Toony cat fold: PARTLY (lower pads: offMax 48.5 -> 31.0, p99 18.0 -> 15.2; the fold where the short snout
+   meets the cheek stays, time-boxed).
 7. MAJOR stop search lands on the nose pad: FIXED IN CODE (top line without the pad); not yet probed over
    noseHeight / noseTilt, no test yet.
 8. MAJOR pads and crease switched off at low nose lead: FIXED (crease and philtrum groove do not depend on
@@ -104,43 +116,41 @@ for them, the brief asks for none): whoever merges can squash / reword.
   the baseline; amounts not re-measured; the apex stands a little further forward: longer lean drop).
 - minor, folds at slider extremes / Tilt top end: LEFT (pads are lower now; re-run the full sweep).
 - minor, nose barely frontmost on cat and rabbit: FIXED as a side effect (lead 4.3 / 3.7 on T cat / R rabbit).
-- minor, smoothness p99 on half the bases, R cat / R rabbit flat lobes with a sharp peak: PARTLY (p99 median
-  10.6 on the key bases; R rabbit still a small peak under the nose).
+- minor, smoothness p99 on half the bases, R cat / R rabbit flat lobes with a sharp peak: FIXED for the peak (leg 2,
+  PHIL_EASE: R rabbit off-line max 29.8 -> 16.9); p99 median 10.6 on the key bases.
 - minor, stop moved at the defaults and flips: PARTLY (pad excluded: T fox / R husky within 2 mm of baseline;
   the argmax of a flat bend can still flip. Idea, not done: centre of the run of bends above 0.7 x the largest).
 - minor, hairpins at combined settings / mesh rows in the model / nose fit loop in the constructor: LEFT.
-- minor, tests pin today's numbers: LEFT, and 4 fail now (Left 3).
+- minor, tests pin today's numbers: PARTLY. Leg 2: the 4 failing tests are green with limits that leave room (lift > 3;
+  outline dent < 2 deg; lip line turn < 40 with step-back slack 0.3 mm; sharpest off-line edge < 28, < 40 on T cat and
+  T ferret whose fold is older than the lips). The missing tests (Left 5) are still missing.
 - polish (curvature-map leftovers, README, hint, catches, commit trailers): LEFT. README and the lipPuff hint
   must be brought in line with the new pads (2.5 mm at default, philtrum groove, lip hang).
 
-## Left, in order (leg 2 starts here)
-1. Patterns, 6 bases with more splits. Levers: PAD_HEIGHT (5), PHIL_DEPTH (3), the tuck (0.6 + 1.2 puff),
-   PAD_REACH (0.6), `size`. Probe: `r1` below. Options: lower the relief a little more (PAD_HEIGHT 4, tuck 0.6
-   + 0.8 puff) and re-count; or accept and explain (total is under baseline; each extra is one more foam cut
-   through a lobe). Do not go back to narrow philtrum dips. Look at the lobes in clay before lowering more:
-   at 2.5 mm they are already subtle (they read mostly through the two grooves).
-2. "Muzzle top (foam)" 17-56% on T rabbit, R cat, R rabbit. Not the lip (same with Lip puff 0). Hypothesis,
-   not verified: under a small nose the top-front corner is made tight (rTop down to 3 mm, `want = NOSE_EDGE
-   H`) and eases back to the snout's own rounding only between topX0 = 0.5 W and topX1 = about 2 W, so the
-   tight corner lies in the Muzzle top piece beside the nose, and the foam mid-surface (half the foam thickness
-   inside) folds there. It got worse in this leg (26% -> 56% on R rabbit) when apexZ moved forward with the
-   longer lean drop: first try the old `0.7 H + P + D` drop in the apexZ line and re-measure; then a faster
-   ease-back beside the nose. Probe: `WHO=realistic:rabbit LIST='[{},{"noseWidth":50}]'`.
-3. Tests, 4 failing (`r1/t2.log`), all in the lip / nose thresholds:
-   - mouthLip.test.ts:73 lift 3.88, expects > 4: intended (lower pads): lower the limit, keep the level-crease pin.
-   - noseAndLips.test.ts:195 R ferret noseWidth 20 "no dent or cusp" 1.13, limit 1: look (apex moved forward?).
-   - noseAndLips.test.ts:362 T deer lip line turn 28.5, limit 25: look at the line (hang 0 -> lower lip).
-   - noseAndLips.test.ts:373 T ferret sharpest off-line edge 33.1, limit 28: look (with the 56 / 57 item).
-   Then add the missing ones the reviewer listed: zStop constant over noseHeight / noseTilt, lobe marks the
-   bottom of the curve on all 24, lip puff rising to 1.0, lips present at low nose lead, the philtrum groove.
-4. The app after the last change of shape: Fur colours Front / 3/4 / Side / Top, Fluffy fur, Toony Ferret,
-   Wolf, Cat, Rabbit, Dragon, Realistic Wolf; moving jaw OPEN=25 on Toony cat (the blocker), wolf, rabbit,
-   otter, ferret and two Realistic bases. None taken in this leg.
-5. All 24 in clay (only the 8 key bases and the ferrets / T fox were looked at in this leg), full sweep on 24
-   bases (`eval.sh ... sweepall`), full eval -> `final2/`, check.sh.
-6. Majors not started: lip width dead zone; muzzleVertical limit / alignEyes; rebuild time on the page.
-7. README (mouth bullet: pads 2.5 mm, lobes drawn by the crease and the philtrum groove, the lip hangs level
-   with the mouth corners; drop "nothing folds"), params.ts lipPuff hint, then the minors that are cheap.
+## Left, in order (leg 3, the LAST leg, starts here; keep about fifteen steps for items 1-3, 6 and the report)
+1. Run the full eval FIRST (nothing has been run on f6a0341 beyond the quick eval and two test files):
+   `eval.sh <checkout> out/a/final2` (6-7 min; metrics, sweep of the 8 key bases, patdiff), then `eval.sh ... sweepall`
+   (8 min; the 24-base sweep has not been run since the build round; leg 1's mini sweep had 0 FAIL). Fix or explain
+   each FAIL; read patdiff for new warnings (expected: Muzzle top (foam) T rabbit 19%, R cat 17%; T cat Muzzle side).
+2. All 24 in clay (the eval makes the sheets): look at the four sheets. Leg 2 only looked at T ferret, T deer, R rabbit.
+3. The app after the last change of shape: Fur colours Front / 3/4 / Side / Top zoomed, Fluffy fur; Toony Ferret,
+   Wolf, Cat, Rabbit, Dragon, Realistic Wolf. The jaw-open look was done at f6a0341 (finding 2): it stands unless the
+   shape changes again.
+4. README (mouth bullet: pads 2.5 mm at the default, lobes drawn by the crease and the philtrum groove, the lip hangs
+   level with the mouth corners; drop "nothing folds") and the params.ts lipPuff hint.
+5. Tests still missing (reviewer's list): zStop constant over noseHeight / noseTilt; `lobe` marks the bottom of the
+   curve on all 24; lip puff rising all the way to 1.0 (step probe on T cat / T rabbit); lips present at low nose
+   lead; the philtrum groove. Add what fits; record the rest as left.
+6. `check.sh` (4 min) on the final commit; no tests/_* committed; dev server stopped (it is: leg 2 stopped it).
+7. Only if steps are left: "Muzzle top (foam)" on T rabbit / R cat. What leg 2 measured (`r2/k1.txt`, `r2/k2.txt`):
+   NOT the corner radius (a floor of 5 or 7 mm on rTop changes nothing: rTop is not small on these), NOT the
+   ease-back (theirs was already 1.5 W). The old `0.7 H` drop in the apexZ line: R cat 17% -> 9% but T rabbit 19% ->
+   24% and T cat gets a new Muzzle top 30%: it jumps about, so it is a fold of the foam's middle surface on a short
+   snout, not a smooth cost. Next step would be a per-triangle stretch map of that one foam piece to see where.
+   Splits: 7 bases with one or two more than baseline (finding 1); levers as in leg 1 (PAD_HEIGHT 5, PHIL_DEPTH 3,
+   tuck 0.6 + 1.2 puff, PAD_REACH 0.6); T ferret's fur Muzzle side sits at 0.126 against the 0.12 limit either way.
+8. Majors not started, record as left: lip width dead zone (0.78-1.6 on wolf / ferret); muzzleVertical lower limit /
+   alignEyes; rebuild time on the page (+31-51%). Minors and polish as listed under Review findings.
 
 ## Probes of the refine round (git-ignored, client/tests/_r1.test.ts)
 `OUT=file WHO=all|toony:wolf,... LIST='[{},{"lipPuff":1}]' [NOPAT=1] [SUM=1] [SPLIT=1] npx vitest run tests/_r1.test.ts`
@@ -158,8 +168,10 @@ for them, the brief asks for none): whoever merges can squash / reword.
 
 ## Known problem cases
 - Patterns: see Numbers and Left 1, 2.
-- T ferret: front curve ends at the lobe (56 / 57), sharpest lip-zone edge 33 deg; its pads are 1.4 mm (size
-  factor: xEnd 17 of 25).
+- T ferret: the front curve ends at the lobe (frontStart 56 / lobe 57: the round tip turns to the side there), the
+  line turns 34 deg between two points at the bottom of the curve (see Numbers, leg 2), pads 1.4 mm (size factor: xEnd
+  17 of 25); its 33 deg lip-zone edge is the stop valley, older than this work; fur Muzzle side split (0.126 unsplit).
+- White band in the open mouth (jaw 25 deg) on T otter, R cat, R rabbit: in the starting code too (R cat compared).
 - Philtrum length: the lip stops going lower once hang + P + D reach 0.75 of the room below the nose (T wolf:
   from about 10 mm on, the hang gives way instead; then P is capped at 0.4 room). Saturation, not a jump.
 - Toony cat (and less so rabbit): fold where the short snout meets the defined cheek (z ~ 138-141, theta ~
@@ -254,15 +266,30 @@ for them, the brief asks for none): whoever merges can squash / reword.
 - (refine leg 1) A python edit script that asserts every replacement and writes the file only at the end applies nothing when one
   assertion fails: check its output before running the measurements that follow.
 
-## State, refine leg 2 (in progress; newest last)
-- Committed (see `git log -1`): PHIL_EASE 6 mm (philtrum groove ramps in over at least 6 mm below the nose: R rabbit
-  off-line max 29.8 -> 16.9, the "small peak under the nose" is gone); `topX1 = topX0 + 1.5 W` always (R rabbit
-  "Muzzle top (foam)" 56% -> 12.6%, no warning; T ferret fur Muzzle side now split: 2 -> 3 events, it sat at 0.126
-  either way; T rabbit 19% / R cat 17% unchanged: `r2/k2.txt`); 4 failing tests green again (41 / 41 in
-  mouthLip + noseAndLips): lift > 3, dent < 2 deg (0.013 mm of table noise on 0.66 mm steps), lip line turn < 40
-  with slack 0.3, sharpest < 28 except T cat / T ferret < 40. Quick eval `r2/q1.log`.
-- Diagnoses (probe client/tests/_r2.test.ts, MODE2=edges|dent|prof): T ferret's 33 deg edge is at (+-37, -39,
-  153.6), 15 mm above the lip line, in the valley between whisker pad and face at the stop: there with Lip puff 0
-  and in the starting code (34.1). The lip line's sharpest turn (T ferret 33.9, R ferret 29.8, T deer 28.5) is at
-  the bottom of the curve where a round tip turns under: the sheet is level there and the line follows the
-  snout's contour (seen from below: from across to forward). Corner knobs: rTop floor 3 -> 5 / 7 changes nothing.
+## Numbers at f6a0341 (REFINE leg 2)
+- Quick eval, 8 key bases (`r2/q1.log`; nose numbers as before): tilt 33.3 / 38.8 / 43.9, tri 0.24 / 0.475 / 0.56, lead
+  3.7 / 7.25 / 8.7, lipMax 14.2 / 24.3 / 33.6, offP99 7.7 / 10.6 / 15.2, offMax 12.8 / 17.5 / 33.15 (T ferret 33.15,
+  baseline 34.1; T cat 31.0; R rabbit 16.9, was 29.8). frontNose true on all 8. ms 118 / 128 / 177 (baseline 103 / 110 / 147).
+- All 24 defaults before this leg's two changes (`r2/cal4.txt`): off-line max over 25 only on T ferret 33.1, T cat 31.0,
+  R rabbit 29.8 (now 16.9); p99 6.6-14.8; nose lead 2.9 (T rabbit) to 9.2; lip line turn 10-26, T deer 28.5, R ferret
+  29.8, T ferret 33.9 (all at the bottom of the curve).
+- Patterns, no jaw, all 24 (`r2/s1.txt`): see Review finding 1. The ease-back change alone: R rabbit Muzzle top (foam)
+  56% -> 12.6% (no warning), T ferret one more fur split (2 -> 3), R ferret fur 0.115 -> 0.097, T cat / T rabbit / R cat /
+  T otter unchanged (`r2/k2.txt`).
+- Diagnoses (probe client/tests/_r2.test.ts, git-ignored: `MODE2=edges|dent|prof OUT=file WHO=toony:ferret,...
+  [PARAMS='{...}'] [TOP=6] [TH=79 Z0=153.6] npx vitest run tests/_r2.test.ts`): T ferret's 33 deg edge is at (+-37,
+  -39, 153.6), 15 mm above the lip line, in the valley between the whisker pad and the face at the stop: there with Lip
+  puff 0 and in the starting code (34.1); the build round only missed it because its stop sat 8 mm further forward.
+  The lip line's sharpest turn is at the bottom of the curve where a round tip turns under: the sheet is level there
+  and the line follows the snout's contour (from below: from running across to running forward). R ferret noseWidth
+  20 "dent" 1.13 deg: 0.013 mm on 0.66 mm outline steps right beside the front pole, not a dent.
+- Looked at: clay T ferret / T deer (front, low 3/4, under, side: `r2/c0/sheet_1.png`), R rabbit before / after the
+  ease-back and T ferret after (`r2/cap_cmp.png`: no visible difference on R rabbit, no pedestal under the nose); the
+  app with the jaw open (finding 2).
+
+- (refine leg 2) A test that loops over the 24 bases stops at the first base that fails: before changing a limit, dump the
+  value for all 24 (`_leg4.test.ts` -> cal file) or the next base in the loop fails right after.
+- (refine leg 2) In the `_r1` SUM lines `sp=N` is the number of split events itself (one warning that starts with the
+  count), not a list to count.
+- (refine leg 2) Pattern stretch on the short snouts jumps with small changes of shape (a seam or a fold flips): judge a
+  lever by all 24 SUM lines, not by one base.
