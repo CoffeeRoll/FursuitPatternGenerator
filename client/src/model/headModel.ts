@@ -299,6 +299,8 @@ const NOSE_FILLET = 0.14
 const NOSE_LIFT_MAX = 0.65
 /** How much thinner the pad of the nose is at its rim than at its middle. */
 const NOSE_CROWN = 0.3
+/** The furthest the snout may have fallen away at the nose's widest, as a share of the half width, before the nose is narrowed to fit. */
+const NOSE_WRAP = 0.4
 /** The steepest the front of the snout leans back under the nose (rise over run): about 27 degrees. */
 const RAKE_MAX = 0.5
 /** How much of that lean is there a little way below the cone's rounded point, where it matters. */
@@ -989,14 +991,8 @@ export class HeadModel {
     // The nose's outline (the hole in the fur) is noseWidth x noseHeight and takes in the fillet
     // where the nose runs into the snout, so the solid itself is that much smaller.
     const fillet = NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight) / 2
-    const W = p.noseWidth / 2 - fillet
+    const wAsked = p.noseWidth / 2 - fillet
     const H = p.noseHeight / 2 - fillet
-    // How far the nose stands off the snout: the slider's full effect on a nose big enough to carry
-    // it, levelling off on a small one.
-    const liftMax = NOSE_LIFT_MAX * Math.min(W, H)
-    const liftAsked = 2 + 0.55 * p.noseProtrusion
-    const liftKnee = 0.6 * liftMax
-    const lift = liftAsked <= liftKnee ? liftAsked : liftMax - (liftMax - liftKnee) * Math.exp(-(liftAsked - liftKnee) / (liftMax - liftKnee))
     const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
     const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
     // A point inside the tip, about the centre of its top-front rounding.
@@ -1044,8 +1040,28 @@ export class HeadModel {
       }
       const b0 = lo
       const c0 = Math.min(surf(b0 + H), surf(b0 - H))
+      // A nose is no wider than the tip of the snout can carry: asked to be wider, it would wrap
+      // round the sides of the tip. So it stops where the snout has fallen away too far.
+      const bWide = b0 + 0.35 * w * H
+      const wraps = (a: number) => c0 - surf(bWide, a) > NOSE_WRAP * a
+      let W = wAsked
+      if (wraps(W)) {
+        let fits = 0
+        for (let k = 0; k < 12; k++) {
+          const mid = (fits + W) / 2
+          if (wraps(mid)) W = mid
+          else fits = mid
+        }
+        W = Math.max(fits, 0.2 * wAsked, 2)
+      }
+      // How far the nose stands off the snout: the slider's full effect on a nose big enough to
+      // carry it, levelling off on a small one.
+      const liftMax = NOSE_LIFT_MAX * Math.min(W, H)
+      const liftAsked = 2 + 0.55 * p.noseProtrusion
+      const liftKnee = 0.6 * liftMax
+      const lift = liftAsked <= liftKnee ? liftAsked : liftMax - (liftMax - liftKnee) * Math.exp(-(liftAsked - liftKnee) / (liftMax - liftKnee))
       // The base bends back with the sides of the snout, so the rim lies on it at the nose's widest too.
-      const q = clamp((c0 - surf(b0 + 0.35 * w * H, W)) / (W * W), 0, 0.5 / W)
+      const q = clamp((c0 - surf(bWide, W)) / (W * W), 0, 0.5 / W)
       // The dome stands `lift` proud of the corner, and clear of the snout under it everywhere.
       let sag = 0
       for (const [fa, fb] of NOSE_SAMPLES) {
@@ -1070,7 +1086,10 @@ export class HeadModel {
       // ... and ahead of the bare snout.
       const need = this.zTip0 + 2 - ez
       if (need > 0 && need * need > H * H * sn * sn + D * D * cs * cs) D = Math.sqrt(need * need - H * H * sn * sn) / cs
-      const Din = Math.max(D, 0.5 * Math.max(W, H))
+      // Below its base the solid only has to reach the snout under its rim. Any deeper and, where
+      // the snout's flanks run steeply away from the base (a narrow or upturned tip), the nose
+      // would trail down them in two horns.
+      const Din = Math.max(0.6 * Math.min(W, H), 0.4 * Math.max(W, H))
       const k = clamp(fillet, 1.5, 5)
       // On a sharp corner the dome over the chord would be a tall bulb standing well ahead of the
       // snout. A nose is a pad: it follows the corner under it, about `lift` thick.
