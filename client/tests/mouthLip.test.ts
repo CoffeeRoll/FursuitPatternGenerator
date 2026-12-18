@@ -132,6 +132,9 @@ describe('a lower-face marking along the mouth', () => {
     ['realistic', 'fox'],
     ['toony', 'husky'],
     ['realistic', 'husky'],
+    // (The mouth is set low enough under these two noses that the pale underside reaches it.)
+    ['realistic', 'wolf'],
+    ['realistic', 'base'],
   ] as const)('%s %s: white that comes up to the mouth leaves a strip of upper lip wide enough to sew', (style, id) => {
     // (Not slivers a few millimetres wide where the edge and the lip line cross and re-cross.)
     const s = strips(find(style, id))
@@ -140,7 +143,7 @@ describe('a lower-face marking along the mouth', () => {
 
   it.each([
     ['toony', 'wolf'],
-    ['realistic', 'wolf'],
+    ['realistic', 'ferret'],
     ['toony', 'cat'],
     ['realistic', 'deer'],
   ] as const)('%s %s: a marking of the underside stays below the mouth', (style, id) => {

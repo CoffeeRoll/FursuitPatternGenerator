@@ -1265,6 +1265,10 @@ export class HeadModel {
     }
     params[0] = { z: zMC, theta: tMo }
     params[N - 1] = { z: params[N - 1].z, theta: Math.PI }
+    // (Where the corner is all but on the front of the snout, the side part is still one step long:
+    // everything that follows the line along the snout's side needs a start and an end.)
+    frontStart = Math.max(1, frontStart)
+    lobe = Math.max(lobe, frontStart + 1)
     const lipLine = { params, frontStart, lobe }
 
     // Pads and tuck.
