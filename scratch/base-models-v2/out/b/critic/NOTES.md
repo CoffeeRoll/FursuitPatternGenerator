@@ -89,3 +89,38 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
   catches it and keeps the old paint. In Node it throws at 0.98 and 1.0; in Chromium at 0.98 only (knife-edge polygon clipping).
   Baseline: no throw at any chinRecede 0.6..1 on any base (scratch/chin_basewt.json), no throw in its sweeps.
 - Server stopped (both wt/b and critic/basewt).
+
+## Final entries (second critic session, after the context reset)
+
+- Residual lip crease: cmp/curv_cat_ferret_low34.png. Toony cat and ferret: W spikes at the lip are gone; what is left is a
+  short crease from the nose corner to the lip and the usual fan streaks where the muzzle meets the cheek (as baseline).
+- Realistic bear, default: lip line has a hairpin at the mouth corner (corner -> next point steps back 4.6 mm in z, then
+  turns 175.8 deg; baseline 97.8, every other base <= 26.4). Small spur in the app: app/bear_corner.png.
+- Nose plan radii (scratch/plan.txt): tip radius 0.207 of the box at shape 0.6, 0.099 at 1.0 -> about 10 mm on toony base,
+  7 mm toony wolf, 4.3 toony cat, 2.4 realistic cat, 1.7 realistic rabbit. No cusps at defaults (min corner angle >= 94 deg).
+- Lip puff: pad height new 2.8 mm at 0.5 and 2.6 mm at 1 on toony base (baseline 2.9 -> 5.8): cmp/puff_series.png.
+- noseShape = 0 on fox / raccoon / wolf: clean round dome, one outline (cmp/brk_noseshape0.png). The sweep FAIL
+  "nose area does not fit its outline" (ratio 1.41-1.52) is the heuristic tripping on a domed nose, not a visible break.
+
+### Moving jaw (the worst finding)
+- App, OPEN=25, Front: backdrop colour (#eef0f4) shows through the head between the upper lip and the lining.
+  Backdrop-coloured share of the mouth box: toony generic base 6.3 % -> 24.9 %, toony dragon 5.0 % -> 27.5 %
+  (app/jaw_base_vs_new.png). Cause: the front of the lip line is 10-20 mm higher, the lining (mouth.ts, mouthGeometry.ts,
+  both unchanged) has a back wall that turns with the jaw and nothing above it; baseline hid that slot behind a low lip.
+  Straight-on raster (scratch/_crit5.test.ts, jaw_b.json vs jaw_basewt.json): unlined part of the opening
+  toony base 2043 -> 3760 mm2, toony cat 649 -> 2045, toony wolf 1115 -> 2945, toony rabbit 1455 -> 2836.
+- Dark triangles inside the open lower jaw (generic base, wolf, cat: app/jaw_base_vs_new.png, app/jaw_wolf_low.png,
+  app/jaw_cat_base_vs_new.png) are real mesh errors: the lower-jaw mesh has triangles that bridge the dip of the lip line.
+  scratch/_crit7.test.ts, jawmesh_b_all.json vs jawmesh_basewt_all.json: longest jaw-mesh edge at the front 37-71 mm on
+  22 of 24 bases (baseline 4-11.5 mm on all 24); more than 200 mm2 of jaw mesh above the lip line on 18 of 24 bases
+  (toony otter 1451, toony base 1099, toony husky 972, toony bear 947; up to 7.9 mm above the line).
+  Root cause: client/src/pattern/meshPiece.ts, the keep-test after the Delaunay step (about line 217) takes the centroid
+  of the (u, v) parameters, while with the new `plane` option the triangles are chosen on the flat front map. Near the
+  front pole the two disagree, so hull triangles in a concavity of the outline are kept. Only splitHead.ts passes `plane`
+  (viewport moving-jaw mesh), so the pattern is not affected.
+- Moving-jaw mesh build time (buildSplitHead), two runs each: x1.25 to x2.73, median x1.68 (+30 to +170 ms;
+  toony cat 98 -> 268 ms); triangles +27 to +73 %. Regions build with the jaw on is about 13 % faster.
+
+### State at the end
+- Dev server on 5202 stopped (curl gives 000); no vite / vitest / chromium of mine left.
+- Tracked files untouched (git status clean at 103e36d). My scratch tests in wt/b/client/tests/_crit*.test.ts are ignored files.
