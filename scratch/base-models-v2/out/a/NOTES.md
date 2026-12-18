@@ -47,3 +47,24 @@ tests, README, eval.sh full, check.sh, stop server 5201, final commit, Structure
   the cheek front for defined cheeks (asymmetric rz) and is fitted to the room at the front.
 - Scalloped faint streaks beside the nose of short snouts (curvature map only): hull table ringing at
   the tight top-front corner fillet (topR ~3 mm on small noses) crossing rows obliquely. Known issue.
+
+## Third engineer (21:05-21:26; cut off before writing notes. This section was written by the coordinator from their command log, `third_engineer_log.txt`)
+- Committed df85e52: skewed viewport mesh cells are cut along their shorter diagonal. It measurably
+  helped the lip-zone folds; they checked that nothing else walks the index buffer in quad order.
+- Full sweep at df85e52 (`sw6/`): 440 builds, 4 FAIL, 74 WARN. The FAILs: "the lip line crosses
+  itself" at muzzleVertical=-110 (toony ferret, toony base, realistic rabbit) and at muzzleLength=0
+  (toony cat). The code this work started from fails at the same extremes.
+- All 24 bases rendered at df85e52: `all2/` (sheet_1..4.png); they looked at all four sheets, then
+  compared lip heights with the baseline (`lipy.txt`) and tried a deeper lip curve on four toony
+  bases (`d7/`). Outcome not recorded: the toony lip curve question is still open.
+- UNCOMMITTED in the tree (it type-checks):
+  1. headModel.ts, constructor: the snout can no longer be set lower than the face can hold it
+     (`FACE_FRONT`, `yFaceLow`; `ycm` is clamped to at least `yFaceLow - hm0`). Meant to cure the
+     muzzleVertical=-110 FAILs. NOT yet checked: that it leaves all 24 default bases unchanged
+     (it must), and what it does to a saved design with a very low muzzle.
+  2. headModel.ts, buildLip: when the lip line cannot be followed any further along the surface,
+     it is found slice by slice going back (the block after `if (!arrived)`).
+  3. headGeometry.ts: a small follow-up to the diagonal cut.
+  With these, a sweep of the muzzle placement sliders only (`sw8/`): 56 builds, 1 FAIL (toony cat
+  muzzleLength=0: the lip line crosses itself), 11 WARN. They were reading the whisker pad set-up
+  for that last FAIL when they were cut off.

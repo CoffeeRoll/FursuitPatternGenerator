@@ -219,6 +219,7 @@ files, which git ignores; never commit a `tests/_*` file.
 - The app: `tools/wt.sh serve <checkout> <port>` starts that checkout's dev server (use only the
   port you were given), `tools/wt.sh stop <checkout> <port>` stops it. Screenshots:
   `PORT=<port> VIEW="Fur colours" ZOOM=5 CAMS="Front,¾,Side,Top" node tools/shots.cjs <outdir> "Ferret,Wolf,Cat" "Toony,Realistic"`
+  (put `DSF=2` in front for double-resolution screenshots, worth it for close looks at the nose and mouth)
   (preset names: Generic base, Bear, Cat, Deer, Dragon, Ferret, Red fox, Husky, Otter, Rabbit,
   Raccoon, Wolf; `VIEW="Fluffy fur"` for the furry view; add a last argument `jaw` for a moving
   jaw). `python3 tools/grid.py <dir> <out.png> "Toony_Ferret,Toony_Wolf" "Front,¾"` tiles them.
