@@ -57,6 +57,44 @@ export interface SmoothStats {
 
 interface Surf {
   evalUV(u: number, v: number): Vec3
+  /** Height above a flat eye bed's plane and its normal, for a point over the bed's fully flat part (HeadModel). */
+  flatBedAt?(q: Vec3): { h: number; n: Vec3 } | null
+}
+
+/** A vertex this close to a flat eye bed's plane, over its fully flat part, lies on the bed (mm). */
+const ON_BED = 0.02
+/** After smoothing, vertices over the flat part this close to the plane are put back on it (mm). */
+const SNAP_BED = 0.5
+
+/** Vertices on the flat part of an eye bed: they stay exactly where they are (the flat lens sits there). */
+function bedVertices(H: Half, surf: Surf): Uint8Array {
+  const n = H.pos.length / 3
+  const bed = new Uint8Array(n)
+  if (!surf.flatBedAt) return bed
+  for (let i = 0; i < n; i++) {
+    const b = surf.flatBedAt([H.pos[3 * i], H.pos[3 * i + 1], H.pos[3 * i + 2]])
+    if (b && Math.abs(b.h) <= ON_BED) bed[i] = 1
+  }
+  return bed
+}
+
+/** Puts vertices that smoothing slid over the flat part of an eye bed back onto its plane (left half, then mirrored). */
+function snapToBeds(pos: Float64Array, nLeft: number, mirror: Int32Array, surf: Surf): number {
+  if (!surf.flatBedAt) return 0
+  let snapped = 0
+  for (let i = 0; i < nLeft; i++) {
+    const b = surf.flatBedAt([pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]])
+    if (!b || Math.abs(b.h) > SNAP_BED || b.h === 0) continue
+    for (let k = 0; k < 3; k++) pos[3 * i + k] -= b.h * b.n[k]
+    const j = mirror[i]
+    if (j !== i) {
+      pos[3 * j] = -pos[3 * i]
+      pos[3 * j + 1] = pos[3 * i + 1]
+      pos[3 * j + 2] = pos[3 * i + 2]
+    }
+    snapped++
+  }
+  return snapped
 }
 
 /** A triangle mesh with implicit half-edges: half-edge h runs from tri[h] to tri[next(h)]. */
@@ -410,7 +448,15 @@ function mirrorJoin(H: Half): { pos: Float64Array; idx: Uint32Array; nLeft: numb
  * Taubin smoothing with uniform weights. Boundary vertices stay put and the smoothing fades in over
  * `fade` mm from them; the left half is smoothed and the right half follows as its mirror image.
  */
-export function taubin(pos: Float64Array, idx: Uint32Array, nLeft: number, mirror: Int32Array, centre: (i: number) => boolean, p: Pick<SmoothParams, 'iterations' | 'fade' | 'lambda' | 'mu' | 'crease'>) {
+export function taubin(
+  pos: Float64Array,
+  idx: Uint32Array,
+  nLeft: number,
+  mirror: Int32Array,
+  centre: (i: number) => boolean,
+  p: Pick<SmoothParams, 'iterations' | 'fade' | 'lambda' | 'mu' | 'crease'>,
+  fixed?: Uint8Array,
+) {
   const nv = pos.length / 3
   const lambda = p.lambda ?? 0.5
   const mu = p.mu ?? -0.53
@@ -432,6 +478,7 @@ export function taubin(pos: Float64Array, idx: Uint32Array, nLeft: number, mirro
     deg[b + 1]++
     if (c !== 2) locked[a] = locked[b] = 1
   }
+  if (fixed) for (let i = 0; i < nv; i++) if (fixed[i]) locked[i] = 1
   for (let i = 0; i < nv; i++) deg[i + 1] += deg[i]
   const fill = deg.slice(0, nv)
   const adj = new Int32Array(deg[nv])
@@ -651,7 +698,7 @@ function edgeDistance(H: Half, nbr: number[][], seeds: number[], limit: number):
 }
 
 /** See SmoothParams.round. Works on the left half before it is mirrored. */
-function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>, fade: number, tol: number): { moved: number; splits: number } {
+function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>, fade: number, tol: number, bed: Uint8Array): { moved: number; splits: number } {
   const nv = H.pos.length / 3
   const nbr: number[][] = Array.from({ length: nv }, () => [])
   const opening: number[] = []
@@ -680,6 +727,7 @@ function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>
       seeds.add(b)
     }
   }
+  for (let i = 0; i < nv; i++) if (bed[i]) opening.push(i)
   const dOpen = edgeDistance(H, nbr, opening, fade)
   const dCrease = edgeDistance(H, nbr, [...seeds], p.width)
   const smooth01 = (x: number) => {
@@ -766,11 +814,16 @@ export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: 
   const flips0 = p.noFlips ? 0 : flipFaces(H, allFaces(H))
   const t2 = performance.now()
   const r = refine(H, surf, p.edge, !!p.noFlips, p.chartTol ?? 0.35, p.adapt)
-  if (p.round) roundCreases(H, surf, p.round, p.fade, p.chartTol ?? 0.35)
+  const bed = bedVertices(H, surf)
+  if (p.round) roundCreases(H, surf, p.round, p.fade, p.chartTol ?? 0.35, bed)
   const t3 = performance.now()
   const J = mirrorJoin(H)
   const centre = (i: number) => H.centre[i] === 1
-  taubin(J.pos, J.idx, J.nLeft, J.mirror, centre, p)
+  // flat eye beds and the openings stay put; the smoothing fades in away from both
+  const fixed = new Uint8Array(J.pos.length / 3)
+  for (let i = 0; i < bed.length; i++) if (bed[i]) fixed[i] = fixed[J.mirror[i]] = 1
+  taubin(J.pos, J.idx, J.nLeft, J.mirror, centre, p, fixed)
+  snapToBeds(J.pos, J.nLeft, J.mirror, surf)
   const t4 = performance.now()
   return {
     solid: { positions: Array.from(J.pos), indices: Array.from(J.idx) },
