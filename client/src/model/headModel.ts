@@ -1502,30 +1502,12 @@ export class HeadModel {
         const t = 1 - (x * x) / (L.xPhil * L.xPhil)
         dip = 1 - (1 - PHILTRUM) * t * t * t
       }
-      let prof = padProfile(u)
-      // TEMP-LEG3 experiment hook (remove)
-      const X = (globalThis as unknown as { __LIPX?: { mode: number; rise: number; reach?: number; cube?: number } }).__LIPX
-      if (X && X.mode === 1) {
-        const hh = u * reach
-        const rr = hh / (reach * (X.reach ?? 1))
-        if (rr >= 1) prof = 0
-        else {
-          const t = Math.min(1, hh / X.rise)
-          const f = 1 - rr * rr
-          prof = (1 - (1 - t) * (1 - t) * (1 - t)) * f * f * (X.cube ? f : 1)
-        }
-      }
-      const XX = X as unknown as { pad?: number; phil?: number; side?: number } | undefined
-      if (XX && XX.phil !== undefined && x < L.xPhil) {
-        const t = 1 - (x * x) / (L.xPhil * L.xPhil)
-        dip = 1 - (1 - XX.phil) * t * t * t
-      }
-      disp = L.amp * lerp(XX?.side ?? PAD_SIDE, 1, toFront) * dip * prof * (XX?.pad ?? 1)
+      disp = L.amp * lerp(PAD_SIDE, 1, toFront) * dip * padProfile(u)
     }
     // The tuck: deepest on the line, gone a few mm above and below it.
     const w = h > 0 ? L.wUp : L.wLow
     const c = 1 - (Math.sqrt(h * h + LIP_SOFT * LIP_SOFT) - LIP_SOFT) / w
-    if (c > 0) disp -= L.tuck * c * c * ((globalThis as unknown as { __LIPX?: { tuck?: number } }).__LIPX?.tuck ?? 1)
+    if (c > 0) disp -= L.tuck * c * c
     // Nothing of the lip on the nose itself.
     return disp * fade * this.noseClear(x, q[1], q[2])
   }
