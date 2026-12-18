@@ -253,3 +253,16 @@ for them, the brief asks for none): whoever merges can squash / reword.
   printed far too much.
 - (refine leg 1) A python edit script that asserts every replacement and writes the file only at the end applies nothing when one
   assertion fails: check its output before running the measurements that follow.
+
+## State, refine leg 2 (in progress; newest last)
+- Committed (see `git log -1`): PHIL_EASE 6 mm (philtrum groove ramps in over at least 6 mm below the nose: R rabbit
+  off-line max 29.8 -> 16.9, the "small peak under the nose" is gone); `topX1 = topX0 + 1.5 W` always (R rabbit
+  "Muzzle top (foam)" 56% -> 12.6%, no warning; T ferret fur Muzzle side now split: 2 -> 3 events, it sat at 0.126
+  either way; T rabbit 19% / R cat 17% unchanged: `r2/k2.txt`); 4 failing tests green again (41 / 41 in
+  mouthLip + noseAndLips): lift > 3, dent < 2 deg (0.013 mm of table noise on 0.66 mm steps), lip line turn < 40
+  with slack 0.3, sharpest < 28 except T cat / T ferret < 40. Quick eval `r2/q1.log`.
+- Diagnoses (probe client/tests/_r2.test.ts, MODE2=edges|dent|prof): T ferret's 33 deg edge is at (+-37, -39,
+  153.6), 15 mm above the lip line, in the valley between whisker pad and face at the stop: there with Lip puff 0
+  and in the starting code (34.1). The lip line's sharpest turn (T ferret 33.9, R ferret 29.8, T deer 28.5) is at
+  the bottom of the curve where a round tip turns under: the sheet is level there and the line follows the
+  snout's contour (seen from below: from across to forward). Corner knobs: rTop floor 3 -> 5 / 7 changes nothing.
