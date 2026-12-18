@@ -184,6 +184,30 @@ function joinMeshes(parts: HalfMeshes[]): HalfMeshes {
   return out
 }
 
+/**
+ * Gives every triangle at the front pole its own copy of the pole vertex, with the texture
+ * coordinate of the direction the triangle lies in (the regular head mesh has the same: one pole
+ * vertex per column). The pole is one point on the head but the whole top edge of the texture:
+ * with a single shared vertex each triangle around it reaches across up to half the texture's
+ * width, and the paint and the fur mask are then read from a blur of everything in between,
+ * which shows as a dark triangle of fur on the nose.
+ */
+function fanPole(m: HalfMeshes): HalfMeshes {
+  for (let t = 0; t < m.indices.length; t += 3) {
+    for (let k = 0; k < 3; k++) {
+      const i = m.indices[t + k]
+      const a = m.indices[t + ((k + 1) % 3)]
+      const b = m.indices[t + ((k + 2) % 3)]
+      if (m.params[i][1] > 1e-9 || m.params[a][1] <= 1e-9 || m.params[b][1] <= 1e-9) continue
+      m.indices[t + k] = m.params.length
+      m.positions.push(m.positions[3 * i], m.positions[3 * i + 1], m.positions[3 * i + 2])
+      m.uvs.push((m.uvs[2 * a] + m.uvs[2 * b]) / 2, m.uvs[2 * i + 1])
+      m.params.push([(m.params[a][0] + m.params[b][0]) / 2, m.params[i][1]])
+    }
+  }
+  return m
+}
+
 function toArrays(model: HeadModel, m: HalfMeshes): MeshArrays {
   const normals = new Float32Array(m.positions.length)
   const atPole = poleNormals(model)
@@ -214,10 +238,12 @@ export function buildSplitHead(model: HeadModel, regions: HeadRegions, mouth: Mo
   ]
   const fine = { ...FRONT_MESH, plane: frontPlane(model, vFront) }
   const mesh = (geom: MultiPolygon) =>
-    joinMeshes([
-      meshMirrored(model, polygonClipping.intersection(geom, frontBand), fine),
-      meshMirrored(model, polygonClipping.difference(geom, frontBand), REST_MESH),
-    ])
+    fanPole(
+      joinMeshes([
+        meshMirrored(model, polygonClipping.intersection(geom, frontBand), fine),
+        meshMirrored(model, polygonClipping.difference(geom, frontBand), REST_MESH),
+      ]),
+    )
   const up = mesh(polygonClipping.difference(HALF_DOMAIN, regions.jaw.L))
   const jw = mesh([regions.jaw.L])
   const upper = toArrays(model, up)

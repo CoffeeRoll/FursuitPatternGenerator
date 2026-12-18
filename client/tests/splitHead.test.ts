@@ -78,6 +78,14 @@ function measure(style: 'toony' | 'realistic', id: string) {
   }
   let poleSpread = 0
   for (const i of pole) poleSpread = Math.max(poleSpread, angle(N(pole[0]), N(i)))
+  // how far across the texture a triangle at the pole reaches
+  let poleSpan = 0
+  for (let t = 0; t < m.indices.length; t += 3) {
+    const ids = [m.indices[t], m.indices[t + 1], m.indices[t + 2]]
+    if (!ids.some((i) => m.uvs[2 * i + 1] < 1e-7)) continue
+    const xs = ids.map((i) => m.uvs[2 * i])
+    poleSpan = Math.max(poleSpan, Math.max(...xs) - Math.min(...xs))
+  }
   let seamGap = 0
   seam.forEach((p, i) => {
     let best = Infinity
@@ -97,6 +105,7 @@ function measure(style: 'toony' | 'realistic', id: string) {
     noseEdgeMax: at(noseEdge, 1),
     poleCount: pole.length,
     poleSpread,
+    poleSpan,
     seamCount: seam.length,
     seamGap,
     noseInsideFront: vEdge > vNose,
@@ -121,6 +130,10 @@ describe('head meshes for a moving jaw', () => {
     it(`${style} ${id}: one normal at the front pole, whichever side it is reached from`, () => {
       expect(r.poleCount).toBeGreaterThan(1)
       expect(r.poleSpread).toBeLessThan(0.5)
+    })
+    it(`${style} ${id}: a triangle at the front pole takes its paint from its own direction`, () => {
+      // with one shared pole vertex a triangle reached across half the texture (0.5)
+      expect(r.poleSpan).toBeLessThan(0.35)
     })
     it(`${style} ${id}: the fine front and the rest of the head meet point for point`, () => {
       expect(r.seamCount).toBeGreaterThan(40)
