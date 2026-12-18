@@ -1,0 +1,95 @@
+import { test } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { loadStyledPresets } from './presetLoader'
+import { designHead } from '../src/model/designHead'
+import { buildRegions } from '../src/model/regions'
+import { buildMouth } from '../src/model/mouth'
+import { buildSplitHead } from '../src/render/splitHead'
+
+// Quality of the moving-jaw head mesh (render/splitHead.ts): how far the normals it is shaded with
+// are from the normals of its own triangles, near the front pole, on the nose, and along the lip.
+//   OUT=<file> WHO=toony:cat,toony:wolf [TOP=8] npx vitest run tests/_jawmesh.test.ts
+test('jaw mesh', () => {
+  const sets = { toony: loadStyledPresets('toony'), realistic: loadStyledPresets('realistic') }
+  const lines: string[] = []
+  const TOP = Number(process.env.TOP ?? 8)
+  for (const w of (process.env.WHO ?? 'toony:cat').split(',')) {
+    const [st, id] = w.split(':') as ['toony' | 'realistic', string]
+    const design = structuredClone(sets[st].find((p) => p.id === id)!.design)
+    design.features.movingJaw = true
+    if (process.env.PARAMS) Object.assign(design.params, JSON.parse(process.env.PARAMS))
+    const model = designHead(design) as any
+    const regions = buildRegions(model, design)
+    const mouth = buildMouth(model, regions)
+    const split = buildSplitHead(model, regions, mouth)!
+    const pole = model.evalUV(0, 0) as number[]
+    const lipPts: number[][] = []
+    for (const sp of model.lip.params as { z: number; theta: number }[]) {
+      const p = model.point(sp.z, sp.theta)
+      lipPts.push(p, [-p[0], p[1], p[2]])
+    }
+    const m = split.upper
+    const P = (i: number) => [m.positions[3 * i], m.positions[3 * i + 1], m.positions[3 * i + 2]]
+    const N = (i: number) => [m.normals[3 * i], m.normals[3 * i + 1], m.normals[3 * i + 2]]
+    const UV = (i: number) => [m.uvs[2 * i] * 2 * Math.PI - Math.PI, m.uvs[2 * i + 1]]
+    const zones: Record<string, { dev: number; area: number; info: string }[]> = { pole: [], nose: [], lip: [], rest: [] }
+    let flipped = 0
+    for (let t = 0; t < m.indices.length; t += 3) {
+      const [a, b, c] = [m.indices[t], m.indices[t + 1], m.indices[t + 2]]
+      const pa = P(a), pb = P(b), pc = P(c)
+      const e1 = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]]
+      const e2 = [pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]]
+      const nf = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]
+      const len = Math.hypot(nf[0], nf[1], nf[2])
+      if (len < 1e-4) continue
+      const cen = [(pa[0] + pb[0] + pc[0]) / 3, (pa[1] + pb[1] + pc[1]) / 3, (pa[2] + pb[2] + pc[2]) / 3]
+      if (cen[2] < pole[2] - 70) continue
+      let dev = 0
+      const angs: number[] = []
+      for (const i of [a, b, c]) {
+        const n = N(i)
+        const d = (n[0] * nf[0] + n[1] * nf[1] + n[2] * nf[2]) / len
+        const ang = (Math.acos(Math.max(-1, Math.min(1, d))) * 180) / Math.PI
+        angs.push(ang)
+        dev = Math.max(dev, ang)
+      }
+      if (dev > 90) flipped++
+      const dPole = Math.hypot(cen[0] - pole[0], cen[1] - pole[1], cen[2] - pole[2])
+      let dLip = 1e9
+      for (const q of lipPts) dLip = Math.min(dLip, Math.hypot(cen[0] - q[0], cen[1] - q[1], cen[2] - q[2]))
+      const uv = [UV(a), UV(b), UV(c)]
+      const vMid = (uv[0][1] + uv[1][1] + uv[2][1]) / 3
+      const uMid = (uv[0][0] + uv[1][0] + uv[2][0]) / 3
+      const inNose = pointInRing(regions.nose as any, uMid, vMid)
+      const zone = dPole < 6 ? 'pole' : inNose ? 'nose' : dLip < 24 ? 'lip' : 'rest'
+      zones[zone].push({
+        dev,
+        area: len / 2,
+        info: `dev ${dev.toFixed(1)} (${angs.map((x) => x.toFixed(0)).join(',')}) area ${(len / 2).toFixed(2)} at ${cen.map((x) => x.toFixed(1)).join(',')} dPole ${dPole.toFixed(1)} dLip ${dLip.toFixed(1)} uv ${uv.map((q) => `${q[0].toFixed(2)}/${q[1].toFixed(4)}`).join(' ')}`,
+      })
+    }
+    lines.push(`== ${w}: upper ${m.positions.length / 3} verts, ${m.indices.length / 3} tris, flipped ${flipped}`)
+    for (const z of Object.keys(zones)) {
+      const arr = zones[z].sort((x, y) => y.dev - x.dev)
+      if (!arr.length) { lines.push(`  ${z}: none`); continue }
+      const at = (f: number) => arr[Math.min(arr.length - 1, Math.floor(arr.length * (1 - f)))].dev
+      lines.push(`  ${z}: n ${arr.length} dev p50 ${at(0.5).toFixed(1)} p90 ${at(0.9).toFixed(1)} p99 ${at(0.99).toFixed(1)} max ${arr[0].dev.toFixed(1)} over20 ${arr.filter((x) => x.dev > 20).length} over35 ${arr.filter((x) => x.dev > 35).length}`)
+      if (z !== 'rest') for (const x of arr.slice(0, TOP)) lines.push('     ' + x.info)
+    }
+  }
+  writeFileSync(process.env.OUT!, lines.join('\n') + '\n')
+})
+
+function pointInRing(nose: [number, number][][][], u: number, v: number): boolean {
+  let inside = false
+  for (const poly of nose)
+    for (const ring of poly) {
+      let c = false
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i], [xj, yj] = ring[j]
+        if (yi > v !== yj > v && u < ((xj - xi) * (v - yi)) / (yj - yi) + xi) c = !c
+      }
+      if (c) inside = !inside
+    }
+  return inside
+}

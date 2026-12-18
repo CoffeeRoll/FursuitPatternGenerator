@@ -6,6 +6,7 @@ import { it } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { loadStyledPresets } from './presetLoader'
 import { buildPattern, DEFAULT_PATTERN_OPTIONS } from '../src/pattern/buildPattern'
+import { HeadModel } from '../src/model/headModel'
 
 it('leg3', () => {
   const who = (process.env.WHO || 'toony:wolf').split(',')
@@ -18,13 +19,17 @@ it('leg3', () => {
       if (!who.includes(key) && !who.includes(style) && !who.includes('all')) continue
       for (const over of list) {
         const d = structuredClone(pr.design)
-        Object.assign(d.params, over)
+        const ov = { ...over } as Record<string, unknown>
+        ;(globalThis as unknown as { __LIPX?: unknown }).__LIPX = ov.__x
+        delete ov.__x
+        Object.assign(d.params, ov)
         try {
           const r = buildPattern(d, { ...DEFAULT_PATTERN_OPTIONS, autoSplit: split ? DEFAULT_PATTERN_OPTIONS.autoSplit : 0 })
-          const ps = r.pieces.filter((p) => /Muzzle|Chin|Lip|Cheek/.test(p.name) || p.stats.maxStretch > 0.1)
-          const txt = ps.map((p) => `${p.group[0]}:${p.name.replace('Muzzle ', 'M.')} ${Math.round(p.stats.area)} ${p.stats.maxStretch.toFixed(3)}`).join(' | ')
+          const ps = r.pieces.filter((p) => /Muzzle side/.test(p.name) && p.stats.area > 1000)
+          const txt = ps.map((p) => `${p.group === 'fur' ? 'FUR' : p.group}:${p.name.replace('Muzzle side', 'Ms').replace(/ · .*/, '')} ${Math.round(p.stats.area)} ${p.stats.maxStretch.toFixed(3)}`).join(' | ')
           const sp = r.warnings.filter((w) => /split/.test(w)).map((w) => w.split(' ')[0]).join('+')
-          lines.push(`${key} ${JSON.stringify(over)} pieces=${r.pieces.length} splits=${sp || 0}\n    ${txt}`)
+          const L = (new HeadModel(d.params) as unknown as { lipShape: { amp: number; rFront: number; rSide: number; tuck: number } | null }).lipShape
+          lines.push(`${key} ${JSON.stringify(over)} pieces=${r.pieces.length} splits=${sp || 0} amp=${L ? L.amp.toFixed(2) : 0} rFront=${L ? L.rFront.toFixed(1) : 0} rSide=${L ? L.rSide.toFixed(1) : 0}\n    ${txt}`)
         } catch (e) {
           lines.push(`${key} ${JSON.stringify(over)} ERROR ${(e as Error).message}`)
         }

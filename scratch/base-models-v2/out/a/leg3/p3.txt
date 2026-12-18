@@ -1,0 +1,84 @@
+toony:base {} pieces=21 splits=0 amp=5.00 rFront=49.2 rSide=23.6
+    FUR:Ms 5174 0.111 | foam:Ms 5860 0.155
+toony:base {"__x":{"mode":1,"rise":8}} pieces=21 splits=0 amp=5.00 rFront=49.2 rSide=23.6
+    FUR:Ms 5165 0.111 | foam:Ms 5845 0.158
+toony:base {"__x":{"mode":1,"rise":12}} pieces=21 splits=0 amp=5.00 rFront=49.2 rSide=23.6
+    FUR:Ms 5145 0.107 | foam:Ms 5820 0.149
+toony:base {"__x":{"mode":1,"rise":12,"reach":0.6}} pieces=21 splits=0 amp=5.00 rFront=49.2 rSide=23.6
+    FUR:Ms 5041 0.104 | foam:Ms 5682 0.139
+toony:base {"__x":{"mode":1,"rise":16}} pieces=21 splits=0 amp=5.00 rFront=49.2 rSide=23.6
+    FUR:Ms 5123 0.106 | foam:Ms 5814 0.146
+toony:base {"__x":{"mode":1,"rise":8},"lipPuff":0.4} pieces=21 splits=0 amp=4.00 rFront=49.2 rSide=23.6
+    FUR:Ms 5083 0.106 | foam:Ms 5759 0.126
+toony:cat {} pieces=24 splits=0 amp=4.87 rFront=33.2 rSide=16.2
+    FUR:Ms 3292 0.150 | foam:Ms 3291 0.385
+toony:cat {"__x":{"mode":1,"rise":8}} pieces=24 splits=0 amp=5.00 rFront=33.2 rSide=16.2
+    FUR:Ms 3292 0.160 | foam:Ms 3200 0.233
+toony:cat {"__x":{"mode":1,"rise":12}} pieces=24 splits=0 amp=5.00 rFront=33.2 rSide=16.2
+    FUR:Ms 3269 0.144 | foam:Ms 3205 0.285
+toony:cat {"__x":{"mode":1,"rise":12,"reach":0.6}} pieces=24 splits=0 amp=5.00 rFront=33.2 rSide=16.2
+    FUR:Ms 3195 0.167 | foam:Ms 3136 0.260
+toony:cat {"__x":{"mode":1,"rise":16}} pieces=24 splits=0 amp=5.00 rFront=33.2 rSide=16.2
+    FUR:Ms 3245 0.139 | foam:Ms 3170 0.191
+toony:cat {"__x":{"mode":1,"rise":8},"lipPuff":0.4} pieces=24 splits=0 amp=4.00 rFront=33.2 rSide=16.2
+    FUR:Ms 3235 0.147 | foam:Ms 3164 0.229
+toony:ferret {} pieces=27 splits=0 amp=5.00 rFront=39.3 rSide=17.6
+    FUR:Ms 4526 0.178 | foam:Ms 4091 0.218
+toony:ferret {"__x":{"mode":1,"rise":8}} pieces=27 splits=0 amp=5.00 rFront=39.3 rSide=17.6
+    FUR:Ms 4520 0.187 | foam:Ms 4075 0.217
+toony:ferret {"__x":{"mode":1,"rise":12}} pieces=27 splits=0 amp=5.00 rFront=39.3 rSide=17.6
+    FUR:Ms 4480 0.172 | foam:Ms 4052 0.211
+toony:ferret {"__x":{"mode":1,"rise":12,"reach":0.6}} pieces=27 splits=0 amp=5.00 rFront=39.3 rSide=17.6
+    FUR:Ms 4397 0.151 | foam:Ms 3975 0.193
+toony:ferret {"__x":{"mode":1,"rise":16}} pieces=27 splits=0 amp=5.00 rFront=39.3 rSide=17.6
+    FUR:Ms 4444 0.167 | foam:Ms 4042 0.204
+toony:ferret {"__x":{"mode":1,"rise":8},"lipPuff":0.4} pieces=27 splits=0 amp=4.00 rFront=39.3 rSide=17.6
+    FUR:Ms 4428 0.164 | foam:Ms 4003 0.174
+toony:raccoon {} pieces=33 splits=0 amp=5.00 rFront=37.4 rSide=18.0
+    FUR:Ms 3181 0.166 | foam:Ms 4279 0.256
+toony:raccoon {"__x":{"mode":1,"rise":8}} pieces=33 splits=0 amp=5.00 rFront=37.4 rSide=18.0
+    FUR:Ms 3156 0.169 | foam:Ms 4252 0.228
+toony:raccoon {"__x":{"mode":1,"rise":12}} pieces=33 splits=0 amp=5.00 rFront=37.4 rSide=18.0
+    FUR:Ms 3127 0.159 | foam:Ms 4233 0.222
+toony:raccoon {"__x":{"mode":1,"rise":12,"reach":0.6}} pieces=33 splits=0 amp=5.00 rFront=37.4 rSide=18.0
+    FUR:Ms 3034 0.140 | foam:Ms 4207 0.184
+toony:raccoon {"__x":{"mode":1,"rise":16}} pieces=33 splits=0 amp=5.00 rFront=37.4 rSide=18.0
+    FUR:Ms 3097 0.153 | foam:Ms 4214 0.217
+toony:raccoon {"__x":{"mode":1,"rise":8},"lipPuff":0.4} pieces=33 splits=0 amp=4.00 rFront=37.4 rSide=18.0
+    FUR:Ms 3072 0.145 | foam:Ms 4245 0.183
+toony:wolf {} pieces=21 splits=0 amp=5.00 rFront=51.3 rSide=22.5
+    FUR:Ms 6611 0.086 | foam:Ms 7106 0.151
+toony:wolf {"__x":{"mode":1,"rise":8}} pieces=21 splits=0 amp=5.00 rFront=51.3 rSide=22.5
+    FUR:Ms 6607 0.088 | foam:Ms 7079 0.155
+toony:wolf {"__x":{"mode":1,"rise":12}} pieces=21 splits=0 amp=5.00 rFront=51.3 rSide=22.5
+    FUR:Ms 6578 0.086 | foam:Ms 7070 0.159
+toony:wolf {"__x":{"mode":1,"rise":12,"reach":0.6}} pieces=21 splits=0 amp=5.00 rFront=51.3 rSide=22.5
+    FUR:Ms 6475 0.081 | foam:Ms 6921 0.119
+toony:wolf {"__x":{"mode":1,"rise":16}} pieces=21 splits=0 amp=5.00 rFront=51.3 rSide=22.5
+    FUR:Ms 6554 0.086 | foam:Ms 7046 0.144
+toony:wolf {"__x":{"mode":1,"rise":8},"lipPuff":0.4} pieces=21 splits=0 amp=4.00 rFront=51.3 rSide=22.5
+    FUR:Ms 6518 0.085 | foam:Ms 6981 0.114
+realistic:deer {} pieces=22 splits=0 amp=5.00 rFront=38.9 rSide=21.4
+    FUR:Ms 8238 0.089 | foam:Ms 7938 0.307
+realistic:deer {"__x":{"mode":1,"rise":8}} pieces=22 splits=0 amp=5.00 rFront=38.9 rSide=21.4
+    FUR:Ms 8227 0.088 | foam:Ms 7891 0.232
+realistic:deer {"__x":{"mode":1,"rise":12}} pieces=22 splits=0 amp=5.00 rFront=38.9 rSide=21.4
+    FUR:Ms 8194 0.081 | foam:Ms 7883 0.232
+realistic:deer {"__x":{"mode":1,"rise":12,"reach":0.6}} pieces=22 splits=0 amp=5.00 rFront=38.9 rSide=21.4
+    FUR:Ms 8123 0.097 | foam:Ms 7796 0.264
+realistic:deer {"__x":{"mode":1,"rise":16}} pieces=22 splits=0 amp=5.00 rFront=38.9 rSide=21.4
+    FUR:Ms 8164 0.081 | foam:Ms 7865 0.215
+realistic:deer {"__x":{"mode":1,"rise":8},"lipPuff":0.4} pieces=22 splits=0 amp=4.00 rFront=38.9 rSide=21.4
+    FUR:Ms 8149 0.086 | foam:Ms 7826 0.196
+realistic:ferret {} pieces=26 splits=0 amp=5.00 rFront=35.8 rSide=17.6
+    FUR:Ms 5855 0.183 | foam:Ms 5166 0.227
+realistic:ferret {"__x":{"mode":1,"rise":8}} pieces=26 splits=0 amp=5.00 rFront=35.8 rSide=17.6
+    FUR:Ms 5839 0.174 | foam:Ms 5185 0.198
+realistic:ferret {"__x":{"mode":1,"rise":12}} pieces=26 splits=0 amp=5.00 rFront=35.8 rSide=17.6
+    FUR:Ms 5803 0.173 | foam:Ms 5161 0.198
+realistic:ferret {"__x":{"mode":1,"rise":12,"reach":0.6}} pieces=26 splits=0 amp=5.00 rFront=35.8 rSide=17.6
+    FUR:Ms 5723 0.159 | foam:Ms 5072 0.185
+realistic:ferret {"__x":{"mode":1,"rise":16}} pieces=26 splits=0 amp=5.00 rFront=35.8 rSide=17.6
+    FUR:Ms 5769 0.162 | foam:Ms 5108 0.175
+realistic:ferret {"__x":{"mode":1,"rise":8},"lipPuff":0.4} pieces=26 splits=0 amp=4.00 rFront=35.8 rSide=17.6
+    FUR:Ms 5759 0.154 | foam:Ms 5097 0.182

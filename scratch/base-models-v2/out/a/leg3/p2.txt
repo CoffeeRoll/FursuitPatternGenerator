@@ -1,0 +1,96 @@
+toony:base {} pieces=21 splits=0 amp=5.00 rFront=49.2 rSide=23.6
+    FUR:M.top 2957 0.018 | FUR:M.side 5174 0.111 | FUR:M.side · Lower face 862 0.067 | foam:M.top 3562 0.071 | foam:M.side 5860 0.155 | foam:Cheek 32445 0.132
+toony:base {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=49.2 rSide=23.6
+    FUR:M.top 2957 0.018 | FUR:M.side 5007 0.098 | FUR:M.side · Lower face 810 0.046 | foam:M.top 3562 0.071 | foam:M.side 5682 0.118 | foam:Cheek 32445 0.132
+toony:bear {} pieces=22 splits=0 amp=5.00 rFront=53.3 rSide=23.6
+    FUR:M.top · Tan muzzle 2247 0.007 | FUR:M.side · Tan muzzle 4997 0.128 | FUR:Cheek 36644 0.150 | FUR:Back of head 41430 0.117 | foam:M.top 3179 0.062 | foam:M.side 5063 0.136 | foam:Cheek 34535 0.157 | foam:Back of head 37633 0.115
+toony:bear {"lipPuff":0.3} pieces=22 splits=0 amp=3.00 rFront=53.3 rSide=23.6
+    FUR:M.top · Tan muzzle 2247 0.007 | FUR:M.side · Tan muzzle 4800 0.098 | FUR:Cheek 36644 0.150 | FUR:Back of head 41430 0.117 | foam:M.top 3179 0.062 | foam:M.side 4889 0.094 | foam:Cheek 34535 0.157 | foam:Back of head 37633 0.115
+toony:cat {} pieces=24 splits=0 amp=4.87 rFront=33.2 rSide=16.2
+    FUR:M.top · White muzzle 986 0.002 | FUR:M.side · White muzzle 3292 0.150 | FUR:M.side · White chin 412 0.010 | FUR:Lower jaw · White muzzle 1184 0.137 | FUR:Cheek 29287 0.105 | foam:M.top 1370 0.079 | foam:M.side 3291 0.385 | foam:Lower jaw 3160 0.184 | foam:Cheek 30570 0.104
+toony:cat {"lipPuff":0.3} pieces=24 splits=0 amp=3.00 rFront=33.2 rSide=16.2
+    FUR:M.top · White muzzle 986 0.002 | FUR:M.side · White muzzle 3180 0.131 | FUR:M.side · White chin 388 0.000 | FUR:Lower jaw · White muzzle 1183 0.137 | FUR:Cheek 29287 0.105 | foam:M.top 1368 0.083 | foam:M.side 3146 0.196 | foam:Lower jaw 3117 0.130 | foam:Cheek 30570 0.104
+toony:deer {} pieces=22 splits=0 amp=5.00 rFront=44.3 rSide=21.4
+    FUR:M.top 3800 0.061 | FUR:M.side 5941 0.096 | FUR:M.side · Pale underside 414 0.137 | FUR:Cheek 24040 0.112 | foam:M.top 3997 0.067 | foam:M.side 6015 0.145 | foam:Cheek 26167 0.105
+toony:deer {"lipPuff":0.3} pieces=22 splits=0 amp=3.00 rFront=44.3 rSide=21.4
+    FUR:M.top 3800 0.061 | FUR:M.side 5792 0.080 | FUR:M.side · Pale underside 385 0.088 | FUR:Cheek 24040 0.112 | foam:M.top 3997 0.067 | foam:M.side 5892 0.112 | foam:Cheek 26167 0.105
+toony:dragon {} pieces=21 splits=0 amp=1.50 rFront=23.6 rSide=21.4
+    FUR:M.top 7843 0.034 | FUR:M.side 6525 0.075 | FUR:M.side · Belly scales 191 0.000 | foam:M.top 7675 0.034 | foam:M.side 6124 0.090 | foam:Lower jaw 10835 0.116 | foam:Cheek 35691 0.124
+toony:dragon {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=23.6 rSide=21.4
+    FUR:M.top 7843 0.034 | FUR:M.side 6622 0.086 | FUR:M.side · Belly scales 200 0.000 | foam:M.top 7675 0.034 | foam:M.side 6183 0.124 | foam:Cheek 35691 0.124
+toony:ferret {} pieces=27 splits=0 amp=5.00 rFront=39.3 rSide=17.6
+    FUR:M.top · Cream muzzle (1) 568 0.021 | FUR:M.top · Cream muzzle (2) 568 0.015 | FUR:M.top · Blaze 446 0.005 | FUR:M.side · Cream muzzle 4526 0.178 | foam:M.top 1815 0.038 | foam:M.side 4091 0.218 | foam:Cheek 29069 0.123
+toony:ferret {"lipPuff":0.3} pieces=27 splits=0 amp=3.00 rFront=39.3 rSide=17.6
+    FUR:M.top · Cream muzzle (1) 568 0.021 | FUR:M.top · Cream muzzle (2) 568 0.015 | FUR:M.top · Blaze 446 0.005 | FUR:M.side · Cream muzzle 4350 0.135 | foam:M.top 1815 0.038 | foam:M.side 3943 0.163 | foam:Cheek 29069 0.123
+toony:fox {} pieces=23 splits=0 amp=5.00 rFront=39.4 rSide=19.1
+    FUR:M.top 3103 0.018 | FUR:M.side 4440 0.069 | FUR:M.side · White cheeks (1) 749 0.112 | FUR:M.side · White cheeks (2) 261 0.000 | foam:M.top 3026 0.046 | foam:M.side 4982 0.165 | foam:Cheek 32751 0.195
+toony:fox {"lipPuff":0.3} pieces=23 splits=0 amp=3.00 rFront=39.4 rSide=19.1
+    FUR:M.top 3103 0.018 | FUR:M.side 4313 0.058 | FUR:M.side · White cheeks (1) 678 0.070 | FUR:M.side · White cheeks (2) 261 0.000 | foam:M.top 3026 0.046 | foam:M.side 4811 0.129 | foam:Cheek 32751 0.195
+toony:husky {} pieces=25 splits=0 amp=5.00 rFront=48.7 rSide=22.5
+    FUR:M.top (1) 1186 0.010 | FUR:M.top (2) 1187 0.010 | FUR:M.top · Blaze 935 0.003 | FUR:M.side 4582 0.079 | FUR:M.side · White mask (1) 1293 0.115 | FUR:M.side · White mask (2) 291 0.003 | foam:M.top 3893 0.067 | foam:M.side 5863 0.161 | foam:Cheek 33535 0.127
+toony:husky {"lipPuff":0.3} pieces=25 splits=0 amp=3.00 rFront=48.7 rSide=22.5
+    FUR:M.top (1) 1186 0.010 | FUR:M.top (2) 1187 0.010 | FUR:M.top · Blaze 935 0.003 | FUR:M.side 4455 0.074 | FUR:M.side · White mask (1) 1198 0.058 | FUR:M.side · White mask (2) 291 0.003 | foam:M.top 3893 0.067 | foam:M.side 5681 0.118 | foam:Cheek 33535 0.127
+toony:otter {} pieces=21 splits=0 amp=5.00 rFront=41.4 rSide=19.1
+    FUR:M.top · Pale muzzle 2069 0.002 | FUR:M.side · Pale muzzle 5305 0.161 | FUR:Cheek 34996 0.129 | foam:M.top 3035 0.039 | foam:M.side 4830 0.169 | foam:Cheek 39979 0.163
+toony:otter {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=41.4 rSide=19.1
+    FUR:M.top · Pale muzzle 2069 0.002 | FUR:M.side · Pale muzzle 5149 0.131 | FUR:Cheek 34996 0.129 | foam:M.top 3035 0.039 | foam:M.side 4741 0.155 | foam:Cheek 39979 0.163
+toony:rabbit {} pieces=21 splits=0 amp=4.10 rFront=29.9 rSide=16.9
+    FUR:M.top 611 0.000 | FUR:M.side 1952 0.083 | FUR:M.side · White chin 414 0.010 | foam:M.top 707 0.065 | foam:M.side 2075 0.129 | foam:Cheek 27430 0.126
+toony:rabbit {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=29.9 rSide=16.9
+    FUR:M.top 611 0.000 | FUR:M.side 1903 0.071 | FUR:M.side · White chin 405 0.001 | foam:M.top 705 0.063 | foam:M.side 2088 0.113 | foam:Lower jaw 3044 0.101 | foam:Cheek 27430 0.126
+toony:raccoon {} pieces=33 splits=0 amp=5.00 rFront=37.4 rSide=18.0
+    FUR:M.top (1) 205 0.000 | FUR:M.top (2) 205 0.000 | FUR:M.top · Nose stripe 554 0.013 | FUR:M.top · Pale muzzle (1) 727 0.007 | FUR:M.top · Pale muzzle (2) 727 0.006 | FUR:M.side 741 0.011 | FUR:M.side · Bandit mask 732 0.036 | FUR:M.side · Pale muzzle 3181 0.166 | FUR:Cheek 32248 0.102 | foam:M.top 2735 0.052 | foam:M.side 4279 0.256 | foam:Cheek 34539 0.175
+toony:raccoon {"lipPuff":0.3} pieces=33 splits=0 amp=3.00 rFront=37.4 rSide=18.0
+    FUR:M.top (1) 205 0.000 | FUR:M.top (2) 205 0.000 | FUR:M.top · Nose stripe 554 0.013 | FUR:M.top · Pale muzzle (1) 727 0.007 | FUR:M.top · Pale muzzle (2) 727 0.006 | FUR:M.side 741 0.009 | FUR:M.side · Bandit mask 731 0.036 | FUR:M.side · Pale muzzle 3001 0.121 | FUR:Cheek 32248 0.102 | foam:M.top 2735 0.052 | foam:M.side 4177 0.133 | foam:Cheek 34539 0.175
+toony:wolf {} pieces=21 splits=0 amp=5.00 rFront=51.3 rSide=22.5
+    FUR:M.top 4716 0.046 | FUR:M.side 6611 0.086 | FUR:M.side · Pale underside 843 0.087 | foam:M.top 5326 0.067 | foam:M.side 7106 0.151 | foam:Cheek 35271 0.152
+toony:wolf {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=51.3 rSide=22.5
+    FUR:M.top 4716 0.046 | FUR:M.side 6447 0.075 | FUR:M.side · Pale underside 786 0.057 | foam:M.top 5326 0.067 | foam:M.side 6911 0.106 | foam:Cheek 35271 0.152
+realistic:base {} pieces=21 splits=0 amp=5.00 rFront=41.5 rSide=23.6
+    FUR:M.top 4379 0.018 | FUR:M.side 7415 0.092 | FUR:M.side · Lower face 637 0.056 | foam:M.top 4804 0.044 | foam:M.side 7377 0.159
+realistic:base {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=41.5 rSide=23.6
+    FUR:M.top 4379 0.018 | FUR:M.side 7253 0.090 | FUR:M.side · Lower face 595 0.037 | foam:M.top 4804 0.044 | foam:M.side 7228 0.122
+realistic:bear {} pieces=22 splits=0 amp=5.00 rFront=44.5 rSide=23.6
+    FUR:M.top · Tan muzzle 2932 0.005 | FUR:M.side · Tan muzzle 6606 0.077 | FUR:Back of head 45281 0.107 | foam:M.top 3759 0.059 | foam:M.side 6242 0.105 | foam:Back of head 41505 0.107
+realistic:bear {"lipPuff":0.3} pieces=22 splits=0 amp=3.00 rFront=44.5 rSide=23.6
+    FUR:M.top · Tan muzzle 2932 0.005 | FUR:M.side · Tan muzzle 6466 0.056 | FUR:Back of head 45281 0.107 | foam:M.top 3759 0.059 | foam:M.side 6096 0.065 | foam:Back of head 41505 0.107
+realistic:cat {} pieces=25 splits=0 amp=4.58 rFront=31.1 rSide=16.2
+    FUR:M.top · White muzzle 823 0.002 | FUR:M.side · White muzzle 3566 0.073 | FUR:M.side · White chin 412 0.015 | foam:M.top 1259 0.141 | foam:M.side 3366 0.130
+realistic:cat {"lipPuff":0.3} pieces=25 splits=0 amp=3.00 rFront=31.1 rSide=16.2
+    FUR:M.top · White muzzle 823 0.002 | FUR:M.side · White muzzle 3493 0.050 | FUR:M.side · White chin 389 0.007 | foam:M.top 1225 0.086 | foam:M.side 3293 0.096
+realistic:deer {} pieces=22 splits=0 amp=5.00 rFront=38.9 rSide=21.4
+    FUR:M.top 5107 0.047 | FUR:M.side 8238 0.089 | FUR:M.side · Pale underside 300 0.071 | foam:M.top 5021 0.053 | foam:M.side 7938 0.307
+realistic:deer {"lipPuff":0.3} pieces=22 splits=0 amp=3.00 rFront=38.9 rSide=21.4
+    FUR:M.top 5107 0.047 | FUR:M.side 8087 0.081 | FUR:M.side · Pale underside 278 0.051 | foam:M.top 5021 0.053 | foam:M.side 7779 0.160
+realistic:dragon {} pieces=21 splits=0 amp=1.50 rFront=21.5 rSide=21.4
+    FUR:M.top 11387 0.025 | FUR:M.side 10020 0.097 | FUR:M.side · Belly scales 154 0.000 | FUR:Brow 14377 0.163 | foam:M.top 11001 0.045 | foam:M.side 9051 0.098 | foam:Lower jaw 14966 0.121 | foam:Brow 13101 0.241
+realistic:dragon {"lipPuff":0.3} pieces=21 splits=0 amp=2.81 rFront=21.5 rSide=21.4
+    FUR:M.top 11387 0.025 | FUR:M.side 10136 0.122 | FUR:M.side · Belly scales 162 0.000 | FUR:Brow 14377 0.163 | foam:M.top 11003 0.045 | foam:M.side 9134 0.151 | foam:Lower jaw 14966 0.123 | foam:Brow 13101 0.241
+realistic:ferret {} pieces=26 splits=0 amp=5.00 rFront=35.8 rSide=17.6
+    FUR:M.top · Cream muzzle (1) 823 0.034 | FUR:M.top · Cream muzzle (2) 823 0.033 | FUR:M.top · Blaze 630 0.014 | FUR:M.side · Cream muzzle 5855 0.183 | FUR:Back of head 30832 0.126 | foam:M.top 2392 0.050 | foam:M.side 5166 0.227
+realistic:ferret {"lipPuff":0.3} pieces=26 splits=0 amp=3.00 rFront=35.8 rSide=17.6
+    FUR:M.top · Cream muzzle (1) 823 0.034 | FUR:M.top · Cream muzzle (2) 823 0.033 | FUR:M.top · Blaze 630 0.014 | FUR:M.side · Cream muzzle 5685 0.136 | FUR:Back of head 30832 0.126 | foam:M.top 2392 0.050 | foam:M.side 5031 0.169
+realistic:fox {} pieces=24 splits=0 amp=5.00 rFront=34.9 rSide=19.1
+    FUR:M.top 5060 0.040 | FUR:M.side 7068 0.088 | FUR:M.side · White cheeks (1) 527 0.110 | FUR:M.side · White cheeks (2) 558 0.000 | foam:M.top 4914 0.051 | foam:M.side 7034 0.105 | foam:Cheek 40230 0.110
+realistic:fox {"lipPuff":0.3} pieces=24 splits=0 amp=3.00 rFront=34.9 rSide=19.1
+    FUR:M.top 5060 0.040 | FUR:M.side 6944 0.082 | FUR:M.side · White cheeks (1) 485 0.063 | FUR:M.side · White cheeks (2) 558 0.000 | foam:M.top 4914 0.051 | foam:M.side 6991 0.158 | foam:Cheek 40230 0.110
+realistic:husky {} pieces=25 splits=0 amp=5.00 rFront=41.5 rSide=22.5
+    FUR:M.top (1) 1741 0.006 | FUR:M.top (2) 1741 0.006 | FUR:M.top · Blaze 1307 0.002 | FUR:M.side 6763 0.096 | FUR:M.side · White mask (1) 889 0.091 | FUR:M.side · White mask (2) 664 0.003 | foam:M.top 5101 0.053 | foam:M.side 7576 0.148
+realistic:husky {"lipPuff":0.3} pieces=25 splits=0 amp=3.00 rFront=41.5 rSide=22.5
+    FUR:M.top (1) 1741 0.006 | FUR:M.top (2) 1741 0.006 | FUR:M.top · Blaze 1307 0.002 | FUR:M.side 6633 0.085 | FUR:M.side · White mask (1) 823 0.059 | FUR:M.side · White mask (2) 664 0.003 | foam:M.top 5100 0.053 | foam:M.side 7474 0.146
+realistic:otter {} pieces=21 splits=0 amp=5.00 rFront=35.6 rSide=19.1
+    FUR:M.top · Pale muzzle 2767 0.004 | FUR:M.side · Pale muzzle 6764 0.103 | FUR:Back of head 34229 0.117 | foam:M.top 3436 0.054 | foam:M.side 5990 0.153 | foam:Back of head 30996 0.112
+realistic:otter {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=35.6 rSide=19.1
+    FUR:M.top · Pale muzzle 2767 0.004 | FUR:M.side · Pale muzzle 6625 0.082 | FUR:Back of head 34229 0.117 | foam:M.top 3435 0.053 | foam:M.side 5856 0.125 | foam:Back of head 30996 0.112
+realistic:rabbit {} pieces=21 splits=0 amp=3.03 rFront=28.1 rSide=16.9
+    FUR:M.top 452 0.000 | FUR:M.side 2517 0.018 | FUR:M.side · White chin 398 0.023 | FUR:Back of head 32487 0.102 | foam:M.top 699 0.263 | foam:M.side 2508 0.070
+realistic:rabbit {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=28.1 rSide=16.9
+    FUR:M.top 452 0.000 | FUR:M.side 2516 0.018 | FUR:M.side · White chin 398 0.022 | FUR:Back of head 32487 0.102 | foam:M.top 699 0.263 | foam:M.side 2507 0.071
+realistic:raccoon {} pieces=31 splits=0 amp=5.00 rFront=33.9 rSide=18.0
+    FUR:M.top (1) 500 0.024 | FUR:M.top (2) 500 0.024 | FUR:M.top · Nose stripe 775 0.002 | FUR:M.top · Pale muzzle (1) 856 0.002 | FUR:M.top · Pale muzzle (2) 856 0.002 | FUR:M.side 2481 0.036 | FUR:M.side · Bandit mask 546 0.012 | FUR:M.side · Pale muzzle 4057 0.160 | foam:M.top 3744 0.040 | foam:M.side 6059 0.170
+realistic:raccoon {"lipPuff":0.3} pieces=31 splits=0 amp=3.00 rFront=33.9 rSide=18.0
+    FUR:M.top (1) 500 0.024 | FUR:M.top (2) 500 0.024 | FUR:M.top · Nose stripe 775 0.002 | FUR:M.top · Pale muzzle (1) 856 0.002 | FUR:M.top · Pale muzzle (2) 856 0.002 | FUR:M.side 2481 0.036 | FUR:M.side · Bandit mask 546 0.012 | FUR:M.side · Pale muzzle 3899 0.122 | foam:M.top 3744 0.040 | foam:M.side 5959 0.132
+realistic:wolf {} pieces=21 splits=0 amp=5.00 rFront=42.8 rSide=22.5
+    FUR:M.top 6704 0.027 | FUR:M.side 9825 0.095 | FUR:M.side · Pale underside 651 0.064 | foam:M.top 7086 0.048 | foam:M.side 9566 0.156
+realistic:wolf {"lipPuff":0.3} pieces=21 splits=0 amp=3.00 rFront=42.8 rSide=22.5
+    FUR:M.top 6704 0.027 | FUR:M.side 9653 0.088 | FUR:M.side · Pale underside 606 0.043 | foam:M.top 7086 0.048 | foam:M.side 9407 0.129
