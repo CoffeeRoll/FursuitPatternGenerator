@@ -1,0 +1,2 @@
+nosePosition after sanitize: 0.5
+other keys changed by sanitize: 0

@@ -1,0 +1,25 @@
+base asked(W,H,T) built(W,H,T) tiltDeg shape pos
+toony:base asked 32.48 21.28 8.7 built 32.48 21.28 8.7 tilt 38.24 shape 0.6 pos 0.5
+toony:bear asked 34.72 23.52 8.7 built 34.72 23.52 8.7 tilt 38.25 shape 0.3 pos 0.5
+toony:cat asked 19.04 13.44 5.1 built 19.04 13.44 5.1 tilt 38.35 shape 0.75 pos 0.5
+toony:deer asked 26.88 19.04 8.7 built 23 19.04 8.7 tilt 35.63 shape 0.2 pos 0.5
+toony:dragon asked 22.4 11.2 3.9 built 22.4 11.2 3.9 tilt 37.21 shape 0.2 pos 0.5
+toony:ferret asked 22.4 16.8 7.5 built 20.95 16.8 7.5 tilt 36.56 shape 0.63 pos 0.5
+toony:fox asked 23.52 16.8 8.7 built 21.73 16.8 8.7 tilt 38.35 shape 0.65 pos 0.5
+toony:husky asked 31.36 21.28 8.7 built 31.36 21.28 8.7 tilt 38.57 shape 0.68 pos 0.5
+toony:otter asked 29.12 16.8 8.7 built 29.12 16.8 8.7 tilt 38.41 shape 0.35 pos 0.5
+toony:rabbit asked 14.56 11.2 4.5 built 14.56 11.2 4.5 tilt 38.07 shape 0.77 pos 0.5
+toony:raccoon asked 22.4 15.68 8.7 built 22.4 15.68 8.7 tilt 38 shape 0.6 pos 0.5
+toony:wolf asked 33.6 22.4 8.7 built 30.89 22.4 8.7 tilt 37.72 shape 0.73 pos 0.5
+realistic:base asked 29 19 8.7 built 29 19 8.7 tilt 38.47 shape 0.6 pos 0.5
+realistic:bear asked 31 21 8.7 built 31 21 8.7 tilt 38.59 shape 0.3 pos 0.5
+realistic:cat asked 17 12 5.1 built 17 12 5.1 tilt 38.63 shape 0.9 pos 0.5
+realistic:deer asked 24 17 8.7 built 21.13 17 8.7 tilt 35.75 shape 0.2 pos 0.5
+realistic:dragon asked 20 10 3.9 built 20 10 3.9 tilt 37.37 shape 0.2 pos 0.5
+realistic:ferret asked 20 15 7.5 built 19.34 15 7.5 tilt 36.62 shape 0.65 pos 0.5
+realistic:fox asked 21 15 8.7 built 19.34 15 8.7 tilt 38.44 shape 0.7 pos 0.5
+realistic:husky asked 28 19 8.7 built 28 19 8.7 tilt 38.81 shape 0.75 pos 0.5
+realistic:otter asked 26 15 8.7 built 26 15 8.7 tilt 38.78 shape 0.35 pos 0.5
+realistic:rabbit asked 13 10 4.5 built 13 10 4.5 tilt 38.39 shape 0.95 pos 0.5
+realistic:raccoon asked 20 14 8.7 built 20 14 8.7 tilt 38.07 shape 0.6 pos 0.5
+realistic:wolf asked 30 20 8.7 built 29.62 20 8.7 tilt 37.89 shape 0.85 pos 0.5
