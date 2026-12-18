@@ -294,12 +294,16 @@ const NOSE_LEAD = 2
  */
 function padProfile(u: number): number {
   const v = 1 - u
-  const n = (globalThis as unknown as { __LIPX?: Record<string, number> }).__LIPX?.n // TEMP-KNOB
-  if (n !== undefined) return (u * Math.pow(v, n)) / ((1 / (n + 1)) * Math.pow(n / (n + 1), n)) // TEMP-KNOB
   return (256 / 27) * u * v * v * v
 }
 /** Along the side of the snout the pads are this fraction of their height in front. */
 const PAD_SIDE = 0.45
+/** Height of a lip pad at Lip puff 1 on a full-size lip (mm). */
+const PAD_HEIGHT = 5
+/** The pads reach this share of the way up from the bottom of the lip's curves to the top of the nose. */
+const PAD_REACH = 0.6
+/** Depth of the philtrum groove at Lip puff 1 on a full-size lip (mm). */
+const PHIL_DEPTH = 3
 /** The pads give way to the nose: none inside its outline, full from this gauge outward (1 = the outline). */
 const PAD_CLEAR = 1.6
 /** The philtrum groove runs closer: it is whole from this gauge outward, so it meets the nose's bottom point. */
@@ -1126,7 +1130,6 @@ export class HeadModel {
     const yNose = Math.min(yNoseLow, this.yLipHang)
     const hang = yNoseLow - yNose
     const H = this.nose!.halfH
-    const X = ((globalThis as unknown as { __LIPX?: Record<string, number> }).__LIPX ?? {}) as Record<string, number> // TEMP-KNOB
     // Room below the nose: down to the chin under the front half of the snout.
     let yFloor = Infinity
     for (let k = 0; k <= 24; k++) yFloor = Math.min(yFloor, this.point(lerp(this.zFront - 1, lerp(zMC, this.zFront, 0.5), k / 24), Math.PI)[1])
@@ -1152,8 +1155,10 @@ export class HeadModel {
     // the tip of the snout instead, or they would be two little knobs beside the nose.
     const wide = Math.max(p.noseWidth, 0.9 * this.wm0 * this.taper) * p.lipWidth
     const xJoin = Math.max(6, Math.min(1.1 * wide, 0.95 * faceEdge(yJoin)))
-    // The bottom of each curve must still be on the front of the snout at its own height.
-    const xLobe = Math.max(3, Math.min(0.5 * wide, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
+    // The bottom of each curve stays on the front of the snout, measured half-way down the
+    // curve: at the very bottom a round tip is already turning under, and holding the curve to
+    // what faces forward there would squeeze both curves in against the centre line.
+    const xLobe = Math.max(3, Math.min(0.5 * wide, 0.55 * xJoin, 0.8 * faceEdge(ySplit - 0.5 * D)))
 
     // The mouth sheet. In front: the two curves, from the split (0.3 D above the join height)
     // steeply down to the bottom of the curve and back up, rounded on the centre line.
@@ -1168,8 +1173,9 @@ export class HeadModel {
     const zEnd = Math.max(zMC + 4, Math.min(this.frontLocate(0.01, yJoin).z, this.zFront - 0.5))
     const yCorner = this.hull(zMC, tMo)[1]
     const rSide = 0.45 * this.hm0
-    // In front the pads are broad: they ease out beside the upper part of the nose.
-    const rFront = Math.max(12, hang + P + 6, (X.r ?? 1) * 0.85 * (hang + P + D + 2 * H) + (X.r0 ?? 0)) // TEMP-KNOB
+    // In front the pads are broad: they reach most of the way up to the top of the nose, and
+    // at least past the philtrum.
+    const rFront = Math.max(12, hang + P + 6, PAD_REACH * (hang + P + D + 2 * H))
     const wLow = 8
     const wUp = 6
     const shape: LipShape = {
@@ -1188,7 +1194,7 @@ export class HeadModel {
       zPadA: zMC,
       zPadB: zEnd,
       zFade: zEnd,
-      xPhil: (X.ph ?? 1) * Math.max(xLobe, 0.6 * xJoin), // TEMP-KNOB
+      xPhil: Math.max(xLobe, 0.6 * xJoin),
       phil: 0,
       wPhil: Math.max(6, 0.6 * xLobe),
       hPhil: hang + P,
@@ -1352,7 +1358,9 @@ export class HeadModel {
       zJoin = raw[iJoin].z
       sFront = arc[iJoin]
       let iLow = rawPts.length - 1
-      for (let i = rawPts.length - 1; i >= iJoin; i--) if (rawPts[i][1] < rawPts[iLow][1]) iLow = i
+      // The bottom of the curve is where the sheet puts it, not the lowest traced point: on a
+      // line that runs on down to a low mouth corner that would be the corner itself.
+      for (let i = rawPts.length - 1; i >= iJoin; i--) if (Math.abs(rawPts[i][0] - xLobe) < Math.abs(rawPts[iLow][0] - xLobe)) iLow = i
       sLow = arc[iLow]
     }
     // A point between two traced ones is put back onto the line itself (the shortest way along
@@ -1405,16 +1413,15 @@ export class HeadModel {
     frontStart = clamp(frontStart, 1, N - 4)
     lobe = clamp(lobe, frontStart + 1, N - 2)
 
-    // Pads and tuck.
-    // 5 mm at the default 0.5. A pad is a broad dome: a fur or foam piece that holds a whole
-    // lobe needs about 13-19% stretch at that height, so the pattern cuts such a piece in two;
-    // puffier pads need more. Narrow lips (short curves on a slim snout) get lower pads, which
-    // would otherwise be too curved across for the fur.
-    // A lobe that is narrow (short curves on a slim snout, or curves squeezed onto a small round
-    // tip) gets lower pads and shallower grooves: they would be too curved across for the fur.
+    // Pads, philtrum and tuck. A fur or foam piece that holds a whole lobe has to stretch over
+    // it, and the pattern cuts a piece in two from 12% up, so the pads are low, broad domes
+    // (2.5 mm at the default 0.5) and the lobes are drawn as much by the two grooves that run
+    // along seams: the lip line and the philtrum. A narrow lip (short curves on a slim snout, or
+    // curves squeezed onto a small round tip) gets less of all three: the relief would be too
+    // curved across for the fur.
     const lobeHalf = Math.min(xLobe, Math.max(1, xEnd - xLobe))
-    const size = Math.min(1, xEnd / 25) * (X.sz ? Math.min(1, Math.pow((2 * lobeHalf) / 25, X.sz)) : 1) // TEMP-KNOB
-    let full = (X.a ?? 10) * size // TEMP-KNOB
+    const size = Math.min(1, xEnd / 25, (2 * lobeHalf) / 25)
+    let full = PAD_HEIGHT * size
     let x1 = 0
     let y0 = Infinity
     let y1 = -Infinity
@@ -1452,9 +1459,8 @@ export class HeadModel {
     }
     const puff = p.lipPuff * size
     shape.amp = p.lipPuff * full
-    shape.tuck = (X.t ?? 1) * (0.6 + 1.2 * puff) // TEMP-KNOB
-    shape.phil = (X.g ?? 0) * puff // TEMP-KNOB
-    ;(this as unknown as { dbgLip: unknown }).dbgLip = { hang, P, D, yJoin, yCorner, yLobe: ySplit - D, xJoin, xLobe, xEnd, rFront, rSide, room, amp0: full } // TEMP-KNOB
+    shape.tuck = 0.6 + 1.2 * puff
+    shape.phil = PHIL_DEPTH * puff
     this.lipShape = shape
     return { params, frontStart, lobe }
   }
@@ -2006,9 +2012,9 @@ export class HeadModel {
   }
 
   /** `point`, with the given eye bed (or none: the head as it is before the bed). */
-  private surface(z: number, theta: number, bed: EyeBed | null): Vec3 {
+  private surface(z: number, theta: number, bed: EyeBed | null, pad = true): Vec3 {
     const b = this.hull(z, theta)
-    const N = this.nose
+    const N = pad ? this.nose : null
     // The nose pad is laid on along the nose's own normal, so the nose is its outline carried
     // straight out: the same shape from the direction it faces, whatever the snout does under
     // it. (An eye bed leaves the snout under the nose alone, see `bedAt`.)
@@ -2588,7 +2594,9 @@ export class HeadModel {
     for (let i = 0; i <= n; i++) {
       const z = lerp(z0, z1, i / n)
       zs.push(z)
-      ys.push(this.point(z, 0)[1])
+      // The top line without the nose pad: the back edge of a pad lying on the bridge is a
+      // bend too, and it is not the stop.
+      ys.push(this.surface(z, 0, this.bed, false)[1])
     }
     // Largest upward bend (second difference) along the top line.
     let best = -Infinity
