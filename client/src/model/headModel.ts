@@ -182,11 +182,11 @@ function lipLineAt(L: LipShape, ax: number, z: number, out: Float64Array): void 
 }
 
 const LIP_TMP = new Float64Array(3)
-/** The pads start within this distance of the line (mm) and round out over LIP_RISE above it. */
-const LIP_SOFT = 2
+/** Above the line the lip's climb starts rounded: over about twice LIP_SOFT (mm). The pads round out over LIP_RISE. */
+const LIP_SOFT = 2.5
 const LIP_RISE = 6
-/** The crease: how far its groove reaches above the line, and the lower lip's tuck below it (mm). */
-const LIP_CREASE = 4
+/** The crease: how far up the lip its dip is gone (in the rounded height), and the lower lip's tuck below the line (mm). */
+const LIP_CREASE = 8
 const LIP_TUCK = 10
 /** Share of the pads' height the philtrum's groove takes out on the centre line. */
 const LIP_PHILTRUM = 0.75
@@ -864,24 +864,32 @@ export class HeadModel {
     const reach = lerp(L.rSide, L.rFront, toFront)
     if (s >= reach || s <= -LIP_TUCK) return 0
     let disp = 0
-    // The crease: a narrow groove on the line, wider below it (the lower lip's tuck).
-    const tc = s >= 0 ? s / LIP_CREASE : s / LIP_TUCK
-    if (tc < 1) {
-      const m = 1 - tc * tc
-      disp -= L.crease * m * m * m
-    }
-    // The pads: starting at the line, rising fast and rounding off, then falling away with the reach.
-    if (s > -LIP_SOFT && L.amp > 0) {
-      const sp = s >= LIP_SOFT ? s : ((s + LIP_SOFT) * (s + LIP_SOFT)) / (4 * LIP_SOFT)
-      const r = s > 0 ? s / reach : 0
-      const e = 1 - r * r
-      let a = L.amp * lerp(0.45, 1, toFront) * (1 - Math.exp(-sp / LIP_RISE)) * e * e
-      const tp = x / L.wPhil
-      if (tp < 1) {
-        const m = 1 - tp * tp
-        a *= 1 - LIP_PHILTRUM * m * m * m
+    if (s <= 0) {
+      // Below the line: the lower lip's tuck, deepest on the line.
+      const t = s / LIP_TUCK
+      const m = 1 - t * t
+      disp = -L.crease * m * m * m
+    } else {
+      // Above it the upper lip swells out of the crease in one steady climb, like a stuffed
+      // cushion running into a seam: `rise` is the height above the line with a rounded start,
+      // so the crease is a soft valley and not a kink, and there is no ledge or rolled edge on
+      // the way up for the mesh to turn into a ridge.
+      const rise = (s * s) / (s + 2 * LIP_SOFT)
+      if (rise < LIP_CREASE) {
+        const m = 1 - rise / LIP_CREASE
+        disp = -L.crease * m * m * m
       }
-      disp += a
+      if (L.amp > 0) {
+        const r = s / reach
+        const e = 1 - r * r
+        let a = L.amp * lerp(0.45, 1, toFront) * (1 - Math.exp(-rise / LIP_RISE)) * e * e
+        const tp = x / L.wPhil
+        if (tp < 1) {
+          const m = 1 - tp * tp
+          a *= 1 - LIP_PHILTRUM * m * m * m
+        }
+        disp += a
+      }
     }
     // Nothing on the nose itself, and nothing right against it.
     const n = this.nose
@@ -976,7 +984,7 @@ export class HeadModel {
     const fillet = NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight) / 2
     const W = p.noseWidth / 2 - fillet
     const H = p.noseHeight / 2 - fillet
-    const lift = 2 + 0.9 * p.noseProtrusion
+    const lift = 2 + 0.55 * p.noseProtrusion
     const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
     const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
     // A point inside the tip, about the centre of its top-front rounding.
