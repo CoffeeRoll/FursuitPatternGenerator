@@ -110,9 +110,9 @@ the head). The uv attribute is the true (u, v); every consumer only reads that a
   it, are guarded: the clipping library threw "Infinite loop when passing sweep line over endpoints" on toony bear after
   0c90c99. All slivers at once as before; if that throws, one at a time, leaving out the one that cannot be merged.
 
-## State (end of leg 8; the harness counts it as its 7th)
+## State (end of leg 10 by these notes' count; the harness counts it as its 8th)
 Commits on wip/v2-c: legs 1-5 up to 2dc4010; leg 6: f2033b6 (Lip puff alive on short snouts, lower outer arm of the lip
-curves), 37efd86 (`frontStart >= 1`); leg 7: 45b4eca (markings: the toony bear), 3ba7e78 (`tests/noseLip.test.ts`); leg 8: c25be35 (lip line with a very narrow / wide nose, README). **c25be35 is the head and is fully checked** (check.sh and the full eval.sh, see Leg 8). Tree clean, dev server stopped (port 5203 closed), no debug files in the checkout
+curves), 37efd86 (`frontStart >= 1`); leg 7: 45b4eca (markings: the toony bear), 3ba7e78 (`tests/noseLip.test.ts`); leg 8: c25be35 (lip line with a very narrow / wide nose, README); leg 10: 02f6732 (foam pieces cut for the snout under the nose). **02f6732 is the head and is fully checked** (check.sh, the full eval.sh and the sweep on all 24 bases, see Leg 10). Tree clean, dev server stopped (port 5203 closed), no debug files in the checkout
 (`client/tests/_clay.test.ts` and `_patstat.test.ts` are the tools' own copies, ignored by git).
 
 **Presets as they are** (realistic values; toony = toonify): bear 64x40 shape 0.42 lipCurve 6 lipPuff 0.42; cat
@@ -270,48 +270,67 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   in clay or in the app, the nose's outline is drawn there); the old radial strokes where the muzzle meets the face on
   toony ferret and cat; realistic rabbit: a thin concave line down the centre from the nose through the split of the
   lip into the chin). Clay sheets 1, 2 and 4 of `final` were not looked at again (same shapes as `full9`).
-- **Foam pieces under the nose: started, NOT committed** (patch `work/l8_foam_wip.patch`, 127 lines, applies on
-  c25be35). Cause of the two foam warnings: `regions.ts` cuts the nose out of the fur (`furHoles`) but not out of the
-  foam (`foamHoles` = eyes + neck), and `foamMidSurface` (buildPattern.ts) flattens the foam from the finished surface,
-  pad included. The pad now lies in the "Muzzle top" panel instead of spread over the panels that meet at the pole.
-  The patch: `HeadModel.underNose(z, theta)` -> `{ shift, normal, weight } | null`: projects the hull point onto the
-  head without its nose (`bare`, a few gradient steps), `foamMidSurface` moves the point by `shift` and uses the bare
-  head's normal blended in by `weight = smoothstep(0.02, 0.6, thickness of the nose there)`; README sentence; two
-  tests in noseLip.test.ts. Measured with the pattern tool (standard quality, `work/l8_patdiff_foam2.txt`, 10 bases):
-  **no foam warning left**, worst foam stretch realistic cat 0.276 -> 0.087, realistic raccoon 0.114 -> 0.097, realistic
-  dragon 0.165 -> 0.097, toony wolf 0.115 -> 0.088, toony cat 0.143 -> 0.102 (starting code -> patch; the starting
-  code's two foam warnings go too). Without the blend (normal switched at the nose's edge) the realistic raccoon's
-  "Muzzle side (foam)" tears there: 0.189. **Still open:** in draft quality (`buildPattern(design, { quality: 'draft' })`)
-  the patch's own test fails on the realistic raccoon: "Muzzle side" foam 0.193 (cat and rabbit pass under 0.13). Not
-  yet known what draft gives without the patch: measure that first.
+- Foam pieces under the nose: started here (first version `work/l8_foam_wip.patch`), finished in leg 10 (below).
 
 
-**Leg 10** (after a leg that was cut off with the foam patch in the tree; no change of the head's shape):
-- 02f6732 **Foam pieces are cut for the snout under the nose** (`HeadModel.underNose`, `foamMidSurface` in buildPattern.ts, README,
-  two tests in noseLip.test.ts). check.sh on 02f6732 (`work/check_leg10.log`): tsc clean, lint 15 / 0, build OK, **26 files, 566 tests passed**.
-  (Details under "Foam under the nose" below once the evaluation is in.)
+**Leg 10** (the leg before it, "leg 9", was cut off after rewriting the foam patch; it left measurements but no notes. No
+change of the head's shape in either: `final2/clay/metrics.json` equals `final/clay/metrics.json` in every shape measure):
+- 02f6732 **Foam pieces are cut for the snout under the nose** (the nose is made separately and glued on).
+  `HeadModel.underNose(z, theta)` -> `{ point, normal } | null`: within `rb + 8` mm of the nose's centre (full weight
+  inside `rb + 2`) the hull point is taken down the gradient of `bare` (the head without its nose) onto the snout, the
+  small features' lift `(point - hull) . hullNormal` is put back along the snout's gradient `g`, and the normal is
+  `normalize(nm + w (g - nh))` (`nm` the finished normal, `nh` = `hullNormal`, the hull's normal by the same finite
+  differences): the snout's own normal plus the tilt of the lip and whisker pads. `foamMidSurface` (buildPattern.ts)
+  uses that point and normal wherever it is not null. Nothing else reads it: viewport, fur pieces, printed base unchanged.
+- Why this version: blending by how thick the nose is (the first patch) leaves a pleat along the pad's wall, where the
+  finished normal swings through a right angle within a millimetre. Measured (`work/l10_foamdiag.txt`, the foam's middle
+  surface on a 0.5 mm grid over the front 55 mm): folded triangles with the pad in the foam 960-1840 (33-96 mm2) on
+  realistic wolf / raccoon / cat and toony wolf; with the snout under the nose 2-47 (0.2-3 mm2).
+- Numbers, all 24 bases x draft / normal / fine, auto-split 0.12 (`work/l9_foam_old_all.jsonl` -> `l9_foam_new_all.jsonl`,
+  compared by `work/foamcmp.py`): foam warnings 13 -> 3 (left: realistic dragon "Brow" in draft and fine, there before;
+  **realistic wolf "Muzzle side" 16% in normal quality, new**), worst foam piece 0.512 -> 0.192, time the same (128 s ->
+  127 s for the 72 patterns). Normal quality, worst foam piece: realistic cat 0.409 -> 0.087, realistic rabbit 0.364 ->
+  0.092, toony cat 0.147 -> 0.102, toony rabbit 0.132 -> 0.104, toony wolf 0.122 -> 0.088, realistic raccoon 0.147 ->
+  0.103, realistic fox 0.127 -> 0.112, realistic ferret 0.116 -> 0.095; worse: only realistic wolf 0.128 -> 0.158.
+- **The realistic wolf's new warning, explained** (`work/l10_foamvar1.txt`): its foam "Muzzle side" is one piece from the
+  nose to the cheek; its worst place is on the lip line 36 mm behind the front ((47, -64, 253), u 1.90, v 0.123), 63 mm
+  from the nose's centre: outside everything `underNose` touches, and the same place as before (0.128; starting code
+  0.119). Keeping the correction to the nose's own outline changes nothing (0.157-0.158), so it is not the blend band:
+  with the pad's area gone from the front of the piece, the lip lobe is the only swell left in it and costs 0.03 more at
+  the lip line. On every long snout this piece sits on the auto-split threshold whatever the surface (realistic wolf /
+  fox, toony wolf / fox: 0.12-0.16 as one piece, both halves under 0.10 once cut upper / lower), and whether the cut
+  is found flips with the quality: before, realistic wolf draft 0.143 and normal 0.128 uncut, realistic fox draft 0.154
+  with a warning, toony wolf normal 0.122; now cut everywhere except the realistic wolf in normal quality, where the
+  cut through the worst place leaves under 15% of the piece on one side and the cuts through the middle do not get
+  under 0.75 of the whole. Draft and fine cut it (0.086 / 0.088, 0.086 / 0.092). The remedy is in the auto-split's
+  choice of cuts (`flattenWithSplits`), which also decides the fur pieces: not touched.
+- Tests (noseLip.test.ts, 138 in the file): `underNose` finds the snout under the pad (over 1.5 mm under the finished
+  surface, unit normal facing forward), gives the finished surface itself beside the nose (within 0.3 mm, normals within
+  11 degrees) and null away from it; realistic cat and rabbit, normal quality, no auto-split: every muzzle foam piece
+  under 0.13 and no foam warning (with the pad in the foam: 0.41 and 0.36).
+- **check.sh on 02f6732** (`work/check_leg10.log`): tsc clean, lint 15 warnings 0 errors, build OK, **26 files, 566 tests passed**.
+- **Full eval.sh on 02f6732 -> `out/c/final2`** (log `work/final2_eval.log`): shape metrics identical to `final` (tilt 32.7
+  / 39.95 / 46, top share 0.42 / 0.47 / 0.52, triangularity 0.33 / 0.44 / 0.56, nose seen 26-67 x 17-43, lead 2.8 / 6.25
+  / 9.7, off-line p99 6.97 / 9.44 / 14.71, max 11.2 / 17.5 / 40.4); build 95 / 102.5 / 143 ms (starting code 99 / 107 /
+  147), mesh 23 / 24.5 / 39 (23 / 26.5 / 37). Sweep, 8 key bases: 439 builds, **22 FAIL**, 63 WARN: the same 22 as on
+  c25be35 (kinds under "Sweep (8 key bases)" below). Patterns (`final2/patdiff.txt`): the two foam warnings of c25be35
+  are gone (realistic cat "Muzzle top" 41%, realistic rabbit 36%) and so are the starting code's own two (realistic cat
+  28%, dragon 16%); new: realistic wolf "Muzzle side (foam)" 16% (0.119 -> 0.158, above). Auto-split pieces over all
+  bases 78 -> 76 (c25be35: 70): the foam "Muzzle side" is now cut on toony wolf (1 -> 2), toony fox (1 -> 3) and realistic
+  raccoon (1 -> 3: its foam was 0.147 uncut on c25be35) and no longer on the realistic rabbit; the fur pieces are as on
+  c25be35 (toony base 1 -> 2, toony bear 2 -> 4, toony ferret 2 -> 3, realistic base 0 -> 1, realistic ferret 0 -> 3).
+  The tool's "20 new warnings" = 8 bases with more auto-split pieces, the wolf's foam warning and the realistic dragon's
+  "Brow (fur)" 17% (16% before: the same warning), each counted with and without the jaw.
 
-## Left to do, in order
-1. **Foam under the nose** (the only real defect left at a default: two new foam warnings). `git apply
-   ../../out/c/work/l8_foam_wip.patch` in the checkout. First measure the realistic raccoon's "Muzzle side" foam piece
-   in draft quality on c25be35 (if it is already about 0.19 there, the patch is not the cause and the test should
-   simply use standard quality). Otherwise make the normal robust: the blend band is only about 1 mm wide (the
-   first 0.6 mm of the pad's thickness is its wall), so on a coarse mesh the triangles across it carry the whole
-   swing. Ideas: `normal = normalize(bare gradient + (model.normal - hull normal))` with the hull normal taken by the
-   same finite differences as `normal()` (keeps the tilt of the lip and whisker pads, drops the pad's own), or a band
-   several millimetres wide measured in the nose's own gauge (the one `lipDisp` uses for its nose mask). Then the
-   pattern tool on all 24 (`OUT=... JAW=both npx vitest run tests/_patstat.test.ts`, `tools/patdiff.py`): no foam
-   warning, no foam piece worse than the starting code. This does not change the head's shape: the clay sheets and
-   the app looks stay valid. Look once at the app's pattern page / foam view if there are calls left.
-2. **check.sh and the full eval.sh on the new last commit** (2.9 and 3.6 minutes; into a fresh directory such as
-   `out/c/final2`, the harness refuses removals with a variable in the path).
-3. **The report.** Everything else for it is in these notes; the six points of "finished" held on c25be35 except that
-   the two foam warnings were known and fixable.
-4. Only if there are calls left (each changes the shape, so the clay sheets and the app have to be looked at again and
-   `tests/noseLip.test.ts` rerun): the toony cat's old crease (40.4; keep the lip pad off the place where a short
-   muzzle meets the face); the seven bases with more auto-split fur pieces than the starting code (the fur "Muzzle
-   side" piece over the lobe needs 12-13% against a threshold of 12%; the total is lower, 78 -> 70); the lip line at
-   muzzleVertical=-110 / 30 and muzzleLength=0.
+## Left to do
+Nothing that the six points of "finished" ask for. If more legs are given, in order of worth (the first two change the
+head's shape, so the clay sheets and the app have to be looked at again and `tests/noseLip.test.ts` rerun):
+1. The toony cat's old crease where its short muzzle meets the face (off-line max 40.4, p99 14.7; starting code 85.8 /
+   39.8): keep the lip pad off that place.
+2. The lip line at muzzleVertical=-110 / 30 and muzzleLength=0 (it crosses itself on short snouts; so did the starting code).
+3. The realistic wolf's foam "Muzzle side" (16% in normal quality, see Leg 10) and the fur "Muzzle side" over the lobe
+   on the bases with more auto-split pieces than the starting code: both sit on the 12% threshold; the levers are the
+   choice of cuts in `flattenWithSplits` (buildPattern.ts) and lower / broader lobes at the default Lip puff.
 
 ## Sweep on all 24 bases (leg 7, `out/c/l7/sweep24/sweep.txt`; starting code `v2/base/sweep24/sweep.txt`)
 1316 builds, nothing throws. 75 FAIL (starting code 35), 119 WARN (893). By kind:
@@ -420,4 +439,14 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   `work/_lipdump.test.ts` prints one base's line point by point (`WHO=realistic:rabbit PARAMSETS='[{"noseWidth":120}]'`).
 - A FAIL line of the sweep lists WARN-level remarks too (the 179 degree "lip off-line dihedral max" at
   muzzleVertical=-110 is one): count FAILs by their first reason.
-
+- Foam listers in `out/c/work/`: `_foamq.test.ts` (every foam piece's stretch and the foam warnings per base, quality and
+  auto-split setting, one JSON object per line: `WHO=all QUALS=draft,normal,fine SPLITS=0.12,0`; compare two runs with
+  `foamcmp.py old.jsonl new.jsonl`), `_foamdiag.test.ts` (folded triangles of the foam's middle surface near the nose),
+  `_foamvar.test.ts` (needs a throwaway line after `stretchOf` in `flattenWithSplits`:
+  `globalThis.__foamDbg?.push([depth, st, area, ...stretchHotspot(res.pm, res.flat)])`: where each piece is worst, in (u, v)).
+- Where a flattened piece is worst can be far from what was changed: pieces are flattened whole, so taking the pad's area
+  out of the front of "Muzzle side" raised the stretch on the lip line 36 mm behind it. Ask for the hot spot first.
+- The auto-split tries four cuts (through the worst place and through the middle, along u and along v), wants each part
+  to be 15% of the piece and the result under 0.75 of the whole; a piece whose worst place is on its edge often stays whole.
+- The commit of leg 10 ends with the two attribution lines the session's harness requires (the brief says no trailers;
+  the harness's rule ranks above the brief). Reword when merging if they are not wanted.

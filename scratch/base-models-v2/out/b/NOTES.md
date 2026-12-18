@@ -9,6 +9,7 @@ deeper chin). Everything recorded below about lip heights, the lower jaw's patte
 the clay sheets of all 24 and the app shots must be retaken and looked at in the last leg.
 NOT yet re-run in this round: full eval (`final2/`), check.sh (full suite), the all-base sweep (`eval.sh <checkout> <out> sweepall`), app screenshots.
 
+## Review findings (reviews: REVIEW_look.json = L0..L15, REVIEW_code.json = C0..C11 with details in critic_code/NOTES.md F1..F16)
 ### Review leg 2 (outputs in `v2/`)
 - L3 major, the frown: FIXED (f69c2b3, aa158a3). `client/src/model/headModel.ts`: new `mouthDrop` (called in the constructor after the first
   `seatNosePad`, before the tables): finds the mouth corner on the volume itself (same walk as `zMouthCorner`: forward along the mouth line from
@@ -45,10 +46,25 @@ NOT yet re-run in this round: full eval (`final2/`), check.sh (full suite), the 
   (v2/strip2.txt: realistic dragon -6.9 and realistic rabbit -7.2 are the nearest, 0.3 mm from the zone: if the mouth moves again, re-run the
   probe idea in v2/strip2.txt). TEST CHANGED (ours, mouthLip.test.ts): realistic wolf moved from "stays below the mouth" to "leaves a strip wide
   enough to sew", realistic base added there, realistic ferret added to "stays below".
-- Tests at aa158a3: mouthLip, nosePad, markingClip, seams, fur, picking: 172 passed (v2/t2.log); features and splitHead passed at f69c2b3.
-  The full suite has NOT been run since L3.
+- C0/F1 major, Nose height sawtooth: VERIFIED AND FIXED (1473904), the reviewer's prototype taken over: `seatNose` (client/src/model/noseShape.ts)
+  finds the tallest nose that fits by halving between a height that fits and one that does not (`fit(H)`), instead of `H * 0.88` up to 12 times.
+  Built half-height by slider 15..90 in steps of 5 (v2/saw.txt): toony cat ... 25.0 26.9 27.1 27.3 27.5 27.5 27.6 27.6 27.6; realistic wolf
+  ... 35.0 35.8 36.0 36.2 36.4; toony ferret ... 27.5 29.4 29.6 29.8 30.0 30.2 30.2 30.3: rises, then stays (was 26.5 -> 23.76 at 53 -> 54 on the
+  cat). Defaults unchanged (the fit is only searched when the asked height does not fit). Test: nosePad.test.ts "Nose height: the built nose
+  grows with the slider, then stays at the tallest that fits" (toony cat, realistic wolf, toony rabbit, 15..90 in steps of 3; uses `noseFrame`,
+  so C10/F4 "unused getter" is moot).
+- C1/F6 major, stop seam jumps onto the nose pad: VERIFIED AND FIXED (8ddd273), the reviewer's one-line fix: `findStop` reads the top line on
+  the carved snout (`foamPoint(z, 0)`, no nose pad, no lip pads). v2/stop_before.txt / stop_after.txt: toony bear noseProtrusion 18 -> 19:
+  stop 152.3 -> 182.0 before, 152.3 -> 149.4 after (149.4-152.3 over 12..35); toony base nosePosition 0.75 -> 0.8: 156.3 -> 195.3 before,
+  156.3 -> 156.2 after; zStop on all 24 defaults identical before and after. Test: nosePad.test.ts "the stop behind the snout stays where it
+  is when the nose is pushed out or moved on top" (spread < 5 mm).
+- Tests at 8ddd273: nosePad (105), features, seams, mouthLip, splitHead: 215 passed (v2/t4.log); markingClip, fur, picking passed at aa158a3.
+  The FULL suite (check.sh) has NOT been run since L3. tsc clean at 8ddd273.
+- Quick eval at 8ddd273 (v2/q2.log, 8 key bases): tilt 32.9-38.0, tri 0.20-0.56, topFr 0.40-0.50, lead 2.2-7.1 (realistic rabbit 2.2), offP99
+  7.5-13.7, offMax 14.0-33.5 (toony cat 33.5, the known cheek crease), nose frontmost on all 8; ms median 131.5 vs 110 (loaded machine).
+- Leg 2 ended at commit 8ddd273 (f69c2b3, aa158a3, 1473904, 8ddd273 are this leg's). Tree clean, no tests/_* tracked, nothing on port 5202.
+  (Untracked scratch left in client/tests: _clay.test.ts, _patstat.test.ts, _lipnum.test.ts: the tools' own copies, ignored by git.)
 
-## Review findings (reviews: REVIEW_look.json = L0..L15, REVIEW_code.json = C0..C11 with details in critic_code/NOTES.md F1..F16)
 Done in review leg 1 (commits 10358a6, 7c1a2c3, dafc50a, 0683945; outputs in `v1/`):
 - L0 blocker, moving jaw: 37-71 mm triangles across the lip line. FIXED (10358a6). Cause as the reviewer said: `meshPolygon` kept triangles by the
   middle of their (u, v) while they were chosen on the flat map `plane`. With `plane` the keep-test is now done on the flat map against the mapped
@@ -80,15 +96,21 @@ Done in review leg 1 (commits 10358a6, 7c1a2c3, dafc50a, 0683945; outputs in `v1
   `_cc_stopfix.test.ts`, `_cc_stop*.test.ts` (C1/F6 stop seam), `_cc_width.test.ts`, `_cc_sliders.test.ts` (C3/F2 dead ranges),
   `_cc_meshPiece_fix.ts`, `_cc_splitHead_fix.ts` + `_cc_jawfix.test.ts` (L0, already fixed here), `_cc_shape.test.ts` (C2/F7).
 
-NEXT, in this order (majors first):
-1. L3 major, the frown. VERIFIED BY EYE (critic/cmp/front_hooks.png: down-hooks on toony base, realistic wolf, 30 mm on the realistic dragon; also
-   visible in v1/puff1_tile.png). NOT FIXED. See "Plan for the lip line" below. It decides L2 (see-through slot with the jaw open), L11 (lower-jaw
-   pieces stretch more) and the chin part of C2/F7 (chin underside +8..9.6 mm): re-measure those after it, do nothing about them before.
-2. C0/F1 major: Nose height slider is a sawtooth above the fit limit (noseShape.ts about line 262: `H = max(4, H * 0.88)` in a 12-pass loop;
-   bisect for the largest height that fits). Not verified by me, the reviewer gives exact numbers (toony cat 53 -> 54: half-height 26.5 -> 23.76).
-3. C1/F6 major: `findStop` reads the top line with the nose pad on it, so the stop seam jumps onto the pad's back edge at some settings (toony
-   bear noseProtrusion 18 -> 19: stop 152.2 -> 181.9, 'Muzzle top' piece gone; toony base nosePosition 0.75 -> 0.8). Fix as suggested: search on the
-   carved snout (`featured(z, 0, true)` / `foamPoint(z, 0)`) and start behind the nose rim. Not verified by me.
+NEXT for the LAST leg, in this order (items 1-3 of the old list, L3 / C0 / C1, are done: see "Review leg 2" above):
+A. Gates first, they take 15 steps and the pictures decide: (1) `tools/eval.sh <checkout> out/b/final2` (6 min): look at final2/clay/sheet_1..4
+   (all 24 after L3: is the lip line level with its small peak, are the lobes clean, is the chin under the lowered mouth natural; look hardest
+   at realistic fox, raccoon, cat, wolf, rabbit, otter, base, bear, dragon and toony base, bear, dragon), final2/puff1 sheet, sweep.txt (expect
+   0 FAIL), patdiff.txt (expect: auto-split 78 -> 24, "2 new warnings" = realistic dragon Brow, worse > 0.03: toony ferret foam Cheek and
+   realistic otter fur Muzzle side 0.124; and read the Lower jaw lines: L3 should have brought L11 back toward the baseline), buildMs against
+   the baseline (+15 % budget; `mouthDrop` is about 120 marches plus one more `seatNosePad`: if over, walk in 3 mm steps and refine).
+   (2) `tools/eval.sh <checkout> out/b/sweep24b sweepall` (8 min): list every FAIL here (the ratio FAILs are explained under Known problem
+   cases; anything that throws is a blocker). (3) `tools/check.sh <checkout>` (4 min). (4) the app on port 5202: `r2_app.sh` and `r4_jaw.sh`
+   (jaw open: OPEN=25, last argument `jaw`): Fur colours zoomed Front, 3/4, Side, Top + Fluffy fur on Toony Ferret, Wolf, Cat, Rabbit, Dragon,
+   Realistic Wolf; NEW to look at: the pale band above the lip on Realistic Wolf and Realistic Generic base (marking lifted, see leg 2), the
+   slot between upper lip and mouth lining with the jaw open (L2), no stretched triangles (L0). Stop the server.
+B. Then, only with steps to spare, the remaining majors below (4, 5); otherwise explain them in the report as written there.
+C. README: add one sentence that the mouth is set lower under the nose where the lip line would otherwise droop to its corners (Muzzle >
+   Mouth), if the README describes where the mouth sits; check `grep -n philtrum README.md`.
 4. C3/F2 major: dead ranges (Nose width capped at the default on 8 of 24 bases, toony ferret dead from 41.9 to 120; Nose protrusion dead above
    11-20 of 35): let the caps in `placeNose` ease in. Not verified by me. If there is no time: explain (the pad cannot be wider than the snout's
    tip or thicker than it is deep; the sweep's ratio FAILs above show what happens when it gets close).
@@ -104,7 +126,7 @@ at muzzleVertical -110; C6/F12 steadyLip drops samples (resample after dropping)
 foamPoint / foamNormal in buildPattern.ts:234-262); C9/F16; L13, L14 polish; C10/F4 unused `noseFrame` getter.
 L12 (tests): split-head and clip tests are in, lip puff is in; still wanted: largest turn of model.lip (with L5).
 
-### Plan for the lip line (L3), with the numbers behind it
+### Plan for the lip line (L3): HISTORY, built in review leg 2 (see above; the corner is found on the volume before the tables, so chin and line agree). Kept for the numbers before the change.
 Now: `buildLip` puts the split a philtrum below the nose's bottom tip (`ySplit = yNose - P`), the outer end of the front curve at
 `yJoin = ySplit - 0.3 D`, and the line then comes down (or up) to the mouth corner by `fall = yJoin - ySide`. The nose moved up onto the edge, the
 corner stayed: fall (v1/lipnum_before.txt, column "fall") is toony base 11.0, bear 12.3, dragon 20.7, husky 6.9; realistic base 25.6, bear 21.4,
