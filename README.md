@@ -493,6 +493,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
 * The designed head surface is the **outside of the foam** (the fur goes on top of it). Bent foam
   keeps its length along the middle of the wall while the outside stretches and the inside
   squashes, so foam pieces are flattened from a surface half the foam thickness inside the head.
+  Under the nose that surface is the snout itself: the nose is made separately and glued on (the
+  fur has an opening for it), so its pad is not something a foam sheet has to form.
   Cut to the outside size instead, ½" foam would come out about 6 mm bigger all round and the fur
   would be tight. Foam pieces and the PDF name the thickness they were made for.
 * **Bevels.** Foam bends smoothly over long distances but not around a tight fillet or a crease, so
