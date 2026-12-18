@@ -290,6 +290,8 @@ const NOSE_LEAD = 2
  */
 function padProfile(u: number): number {
   const v = 1 - u
+  const n = (globalThis as unknown as { __LIPX?: Record<string, number> }).__LIPX?.n // TEMP-KNOB
+  if (n !== undefined) return (u * Math.pow(v, n)) / ((1 / (n + 1)) * Math.pow(n / (n + 1), n)) // TEMP-KNOB
   return (256 / 27) * u * v * v * v
 }
 /** Along the side of the snout the pads are this fraction of their height in front. */
@@ -427,6 +429,12 @@ export class HeadModel {
   private readonly rTip: number
   /** The foremost point of the snout itself, under the nose: its height and z. The front leans back from it (see LEAN). */
   private apexY = 0
+  /**
+   * The height the upper lip hangs from: the philtrum is measured down from here. It is where a
+   * nose set on the front face of the snout would end, so the mouth stays level with its corners
+   * however far up the corner the nose sits (the real bottom of the nose, where that is lower).
+   */
+  private yLipHang = 0
   private apexZ = 0
   /** Slope of the chin below the lip, on top of that lean. */
   private chinSlope = 0
@@ -547,9 +555,10 @@ export class HeadModel {
     this.rTip = clamp(lerp(6, 0.95 * tipHalf, p.muzzleTipRound), 3, Math.max(3, 0.8 * this.muzLen + 6))
     // The front of the snout carries the nose, the philtrum and the lip's curves; the lower lip
     // and chin are below that, receding, so the lower jaw reaches down far enough near the tip
-    // to leave room for them. `yLow` is the bottom of the nose.
+    // to leave room for them. `yLow` is the bottom of the nose; the lip hangs from there or
+    // from `yLipHang`, whichever is lower.
     const chinFor = (yLow: number, noseHeight: number) => {
-      const lipLow = yLow - p.philtrumLength - p.lipCurve
+      const lipLow = Math.min(yLow, this.yLipHang) - p.philtrumLength - p.lipCurve
       const hhChin = clamp(this.ycTip - (lipLow - 0.4 * noseHeight), 0, 1.1 * this.hm0)
       const hhB = Math.max(this.hm0 * this.taper, hhChin)
       return { hhChin, yRecede: Math.min(this.ycTip, Math.max(lipLow, this.ycTip - 0.8 * hhB)) }
@@ -560,6 +569,7 @@ export class HeadModel {
       const hTop = this.hm0 * lerp(1, this.taper, 0.45)
       const hBot = this.hm0 * this.taper
       const hwTip = this.wm0 * this.taper
+      this.yLipHang = yGuard - Math.min(p.noseHeight / 2, 0.5 * (hTop + hBot)) * (1 + 0.08 * p.noseShape)
       const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
       const cranMuz: Field = (x, y, z) => smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
       // The frame: its normal n leans back from straight ahead by the nose tilt, t runs up the nose.
@@ -636,7 +646,7 @@ export class HeadModel {
         this.apexY = this.ycTip + hTop - rTop - 1
         this.topY1 = Math.min(this.ycTip + 0.1 * hTop, this.apexY - 2)
         this.topY0 = this.topY1 - 0.6 * hBot
-        this.apexZ = this.zTip0 + 0.5 * LEAN * (h2(0.7 * H + p.philtrumLength + p.lipCurve, LEAN_SOFT) - LEAN_SOFT)
+        this.apexZ = this.zTip0 + 0.5 * LEAN * (h2(Math.max(0.7 * H, this.apexY - this.yLipHang) + p.philtrumLength + p.lipCurve, LEAN_SOFT) - LEAN_SOFT)
         // A first guess for the chin, until the nose is placed.
         let chin = chinFor(this.apexY - 0.7 * H, 2 * H)
         this.hhChin = chin.hhChin
@@ -1104,8 +1114,13 @@ export class HeadModel {
     const tMo = THETA_MOUTH
     const N = 72
     const low = this.noseOutline[this.noseOutline.length - 1]
-    const yNose = this.hull(low.z, low.theta)[1]
+    const yNoseLow = this.hull(low.z, low.theta)[1]
+    // The philtrum runs from the bottom of the nose down past `hang` (how far the nose sits above
+    // where the lip hangs from) and then its own length.
+    const yNose = Math.min(yNoseLow, this.yLipHang)
+    const hang = yNoseLow - yNose
     const H = this.nose!.halfH
+    const X = ((globalThis as unknown as { __LIPX?: Record<string, number> }).__LIPX ?? {}) as Record<string, number> // TEMP-KNOB
     // Room below the nose: down to the chin under the front half of the snout.
     let yFloor = Infinity
     for (let k = 0; k <= 24; k++) yFloor = Math.min(yFloor, this.point(lerp(this.zFront - 1, lerp(zMC, this.zFront, 0.5), k / 24), Math.PI)[1])
@@ -1148,7 +1163,7 @@ export class HeadModel {
     const yCorner = this.hull(zMC, tMo)[1]
     const rSide = 0.45 * this.hm0
     // In front the pads are broad: they ease out beside the upper part of the nose.
-    const rFront = Math.max(12, 0.85 * (P + D + 2 * H))
+    const rFront = Math.max(12, (X.r ?? 1) * 0.85 * (hang + P + D + 2 * H) + (X.r0 ?? 0)) // TEMP-KNOB
     const wLow = 8
     const wUp = 6
     const shape: LipShape = {
@@ -1167,7 +1182,7 @@ export class HeadModel {
       zPadA: zMC,
       zPadB: zEnd,
       zFade: zEnd,
-      xPhil: Math.max(xLobe, 0.6 * xJoin),
+      xPhil: (X.ph ?? 1) * Math.max(xLobe, 0.6 * xJoin), // TEMP-KNOB
       tuck: 0,
       wLow,
       wUp,
@@ -1386,7 +1401,8 @@ export class HeadModel {
     // lobe needs about 13-19% stretch at that height, so the pattern cuts such a piece in two;
     // puffier pads need more. Narrow lips (short curves on a slim snout) get lower pads, which
     // would otherwise be too curved across for the fur.
-    let amp = p.lipPuff * 10 * Math.min(1, xEnd / 25)
+    let amp = p.lipPuff * (X.a ?? 10) * Math.min(1, xEnd / 25) // TEMP-KNOB
+    ;(this as unknown as { dbgLip: unknown }).dbgLip = { hang, P, D, yJoin, yCorner, yLobe: ySplit - D, xJoin, xLobe, xEnd, rFront, rSide, room, amp0: amp } // TEMP-KNOB
     let x1 = 0
     let y0 = Infinity
     let y1 = -Infinity
@@ -1422,8 +1438,9 @@ export class HeadModel {
       amp = Math.min(amp, Math.max(0, PAD_ROOM * most))
     }
     shape.amp = amp
-    shape.tuck = 0.6 + 0.12 * amp
-    this.lipShape = amp > 0.05 ? shape : null
+    shape.tuck = (X.t ?? 1) * (0.6 + 0.12 * amp) // TEMP-KNOB
+    // The crease stays when there are no pads to speak of.
+    this.lipShape = shape
     return { params, frontStart, lobe }
   }
 
