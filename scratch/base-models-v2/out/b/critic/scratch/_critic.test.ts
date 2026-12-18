@@ -664,6 +664,8 @@ it.runIf(!!process.env.SWEEP)('sweep', () => {
         }
         // paint vs bulge on the viewport mesh's vertices
         let bare = 0, bareN = 0, flat = 0, paintN = 0, maxT = 0
+        let padMax = 0, tuckMin = 0
+        const ml = model as unknown as { lipDisp(q: V3): number }
         for (let i = 0; i < nV; i++) {
           const v = am.uv[i * 2 + 1]
           if (v > 0.5) continue
@@ -671,9 +673,10 @@ it.runIf(!!process.env.SWEEP)('sweep', () => {
           const b = mm.hull(z, Math.abs(th))
           const T = mm.noseLift(Math.abs(b[0]), b[1], b[2], false) + mm.noseLift(Math.abs(b[0]), b[1], b[2], true)
           if (isNose[i]) { paintN++; if (T < 0.05) flat++; maxT = Math.max(maxT, T) }
+          if (!isNose[i]) { const dl = ml.lipDisp([Math.abs(b[0]), b[1], b[2]]); if (dl > padMax) padMax = dl; if (dl < tuckMin) tuckMin = dl }
           else if (T > 0.3) { bareN++; bare = Math.max(bare, T) }
         }
-        Object.assign(row.m, { polys, rings, flips, poleMm: +poleMm.toFixed(1), minAng: +minAng.toFixed(0), bareMm: +bare.toFixed(2), bareN, flatFrac: +(flat / Math.max(1, paintN)).toFixed(3), paintN, maxT: +maxT.toFixed(1), frontNose: met.frontmostIsNose, ratio: +(met.noseAreaMm2 / Math.max(1, met.noseWidthSeen * met.noseHeightSeen)).toFixed(2), lipMax: met.lipDihedralDeg.max })
+        Object.assign(row.m, { padMax: +padMax.toFixed(1), tuckMin: +tuckMin.toFixed(1), polys, rings, flips, poleMm: +poleMm.toFixed(1), minAng: +minAng.toFixed(0), bareMm: +bare.toFixed(2), bareN, flatFrac: +(flat / Math.max(1, paintN)).toFixed(3), paintN, maxT: +maxT.toFixed(1), frontNose: met.frontmostIsNose, ratio: +(met.noseAreaMm2 / Math.max(1, met.noseWidthSeen * met.noseHeightSeen)).toFixed(2), lipMax: met.lipDihedralDeg.max })
         if (polys !== 1 || rings !== 1) fail(`nose region is ${polys} polygons / ${rings} rings`)
         if (flips > 0) warn(`nose outline theta not monotonic (${flips} flips)`)
         if (poleMm < 3) warn(`front pole only ${poleMm.toFixed(1)} mm inside the nose outline`)

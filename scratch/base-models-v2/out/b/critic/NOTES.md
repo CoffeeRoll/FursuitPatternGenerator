@@ -30,3 +30,10 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
   Cheek 0.086->0.116, realistic cat Head top strip White muzzle 0.076->0.111. Back of head (fur) toony base 0.089->0.117,
   toony otter 0.095->0.111 (far from the change: claimed re-sampling noise). All under the 15 % warning.
 - check.sh started in background -> critic/check.log
+- check.sh DONE: tsc clean (exit 0), lint 15 warnings / 0 errors, build OK, tests 27 files / 530 passed (critic/check.log).
+- Lip pad height constants: baseline amp = lipPuff*10*min(1,xEnd/25) (5 mm default, 10 max); new amp = lipPuff*6.4*min(1,xEnd/40)
+  times size^2 (room to nose) -> pads at most 64 % of before; to measure (padMax in my combo sweep).
+- params.ts: noseShape label still 'Triangle <-> round' with 0 = round, 1 = triangle (inherited), now next to 'Front <-> top' (0 = front).
+- Scratch tool: critic/scratch/_critic.test.ts (copy of tools/_clay.test.ts; SWEEP=1 COMBOS=/abs/combos.json runs each combo on each
+  WHO base and adds: polys/rings, theta flips, poleMm, minAng (cusp), bareMm/bareN (bulge outside paint), flatFrac (paint w/o bulge),
+  padMax/tuckMin (lip pad mm)). Copied to wt/b/client/tests/_critic.test.ts (untracked scratch). combos: scratch/combos_break.json (71).
