@@ -571,21 +571,25 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
         next.push(r)
         continue
       }
-      // Fold slivers of the remaining base colour into the marking. The clipping library can give up
-      // on edges that nearly coincide (a sliver along the marking's own edge is exactly that): then
-      // the slivers go in one at a time and one it cannot merge is left out, instead of the whole
-      // head failing to build.
+      // Fold slivers of the remaining base colour into the marking. Where nothing but slivers is
+      // left the marking simply takes the whole region: no clipping, so both sides of the head
+      // get the same shape and stay a mirrored pair. (Merging a sliver that runs along the
+      // marking's own edge is the one thing the clipping library can choke on, and it takes
+      // seconds to give up: on the toony bear it did so on one side only.) Otherwise the slivers
+      // are merged; if that fails the marking is the region less what stays in the base colour,
+      // and if that fails too the slivers are left out: they are smaller than anything that is
+      // cut or painted.
       let markGeom = big
-      if (rest.small.length) {
+      if (!rest.big.length) {
+        markGeom = r.geom
+      } else if (rest.small.length) {
         try {
           markGeom = polygonClipping.union(big, rest.small)
         } catch {
-          for (const sliver of rest.small) {
-            try {
-              markGeom = polygonClipping.union(markGeom, [sliver])
-            } catch {
-              // left out: smaller than anything that is cut or painted
-            }
+          try {
+            markGeom = polygonClipping.difference(r.geom, rest.big)
+          } catch {
+            markGeom = big
           }
         }
       }
