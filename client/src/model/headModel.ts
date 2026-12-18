@@ -298,7 +298,7 @@ const NOSE_FILLET = 0.14
 /** The most a nose stands off the snout, as a share of its smaller half-size: beyond that it would be a ball on a stalk. */
 const NOSE_LIFT_MAX = 0.65
 /** How much thinner the pad of the nose is at its rim than at its middle. */
-const NOSE_CROWN = 0.3
+const NOSE_CROWN = 0.6
 /** The furthest the snout may have fallen away at the nose's widest, as a share of the half width, before the nose is narrowed to fit. */
 const NOSE_WRAP = 0.4
 /** The steepest the front of the snout leans back under the nose (rise over run): about 27 degrees. */
