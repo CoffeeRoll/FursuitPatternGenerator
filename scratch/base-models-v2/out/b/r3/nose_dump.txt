@@ -1,0 +1,124 @@
+plan tri -0.000 0.271 0.407 0.517 0.556
+plan shape 0.3: points 97 widest at y 0.37 largest turn 5.6
+plan shape 0.6: points 97 widest at y 0.46 largest turn 8.3
+plan shape 1: points 97 widest at y 0.51 largest turn 15.6
+stats toony base: tilt 36.1 top 0.45 lead 6.6
+stats toony bear: tilt 36.1 top 0.47 lead 7.2
+stats toony cat: tilt 36.7 top 0.49 lead 3.2
+stats toony deer: tilt 32.9 top 0.41 lead 7.7
+stats toony dragon: tilt 36.7 top 0.51 lead 2.9
+stats toony ferret: tilt 32.9 top 0.40 lead 5.5
+stats toony fox: tilt 35.9 top 0.43 lead 7.0
+stats toony husky: tilt 36.2 top 0.45 lead 6.6
+stats toony otter: tilt 35.9 top 0.48 lead 6.6
+stats toony rabbit: tilt 36.9 top 0.49 lead 3.0
+stats toony raccoon: tilt 36.3 top 0.44 lead 6.7
+stats toony wolf: tilt 35.8 top 0.44 lead 7.2
+stats realistic base: tilt 37.1 top 0.46 lead 6.6
+stats realistic bear: tilt 36.3 top 0.48 lead 7.0
+stats realistic cat: tilt 35.7 top 0.48 lead 2.9
+stats realistic deer: tilt 33.0 top 0.41 lead 7.5
+stats realistic dragon: tilt 36.8 top 0.51 lead 2.8
+stats realistic ferret: tilt 34.4 top 0.41 lead 5.3
+stats realistic fox: tilt 36.8 top 0.44 lead 7.6
+stats realistic husky: tilt 37.2 top 0.46 lead 6.2
+stats realistic otter: tilt 36.3 top 0.48 lead 6.2
+stats realistic rabbit: tilt 35.0 top 0.48 lead 2.3
+stats realistic raccoon: tilt 36.8 top 0.44 lead 7.1
+stats realistic wolf: tilt 35.4 top 0.45 lead 7.5
+rim toony base: pole 21.5 thick 8.7 (protrusion 12) bare 0.00 inside 0.86 outside 1.05
+rim toony bear: pole 23.1 thick 8.6 (protrusion 12) bare 0.00 inside 0.90 outside 1.05
+rim toony cat: pole 11.6 thick 5.1 (protrusion 6) bare 0.00 inside 0.87 outside 1.12
+rim toony deer: pole 20.9 thick 8.5 (protrusion 12) bare 0.00 inside 0.89 outside 1.06
+rim toony dragon: pole 10.8 thick 3.8 (protrusion 4) bare 0.00 inside 0.86 outside 1.11
+rim toony ferret: pole 16.0 thick 7.5 (protrusion 10) bare 0.00 inside 0.87 outside 1.06
+rim toony fox: pole 18.3 thick 8.7 (protrusion 12) bare 0.00 inside 0.85 outside 1.06
+rim toony husky: pole 21.0 thick 8.7 (protrusion 12) bare 0.00 inside 0.86 outside 1.05
+rim toony otter: pole 20.1 thick 8.6 (protrusion 12) bare 0.00 inside 0.85 outside 1.09
+rim toony rabbit: pole 9.6 thick 4.5 (protrusion 5) bare 0.00 inside 0.87 outside 1.15
+rim toony raccoon: pole 18.0 thick 8.6 (protrusion 12) bare 0.00 inside 0.84 outside 1.07
+rim toony wolf: pole 21.6 thick 8.7 (protrusion 12) bare 0.00 inside 0.88 outside 1.04
+rim realistic base: pole 20.4 thick 8.7 (protrusion 12) bare 0.00 inside 0.84 outside 1.06
+rim realistic bear: pole 21.6 thick 8.6 (protrusion 12) bare 0.00 inside 0.89 outside 1.06
+rim realistic cat: pole 10.2 thick 5.1 (protrusion 6) bare 0.00 inside 0.86 outside 1.19
+rim realistic deer: pole 19.8 thick 8.5 (protrusion 12) bare 0.00 inside 0.87 outside 1.06
+rim realistic dragon: pole 10.1 thick 3.8 (protrusion 4) bare 0.05 inside 0.84 outside 1.16
+rim realistic ferret: pole 15.2 thick 7.5 (protrusion 10) bare 0.00 inside 0.85 outside 1.06
+rim realistic fox: pole 17.9 thick 8.6 (protrusion 12) bare 0.00 inside 0.82 outside 1.07
+rim realistic husky: pole 19.1 thick 8.7 (protrusion 12) bare 0.00 inside 0.84 outside 1.06
+rim realistic otter: pole 18.8 thick 8.6 (protrusion 12) bare 0.00 inside 0.83 outside 1.11
+rim realistic rabbit: pole 8.1 thick 4.5 (protrusion 5) bare 0.00 inside 0.83 outside 1.22
+rim realistic raccoon: pole 17.9 thick 8.6 (protrusion 12) bare 0.00 inside 0.81 outside 1.08
+rim realistic wolf: pole 20.9 thick 8.7 (protrusion 12) bare 0.00 inside 0.87 outside 1.04
+position toony wolf: 1.2 35.8 54.1
+position toony ferret: 0.4 32.9 52.4
+position realistic cat: -1.0 35.7 54.2
+extreme toony ferret {"noseWidth":20}: pole 10.1 inside 0.85 outside 1.12 thick 7.5
+extreme toony ferret {"noseWidth":120}: pole 16.0 inside 0.87 outside 1.06 thick 7.5
+extreme toony ferret {"noseHeight":15}: pole 11.2 inside 0.84 outside 1.10 thick 5.9
+extreme toony ferret {"noseHeight":90}: pole 19.8 inside 0.90 outside 1.06 thick 7.5
+extreme toony ferret {"noseProtrusion":0}: pole 10.1 inside 0.93 outside 1.05 thick 1.5
+extreme toony ferret {"noseProtrusion":35}: pole 19.8 inside 0.83 outside 1.06 thick 11.5
+extreme toony ferret {"noseShape":0}: pole 19.3 inside 0.89 outside 1.07 thick 7.3
+extreme toony ferret {"noseShape":1}: pole 13.9 inside 0.88 outside 1.05 thick 7.5
+extreme toony ferret {"nosePosition":0}: pole 12.9 inside 0.84 outside 1.11 thick 7.1
+extreme toony ferret {"nosePosition":1}: pole 11.9 inside 0.94 outside 1.05 thick 7.4
+extreme realistic wolf {"noseWidth":20}: pole 9.4 inside 0.81 outside 1.10 thick 7.5
+extreme realistic wolf {"noseWidth":120}: pole 20.9 inside 0.87 outside 1.04 thick 8.7
+extreme realistic wolf {"noseHeight":15}: pole 11.2 inside 0.84 outside 1.09 thick 6.0
+extreme realistic wolf {"noseHeight":90}: pole 21.4 inside 0.89 outside 1.04 thick 8.7
+extreme realistic wolf {"noseProtrusion":0}: pole 15.3 inside 0.92 outside 1.04 thick 1.5
+extreme realistic wolf {"noseProtrusion":35}: pole 24.6 inside 0.84 outside 1.05 thick 13.4
+extreme realistic wolf {"noseShape":0}: pole 24.4 inside 0.89 outside 1.05 thick 8.5
+extreme realistic wolf {"noseShape":1}: pole 20.2 inside 0.87 outside 1.04 thick 8.7
+extreme realistic wolf {"nosePosition":0}: pole 16.3 inside 0.89 outside 1.06 thick 8.2
+extreme realistic wolf {"nosePosition":1}: pole 11.7 inside 0.96 outside 1.03 thick 8.6
+extreme toony rabbit {"noseWidth":20}: pole 7.5 inside 0.87 outside 1.18 thick 4.5
+extreme toony rabbit {"noseWidth":120}: pole 13.4 inside 0.87 outside 1.07 thick 4.5
+extreme toony rabbit {"noseHeight":15}: pole 9.1 inside 0.84 outside 1.15 thick 4.5
+extreme toony rabbit {"noseHeight":90}: pole 8.6 inside 0.91 outside 1.07 thick 4.5
+extreme toony rabbit {"noseProtrusion":0}: pole 7.4 inside 0.91 outside 1.11 thick 1.5
+extreme toony rabbit {"noseProtrusion":35}: pole 12.4 inside 0.77 outside 1.16 thick 8.2
+extreme toony rabbit {"noseShape":0}: pole 12.5 inside 0.87 outside 1.12 thick 4.4
+extreme toony rabbit {"noseShape":1}: pole 8.9 inside 0.89 outside 1.15 thick 4.5
+extreme toony rabbit {"nosePosition":0}: pole 8.9 inside 0.80 outside 1.35 thick 4.2
+extreme toony rabbit {"nosePosition":1}: pole 6.4 inside 0.95 outside 1.09 thick 4.5
+extreme realistic dragon {"noseWidth":20}: pole 8.8 inside 0.82 outside 1.16 thick 3.8
+extreme realistic dragon {"noseWidth":120}: pole 10.1 inside 0.87 outside 1.08 thick 3.8
+extreme realistic dragon {"noseHeight":15}: pole 8.8 inside 0.83 outside 1.19 thick 3.8
+extreme realistic dragon {"noseHeight":90}: pole 16.7 inside 0.92 outside 1.04 thick 3.9
+extreme realistic dragon {"noseProtrusion":0}: pole 7.0 inside 0.89 outside 1.16 thick 1.5
+extreme realistic dragon {"noseProtrusion":35}: pole 14.1 inside 0.78 outside 1.16 thick 7.3
+extreme realistic dragon {"noseShape":0}: pole 9.9 inside 0.85 outside 1.14 thick 3.8
+extreme realistic dragon {"noseShape":1}: pole 9.6 inside 0.85 outside 1.16 thick 3.9
+extreme realistic dragon {"nosePosition":0}: pole 10.1 inside 0.85 outside 1.20 thick 3.6
+extreme realistic dragon {"nosePosition":1}: pole 8.9 inside 0.92 outside 1.14 thick 3.8
+lips toony base: p99 12.4 max 22.6
+lips toony bear: p99 11.7 max 21.6
+lips toony cat: p99 13.4 max 33.5
+lips toony deer: p99 12.9 max 19.5
+lips toony dragon: p99 7.6 max 18.7
+lips toony ferret: p99 11.8 max 30.9
+lips toony fox: p99 11.3 max 16.7
+lips toony husky: p99 11.9 max 20.1
+lips toony otter: p99 10.1 max 21.4
+lips toony rabbit: p99 10.6 max 25.5
+lips toony raccoon: p99 11.7 max 21.6
+lips toony wolf: p99 11.5 max 16.4
+lips realistic base: p99 12.4 max 21.1
+lips realistic bear: p99 10.4 max 14.2
+lips realistic cat: p99 8.1 max 16.6
+lips realistic deer: p99 12.8 max 19.1
+lips realistic dragon: p99 6.8 max 15.7
+lips realistic ferret: p99 10.2 max 23.4
+lips realistic fox: p99 11.7 max 16.0
+lips realistic husky: p99 11.9 max 18.9
+lips realistic otter: p99 11.2 max 21.5
+lips realistic rabbit: p99 8.2 max 12.5
+lips realistic raccoon: p99 12.3 max 18.0
+lips realistic wolf: p99 12.1 max 16.2
+puff1 toony ferret: p99 12.7 max 30.9
+puff1 toony wolf: p99 11.2 max 17.3
+puff1 realistic cat: p99 8.6 max 17.3
+puff1 realistic fox: p99 11.5 max 18.0
+foam: puffed 2.10 flat 0.000 nose 7.5
