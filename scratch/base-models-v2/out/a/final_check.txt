@@ -8,14 +8,5 @@ src/components/Viewport.tsx:90:3: warning react(immutability): This value cannot
 == build
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 768ms
+✓ built in 635ms
 == tests (about 3 minutes)
-
- RUN  v5.1.2 /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client
-
-
- Test Files  26 passed (26)
-      Tests  441 passed (441)
-   Start at  02:36:46
-   Duration  178.14s (tests 97%, import 3%)
-

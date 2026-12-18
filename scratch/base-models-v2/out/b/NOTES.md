@@ -1,8 +1,10 @@
 # Attempt B notes (the relay's memory; edit in place, keep it short and true)
 
-Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. Last commit: 8027a24 (leg 3). Tree clean, tsc clean, dev server stopped.
+Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. Last commit: 103e36d (leg 4). Tree clean, tsc clean, dev server stopped.
 All paths below are under `/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/` unless they start with `client/`.
-The last change of SHAPE is still beeafe5: leg 3 changed a marking's outline, tests, README and guide text only.
+STATE: FINISHED at 103e36d. Full eval (`final/`, log final.log) and check.sh (final_check.log) were run on 103e36d and are clean (details under "Done and verified", leg 4).
+The last change of SHAPE is still beeafe5: legs 3 and 4 changed a marking's outline, the moving-jaw render mesh, tests, README and guide text only
+(the four clay sheets of `final/clay` are byte-identical to `r2full/clay`, the ones looked at in leg 2; all nose metrics identical).
 
 ## Design (maker-built nose piece)
 - Nose = a pad with its own outline, seated on the snout's top front corner.
@@ -21,6 +23,14 @@ The last change of SHAPE is still beeafe5: leg 3 changed a marking's outline, te
   half-cosine rise, roll angle 50 deg (LIP_ROLL_ANGLE), pad height x min(1, xEnd/40) (LIP_FULL_WIDTH). `steadyLip` drops back-stepping samples.
 - Mesh: `headMeshRows` (rows twice as dense to 85 mm from the front, easing to 110).
 - Foam: `foamPoint` = the carved snout (`featured(z, th, true)`: no nose, no lip pads). Whisker pads end at the face (`rzBack`).
+- Moving jaw (leg 4), `client/src/render/splitHead.ts`: with a moving jaw the head is drawn from two meshes of its own (head without
+  jaw, jaw), triangulated region by region with `meshPolygon`, not on the viewport grid. Now: the front (`fineFrontEdge`: 50 mm back
+  from the front, or 8 mm behind the nose / the front curve of the lips where they reach further, at most 110) is meshed at 2 mm
+  (edges 1.5), the rest at 5 mm as before (edges 1.5 too, so the two parts meet point for point: 0 gap on all 24); the front's
+  triangles are chosen on `frontPlane`, a flat map around the front pole (rings -> circles, spaced so small squares stay square),
+  handed to `meshPolygon` as the new option `plane` (nobody else passes it: patterns and the printed base are bit-for-bit unchanged);
+  `poleNormals`: normals within 8 mm of the pole from four points around the vertex; `fanPole`: every triangle at the pole gets its
+  own copy of the pole vertex with the texture coordinate of its own direction.
 - Markings (leg 3): `edgeClearOfLip` in `client/src/model/regions.ts`, used by the 'lowerFace' marking. Where the marking
   comes up to the mouth (its edge on average less than 4 mm below the lip line along the snout's side; eased in between
   8 and 4, LIP_STRIP_BELOW), the edge is lifted to leave a strip of at least LIP_STRIP = 7 mm of marked fur above the
@@ -34,7 +44,8 @@ The last change of SHAPE is still beeafe5: leg 3 changed a marking's outline, te
 corrected for slope, eye bed clear of nose | e6cfab3 lips and patterns (gentler roll, foam cut to the carved snout,
 whisker pads end at the face, denser rows) | 2aecdcb nose outline with a cap | beeafe5 tilt eases past the corner |
 8839e37 lower-face markings keep a strip of upper lip (+ 8 tests in mouthLip.test.ts) | acd47e0 tests/nosePad.test.ts,
-README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly untouched).
+README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly untouched) |
+92b592d moving-jaw mesh: fine front, flat map, pole normals, tests/splitHead.test.ts | 103e36d pole vertex per triangle (texture).
 
 ## Done and verified
 - Leg 1: capped shield kept (plan triangularity 0.41 at shape 0.6, 0.46 at 0.725, 0.52 at 0.85, 0.56 at 1, 0.27 at
@@ -81,24 +92,38 @@ README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly
   514 tests passed. After it only README text and the one-number threshold change 8027a24 (tsc + mouthLip + nosePad
   tests re-run: 114 passed).
 
-## Left, in order
-1. "Back of head" FUR piece stretches more on several bases although the foam piece under it is unchanged (so the head's
-   shape there is unchanged): toony base 0.089 -> 0.117, toony otter 0.095 -> 0.111 (same area, 30283 -> 30337 mm2),
-   realistic otter one piece at 0.137 where the baseline auto-split it in two (0.137 is under the 15 % warning; these
-   are the "(worse)" lines of patdiff.txt for those bases). Not diagnosed. It is NOT the viewport mesh rows: the
-   pattern code uses neither `headMeshRows` nor `buildHeadMesh` (grep at the end of this file). Most likely the same
-   kind of noise as the dragon's brow: the largest stretch of a big piece moves when its outline is re-sampled, and
-   every outline is re-sampled because v (arc length from the front pole) shifted with the new front of the head
-   (realistic fox zFront 284.6 -> 279.0); the realistic otter's piece is just under the auto-split threshold now and
-   was just over it before. To confirm in a few steps: find where `buildPattern.ts` decides to auto-split and what
-   mesh it flattens (grep "split" and "maxStretch"), and run one base (`OUT=<file> WHO=realistic:otter JAW=0 npx
-   vitest run tests/_patstat.test.ts`, 3 s). If it is noise, say so in the report with these numbers; do not chase it.
-2. Toony cat with the moving jaw open (app2/jaw/Toony_Cat_Front.png): the nose shows light streaks and the lower
-   edge of the upper lip looks scalloped; the wolf is clean. Take one DSF=2 shot and compare with the same view of the
-   baseline app (2dead80) before deciding whether it is ours.
-3. Full eval + check.sh on the final commit, then the report. Re-read patdiff.txt (expected: 0 new warnings now).
-   If no code that changes shape is touched, the clay and app looks above still stand (items 1 and 3 of the definition
-   of finished); if item 1 changes the viewport mesh, re-take the app set with r2_app.sh.
+- Leg 4, "Back of head" fur piece (old item 1): it is noise, closed. Same code, nosePosition 0.5 -> 0.52 (cannot change the back of the
+  head): toony base 0.117 -> 0.095 (baseline 0.089), toony otter 0.111 -> 0.095 (baseline 0.095), realistic otter 0.137 -> 0.110, and the
+  piece's area moves too (32140 -> 31866 mm2) while the foam piece under it stays (28864, 0.090). The largest stretch of this big piece
+  moves +-0.02..0.03 whenever its outline is re-sampled (r4/pat_noise_a.json, r4/pat_noise_b.json).
+- Leg 4, moving jaw (old item 2): it was ours, fixed (92b592d + 103e36d). Cause: the jaw-mode meshes had 5 mm triangles, long slivers
+  fanning out from the front pole, and one shared pole vertex; the baseline's round button nose hid that, the pad with its rim does not.
+  Measured on the head-without-jaw mesh (probe_jawmesh_r4, angle between a triangle and the normals it is shaded with, on the nose):
+  toony cat median 18.0 -> 7.5, p90 39.9 -> 15.5; wolf 10.2 -> 3.9, 25.5 -> 9.7; realistic rabbit 27.0 -> 12.9, 45.3 -> 20.9; realistic
+  otter 16.4 -> 8.8, 39.5 -> 25.3; nose triangles 62-394 -> 246-2418, their longest edge p95 10-16 mm -> 3.0-3.9 (realistic cat 4.3, otter
+  5.4); triangles facing away from their normals 2-6 on five of seven bases measured -> 0 on all 24; lip zone median 6-14 -> 2.6-6.5.
+  All 24 bases: r4/jawmesh_all2.txt (before, 7 bases: r4/jawmesh_old.txt). Build of the two meshes: 85-160 ms -> 130-260 ms (machine
+  shared, noisy; it runs after the regions settle, not on every drag frame).
+  Looked at in the app at 103e36d (script r4_jaw.sh, shots in app5/): Fur colours, jaw open 18 deg, toony cat and wolf (Front, 3/4,
+  Side), realistic otter and rabbit (Front, 3/4); Fluffy fur toony cat. r4/cat_jaw_before_after.png (before | after: streaks and
+  scalloped lip edge gone), r4/jaw_after_sheet.png (six crops, all clean, no line where the fine front meets the rest),
+  r4/cat_nose_fan_cmp.png (fluffy: dark triangle at the pole before 103e36d | gone after | colours view). No console errors.
+- Leg 4, tests: `client/tests/splitHead.test.ts` (16 tests on toony cat, toony wolf, realistic otter, realistic rabbit: nose made of
+  > 200 triangles with edges p95 < 6 mm, normals within 15 deg median / 27 deg p90 of the triangles, none facing away; one normal at the
+  pole; pole triangles span < 0.35 of the texture; fine front and rest meet within 0.001 mm). No existing test changed.
+- Leg 4, FINAL at 103e36d: eval.sh (`final/`): sweep 440 builds, 1 FAIL (realistic bear muzzleWidth=60, explained below), 51 WARN
+  (baseline 13 FAIL, 292 WARN); patterns: auto-split pieces over all bases 78 -> 24, never more on any base; "2 new warnings" = realistic
+  dragon Brow (fur) 19 % with and without jaw, the same piece that warned at 16 % in the baseline (explained below); metrics identical
+  to leg 2 (tilt 32.8-37.2, tri 0.20-0.57 median 0.415, topFr 0.40-0.51, lead 2.3-7.7, offP99 6.8-13.7, offMax 12.5-33.5).
+  Build time median over the 24 bases: 114.5 (leg 2), 117.5 and 124.5 ms (two runs in leg 4, same model code, machine shared) against
+  107 baseline: +7..+16 %. check.sh: tsc clean, lint 15 warnings 0 errors, build OK, 27 files / 530 tests passed.
+  Stale probe files moved out of `client/tests` to `probe_stash/` (they were never tracked).
+
+## Left
+Nothing that the definition of finished asks for. If someone has steps to spare, in this order:
+1. Look at `final/curv/sheet_1.png` and `final/puff1/sheet_1.png` (curvature of the true surface and lip puff at maximum, 8 key
+   bases). Nobody has looked at them by eye; the numbers and the tests cover them (lip folds with lipPuff 1: p99 < 16, max < 25 / 36).
+2. Realistic otter and realistic cat with a moving jaw: nose triangles 3.4 / 2.8 mm instead of 2.2 (see known problem cases).
 
 ## Pattern differences that stay, with their reason (for the report)
 - Lower jaw more stretched (toony otter foam 0.018 -> 0.097, realistic rabbit foam 0.013 -> 0.096, realistic otter
@@ -149,6 +174,13 @@ README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly
 - A lower-face marking whose edge is on average 4-8 mm below the mouth is in the eased zone of `edgeClearOfLip`
   and can still leave a narrow strip (as any marking edge near a seam could before). No preset is in that zone.
 
+- Moving jaw, realistic otter (and less so realistic cat, bear): the nose's triangles are 3.4 mm (2.8, 2.7) instead of 2.2, because
+  `meshPolygon` spaces its rows by the region's typical length per unit v, and beside the pole of a wide flat snout a unit of v is
+  longer. Still twice as fine as before and it looks clean (r4/jaw_after_sheet.png, bottom left). A fix would be rows spaced by the
+  local length per unit v in `meshPolygon` (only when `plane` is given, to leave patterns alone).
+- Fluffy fur at the front pole: a faint diamond (moving jaw) or a few specks (regular mesh, older than this work) where the top row
+  of the fur mask is read; r4/cat_nose_fan_cmp.png.
+
 ## Lessons and tools
 - The lip line is higher at the front than in the baseline by as much as the nose's bottom tip rose (12 mm on the
   realistic fox). Anything defined against the old mouth height (markings, the lower jaw's size) shifts with it.
@@ -174,6 +206,17 @@ README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly
 - The eye bed once pulled the nose's top corners in by 14 mm: anything that displaces the surface near the nose must
   end short of its rim.
 - vitest swallows console.log: write probe output to a file.
+- Moving-jaw mesh probes (copy into `client/tests/` under a `_` name): `probe_jawmesh_r4.test.ts` -> `_jawmesh.test.ts`:
+  `COMPACT=1 OUT=<file> WHO=toony:cat,...` one line per base (vertices, ms, triangles facing away, nose and lip statistics, seam gap).
+  `probe_jawtime_r4` / `probe_jawplane_r4` time the parts and try other flat maps; they need `frontPlane` exported and a recorder in
+  the catch of `constrainedTriangles` (neither is in the code now).
+- `constrainedTriangles` falls back to a much slower triangulator when Constrainautor throws, silently (430-700 ms instead of
+  40-80). It threw "Infinite loop: no further intersect after non-convex" when the centre-line points of the flat map were not
+  exactly in line (sin(pi) is 1.2e-16, not 0): keep edge points that should be collinear exactly collinear.
+- The front pole is one point on the head but the whole top edge of the texture: a mesh that shares one pole vertex smears the
+  paint and the fur mask across the triangles around it (light streaks on the nose, a dark triangle of fur).
+- The surface normal at the front pole points straight ahead (it is the frontmost point of the field, nose core included), even though
+  the nose as a whole is tilted 33-37 deg.
 - Who uses the viewport mesh and its rows (grep at the end of leg 3; note: nothing under src/pattern):
   src/hooks/useHeadScene.ts:44:  return { key, model, head: buildHeadMesh(model) }
   src/render/headGeometry.ts:56: * (see `headMeshRows`). Column nu duplicates column 0 so the texture can wrap; normals are
