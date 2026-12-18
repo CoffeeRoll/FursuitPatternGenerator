@@ -1,46 +1,99 @@
 # Attempt B notes (the relay's memory; edit in place, keep it short and true)
 
 Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. All paths below are under `/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/` unless they start with `client/`.
-STATE: REVIEW ROUND in progress (two reviewers found faults in the build that was "finished" at 103e36d; this round fixes them in at most 3 legs).
-See "Review findings" right below for what is fixed and what is next. Everything from "Design" down describes the build at 103e36d and is still true unless
-"Review findings" says otherwise. The last change of SHAPE is still beeafe5 (review leg 1 changed the moving-jaw mesh and marking clipping only).
+STATE: REVIEW ROUND in progress, review leg 1 of at most 3 done. Last commit 0683945. Tree clean, tsc clean, dev server not running.
+Two reviewers found faults in the build that was "finished" at 103e36d; "Review findings" right below says what is fixed and what is next, in order.
+Everything from "Design" down describes the build at 103e36d and is still true unless "Review findings" says otherwise.
+The default shape of all 24 bases is still that of beeafe5 (review leg 1 changed the moving-jaw mesh, marking clipping, and the lip pads above Lip puff 0.5 only).
+(Checked at the end of review leg 1: nothing listens on port 5202.)
+NOT yet re-run in this round: full eval (`final2/`), check.sh, the all-base sweep (`eval.sh <checkout> <out> sweepall`), app screenshots.
 
 ## Review findings (reviews: REVIEW_look.json = L0..L15, REVIEW_code.json = C0..C11 with details in critic_code/NOTES.md F1..F16)
-Review leg 1 (commits 10358a6, 7c1a2c3, dafc50a; tree clean, tsc clean; outputs in `v1/`):
-- L0 blocker, moving jaw: 37-71 mm triangles across the lip line. FIXED (10358a6). Verified cause as the reviewer said: `meshPolygon` kept triangles by
-  the middle of their (u, v) while they were chosen on the flat map `plane`. Now with `plane` the keep-test is done on the flat map against the mapped
-  boundary rings (`client/src/pattern/meshPiece.ts`; without `plane` nothing changes: patterns bit-for-bit as before). Measured with the reviewer's probe
-  (v1/jawmesh_fix.json): jaw above the lip line 0 mm2 on all 24 (was up to 1451), longest edge at the front 3.2-10.5 mm jaw / 3.8-12.7 head
-  (baseline 4-11.5 / 14-21). Test added: splitHead.test.ts "the meshes keep to their side of the lip line (all 24 bases)" (fine-front edges <= 8 mm,
-  < 20 mm2 on the wrong side). Not yet looked at in the app with the jaw open (do it with the other app shots at the end).
-- L1 blocker, part 1, the throw on toony bear at Chin recede 0.98 / 1: FIXED (7c1a2c3). It was `polygonClipping.union(big, rest.small)` in the marking
-  loop of `buildRegions` (slivers a hair wide along a panel edge). New helper `clipSteady` in `client/src/model/regions.ts`: on a throw the operation is
-  retried with both shapes rounded onto a grid (1e-9, 1e-7, 1e-5), null if all fail and the caller keeps what it had; used for the four clip calls of
-  the marking loop. Verified: chinRecede 0.9..1 in 13 steps, with and without jaw, all build; the marked area runs smoothly through 0.98 and 1
-  (v1/throw_bear_fix.txt). Test: `client/tests/markingClip.test.ts`.
-- L1 blocker, part 2, the "nose area does not fit its outline" FAILs (1 on the key bases: realistic bear muzzleWidth=60; 17 more over the other 16 bases):
-  NOT A DEFECT OF SHAPE, EXPLAINED (see "Known problem cases": the sweep's ratio check is a heuristic for an outline that has left the front pole; here the
-  outline is one ring round the pole and the pad is a thick thimble on a narrow tip; the reviewer's own renders are "clean domes"). Left as explained
-  unless a later leg has time: the reviewer's idea (scale the whole plan when its half-width passes 45 % of the snout's half-girth) was already judged
-  on paper to shrink default noses (wolf, fox, deer, ferret). Toony rabbit muzzleVertical=-110 "nose region empty": fails in the baseline too.
-  STILL TO DO for L1: run `tools/eval.sh <checkout> <out> sweepall` once at the end and list every FAIL in these notes.
-- L3 major, frown (lip line 10-20 mm higher at the front than the mouth corner): VERIFIED BY EYE (critic/cmp/front_hooks.png: down-hooks on toony
-  base, realistic wolf, a 30 mm drop on the realistic dragon). NOT FIXED YET; see "Plan for the lip line" below. Numbers: v1/lipnum_before.txt
-  (fall = yJoin - yCorner: toony base 11.0, bear 12.3, dragon 20.7, husky 6.9; realistic base 25.6, bear 21.4, cat 9.2, dragon 33.0, fox 14.1, husky 22.3,
-  otter 20.9, rabbit 16.6, raccoon 15.0, wolf 16.2; the other ten are -12.7..4.2).
-- L2 major (see-through slot with the jaw open), L11 minor (lower-jaw pieces stretch more), C2/F7 major (chin underside +8..9.6 mm): all three are
-  knock-on effects of the lifted lip line; re-measure after L3 is fixed before doing anything else about them.
-- L4 major, Lip puff dead above 0.5: VERIFIED (v1/lipnum_before.txt: largest pad 1.8-3.2 mm at 0.5 and 1.5-3.6 at 1). NOT FIXED YET. Plan: in `lipDisp`
-  take the footprint (`size`, roll width `w`) from the amplitude capped at its lipPuff = 0.5 value, so below 0.5 nothing changes and above it the height
-  grows in proportion (steeper roll, as the slider's hint says). Do it after the lip line is lowered (the pads get room from that), then check the
-  folds at lipPuff 1 (eval's puff1) and add the test "pad at 1 >= 1.5 x pad at 0.5 on every base".
-- Not started (in the reviewers' order): C0/F1 major nose height sawtooth (noseShape.ts:262-265, bisect for the largest height that fits);
-  C1/F6 major stop seam jumps onto the nose pad (findStop should search on the carved snout `foamPoint(z, 0)` / `featured(z, th, true)` and start
-  behind the rim); C3/F2 major dead ranges of nose width and protrusion; L5 minor hairpin at the realistic bear's mouth corner (steadyLip from
-  frontStart = 1); L6, L8, L9, L10 minor; L7 / C7 minor moving-jaw mesh 1.7 x slower (re-time now that the flaps are gone); C4/F8, C5/F11, C6/F12,
-  C8/F14, C9/F16 minor; L13, L14 polish; L15 polish (label 'Round <-> triangle', Lip puff hint: 2 minutes, do with the L4 fix); C10/F4, C11/F5 polish
-  (unused getter, headMeshRows comment 60/85 -> 85/110: 2 minutes).
-- L12 minor (tests): the split-head test and the clip test are in; still wanted: pad height rises with lipPuff, largest turn of model.lip <= 45 deg.
+Done in review leg 1 (commits 10358a6, 7c1a2c3, dafc50a, 0683945; outputs in `v1/`):
+- L0 blocker, moving jaw: 37-71 mm triangles across the lip line. FIXED (10358a6). Cause as the reviewer said: `meshPolygon` kept triangles by the
+  middle of their (u, v) while they were chosen on the flat map `plane`. With `plane` the keep-test is now done on the flat map against the mapped
+  boundary rings (`client/src/pattern/meshPiece.ts`; without `plane` nothing changes: patterns bit-for-bit as before). Reviewer's probe on all 24
+  (v1/jawmesh_fix.json): jaw above the lip line 0 mm2 everywhere (was up to 1451), longest edge at the front 3.2-10.5 mm jaw / 3.8-12.7 head
+  (baseline 4-11.5 / 14-21). Test: splitHead.test.ts "the meshes keep to their side of the lip line (all 24 bases)".
+  Not yet looked at in the app with the jaw open (OPEN=25, last argument `jaw`): do it with the other app shots.
+- L1 blocker, the throw on toony bear at Chin recede 0.98 / 1: FIXED (7c1a2c3). It was `polygonClipping.union(big, rest.small)` in the marking loop
+  of `buildRegions`. New helper `clipSteady` (`client/src/model/regions.ts`): on a throw the operation is retried with both shapes rounded onto a
+  grid (1e-9, 1e-7, 1e-5); null if all fail and the caller keeps what it had; used for the four clip calls of the marking loop. chinRecede 0.9..1
+  in 13 steps, with and without jaw: all build, the marked area runs smoothly through 0.98 and 1 (v1/throw_bear_fix.txt). Test: tests/markingClip.test.ts.
+- L1 blocker, the "nose area does not fit its outline" FAILs (realistic bear muzzleWidth=60 on the key bases; 17 more on the other 16 bases):
+  NOT A DEFECT OF SHAPE, EXPLAINED under "Known problem cases" (the sweep's ratio check, tools/_clay.test.ts:629, is a heuristic for an outline that
+  has left the front pole; here the outline is one ring round the pole and the pad is a thick thimble on a narrow tip; the reviewer's renders are
+  "clean domes"). Left. Toony rabbit muzzleVertical=-110 "nose region empty" fails in the baseline too.
+- L4 major, Lip puff dead above 0.5: FIXED (0683945). `lipDisp` and `buildLip`: the pad's width (the fit `size`, the roll width `w`, the reach
+  `rFront`) goes by the pad height capped at its value at LIP_PUFF_FIT = 0.5 (`ampFoot`, `tuckFoot`), so up to 0.5 nothing changes (defaults
+  identical: v1/lipnum_puff.txt) and above it the pad keeps its width and gets higher: largest pad at 1 = 2.0 x at 0.5 on every base (toony base
+  2.8 -> 5.6 mm, like the baseline's 2.9 -> 5.8; before: 2.8 -> 2.6). All 24 at lipPuff 1 (v1/puff1/metrics.json): off-line folds p99 10.5-22.5,
+  max 20.7-34.9 (toony cat 45.0, its cheek crease); lead 2.6-7.7, nose frontmost everywhere. Looked at v1/puff1_tile.png (toony base, cat,
+  realistic wolf at 1): plump smooth rolls, no ridges. Tests: nosePad.test.ts "lip puff" (24 bases: 0.25 < 0.5 < 0.75 < 1, and 1 >= 1.5 x 0.5);
+  CHANGED existing test "stay smooth with the lip puff all the way up": limits p99 16 -> 24, max 36 -> 32 (40 on the short toony snouts), because
+  the pads are now twice as high at 1 (they did not grow at all when the limit was set). The extremes test got a 60 s timeout (40 builds ran
+  into vitest's 5 s default on the shared machine).
+- L15 polish: label 'Round <-> triangle' (params.ts, README), Lip puff hint says what happens above 0.5. C11/F5 polish: headMeshRows comment 85 / 110. DONE.
+- Housekeeping: the reviewers' probes `client/tests/_cc_*`, `_critic.test.ts` and `_baseHeadModel.ts` (untracked) moved to probe_stash/cc/ so the
+  full suite does not run them. AMONG THEM ARE THE CODE REVIEWER'S OWN PROTOTYPE FIXES (not read by me, diff them against the sources before
+  writing your own): `_cc_noseShape_fix.ts` + `_cc_sawfix.test.ts` (C0/F1 sawtooth), `_cc_headModel_fix.ts`, `_cc_headModel_fix2.ts` +
+  `_cc_stopfix.test.ts`, `_cc_stop*.test.ts` (C1/F6 stop seam), `_cc_width.test.ts`, `_cc_sliders.test.ts` (C3/F2 dead ranges),
+  `_cc_meshPiece_fix.ts`, `_cc_splitHead_fix.ts` + `_cc_jawfix.test.ts` (L0, already fixed here), `_cc_shape.test.ts` (C2/F7).
+
+NEXT, in this order (majors first):
+1. L3 major, the frown. VERIFIED BY EYE (critic/cmp/front_hooks.png: down-hooks on toony base, realistic wolf, 30 mm on the realistic dragon; also
+   visible in v1/puff1_tile.png). NOT FIXED. See "Plan for the lip line" below. It decides L2 (see-through slot with the jaw open), L11 (lower-jaw
+   pieces stretch more) and the chin part of C2/F7 (chin underside +8..9.6 mm): re-measure those after it, do nothing about them before.
+2. C0/F1 major: Nose height slider is a sawtooth above the fit limit (noseShape.ts about line 262: `H = max(4, H * 0.88)` in a 12-pass loop;
+   bisect for the largest height that fits). Not verified by me, the reviewer gives exact numbers (toony cat 53 -> 54: half-height 26.5 -> 23.76).
+3. C1/F6 major: `findStop` reads the top line with the nose pad on it, so the stop seam jumps onto the pad's back edge at some settings (toony
+   bear noseProtrusion 18 -> 19: stop 152.2 -> 181.9, 'Muzzle top' piece gone; toony base nosePosition 0.75 -> 0.8). Fix as suggested: search on the
+   carved snout (`featured(z, 0, true)` / `foamPoint(z, 0)`) and start behind the nose rim. Not verified by me.
+4. C3/F2 major: dead ranges (Nose width capped at the default on 8 of 24 bases, toony ferret dead from 41.9 to 120; Nose protrusion dead above
+   11-20 of 35): let the caps in `placeNose` ease in. Not verified by me. If there is no time: explain (the pad cannot be wider than the snout's
+   tip or thicker than it is deep; the sweep's ratio FAILs above show what happens when it gets close).
+5. C2/F7 major, the rest: snout planform bowed (up to -15.6 mm half-width at mid-snout), mouth corner moved (toony otter -21.8 mm): not looked
+   at yet; critic_code/shape.txt, elsewhere.txt. At least state each in the report with its reason.
+6. Then the gates: sweepall (list every FAIL here), eval `final2/`, check.sh, clay sheets by eye, app shots (Fur colours zoomed Front, 3/4, Side,
+   Top; Fluffy fur; Toony Ferret, Wolf, Cat, Rabbit, Dragon, Realistic Wolf; one base with the jaw open: `r2_app.sh`, `r4_jaw.sh`).
+Minor, not started (take only if a few minutes): L5 hairpin at the realistic bear's mouth corner (model.lip turns 176 deg at the corner; let
+`steadyLip` cover the first segments, frontStart = 1; test "largest turn <= 45 deg on all 24"); L6 folds 25-34 on the three short toony snouts
+(time-boxed before, leave); L7 / C7 moving-jaw mesh 1.7 x slower (re-time now that the flaps are gone; leave); L8 outline at muzzleLength = 0;
+L9 sharp tip on small noses (floor the tip radius in mm); L10 pedestal on realistic rabbit / cat; C4/F8 build time; C5/F11 lift outside the paint
+at muzzleVertical -110; C6/F12 steadyLip drops samples (resample after dropping); C8/F14 foam bevels measured on the finished surface (use
+foamPoint / foamNormal in buildPattern.ts:234-262); C9/F16; L13, L14 polish; C10/F4 unused `noseFrame` getter.
+L12 (tests): split-head and clip tests are in, lip puff is in; still wanted: largest turn of model.lip (with L5).
+
+### Plan for the lip line (L3), with the numbers behind it
+Now: `buildLip` puts the split a philtrum below the nose's bottom tip (`ySplit = yNose - P`), the outer end of the front curve at
+`yJoin = ySplit - 0.3 D`, and the line then comes down (or up) to the mouth corner by `fall = yJoin - ySide`. The nose moved up onto the edge, the
+corner stayed: fall (v1/lipnum_before.txt, column "fall") is toony base 11.0, bear 12.3, dragon 20.7, husky 6.9; realistic base 25.6, bear 21.4,
+cat 9.2, dragon 33.0, fox 14.1, husky 22.3, otter 20.9, rabbit 16.6, raccoon 15.0, wolf 16.2. The other ten are fine and should stay as they are:
+toony fox 1.4, rabbit 1.2, raccoon 1.5, wolf 0.6, otter 4.2, cat -5.2, ferret -10.0, deer -12.7; realistic deer 1.9, ferret 2.0.
+(The baseline had -5.2 on toony base, 6-7 on realistic base / husky / dragon: up to about 7 does not read as a frown.)
+Wanted: the front curve lower by E = smooth-positive(fall - 5) where the fall is too big (a longer philtrum; the nose stays; the reference
+photo's philtrum is about 0.9 of the nose's visible height, so 15-25 mm is in character), nothing elsewhere.
+The catch: the snout is carved for the lip in `placeNose` (parameters only, before the tables): `lipLow = seat.yTip - philtrumLength - lipCurve`
+sets `hhChin` (how deep the chin reaches), `yRecede` (where the chin starts to recede), `yStop` / `lean` (the front leans back by `boss` from the
+nose corner down to the lip). Lower the line in `buildLip` alone and the lobes land on the receding chin. But the corner's height is only known
+from the tables (zMouthCorner comes from the eye and the stop).
+Tried on paper:
+ (a) "the mouth stays where a nose on the front of the snout put it": parameters only, E_full = seat.yTip - yFrontOld with
+     yFrontOld = ycTip + 0.45 hm0 taper - 0.5 noseHeight (1 + 0.08 noseShape) (the baseline's nose bottom; v1/calib.txt, columns yTipSeat,
+     yFrontOld, lift = 10.0-20.9 mm). Falls become about: toony base -3.6, bear -1.6, cat -15.2, deer -28.3, dragon 0.5, ferret -20.7, fox -10.5,
+     husky -5.9, otter -8.2, rabbit -10.8, raccoon -10.0, wolf -11.8; realistic base 9.5, bear 6.0, cat -1.5, deer -14.9, dragon 12.1, ferret
+     -9.7, fox 1.1, husky 8.1, otter 7.4, rabbit 3.2, raccoon 2.3, wolf 2.7. No frown anywhere and chin / lower jaw / jaw slot back to the
+     baseline at once, but the toony lines that are level now would climb 10-28 mm to the corner again, as in the baseline.
+ (b) a parameters-only guess of the corner's height (ycm - 0.1 hm0): off by -21..+8 mm, useless. (NB the yCorn column in v1/calib.txt is wrong,
+     it was read at 96 deg instead of THETA_MOUTH; the right corner heights are column yCorn of v1/lipnum_before.txt.)
+ (c) RECOMMENDED, two steps: in `placeNose` carve for the lowest mouth the line may take (lipLow from min(seat.yTip, yFrontOld), as in (a): chin
+     depth and yRecede become the baseline's, the front stays upright-leaning from the nose corner down to there); in `buildLip`, where the corner
+     is known, take E = min(E_full, smooth-positive(fall - 5)) and `ySplit = yNose - P - E` (keep P <= 0.4 room, P + E + D <= 0.75 room). Then
+     check: the lead (the "Room for the pads" loop in the constructor probes at placed.lipLow + 3 + 6 j: make it probe where the line can be),
+     `lipShape.yTip` / the pads' room (they get taller room: fuller pads at the default), the chin's look on bases with E = 0 (deeper chin under
+     an unchanged line: toony fox, wolf, rabbit, raccoon; compare with base/clay), the tests in mouthLip.test.ts, patterns of the lower jaw.
+     If (c) looks wrong on the E = 0 bases, fall back to (a) for the realistic set only via the same clamp with E_full.
+Measure with the probe `probe_lipnum_v1.test.ts` (copy to client/tests/_lipnum.test.ts): fall should end at <= about 6 on every base.
 
 ## Design (maker-built nose piece)
 - Nose = a pad with its own outline, seated on the snout's top front corner.
@@ -82,6 +135,8 @@ whisker pads end at the face, denser rows) | 2aecdcb nose outline with a cap | b
 8839e37 lower-face markings keep a strip of upper lip (+ 8 tests in mouthLip.test.ts) | acd47e0 tests/nosePad.test.ts,
 README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly untouched) |
 92b592d moving-jaw mesh: fine front, flat map, pole normals, tests/splitHead.test.ts | 103e36d pole vertex per triangle (texture).
+Review round: 10358a6 jaw-mesh keep-test on the flat map + all-base test | 7c1a2c3 clipSteady (marking clipping retried on a grid) + test |
+dafc50a test timeout | 0683945 Lip puff grows all the way (LIP_PUFF_FIT), label Round <-> triangle, tests, README word.
 
 ## Done and verified
 - Leg 1: capped shield kept (plan triangularity 0.41 at shape 0.6, 0.46 at 0.725, 0.52 at 0.85, 0.56 at 1, 0.27 at
@@ -159,7 +214,7 @@ README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly
   Stale probe files moved out of `client/tests` to `probe_stash/` (they were never tracked).
 
 ## Left
-Nothing that the definition of finished asks for. If someone has steps to spare, in this order:
+See "Review findings" > NEXT at the top (that list is the current one). Older leftovers from the build, lower priority:
 1. Look at `final/curv/sheet_1.png` and `final/puff1/sheet_1.png` (curvature of the true surface and lip puff at maximum, 8 key
    bases). Nobody has looked at them by eye; the numbers and the tests cover them (lip folds with lipPuff 1: p99 < 16, max < 25 / 36).
 2. Realistic otter and realistic cat with a moving jaw: nose triangles 3.4 / 2.8 mm instead of 2.2 (see known problem cases).
@@ -263,3 +318,11 @@ Nothing that the definition of finished asks for. If someone has steps to spare,
   src/guide/renderSteps.ts:158:    const hm = buildHeadMesh(this.model, 60, 50)
   src/guide/renderSteps.ts:232:    const hm = buildHeadMesh(this.model, 160, 130)
   src/workers/head.worker.ts:10:    return { tables: model.tables, head: buildHeadMesh(model) }
+- Review round: `polygon-clipping` throws ("Unable to find segment ... in SweepLine tree", "Infinite loop when passing sweep line over
+  endpoints") on near-coincident edges; rounding both operands onto one grid (1e-9 was enough on the bear) cures it: `clipSteady` in regions.ts.
+- Review round: THETA_MOUTH is not 96 deg; read the mouth corner as `model.lip.params[0]` or `lipShape.yCorner`, never from a guessed angle.
+- Review round: a test with 40 head builds sits right at vitest's 5 s default on this shared machine: give such tests an explicit timeout.
+- Review round: `lipDisp` pads are limited by the room between the lip line and the nose (`size` < 1 nearly everywhere at the defaults: the largest
+  pad is 1.8-3.2 mm of the 3.2 asked). Lowering the lip line (the L3 plan) gives them room, and the default lobes will get fuller with it: re-check
+  the lead, the folds and the patterns after that change, at the default and at lipPuff 1.
+
