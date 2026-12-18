@@ -51,3 +51,23 @@ F2 [minor/major] dead slider ranges (critic_code/sweeps.txt, defaults.txt):
 F3 [ok] sanitizeParams: old design without nosePosition -> 0.5, no other key changed (critic_code/compat.txt).
 F4 [polish] noseFrame getter (headModel.ts:933) unused in src and tests (dead public API); noseY getter only used by extremeZ guess + one old test whose "noseBottom" no longer is the nose bottom.
 F5 [polish] headGeometry.ts headMeshRows inline comment says 60/85 mm; code is 85/110 mm.
+
+## Findings (verified) - update 3   (probe outputs in critic_code/*.txt; probe tests are client/tests/_cc_*.test.ts)
+F6 [major, new] findStop (headModel.ts:2260, unchanged code) reads the top line WITH the nose pad on it; the pad's back rim is inside its search range,
+   so the "stop" (and regions.ts:161 zStopSeam, regions.ts:420 stripe marking start) jumps onto the nose's back edge:
+   toony base nosePosition>=0.8: stop 156 -> 195.2, seam 156.9 -> 195.2 (rimTop 194.9); toony bear noseProtrusion>=20: seam 152.2 -> 182.1; toony bear nosePosition>=0.7 -> 175.5;
+   realistic bear nosePosition>=0.7: seam 167.1 -> 193; realistic otter nosePosition>=0.9: seam 148.2 -> 170.5.  (critic_code/stop2.txt, stop.txt)
+   Also flip-flop between two candidates ~8-10 mm apart with any nose slider (toony fox pos 0/0.5 -> 162, else 154; r husky; toony wolf noseHeight 50/90 -> 162.5 else 154):
+   at DEFAULTS toony fox seam is 162.3 vs start 153.6, realistic husky 164.2 vs 157.9. (flip-flop itself is older: second difference of a sampled profile.)
+   Fix: search on the carved snout (foamPoint(z,0)) and start behind noseRim[0].
+F7 [major/minor] shape changes outside nose+lips, not disclosed in magnitude (critic_code/shape.txt, elsewhere.txt, param-independent slice gaps vs start):
+   snout planform bowed (headModel.ts `this.bow = 1 / (2 * Math.max(34, 1.3 * wm0 * taper))`): widest half-width at 50% snout length: r otter -15.6, t otter -14.8, rabbits -12, cats -11.5, bears -7.8 mm;
+   chin/jaw underside at 75% snout length +8..9.6 mm on base, bears, otters, rabbits, r cat; +3..6 at 50%.
+   zMouthCorner moved: toony otter 154.6 -> 132.8 (-21.8), r otter 161 -> 146.7, r bear 177.8 -> 170, r cat 147.1 -> 142.8 (REPORT says "mouth corner unchanged").
+   face 40 mm behind the face line: 2-2.6 mm narrower per side on cat/rabbit/otter/ferret (whisker pads cut with rzBack) - this one is disclosed.
+   head length (zNose vs old front) -2.6..-3.9 mm; meridianLength -15.7/-17.7 mm on cats => v shifts up to -5.9 mm at mid-head.
+F8 [minor] cost (interleaved, min ms): full build new/start: cat 122/113, ferret 115/100 (+15%), r wolf 114/102, r otter 115/103, dragon 117/107, r rabbit 112/103 => +8..15%.
+   rebuild from worker tables on the MAIN thread (useHeadScene.ts:84): 35-41.5 vs 30-32.4 => +16..29% (+5..9 ms per drag).
+   muz() per call 2x slower in the snout region (200k calls: 48.8 vs 24.8 ms cat; 56.4 vs 24.9 ferret); field +10..21%. (cost2.txt, cost_parts.txt, prof_tables.txt)
+F9 [ok] purity: model rebuilt from tables is bit-identical (rim, lip, points), also with another model built/evaluated in between (purity.txt).
+F10 [ok] no lip displacement > 0.05 mm further than 30 mm from the lip line; no nose lift outside the rim at defaults on 24 bases (leaks.txt).

@@ -1,0 +1,216 @@
+toony:cat [default] pole 11.6 rimG 1..1 in 0.9 liftOut 0 lead 3.2 lip n 72 self 4.6 step 1.6 vMin 2.2e-2 W/H/T 19/13.4/5.1 tilt 38.4 stop 138 rimTop 161.8 ok
+toony:cat [big nose] pole 30.5 rimG 1..1 in 0.9 liftOut 0 lead 11.9 lip n 72 self 4.5 step 1.5 vMin 6.1e-2 W/H/T 36.1/27/17.7 tilt 38.4 stop 139.1 rimTop 149.2 FLAGS STOP-AT-NOSE
+toony:cat [tiny nose] pole 5.4 rimG 1..1 in 0.9 liftOut 0 lead 1.1 lip n 72 self 4.6 step 1.4 vMin 9.9e-3 W/H/T 10/7.5/1.5 tilt 38.4 stop 137.7 rimTop 168.1 ok
+toony:cat [tall thin] pole 6.8 rimG 1..1 in 0.9 liftOut 0 lead 2.5 lip n 72 self 4.5 step 1.5 vMin 1.7e-2 W/H/T 10/27/5.1 tilt 38.4 stop 138.5 rimTop 149.2 FLAGS STOP-AT-NOSE
+toony:cat [flat wide] pole 10.8 rimG 1..1 in 0.8 liftOut 0 lead 3.3 lip n 72 self 4.7 step 1.9 vMin 2.3e-2 W/H/T 27.8/7.5/5.1 tilt 38.4 stop 138.9 rimTop 166.5 ok
+toony:cat [top tall] pole 7.7 rimG 1..1.1 in 1 liftOut 0 lead 1.5 lip n 72 self 4.3 step 1.8 vMin 1.4e-2 W/H/T 19/23.7/5.1 tilt 59.4 stop 138 rimTop 143.3 FLAGS STOP-AT-NOSE
+toony:cat [front tall] pole 8.1 rimG 1..1 in 0.8 liftOut 0 lead 5 lip n 72 self 4.8 step 1.5 vMin 2.3e-2 W/H/T 19/9.7/5.1 tilt 0 stop 138 rimTop 172.5 ok
+toony:cat [top thick] pole 10.5 rimG 1..1 in 0.9 liftOut 0 lead 2.8 lip n 72 self 4.6 step 1.6 vMin 2.0e-2 W/H/T 19/13.4/9.6 tilt 59.4 stop 137.7 rimTop 156.1 ok
+toony:cat [no snout top] pole 9.7 rimG 1..1 in 0.9 liftOut 0 lead 2.5 lip n 64 self 3.9 step 9.8 vMin 1.8e-2 W/H/T 19/6.2/5.1 tilt 56.5 stop 137.6 rimTop 145.1 FLAGS LIP-DROPPED 8,STOP-AT-NOSE
+toony:cat [no snout big] pole 22.9 rimG 0.4..1 in 0.9 liftOut 3.5 lead 3.4 lip n 43 self 4.4 step 25 vMin 3.8e-2 W/H/T 36.1/27/5.1 tilt 36.4 stop 138 rimTop 141.8 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 29,STOP-AT-NOSE
+toony:cat [slope down top] pole 9.4 rimG 1..1 in 0.9 liftOut 0 lead 2.5 lip n 72 self 5 step 2.5 vMin 1.7e-2 W/H/T 19/13.4/5.1 tilt 42.9 stop 138.1 rimTop 159.9 ok
+toony:cat [slope up top] pole 5.7 rimG 1..1 in 1 liftOut 0 lead 0.5 lip n 72 self 4.2 step 1.7 vMin 1.0e-2 W/H/T 19/11.8/5.1 tilt 76.9 stop 137.8 rimTop 156.9 FLAGS LEAD<1
+toony:cat [slope up front] pole 11.5 rimG 1..1 in 0.9 liftOut 0 lead 5.3 lip n 72 self 4.2 step 2 vMin 3.5e-2 W/H/T 19/13.4/5.1 tilt 0 stop 138.8 rimTop 170.2 ok
+toony:cat [sharp tip top] pole 8.5 rimG 1..1 in 1 liftOut 0 lead 1.9 lip n 72 self 4.4 step 2.1 vMin 1.5e-2 W/H/T 19/13.4/5.1 tilt 59.4 stop 137.8 rimTop 156.5 ok
+toony:cat [round tip front] pole 9.5 rimG 1..1 in 0.8 liftOut 0 lead 5.5 lip n 63 self 4.2 step 13.4 vMin 2.6e-2 W/H/T 19/11.8/5.1 tilt 0 stop 138.8 rimTop 172.1 FLAGS LIP-DROPPED 9
+toony:cat [taper min] pole 11.2 rimG 1..1 in 0.8 liftOut 0 lead 4.5 lip n 72 self 4.1 step 2 vMin 2.3e-2 W/H/T 12.7/13.4/5.1 tilt 33.7 stop 138.3 rimTop 161 ok
+toony:cat [taper max wide] pole 15.1 rimG 1..1 in 0.9 liftOut 0 lead 3.7 lip n 72 self 4.7 step 1.9 vMin 3.2e-2 W/H/T 44.1/13.4/5.1 tilt 41.4 stop 137.6 rimTop 160.9 ok
+toony:cat [low snout] pole 11.6 rimG 0.4..1 in 0.9 liftOut 3 lead 3.3 lip n 32 self 8.5 step 67 vMin 1.3e-2 W/H/T 19/13.4/5.1 tilt 38.4 stop 97.8 rimTop 140.2 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 40
+toony:cat [high snout top] pole 8.5 rimG 1..1 in 1 liftOut 0 lead 1.8 lip n 72 self 2 step 1.6 vMin 1.6e-2 W/H/T 19/13.4/5.1 tilt 59.4 stop 166.8 rimTop 165.2 FLAGS STOP-AT-NOSE
+toony:cat [puffy long lip] pole 10.9 rimG 1..1 in 0.9 liftOut 0 lead 2.7 lip n 70 self 5.2 step 3.2 vMin 2.2e-2 W/H/T 19/13.4/5.1 tilt 38.4 stop 138.6 rimTop 163.9 FLAGS LIP-DROPPED 2
+toony:cat [puffy no philtrum] pole 12 rimG 1..1 in 0.9 liftOut 0 lead 3.6 lip n 72 self 4.3 step 1.4 vMin 2.2e-2 W/H/T 19/13.4/5.1 tilt 38.4 stop 138.3 rimTop 164.1 ok
+toony:cat [round flat wide] pole 10.6 rimG 1..1 in 0.9 liftOut 0 lead 4.2 lip n 72 self 4.6 step 1.7 vMin 2.5e-2 W/H/T 27.8/7.5/5.1 tilt 38.4 stop 139.1 rimTop 164.7 ok
+toony:cat [tri flat wide] pole 10.6 rimG 1..1 in 0.9 liftOut 0 lead 3.3 lip n 72 self 4.7 step 1.9 vMin 2.3e-2 W/H/T 27.8/7.5/5.1 tilt 38.4 stop 138.9 rimTop 166.8 ok
+toony:cat [narrow snout wide nose] pole 11.7 rimG 1..1 in 0.9 liftOut 0 lead 3.8 lip n 72 self 4.3 step 1.8 vMin 2.4e-2 W/H/T 17.8/13.4/5.1 tilt 38.4 stop 137.9 rimTop 161.7 ok
+toony:cat [low snout tall nose] pole 12.4 rimG 1..1 in 0.9 liftOut 0 lead 3.4 lip n 71 self 4.5 step 2.8 vMin 2.3e-2 W/H/T 19/18.4/5.1 tilt 38.9 stop 138.5 rimTop 158.3 FLAGS LIP-DROPPED 1
+toony:cat [boxy wide] pole 15.2 rimG 1..1 in 0.9 liftOut 0 lead 4.4 lip n 72 self 4.7 step 1.7 vMin 3.0e-2 W/H/T 35.4/13.4/5.1 tilt 38.4 stop 138.2 rimTop 162.2 ok
+toony:cat [small everything] pole 20.6 rimG 1..1 in 0.9 liftOut 0 lead 8.1 lip n 46 self 4.1 step 28.7 vMin 3.9e-2 W/H/T 19.7/18.4/12.5 tilt 38.2 stop 138 rimTop 141.9 FLAGS LIP-DROPPED 26,STOP-AT-NOSE
+toony:rabbit [default] pole 9.6 rimG 1..1 in 0.9 liftOut 0 lead 3 lip n 72 self 3.7 step 2.2 vMin 1.9e-2 W/H/T 14.6/11.2/4.5 tilt 38.1 stop 138 rimTop 162 ok
+toony:rabbit [big nose] pole 29 rimG 1..1 in 0.9 liftOut 0 lead 11 lip n 57 self 4.3 step 23.5 vMin 6.1e-2 W/H/T 32.8/27/17.7 tilt 38.1 stop 137.7 rimTop 145.3 FLAGS LIP-DROPPED 15,STOP-AT-NOSE
+toony:rabbit [tiny nose] pole 5.3 rimG 1..1 in 0.9 liftOut 0 lead 1.1 lip n 72 self 3.9 step 1.6 vMin 1.0e-2 W/H/T 10/7.5/1.5 tilt 38.1 stop 137.7 rimTop 164.8 ok
+toony:rabbit [tall thin] pole 6.1 rimG 1..1 in 0.9 liftOut 0 lead 2.1 lip n 60 self 4.4 step 20.8 vMin 1.6e-2 W/H/T 10/27/4.5 tilt 38.1 stop 137.9 rimTop 145.3 FLAGS LIP-DROPPED 12,STOP-AT-NOSE
+toony:rabbit [flat wide] pole 10.2 rimG 1..1 in 0.8 liftOut 0 lead 3.1 lip n 72 self 3.7 step 2 vMin 2.2e-2 W/H/T 24.6/7.5/4.5 tilt 38.1 stop 138.6 rimTop 163.1 ok
+toony:rabbit [top tall] pole 5.9 rimG 1..1 in 1 liftOut 0 lead 1.1 lip n 62 self 4.6 step 15.1 vMin 1.1e-2 W/H/T 14.6/20.9/4.5 tilt 59 stop 138.6 rimTop 146.2 FLAGS LIP-DROPPED 10,STOP-AT-NOSE
+toony:rabbit [front tall] pole 7.7 rimG 1..1 in 0.8 liftOut 0 lead 4.3 lip n 54 self 1.2 step 22.1 vMin 2.0e-2 W/H/T 14.6/9.7/4.5 tilt 0 stop 137.1 rimTop 168.4 FLAGS LIP-DROPPED 18
+toony:rabbit [top thick] pole 8 rimG 1..1 in 0.9 liftOut 0 lead 2.3 lip n 72 self 3.7 step 2.6 vMin 1.6e-2 W/H/T 14.6/11.2/8.2 tilt 59 stop 137.9 rimTop 156.6 ok
+toony:rabbit [no snout top] pole 7.9 rimG 1..1 in 0.9 liftOut 0 lead 2 lip n 72 self 3.7 step 1.6 vMin 1.5e-2 W/H/T 14.6/5.2/4.5 tilt 56.5 stop 138.2 rimTop 148.1 FLAGS STOP-AT-NOSE
+toony:rabbit [no snout big] pole 20.6 rimG 0.5..1 in 0.9 liftOut 3 lead 2.9 lip n 44 self 4.1 step 27.9 vMin 3.9e-2 W/H/T 32.8/27/4.5 tilt 36.4 stop 137.5 rimTop 141 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 28,STOP-AT-NOSE
+toony:rabbit [slope down top] pole 7.6 rimG 1..1 in 0.9 liftOut 0 lead 2.1 lip n 70 self 4.5 step 4.2 vMin 1.4e-2 W/H/T 14.6/11.2/4.5 tilt 42.6 stop 138.4 rimTop 161.1 FLAGS LIP-DROPPED 2
+toony:rabbit [slope up top] pole 4.3 rimG 1..1 in 1 liftOut 0 lead 0.4 lip n 72 self 3.6 step 1.7 vMin 7.8e-3 W/H/T 14.6/11.2/4.5 tilt 76.5 stop 138.1 rimTop 157.3 FLAGS LEAD<1
+toony:rabbit [slope up front] pole 12.1 rimG 1..1 in 0.8 liftOut 0 lead 5.4 lip n 72 self 2.8 step 1.8 vMin 2.6e-2 W/H/T 14.6/11.2/4.5 tilt 0 stop 138 rimTop 167.3 ok
+toony:rabbit [sharp tip top] pole 6.4 rimG 1..1 in 0.9 liftOut 0 lead 1.2 lip n 72 self 3.3 step 2 vMin 1.2e-2 W/H/T 14.6/11.2/4.5 tilt 59 stop 138.2 rimTop 157.1 ok
+toony:rabbit [round tip front] pole 8.8 rimG 1..1 in 0.8 liftOut 0 lead 3.9 lip n 57 self 4.5 step 22.2 vMin 2.4e-2 W/H/T 14.6/11.2/4.5 tilt 0 stop 137.2 rimTop 168 FLAGS LIP-DROPPED 15
+toony:rabbit [taper min] pole 8.8 rimG 1..1 in 0.9 liftOut 0 lead 3.8 lip n 72 self 4.1 step 1.6 vMin 1.8e-2 W/H/T 11/11.2/4.5 tilt 32.7 stop 138.3 rimTop 161 ok
+toony:rabbit [taper max wide] pole 12.4 rimG 1..1 in 0.9 liftOut 0 lead 2.8 lip n 72 self 3.9 step 2 vMin 2.6e-2 W/H/T 37.4/11.2/4.5 tilt 41.6 stop 138.7 rimTop 159.5 ok
+toony:rabbit [low snout] pole 0 rimG 9..9 in 9 liftOut 2.3 lead -14.6 lip n 72 self 5.3 step 2.3 vMin 0.0e+0 W/H/T 14.6/11.2/4.5 tilt 38.1 stop 75.2 rimTop 137.5 FLAGS POLE<4,CAP-NOT-NOSE,LIFT-OUTSIDE,LEAD<1
+toony:rabbit [high snout top] pole 6.4 rimG 1..1 in 0.9 liftOut 0 lead 1.4 lip n 72 self 2.5 step 3.4 vMin 1.2e-2 W/H/T 14.6/11.2/4.5 tilt 59 stop 143.3 rimTop 164.6 ok
+toony:rabbit [puffy long lip] pole 8.9 rimG 1..1 in 0.9 liftOut 0 lead 2.4 lip n 67 self 4.9 step 9.2 vMin 1.9e-2 W/H/T 14.6/11.2/4.5 tilt 38.1 stop 138.1 rimTop 162.1 FLAGS LIP-DROPPED 5
+toony:rabbit [puffy no philtrum] pole 9.2 rimG 1..1 in 0.9 liftOut 0 lead 2.9 lip n 72 self 3.9 step 1.4 vMin 1.8e-2 W/H/T 14.6/11.2/4.5 tilt 38.1 stop 138.3 rimTop 162.6 ok
+toony:rabbit [round flat wide] pole 9.8 rimG 1..1 in 0.9 liftOut 0 lead 3.6 lip n 72 self 3.5 step 2 vMin 2.3e-2 W/H/T 24.6/7.5/4.5 tilt 38.1 stop 137.6 rimTop 160.5 ok
+toony:rabbit [tri flat wide] pole 10.3 rimG 1..1 in 0.9 liftOut 0 lead 3.1 lip n 72 self 3.7 step 2.1 vMin 2.1e-2 W/H/T 24.6/7.5/4.5 tilt 38.1 stop 138.7 rimTop 163.6 ok
+toony:rabbit [narrow snout wide nose] pole 10.8 rimG 1..1 in 0.9 liftOut 0 lead 3.7 lip n 67 self 3.4 step 7.8 vMin 2.1e-2 W/H/T 16.7/11.2/4.5 tilt 38.1 stop 138.2 rimTop 162.3 FLAGS LIP-DROPPED 5
+toony:rabbit [low snout tall nose] pole 9.5 rimG 1..1 in 0.9 liftOut 0 lead 2.8 lip n 66 self 4.4 step 10 vMin 1.9e-2 W/H/T 14.6/18.4/4.5 tilt 38.7 stop 137.9 rimTop 154.3 FLAGS LIP-DROPPED 6
+toony:rabbit [boxy wide] pole 13.9 rimG 1..1 in 0.9 liftOut 0 lead 4.1 lip n 72 self 3.9 step 1.7 vMin 2.9e-2 W/H/T 31.9/11.2/4.5 tilt 38.1 stop 138.1 rimTop 162.2 ok
+toony:rabbit [small everything] pole 20.4 rimG 1..1 in 0.9 liftOut 0 lead 8 lip n 51 self 3.2 step 28.3 vMin 4.3e-2 W/H/T 19.7/18.4/12.5 tilt 38.2 stop 137.9 rimTop 143.3 FLAGS LIP-DROPPED 21,STOP-AT-NOSE
+realistic:wolf [default] pole 20.9 rimG 1..1 in 0.9 liftOut 0 lead 7.5 lip n 72 self 8.4 step 2.3 vMin 3.6e-2 W/H/T 29.6/20/8.7 tilt 37.9 stop 154.8 rimTop 264.3 ok
+realistic:wolf [big nose] pole 33 rimG 1..1 in 0.8 liftOut 0 lead 14 lip n 72 self 8.3 step 2.4 vMin 5.9e-2 W/H/T 31.3/34.8/20.3 tilt 37.9 stop 155 rimTop 250.8 ok
+realistic:wolf [tiny nose] pole 4.8 rimG 1..1 in 0.9 liftOut 0 lead 1 lip n 72 self 8.7 step 2.4 vMin 7.1e-3 W/H/T 10/7.5/1.5 tilt 37.9 stop 154.4 rimTop 279 FLAGS LEAD<1
+realistic:wolf [tall thin] pole 7.9 rimG 1..1 in 0.9 liftOut 0 lead 4.2 lip n 72 self 8.1 step 2.4 vMin 2.1e-2 W/H/T 10/34.8/7.5 tilt 37.9 stop 155 rimTop 250.8 ok
+realistic:wolf [flat wide] pole 11.2 rimG 1..1 in 0.8 liftOut 0 lead 3.6 lip n 72 self 8.8 step 2.4 vMin 1.9e-2 W/H/T 23.8/7.5/6 tilt 37.9 stop 155.1 rimTop 275.8 ok
+realistic:wolf [top tall] pole 10.7 rimG 1..1 in 1 liftOut 0 lead 2.8 lip n 72 self 8.2 step 2.3 vMin 2.0e-2 W/H/T 30/39.6/8.7 tilt 58.7 stop 231.5 rimTop 229.5 FLAGS STOP-AT-NOSE
+realistic:wolf [front tall] pole 12.8 rimG 1..1 in 0.8 liftOut 0 lead 9 lip n 72 self 8.3 step 2.4 vMin 3.0e-2 W/H/T 30/14.2/8.7 tilt 0 stop 154.2 rimTop 281.4 ok
+realistic:wolf [top thick] pole 13.6 rimG 1..1 in 1 liftOut 0 lead 4 lip n 72 self 8.4 step 2.3 vMin 2.3e-2 W/H/T 29.6/20/13.5 tilt 58.7 stop 152.4 rimTop 256.4 ok
+realistic:wolf [no snout top] pole 12.9 rimG 1..1 in 0.9 liftOut 0 lead 3.3 lip n 72 self 3.7 step 1 vMin 2.6e-2 W/H/T 29.6/10.6/7.8 tilt 48 stop 137.7 rimTop 142.5 FLAGS STOP-AT-NOSE
+realistic:wolf [no snout big] pole 21.3 rimG 0.5..1 in 0.8 liftOut 5.6 lead 7.2 lip n 72 self 3.7 step 1.1 vMin 4.7e-2 W/H/T 31.3/30.7/8.7 tilt 30.9 stop 137.8 rimTop 141.3 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,STOP-AT-NOSE
+realistic:wolf [slope down top] pole 12.6 rimG 1..1 in 0.9 liftOut 0 lead 3.7 lip n 72 self 8.9 step 2.5 vMin 2.1e-2 W/H/T 29.6/20/8.7 tilt 43.3 stop 149.6 rimTop 260.6 ok
+realistic:wolf [slope up top] pole 9.9 rimG 1..1 in 1 liftOut 0 lead 1.3 lip n 72 self 9.1 step 2.4 vMin 1.7e-2 W/H/T 29.6/10.6/7.8 tilt 77.6 stop 152.3 rimTop 266.8 ok
+realistic:wolf [slope up front] pole 15.6 rimG 1..1 in 0.9 liftOut 0 lead 10.1 lip n 72 self 9 step 2.4 vMin 3.5e-2 W/H/T 29.6/15.5/8.7 tilt 0 stop 154.2 rimTop 278.8 ok
+realistic:wolf [sharp tip top] pole 12.5 rimG 1..1 in 1 liftOut 0 lead 3.1 lip n 72 self 8.7 step 2.3 vMin 2.0e-2 W/H/T 29.6/20/8.7 tilt 58.7 stop 152.4 rimTop 256.5 ok
+realistic:wolf [round tip front] pole 14.8 rimG 1..1 in 0.8 liftOut 0 lead 9.3 lip n 72 self 7.9 step 2.3 vMin 3.5e-2 W/H/T 29.6/17.6/8.7 tilt 0 stop 154.2 rimTop 280.9 ok
+realistic:wolf [taper min] pole 15.1 rimG 1..1 in 0.8 liftOut 0 lead 7.3 lip n 72 self 8 step 2.2 vMin 3.0e-2 W/H/T 13.5/20/8.7 tilt 36.5 stop 155 rimTop 264.5 ok
+realistic:wolf [taper max wide] pole 20.6 rimG 1..1 in 0.9 liftOut 0 lead 4.8 lip n 72 self 9.2 step 2.5 vMin 3.2e-2 W/H/T 48/20/8.7 tilt 39.7 stop 154.1 rimTop 264.2 ok
+realistic:wolf [low snout] pole 20.9 rimG 1..1 in 0.9 liftOut 0 lead 7.6 lip n 72 self 8.1 step 5.5 vMin 3.2e-2 W/H/T 29.6/20/8.7 tilt 37.9 stop 139 rimTop 241.3 ok
+realistic:wolf [high snout top] pole 11.7 rimG 1..1 in 1 liftOut 0 lead 2.9 lip n 72 self 6.9 step 2.9 vMin 2.0e-2 W/H/T 29.6/20/8.7 tilt 58.7 stop 164 rimTop 260.9 ok
+realistic:wolf [puffy long lip] pole 20.6 rimG 1..1 in 0.9 liftOut 0 lead 4.4 lip n 72 self 8.8 step 2.6 vMin 3.6e-2 W/H/T 29.6/20/8.7 tilt 37.9 stop 152.5 rimTop 266.4 ok
+realistic:wolf [puffy no philtrum] pole 20.9 rimG 1..1 in 0.9 liftOut 0 lead 7.7 lip n 72 self 8.3 step 2.3 vMin 3.4e-2 W/H/T 29.6/20/8.7 tilt 37.9 stop 154.7 rimTop 263.6 ok
+realistic:wolf [round flat wide] pole 11.1 rimG 1..1 in 0.8 liftOut 0 lead 4.5 lip n 72 self 8.7 step 2.4 vMin 2.1e-2 W/H/T 23.8/7.5/6 tilt 37.9 stop 152.3 rimTop 273.8 ok
+realistic:wolf [tri flat wide] pole 11.1 rimG 1..1 in 0.8 liftOut 0 lead 3.6 lip n 72 self 8.8 step 2.4 vMin 1.9e-2 W/H/T 23.8/7.5/6 tilt 37.9 stop 155.1 rimTop 275.9 ok
+realistic:wolf [narrow snout wide nose] pole 15.8 rimG 1..1 in 0.8 liftOut 0 lead 7.2 lip n 72 self 8.7 step 2.8 vMin 2.9e-2 W/H/T 15.5/20/8.7 tilt 37.9 stop 160.7 rimTop 264.2 ok
+realistic:wolf [low snout tall nose] pole 18.8 rimG 1..1 in 0.9 liftOut 0 lead 6.3 lip n 72 self 8.1 step 2.4 vMin 2.9e-2 W/H/T 30/16.2/8.7 tilt 38.5 stop 140.5 rimTop 270.4 ok
+realistic:wolf [boxy wide] pole 21.4 rimG 1..1 in 0.9 liftOut 0 lead 7.5 lip n 72 self 8.4 step 2.3 vMin 3.6e-2 W/H/T 30.9/20/8.7 tilt 37.9 stop 154.8 rimTop 264.3 ok
+realistic:wolf [small everything] pole 17.5 rimG 1..1 in 0.8 liftOut 0 lead 8.5 lip n 71 self 3.7 step 2 vMin 3.9e-2 W/H/T 16.3/18.4/11.3 tilt 35.7 stop 138.7 rimTop 145 FLAGS LIP-DROPPED 1,STOP-AT-NOSE
+toony:ferret [default] pole 16 rimG 1..1 in 0.9 liftOut 0 lead 5.5 lip n 72 self 5.6 step 1.6 vMin 3.3e-2 W/H/T 21/16.8/7.5 tilt 36.6 stop 148.9 rimTop 188.2 ok
+toony:ferret [big nose] pole 27.1 rimG 1..1 in 0.9 liftOut 0 lead 11.2 lip n 72 self 5.7 step 1.7 vMin 6.0e-2 W/H/T 22.1/27/14.8 tilt 36.6 stop 150.3 rimTop 179.4 ok
+toony:ferret [tiny nose] pole 5.9 rimG 1..1 in 0.9 liftOut 0 lead 1.3 lip n 72 self 5.5 step 1.6 vMin 1.1e-2 W/H/T 10/7.5/1.5 tilt 36.6 stop 149.2 rimTop 197.9 ok
+toony:ferret [tall thin] pole 9.6 rimG 1..1 in 0.9 liftOut 0 lead 5.1 lip n 72 self 5.8 step 1.7 vMin 3.4e-2 W/H/T 10/27/7.5 tilt 36.6 stop 148.1 rimTop 179.4 ok
+toony:ferret [flat wide] pole 11.2 rimG 1..1 in 0.8 liftOut 0 lead 4.2 lip n 72 self 5.8 step 1.6 vMin 2.2e-2 W/H/T 16.3/7.5/6 tilt 36.6 stop 149.3 rimTop 196.5 ok
+toony:ferret [top tall] pole 11.9 rimG 1..1 in 1 liftOut 0 lead 3.9 lip n 72 self 5.6 step 1.7 vMin 2.7e-2 W/H/T 22.1/30.7/7.5 tilt 56.7 stop 149.5 rimTop 163.2 ok
+toony:ferret [front tall] pole 9.8 rimG 1..1 in 0.8 liftOut 0 lead 7.1 lip n 72 self 5.8 step 1.7 vMin 2.6e-2 W/H/T 22.1/9.7/7.3 tilt 0 stop 149.5 rimTop 202.5 ok
+toony:ferret [top thick] pole 14.5 rimG 1..1 in 0.9 liftOut 0 lead 4.6 lip n 72 self 5.6 step 1.6 vMin 3.1e-2 W/H/T 21/16.8/11.6 tilt 56.7 stop 149.4 rimTop 181.4 ok
+toony:ferret [no snout top] pole 11.7 rimG 1..1 in 0.9 liftOut 0 lead 3.4 lip n 62 self 4.1 step 13.9 vMin 2.3e-2 W/H/T 21/7.8/6.2 tilt 50.4 stop 143 rimTop 148.2 FLAGS LIP-DROPPED 10,STOP-AT-NOSE
+toony:ferret [no snout big] pole 20.5 rimG 0.4..1 in 0.9 liftOut 5.1 lead 5.7 lip n 49 self 3.4 step 31.2 vMin 4.7e-2 W/H/T 22.1/30.7/7.5 tilt 32.5 stop 142.4 rimTop 146.4 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 23,STOP-AT-NOSE
+toony:ferret [slope down top] pole 12.6 rimG 1..1 in 0.9 liftOut 0 lead 4.3 lip n 72 self 6.1 step 1.8 vMin 2.5e-2 W/H/T 21/16.8/7.5 tilt 42.2 stop 147.4 rimTop 184.7 ok
+toony:ferret [slope up top] pole 7.2 rimG 1..1 in 1 liftOut 0 lead 1.2 lip n 72 self 4.7 step 1.6 vMin 1.5e-2 W/H/T 21/11.4/7.5 tilt 76.4 stop 151 rimTop 185.3 ok
+toony:ferret [slope up front] pole 12.5 rimG 1..1 in 0.9 liftOut 0 lead 8.6 lip n 72 self 4.9 step 1.7 vMin 3.4e-2 W/H/T 21/11.4/7.5 tilt 0 stop 151.5 rimTop 200.5 ok
+toony:ferret [sharp tip top] pole 11.9 rimG 1..1 in 0.9 liftOut 0 lead 3.6 lip n 72 self 5.8 step 1.9 vMin 2.4e-2 W/H/T 21/16.8/7.5 tilt 56.7 stop 149.2 rimTop 181.4 ok
+toony:ferret [round tip front] pole 11.9 rimG 1..1 in 0.8 liftOut 0 lead 7.8 lip n 72 self 5.7 step 1.7 vMin 3.2e-2 W/H/T 21/13/7.5 tilt 0 stop 149.6 rimTop 202.1 ok
+toony:ferret [taper min] pole 12.9 rimG 1..1 in 0.8 liftOut 0 lead 6.9 lip n 72 self 4.2 step 1.9 vMin 3.3e-2 W/H/T 9.9/16.8/7.5 tilt 34.4 stop 149.7 rimTop 187.8 ok
+toony:ferret [taper max wide] pole 18.8 rimG 1..1 in 0.9 liftOut 0 lead 5.5 lip n 72 self 5.5 step 1.8 vMin 3.6e-2 W/H/T 34.4/16.8/7.5 tilt 39.6 stop 149.7 rimTop 187.6 ok
+toony:ferret [low snout] pole 15.7 rimG 0.5..1 in 0.9 liftOut 4.7 lead 5.8 lip n 50 self 0.6 step 40.5 vMin 2.1e-2 W/H/T 21/16.8/7.5 tilt 36.6 stop 78.8 rimTop 145.9 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 22
+toony:ferret [high snout top] pole 11.9 rimG 1..1 in 0.9 liftOut 0 lead 3.5 lip n 72 self 3.5 step 2.3 vMin 2.5e-2 W/H/T 21/16.8/7.5 tilt 56.7 stop 156.5 rimTop 190.6 ok
+toony:ferret [puffy long lip] pole 15.4 rimG 1..1 in 0.9 liftOut 0 lead 4.4 lip n 72 self 5.4 step 1.8 vMin 3.1e-2 W/H/T 21/16.8/7.5 tilt 36.6 stop 148.2 rimTop 190.4 ok
+toony:ferret [puffy no philtrum] pole 17.4 rimG 1..1 in 0.9 liftOut 0 lead 6.9 lip n 72 self 5.4 step 1.6 vMin 3.5e-2 W/H/T 21/16.8/7.5 tilt 36.6 stop 149.7 rimTop 189.2 ok
+toony:ferret [round flat wide] pole 11.5 rimG 1..1 in 0.8 liftOut 0 lead 5.1 lip n 72 self 5.8 step 1.5 vMin 2.4e-2 W/H/T 16.3/7.5/6 tilt 36.6 stop 149.4 rimTop 194.9 ok
+toony:ferret [tri flat wide] pole 10.4 rimG 1..1 in 0.9 liftOut 0 lead 4.1 lip n 72 self 5.8 step 1.6 vMin 2.2e-2 W/H/T 16.3/7.5/6 tilt 36.6 stop 149.2 rimTop 197 ok
+toony:ferret [narrow snout wide nose] pole 15.1 rimG 1..1 in 0.8 liftOut 0 lead 6 lip n 72 self 5.9 step 1.7 vMin 3.3e-2 W/H/T 15/16.8/7.5 tilt 36.6 stop 149.2 rimTop 187.8 ok
+toony:ferret [low snout tall nose] pole 18.2 rimG 1..1 in 0.9 liftOut 0 lead 7.1 lip n 72 self 5.3 step 1.7 vMin 3.6e-2 W/H/T 22.1/18.4/7.5 tilt 37.3 stop 146.3 rimTop 188.3 ok
+toony:ferret [boxy wide] pole 16.2 rimG 1..1 in 0.9 liftOut 0 lead 5.6 lip n 72 self 5.6 step 1.6 vMin 3.3e-2 W/H/T 21.9/16.8/7.5 tilt 36.6 stop 148.9 rimTop 188.2 ok
+toony:ferret [small everything] pole 18.9 rimG 1..1 in 0.8 liftOut 0 lead 8.4 lip n 49 self 4.2 step 28.4 vMin 4.0e-2 W/H/T 15.8/18.4/11 tilt 35.4 stop 142.3 rimTop 145.6 FLAGS LIP-DROPPED 23,STOP-AT-NOSE
+realistic:dragon [default] pole 10.1 rimG 1..1 in 0.8 liftOut 0 lead 2.8 lip n 72 self 11.8 step 3.1 vMin 1.6e-2 W/H/T 20/10/3.9 tilt 37.4 stop 135.7 rimTop 312.6 ok
+realistic:dragon [big nose] pole 44.7 rimG 1..1 in 0.9 liftOut 0 lead 19.6 lip n 72 self 11.4 step 3.1 vMin 6.6e-2 W/H/T 33.6/34.8/21.7 tilt 37.4 stop 134.5 rimTop 287.1 ok
+realistic:dragon [tiny nose] pole 5.9 rimG 1..1 in 0.9 liftOut 0 lead 1.3 lip n 72 self 12 step 3.1 vMin 9.4e-3 W/H/T 10/7.5/1.5 tilt 37.4 stop 132.5 rimTop 316.8 ok
+realistic:dragon [tall thin] pole 7.2 rimG 0.7..1 in 0.9 liftOut 0 lead 3 lip n 72 self 11.6 step 3.1 vMin 1.4e-2 W/H/T 10/34.8/3.9 tilt 37.4 stop 134.9 rimTop 287.1 FLAGS RIM-INSIDE-PAD
+realistic:dragon [flat wide] pole 8.8 rimG 1..1 in 0.9 liftOut 0 lead 2.7 lip n 72 self 11.9 step 3.1 vMin 1.6e-2 W/H/T 29.8/7.5/3.9 tilt 37.4 stop 135.6 rimTop 315.1 ok
+realistic:dragon [top tall] pole 12.1 rimG 1..1 in 1 liftOut 0 lead 2.5 lip n 72 self 11.5 step 3.1 vMin 1.7e-2 W/H/T 20/39.6/3.9 tilt 57.9 stop 133.1 rimTop 266.6 ok
+realistic:dragon [front tall] pole 12.6 rimG 1..1 in 0.9 liftOut 0 lead 4 lip n 72 self 11.5 step 3.1 vMin 2.0e-2 W/H/T 20/14.2/3.9 tilt 0 stop 135.6 rimTop 322.5 ok
+realistic:dragon [top thick] pole 12.7 rimG 1..1 in 0.9 liftOut 0 lead 3.1 lip n 72 self 11.8 step 3.1 vMin 1.8e-2 W/H/T 20/10/7.5 tilt 57.9 stop 135.6 rimTop 308.7 ok
+realistic:dragon [no snout top] pole 6.9 rimG 1..1 in 0.9 liftOut 0 lead 1.9 lip n 72 self 4.6 step 1.3 vMin 1.6e-2 W/H/T 20/6.8/3.9 tilt 46.7 stop 137.5 rimTop 142.8 FLAGS STOP-AT-NOSE
+realistic:dragon [no snout big] pole 22.5 rimG 0.5..1 in 0.9 liftOut 2.5 lead 7.8 lip n 72 self 3.6 step 1.3 vMin 4.7e-2 W/H/T 33.6/27/3.9 tilt 30 stop 137.4 rimTop 141 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,STOP-AT-NOSE
+realistic:dragon [slope down top] pole 8.3 rimG 1..1 in 0.9 liftOut 0 lead 2.3 lip n 72 self 12.1 step 3.3 vMin 1.3e-2 W/H/T 20/10/3.9 tilt 43.7 stop 138.9 rimTop 311.1 ok
+realistic:dragon [slope up top] pole 10.3 rimG 1..1 in 1 liftOut 0 lead 1.1 lip n 72 self 13.5 step 4 vMin 1.8e-2 W/H/T 20/10/3.9 tilt 78.1 stop 132.1 rimTop 306.1 ok
+realistic:dragon [slope up front] pole 11 rimG 1..1 in 0.9 liftOut 2.4 lead 4.6 lip n 72 self 13.6 step 3.8 vMin 2.0e-2 W/H/T 20/10/3.9 tilt 0 stop 132.2 rimTop 320 FLAGS LIFT-OUTSIDE
+realistic:dragon [sharp tip top] pole 8.9 rimG 1..1 in 0.9 liftOut 0 lead 1.7 lip n 72 self 11.8 step 3.1 vMin 1.3e-2 W/H/T 20/10/3.9 tilt 57.9 stop 135.6 rimTop 309 ok
+realistic:dragon [round tip front] pole 9.5 rimG 1..1 in 0.9 liftOut 0 lead 4.4 lip n 72 self 11.2 step 3 vMin 1.9e-2 W/H/T 20/10/3.9 tilt 0 stop 135.5 rimTop 322.2 ok
+realistic:dragon [taper min] pole 11.7 rimG 1..1 in 0.8 liftOut 0 lead 3.6 lip n 72 self 11 step 2.9 vMin 1.8e-2 W/H/T 13.5/10/3.9 tilt 36.2 stop 135.7 rimTop 312.4 ok
+realistic:dragon [taper max wide] pole 9.8 rimG 1..1 in 0.9 liftOut 0 lead 2.5 lip n 72 self 12.8 step 3.4 vMin 1.9e-2 W/H/T 49.3/10/3.9 tilt 38.7 stop 135.6 rimTop 312.4 ok
+realistic:dragon [low snout] pole 10.1 rimG 1..1 in 0.8 liftOut 0 lead 2.7 lip n 72 self 11.2 step 8.7 vMin 1.4e-2 W/H/T 20/10/3.9 tilt 37.4 stop 139.8 rimTop 288.2 ok
+realistic:dragon [high snout top] pole 8.9 rimG 1..1 in 0.9 liftOut 0 lead 1.6 lip n 72 self 11.4 step 3.9 vMin 1.4e-2 W/H/T 20/10/3.9 tilt 57.9 stop 158.9 rimTop 312.1 ok
+realistic:dragon [puffy long lip] pole 10 rimG 1..1 in 0.8 liftOut 0 lead 2.5 lip n 72 self 12.1 step 3.5 vMin 1.5e-2 W/H/T 20/10/3.9 tilt 37.4 stop 135 rimTop 316.9 ok
+realistic:dragon [puffy no philtrum] pole 10.3 rimG 1..1 in 0.9 liftOut 0 lead 3.3 lip n 72 self 12 step 3.2 vMin 1.7e-2 W/H/T 20/10/3.9 tilt 37.4 stop 132 rimTop 317.1 ok
+realistic:dragon [round flat wide] pole 8.7 rimG 1..1 in 0.9 liftOut 0 lead 2.9 lip n 72 self 11.9 step 3.1 vMin 1.6e-2 W/H/T 29.8/7.5/3.9 tilt 37.4 stop 135.6 rimTop 314.3 ok
+realistic:dragon [tri flat wide] pole 9.2 rimG 1..1 in 0.9 liftOut 0 lead 2.1 lip n 72 self 11.9 step 3.1 vMin 1.5e-2 W/H/T 29.8/7.5/3.9 tilt 37.4 stop 135.5 rimTop 316.5 ok
+realistic:dragon [narrow snout wide nose] pole 11 rimG 1..1 in 0.9 liftOut 0 lead 3 lip n 72 self 12.2 step 3.6 vMin 1.6e-2 W/H/T 15.3/10/3.9 tilt 37.4 stop 135.7 rimTop 312.4 ok
+realistic:dragon [low snout tall nose] pole 16.5 rimG 1..1 in 0.9 liftOut 0 lead 5.1 lip n 72 self 11.3 step 3.1 vMin 2.4e-2 W/H/T 20/18.4/3.9 tilt 37.8 stop 136.6 rimTop 306.8 ok
+realistic:dragon [boxy wide] pole 10.1 rimG 1..1 in 0.9 liftOut 0 lead 2.8 lip n 72 self 11.9 step 3.1 vMin 1.8e-2 W/H/T 32.2/10/3.9 tilt 37.4 stop 135.7 rimTop 312.6 ok
+realistic:dragon [small everything] pole 24.8 rimG 0.9..1 in 0.9 liftOut 0 lead 11.3 lip n 72 self 3.2 step 3 vMin 4.7e-2 W/H/T 16.8/20.9/11.6 tilt 35.1 stop 138.7 rimTop 142.2 FLAGS STOP-AT-NOSE
+toony:otter [default] pole 20.1 rimG 1..1 in 0.8 liftOut 0 lead 6.6 lip n 72 self 4.9 step 1.8 vMin 3.9e-2 W/H/T 29.1/16.8/8.7 tilt 38.4 stop 137.8 rimTop 164.4 ok
+toony:otter [big nose] pole 41 rimG 1..1 in 0.9 liftOut 0 lead 15.3 lip n 69 self 4.9 step 5.1 vMin 7.6e-2 W/H/T 49.2/30.7/19.9 tilt 38.4 stop 139 rimTop 150.5 FLAGS LIP-DROPPED 3,STOP-AT-NOSE
+toony:otter [tiny nose] pole 6 rimG 1..1 in 0.9 liftOut 0 lead 1.2 lip n 72 self 5.2 step 1.6 vMin 1.2e-2 W/H/T 10/7.5/1.5 tilt 38.4 stop 137.8 rimTop 176.3 ok
+toony:otter [tall thin] pole 9.1 rimG 1..1 in 0.9 liftOut 0 lead 4.2 lip n 72 self 4.5 step 2 vMin 2.5e-2 W/H/T 10/30.7/7.5 tilt 38.4 stop 139.6 rimTop 150.5 FLAGS STOP-AT-NOSE
+toony:otter [flat wide] pole 11.3 rimG 1..1 in 0.9 liftOut 0 lead 4 lip n 72 self 5.4 step 1.6 vMin 2.9e-2 W/H/T 38.5/7.5/6 tilt 38.4 stop 137.8 rimTop 173.5 ok
+toony:otter [top tall] pole 17.3 rimG 1..1 in 1 liftOut 0 lead 4.3 lip n 72 self 4.8 step 2.1 vMin 3.1e-2 W/H/T 29.1/23.7/8.7 tilt 59.5 stop 138.2 rimTop 149.1 FLAGS STOP-AT-NOSE
+toony:otter [front tall] pole 12.1 rimG 1..1 in 0.8 liftOut 0 lead 8.2 lip n 72 self 4.5 step 1.9 vMin 3.7e-2 W/H/T 29.1/11/8.1 tilt 0 stop 139.1 rimTop 180.1 ok
+toony:otter [top thick] pole 19.1 rimG 1..1 in 0.9 liftOut 0 lead 5.2 lip n 72 self 5 step 2.3 vMin 3.6e-2 W/H/T 29.1/16.8/11.6 tilt 59.5 stop 137.9 rimTop 157.6 ok
+toony:otter [no snout top] pole 7.8 rimG 1..1 in 0.9 liftOut 0 lead 2 lip n 72 self 3.9 step 1.6 vMin 2.0e-2 W/H/T 29.1/4.1/4 tilt 56.5 stop 138.6 rimTop 148.7 FLAGS STOP-AT-NOSE
+toony:otter [no snout big] pole 26.6 rimG 0.5..1 in 0.9 liftOut 5.8 lead 5.9 lip n 70 self 4.4 step 2.7 vMin 5.6e-2 W/H/T 49.2/27/8.7 tilt 36.4 stop 138 rimTop 141.5 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 2,STOP-AT-NOSE
+toony:otter [slope down top] pole 16.2 rimG 1..1 in 0.9 liftOut 0 lead 5.1 lip n 72 self 5 step 2.4 vMin 3.1e-2 W/H/T 29.1/16.8/8.7 tilt 42.9 stop 139 rimTop 161.8 ok
+toony:otter [slope up top] pole 13.7 rimG 1..1 in 1 liftOut 0 lead 1.9 lip n 72 self 4.9 step 1.6 vMin 2.7e-2 W/H/T 29.1/11.4/8.4 tilt 77 stop 139.4 rimTop 163 ok
+toony:otter [slope up front] pole 16.6 rimG 1..1 in 0.8 liftOut 0 lead 9.9 lip n 72 self 4.8 step 2.2 vMin 4.6e-2 W/H/T 29.1/14.8/8.7 tilt 0 stop 139.3 rimTop 177.5 ok
+toony:otter [sharp tip top] pole 17.1 rimG 1..1 in 0.9 liftOut 0 lead 4.2 lip n 72 self 5 step 1.8 vMin 3.2e-2 W/H/T 29.1/16.8/8.7 tilt 59.5 stop 137.9 rimTop 157.6 ok
+toony:otter [round tip front] pole 14 rimG 1..1 in 0.8 liftOut 0 lead 9 lip n 72 self 4.7 step 1.7 vMin 4.1e-2 W/H/T 29.1/13/8.7 tilt 0 stop 139.4 rimTop 179.8 ok
+toony:otter [taper min] pole 19.4 rimG 1..1 in 0.8 liftOut 0 lead 8.4 lip n 70 self 4.9 step 3.6 vMin 4.1e-2 W/H/T 17.6/16.8/8.7 tilt 33.9 stop 139.5 rimTop 164.3 FLAGS LIP-DROPPED 2
+toony:otter [taper max wide] pole 20.4 rimG 1..1 in 0.9 liftOut 0 lead 6.3 lip n 72 self 3.8 step 1.8 vMin 4.4e-2 W/H/T 60/16.8/8.7 tilt 41.3 stop 139.3 rimTop 163.7 ok
+toony:otter [low snout] pole 20.1 rimG 0.8..1 in 0.8 liftOut 5.7 lead 6.5 lip n 25 self 10.7 step 29 vMin 2.3e-2 W/H/T 29.1/16.8/8.7 tilt 38.4 stop 135.6 rimTop 141.6 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 47,STOP-AT-NOSE
+toony:otter [high snout top] pole 17.1 rimG 1..1 in 0.9 liftOut 0 lead 4.3 lip n 72 self 3.2 step 1.9 vMin 3.4e-2 W/H/T 29.1/16.8/8.7 tilt 59.5 stop 169 rimTop 167.6 FLAGS STOP-AT-NOSE
+toony:otter [puffy long lip] pole 18.7 rimG 1..1 in 0.8 liftOut 0 lead 4.6 lip n 72 self 4.9 step 2.2 vMin 3.4e-2 W/H/T 29.1/16.8/8.7 tilt 38.4 stop 138.3 rimTop 166.7 ok
+toony:otter [puffy no philtrum] pole 20.8 rimG 1..1 in 0.9 liftOut 0 lead 7 lip n 72 self 5.1 step 1.5 vMin 4.1e-2 W/H/T 29.1/16.8/8.7 tilt 38.4 stop 137.9 rimTop 165.5 ok
+toony:otter [round flat wide] pole 11.2 rimG 1..1 in 0.9 liftOut 0 lead 4.5 lip n 72 self 5.4 step 1.6 vMin 2.9e-2 W/H/T 38.5/7.5/6 tilt 38.4 stop 137.9 rimTop 172.4 ok
+toony:otter [tri flat wide] pole 11.1 rimG 1..1 in 0.9 liftOut 0 lead 3.7 lip n 72 self 5.3 step 1.8 vMin 2.7e-2 W/H/T 38.5/7.5/6 tilt 38.4 stop 137.7 rimTop 174.6 ok
+toony:otter [narrow snout wide nose] pole 18.4 rimG 1..1 in 0.9 liftOut 0 lead 6.7 lip n 72 self 4.5 step 1.9 vMin 3.6e-2 W/H/T 18.4/16.8/8.7 tilt 38.4 stop 137.8 rimTop 164.4 ok
+toony:otter [low snout tall nose] pole 22.1 rimG 1..1 in 0.9 liftOut 0 lead 7.3 lip n 72 self 4.4 step 1.4 vMin 4.1e-2 W/H/T 29.1/18.4/8.7 tilt 39.1 stop 138.3 rimTop 164.5 ok
+toony:otter [boxy wide] pole 20.8 rimG 1..1 in 0.9 liftOut 0 lead 6.7 lip n 72 self 4.9 step 1.7 vMin 4.4e-2 W/H/T 48.4/16.8/8.7 tilt 38.4 stop 137.8 rimTop 164.4 ok
+toony:otter [small everything] pole 24.4 rimG 0.9..1 in 0.9 liftOut 2.6 lead 8.3 lip n 48 self 4 step 15.7 vMin 4.0e-2 W/H/T 19.7/18.4/12.5 tilt 38.2 stop 137.7 rimTop 141.4 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 24,STOP-AT-NOSE
+realistic:fox [default] pole 17.9 rimG 1..1 in 0.8 liftOut 0 lead 7.6 lip n 72 self 7.9 step 2.2 vMin 3.3e-2 W/H/T 19.3/15/8.7 tilt 38.4 stop 150.8 rimTop 259.3 ok
+realistic:fox [big nose] pole 26.3 rimG 1..1 in 0.9 liftOut 0 lead 10.3 lip n 72 self 7.8 step 2.3 vMin 5.4e-2 W/H/T 20.9/27/14 tilt 38.4 stop 150.4 rimTop 249.2 ok
+realistic:fox [tiny nose] pole 5.5 rimG 1..1 in 0.9 liftOut 0 lead 1.1 lip n 72 self 8 step 2.4 vMin 8.6e-3 W/H/T 10/7.5/1.5 tilt 38.4 stop 150.1 rimTop 268.5 ok
+realistic:fox [tall thin] pole 9.7 rimG 1..1 in 0.9 liftOut 0 lead 5.5 lip n 72 self 7.8 step 2.4 vMin 3.5e-2 W/H/T 10/27/7.5 tilt 38.4 stop 151.2 rimTop 249.2 ok
+realistic:fox [flat wide] pole 11 rimG 1..1 in 0.9 liftOut 0 lead 4 lip n 72 self 8.1 step 2.4 vMin 1.8e-2 W/H/T 16/7.5/6 tilt 38.4 stop 148.5 rimTop 266.7 ok
+realistic:fox [top tall] pole 11.1 rimG 1..1 in 1 liftOut 0 lead 4 lip n 72 self 7.8 step 2.3 vMin 2.5e-2 W/H/T 20.9/30.7/8.7 tilt 59.6 stop 234.2 rimTop 232.6 FLAGS STOP-AT-NOSE
+realistic:fox [front tall] pole 11.1 rimG 1..1 in 0.8 liftOut 0 lead 8.3 lip n 72 self 7.8 step 2.3 vMin 2.6e-2 W/H/T 20.9/11/8.1 tilt 0 stop 150.3 rimTop 272.6 ok
+realistic:fox [top thick] pole 12 rimG 1..1 in 0.9 liftOut 0 lead 3.7 lip n 72 self 7.9 step 2.2 vMin 2.2e-2 W/H/T 19.3/15/10.5 tilt 59.6 stop 148.5 rimTop 253.6 ok
+realistic:fox [no snout top] pole 12.3 rimG 0.8..1 in 0.9 liftOut 0 lead 4.1 lip n 72 self 3.5 step 1 vMin 2.8e-2 W/H/T 19.3/13.2/8.7 tilt 45.9 stop 137.3 rimTop 139.9 FLAGS RIM-INSIDE-PAD,STOP-AT-NOSE
+realistic:fox [no snout big] pole 19 rimG 0.5..1 in 0.9 liftOut 5.6 lead 8 lip n 72 self 3.5 step 1.1 vMin 4.5e-2 W/H/T 20.9/30.7/8.7 tilt 29.6 stop 137.7 rimTop 141.4 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,STOP-AT-NOSE
+realistic:fox [slope down top] pole 12.8 rimG 1..1 in 0.9 liftOut 0 lead 4.3 lip n 72 self 8.4 step 2.5 vMin 2.3e-2 W/H/T 19.3/15/8.7 tilt 42.8 stop 152.8 rimTop 257.2 ok
+realistic:fox [slope up top] pole 6.3 rimG 1..1 in 1 liftOut 0 lead 0.8 lip n 72 self 8.6 step 2.4 vMin 1.1e-2 W/H/T 19.3/11.6/8.5 tilt 77.2 stop 148.4 rimTop 255.1 FLAGS LEAD<1
+realistic:fox [slope up front] pole 15.2 rimG 1..1 in 0.9 liftOut 0 lead 10.1 lip n 72 self 8.4 step 2.3 vMin 3.6e-2 W/H/T 19.3/15/8.7 tilt 0 stop 150.5 rimTop 270.2 ok
+realistic:fox [sharp tip top] pole 10.7 rimG 1..1 in 0.9 liftOut 0 lead 3.1 lip n 72 self 8 step 2.3 vMin 1.9e-2 W/H/T 19.3/15/8.7 tilt 59.6 stop 148.4 rimTop 253.6 ok
+realistic:fox [round tip front] pole 13.8 rimG 1..1 in 0.8 liftOut 0 lead 9.3 lip n 72 self 7.6 step 2.3 vMin 3.2e-2 W/H/T 19.3/15/8.7 tilt 0 stop 150.5 rimTop 272.2 ok
+realistic:fox [taper min] pole 13.4 rimG 1..1 in 0.8 liftOut 0 lead 6.3 lip n 72 self 7.5 step 2.2 vMin 2.6e-2 W/H/T 10.9/15/8 tilt 37.6 stop 150.8 rimTop 259.4 ok
+realistic:fox [taper max wide] pole 18.9 rimG 1..1 in 0.9 liftOut 0 lead 5.3 lip n 72 self 8.7 step 2.4 vMin 3.0e-2 W/H/T 37.6/15/8.7 tilt 40.5 stop 150.3 rimTop 259.4 ok
+realistic:fox [low snout] pole 17.9 rimG 1..1 in 0.8 liftOut 0 lead 7.3 lip n 72 self 7.5 step 7.7 vMin 2.9e-2 W/H/T 19.3/15/8.7 tilt 38.4 stop 139 rimTop 234.9 ok
+realistic:fox [high snout top] pole 10.9 rimG 1..1 in 0.9 liftOut 0 lead 3.2 lip n 72 self 6.2 step 3.4 vMin 1.9e-2 W/H/T 19.3/15/8.7 tilt 59.6 stop 162.6 rimTop 256.7 ok
+realistic:fox [puffy long lip] pole 17.7 rimG 1..1 in 0.8 liftOut 0 lead 5.7 lip n 72 self 7.9 step 2.6 vMin 3.2e-2 W/H/T 19.3/15/8.7 tilt 38.4 stop 150.4 rimTop 262.1 ok
+realistic:fox [puffy no philtrum] pole 17.8 rimG 1..1 in 0.8 liftOut 0 lead 7.8 lip n 72 self 7.8 step 2.2 vMin 3.1e-2 W/H/T 19.3/15/8.7 tilt 38.4 stop 150.9 rimTop 258.7 ok
+realistic:fox [round flat wide] pole 11.4 rimG 1..1 in 0.8 liftOut 0 lead 4.8 lip n 72 self 8.1 step 2.4 vMin 1.9e-2 W/H/T 16/7.5/6 tilt 38.4 stop 150 rimTop 265 ok
+realistic:fox [tri flat wide] pole 10.3 rimG 1..1 in 0.9 liftOut 0 lead 3.9 lip n 72 self 8.1 step 2.4 vMin 1.8e-2 W/H/T 16/7.5/6 tilt 38.4 stop 148.5 rimTop 267.1 ok
+realistic:fox [narrow snout wide nose] pole 14.4 rimG 1..1 in 0.8 liftOut 0 lead 6.9 lip n 72 self 8.2 step 2.8 vMin 2.7e-2 W/H/T 12.2/15/8.7 tilt 38.4 stop 150.8 rimTop 259.3 ok
+realistic:fox [low snout tall nose] pole 17.7 rimG 1..1 in 0.9 liftOut 0 lead 7.2 lip n 72 self 7.6 step 2.5 vMin 3.0e-2 W/H/T 20.9/16.2/8.7 tilt 39.1 stop 143 rimTop 260.8 ok
+realistic:fox [boxy wide] pole 18.6 rimG 1..1 in 0.8 liftOut 0 lead 7.6 lip n 72 self 7.9 step 2.3 vMin 3.4e-2 W/H/T 20.6/15/8.7 tilt 38.4 stop 150.8 rimTop 259.3 ok
+realistic:fox [small everything] pole 16.3 rimG 1..1 in 0.8 liftOut 0 lead 7.9 lip n 72 self 3.2 step 1.6 vMin 3.8e-2 W/H/T 13.2/18.4/9.4 tilt 35.1 stop 138 rimTop 144.6 FLAGS STOP-AT-NOSE
+toony:bear [default] pole 23.1 rimG 1..1 in 0.9 liftOut 0 lead 7.2 lip n 72 self 5.5 step 1.5 vMin 4.4e-2 W/H/T 34.7/23.5/8.7 tilt 38.2 stop 151.6 rimTop 179.3 ok
+toony:bear [big nose] pole 47.9 rimG 1..1 in 0.9 liftOut 0 lead 19.4 lip n 72 self 5.2 step 1.6 vMin 9.1e-2 W/H/T 40.8/39.6/22.5 tilt 38.2 stop 151.2 rimTop 160.8 FLAGS STOP-AT-NOSE
+toony:bear [tiny nose] pole 5.8 rimG 1..1 in 0.9 liftOut 0 lead 1.1 lip n 72 self 6 step 1.7 vMin 1.2e-2 W/H/T 10/7.5/1.5 tilt 38.2 stop 151.7 rimTop 198.6 ok
+toony:bear [tall thin] pole 10 rimG 1..1 in 0.9 liftOut 0 lead 5.2 lip n 72 self 5.4 step 1.5 vMin 3.0e-2 W/H/T 10/39.6/7.5 tilt 38.2 stop 151.6 rimTop 160.8 FLAGS STOP-AT-NOSE
+toony:bear [flat wide] pole 11 rimG 1..1 in 0.8 liftOut 0 lead 3.8 lip n 72 self 6.1 step 1.7 vMin 2.6e-2 W/H/T 30/7.5/6 tilt 38.2 stop 151.4 rimTop 195.3 ok
+toony:bear [top tall] pole 19.9 rimG 1..1 in 1 liftOut 0 lead 5.2 lip n 72 self 5.2 step 1.4 vMin 3.9e-2 W/H/T 34.7/39.6/8.7 tilt 59.3 stop 149.7 rimTop 148.1 FLAGS STOP-AT-NOSE
+toony:bear [front tall] pole 16.4 rimG 1..1 in 0.9 liftOut 0 lead 9 lip n 72 self 5.2 step 1.4 vMin 4.3e-2 W/H/T 34.7/16.2/8.7 tilt 0 stop 149.1 rimTop 201.8 ok
+toony:bear [top thick] pole 25.2 rimG 1..1 in 1 liftOut 0 lead 7.7 lip n 72 self 5.6 step 1.5 vMin 4.8e-2 W/H/T 34.7/23.5/15.6 tilt 59.3 stop 171.7 rimTop 169.9 FLAGS STOP-AT-NOSE
+toony:bear [no snout top] pole 6.8 rimG 1..1 in 0.9 liftOut 0 lead 1.9 lip n 72 self 3.6 step 1.7 vMin 1.8e-2 W/H/T 34.7/5.1/4.5 tilt 54.1 stop 137.3 rimTop 151 ok
+toony:bear [no snout big] pole 27.3 rimG 0.6..1 in 0.9 liftOut 5.3 lead 8.1 lip n 72 self 3.9 step 1.2 vMin 5.6e-2 W/H/T 40.8/27/8.7 tilt 34.9 stop 137.4 rimTop 140.7 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,STOP-AT-NOSE
+toony:bear [slope down top] pole 17.7 rimG 1..1 in 0.9 liftOut 0 lead 5.6 lip n 72 self 5.7 step 1.6 vMin 3.4e-2 W/H/T 34.7/23.5/8.7 tilt 42.6 stop 177.6 rimTop 175.7 FLAGS STOP-AT-NOSE
+toony:bear [slope up top] pole 23 rimG 1..1 in 1 liftOut 0 lead 4.7 lip n 72 self 5.7 step 1.5 vMin 5.0e-2 W/H/T 34.7/12.4/8.7 tilt 76.9 stop 151.8 rimTop 184.3 ok
+toony:bear [slope up front] pole 17.8 rimG 1..1 in 0.9 liftOut 0 lead 9.8 lip n 72 self 5.5 step 1.5 vMin 4.6e-2 W/H/T 34.7/16/8.7 tilt 0 stop 151 rimTop 199.2 ok
+toony:bear [sharp tip top] pole 20.6 rimG 1..1 in 1 liftOut 0 lead 5.5 lip n 72 self 5.8 step 1.7 vMin 3.9e-2 W/H/T 34.7/23.5/8.7 tilt 59.3 stop 171.4 rimTop 169.9 FLAGS STOP-AT-NOSE
+toony:bear [round tip front] pole 16.4 rimG 1..1 in 0.9 liftOut 0 lead 9.1 lip n 72 self 5.2 step 1.4 vMin 4.4e-2 W/H/T 34.7/16/8.7 tilt 0 stop 149.1 rimTop 201.6 ok
+toony:bear [taper min] pole 20.3 rimG 1..1 in 0.8 liftOut 0 lead 8.8 lip n 72 self 5.2 step 1.6 vMin 4.7e-2 W/H/T 15.5/23.5/8.7 tilt 34.4 stop 151.7 rimTop 179.1 ok
+toony:bear [taper max wide] pole 23.3 rimG 1..1 in 0.9 liftOut 0 lead 6.8 lip n 72 self 6 step 1.6 vMin 4.7e-2 W/H/T 55.4/23.5/8.7 tilt 41.2 stop 151.4 rimTop 178.3 ok
+toony:bear [low snout] pole 23.1 rimG 0.5..1 in 0.9 liftOut 5.8 lead 7.3 lip n 39 self 7 step 26.9 vMin 2.6e-2 W/H/T 34.7/23.5/8.7 tilt 38.2 stop 75 rimTop 141.2 FLAGS RIM-INSIDE-PAD,LIFT-OUTSIDE,LIP-DROPPED 33
+toony:bear [high snout top] pole 20.6 rimG 1..1 in 1 liftOut 0 lead 5.4 lip n 72 self 4.4 step 1.5 vMin 4.0e-2 W/H/T 34.7/23.5/8.7 tilt 59.3 stop 178.6 rimTop 177.1 FLAGS STOP-AT-NOSE
+toony:bear [puffy long lip] pole 21.1 rimG 1..1 in 0.9 liftOut 0 lead 3.9 lip n 72 self 5.7 step 1.7 vMin 3.7e-2 W/H/T 34.7/23.5/8.7 tilt 38.2 stop 149.4 rimTop 180.7 ok
+toony:bear [puffy no philtrum] pole 24.4 rimG 1..1 in 0.9 liftOut 0 lead 8.3 lip n 72 self 5.6 step 1.5 vMin 4.7e-2 W/H/T 34.7/23.5/8.7 tilt 38.2 stop 152.1 rimTop 179.7 ok
+toony:bear [round flat wide] pole 11 rimG 1..1 in 0.8 liftOut 0 lead 4.4 lip n 72 self 6.1 step 1.7 vMin 2.6e-2 W/H/T 30/7.5/6 tilt 38.2 stop 151.5 rimTop 194.3 ok
+toony:bear [tri flat wide] pole 11.2 rimG 1..1 in 0.9 liftOut 0 lead 3.5 lip n 72 self 6.1 step 1.7 vMin 2.4e-2 W/H/T 30/7.5/6 tilt 38.2 stop 151.4 rimTop 196.6 ok
+toony:bear [narrow snout wide nose] pole 23.1 rimG 1..1 in 0.9 liftOut 0 lead 8.9 lip n 72 self 5.1 step 1.4 vMin 4.8e-2 W/H/T 18/23.5/8.7 tilt 38.2 stop 149.5 rimTop 178.2 ok
+toony:bear [low snout tall nose] pole 24.2 rimG 1..1 in 0.9 liftOut 0 lead 8.7 lip n 72 self 5.2 step 1.5 vMin 4.8e-2 W/H/T 34.7/18.4/8.7 tilt 39.2 stop 141.7 rimTop 186 ok
+toony:bear [boxy wide] pole 23.9 rimG 1..1 in 0.9 liftOut 0 lead 7.6 lip n 72 self 5.5 step 1.5 vMin 4.5e-2 W/H/T 40.4/23.5/8.7 tilt 38.2 stop 151.6 rimTop 179.3 ok
+toony:bear [small everything] pole 24.5 rimG 1..1 in 0.9 liftOut 0 lead 10.1 lip n 59 self 3.8 step 16.6 vMin 4.6e-2 W/H/T 18.8/18.4/12.5 tilt 37.9 stop 137.9 rimTop 142.1 FLAGS LIP-DROPPED 13,STOP-AT-NOSE
