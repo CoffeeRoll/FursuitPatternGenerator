@@ -48,6 +48,9 @@ export function toonify(p: HeadParams): HeadParams {
     noseWidth: p.noseWidth * 1.12,
     noseHeight: p.noseHeight * 1.12,
     noseShape: p.noseShape * 0.8,
+    // The two curves of the upper lip are as deep for their width under a wide nose as under a
+    // small one, so a big muzzle shows a clear :3 too rather than a shallow wave.
+    lipCurve: p.lipCurve * Math.max(1, (p.noseWidth * 1.12) / 40),
     // Eyes: bigger and rounder, a little further apart.
     eyeSize: p.eyeSize * 1.1,
     eyeAspect: lerp(p.eyeAspect, 1, 0.3),
