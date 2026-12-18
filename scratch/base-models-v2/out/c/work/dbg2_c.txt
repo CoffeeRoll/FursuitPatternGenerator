@@ -1,0 +1,60 @@
+toony:cat: quads 3054 p90 7.7 p99 16.6 max 43.2; lip amp 6.00 rFront 21.7 xLobe 19.0 xJoin 41.9 drop 8.0
+  off-line: quads 2626 p99 16.9 max 43.2
+  j=53 i=145 pos=51.2,-43.4,142.9 acrossRows=43 acrossCols=6 dLip=9.3 noseNear=false rowStep=1.5 colStep=1.3
+  j=53 i=144 pos=50.5,-42.4,142.8 acrossRows=43 acrossCols=8 dLip=10.4 noseNear=false rowStep=1.5 colStep=1.2
+  j=53 i=146 pos=51.8,-44.5,143.0 acrossRows=41 acrossCols=4 dLip=8.3 noseNear=false rowStep=1.5 colStep=1.3
+  j=53 i=143 pos=49.8,-41.4,142.7 acrossRows=41 acrossCols=10 dLip=11.5 noseNear=false rowStep=1.5 colStep=1.2
+  j=53 i=147 pos=52.3,-45.6,143.1 acrossRows=37 acrossCols=3 dLip=7.3 noseNear=false rowStep=1.5 colStep=1.3
+  j=53 i=142 pos=49.1,-40.4,142.6 acrossRows=37 acrossCols=11 dLip=12.6 noseNear=false rowStep=1.5 colStep=1.2
+  j=53 i=141 pos=48.3,-39.4,142.5 acrossRows=32 acrossCols=11 dLip=13.7 noseNear=false rowStep=1.5 colStep=1.2
+  j=53 i=148 pos=52.8,-46.8,143.2 acrossRows=31 acrossCols=5 dLip=6.3 noseNear=false rowStep=1.4 colStep=1.3
+  j=53 i=140 pos=47.6,-38.5,142.4 acrossRows=27 acrossCols=10 dLip=14.8 noseNear=false rowStep=1.6 colStep=1.2
+  >20deg: 20; near nose 0; within 3.5 of line 1; across rows 20; mean rowStep 1.5
+toony:ferret: quads 2785 p90 7.7 p99 17.1 max 28.1; lip amp 6.00 rFront 23.4 xLobe 20.2 xJoin 36.8 drop 8.0
+  off-line: quads 2371 p99 16.9 max 28.1
+  j=56 i=145 pos=38.8,-39.5,153.2 acrossRows=28 acrossCols=7 dLip=9.5 noseNear=false rowStep=1.8 colStep=1.3
+  j=56 i=144 pos=38.3,-38.4,153.2 acrossRows=28 acrossCols=7 dLip=10.6 noseNear=false rowStep=1.8 colStep=1.3
+  j=56 i=146 pos=39.2,-40.8,153.2 acrossRows=28 acrossCols=6 dLip=8.5 noseNear=false rowStep=1.7 colStep=1.3
+  j=56 i=143 pos=37.7,-37.2,153.2 acrossRows=27 acrossCols=7 dLip=11.7 noseNear=false rowStep=1.9 colStep=1.3
+  j=55 i=134 pos=32.6,-28.8,154.7 acrossRows=26 acrossCols=2 dLip=21.0 noseNear=false rowStep=2.3 colStep=1.2
+  j=55 i=137 pos=34.4,-31.8,154.7 acrossRows=26 acrossCols=3 dLip=17.7 noseNear=false rowStep=2.2 colStep=1.2
+  j=55 i=135 pos=33.2,-29.8,154.7 acrossRows=26 acrossCols=3 dLip=19.9 noseNear=false rowStep=2.3 colStep=1.2
+  j=55 i=136 pos=33.8,-30.8,154.7 acrossRows=26 acrossCols=3 dLip=18.8 noseNear=false rowStep=2.2 colStep=1.2
+  j=55 i=138 pos=35.0,-32.9,154.8 acrossRows=26 acrossCols=3 dLip=16.6 noseNear=false rowStep=2.2 colStep=1.2
+  >20deg: 28; near nose 0; within 3.5 of line 1; across rows 28; mean rowStep 2.0
+realistic:wolf: quads 2502 p90 8.1 p99 23.1 max 31.3; lip amp 6.00 rFront 25.0 xLobe 24.1 xJoin 43.9 drop 8.0
+  off-line: quads 2157 p99 17.3 max 25.1
+  j=42 i=160 pos=37.0,-53.4,267.5 acrossRows=25 acrossCols=13 dLip=3.6 noseNear=false rowStep=2.8 colStep=1.7
+  j=55 i=148 pos=49.9,-49.9,238.2 acrossRows=2 acrossCols=25 dLip=5.7 noseNear=false rowStep=3.4 colStep=1.6
+  j=54 i=148 pos=49.3,-49.4,241.4 acrossRows=0 acrossCols=24 dLip=5.7 noseNear=false rowStep=3.2 colStep=1.5
+  j=56 i=148 pos=50.6,-50.4,234.9 acrossRows=3 acrossCols=24 dLip=5.8 noseNear=false rowStep=3.6 colStep=1.6
+  j=58 i=149 pos=51.6,-52.6,227.7 acrossRows=8 acrossCols=23 dLip=5.2 noseNear=false rowStep=3.9 colStep=1.7
+  j=53 i=148 pos=48.7,-48.8,244.3 acrossRows=2 acrossCols=23 dLip=6.0 noseNear=false rowStep=3.1 colStep=1.5
+  j=60 i=150 pos=52.5,-54.7,220.0 acrossRows=9 acrossCols=23 dLip=5.3 noseNear=false rowStep=4.1 colStep=1.7
+  j=51 i=149 pos=47.6,-48.9,249.7 acrossRows=9 acrossCols=22 dLip=5.8 noseNear=false rowStep=2.7 colStep=1.5
+  j=32 i=174 pos=21.9,-55.1,276.9 acrossRows=22 acrossCols=8 dLip=6.4 noseNear=false rowStep=2.0 colStep=1.1
+  >20deg: 76; near nose 0; within 3.5 of line 56; across rows 44; mean rowStep 2.7
+toony:base: quads 2383 p90 8.3 p99 21.8 max 32.7; lip amp 6.00 rFront 25.6 xLobe 29.4 xJoin 53.5 drop 8.0
+  off-line: quads 2035 p99 17.2 max 26.7
+  j=59 i=148 pos=59.3,-39.3,177.6 acrossRows=1 acrossCols=27 dLip=5.7 noseNear=false rowStep=3.1 colStep=1.7
+  j=60 i=148 pos=59.5,-40.0,174.6 acrossRows=3 acrossCols=27 dLip=5.6 noseNear=false rowStep=3.3 colStep=1.7
+  j=58 i=148 pos=59.0,-38.5,180.5 acrossRows=2 acrossCols=25 dLip=6.1 noseNear=false rowStep=3.0 colStep=1.7
+  j=61 i=148 pos=59.6,-40.7,171.4 acrossRows=4 acrossCols=25 dLip=5.7 noseNear=false rowStep=3.4 colStep=1.7
+  j=63 i=149 pos=59.4,-43.7,164.5 acrossRows=8 acrossCols=24 dLip=4.9 noseNear=false rowStep=3.7 colStep=1.8
+  j=56 i=149 pos=57.8,-38.6,186.6 acrossRows=11 acrossCols=23 dLip=6.0 noseNear=false rowStep=3.2 colStep=1.6
+  j=54 i=150 pos=55.7,-38.6,192.0 acrossRows=14 acrossCols=22 dLip=6.4 noseNear=false rowStep=2.9 colStep=1.5
+  j=66 i=145 pos=58.3,-36.8,153.9 acrossRows=22 acrossCols=3 dLip=14.2 noseNear=false rowStep=2.7 colStep=1.8
+  j=66 i=146 pos=58.6,-38.5,153.9 acrossRows=22 acrossCols=3 dLip=12.6 noseNear=false rowStep=2.7 colStep=1.8
+  >20deg: 55; near nose 0; within 3.5 of line 41; across rows 30; mean rowStep 2.6
+realistic:rabbit: quads 3338 p90 5.9 p99 16.2 max 30.8; lip amp 5.06 rFront 20.0 xLobe 13.0 xJoin 28.6 drop 8.0
+  off-line: quads 2859 p99 14.6 max 26.9
+  j=25 i=177 pos=18.1,-43.4,168.7 acrossRows=27 acrossCols=2 dLip=4.2 noseNear=false rowStep=1.3 colStep=0.9
+  j=25 i=178 pos=17.2,-43.6,168.4 acrossRows=27 acrossCols=2 dLip=4.3 noseNear=false rowStep=1.3 colStep=0.9
+  j=25 i=176 pos=18.9,-43.2,168.8 acrossRows=26 acrossCols=2 dLip=4.1 noseNear=false rowStep=1.3 colStep=0.9
+  j=25 i=175 pos=19.7,-42.8,169.0 acrossRows=26 acrossCols=3 dLip=4.1 noseNear=false rowStep=1.3 colStep=1.0
+  j=25 i=174 pos=20.5,-42.4,169.2 acrossRows=25 acrossCols=2 dLip=4.1 noseNear=false rowStep=1.3 colStep=0.9
+  j=25 i=179 pos=16.4,-43.9,168.2 acrossRows=25 acrossCols=2 dLip=4.4 noseNear=false rowStep=1.3 colStep=0.9
+  j=25 i=173 pos=21.3,-41.9,169.3 acrossRows=24 acrossCols=3 dLip=4.2 noseNear=false rowStep=1.3 colStep=0.9
+  j=25 i=172 pos=21.9,-41.3,169.4 acrossRows=23 acrossCols=4 dLip=4.3 noseNear=false rowStep=1.3 colStep=0.9
+  j=25 i=180 pos=15.6,-44.0,167.9 acrossRows=22 acrossCols=2 dLip=4.5 noseNear=false rowStep=1.2 colStep=0.9
+  >20deg: 38; near nose 0; within 3.5 of line 21; across rows 38; mean rowStep 1.3
