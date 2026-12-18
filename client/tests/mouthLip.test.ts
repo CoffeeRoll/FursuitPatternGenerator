@@ -60,9 +60,10 @@ describe('mouth lip line (the :3)', () => {
       const p = m.point(z, t)
       return Math.hypot(p[0], p[1], p[2])
     }
-    // Above the lobe (toward the nose, smaller θ) the pad stands out.
+    // Above the lobe (toward the nose, smaller θ) the pad stands out. The lobes hang well below the
+    // nose now, and the pad climbs out of the crease gently, so its crest lies further round.
     let lift = 0
-    for (let k = 1; k <= 12; k++) {
+    for (let k = 1; k <= 30; k++) {
       const t = q.theta - 0.02 * k
       lift = Math.max(lift, r(puffy, q.z, t) - r(flat, q.z, t))
     }
