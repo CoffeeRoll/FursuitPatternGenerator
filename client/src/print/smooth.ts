@@ -38,6 +38,12 @@ export interface SmoothParams {
   crease?: { deg: number; width: number; iterations: number; lambda?: number }
   /** Keep splitting edges down to `minLen` where their facets meet at more than `deg` degrees (creases). */
   adapt?: { deg: number; minLen: number }
+  /**
+   * Round the model's sharp creases on the surface itself: around edges whose facets meet at more than `deg`
+   * degrees (a band `width` mm wide, faded in), vertices move to a Gaussian mean of the surface over a tangent
+   * disk (`sigma` mm), and edges there are split down to `minLen` mm with new points on that rounded surface.
+   */
+  round?: { deg: number; width: number; sigma: number; minLen: number }
 }
 
 export interface SmoothStats {
@@ -557,6 +563,169 @@ function creaseBand(pos: Float64Array, idx: Uint32Array, deg: Int32Array, adj: I
   return w
 }
 
+/** The surface at (u, v) averaged over a tangent disk of about `sigma` mm (Gaussian weights): rounds creases. */
+function smoothedAt(surf: Surf, u: number, v: number, sigma: number): Vec3 {
+  const ev = (uu: number, vv: number): Vec3 => {
+    const w = Math.min(1, Math.max(0, vv))
+    if (uu < 0) {
+      const q = surf.evalUV(-uu, w)
+      return [-q[0], q[1], q[2]]
+    }
+    if (uu > Math.PI) {
+      const q = surf.evalUV(2 * Math.PI - uu, w)
+      return [-q[0], q[1], q[2]]
+    }
+    const q = surf.evalUV(uu, w)
+    return [q[0], q[1], q[2]]
+  }
+  const p = ev(u, v)
+  if (v < 0.02 || v > 0.98) return p
+  const e = 1e-4
+  const pu = ev(u + e, v)
+  const pv = ev(u, v + e)
+  const Ju: Vec3 = [(pu[0] - p[0]) / e, (pu[1] - p[1]) / e, (pu[2] - p[2]) / e]
+  const Jv: Vec3 = [(pv[0] - p[0]) / e, (pv[1] - p[1]) / e, (pv[2] - p[2]) / e]
+  const g11 = dot(Ju, Ju),
+    g12 = dot(Ju, Jv),
+    g22 = dot(Jv, Jv)
+  const det = g11 * g22 - g12 * g12
+  if (!(det > 1e-6 * g11 * g22)) return p
+  const l1 = Math.sqrt(g11)
+  const t1: Vec3 = [Ju[0] / l1, Ju[1] / l1, Ju[2] / l1]
+  const c = dot(Jv, t1)
+  const t2r: Vec3 = [Jv[0] - c * t1[0], Jv[1] - c * t1[1], Jv[2] - c * t1[2]]
+  const l2 = len(t2r)
+  const t2: Vec3 = [t2r[0] / l2, t2r[1] / l2, t2r[2] / l2]
+  let sx = p[0],
+    sy = p[1],
+    sz = p[2],
+    sw = 1
+  for (const [r, n, w, off] of [
+    [sigma, 6, 0.607, 0],
+    [2 * sigma, 6, 0.135, Math.PI / 6],
+  ])
+    for (let k = 0; k < n; k++) {
+      const a = (2 * Math.PI * k) / n + off
+      const d: Vec3 = [0, 1, 2].map((m) => r * (Math.cos(a) * t1[m] + Math.sin(a) * t2[m])) as Vec3
+      const a1 = dot(Ju, d),
+        a2 = dot(Jv, d)
+      const q = ev(u + (g22 * a1 - g12 * a2) / det, v + (g11 * a2 - g12 * a1) / det)
+      sx += w * q[0]
+      sy += w * q[1]
+      sz += w * q[2]
+      sw += w
+    }
+  return [sx / sw, sy / sw, sz / sw]
+}
+
+/** Distance along edges (mm, up to `limit`) from the seed vertices of the half mesh. */
+function edgeDistance(H: Half, nbr: number[][], seeds: number[], limit: number): Float64Array {
+  const dist = new Float64Array(H.pos.length / 3).fill(Infinity)
+  for (const v of seeds) dist[v] = 0
+  let front = seeds.slice()
+  while (front.length) {
+    const next: number[] = []
+    for (const v of front)
+      for (const w of nbr[v]) {
+        const d = dist[v] + len(sub(H, v, w))
+        if (d < dist[w] - 1e-9 && d < limit) {
+          dist[w] = d
+          next.push(w)
+        }
+      }
+    front = next
+  }
+  return dist
+}
+
+/** See SmoothParams.round. Works on the left half before it is mirrored. */
+function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>, fade: number, tol: number): { moved: number; splits: number } {
+  const nv = H.pos.length / 3
+  const nbr: number[][] = Array.from({ length: nv }, () => [])
+  const opening: number[] = []
+  const seeds = new Set<number>()
+  const cosMax = Math.cos((p.deg * Math.PI) / 180)
+  const fnorm = (f: number) => {
+    const n = cross(sub(H, H.tri[3 * f], H.tri[3 * f + 1]), sub(H, H.tri[3 * f], H.tri[3 * f + 2]))
+    const l = len(n) || 1
+    return [n[0] / l, n[1] / l, n[2] / l] as Vec3
+  }
+  for (let h = 0; h < H.tri.length; h++) {
+    const a = H.tri[h],
+      b = H.tri[nx(h)],
+      t = H.twin[h]
+    if (t < 0) {
+      nbr[a].push(b)
+      nbr[b].push(a)
+      if (!(H.centre[a] && H.centre[b])) opening.push(a, b)
+      continue
+    }
+    if (t < h) continue
+    nbr[a].push(b)
+    nbr[b].push(a)
+    if (dot(fnorm((h / 3) | 0), fnorm((t / 3) | 0)) < cosMax) {
+      seeds.add(a)
+      seeds.add(b)
+    }
+  }
+  const dOpen = edgeDistance(H, nbr, opening, fade)
+  const dCrease = edgeDistance(H, nbr, [...seeds], p.width)
+  const smooth01 = (x: number) => {
+    const c = Math.min(1, Math.max(0, x))
+    return c * c * (3 - 2 * c)
+  }
+  const wgt: number[] = []
+  for (let i = 0; i < nv; i++) wgt.push(dCrease[i] < p.width ? smooth01(1 - dCrease[i] / p.width) * smooth01(dOpen[i] / fade) : 0)
+  let moved = 0
+  for (let i = 0; i < nv; i++) {
+    if (!wgt[i]) continue
+    const q = smoothedAt(surf, H.uv[2 * i], H.uv[2 * i + 1], p.sigma)
+    for (let k = 0; k < 3; k++) H.pos[3 * i + k] += wgt[i] * (q[k] - H.pos[3 * i + k])
+    if (H.centre[i]) H.pos[3 * i] = 0
+    moved++
+  }
+  // split band edges, new points on the same blend of the rounded and the true surface
+  let wm = 0
+  const blended: Surf = {
+    evalUV(u: number, v: number) {
+      const a = surf.evalUV(u, v)
+      const b = smoothedAt(surf, u, v, p.sigma)
+      return [a[0] + wm * (b[0] - a[0]), a[1] + wm * (b[1] - a[1]), a[2] + wm * (b[2] - a[2])]
+    },
+  }
+  let splits = 0
+  for (let pass = 0; pass < 6; pass++) {
+    const cand: number[] = []
+    const lens: number[] = []
+    for (let h = 0; h < H.tri.length; h++) {
+      const t = H.twin[h]
+      if (t >= 0 && t < h) continue
+      const a = H.tri[h],
+        b = H.tri[nx(h)]
+      if (!(wgt[a] > 0 && wgt[b] > 0)) continue
+      const l = len(sub(H, a, b))
+      if (l > p.minLen) {
+        cand.push(h)
+        lens.push(l)
+      }
+    }
+    if (!cand.length) break
+    const order = cand.map((_, i) => i).sort((x, y) => lens[y] - lens[x])
+    const touched = new Set<number>()
+    for (const o of order) {
+      const h = cand[o]
+      const t = H.twin[h]
+      if (touched.has((h / 3) | 0) || (t >= 0 && touched.has((t / 3) | 0))) continue
+      wm = (wgt[H.tri[h]] + wgt[H.tri[nx(h)]]) / 2
+      for (const f of split(H, blended, h, tol)) touched.add(f)
+      wgt.push(wm)
+      splits++
+    }
+    flipAll(H, (20 * Math.PI) / 180, 4)
+  }
+  return { moved, splits }
+}
+
 /** The smoothed open head (or jaw) surface for a left-half parameter region. */
 export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: number; interior: number }, p: SmoothParams): { solid: Solid; stats: SmoothStats } {
   const t0 = performance.now()
@@ -566,6 +735,7 @@ export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: 
   const flips0 = p.noFlips ? 0 : flipAll(H)
   const t2 = performance.now()
   const r = refine(H, surf, p.edge, !!p.noFlips, p.chartTol ?? 0.35, p.adapt)
+  if (p.round) roundCreases(H, surf, p.round, p.fade, p.chartTol ?? 0.35)
   const t3 = performance.now()
   const J = mirrorJoin(H)
   const centre = (i: number) => H.centre[i] === 1
