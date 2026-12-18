@@ -228,3 +228,15 @@ muzzleLength=0.
   counts the whisker pad bump (toony rabbit lead 1.3 -> 3.2). lipWidth 1.45 on the rabbit / 1.3 on the toony cat
   made the lip line zigzag at its ends (out/c/full4/clay/sheet_2.png): keep lipWidth <= 1.15 on short muzzles.
 - Evidence: out/c/full4 (before the lipWidth / cap fix), out/c/l4r1/sheet_1.png (rabbits, cats, toony otter after).
+- 0c90c99 (after the notes above were written, before the cut-off): the inside blend of the boxy snout is now a smooth
+  max confined to a wedge round the diagonal (`kb = 0.25 (|qx| + |qy|)`), because the blend of 9e11843 changed the
+  shoulders everywhere and the default base's fur "Cheek" piece got auto-split (tests/earStyles "puts the ear pile on
+  the ear pieces" looks the piece up by that name and failed on d43c5ca; it passes on 0c90c99).
+  But 0c90c99 made **toony bear throw** in `buildRegions` ("Infinite loop when passing sweep line over endpoints",
+  the clipping library, in the union that folds slivers into a marking): `full6` has no clay metrics because of it.
+- Leg 5 (this one), commit after 0c90c99: `regions.ts` guards that union and the difference before it (try all the
+  slivers at once as before; if that throws, one at a time, leaving out the one that cannot be merged). All 24 build.
+  **Full evaluation `out/c/full7`**: tilt 32.7-46 (median 40), tri 0.33-0.56, lead 2.8-9.7, off-line p99 7.8-14.4
+  (median 11.2), off-line max 15.7-36.6 (median 18.3), sweep 27 FAIL / 61 WARN of 439, auto-split 78 -> 52 with more
+  on toony base 1->2, toony ferret 2->3, realistic ferret 0->1, realistic rabbit 0->2; new warnings realistic cat /
+  rabbit "Muzzle top (foam)" 41% / 36%, realistic dragon "Brow (fur)" 17% (was 16%).

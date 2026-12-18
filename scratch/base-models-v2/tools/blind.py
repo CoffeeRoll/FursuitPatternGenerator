@@ -30,7 +30,7 @@ summary = {}
 for L, src in key.items():
     d = os.path.join(cand, L); os.makedirs(d)
     counts = {k: copy_pngs(os.path.join(src, k), os.path.join(d, k)) for k in ('clay', 'curv', 'puff1')}
-    for k in ('col5', 'col1', 'fluf3'): counts['app/' + k] = copy_pngs(os.path.join(src, 'app', k), os.path.join(d, 'app', k))
+    for k in ('col5', 'col1', 'fluf3', 'jaw'): counts['app/' + k] = copy_pngs(os.path.join(src, 'app', k), os.path.join(d, 'app', k))
     lines = [f'Candidate {L}', '']
     m = json.load(open(os.path.join(src, 'clay', 'metrics.json')))
     shutil.copyfile(os.path.join(src, 'clay', 'metrics.json'), os.path.join(d, 'metrics.json'))
@@ -57,6 +57,12 @@ for L, src in key.items():
             for part in l.split(': ', 1)[1].split('; '):
                 kind = re.sub(r'-?\d+(\.\d+)?', 'N', part); kinds[kind] = kinds.get(kind, 0) + 1
         lines += ['  warnings by kind: ' + '; '.join(f'{n} x "{k}"' for k, n in sorted(kinds.items(), key=lambda kv: -kv[1]))]
+    sw = os.path.join(src, 'sweep24', 'sweep.txt')
+    if os.path.exists(sw):
+        sl = open(sw).read().splitlines(); shutil.copyfile(sw, os.path.join(d, 'sweep_all_bases.txt'))
+        fails = [l for l in sl if l.startswith('FAIL')]
+        S['slider sweep, all 24 bases'] = sl[0]
+        lines += ['', 'SLIDER SWEEP ON ALL 24 BASES: ' + sl[0]] + ['  ' + l for l in fails[:40]] + (['  ... and %d more FAIL lines (sweep_all_bases.txt)' % (len(fails) - 40)] if len(fails) > 40 else [])
     ps = os.path.join(src, 'patstat.json')
     if os.path.exists(ps):
         p = json.load(open(ps)); shutil.copyfile(ps, os.path.join(d, 'patstat.json'))
@@ -84,7 +90,8 @@ rows = ['%-60s' % '' + ''.join('%26s' % L for L in labels)]
 for k, sub, title in COLS:
     rows.append('%-60s' % title + ''.join('%26s' % ('%.3g / %.3g / %.3g' % summary[L][title]) for L in labels))
 rows.append('%-60s' % 'bases where the frontmost point is not on the nose' + ''.join('%26s' % summary[L]['bases where the frontmost point is not on the nose'] for L in labels))
-rows.append('%-60s' % 'slider sweep' + ''.join('%26s' % summary[L].get('slider sweep', '-').replace(' builds:', ':') for L in labels))
+rows.append('%-60s' % 'slider sweep, 8 key bases' + ''.join('%26s' % summary[L].get('slider sweep', '-').replace(' builds:', ':') for L in labels))
+rows.append('%-60s' % 'slider sweep, all 24 bases' + ''.join('%26s' % summary[L].get('slider sweep, all 24 bases', '-').replace(' builds:', ':') for L in labels))
 for name, f in [('auto-split fur pieces (all 48 cases)', lambda q: q['autoSplit']), ('other pattern warnings', lambda q: q['otherWarnings']), ('pattern pieces in total', lambda q: q['pieces']),
                 ('pattern build errors', lambda q: q['errors']), ('worst fur stretch (min / median / max)', lambda q: '%.3f / %.3f / %.3f' % q['worstFur']), ('fur slivers under 600 mm2', lambda q: q['tinyFur'])]:
     rows.append('%-60s' % name + ''.join('%26s' % (f(summary[L]['patterns']) if 'patterns' in summary[L] else '-') for L in labels))

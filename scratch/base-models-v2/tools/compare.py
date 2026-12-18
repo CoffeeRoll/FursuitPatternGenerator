@@ -4,7 +4,8 @@ config: {"out": dir, "cands": {"P": dir, ...}, "bases": ["toony:ferret", ...] (o
 Each candidate dir holds clay/ (from the clay renderer), curv/, puff1/ and app/{col5,col1,fluf3}/ (from appshots.sh).
 Writes <out>/<style>_<id>_A.png (clay front, 3/4, side, top),
        <out>/<style>_<id>_B.png (the app: nose and mouth close-up, front, 3/4, fluffy front, fluffy 3/4),
-       <out>/<style>_<id>_C.png (curvature front, 3/4, low 3/4 + lip puff max front, 3/4) where available.
+       <out>/<style>_<id>_C.png (curvature front, 3/4, low 3/4 + lip puff max front, 3/4) where available,
+       <out>/<style>_<id>_D.png (the app with the moving jaw on and the mouth open 25 degrees) where available.
 """
 import json, os, sys
 from PIL import Image, ImageDraw
@@ -16,6 +17,8 @@ ALL = [f'{s}:{i}' for s in ('toony', 'realistic') for i in APP]
 bases = cfg.get('bases') or ALL
 BOX = (480, 130, 1240, 880)      # the 3D view, in CSS pixels of a 1300 x 900 screenshot
 CLOSE = (660, 480, 1060, 880)    # nose and mouth in the Front view at ZOOM=5
+JAWF = (670, 500, 1050, 880)     # nose and open mouth, Front view at ZOOM=4 with the moving jaw on
+JAWQ = (555, 380, 1055, 880)     # the same in the three-quarter view
 def clay(kind, view):
     return lambda d, st, pid: (os.path.join(d, kind, f'{st}_{pid}_{view}.png'), None)
 def app(kind, cam, box=BOX):
@@ -24,6 +27,7 @@ SHEETS = {
     'A': [('clay front', clay('clay', 'front')), ('clay 3/4', clay('clay', 'q34')), ('clay side', clay('clay', 'side')), ('clay top', clay('clay', 'top'))],
     'B': [('app, nose and mouth', app('col5', 'Front', CLOSE)), ('app front', app('col5', 'Front')), ('app 3/4', app('col5', '¾')), ('fluffy front', app('fluf3', 'Front')), ('fluffy 3/4', app('fluf3', '¾'))],
     'C': [('curvature front', clay('curv', 'front')), ('curvature 3/4', clay('curv', 'q34')), ('curvature low 3/4', clay('curv', 'low34')), ('lip puff max, front', clay('puff1', 'front')), ('lip puff max, 3/4', clay('puff1', 'q34'))],
+    'D': [('jaw open, front', app('jaw', 'Front')), ('jaw open, nose and mouth', app('jaw', 'Front', JAWF)), ('jaw open, 3/4', app('jaw', '¾')), ('jaw open 3/4, nose and mouth', app('jaw', '¾', JAWQ))],
 }
 lab = 18; left = 26
 made = []
