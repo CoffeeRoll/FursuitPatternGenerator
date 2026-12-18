@@ -826,15 +826,22 @@ export class HeadModel {
     const out = 1.6 * this.A + 300
     const sin = Math.sin(THETA_MOUTH)
     const cos = Math.cos(THETA_MOUTH)
-    // The surface on the mouth line in the slice at z: x and y (as `hull` has it, seen from
-    // midway between the slice's top and bottom).
+    // The surface on the mouth line in the slice at z: x and y (as `hull` has it: seen from
+    // midway between the slice's top and bottom, the angle around the head measured on the
+    // slice's own width and height, as the tables measure it).
     const side = (z: number): [number, number] | null => {
       const top = this.march(vol, 0, far, z, 0, -1, 0, 2 * far)
       const bottom = this.march(vol, 0, -far, z, 0, 1, 0, 2 * far)
       if (top === null || bottom === null) return null
       const cy = 0.5 * (bottom - top)
-      const t = this.march(vol, out * sin, cy + out * cos, z, -sin, -cos, 0, out)
-      return t === null ? null : [(out - t) * sin, cy + (out - t) * cos]
+      const gh = Math.max(0.5, far - 0.5 * (top + bottom))
+      const across = this.march(vol, out, cy, z, -1, 0, 0, out)
+      const gw = across === null ? gh : Math.max(0.5, out - across)
+      const l = h2(gw * sin, gh * cos)
+      const dx = (gw * sin) / l
+      const dy = (gh * cos) / l
+      const t = this.march(vol, out * dx, cy + out * dy, z, -dx, -dy, 0, out)
+      return t === null ? null : [(out - t) * dx, cy + (out - t) * dy]
     }
     const zEye = this.marchZ(vol, p.eyeSpacing / 2, p.eyeHeight, this.zTip0 + 80, -1) ?? this.zFace
     const zLow = -this.C + 0.35 * (this.zTipF + lead + this.C)
