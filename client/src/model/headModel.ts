@@ -311,7 +311,7 @@ const PAD_CLEAR = 1.6
 /** The philtrum groove runs closer: it is whole from this gauge outward, so it meets the nose's bottom point. */
 const PHIL_CLEAR = 1.25
 /** ...and takes at least this far below the nose to reach its depth (mm): under a small nose it would start as a step. */
-const PHIL_EASE = 6
+const PHIL_EASE = 4
 /** The pads are no higher than this fraction of the room left behind the tip of the nose. */
 const PAD_ROOM = 0.8
 /**
