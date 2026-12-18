@@ -564,9 +564,31 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
         next.push(r)
         continue
       }
-      const rest = clean(polygonClipping.difference(r.geom, big), model)
-      // Fold slivers of the remaining base colour into the marking.
-      const markGeom = rest.small.length ? polygonClipping.union(big, rest.small) : big
+      let rest: ReturnType<typeof clean>
+      try {
+        rest = clean(polygonClipping.difference(r.geom, big), model)
+      } catch {
+        next.push(r)
+        continue
+      }
+      // Fold slivers of the remaining base colour into the marking. The clipping library can give up
+      // on edges that nearly coincide (a sliver along the marking's own edge is exactly that): then
+      // the slivers go in one at a time and one it cannot merge is left out, instead of the whole
+      // head failing to build.
+      let markGeom = big
+      if (rest.small.length) {
+        try {
+          markGeom = polygonClipping.union(big, rest.small)
+        } catch {
+          for (const sliver of rest.small) {
+            try {
+              markGeom = polygonClipping.union(markGeom, [sliver])
+            } catch {
+              // left out: smaller than anything that is cut or painted
+            }
+          }
+        }
+      }
       if (rest.big.length) next.push({ ...r, geom: rest.big })
       next.push({
         id: `${r.panelId}-${r.side}-${mk.id}`,
