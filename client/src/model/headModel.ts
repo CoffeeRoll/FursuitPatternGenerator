@@ -183,6 +183,15 @@ function lipLineAt(L: LipShape, ax: number, z: number, out: Float64Array): void 
 
 const LIP_TMP = new Float64Array(3)
 /** Above the line the lip's climb starts rounded: over about twice LIP_SOFT (mm). The pads round out over LIP_RISE. */
+/**
+ * Where the lip line runs out to at the front with the mouth sliders at their defaults, below the
+ * bottom of the nose (mm): philtrum 7 plus 0.3 of the lip curve 8.
+ */
+const LIP_STD_DROP = 9.4
+/** The front of the lip line may sit this far above the mouth corner before the philtrum lengthens (mm). */
+const LIP_CORNER_SLACK = 2
+/** Most the philtrum lengthens by itself, as a share of the room between the nose and the chin. */
+const LIP_SETTLE_MAX = 0.45
 const LIP_SOFT = 2.5
 const LIP_RISE = 6
 /** The crease: how far up the lip its dip is gone (in the rounded height), and the lower lip's tuck below the line (mm). */
@@ -443,6 +452,8 @@ export class HeadModel {
   /** The upper lip line (left side), apart from the nose. */
   readonly lip: LipLine
   private lipShape: LipShape | null = null
+  /** How much longer than the slider's value the philtrum is, so the mouth does not run downhill to its corner (mm). */
+  lipSettle = 0
 
   /** `tables`, when given, must come from a model with the same params (see `tables`). */
   constructor(params: HeadParams, tables?: HeadTables, opts: HeadOptions = {}) {
@@ -665,8 +676,19 @@ export class HeadModel {
     let yFloor = Infinity
     for (let k = 0; k <= 24; k++) yFloor = Math.min(yFloor, this.point(lerp(this.zFront - 1, lerp(zMC, this.zFront, 0.5), k / 24), Math.PI)[1])
     const room = Math.max(6, yNose - yFloor)
-    const P = Math.min(p.philtrumLength, 0.4 * room)
-    const D = Math.min(p.lipCurve, Math.max(0, 0.75 * room - P))
+    // The mouth runs level or uphill to its corner, not downhill: with the nose up on the top-front
+    // edge, a philtrum of the slider's length alone leaves the front of the line well above the
+    // corner on a deep snout, and seen from the front the ends of the mouth hook down (a frown). So
+    // the philtrum is longer by as much as the line at the sliders' default values would sit above
+    // the corner; the Philtrum and Lip curve sliders move the line about that level as before. It
+    // never takes room from the two curves, nor more of the chin than the sliders could: on a short
+    // snout, whose chin at the front is higher than the mouth corner, the line still runs downhill.
+    const P0 = Math.min(p.philtrumLength, 0.4 * room)
+    const D = Math.min(p.lipCurve, Math.max(0, 0.75 * room - P0))
+    const excess = yNose - LIP_STD_DROP - LIP_CORNER_SLACK - this.hull(zMC, tMo)[1]
+    const settle = clamp(excess, 0, Math.max(0, Math.min(LIP_SETTLE_MAX * room, 0.75 * room - P0 - D)))
+    this.lipSettle = settle
+    const P = P0 + settle
     const ySplit = yNose - P
     const yJoin = ySplit - 0.3 * D
 
