@@ -568,6 +568,7 @@ export class HeadModel {
     // to leave room for them. `yLow` is the bottom of the nose; the lip hangs from there or
     // from `yLipHang`, whichever is lower.
     const chinFor = (yLow: number, noseHeight: number) => {
+      this.yLipHang = yGuard - (noseHeight / 2) * (1 + 0.08 * p.noseShape)
       const lipLow = Math.min(yLow, this.yLipHang) - p.philtrumLength - p.lipCurve
       const hhChin = clamp(this.ycTip - (lipLow - 0.4 * noseHeight), 0, 1.1 * this.hm0)
       const hhB = Math.max(this.hm0 * this.taper, hhChin)
@@ -579,7 +580,6 @@ export class HeadModel {
       const hTop = this.hm0 * lerp(1, this.taper, 0.45)
       const hBot = this.hm0 * this.taper
       const hwTip = this.wm0 * this.taper
-      this.yLipHang = yGuard - Math.min(p.noseHeight / 2, 0.5 * (hTop + hBot)) * (1 + 0.08 * p.noseShape)
       const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
       const cranMuz: Field = (x, y, z) => smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
       // The frame: its normal n leans back from straight ahead by the nose tilt, t runs up the nose.
@@ -656,7 +656,7 @@ export class HeadModel {
         this.apexY = this.ycTip + hTop - rTop - 1
         this.topY1 = Math.min(this.ycTip + 0.1 * hTop, this.apexY - 2)
         this.topY0 = this.topY1 - 0.6 * hBot
-        this.apexZ = this.zTip0 + 0.5 * LEAN * (h2(Math.max(0.7 * H, this.apexY - this.yLipHang) + p.philtrumLength + p.lipCurve, LEAN_SOFT) - LEAN_SOFT)
+        this.apexZ = this.zTip0 + 0.5 * LEAN * (h2(Math.max(0.7 * H, this.apexY - yGuard + H * (1 + 0.08 * p.noseShape)) + p.philtrumLength + p.lipCurve, LEAN_SOFT) - LEAN_SOFT)
         // A first guess for the chin, until the nose is placed.
         let chin = chinFor(this.apexY - 0.7 * H, 2 * H)
         this.hhChin = chin.hhChin
@@ -1125,17 +1125,19 @@ export class HeadModel {
     const N = 72
     const low = this.noseOutline[this.noseOutline.length - 1]
     const yNoseLow = this.hull(low.z, low.theta)[1]
-    // The philtrum runs from the bottom of the nose down past `hang` (how far the nose sits above
-    // where the lip hangs from) and then its own length.
-    const yNose = Math.min(yNoseLow, this.yLipHang)
-    const hang = yNoseLow - yNose
     const H = this.nose!.halfH
     // Room below the nose: down to the chin under the front half of the snout.
     let yFloor = Infinity
     for (let k = 0; k <= 24; k++) yFloor = Math.min(yFloor, this.point(lerp(this.zFront - 1, lerp(zMC, this.zFront, 0.5), k / 24), Math.PI)[1])
-    const room = Math.max(6, yNose - yFloor)
+    const room = Math.max(6, yNoseLow - yFloor)
     const P = Math.min(p.philtrumLength, 0.4 * room)
     const D = Math.min(p.lipCurve, Math.max(0, 0.75 * room - P))
+    // The philtrum runs from the bottom of the nose down past `hang` (how far the nose sits
+    // above where the lip hangs from) and then its own length. The hang gives way where the
+    // philtrum and the curves need the room: the bottom of the curves never comes lower than
+    // a quarter of the room above the chin.
+    const hang = clamp(yNoseLow - this.yLipHang, 0, Math.max(0, 0.75 * room - P - D))
+    const yNose = yNoseLow - hang
     const ySplit = yNose - P
     const yJoin = ySplit - 0.3 * D
 
@@ -1458,9 +1460,12 @@ export class HeadModel {
     }
     const puff = p.lipPuff * size
     shape.amp = p.lipPuff * full
-    shape.tuck = 0.6 + 1.2 * puff
+    // Lip puff 0 leaves the snout as it is: no pads and no grooves. From a little above 0 the
+    // crease is there, whatever room the pads have.
+    const on = smoothstep(0, 0.1, p.lipPuff)
+    shape.tuck = on * (0.6 + 1.2 * puff)
     shape.phil = PHIL_DEPTH * puff
-    this.lipShape = shape
+    this.lipShape = on > 0 ? shape : null
     return { params, frontStart, lobe }
   }
 
