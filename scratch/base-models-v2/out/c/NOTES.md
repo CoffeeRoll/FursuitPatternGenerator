@@ -170,6 +170,21 @@ realistic rabbit 3.3 -> 3.3, deer 6.0 -> 6.0 / 6.1, realistic cat 6.0 -> 6.3, fe
 8.5, toony raccoon -> 8.6, dragon -> 9.8 / 8.1; full (12) only on base, bear, husky, wolf, realistic fox. The reviewers
 step Lip puff 0 -> 1 and expect the lobes to get plumper all the way.
 
+**Leg 6 (interim, commits f2033b6 + the next one; details are being folded into the sections above at the end of the leg):**
+- Lip puff is alive on every base: the global cut of `amp` is gone; in `lipDisp(q, bump)` the pad (not the crease) is
+  multiplied by `sat(room / (0.6 amp))`, `room = softpos(zFront - 2.5 - q.z - bump)`, `sat(t) = t / (1 + t^4)^(1/4)`;
+  `amp = lipPuff * 12 * min(1, xEnd / 25, rFront / 24)`. (An additive clip `min(lip, room)` was tried first: a plateau
+  square to z with a kink at its rim: 40-53 degree folds beside the rabbit's nose at lipPuff 1. Dropped.)
+- The outer arm of each lip curve climbs `arm = 0.7 D - clamp(excess - settle, 0, 0.6 D)` (field `LipShape.arm`,
+  `LIP_ARM` 0.7, `LIP_ARM_MIN` 0.1) instead of always 0.7 D: realistic otter's line ends 2.9 above its corner (was 7.6),
+  bear 2.6 (5.7), cat 2.1 (6.4), rabbit 4.3 (9.1); the hooks are gone in the clay sheets.
+- `frontStart >= 1` (realistic otter: the corner lies 4 mm behind the front curve, the line has no side of its own).
+- Full evaluation `out/c/full9` on f2033b6: lead 2.8-9.7; off-line p99 7.0-14.7 (only toony cat over 12), max 11.2-25.2
+  except toony cat 40.4 (the old crease where its muzzle meets the face, at x = 50, 12 mm ahead of the mouth corner; the
+  pad lifts it from about 36); sweep 24 FAIL / 62 WARN of 439 (same three kinds); at lipPuff 1 (`out/c/l6_puff1b`, all
+  24): lead 2.8-7.5, p99 8.6-21 (deer 18 / 21, toony cat 18.1), max 13.6-33 except toony cat 57.5.
+- All four clay sheets of `full9/clay` looked at: all 24 read right (see the list in State).
+
 ## Left to do, in order
 1. **Lip puff alive everywhere** (design, not started): drop the global cut of `amp` and limit the pad per point
    instead, where the lip and the whisker pad are added (`featured`, which has the hull point `q`, the bump and the lip

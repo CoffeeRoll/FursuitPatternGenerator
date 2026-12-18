@@ -1,0 +1,31 @@
+  private findStop(): number {
+    const z0 = this.zFront - 0.25 * (this.zFront - this.zFace) - 5
+    const z1 = this.zFace - 0.45 * this.C
+    const n = 120
+    const ys: number[] = []
+    const zs: number[] = []
+    for (let i = 0; i <= n; i++) {
+      const z = lerp(z0, z1, i / n)
+      zs.push(z)
+      ys.push(this.point(z, 0)[1])
+    }
+    // Largest upward bend (second difference) along the top line.
+    let best = -Infinity
+    let zBest = this.zFace
+    for (let i = 1; i < n; i++) {
+      const bend = ys[i - 1] - 2 * ys[i] + ys[i + 1]
+      if (bend > best) {
+        best = bend
+        zBest = zs[i]
+      }
+    }
+    // A face without a real stop (no muzzle): fall back to the face line.
+    return best > 0.05 ? zBest : this.zFace
+  }
+
+  // ----------------------------------------------------- derived info
+  /** Height/width/length of the finished shell (mm). */
+  dimensions(): { width: number; height: number; length: number } {
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity

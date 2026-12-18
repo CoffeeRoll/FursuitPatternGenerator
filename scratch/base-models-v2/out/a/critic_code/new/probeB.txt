@@ -1,0 +1,8 @@
+sanitize without noseTilt -> 36; keys changed: none
+sanitize noseTilt 'x' -> 36; 999 -> 60; -5 -> 0
+toony wolf {}: rebuilt from tables, worst difference 0.00e+0; rebuild with tables 45 ms
+toony cat {}: rebuilt from tables, worst difference 0.00e+0; rebuild with tables 47 ms
+realistic ferret {}: rebuilt from tables, worst difference 0.00e+0; rebuild with tables 51 ms
+realistic ferret {"noseWidth":120,"noseHeight":90}: rebuilt from tables, worst difference 0.00e+0; rebuild with tables 47 ms
+toony rabbit {"noseHeight":90,"noseTilt":60}: rebuilt from tables, worst difference 0.00e+0; rebuild with tables 57 ms
+realistic dragon {"noseWidth":120}: rebuilt from tables, worst difference 0.00e+0; rebuild with tables 49 ms
