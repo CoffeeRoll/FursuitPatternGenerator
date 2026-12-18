@@ -1,0 +1,45 @@
+   T fur/Muzzle side · Tan muzzle R #0 ring 167 holes 0: 44 ms, 1 pieces
+   T fur/Muzzle top · Tan muzzle C #0 ring 30 holes 0: 3 ms, 1 pieces
+   T fur/Muzzle side · Tan muzzle L #0 ring 169 holes 0: 31 ms, 1 pieces
+   T fur/Lower jaw · Tan muzzle L #0 ring 74 holes 0: 13 ms, 1 pieces
+   T fur/Cheek L #0 ring 136 holes 0: 64 ms, 1 pieces
+   T fur/Cheek · Tan muzzle L #0 ring 57 holes 0: 2 ms, 1 pieces
+   T fur/Cheek · Tan muzzle L #1 ring 27 holes 0: 1 ms, 1 pieces
+   T fur/Back of head L #0 ring 38 holes 0: 36 ms, 1 pieces
+   T fur/Head top strip C #0 ring 18 holes 0: 28 ms, 1 pieces
+   T fur/Head top strip · Tan muzzle C #0 ring 18 holes 0: 1 ms, 1 pieces
+   T fur/Brow L #0 ring 71 holes 0: 11 ms, 1 pieces
+   T fur/Brow · Tan muzzle L #0 ring 26 holes 0: 1 ms, 1 pieces
+   T foam/Muzzle top C #0 ring 5 holes 0: 3 ms, 1 pieces
+   T foam/Head top strip C #0 ring 5 holes 0: 36 ms, 1 pieces
+   T foam/Muzzle side L #0 ring 116 holes 0: 18 ms, 1 pieces
+   T foam/Lower jaw L #0 ring 74 holes 0: 12 ms, 1 pieces
+   T foam/Brow L #0 ring 87 holes 0: 22 ms, 1 pieces
+   T foam/Cheek L #0 ring 114 holes 0: 51 ms, 1 pieces
+   T foam/Back of head L #0 ring 38 holes 0: 31 ms, 1 pieces
+bear: model 130 regions 216 fit 49 pattern 4280 pieces 23 warnings 2
+   Cheek (fur) needs up to 15% stretch to fit; consider adding a dart or a marking seam.
+   Cheek (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+   fur/Muzzle side · Tan muzzle (right) mean 0.052 max 0.126
+   fur/Muzzle top · Tan muzzle mean 0.000 max 0.000
+   fur/Muzzle side · Tan muzzle (left) mean 0.049 max 0.122
+   fur/Lower jaw · Tan muzzle mean 0.010 max 0.025
+   fur/Cheek mean 0.081 max 0.153
+   fur/Cheek · Tan muzzle (1) mean 0.000 max 0.000
+   fur/Cheek · Tan muzzle (2) mean 0.000 max 0.000
+   fur/Back of head mean 0.046 max 0.121
+   fur/Head top strip mean 0.014 max 0.042
+   fur/Head top strip · Tan muzzle mean 0.000 max 0.000
+   fur/Brow mean 0.004 max 0.012
+   fur/Brow · Tan muzzle mean 0.000 max 0.000
+   foam/Muzzle top mean 0.007 max 0.016
+   foam/Head top strip mean 0.014 max 0.042
+   foam/Muzzle side mean 0.044 max 0.124
+   foam/Lower jaw mean 0.010 max 0.020
+   foam/Brow mean 0.004 max 0.012
+   foam/Cheek mean 0.080 max 0.160
+   foam/Back of head mean 0.046 max 0.123
+   fur/Ear back mean 0.017 max 0.047
+   fur/Inner ear mean 0.002 max 0.004
+   template/Eye opening mean 0.000 max 0.000
+   template/Ear insert mean 0.002 max 0.005

@@ -1,0 +1,18 @@
+toony:bear chinRecede=0.9 jaw=false ok regions=12
+toony:bear chinRecede=0.94 jaw=false ok regions=12
+toony:bear chinRecede=0.96 jaw=false ok regions=12
+toony:bear chinRecede=0.97 jaw=false ok regions=12
+toony:bear chinRecede=0.98 jaw=false THROW Unable to find segment #119358 [-1.6755160819145563, 0.2501527708975531] -> [-1.6703450824980512, 0.24998291680155402] in SweepLine tree.
+    at buildRegions (/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b/client/src/model/regions.ts:621:60)
+toony:bear chinRecede=0.99 jaw=false ok regions=12
+toony:bear chinRecede=1 jaw=false THROW Infinite loop when passing sweep line over endpoints (too many sweep line segments).
+    at buildRegions (/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b/client/src/model/regions.ts:621:60)
+toony:bear chinRecede=0.9 jaw=true ok regions=12
+toony:bear chinRecede=0.94 jaw=true ok regions=12
+toony:bear chinRecede=0.96 jaw=true ok regions=12
+toony:bear chinRecede=0.97 jaw=true ok regions=12
+toony:bear chinRecede=0.98 jaw=true THROW Unable to find segment #1808701 [-1.6755160819145563, 0.2501527708975531] -> [-1.6703450824980512, 0.24998291680155402] in SweepLine tree.
+    at buildRegions (/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b/client/src/model/regions.ts:621:60)
+toony:bear chinRecede=0.99 jaw=true ok regions=12
+toony:bear chinRecede=1 jaw=true THROW Infinite loop when passing sweep line over endpoints (too many sweep line segments).
+    at buildRegions (/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b/client/src/model/regions.ts:621:60)

@@ -187,10 +187,18 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   (compare with the baseline's `v2/cur_col_front.png` before worrying); the Realistic Otter's right eye is blank white
   in the Front shot only (the other three views are fine: probably the eye texture not yet drawn).
 
+**Leg 7** (in progress; each line added as the step was finished):
+- 45b4eca **Toony bear no longer slow** (`work/l7_time*.txt`): it was `buildRegions` inside `buildPattern` (4.5 s of 5.1):
+  the marking "Tan muzzle" covers the whole "Muzzle side" panel but for one sliver, and the union of the marking with
+  that sliver made the clipping library loop until its queue limit (4 s) and throw, on the right side only, so left and
+  right were not a mirrored pair either (two separate pieces, each auto-split: that was the "toony bear 2 -> 4" of the
+  pattern comparison). Now: nothing but slivers left of a region -> the marking takes the region itself (`r.geom`, no
+  clipping); otherwise union, then `difference(r.geom, rest.big)`, then the marking without the slivers. Toony bear
+  pattern 690 ms (wolf 614, cat 592), 22 pieces, "Muzzle side · Tan muzzle" one mirrored pair again. Tests with
+  markings (features, fur, model, picking, seams, vision: 145) pass. The whole suite has not been run since.
+
 ## Left to do, in order
-1. **Toony bear is slow** (4.4 s for wearer fit + pattern, the others about 1 s): find where (time `buildRegions`,
-   `buildPattern` on the toony bear; start with the one-at-a-time sliver merge in regions.ts), fix it, then run the whole
-   suite again: check.sh has to be green on the final commit.
+1. (done in leg 7, 45b4eca) Toony bear slow. The whole suite still has to be run (check.sh) on the final commit.
 2. **The app, close up**: `tools/wt.sh serve <checkout> 5203`, `DSF=2 PORT=5203 OPEN=25 VIEW="Fur colours" ZOOM=5
    CAMS="Front,¾,Side" node tools/shots.cjs <out> "Wolf,Cat" "Toony" jaw`, crop the mouth: no see-through gap between the
    upper lip and the lining, no stretched triangles across the lip line (the line is 10-25 mm lower at the front than in

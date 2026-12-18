@@ -1,0 +1,86 @@
+   T TICK designHead at 108 ms
+   T UNION THREW muzzleSide R mmxt0pkj14: big 1 polys 167 pts, small 1 (14 pts area 6.85e-4), rest.big 0: Infinite loop when passing sweep line over endpoints (queue size too big).
+   T TICK buildRegions at 4641 ms
+   T TICK ears fitTo at 4644 ms
+   T TICK headOpening at 4645 ms
+   T XOR ok 2 ms area 6.85e-4 of 2.57e-1
+   T TWIN fur/Muzzle side · Tan muzzle R: 2 ms alone
+   T TWIN fur/Muzzle top · Tan muzzle C: 0 ms alone
+   T XOR ok 1 ms area 6.85e-4 of 2.58e-1
+   T TWIN fur/Muzzle side · Tan muzzle L: 1 ms alone
+   T XOR ok 0 ms area 2.78e-17 of 1.59e-1
+   T TWIN fur/Lower jaw · Tan muzzle L: 0 ms paired
+   T XOR ok 1 ms area 2.78e-17 of 6.67e-1
+   T TWIN fur/Cheek L: 1 ms paired
+   T XOR ok 0 ms area 2.78e-17 of 5.36e-2
+   T TWIN fur/Cheek · Tan muzzle L: 1 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 9.19e-1
+   T TWIN fur/Back of head L: 0 ms paired
+   T TWIN fur/Head top strip C: 0 ms alone
+   T TWIN fur/Head top strip · Tan muzzle C: 0 ms alone
+   T XOR ok 0 ms area 0.00e+0 of 9.19e-1
+   T TWIN fur/Back of head R: 0 ms paired
+   T XOR ok 1 ms area 8.33e-17 of 6.67e-1
+   T TWIN fur/Cheek R: 1 ms paired
+   T XOR ok 0 ms area 8.33e-17 of 5.36e-2
+   T TWIN fur/Cheek · Tan muzzle R: 0 ms paired
+   T XOR ok 0 ms area 2.78e-17 of 1.59e-1
+   T TWIN fur/Lower jaw · Tan muzzle R: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 1.45e-1
+   T TWIN fur/Brow L: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 1.39e-2
+   T TWIN fur/Brow · Tan muzzle L: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 1.45e-1
+   T TWIN fur/Brow R: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 1.39e-2
+   T TWIN fur/Brow · Tan muzzle R: 0 ms paired
+   T TICK fur regions at 4906 ms
+   T TWIN foam/Muzzle top C: 0 ms alone
+   T TWIN foam/Head top strip C: 0 ms alone
+   T XOR ok 0 ms area 0.00e+0 of 4.15e-1
+   T TWIN foam/Muzzle side L: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 4.15e-1
+   T TWIN foam/Muzzle side R: 0 ms paired
+   T XOR ok 2 ms area 0.00e+0 of 1.59e-1
+   T TWIN foam/Lower jaw L: 2 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 1.59e-1
+   T TWIN foam/Lower jaw R: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 1.58e-1
+   T TWIN foam/Brow L: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 1.58e-1
+   T TWIN foam/Brow R: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 7.20e-1
+   T TWIN foam/Cheek L: 1 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 7.20e-1
+   T TWIN foam/Cheek R: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 9.19e-1
+   T TWIN foam/Back of head L: 0 ms paired
+   T XOR ok 0 ms area 0.00e+0 of 9.19e-1
+   T TWIN foam/Back of head R: 0 ms paired
+   T TICK foam regions at 5072 ms
+bear: model 140 regions 185 fit 47 pattern 5170 pieces 23 warnings 2
+   Cheek (fur) needs up to 15% stretch to fit; consider adding a dart or a marking seam.
+   Cheek (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+   fur/Muzzle side · Tan muzzle (right) mean 0.052 max 0.126
+   fur/Muzzle top · Tan muzzle mean 0.000 max 0.000
+   fur/Muzzle side · Tan muzzle (left) mean 0.049 max 0.122
+   fur/Lower jaw · Tan muzzle mean 0.010 max 0.025
+   fur/Cheek mean 0.081 max 0.153
+   fur/Cheek · Tan muzzle (1) mean 0.000 max 0.000
+   fur/Cheek · Tan muzzle (2) mean 0.000 max 0.000
+   fur/Back of head mean 0.046 max 0.121
+   fur/Head top strip mean 0.014 max 0.042
+   fur/Head top strip · Tan muzzle mean 0.000 max 0.000
+   fur/Brow mean 0.004 max 0.012
+   fur/Brow · Tan muzzle mean 0.000 max 0.000
+   foam/Muzzle top mean 0.007 max 0.016
+   foam/Head top strip mean 0.014 max 0.042
+   foam/Muzzle side mean 0.044 max 0.124
+   foam/Lower jaw mean 0.010 max 0.020
+   foam/Brow mean 0.004 max 0.012
+   foam/Cheek mean 0.080 max 0.160
+   foam/Back of head mean 0.046 max 0.123
+   fur/Ear back mean 0.017 max 0.047
+   fur/Inner ear mean 0.002 max 0.004
+   template/Eye opening mean 0.000 max 0.000
+   template/Ear insert mean 0.002 max 0.005

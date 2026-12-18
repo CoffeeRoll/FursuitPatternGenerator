@@ -1,0 +1,16 @@
+toony:bear chinRecede=0.96 jaw=false ok fur regions=17 marked=10 markedArea=1.02701
+toony:bear chinRecede=0.97 jaw=false ok fur regions=17 marked=10 markedArea=1.02636
+toony:bear chinRecede=0.975 jaw=false ok fur regions=17 marked=10 markedArea=1.02604
+toony:bear chinRecede=0.98 jaw=false ok fur regions=17 marked=10 markedArea=1.02572
+toony:bear chinRecede=0.985 jaw=false ok fur regions=17 marked=10 markedArea=1.02539
+toony:bear chinRecede=0.99 jaw=false ok fur regions=17 marked=10 markedArea=1.02507
+toony:bear chinRecede=0.995 jaw=false ok fur regions=17 marked=10 markedArea=1.02475
+toony:bear chinRecede=1 jaw=false ok fur regions=17 marked=10 markedArea=1.02443
+toony:bear chinRecede=0.96 jaw=true ok fur regions=17 marked=10 markedArea=1.02701
+toony:bear chinRecede=0.97 jaw=true ok fur regions=17 marked=10 markedArea=1.02636
+toony:bear chinRecede=0.975 jaw=true ok fur regions=17 marked=10 markedArea=1.02604
+toony:bear chinRecede=0.98 jaw=true ok fur regions=17 marked=10 markedArea=1.02572
+toony:bear chinRecede=0.985 jaw=true ok fur regions=17 marked=10 markedArea=1.02539
+toony:bear chinRecede=0.99 jaw=true ok fur regions=17 marked=10 markedArea=1.02507
+toony:bear chinRecede=0.995 jaw=true ok fur regions=17 marked=10 markedArea=1.02475
+toony:bear chinRecede=1 jaw=true ok fur regions=17 marked=10 markedArea=1.02443
