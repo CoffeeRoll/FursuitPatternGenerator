@@ -827,7 +827,12 @@ export class HeadModel {
     for (const f of [0.35, 0.7, 1, 1.4, 1.8]) {
       const x = Math.min(f * xLobe, 0.9 * xEnd)
       lipLineAt(L, x, 1e9, tmp)
-      for (const h of [0.25, 0.45]) zPad = Math.max(zPad, this.frontLocate(x, tmp[0] + h * L.rFront).z)
+      for (const h of [0.25, 0.45]) {
+        // The whisker pads swell the same place, so they count against the room too.
+        const y = tmp[0] + h * L.rFront
+        const zq = this.frontLocate(x, y).z
+        zPad = Math.max(zPad, zq + this.bumpAt(x, y, zq))
+      }
     }
     amp = Math.max(0, Math.min(amp, (this.zFront - 2.5 - zPad) / 0.6))
     L.amp = amp
