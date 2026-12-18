@@ -343,6 +343,8 @@ const UNDERSIDE_LIFT = 0.5
 const CHEEK_CRISP = 0.35
 /** Up to this cheek definition the cheeks may run along the snout as before. */
 const CHEEK_DEF_FREE = 0.25
+/** The front of the face, for placing the snout: the part of the skull's front within this distance (mm) of its foremost point. */
+const FACE_FRONT = 1.5
 /** How far (mm) the wearer may settle from straight under the top / in front of the back. */
 const WEARER_SETTLE = 40
 
@@ -505,7 +507,21 @@ export class HeadModel {
 
     // Front of the cranium at muzzle height, where the muzzle comes out of the face.
     const cranOnly: Field = (x, y, z) => this.cran(x, y, z)
-    this.ycm = clamp(p.muzzleVertical, -0.68 * this.B, 0.35 * this.B)
+    // The snout comes out of the front of the face: where it leaves the face, its top is no
+    // lower than the part of the face that still faces forward. Set lower than that it would
+    // hang under the face, away from the forehead, and the head would no longer be one shape
+    // from the front to the back.
+    let yFaceLow = 0
+    {
+      let lo = -this.B
+      for (let it = 0; it < 14; it++) {
+        const mid = (lo + yFaceLow) / 2
+        const zc = this.marchZ(cranOnly, 0, mid, this.C + 50, -1)
+        if (zc !== null && zc >= this.C - FACE_FRONT) yFaceLow = mid
+        else lo = mid
+      }
+    }
+    this.ycm = clamp(p.muzzleVertical, Math.max(-0.68 * this.B, yFaceLow - this.hm0), 0.35 * this.B)
     this.zFace = this.marchZ(cranOnly, 0, this.ycm, this.C + 50, -1) ?? 0.7 * this.C
     const tipCenter = this.ycm + this.slope * p.muzzleLength
     // The cranium stays behind the tip of even the shortest snout (measured a little above the tip's centre line).
@@ -1238,6 +1254,45 @@ export class HeadModel {
       }
       if (!stepped) break
       ds = Math.min(1.2, ds * 2)
+    }
+    if (!arrived) {
+      // The line could not be followed any further along the surface: it has come to where the
+      // snout runs into the face, which the surface crosses in a step (a very short snout, or
+      // one set low on the face). From there the line is found slice by slice instead, going
+      // back: in each slice, the point at the sheet's height that is nearest the last one. Seen
+      // from the side that is the sheet's own curve, so the line cannot double back on itself.
+      const dt = 0.02
+      for (let zs = z - 1; zs > zMC; zs -= 1) {
+        const g0 = level(zs, th)
+        let found = Math.abs(g0) < 1e-3 ? th : NaN
+        for (let k = 1; k <= 80 && Number.isNaN(found); k++) {
+          for (const sg of [-1, 1]) {
+            const ta = clamp(th + sg * (k - 1) * dt, 0.02, Math.PI)
+            const tb = clamp(th + sg * k * dt, 0.02, Math.PI)
+            if (ta === tb) continue
+            const ga = k === 1 ? g0 : level(zs, ta)
+            const gb = level(zs, tb)
+            if (ga * gb > 0) continue
+            let lo = ta
+            let hi = tb
+            let glo = ga
+            for (let it = 0; it < 24; it++) {
+              const mid = (lo + hi) / 2
+              const gm = level(zs, mid)
+              if (gm * glo > 0) {
+                lo = mid
+                glo = gm
+              } else hi = mid
+            }
+            found = (lo + hi) / 2
+            break
+          }
+        }
+        if (Number.isNaN(found)) continue
+        th = found
+        raw.push({ z: zs, theta: th })
+        rawPts.push(this.hull(zs, th))
+      }
     }
     raw.push({ z: zMC, theta: tMo })
     rawPts.push(this.hull(zMC, tMo))
