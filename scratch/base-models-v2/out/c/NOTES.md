@@ -1,5 +1,7 @@
 # Attempt C (character first): relay notes
 
+> **Coordinator's note, Dec 18 17:25 UTC (delete this block once you have dealt with it).** The leg after c25be35 was cut off by the usage limit after 15 steps. The foam patch (`out/c/work/l8_foam_wip.patch`) is applied in the working tree, UNCOMMITTED: headModel.ts (underNose), buildPattern.ts, tests/noseLip.test.ts, README.md; it type-checks. That leg was measuring the realistic raccoon's 'Muzzle side' foam piece in draft quality (scratch test `out/c/work/_foamq.test.ts`) to decide whether the failing draft-quality test comes from the patch or from draft quality itself; no result was recorded. Finish that decision, commit or drop the patch, then run check.sh, the full eval.sh (into out/c/final2) and `eval.sh ... sweepall`, and write the report. This should be the last build leg: the reviewers come next.
+
 Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/c` (branch wip/v2-c, started at 2dead80). All code in `client/`.
 Almost everything is in `src/model/headModel.ts` (+ the `noseTilt` slider in params.ts, baseStyle.ts, `buildNose` in
 regions.ts, the mesh rows in `src/render/headGeometry.ts`).
