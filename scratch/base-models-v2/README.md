@@ -56,7 +56,7 @@ Everything needed is on GitHub, repository CoffeeRoll/FursuitPatternGenerator:
 Steps
 1. Run the restore script (it recreates the scratch folder at its old absolute path, the three worktrees on local branches
    wip/v2-a|b|c, the hard-linked node_modules and the snapshot refs):
-   `cd /home/user/FursuitPatternGenerator && git fetch origin claude/base-models-v2-wip-tools && git show origin/claude/base-models-v2-wip-tools:scratch/base-models-v2/tools/restore.sh > /tmp/restore.sh && bash /tmp/restore.sh`
+   `cd /home/user/FursuitPatternGenerator && git fetch origin claude/base-models-v2-wip-tools && git show FETCH_HEAD:scratch/base-models-v2/tools/restore.sh > /tmp/restore.sh && bash /tmp/restore.sh`
    If `client/node_modules` is missing in the main checkout: `cd client && npm ci` first (never npm install inside a worktree).
 2. Recreate `$S/snap.trailer` (it is kept out of the repository on purpose): two blank lines followed by the two commit-trailer
    lines this session uses (Co-Authored-By and Claude-Session). Then start the backup loop:

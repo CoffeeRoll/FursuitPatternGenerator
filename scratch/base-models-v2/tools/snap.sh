@@ -67,7 +67,7 @@ snap_tools() {
   for j in $WFS/subagents/workflows/*/journal.jsonl; do [ -f "$j" ] && [ $(stat -c %s "$j") -lt 3000000 ] && add "$j" "workflow/$(basename $(dirname $j))-journal.jsonl"; done
   # the attempts' own prototypes, notes and scratch tests (small text files only)
   for n in a b c; do
-    [ -d $S/out/$n ] && find $S/out/$n -type f \( -name '*.cjs' -o -name '*.mjs' -o -name '*.py' -o -name '*.ts' -o -name '*.md' -o -name '*.txt' -o -name '*.js' -o -name '*.json' -o -name '*.patch' -o -name '*.diff' \) -size -200k 2>/dev/null | while read -r f; do add "$f" "out/$n/${f#$S/out/$n/}"; done
+    [ -d $S/out/$n ] && find $S/out/$n -type f -not -path '*/node_modules/*' \( -name '*.cjs' -o -name '*.mjs' -o -name '*.py' -o -name '*.ts' -o -name '*.md' -o -name '*.txt' -o -name '*.js' -o -name '*.json' -o -name '*.patch' -o -name '*.diff' \) -size -200k 2>/dev/null | while read -r f; do add "$f" "out/$n/${f#$S/out/$n/}"; done
     for f in $S/wt/$n/client/tests/_*.ts; do case "$(basename "$f")" in _clay.test.ts|_patstat.test.ts) ;; *) [ -f "$f" ] && [ ! -f "$REPO/client/tests/$(basename "$f")" ] && add "$f" "scratch-tests/$n/$(basename "$f")";; esac; done
   done
   tree=$(git -C $REPO write-tree); unset GIT_INDEX_FILE; rm -f "$idx"
