@@ -764,7 +764,9 @@ export class HeadModel {
       const q: SurfaceParam = { z: loc.z, theta: k === 0 ? Math.PI : Math.abs(loc.theta) }
       if (k > 2) {
         const prev = front[front.length - 1]
-        if (q.z < prev.z - 6 || this.normal(q.z, q.theta)[2] < 0.25) break
+        // ... or where it would pass behind the mouth corner (a very wide lip on a short
+        // snout): the line ends at the corner.
+        if (q.z < prev.z - 6 || q.z < zMC || this.normal(q.z, q.theta)[2] < 0.25) break
       }
       front.push(q)
       xEnd = x
@@ -806,14 +808,22 @@ export class HeadModel {
     const join = front[nf]
     const side: SurfaceParam[] = [{ z: zMC, theta: tMo }]
     const NS = 28
+    // A slice ahead of the rearmost point of the front curve cuts that curve as well as the line
+    // behind it. That happens when the curves end in the middle of the snout's front (a narrow
+    // nose on a wide snout: the bottoms of the two lobes then lie further down the front, and so
+    // further back, than the ends of the curves). There the line carries on outward from the end
+    // of the curve, which is the crossing above that end's own angle round the slice.
+    let zCut = Infinity
+    for (const q of front) zCut = Math.min(zCut, q.z)
     if (join.z > zMC + 4) {
       let th = tMo
       for (let k = 1; k < NS; k++) {
         // Closer together toward the front, where the line turns the corner of the snout.
         const t = k / NS
         const z = lerp(zMC, join.z, 1 - (1 - t) * (1 - t))
+        const cutsFront = z > zCut
         let lo = 0.2 * Math.PI
-        let hi = Math.PI
+        let hi = cutsFront ? join.theta : Math.PI
         if (above(z, lo) > 0 && above(z, hi) < 0) {
           for (let i = 0; i < 26; i++) {
             const mid = (lo + hi) / 2
@@ -821,7 +831,7 @@ export class HeadModel {
             else hi = mid
           }
           th = (lo + hi) / 2
-        }
+        } else if (cutsFront) continue
         side.push({ z, theta: th })
       }
     }
