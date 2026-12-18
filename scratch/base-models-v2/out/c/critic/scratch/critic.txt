@@ -110,3 +110,59 @@ shape0+tilt60 {"noseShape":0,"noseTilt":60}
    ok 5.7/21.0 | ok 9.0/17.9 | ok 4.9/45.6 | ok 7.3/23.1 | ok 4.3/19.8 | ok 8.7/13.0 | ok 3.4/11.2 | ok 6.6/23.9
    44.7x32.4 36.6 -0.04 | 65.5x43.1 37.2 0 | 37.8x26.1 37.0 -0.04 | 63.8x41.0 38.3 -0.02 | 38.2x19.0 29.7 -0.02 | 58.7x38.4 39.1 0 | 25.8x19.9 28.7 -0.01 | 63.3x38.7 36.0 0
 == mouth sliders across their range (7 values) | offP99 | offMax | lead | corner hook dy12 | sharpest front-view turn | flags
+toony:ferret philtrumLength (default 7) 0.00 6.7 13.3 20.0 26.7 33.3 40.0 | 11.2 11.1 12.2 15.4 15.8 15.9 15.9 | 25.2 25.1 27.1 30.3 31.4 32.8 32.8 | 6.5 6.3 6.2 6.2 6.0 6.0 6.0 | 0.46 0.79 1.06 1.15 1.15 1.15 1.15 | 11.2 25.5 16.4 19.9 20.7 20.8 20.8 | - - - - - - -
+toony:ferret lipCurve (default 8) 0.00 5.0 10.0 15.0 20.0 25.0 30.0 | 10.9 11.2 10.9 11.9 15.3 13.9 15.1 | 24.9 24.1 26.9 27.9 45.9 44.6 32.8 | 6.5 6.4 6.3 6.2 6.0 6.0 6.0 | 0.68 0.76 0.82 0.92 0.91 0.71 0.74 | 17.2 25.2 25.3 23.5 25.6 27.5 31.7 | - - - - - - -
+toony:ferret lipWidth (default 1) 0.50 0.68 0.87 1.05 1.23 1.42 1.60 | 12.1 11.1 11.1 11.1 11.1 11.1 11.1 | 24.4 25.4 25.1 25.2 25.2 25.2 25.2 | 6.3 6.3 6.3 6.3 6.3 6.3 6.3 | 0.55 0.82 0.77 0.79 0.79 0.79 0.79 | 24.7 28.2 26.4 29.2 29.2 29.2 29.2 | - - - - - - -
+realistic:wolf philtrumLength (default 7) 0.00 6.7 13.3 20.0 26.7 33.3 40.0 | 9.8 8.9 8.7 9.1 10.4 9.8 10.5 | 13.3 13.3 13.3 13.2 14.6 27.0 32.6 | 9.6 9.4 9.4 9.4 9.2 9.1 9.1 | -0.08 0.12 0.32 0.52 0.49 0.49 0.52 | 13.4 11.7 12.5 20.0 18.8 16.5 18.6 | - - - - - - -
+realistic:wolf lipCurve (default 8) 0.00 5.0 10.0 15.0 20.0 25.0 30.0 | 10.1 9.2 8.8 8.8 9.7 11.3 14.5 | 13.3 13.3 13.3 13.3 15.3 17.8 23.9 | 9.6 9.5 9.4 8.9 8.6 8.4 8.3 | 0.06 0.10 0.14 0.19 0.23 0.28 0.31 | 12.0 11.4 14.2 19.2 22.3 24.3 24.9 | - - - - - - -
+realistic:wolf lipWidth (default 1) 0.50 0.68 0.87 1.05 1.23 1.42 1.60 | 9.4 8.9 8.9 8.9 8.9 8.9 8.9 | 13.3 13.3 13.3 13.3 13.3 13.3 13.3 | 9.4 9.4 9.4 9.4 9.4 9.4 9.4 | 0.12 0.13 0.13 0.13 0.13 0.13 0.13 | 19.8 13.7 11.8 11.8 11.8 11.8 11.8 | - - - - - - -
+toony:cat philtrumLength (default 7) 0.00 6.7 13.3 20.0 26.7 33.3 40.0 | 12.4 14.6 15.9 16.6 16.5 16.6 16.6 | 25.2 39.9 42.6 42.1 46.8 50.9 50.9 | 5.1 4.3 3.7 3.6 3.6 3.5 3.5 | 0.73 2.2 2.6 2.6 2.7 2.7 2.7 | 38.6 40.0 37.6 39.5 41.1 41.9 41.9 | - - - - - - -
+toony:cat lipCurve (default 8) 0.00 5.0 10.0 15.0 20.0 25.0 30.0 | 12.5 13.8 15.3 17.0 18.2 18.4 19.3 | 26.9 34.8 43.6 43.8 40.7 40.7 49.4 | 5.1 4.8 3.9 3.7 3.7 3.7 3.7 | 1.75 2.1 2.4 2.2 2.3 2.3 2.3 | 16.6 34.5 30.8 34.4 31.8 37.6 42.5 | - - - - - - -
+toony:cat lipWidth (default 1.15) 0.50 0.68 0.87 1.05 1.23 1.42 1.60 | 14.5 14.5 13.9 14.6 14.8 14.7 14.8 | 31.6 32.5 34.3 39.4 40.4 39.6 39.7 | 5.0 4.9 4.5 4.3 4.2 4.2 4.2 | 1.13 1.34 1.65 2.1 2.2 2.1 2.2 | 35.7 31.5 71.8 40.8 38.0 40.6 39.8 | - - - - - - -
+== nose sliders stepped across their whole range (11 evenly spaced samples shown; every step is in steps.csv)
+toony:ferret noseWidth (default 44.800000000000004, range 20.0..120, step 1) -> w: 20.1 29.3 38.5 48.3 53.8 53.8 53.8 53.8 53.8 53.8 53.8
+   total 33.7, mean step 0.337, biggest step 1.20 at 51.0, backward steps 0, dead stretches: 55.0..120 (53.8->53.8)
+   others: h 32.5..32.9, tri 0.44..0.46, tilt 38.3..39.9, lead 4.8..6.4, thick 6.4..7.7, offMax 23.9..29.9 | flags: none
+toony:ferret noseHeight (default 33.6, range 15.0..90.0, step 1) -> h: 15.5 22.4 29.1 36.8 43.4 51.2 57.8 65.4 71.9 79.2 84.9
+   total 69.4, mean step 0.925, biggest step 1.10 at 63.0, backward steps 0, dead stretches: none
+   others: w 31.6..45.5, tri 0.43..0.47, tilt 33.4..44.1, lead 4.3..10.4, thick 5.2..10.1, offMax 20.7..180 | flags: none
+toony:ferret noseProtrusion (default 10, range 0.00..35.0, step 1) -> thick: 2.7 4.8 6.4 7.9 8.5 9.1 9.3 9.5 9.6 9.6 9.7
+   total 6.9, mean step 0.198, biggest step 0.53 at 1.00, backward steps 0, dead stretches: 22.0..35.0 (9.4->9.7)
+   others: w 42.9..43.0, h 32.5..32.6, tri 0.44..0.45, tilt 38.4..38.7, lead 3.4..7.5, offMax 23.7..27.1 | flags: none
+toony:ferret noseShape (default 0.62, range 0.00..1.00, step 0.05) -> tri: -0.01 0.15 0.25 0.32 0.37 0.41 0.44 0.47 0.50 0.53 0.53
+   total 0.54, mean step 0.027, biggest step 0.09 at 0.00, backward steps 0, dead stretches: none
+   others: w 43.0..44.2, h 32.5..32.8, tilt 31.4..40.6, lead 5.4..6.9, thick 6.9..8.6, offMax 22.0..28.9 | flags: none
+toony:ferret noseTilt (default 32, range 0.00..60.0, step 2) -> tilt: 7.1 13.6 19.8 25.6 31.5 36.7 41.5 44.8 44.9 44.9 44.9
+   total 37.8, mean step 1.260, biggest step 2.30 at 2.0, backward steps 0, dead stretches: 40.0..60.0 (44.0->44.9)
+   others: w 42.9..43.8, h 32.2..32.9, tri 0.44..0.47, lead 4.9..11.0, thick 6.8..7.9, offMax 22.5..50.4 | flags: none
+realistic:wolf noseWidth (default 60, range 20.0..120, step 1) -> w: 20.0 29.8 39.9 48.3 56.8 66.0 74.9 75.1 75.1 75.1 75.1
+   total 55.1, mean step 0.551, biggest step 1.70 at 78.0, backward steps 0, dead stretches: 80.0..120 (74.9->75.1)
+   others: h 38.0..40.3, tri 0.46..0.50, tilt 43.7..46.8, lead 5.7..10.0, thick 6.8..10.1, offMax 13.1..49.0 | flags: none
+realistic:wolf noseHeight (default 40, range 15.0..90.0, step 1) -> h: 15.7 23.0 29.3 36.3 42.7 49.9 56.5 63.9 70.7 78.2 85.1
+   total 69.4, mean step 0.925, biggest step 1.20 at 89.0, backward steps 0, dead stretches: none
+   others: w 53.8..60.3, tri 0.46..0.55, tilt 34.3..48.3, lead 4.2..11.2, thick 4.6..11.7, offMax 12.1..45.3 | flags: none
+realistic:wolf noseProtrusion (default 12, range 0.00..35.0, step 1) -> thick: 2.9 5.4 7.3 9.7 10.9 11.9 12.3 12.8 13.0 13.1 13.2
+   total 10.4, mean step 0.296, biggest step 0.64 at 1.00, backward steps 0, dead stretches: 26.0..35.0 (12.8->13.2)
+   others: w 56.8..56.8, h 38.0..38.2, tri 0.49..0.51, tilt 44.0..44.6, lead 3.9..11.6, offMax 12.2..13.3 | flags: none
+realistic:wolf noseShape (default 0.85, range 0.00..1.00, step 0.05) -> tri: -0.01 0.15 0.24 0.31 0.36 0.40 0.43 0.46 0.48 0.51 0.52
+   total 0.53, mean step 0.027, biggest step 0.09 at 0.00, backward steps 0, dead stretches: none
+   others: w 56.8..58.9, h 38.0..39.0, tilt 32.6..45.3, lead 7.6..9.4, thick 7.9..10.1, offMax 12.0..13.3 | flags: none
+realistic:wolf noseTilt (default 32, range 0.00..60.0, step 2) -> tilt: 7.2 14.9 22.2 29.1 36.0 42.5 48.2 54.1 57.7 57.8 57.4
+   total 50.2, mean step 1.673, biggest step 2.80 at 0.00, backward steps 1, dead stretches: 46.0..60.0 (56.3->57.4)
+   others: w 56.8..58.4, h 37.4..39.3, tri 0.49..0.53, lead 5.3..12.3, thick 8.3..10.6, offMax 11.9..13.3 | flags: none
+toony:cat noseWidth (default 38.080000000000005, range 20.0..120, step 2) -> w: 20.2 29.7 39.3 49.0 59.6 69.9 80.4 89.4 89.4 89.4 89.4
+   total 69.2, mean step 1.384, biggest step 2.90 at 82.0, backward steps 0, dead stretches: 88.0..120 (88.8->89.4)
+   others: h 25.8..27.6, tri 0.49..0.55, tilt 39.4..41.4, lead 3.7..4.6, thick 5.6..6.3, offMax 30.5..44.7 | flags: none
+toony:cat noseHeight (default 26.880000000000003, range 15.0..90.0, step 2) -> h: 15.7 22.2 27.8 35.4 43.1 51.5 57.7 65.7 72.1 65.2 71.8
+   total 56.1, mean step 1.516, biggest step -8.80 at 77.0, backward steps 1, dead stretches: none
+   others: w 33.1..41.3, tri 0.52..0.55, tilt 25.8..43.6, lead 4.0..8.7, thick 5.2..9.5, offMax 26.9..180 | flags: none
+toony:cat noseProtrusion (default 9, range 0.00..35.0, step 2) -> thick: 2.8 4.4 5.2 6.3 6.9 7.1 7.2 7.3 7.3 7.3 7.3
+   total 4.5, mean step 0.265, biggest step 0.98 at 0.00, backward steps 0, dead stretches: 18.0..34.0 (7.1->7.3)
+   others: w 37.1..37.2, h 25.8..25.8, tri 0.53..0.54, tilt 40.4..40.8, lead 3.2..4.9, offMax 32.2..46.4 | flags: none
+toony:cat noseShape (default 0.92, range 0.00..1.00, step 0.05) -> tri: -0.01 0.15 0.26 0.33 0.38 0.41 0.44 0.48 0.50 0.53 0.54
+   total 0.55, mean step 0.028, biggest step 0.09 at 0.00, backward steps 0, dead stretches: none
+   others: w 37.1..37.8, h 25.8..26.2, tilt 31.0..40.6, lead 4.2..5.2, thick 6.1..7.5, offMax 32.3..46.0 | flags: none
+toony:cat noseTilt (default 32, range 0.00..60.0, step 2) -> tilt: 6.7 13.9 20.9 27.7 33.5 39.1 43.6 46.5 46.5 46.5 46.5
+   total 39.8, mean step 1.327, biggest step 2.70 at 16.0, backward steps 0, dead stretches: 40.0..60.0 (46.3->46.5)
+   others: w 37.1..37.8, h 25.7..26.4, tri 0.53..0.55, lead 4.1..6.7, thick 6.1..6.3, offMax 27.5..63.2 | flags: none
+== end
