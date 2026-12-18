@@ -2383,7 +2383,8 @@ export class HeadModel {
     for (let i = 0; i <= n; i++) {
       const z = lerp(z0, z1, i / n)
       zs.push(z)
-      ys.push(this.point(z, 0)[1])
+      // (Read on the carved snout: with the nose pad on the line, the search could take the pad's back edge for the stop.)
+      ys.push(this.foamPoint(z, 0)[1])
     }
     // Largest upward bend (second difference) along the top line.
     let best = -Infinity
