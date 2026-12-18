@@ -1,0 +1,13 @@
+base preset tipRound | most the centre-line profile moves between Tip roundness lo and hi: top (new / start), bottom (new / start)
+toony:wolf 0.6 | 0->0.5: top 0.8 / 3.6, bottom 4.4 / 4.9
+toony:wolf 0.6 | 0.5->1: top 3.4 / 2.9, bottom 5.5 / 5.2
+realistic:wolf 0.45 | 0->0.5: top 1.3 / 4.1, bottom 4.2 / 4.5
+realistic:wolf 0.45 | 0.5->1: top 2.6 / 3.4, bottom 4.1 / 4.9
+realistic:fox 0.35 | 0->0.5: top 0.7 / 2.7, bottom 2.6 / 2.9
+realistic:fox 0.35 | 0.5->1: top 1.9 / 2.5, bottom 2.6 / 3.1
+realistic:dragon 0.2 | 0->0.5: top 1.1 / 5.2, bottom 4.3 / 4.4
+realistic:dragon 0.2 | 0.5->1: top 0 / 5.1, bottom 4.3 / 4.4
+toony:ferret 0.85 | 0->0.5: top 1.2 / 2.3, bottom 3 / 3.7
+toony:ferret 0.85 | 0.5->1: top 1.7 / 2.1, bottom 2.9 / 4.1
+toony:cat 0.7 | 0->0.5: top 2.4 / 3.2, bottom 3.6 / 3.6
+toony:cat 0.7 | 0.5->1: top 2 / 2.8, bottom 3.4 / 3.7

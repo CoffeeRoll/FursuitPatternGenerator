@@ -71,3 +71,22 @@ F8 [minor] cost (interleaved, min ms): full build new/start: cat 122/113, ferret
    muz() per call 2x slower in the snout region (200k calls: 48.8 vs 24.8 ms cat; 56.4 vs 24.9 ferret); field +10..21%. (cost2.txt, cost_parts.txt, prof_tables.txt)
 F9 [ok] purity: model rebuilt from tables is bit-identical (rim, lip, points), also with another model built/evaluated in between (purity.txt).
 F10 [ok] no lip displacement > 0.05 mm further than 30 mm from the lip line; no nose lift outside the rim at defaults on 24 bases (leaks.txt).
+
+## Findings (verified) - update 4
+F1+ sawtooth at 1 mm resolution (jumps.txt): toony cat noseHeight 53 -> 54: built half-height 26.5 -> 23.76, nose tip y jumps 4.5 mm, lip line with it; realistic wolf 71 -> 72: 35.5 -> 31.68, tip jumps 6.3 mm.
+F6+ pattern consequence (stop3.txt): toony bear noseProtrusion 18 -> 19: zStop 152.2 -> 181.9; pattern at 16 vs 20: foam Muzzle top 26 -> 6 cm2, fur "Muzzle top - Tan muzzle" piece disappears (22 -> 21 pieces).
+    toony generic base nosePosition 0.75 -> 0.8: foam Muzzle top 33 -> 9 cm2, fur Muzzle top piece disappears (21 -> 20 pieces).
+    Extremes: realistic wolf nosePosition 1 + noseHeight 90: stop 231.5 (true stop ~155); realistic fox same: 234.2 (extremes.txt).
+F11 [minor] paint != bulge at muzzle extremes (low.txt, extremes.txt): muzzleVertical -110: rim cut short by the tear guard (traceNoseRim NOSE_TEAR_*), pad lift continues outside the painted cap:
+    toony bear 5.8 mm (718 grid samples > 0.3 mm), toony otter 5.7, toony ferret 4.7, toony cat 2.9, realistic cat 2.3, realistic rabbit 1.5.
+    realistic dragon muzzleSlope 25 + nosePosition 0: a 2.4 mm ghost of the pad on the bridge ~29 mm behind the nose (deep = max(depthTop, depthTip) + 0.6*hhTip + 4 is too generous when the bridge runs along the nose's axis).
+    toony rabbit muzzleVertical <= -90: front pole is on the forehead (y 0, z 137.5), rim collapses to the pole (no nose region), pad still bulges 2.3 mm; the start code had the pole on the forehead too (older limitation, not in the sweep's base list).
+    REPORT says paint and bulge match "by construction": not so where the tear guard / span / deep fade cut one and not the other.
+F12 [minor] lip line at extremes (lipline.txt): steadyLip drops samples; toony rabbit noseHeight 90: 59 of 72 points, longest step 20.1 mm (start 1.7 mm); toony rabbit nosePosition 0: 62 pts, 13.4 mm (start 1.8);
+    toony cat muzzleHeight 50: 62 pts 13.7 mm (start 4.3); realistic cat muzzleLength 0: 62 pts, 11 mm (start 1.5). Kept line stays within 1.5 mm of the crease in those.
+    muzzleVertical -110: kept line 39-53 mm off the crease (start also broken there: its sweep FAILed "lip line crosses itself"); the sweep's FAIL -> WARN there is steadyLip removing the zigzag, the 180 deg fold remains.
+F13 [minor] moving-jaw meshes (split.txt): buildSplitHead 151-179 ms vs 100-109 ms; vertices 10.8k+0.6k -> 17k+3k on toony cat (+75%). Debounced (useHeadScene.ts:169), so per settle, not per drag frame.
+F14 [minor] foam bevels (foam_bevels.txt): measureBevel (buildPattern.ts:234-262) still walks model.point/model.normal (finished surface with nose pad + lip pads) while foam pieces are flattened from foamPoint/foamNormal.
+    "Muzzle top | Muzzle side" bevel: toony cat up to 40 deg (start 30), realistic wolf 10-30 (start 10-20); not separated from the re-carved corner.
+F15 [polish] 5 of 11 commits carry Co-Authored-By/Claude-Session trailers (6406199, 28ca5af, 17f027c, 92b592d, 103e36d); REPORT says two.
+F16 [minor] muzzleTipRound has no effect on the nose/top corner below ~0.5 on toony wolf (jumps.txt: zNose, rim constant for 0..0.4) because rSeat = max(rTip, NOSE_SEAT * ...). Not yet compared with start.

@@ -1,0 +1,9 @@
+toony bear zStop by noseProtrusion: 16: 152.0 | 17: 152.1 | 18: 152.2 | 19: 181.9 | 20: 182.1
+== toony bear protrusion 16: 22 pieces, warnings 2 [Cheek (fur) needs up to 15% stretch to fit; consider adding a dart or a marking seam.; Cheek (foam) needs up to 15% stretch to fit; consider adding a dart or a marking seam.]
+   foam:Brow 93cm2 | foam:Head top strip 281cm2 | foam:Muzzle side 42cm2 | foam:Muzzle top 26cm2 | fur:Brow 97cm2 | fur:Brow · Tan muzzle 4cm2 | fur:Head top strip 300cm2 | fur:Head top strip · Tan muzzle 5cm2 | fur:Muzzle side · Tan muzzle 41cm2 | fur:Muzzle top · Tan muzzle 18cm2
+== toony bear protrusion 20: 21 pieces, warnings 2 [Cheek (fur) needs up to 15% stretch to fit; consider adding a dart or a marking seam.; Cheek (foam) needs up to 15% stretch to fit; consider adding a dart or a marking seam.]
+   foam:Brow 100cm2 | foam:Head top strip 291cm2 | foam:Muzzle side 29cm2 | foam:Muzzle top 6cm2 | fur:Brow 97cm2 | fur:Brow · Tan muzzle 11cm2 | fur:Head top strip 301cm2 | fur:Head top strip · Tan muzzle 14cm2 | fur:Muzzle side · Tan muzzle 29cm2
+== toony base position 0.75: 21 pieces, warnings 0
+   foam:Brow 125cm2 | foam:Head top strip 188cm2 | foam:Muzzle side 49cm2 | foam:Muzzle top 33cm2 | fur:Brow 138cm2 | fur:Head top strip 205cm2 | fur:Muzzle side 45cm2 | fur:Muzzle side · Lower face 7cm2 | fur:Muzzle top 25cm2
+== toony base position 0.8: 20 pieces, warnings 0
+   foam:Brow 138cm2 | foam:Head top strip 197cm2 | foam:Muzzle side 32cm2 | foam:Muzzle top 9cm2 | fur:Brow 151cm2 | fur:Head top strip 215cm2 | fur:Muzzle side 28cm2 | fur:Muzzle side · Lower face 7cm2

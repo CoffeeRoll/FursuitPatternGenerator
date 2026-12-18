@@ -1,0 +1,5 @@
+base | new: ms, vertices upper+jaw | start: ms, vertices upper+jaw
+toony:cat | 179 ms, 17014+3022 | 100 ms, 10844+632
+toony:wolf | 177 ms, 16038+2468 | 100 ms, 12182+840
+realistic:otter | 166 ms, 16186+2118 | 101 ms, 12622+352
+toony:ferret | 151 ms, 13588+1490 | 109 ms, 10944+586

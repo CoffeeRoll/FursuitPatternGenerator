@@ -216,3 +216,15 @@ muzzleLength=0.
   nose's rim (`PARAMSETS='[{"muzzleWidth":60},{"muzzleSlope":25}]'` runs several settings).
 - `frontLocate` gives hull parameters (it marches the field); `sideLocate` uses the displaced surface.
 - `lipPuff = 0` switches the whole lip displacement off (`lipShape = null`): handy to tell lip problems from snout ones.
+
+## Leg 4, interim (to be folded into State at the end of the leg)
+- 9e11843: boxy snout cross-section, inside blend `-(qx qy)/hypot(qx, qy)` instead of `min(max(qx, qy), 0)`: the realistic
+  otter's 66 degree fold is gone (off-line max 66.3 -> 20.9). Cause: the diagonal crease of the rounded-box distance
+  inside the corner, carried onto the front shoulders by the tip rounding (rTip 30 > corner radius 20), then opened
+  up by the 4-5 mm of whisker pad + lip displacement along normals that jump across it.
+- d43c5ca: presets (bear 64x40 shape 0.42 lipCurve 6 lipPuff 0.42; cat protrusion 9 shape 0.92 lipWidth 1.15; deer
+  52x28 shape 0.32 philtrum 6 lipCurve 5.5 lipPuff 0.38; dragon 34x17 protrusion 3 shape 0.3; ferret shape 0.62; fox
+  0.75; otter 0.48 lipWidth 1.15; rabbit protrusion 10 shape 1 philtrum 6 lipWidth 1.15) and the lip pad cap now
+  counts the whisker pad bump (toony rabbit lead 1.3 -> 3.2). lipWidth 1.45 on the rabbit / 1.3 on the toony cat
+  made the lip line zigzag at its ends (out/c/full4/clay/sheet_2.png): keep lipWidth <= 1.15 on short muzzles.
+- Evidence: out/c/full4 (before the lipWidth / cap fix), out/c/l4r1/sheet_1.png (rabbits, cats, toony otter after).

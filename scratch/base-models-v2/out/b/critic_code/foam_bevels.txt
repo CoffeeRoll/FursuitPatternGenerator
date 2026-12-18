@@ -1,0 +1,95 @@
+== toony:ferret NEW (7 foam pieces, 878 ms)
+A Muzzle top | Muzzle side 60mm bevel 10-15°
+B Muzzle top | Head top strip 27mm bevel 20-30° in
+C Head top strip | Brow 265mm bevel up to 10°
+D Head top strip | Back of head 170mm -
+E Muzzle side | Muzzle side 20mm bevel up to 20°
+F Muzzle side | Lower jaw 106mm bevel up to 15°
+G Muzzle side | Cheek 45mm bevel 10-20°
+H Muzzle side | Brow 17mm bevel up to 15°
+J Lower jaw | Lower jaw 81mm -
+K Lower jaw | Cheek 86mm -
+L Brow | Cheek 126mm -
+M Brow | Back of head 83mm -
+N Cheek | Cheek 36mm -
+P Cheek | Back of head 142mm -
+Q Back of head | Back of head 62mm -
+== toony:ferret START (7 foam pieces, 809 ms)
+A Muzzle top | Muzzle side 71mm bevel up to 25°
+B Muzzle top | Head top strip 25mm bevel 25-30° in
+C Head top strip | Brow 264mm bevel up to 10°
+D Head top strip | Back of head 171mm -
+E Muzzle side | Lower jaw 114mm bevel up to 15°
+F Muzzle side | Cheek 46mm bevel 10-20°
+G Muzzle side | Brow 17mm bevel up to 5°
+H Lower jaw | Lower jaw 67mm bevel up to 10°
+J Lower jaw | Cheek 86mm -
+K Brow | Cheek 127mm -
+L Brow | Back of head 82mm -
+M Cheek | Cheek 36mm -
+N Cheek | Back of head 144mm -
+P Back of head | Back of head 62mm -
+== toony:cat NEW (7 foam pieces, 670 ms)
+A Muzzle top | Muzzle side 38mm bevel up to 40°
+B Muzzle top | Head top strip 32mm -
+C Head top strip | Brow 276mm -
+D Head top strip | Back of head 180mm -
+E Muzzle side | Muzzle side 18mm -
+F Muzzle side | Lower jaw 96mm bevel up to 25°
+G Muzzle side | Cheek 37mm bevel up to 15°
+H Muzzle side | Brow 27mm -
+J Lower jaw | Lower jaw 62mm -
+K Lower jaw | Cheek 87mm -
+L Brow | Cheek 119mm -
+M Brow | Back of head 85mm -
+N Cheek | Cheek 32mm -
+P Cheek | Back of head 154mm -
+Q Back of head | Back of head 72mm -
+== toony:cat START (7 foam pieces, 708 ms)
+A Muzzle top | Muzzle side 45mm bevel up to 30°
+B Muzzle top | Head top strip 43mm -
+C Head top strip | Brow 282mm -
+D Head top strip | Back of head 181mm -
+E Muzzle side | Lower jaw 114mm bevel up to 20°
+F Muzzle side | Cheek 40mm bevel up to 15°
+G Muzzle side | Brow 25mm bevel up to 10° in
+H Lower jaw | Lower jaw 44mm -
+J Lower jaw | Cheek 89mm -
+K Brow | Cheek 121mm -
+L Brow | Back of head 85mm -
+M Cheek | Cheek 32mm -
+N Cheek | Back of head 156mm -
+P Back of head | Back of head 72mm -
+== realistic:wolf NEW (7 foam pieces, 655 ms)
+A Muzzle top | Muzzle side 142mm bevel 10-30°
+B Muzzle top | Brow 30mm bevel 5-20° in
+C Muzzle top | Head top strip 30mm bevel 25° in
+D Head top strip | Brow 253mm -
+E Head top strip | Back of head 186mm -
+F Muzzle side | Muzzle side 28mm -
+G Muzzle side | Lower jaw 151mm bevel up to 15°
+H Muzzle side | Cheek 132mm -
+J Muzzle side | Brow 16mm -
+K Lower jaw | Lower jaw 140mm -
+L Lower jaw | Cheek 73mm bevel 10-15° in
+M Brow | Cheek 25mm -
+N Brow | Back of head 68mm -
+P Cheek | Cheek 60mm -
+Q Cheek | Back of head 204mm -
+R Back of head | Back of head 74mm -
+== realistic:wolf START (7 foam pieces, 668 ms)
+A Muzzle top | Muzzle side 155mm bevel 10-20°
+B Muzzle top | Brow 30mm bevel 5-20° in
+C Muzzle top | Head top strip 30mm bevel 25° in
+D Head top strip | Brow 253mm -
+E Head top strip | Back of head 186mm -
+F Muzzle side | Lower jaw 157mm bevel up to 15°
+G Muzzle side | Cheek 132mm -
+H Muzzle side | Brow 16mm -
+J Lower jaw | Lower jaw 124mm -
+K Lower jaw | Cheek 73mm bevel 10-15° in
+L Brow | Cheek 25mm -
+M Brow | Back of head 68mm -
+N Cheek | Cheek 60mm -
+P Cheek | Back of head 204mm -
+Q Back of head | Back of head 74mm -
