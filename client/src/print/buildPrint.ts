@@ -9,6 +9,7 @@ import { eyeProfile } from '../render/featureGeometry'
 import { RHO_HOLE, RHO_PLATE, RHO_TUBE, RHO_WALL, SOCKET, SOCKET_SEGMENTS, eyeOutlineXY, eyeSurfaceHeight, followMeEye } from '../model/followMe'
 import type { Vec3 } from '../geometry/vec'
 import { buildJawHinge, type JawHingeKind } from './jawHinge'
+import { smoothSurface, smoothingParams, type SmoothParams, type SmoothingLevel } from './smooth'
 import {
   type Solid,
   boundaryLoops,
@@ -36,6 +37,11 @@ export interface PrintSettingsLike {
   includeEyes: boolean
   /** Moving jaw: hinge it with M5 bolts, or with printed pins and caps (no hardware). */
   jawHinge?: JawHingeKind
+  /**
+   * Remesh the head and jaw shells finely and smooth them before they are thickened (openings, the centre
+   * line and the wall are kept). Missing means off: the parts as they were before the option.
+   */
+  smoothing?: SmoothingLevel
 }
 
 export interface PrintPart {
@@ -115,7 +121,8 @@ function fitToBed(s: Solid, name: string, bed: [number, number, number], extras:
   return out
 }
 
-function headSurface(model: HeadModel, geomL: MultiPolygon, res: { boundary: number; interior: number }): Solid {
+function headSurface(model: HeadModel, geomL: MultiPolygon, res: { boundary: number; interior: number }, smooth: SmoothParams | null): Solid {
+  if (smooth) return smoothSurface(model, geomL, res, smooth).solid
   const m = meshMirrored(model, geomL, res)
   return weld({ positions: m.positions, indices: m.indices }, 1e-3)
 }
@@ -312,6 +319,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const res = RES[settings.resolution]
+  const smooth = smoothingParams(settings.smoothing, settings.resolution)
   const wall = Math.max(0.8, settings.wall)
   const parts: PrintPart[] = []
   const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -333,7 +341,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
     ...(hinge ? [[[hinge.shellHole]] as MultiPolygon] : []),
   )
   const geomL = polygonClipping.difference(HALF_DOMAIN, holes)
-  const shell = thicken(headSurface(model, geomL, res), wall, settings.inset)
+  const shell = thicken(headSurface(model, geomL, res, smooth), wall, settings.inset)
   if (!isWatertight(shell)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
 
   const halves: { solid: Solid; name: string }[] = settings.split
@@ -361,7 +369,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
 
   // ---- moving jaw, with its hinge arms
   if (regions.jaw && hinge) {
-    const jaw = thicken(headSurface(model, [regions.jaw.L], res), wall, settings.inset)
+    const jaw = thicken(headSurface(model, [regions.jaw.L], res, smooth), wall, settings.inset)
     const hingeNote =
       hingeKind === 'bolt'
         ? `Hinge: an M5 × ${hinge.boltLength} mm bolt each side (button head), from outside through the head, the boss, a washer and the jaw arm, then a washer and a nyloc nut. Snug, so the jaw still swings.`

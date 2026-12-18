@@ -738,6 +738,25 @@ function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>
   return { moved, splits }
 }
 
+/** Print smoothing levels: off keeps the mesh exactly as it was (the same parts as before the option). */
+export type SmoothingLevel = 'off' | 'smooth' | 'extra'
+
+/**
+ * The remesh and smoothing of a level, for a detail setting (null for off). Edges are refined to about
+ * 3 mm (smooth) or 2.5 mm (extra smooth) at normal detail, a little coarser for draft and finer for fine.
+ */
+export function smoothingParams(level: SmoothingLevel | undefined, resolution: 'draft' | 'normal' | 'fine'): SmoothParams | null {
+  if (!level || level === 'off') return null
+  const scale = { draft: 1.25, normal: 1, fine: 0.8 }[resolution]
+  const extra = level === 'extra'
+  return {
+    edge: (extra ? 2.5 : 3) * scale,
+    iterations: extra ? 30 : 20,
+    fade: 4,
+    round: { deg: 12, width: 4, sigma: 1, minLen: 0.7 },
+  }
+}
+
 /** The smoothed open head (or jaw) surface for a left-half parameter region. */
 export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: number; interior: number }, p: SmoothParams): { solid: Solid; stats: SmoothStats } {
   const t0 = performance.now()

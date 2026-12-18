@@ -137,6 +137,15 @@ export default function PrintView() {
                 <option value="fine">Fine (large files)</option>
               </select>
             </label>
+            <label className="field">
+              <span>Smoothing</span>
+              <select value={settings.smoothing} onChange={(e) => setSettings({ smoothing: e.target.value as typeof settings.smoothing })}>
+                <option value="off">Off (as meshed)</option>
+                <option value="smooth">Smooth</option>
+                <option value="extra">Extra smooth (larger files)</option>
+              </select>
+            </label>
+            <p className="muted small">Smoothing remeshes the head and jaw finely and rounds off facets and sharp creases, so prints come out smooth; openings and flat eye beds keep their shape.</p>
           </Section>
           <Section title="Printer">
             <label className="field">
