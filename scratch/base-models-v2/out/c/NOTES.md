@@ -54,4 +54,12 @@ Replace the closest-point-on-polyline code in `lipDisp` (and the 12 smoothing pa
   (`buildHeadMesh`, non-uniform v, same vertex count).
 
 ## State
-(see bottom: updated at the end of each leg)
+**Coordinator's note.** Leg 1 was cut off by a usage limit before it could fill in this section. What is on disk:
+- The nose design above is implemented in the working tree, UNCOMMITTED (headModel.ts about +280 / -45, params.ts: the noseTilt slider, baseStyle.ts, regions.ts: buildNose through noseEdgeZ). It type-checks. First step for the next engineer: commit it (a work-in-progress commit is fine).
+- Quick evaluation of exactly that state: out/c/q2 (metrics.txt and the clay sheet of the 8 key bases). q1 is the state one edit earlier. Nobody has looked at q2's sheet yet.
+- Numbers from q2 (8 key bases, the starting code in brackets): tilt 36-50 deg (-4 to 6), share of the nose facing up 0.39-0.50 (0.08-0.26), triangularity 0.31-0.61 (0.04-0.29), frontmost point on the nose on all 8, nose width and height within 1.5 mm of before.
+- To check in q2: nose lead is 19 mm on both wolves (11 before: the nose may stick out too far; look at the side view) and thin on realistic rabbit (1.7 mm), toony cat (3.2) and toony dragon (3.4). Head build 147 ms and mesh 51 ms on toony ferret against 107 and 31: one noisy sample, or the cost of the placement search; measure again.
+- The lips are still the old code (closest point on a polyline, 12 smoothing passes) and now clash with the moved nose: lip-zone dihedral max about 180 deg on toony cat, toony dragon and realistic rabbit, off-line p99 149 on realistic rabbit. Expected until the lip design above is built; that is the next big item.
+- Not started: everything in HANDOVER.md from the lips on (lips, slider sweep, all 24 bases through the presets and toonify, the app, tests, README, full evaluation, check.sh).
+
+(Keep this section current: replace it at the end of each leg, and add a line to it after each step you finish.)
