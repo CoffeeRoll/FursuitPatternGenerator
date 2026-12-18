@@ -20,7 +20,7 @@ export interface MeshArrays {
  */
 export function headMeshRows(model: HeadModel, nv: number): Float64Array {
   const mm = 1 / model.meridianLength
-  // Twice as close up to 60 mm from the nose, easing to even spacing by 85 mm; even spacing to
+  // Twice as close up to 85 mm from the nose, easing to even spacing by 110 mm; even spacing to
   // 180 mm, easing to the wider spacing by 225 mm (all along the surface; less on a tiny head).
   const s = Math.min(1, 0.55 / (225 * mm))
   const v1 = 85 * mm * s

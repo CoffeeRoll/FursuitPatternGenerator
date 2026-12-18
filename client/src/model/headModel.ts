@@ -93,6 +93,9 @@ interface LipShape extends LipCurve {
   rSide: number
   rFront: number
   amp: number
+  /** The pad height and tuck that set how wide the pad is: those of `amp`, but no more than at LIP_PUFF_FIT. */
+  ampFoot: number
+  tuckFoot: number
   /** How far the lower lip sits in under the line. */
   tuck: number
   /** Height above the line over which the fullest pad rolls under to it. */
@@ -369,6 +372,13 @@ const LEAN_SOFT = 4
 const LIP_ROLL = 7
 /** Height of the upper lip pads at lip puff 1 (mm). About 3 mm at the default 0.5: fur lies over that without darts. */
 const LIP_PUFF_MM = 6.4
+/**
+ * Up to this much lip puff the pads grow in every direction (higher pads are wider, so the fur
+ * rolls over them at the same gentle angle). Beyond it they keep that width and only get higher:
+ * between the lip line and the nose there is no more room to give them, and a pad that had to
+ * shrink to stay in proportion would end up lower, not plumper. The fur then has to stretch more.
+ */
+const LIP_PUFF_FIT = 0.5
 /** The pads have that height where each lip curve is at least this wide (mm), and less in proportion on a narrower snout. */
 const LIP_FULL_WIDTH = 40
 /**
@@ -1172,7 +1182,9 @@ export class HeadModel {
     const amp = p.lipPuff * LIP_PUFF_MM * Math.min(1, xEnd / LIP_FULL_WIDTH)
     const rSide = 0.45 * this.hm0
     // Tall enough that the pad's roll-off stays gentle (its tightest radius is about 11 mm).
-    const rFront = Math.max(12, Math.sqrt(54 * amp))
+    // (By the height that sets the pad's width, see LIP_PUFF_FIT.)
+    const ampFoot = Math.min(amp, LIP_PUFF_FIT * LIP_PUFF_MM * Math.min(1, xEnd / LIP_FULL_WIDTH))
+    const rFront = Math.max(12, Math.sqrt(54 * ampFoot))
     let x1 = 0
     let y0 = Infinity
     let y1 = -Infinity
@@ -1200,7 +1212,8 @@ export class HeadModel {
       if (q[0] > 0.35 * xWide) noseSlope = Math.min(noseSlope, (q[1] - yNose) / q[0])
     }
     const reach = Math.max(rSide, rFront)
-    const tuck = 0.18 * amp + 0.36 * Math.min(1, amp)
+    const tuckOf = (a: number) => 0.18 * a + 0.36 * Math.min(1, a)
+    const tuck = tuckOf(amp)
     const roll = Math.max(LIP_ROLL, LIP_ROLL_WIDE * (amp + tuck))
     this.lipShape =
       amp > 0.05
@@ -1213,6 +1226,8 @@ export class HeadModel {
             rSide,
             rFront,
             amp,
+            ampFoot,
+            tuckFoot: tuckOf(ampFoot),
             tuck,
             roll,
             yTip: yNose,
@@ -1296,15 +1311,17 @@ export class HeadModel {
       return -tuck * Math.exp(-v * v)
     }
     // Room up to the nose: with less than the pad's full height, the whole pad shrinks.
-    const full = L.amp * lerp(0.45, 1, toFront)
+    const along = lerp(0.45, 1, toFront)
+    const full = L.amp * along
     // (Beside the nose the room is up to where the front of the snout turns over into its top.)
     const room = smin(0.9 * (L.yTip + L.noseSlope * (Math.sqrt(x * x + L.noseRound * L.noseRound) - L.noseRound) - yLine), L.yTop - yLine, 6)
-    const size = Math.max(0, smin(room / (reach + Math.max(LIP_ROLL, LIP_ROLL_WIDE * (full + L.tuck))), 1, 0.3))
+    // (How wide the pad is goes by its height up to LIP_PUFF_FIT; a fuller pad than that is only higher.)
+    const size = Math.max(0, smin(room / (reach + Math.max(LIP_ROLL, LIP_ROLL_WIDE * (L.ampFoot * along + L.tuckFoot))), 1, 0.3))
     const pad = full * size * size * fade
     // The roll: an arc of a circle that leaves the line at LIP_ROLL_ANGLE and is level at the
-    // top (stretched wider where the pad is low).
+    // top (stretched wider where the pad is low; steeper than that angle beyond LIP_PUFF_FIT).
     const h = pad + tuck
-    const w = Math.max(LIP_ROLL * size, LIP_ROLL_WIDE * h)
+    const w = Math.max(LIP_ROLL * size, LIP_ROLL_WIDE * (h * (L.ampFoot / L.amp)))
     if (b < w) {
       const t = 1 - b / w
       return h * (1 - (1 - Math.sqrt(1 - LIP_ROLL_SIN2 * t * t)) / LIP_ROLL_VERSIN) - tuck
