@@ -84,8 +84,7 @@ export function constrainedTriangles(
       if (inside(i, j, k)) out.push([i, j, k])
     }
     return out
-  } catch (err) {
-    ;((globalThis as any).__cdt ??= []).push(`${String(err).slice(0, 60)} n=${upts.length} e=${edges.length}`)
+  } catch {
     try {
       const uedges = edges.map(([a, b]) => [remap[a], remap[b]] as [number, number]).filter(([a, b]) => a !== b)
       const tris = cdt2d(upts, uedges, { exterior: false }) as [number, number, number][]

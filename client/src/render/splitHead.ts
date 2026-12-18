@@ -73,14 +73,27 @@ export function meshMirrored(
 }
 
 /**
- * The front of the head, back to this far behind its frontmost point (mm), is meshed finer than
- * the rest: the rim of the nose pad and the roll of the lip pads are only a few millimetres
- * wide, and a nose or a lip made of 5 mm triangles shows every one of them.
+ * The front of the head is meshed finer than the rest: the rim of the nose pad and the roll of
+ * the lip pads are only a few millimetres wide, and a nose or a lip made of 5 mm triangles shows
+ * every one of them. The fine part reaches FRONT_DEPTH (mm) back from the front of the head, or
+ * FRONT_MARGIN behind the nose and the front curve of the lips where a large nose or a wide
+ * mouth goes further back than that, and never further than FRONT_MAX.
  */
-export const FRONT_DEPTH = 50
+const FRONT_DEPTH = 50
+const FRONT_MARGIN = 8
+const FRONT_MAX = 110
 const FRONT_MESH = { boundary: 1.5, interior: 2 }
 /** The same spacing along the edges as the front, so the two meet point for point where they join. */
 const REST_MESH = { boundary: 1.5, interior: 5 }
+
+/** Where the fine mesh of the front of the head ends (v): behind the nose and the front of the lips. */
+export function fineFrontEdge(model: HeadModel, regions: HeadRegions): number {
+  let vNose = 0
+  for (const poly of regions.nose) for (const ring of poly) for (const q of ring) vNose = Math.max(vNose, q[1])
+  let z = model.zOfV(vNose)
+  for (const q of model.lip.params.slice(model.lip.frontStart)) z = Math.min(z, q.z)
+  return model.vOfZ(Math.max(model.zFront - FRONT_MAX, Math.min(model.zFront - FRONT_DEPTH, z - FRONT_MARGIN)))
+}
 
 /**
  * A flat map of the front of the head (v up to vMax) to choose its triangles in: the view from
@@ -91,7 +104,7 @@ const REST_MESH = { boundary: 1.5, interior: 5 }
  * that are well shaped on the map are then well shaped on the head, right up to the pole, which
  * is one point on the head but a whole edge of the (u, v) rectangle.
  */
-export function frontPlane(model: HeadModel, vMax: number): (u: number, v: number) => [number, number] {
+function frontPlane(model: HeadModel, vMax: number): (u: number, v: number) => [number, number] {
   const K = 48
   const dv = vMax / K
   // length of surface per radian around the head and per unit of v along it, over four meridians
@@ -121,7 +134,11 @@ export function frontPlane(model: HeadModel, vMax: number): (u: number, v: numbe
     const k = Math.min(K - 1, Math.floor(t))
     // a hair more than nothing at the pole, so the two ends of that edge stay two points on the map
     const r = 0.02 + (t <= 1 ? r1 * t : Math.exp(lnR[k] + (lnR[k + 1] - lnR[k]) * (t - k)))
-    return [r * Math.sin(u), r * Math.cos(u)]
+    // The centre line has to stay exactly straight on the map: sin(pi) is not quite zero, and a
+    // row of edge points that is bent by that little makes the triangulation give up and fall
+    // back to a much slower one.
+    const onCentre = Math.abs(u) < 1e-9 || Math.abs(Math.abs(u) - Math.PI) < 1e-9
+    return [onCentre ? 0 : r * Math.sin(u), r * Math.cos(u)]
   }
 }
 
@@ -184,7 +201,7 @@ function toArrays(model: HeadModel, m: HalfMeshes): MeshArrays {
 
 export function buildSplitHead(model: HeadModel, regions: HeadRegions, mouth: MouthGeometry): SplitHead | null {
   if (!regions.jaw) return null
-  const vFront = model.vOfZ(model.zFront - FRONT_DEPTH)
+  const vFront = fineFrontEdge(model, regions)
   // the band reaches past the edges of the (u, v) rectangle, so only its v = vFront side cuts
   const frontBand: Polygon = [
     [
