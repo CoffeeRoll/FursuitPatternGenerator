@@ -77,7 +77,7 @@ export function meshMirrored(
  * the rest: the rim of the nose pad and the roll of the lip pads are only a few millimetres
  * wide, and a nose or a lip made of 5 mm triangles shows every one of them.
  */
-const FRONT_DEPTH = 50
+export const FRONT_DEPTH = 50
 const FRONT_MESH = { boundary: 1.5, interior: 2 }
 /** The same spacing along the edges as the front, so the two meet point for point where they join. */
 const REST_MESH = { boundary: 1.5, interior: 5 }
@@ -91,7 +91,7 @@ const REST_MESH = { boundary: 1.5, interior: 5 }
  * that are well shaped on the map are then well shaped on the head, right up to the pole, which
  * is one point on the head but a whole edge of the (u, v) rectangle.
  */
-function frontPlane(model: HeadModel, vMax: number): (u: number, v: number) => [number, number] {
+export function frontPlane(model: HeadModel, vMax: number): (u: number, v: number) => [number, number] {
   const K = 48
   const dv = vMax / K
   // length of surface per radian around the head and per unit of v along it, over four meridians
