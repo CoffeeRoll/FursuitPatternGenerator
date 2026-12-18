@@ -84,3 +84,8 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
 - Break renders (brkclay/, cmp/brk_bear_huge.png): realistic bear muzzleWidth=60 = a clean thimble over the narrow tip (egg, not a
   triangle), heuristic FAIL only; huge nose on tiny snout holds (teardrop, small lip wiggles).
 - TODO: app behaviour at toony bear chinRecede=1; clay for nosePosition x protrusion, lipPuff+curve+width, muzzleLength=0, puff series.
+- THROW in the real app (verified, port 5202, scratch/slider.cjs + scratch/inpage.cjs): Toony Bear, Chin recede = 0.98 ->
+  console 'Region build failed Error: Unable to find segment ... in SweepLine tree' (app/chin/bear_chin098_log.json); the viewport
+  catches it and keeps the old paint. In Node it throws at 0.98 and 1.0; in Chromium at 0.98 only (knife-edge polygon clipping).
+  Baseline: no throw at any chinRecede 0.6..1 on any base (scratch/chin_basewt.json), no throw in its sweeps.
+- Server stopped (both wt/b and critic/basewt).

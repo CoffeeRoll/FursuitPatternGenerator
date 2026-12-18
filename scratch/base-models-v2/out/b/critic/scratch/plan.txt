@@ -1,0 +1,6 @@
+shape 0: tip y -1.000 tipRadius@0.02 1.000 @0.05 0.999 @0.1 0.997 (units of half-width) wedge half-angle 24 deg, top-corner min radius 1.000 at Y 0.42, side bow 0.193, w(-0.5) 0.87 w(0.5) 0.87 tri -0.00
+shape 0.3: tip y -1.000 tipRadius@0.02 0.330 @0.05 0.332 @0.1 0.339 (units of half-width) wedge half-angle 32 deg, top-corner min radius 0.385 at Y 0.59, side bow 0.157, w(-0.5) 0.72 w(0.5) 0.99 tri 0.27
+shape 0.6: tip y -1.000 tipRadius@0.02 0.207 @0.05 0.208 @0.1 0.213 (units of half-width) wedge half-angle 34 deg, top-corner min radius 0.293 at Y 0.61, side bow 0.105, w(-0.5) 0.59 w(0.5) 1.00 tri 0.41
+shape 0.725: tip y -1.000 tipRadius@0.02 0.165 @0.05 0.166 @0.1 0.170 (units of half-width) wedge half-angle 34 deg, top-corner min radius 0.273 at Y 0.60, side bow 0.083, w(-0.5) 0.54 w(0.5) 1.00 tri 0.46
+shape 0.85: tip y -1.000 tipRadius@0.02 0.122 @0.05 0.123 @0.1 0.127 (units of half-width) wedge half-angle 35 deg, top-corner min radius 0.254 at Y 0.57, side bow 0.056, w(-0.5) 0.48 w(0.5) 1.00 tri 0.52
+shape 1: tip y -1.000 tipRadius@0.02 0.099 @0.05 0.100 @0.1 0.104 (units of half-width) wedge half-angle 35 deg, top-corner min radius 0.242 at Y 0.55, side bow 0.037, w(-0.5) 0.44 w(0.5) 1.00 tri 0.56
