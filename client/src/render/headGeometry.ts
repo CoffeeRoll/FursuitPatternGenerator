@@ -10,8 +10,30 @@ export interface MeshArrays {
 }
 
 /**
- * Regular (u, v) grid over the whole head. Column nu duplicates column 0 so
- * the texture can wrap; normals are shared across that seam and at the poles.
+ * Where row `j` of `nv` lies along the head (its v). The rows are not evenly spaced: the nose and
+ * lips at the front have the finest shapes on the head, so the rows there are less than half as
+ * far apart as an even spacing would put them, and the plain back of the head pays for it with
+ * rows a quarter further apart. The spacing changes gradually in between, over the face.
+ */
+export function headRowV(j: number, nv: number): number {
+  if (j <= 0) return 0
+  if (j >= nv) return 1
+  const t = j / nv
+  const x = Math.min(1, Math.max(0, (t - ROW_FINE_TO) / (ROW_EVEN_FROM - ROW_FINE_TO)))
+  const ramp = (ROW_EVEN_FROM - ROW_FINE_TO) * (x * x * x - 0.5 * x * x * x * x) + Math.max(0, t - ROW_EVEN_FROM)
+  return ROW_FINE * t + (ROW_COARSE - ROW_FINE) * ramp
+}
+/** Row spacing at the front, as a share of an even spacing, and up to which share of the rows. */
+const ROW_FINE = 0.45
+const ROW_FINE_TO = 0.2
+/** From this share of the rows on, the spacing is the coarse one (set so the rows end at v = 1). */
+const ROW_EVEN_FROM = 0.45
+const ROW_COARSE = ROW_FINE + (1 - ROW_FINE) / (1 - (ROW_FINE_TO + ROW_EVEN_FROM) / 2)
+
+/**
+ * (u, v) grid over the whole head, columns evenly spaced around it and rows as `headRowV` places
+ * them. Column nu duplicates column 0 so the texture can wrap; normals are shared across that seam
+ * and at the poles.
  */
 export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays {
   const cols = nu + 1
@@ -21,7 +43,7 @@ export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays 
   const thetas = new Float64Array(cols)
   for (let i = 0; i < cols; i++) thetas[i] = -Math.PI + (2 * Math.PI * i) / nu
   for (let j = 0; j < rows; j++) {
-    const v = j / nv
+    const v = headRowV(j, nv)
     model.ring(model.zOfV(v), thetas, positions, j * cols * 3)
     for (let i = 0; i < cols; i++) {
       uvs[(j * cols + i) * 2] = i / nu

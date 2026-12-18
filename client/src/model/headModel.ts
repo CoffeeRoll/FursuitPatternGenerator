@@ -292,6 +292,10 @@ export function noseOutlineShape(noseShape: number): { w: number; g: number; kb:
 
 /** Width of the fillet between nose and snout, as a share of the nose's smaller half-size. */
 const NOSE_FILLET = 0.14
+/** The steepest the front of the snout leans back under the nose (rise over run): about 27 degrees. */
+const RAKE_MAX = 0.5
+/** How much of that lean is there a little way below the cone's rounded point, where it matters. */
+const RAKE_GRIP = 0.85
 
 /** The sides of a full triangle meet in a rounded apex exactly at the bottom of the outline. */
 const NOSE_APEX = Math.pow(2, 0.25)
@@ -397,6 +401,8 @@ export class HeadModel {
   private nose: NoseSolid | null = null
   /** The front of the snout leans back below the nose: slope and the height where it starts. */
   private readonly rake: number
+  /** The furthest the nose can face upward on this snout (radians), see the constructor. */
+  private readonly tiltMax: number
   private readonly rakeSoft: number
   private readonly yRake: number
   private bed: EyeBed | null = null
@@ -467,7 +473,16 @@ export class HeadModel {
       // leans back a little past the upper lip (the philtrum and the lip's curves), so the lip
       // stays behind the nose; the lower lip and chin are below that, receding, and the lower jaw
       // reaches down far enough near the tip to leave room for them.
-      const tau = p.noseTilt * DEG
+      // The snout's own frontmost point has to lie under the nose, not below it: a spot of bare
+      // snout facing straight ahead cannot be tabulated (see below), and the nose would sit above
+      // the tip rather than on it. On a tight corner the nose spans the whole rounding. On a big
+      // round tip a small nose only covers part of it, so there the front below the nose leans
+      // back more (the rounding's frontmost point moves up under the nose), and past the steepest
+      // lean we allow the nose stops climbing: a small nose on a big dome cannot face far up.
+      const noseHalf = p.noseHeight / 2 - (NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight)) / 2
+      const cover = Math.asin(Math.min(1, (0.55 * noseHalf) / this.rTip))
+      this.tiltMax = Math.atan(RAKE_GRIP * RAKE_MAX) + cover
+      const tau = Math.min(p.noseTilt * DEG, this.tiltMax)
       const yTopTip = this.ycTip + this.hm0 * lerp(1, this.taper, 0.45)
       // About where the nose ends on the front (its top end is on the bridge, or on the
       // rounding of the tip when the nose faces forward).
@@ -480,7 +495,7 @@ export class HeadModel {
       // nose: everything that shows of it leans back from the nose, the lip pads below it and to
       // its sides stay behind it, and no part of the front stands square to the head's long axis
       // (the surface is tabulated in slices across that axis, which cannot hold such a face).
-      this.rake = clamp(0.4 * this.recede, 0.14, 0.22)
+      this.rake = Math.max(clamp(0.4 * this.recede, 0.14, 0.22), Math.tan(tau - cover) / RAKE_GRIP)
       this.yRake = noseLow + 0.5 * p.noseHeight * Math.cos(tau)
       this.rakeSoft = 0.15 * p.noseHeight
     }
@@ -968,7 +983,7 @@ export class HeadModel {
     const y0 = this.ycTip + this.hm0 * lerp(1, this.taper, 0.45) - this.rTip
     const z0 = this.zTip0 - this.rTip
     const far = 300
-    let tau = p.noseTilt * DEG
+    let tau = Math.min(p.noseTilt * DEG, this.tiltMax)
     for (let pass = 0; ; pass++) {
       const sn = Math.sin(tau)
       const cs = Math.cos(tau)
