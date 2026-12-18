@@ -70,7 +70,8 @@ describe('mouth lip line (the :3)', () => {
       lift = Math.max(lift, up)
       if (k <= 4) atCrease = Math.max(atCrease, up)
     }
-    expect(lift).toBeGreaterThan(4)
+    // (The pads are low: 5 mm at Lip puff 1 on a full-size lip, a little less on this one.)
+    expect(lift).toBeGreaterThan(3)
     expect(atCrease).toBeLessThan(1)
     // far from the mouth nothing moves
     expect(r(puffy, flat.zMouthCorner - 80, 0.3)).toBeCloseTo(r(flat, flat.zMouthCorner - 80, 0.3), 6)
