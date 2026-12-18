@@ -62,3 +62,16 @@ Per-file diffs saved in this folder (*.diff). The look/behaviour reviewer's note
   F12 pinned: noseShape 0.86 -> 0.87 (ONE slider step) on every base tried: nose front drops 1.9 mm toony wolf (8.06 -> 6.14; its default is 0.85), 1.6 t-ferret, 1.4 t-cat / r-fox, 1.2 r-cat, 0.9 t-rabbit; D 25.1 -> 17.7 t-wolf; side outline edge -2.2 mm. Noses at >= 0.87 (cat 0.92, rabbit 1) stand out about 30% less for the same Protrusion.
 ## Left to check
 - (done) all planned items. Remaining only: tidy scratch tests in wt/c/client/tests/_cc*.test.ts (removed below).
+- Probe 6 (_cc6.test.ts, cc6_new.json): mesh angles over the face (v 0.3..0.6: eyes, brows, cheeks) on the attempt's rows vs even rows, same surface: median x1.20 (p90) / x1.24 (p99), e.g. p99 realistic wolf 14.0 -> 18.0, r-deer 11.2 -> 15.2, r-raccoon 16.8 -> 20.4; back of head (v 0.6..0.95) x1.33 / x1.14 (values 2-5 deg). The cost of the denser front rows: mild.
+- Checks taken from the other reviewer's run (../critic/check.log, sweep/sweep.txt, sweep24, patdiff.txt): tsc exit 0, lint 15 warnings 0 errors, build OK, 26 files / 566 tests passed; sweep 439 builds 22 FAIL 63 WARN (key bases), 1316 builds 69 FAIL 120 WARN (all 24); patterns: 20 new warnings by the tool's count, auto-split 78 -> 76, realistic wolf foam Muzzle side 0.119 -> 0.158.
+- Scratch tests removed from wt/c/client/tests (git status clean; only the eval tools' _clay/_patstat remain). basewt/ in this folder is an export of 2dead80 (client only) with a node_modules symlink, safe to delete.
+
+## STATUS: complete (leg 1). Final defect list, most important first
+MAJOR  F1/F2/F4 snout front, lips, chin set back ~10 mm on every base; chin 5-10 mm shallower on rabbit/cat/bear; mouth corner moved on otter/rabbit/cat/bear; none of the sizes in the report.
+MAJOR  F7 Chin recede dead at its low end; upright chin no longer reachable.
+MAJOR  F12 noseShape 0.86 -> 0.87 pops the nose back 0.9-1.9 mm on every base (toony wolf default is 0.85).
+MAJOR  F8 Protrusion dead from 9 on realistic rabbit (default 10); upper part dead on small noses.
+MAJOR  F5 Tilt dead above 34..47 (no tested base reaches 60); right above the default on rabbit, otter, cat, dragon.
+MAJOR  gates: sweep FAILs above the starting code (22 vs 13; 69 vs 35), more auto-split pieces on 8 bases, one new foam warning (engineers' own known issues, confirmed by the other reviewer's run).
+MINOR  F11 Width dead at the top (56.. on toony ferret); F3 zStop moved 6-10 mm on 4 bases; F13 noseHeight >= 74..88 on short snouts: jumps of 4-13 mm and a 482 mm dome inside; F10 lip angle metric helped by the mesh rows, face rows x1.2-1.47 coarser, doc comment wrong; tests loose / single-base; F6 philtrum hint untrue; commit trailers; silent fallbacks.
+POLISH F9 lip puff pop at 0 -> 0.01; comment slips; duplicated gauge code; many inline constants.

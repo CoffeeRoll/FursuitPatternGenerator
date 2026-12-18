@@ -1,0 +1,110 @@
+{
+ "summary": "The code reviewer finished its checks (its notes end with 'STATUS: complete' and a final defect list) but was cut off by a machine restart before handing the review back. This file is the coordinator's index; the findings themselves, with the numbers, are in out/c/critic_code/NOTES.md (F1 to F13), and the probe outputs are beside it (cc*_new.json / cc*_base.json, an*.py, *.diff). Read the notes for the item you are working on. Checks: tsc 0, lint 15 warnings 0 errors, build OK, 566 tests pass; cost OK (full build x0.91-0.93 of the starting code, from tables +1.7 ms); pure in the params; old designs load (noseTilt filled in, no key renamed).",
+ "complete": true,
+ "notChecked": [],
+ "defects": [
+  {
+   "severity": "major",
+   "area": "scope",
+   "title": "F1/F2/F4: the whole front of the snout below the nose, the lips and the chin sit about 10 mm further back on every base; the chin is 5-10 mm shallower on rabbit/cat/bear; the mouth corner moved on otter/rabbit/cat/bear; the head is 3.9-9.2 mm shorter. None of the sizes are in the report (the brief: nothing outside nose and lips changes shape unless stated)",
+   "evidence": "NOTES.md F1, F1 (stronger), F2, F4: centre line z at fixed heights -5..-19 mm against the starting code (median about -10); half-width at zTip0-15: -13 cat, -18/-16 rabbit, -22/-29 otter; lowest chin +10.3 realistic rabbit, +6.8 realistic bear, +6.4 realistic cat; mouth corner toony otter (-5.1,+7.7,-22.7). Cause: the cone-shaped snout front (rake 0.22..0.46).",
+   "suggestedFix": "keep the cone local to the nose seat: bring the lips/chin back to the starting code's planform and depth (or make the muzzle length compensate), and state what remains"
+  },
+  {
+   "severity": "major",
+   "area": "sliders",
+   "title": "F7: Chin recede is dead at its low end; an upright chin can no longer be reached",
+   "evidence": "NOTES.md F7: mesh does not move for chinRecede 0 -> 0.1 on every base tested; 0 -> 0.2 toony cat, realistic bear; 0 -> 0.3 realistic rabbit, realistic otter. Cause: headModel.ts muz() rc = max(recede, rake) (about lines 1038-1042).",
+   "suggestedFix": "add the rake to the recede instead of taking the maximum, or fade the rake out below the nose"
+  },
+  {
+   "severity": "major",
+   "area": "nose",
+   "title": "F12: Nose shape 0.86 -> 0.87 (one slider step) pops the nose back 0.9-1.9 mm on every base; noses at >= 0.87 stand out about 30% less (toony wolf's default is 0.85)",
+   "evidence": "NOTES.md F12: placeNose drops NOSE_SAMPLES whose gauge passes 0.85 (`if (rho2 > 0.85) continue`); toony wolf nose front 8.06 -> 6.14, dome height 25.1 -> 17.7",
+   "suggestedFix": "weight the samples smoothly instead of dropping them"
+  },
+  {
+   "severity": "major",
+   "area": "sliders",
+   "title": "F8: Protrusion is dead from 9 upward on realistic rabbit (its default is 10) and over the upper part of the range on small noses",
+   "evidence": "NOTES.md F8: realistic rabbit 9..35 nothing changes; realistic cat 19..35; toony ferret 27..35. The engineers' test only steps toony wolf.",
+   "suggestedFix": "rescale the slider onto the reachable range per head, or let the pad grow in another way"
+  },
+  {
+   "severity": "major",
+   "area": "sliders",
+   "title": "F5: Tilt is dead above 34..47 deg (no tested base reaches 60); right above the default on rabbit, otter, cat, dragon",
+   "evidence": "NOTES.md F5: tiltMax 33.8 realistic rabbit, 35.0 toony dragon, 35.5 toony rabbit, 36.7 realistic otter, 37.9 realistic cat, 40.3 toony cat, 41.6 realistic bear, 41.9 toony ferret, 47.2 toony wolf",
+   "suggestedFix": "map the slider range onto 0..tiltMax (or narrow the range) so the whole travel does something"
+  },
+  {
+   "severity": "major",
+   "area": "gates",
+   "title": "Gates: sweep FAILs above the starting code (22 against 13 on key bases; 69 against 35 on all 24), more auto-split pieces on 8 bases, one new foam warning",
+   "evidence": "taken from the look reviewer's run (out/c/critic/sweep*, patdiff.txt); also the engineers' own known issues"
+  },
+  {
+   "severity": "minor",
+   "area": "sliders",
+   "title": "F11: Width dead at the top (56..120 toony ferret, 64..120 realistic rabbit, 84..120 toony wolf, 88..120 realistic cat)",
+   "evidence": "NOTES.md F11"
+  },
+  {
+   "severity": "minor",
+   "area": "pattern",
+   "title": "F3: the stop seam (zStop) moved 6-10 mm on 4 bases, not reported",
+   "evidence": "NOTES.md F3: +9.8 toony fox, +8.3 toony wolf, +10.2 realistic husky, -6.2 toony husky; not on the nose pad, an argmax of a second difference flips"
+  },
+  {
+   "severity": "minor",
+   "area": "nose",
+   "title": "F13: Nose height >= 74..88 on short snouts: jumps of 4-13 mm in the outline and a 482 mm dome inside (a miss sentinel of -300 flows into the frame)",
+   "evidence": "NOTES.md F13: realistic cat 77 -> 78 D 34 -> 482 mm; the pad limit hides it, the outline stays valid",
+   "suggestedFix": "treat a missed ray as a miss (no sentinel arithmetic); limit the height continuously"
+  },
+  {
+   "severity": "minor",
+   "area": "metrics",
+   "title": "F10: the lip angle numbers are helped by the denser mesh rows; on even rows 18 of 24 bases are over the p99 target of 12 (still a real gain over the starting code). Face rows are x1.19-1.47 coarser; the doc comment in headGeometry.ts says 'a quarter further apart'",
+   "evidence": "NOTES.md F10, probe 6"
+  },
+  {
+   "severity": "minor",
+   "area": "tests",
+   "title": "Tests are loose or single-base (tilt allowed 28..50; protrusion stepped on toony wolf only)",
+   "evidence": "NOTES.md"
+  },
+  {
+   "severity": "minor",
+   "area": "ui",
+   "title": "F6: the philtrum hint is no longer true: the real philtrum is up to 5x the slider's 7 mm (lipSettle 0..27.6 mm)",
+   "evidence": "NOTES.md F6"
+  },
+  {
+   "severity": "minor",
+   "area": "robustness",
+   "title": "Silent fallbacks: buildLip side trace reuses the previous slice's angle when the bracket fails (S8); noseEdgeZ returns ~zMin or a 0.5 mm ring at extremes (S9)",
+   "evidence": "NOTES.md S8, S9"
+  },
+  {
+   "severity": "polish",
+   "area": "lips",
+   "title": "F9: Lip puff 0 -> 0.01 pops 0.71 mm (crease and tuck appear at once); the starting code had the same kind of pop (0.5 mm)",
+   "evidence": "NOTES.md F9"
+  },
+  {
+   "severity": "polish",
+   "area": "readability",
+   "title": "Comment slips (orphan doc comment before LIP_STD_DROP, stacked doc comments above hullNormal), `lipSettle` a public mutable field, duplicated gauge code, zCut/zFrontMin computed twice, many inline constants",
+   "evidence": "NOTES.md 'Readability'"
+  }
+ ],
+ "keep": [
+  "cost: full build x0.91-0.93 of the starting code, regions x0.84-0.95, mesh x0.76-0.98, lip-zone point evaluations x0.38-0.55",
+  "pure: a head built from tables is identical to a fresh one",
+  "compatibility: sanitizeParams fills noseTilt, no key renamed or removed",
+  "buildRegions holds over 24 bases + 48 variations (max 206 ms, nothing throws)",
+  "the reviewer's note about trailers on commit 02f6732 needs no action: these are scratch commits, do not rewrite history"
+ ]
+}

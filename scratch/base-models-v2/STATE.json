@@ -1,0 +1,49 @@
+{
+ "pre": {
+  "a": {
+   "build": true,
+   "look": true,
+   "code": true,
+   "refineStart": 3
+  },
+  "b": {
+   "build": true,
+   "look": true,
+   "code": true,
+   "refineStart": 3
+  },
+  "c": {
+   "build": true,
+   "look": true,
+   "code": true
+  }
+ },
+ "frozenAt": "2026-12-18 18:40 UTC",
+ "why": "The user's weekly usage was 92% used on Friday Dec 18; they asked for everything in progress to be saved and expect to finish next Thursday (Dec 24). Nothing is scheduled; do not relaunch or schedule until the user says so.",
+ "heads": {
+  "baseline": "2dead80",
+  "a": "9d3324a",
+  "b": "8ddd273",
+  "c": "02f6732"
+ },
+ "done": {
+  "a": "built, both reviews, refine legs 1 and 2 (one refine leg left)",
+  "b": "built, both reviews (code review = coordinator index of the cut-off reviewer notes), refine legs 1 and 2 (one refine leg left)",
+  "c": "built; both reviewers were cut off by a restart just before returning: REVIEW_look.json and REVIEW_code.json are the coordinator's indexes of their notes (out/c/critic/NOTES.md, out/c/critic_code/NOTES.md), OVERRIDE.json marks both done; refine not started (up to 3 legs)"
+ },
+ "next": [
+  "launch tools/workflow_relay3.js as a NEW run with {\"pre\": ...} from tools/state.py: C refine (<= 3 legs), A refine leg 3, B refine leg 3",
+  "blind judging: tools/judgeprep.sh for a, b, c (baseline material in base/, regenerate from 2dead80 if the disk was lost), tools/blind.py twice with different label keys, tools/workflow_judges.js",
+  "merge the winner onto claude/base-models-v2 (graft the best parts; reconcile noseTilt (A, C) with nosePosition (B)), review + verify, push, comparison images against the previous work, ship list",
+  "at the end: remind the user that the claude/base-models-v2-wip-* branches are scratch and can be deleted"
+ ],
+ "shipList": [
+  "81 fur slivers under 600 mm2 in the starting code's patterns",
+  "per-species nose style picker (idea)",
+  "snout/cheek junction fold on short snouts (toony cat); faint radial streaks at the muzzle/face fillet",
+  "starting code fails 35 of 1270 slider-extreme builds on all 24 bases",
+  "moving jaw: mesh quality at the lip line (ragged nose edge, triangle fan) also in the starting code",
+  "stop-seam search robustness; dead slider ranges",
+  "to verify: 'blocked' status chip and Realistic Otter's blank white right eye in the Front shot (seen in the starting code's app shots)"
+ ]
+}

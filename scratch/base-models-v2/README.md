@@ -41,7 +41,7 @@ The attempts themselves are on the sibling branches `claude/base-models-v2-wip-a
 The user's words: "Yes, keep scheduling it after each reset until the work is complete."
 - At the start of every new usage window (the first turn after a reset, time T0), schedule the next pick-up with
   send_later at T0 + 5 h + about 8 min, and a backup 30 min after that; cancel a backup once the main one has worked.
-- Scheduled now: 22:30 UTC Dec 18 (trig_018HSZNbhbfK4bpokXDhJysN), backup 23:00 UTC (trig_01S4zAyxihot1RaZDP1EWvbu). (The 17:30 / 18:00 pair was deleted: the user came back at 17:22 UTC, which started that window.)
+- Scheduled now: NOTHING. On Friday Dec 18 (about 18:20 UTC) the user said their weekly usage was 92% used and that the work will probably be finished next Thursday (Dec 24). The 22:30 / 23:00 UTC pick-ups were deleted and the workflow was not relaunched. The approval above is about the 5-hour resets; while the weekly limit is the constraint, do not schedule a pick-up and do not relaunch the workflow until the user says to continue (or gives the weekly reset time). The state at the freeze is in STATE.json (heads, what is done, what is next).
 - Stop scheduling when the work is complete (winner merged, verified, pushed, comparison sent to the user).
 
 ## Restoring everything on a fresh machine (after a long pause the container and the scratch folder are gone)

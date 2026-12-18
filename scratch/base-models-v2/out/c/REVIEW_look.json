@@ -1,0 +1,115 @@
+{
+ "summary": "The look reviewer was cut off by a machine restart at about 40 steps, before writing its final review. This file is the coordinator's index of that reviewer's findings; the findings themselves, with the numbers, are in out/c/critic/NOTES.md (progress log), and the reviewer's outputs are beside it (metrics.txt, sweep/sweep.txt, sweepdiff.txt, sweep24/sweep.txt, sweepdiff24.txt, patdiff.txt, scratch/critic.txt, scratch/steps.csv, sheet_*.png, app_*.png, check.log). Read the notes for the item you are working on. Overall: the look is right (rounded-triangle noses capping the top-front corner on every base, broad smooth lobes, one clean relaxed :3 line); the weak side is robustness: more slider-extreme failures than the starting code, dead slider ranges, jumps at tall noses, and a see-through band with the moving jaw open on one base.",
+ "complete": false,
+ "notChecked": [
+  "the queued follow-up (follow.sh): comparison with the starting code's field (scratch/cmp.txt), dead-slider table on all 24 bases (scratch/critic2.txt), close renders (sheet_follow.png); the outputs may exist in out/c/critic/ but were not read",
+  "lipWidth dead range (identical metrics above ~1.05 on toony ferret, 0.87..1.6 on realistic wolf) not yet confirmed by vertex movement"
+ ],
+ "defects": [
+  {
+   "severity": "blocker",
+   "area": "robustness",
+   "title": "Slider sweep gate missed and worse than the starting code: 22 FAIL of 439 on the 8 key bases (start 13), 69 FAIL of 1316 on all 24 bases (start 35 of 1270)",
+   "evidence": "sweep/sweep.txt, sweepdiff.txt, sweep24/sweep.txt, sweepdiff24.txt. 56 FAIL only in the new code (48 nose-area, 7 lip crossing, 1 frontmost not on the nose): muzzleSlope=25 x17, muzzleWidth=60 x14, muzzleTaper=0.3 x9, muzzleLength=0 x5, muzzleHeight=180 x4, muzzleTipRound=0 x3, muzzleVertical x3, muzzleHeight=50 x1. None on a nose or mouth slider. 13 in both, 22 fixed. Nothing throws.",
+   "suggestedFix": "make the nose placement degrade gracefully at muzzle extremes (shrink/slide the pad so its region stays a valid cap round the front pole) until the count is at or below the starting code's on all 24 bases"
+  },
+  {
+   "severity": "major",
+   "area": "sliders",
+   "title": "Dead ranges on the nose sliders: Width, Protrusion and Tilt stop responding well inside their ranges",
+   "evidence": "scratch/critic.txt tail, scratch/steps.csv. noseWidth dead: toony ferret 55..120 (default 44.8), realistic wolf 80..120 (default 60), toony cat 88..120. noseProtrusion: toony ferret 22..35, realistic wolf 26..35, toony cat 18..35. noseTilt: toony ferret 40..60, realistic wolf 46..60, toony cat 40..60; at 0 the built tilt is ~7 deg and the lip zone creases (offMax 50 toony ferret, 63 toony cat).",
+   "suggestedFix": "map each slider's range onto what the snout can carry (rescale instead of clamping), or narrow the slider range so that no part of it is dead"
+  },
+  {
+   "severity": "major",
+   "area": "nose",
+   "title": "Tall noses on short snouts: jump and folds on the Nose height slider",
+   "evidence": "steps.csv: toony cat noseHeight 77 -> 79 the built nose jumps (h 72.5 -> 63.7, w 41.2 -> 33.1, tilt 25.8 -> 34.9); lip-zone folds (offMax 176-180) from slider 55 up (default 26.9). Toony ferret offMax > 35 from ~42, 180 at 75. Starting code: toony cat noseHeight=90 was 75 deg (now 174).",
+   "suggestedFix": "limit the height continuously (bisect for the largest that fits) and keep the lips clear of the pad"
+  },
+  {
+   "severity": "major",
+   "area": "moving jaw",
+   "title": "Moving jaw open: see-through band between the upper lip rim and the mouth lining on Realistic Ferret; pleats and a scalloped lip rim on Toony Wolf",
+   "evidence": "app_jaw_cmp.png, app_crops.png, pixel check: Realistic Ferret has a band of exact background colour (eef0f4) ~40 px tall at DSF 2 across the middle (starting code: ~10 px at the sides only). Toony wolf: pleats under the nose apex on the lobes and a scalloped lower rim of the upper lip in 3/4 (starting code's rim is smooth). The ragged nose edge and the radial triangle fan with the jaw on are also in the starting code (not new).",
+   "suggestedFix": "check the jaw split against the new lip line / mouth lining height; refine the split mesh along the lip rim"
+  },
+  {
+   "severity": "major",
+   "area": "lips",
+   "title": "Toony cat lip zone over target; lip puff 1 over target on several bases",
+   "evidence": "metrics.txt: toony cat off-line p99 14.71 (target 12), max 40.4 (target ~25): crease through each lobe where the muzzle meets the face, radial spikes; toony ferret max 25.17 (marginal). At Lip puff 1: p99 14.2 ferret, 15.5 wolf, 18.1 cat, 14.2 realistic bear; max 29.3 ferret, 57.5 cat, 31.6 realistic bear."
+  },
+  {
+   "severity": "minor",
+   "area": "nose",
+   "title": "'Comb teeth' hatch along the lower-side rim of the nose in the curvature view on every key base (new; the starting code has none)",
+   "evidence": "curv/sheet_1.png against the baseline curvature sheet",
+   "suggestedFix": "smooth the pad's fillet toe where it meets the snout (true surface, not the mesh)"
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Realistic bear: lip pads are flat slabs ending in an abrupt vertical step at the sides of the boxy snout, stronger at Lip puff 1",
+   "evidence": "clay sheet_3 row 2 front, curv sheet row 8, sheet_puff.png"
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Realistic wolf / husky / base: two 'knuckles' beside the philtrum with a diagonal fold on each lobe; subtle at default, obvious at Lip puff 1",
+   "evidence": "puff1/sheet_1.png row 6"
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Lip line: down-hook into the mouth corner on realistic bear, realistic otter, toony bear; kink on toony cat and toony ferret",
+   "evidence": "scratch/critic.txt: realistic bear -2.6 mm over the last 12 mm (26.5 deg turn 1 mm from the corner), realistic otter -1.3 mm (37.7 deg turn 6 mm from the corner), toony bear -1.0/-2.0 mm (gentle); toony cat kink 38 deg front view, 14-18 mm from the corner; toony ferret 29 deg at 35 mm. Others <= 21 deg, hook <= 0.2 mm. toony cat lipWidth 0.87: 72 deg kink."
+  },
+  {
+   "severity": "minor",
+   "area": "lips",
+   "title": "Realistic rabbit: Lip puff saturates (2.1 mm at 0.6, 2.7 at 1.0); thin centre-line crease from the bridge through the philtrum down the chin (compare with the starting code)",
+   "evidence": "scratch/critic.txt; curv sheet"
+  },
+  {
+   "severity": "minor",
+   "area": "sliders",
+   "title": "Mouth sliders: lipWidth looks dead above ~1.05 (toony ferret) and 0.87..1.6 (realistic wolf); philtrumLength dead at the top end (33.3 = 40 on toony ferret, toony cat)",
+   "evidence": "scratch/critic.txt (metrics identical; to confirm by vertex movement)"
+  },
+  {
+   "severity": "minor",
+   "area": "nose",
+   "title": "Triangularity: at Nose shape 1 it reaches 0.52-0.54 (target >= 0.55 narrowly missed), nearly flat over the last 0.1-0.2 and fast in the first 0.1; bear, deer, dragon at defaults 0.33-0.39; Nose shape also changes the built tilt by ~9 deg",
+   "evidence": "scratch/critic.txt, sheet_shape.png"
+  },
+  {
+   "severity": "minor",
+   "area": "robustness",
+   "title": "Slider combinations: big nose on a tiny snout, tall narrow nose, zero muzzle length and puff 1 + curve 30 + width 1.6 give folds, a saddle along the bridge, a degenerate outline or ridges along the top of the snout",
+   "evidence": "scratch/critic.txt (combos), sheet_comboA.png, sheet_comboC.png: hugeNose(120x90)+tinySnout(60x50) folds 105-167 deg on 5 of 8; narrowTallNose(20x90) folds 176-180 on toony ferret, toony cat, realistic rabbit; muzzleLength 0: flat-topped polygon outline with corner ticks, outline spike up the face on toony cat; wideFlatNose(120x15): built width capped hard (31.6..61.9); puff1+curve30+width1.6: ridges along the TOP of the snout (realistic wolf, toony dragon), two bumps above the nose (toony ferret)."
+  },
+  {
+   "severity": "minor",
+   "area": "pattern",
+   "title": "Patterns: 20 new warnings/errors by the tool's count; new foam warning on realistic wolf (Muzzle side 0.119 -> 0.158); auto-split total 78 -> 76 but more pieces on several bases",
+   "evidence": "patdiff.txt"
+  },
+  {
+   "severity": "polish",
+   "area": "nose",
+   "title": "Nose top edge reads flat-to-concave with swept-back upper corners ('wings', a crescent from above) on wolf/husky/base/bear; the reference has a gently convex top edge. Painted outline is 1.7-3.3 mm outside the line where the pad is 0.5 mm high (slightly generous). New noses look smaller from the front than the old ovals (part of the nose now lies over the top).",
+   "evidence": "clay sheets 1-4, sheet_shape.png, app_toony.png"
+  }
+ ],
+ "keep": [
+  "every base has a clear rounded-triangle nose capping the top-front corner, visible from above, with the outline hugging the bulge; reads the same in the app (Fur colours and Fluffy fur) on all 8 bases shot",
+  "lobes are broad and smooth, one clean lip line, relaxed omega, no W spikes under the nose (the starting code has them)",
+  "built nose size follows the sliders at defaults (0.93-1.01 of the slider on all 24); nothing bare outside the paint",
+  "Lip puff grows at every 0.1 step on ferret, wolf, cat, realistic bear, realistic wolf; nose lead stays >= 2.8 mm",
+  "the clamps fixed the starting code's FAILs at noseWidth=120 (toony ferret) and noseProtrusion=35 (toony cat, dragon)",
+  "faster than the starting code (head build 87/95.5/136 ms against 99/107/147)",
+  "checks pass: tsc 0, lint 15 warnings 0 errors, build OK, 566 tests",
+  "not regressions (also in the starting code's shots): the 'blocked' status chip, Realistic Otter's blank white right eye in the Front shot, ragged nose edge and triangle fan with the moving jaw on"
+ ]
+}
