@@ -72,6 +72,8 @@ interface LipShape {
   drop: number
   xLobe: number
   xJoin: number
+  /** How far the outer arm of each curve climbs from the bottom of the lobe to `yJoin`. */
+  arm: number
   yJoin: number
   /** Along the side the line runs from the front curve's outer height (at zJoin) to the mouth corner. */
   zCorner: number
@@ -167,8 +169,8 @@ function lipLineAt(L: LipShape, ax: number, z: number, out: Float64Array): void 
   } else if (ax < L.xJoin) {
     const k = Math.PI / (L.xJoin - L.xLobe)
     const t = k * (ax - L.xLobe)
-    y = L.ySplit - L.drop + 0.35 * L.drop * (1 - Math.cos(t))
-    yx = 0.35 * L.drop * k * Math.sin(t)
+    y = L.ySplit - L.drop + 0.5 * L.arm * (1 - Math.cos(t))
+    yx = 0.5 * L.arm * k * Math.sin(t)
   } else {
     y = L.yJoin
     yx = 0
@@ -192,6 +194,12 @@ const LIP_STD_DROP = 9.4
 const LIP_CORNER_SLACK = 2
 /** Most the philtrum lengthens by itself, as a share of the room between the nose and the chin. */
 const LIP_SETTLE_MAX = 0.45
+/**
+ * The outer arm of each lip curve climbs this share of the curve's depth from the bottom of the
+ * lobe (the line then runs on at that height), and never less than the second share.
+ */
+const LIP_ARM = 0.7
+const LIP_ARM_MIN = 0.1
 const LIP_SOFT = 2.5
 const LIP_RISE = 6
 /** The crease: how far up the lip its dip is gone (in the rounded height), and the lower lip's tuck below the line (mm). */
@@ -205,6 +213,10 @@ const LIP_PHILTRUM = 0.75
  * standing against it like a step.
  */
 const LIP_NOSE_CLEAR = 0.9
+/** The lip pads keep this far behind the nose's frontmost point (mm). */
+const LIP_BEHIND_NOSE = 2.5
+/** The pads stand at most about this share of their nominal height (`amp`) above the snout. */
+const LIP_PAD_MAX = 0.6
 
 /** Smooth displacement: amplitude * (1 - d^2)^3 inside an ellipsoid. Mirrored ones use |x|. */
 interface Bump {
@@ -690,7 +702,12 @@ export class HeadModel {
     this.lipSettle = settle
     const P = P0 + settle
     const ySplit = yNose - P
-    const yJoin = ySplit - 0.3 * D
+    // Where the chin leaves the philtrum too little room for that (a short snout whose mouth
+    // corner is lower than its chin at the front), the rest comes out of the outer arm of each
+    // curve: it climbs less from the bottom of the lobe, down to a small rest so the mouth still
+    // reads as a 3, and the line runs out level instead of over a crest and down to the corner.
+    const arm = LIP_ARM * D - clamp(excess - settle, 0, (LIP_ARM - LIP_ARM_MIN) * D)
+    const yJoin = ySplit - D + arm
 
     // The front curve stays on the part of the muzzle that faces forward.
     const faceEdge = (y: number): number => {
@@ -713,6 +730,7 @@ export class HeadModel {
       drop: D,
       xLobe,
       xJoin,
+      arm,
       yJoin,
       zCorner: zMC,
       zJoin: zMC + 1,
@@ -842,22 +860,12 @@ export class HeadModel {
     // About 3 mm of pad at the default 0.5 (the pads reach half of `amp` at their fullest): fur
     // lies over that without darts; puffier pads need stretchy fur. Narrow lips (short curves on
     // a slim snout) get lower pads, which would otherwise be too curved across for the fur.
-    let amp = p.lipPuff * 12 * Math.min(1, xEnd / 25)
-    L.crease = 0.7 + 0.07 * amp
-    // The nose stays in front: the pads come no closer than 2 mm behind its frontmost point.
-    let zPad = -Infinity
-    for (const f of [0.35, 0.7, 1, 1.4, 1.8]) {
-      const x = Math.min(f * xLobe, 0.9 * xEnd)
-      lipLineAt(L, x, 1e9, tmp)
-      for (const h of [0.25, 0.45]) {
-        // The whisker pads swell the same place, so they count against the room too.
-        const y = tmp[0] + h * L.rFront
-        const zq = this.frontLocate(x, y).z
-        zPad = Math.max(zPad, zq + this.bumpAt(x, y, zq))
-      }
-    }
-    amp = Math.max(0, Math.min(amp, (this.zFront - 2.5 - zPad) / 0.6))
-    L.amp = amp
+    // A small lip gets lower pads too: the pad's height goes with how far it reaches up the
+    // snout, or it would stand steep. The nose stays in front all the same: `lipDisp` holds each
+    // pad back where it would come too close behind the nose's frontmost point, and only there,
+    // so the lobes still get plumper below and beside the nose on a short snout.
+    L.amp = p.lipPuff * 12 * Math.min(1, xEnd / 25, L.rFront / 24)
+    L.crease = 0.7 + 0.07 * L.amp
     let x1 = 0
     let y0 = Infinity
     let y1 = -Infinity
@@ -869,7 +877,7 @@ export class HeadModel {
     }
     // The height above the line is measured square to it: where the line is steep the pads
     // reach further up and down than their reach.
-    const steep = h3(1, Math.max((1.9 * D) / xLobe, (0.35 * D * Math.PI) / Math.max(1e-6, xJoin - xLobe)), (1.5 * (L.yCorner - yJoin)) / (L.zJoin - zMC))
+    const steep = h3(1, Math.max((1.9 * D) / xLobe, (0.5 * arm * Math.PI) / Math.max(1e-6, xJoin - xLobe)), (1.5 * (L.yCorner - yJoin)) / (L.zJoin - zMC))
     const reach = Math.max(L.rSide, L.rFront)
     L.box = { x1: x1 + reach, y0: y0 - LIP_TUCK * steep, y1: Math.max(y1, ySplit) + reach * steep, z0: zMC - 4 }
     this.lipShape = p.lipPuff > 0.005 ? L : null
@@ -883,7 +891,7 @@ export class HeadModel {
    * smooth function of the height above the line (`lipLineAt`), so the lip has no folds of its
    * own. Fades out toward the mouth corner, and stops short of the nose.
    */
-  private lipDisp(q: Vec3): number {
+  private lipDisp(q: Vec3, bump: number): number {
     const L = this.lipShape
     if (!L) return 0
     const x = Math.abs(q[0])
@@ -924,6 +932,14 @@ export class HeadModel {
           const m = 1 - tp * tp
           a *= 1 - LIP_PHILTRUM * m * m * m
         }
+        // The nose stays the frontmost thing on the head: where the snout under the pad (with its
+        // whisker pad, which swells the same place) comes close behind the nose's front, the pad
+        // is lower in proportion, down to nothing at `LIP_BEHIND_NOSE`. On a short round snout
+        // that is the part right under and beside the nose; the lobes still swell below it.
+        const v = this.zFront - LIP_BEHIND_NOSE - z - bump
+        const t = (0.5 * (v + Math.sqrt(v * v + 0.25))) / (LIP_PAD_MAX * L.amp)
+        const t2 = t * t
+        a *= t / Math.sqrt(Math.sqrt(1 + t2 * t2))
         disp += a
       }
     }
@@ -1511,7 +1527,8 @@ export class HeadModel {
   /** The sculpted volume plus the small features (brow, sockets, pads) along its normal. */
   private featured(z: number, theta: number): Vec3 {
     const b = this.hull(z, theta)
-    const disp = this.bumpAt(b[0], b[1], b[2]) + this.lipDisp(b)
+    const bump = this.bumpAt(b[0], b[1], b[2])
+    const disp = bump + this.lipDisp(b, bump)
     if (disp === 0) return b
     const dz = z - this.zBack > 1 ? -0.4 : 0.4
     const pz = this.hull(z + dz, theta)
