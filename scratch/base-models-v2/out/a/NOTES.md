@@ -1,4 +1,4 @@
-# NOTES: attempt A (conforming geometry). Relay memory, kept current (last edit: end of relay leg 2)
+# NOTES: attempt A (conforming geometry). Relay memory, kept current (last edit: end of relay leg 3)
 
 ## Design (all in client/src/model/headModel.ts unless said)
 - sculpt = cranium + muzzle + cheeks; the ray tables are built from it. The snout tip has its
@@ -31,13 +31,14 @@
 | 4fce531 nose dome, tilt 36, tip fillets | df85e52 diagonal cut | 2444878 snout stays on the face, lip line
 slice by slice at a step | 4a38c6d raiseNormal, onLine, marking clip guard | af29bf2 toony lip curve in
 proportion (LAST CHANGE OF SHAPE) | 09fa0f3 (leg 2) dbgNose hook removed, two tests updated | 73ba255 (leg 2)
-README (HEAD at the end of leg 2; tree clean; `git log` is the truth if there are more).
-Leg 2's two commits end with the session's attribution trailer lines (the session's own commit rule
-asked for them; the brief asks for none): whoever merges can squash.
+README | 454ccbb (leg 3) tests/noseAndLips.test.ts (HEAD at the end of leg 3; tree clean; `git log` is the
+truth if there are more). No source file has changed since af29bf2 except the removed debug hook.
+The commits of legs 2 and 3 end with the session's attribution trailer lines (the session's own commit
+rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo): whoever merges can squash.
 
 ## Verified
-- check.sh at 09fa0f3 (`leg2_check.txt`): tsc clean, lint 15 warnings / 0 errors, build OK, 25 files /
-  **428 tests passed**. (73ba255 after it only touches README.md.) Two existing tests were changed, both
+- check.sh at 454ccbb (`leg3_check.txt`): tsc clean, lint 15 warnings / 0 errors, build OK, 26 files /
+  **438 tests passed**. Two existing tests were changed (leg 2), both
   because the intended behaviour changed:
   - mouthLip "lip puff raises the upper lip pads...": the lift was sampled within 0.24 rad of the lobe
     (the old steep pad); the pad is a broad dome now, so it samples 0.72 rad, expects > 4 mm (realistic
@@ -57,8 +58,25 @@ asked for them; the brief asks for none): whoever merges can squash.
   Speed is noisy on the shared machine: this run build ms 108 / 122 / 207, mesh ms 27 / 35.5 / 67; the
   `all4` run (same code) had 108 / 118.5 / 169 and 25 / 27.5 / 42; baseline 99 / 107 / 147 and 23 / 26.5 / 37.
   Re-measure in the final eval; if mesh stays above +15%, the denser front rows / raiseNormal are the cost.
-- **PATTERNS ARE NOT CLEAN** (`eval_leg2/patdiff.txt`, first time this was looked at on this branch):
-  auto-split pieces over all bases 78 -> 100, "38 new warnings/errors". See "Left" item 1.
+- **Patterns: not clean, diagnosed in leg 3, shape left as it is (explain it in the report).**
+  `eval_leg2/patdiff.txt`: "auto-split 78 -> 100, 38 new warnings" (counts split events over both jaw
+  variants). Counted as extra pieces, no jaw: **fur 8 -> 10, foam 32 -> 40**. Fur worse: T bear +1,
+  T ferret +2, T raccoon +1, R raccoon +1, R ferret +1 (its "Back of head", 0.126: noise at the 0.12
+  limit); fur better: T cat, T rabbit, R fox, R otter (-1 each). Foam worse: T base +2, deer +2, fox +2,
+  wolf +2, bear +1, raccoon +1, R deer +1, R ferret +1, R wolf +1; better: R cat -2, T otter, T rabbit,
+  R fox -1. Every extra piece is "Muzzle side" (the piece that carries a lip lobe); auto-split limit 0.12.
+  Cause (measured, `leg3/p1..p4.txt`; unsplit stretch of every base in `leg3/p2.txt`): the pads are broad
+  domes now. A "Muzzle side" piece that holds a whole lobe needs 0.13-0.19 unsplit (fur: T ferret 0.178,
+  R ferret 0.183, T raccoon 0.166, R raccoon 0.160, T otter 0.161, T cat 0.150, T bear 0.128; where a
+  marking seam cuts through the lobe the fur is fine: wolf 0.086, fox 0.069, husky 0.079, base 0.111).
+  Foam has no marking seams, so its "Muzzle side" always holds the whole lobe: 0.13-0.17 on most bases
+  (baseline sat at 0.115-0.125, right at the limit), worst T cat 0.385, R deer 0.307, T raccoon 0.256.
+  Pads off: 0.07-0.09 (T ferret fur 0.093, wolf foam 0.074). Pad height 3 mm instead of 5: T ferret fur
+  0.135, wolf foam 0.106. The groove along the line (tuck) costs foam about 0.03-0.05, fur about 0.01.
+  The pad profile (dome or rise-and-plateau, rise 8-16 mm) makes no difference; reach x 0.6 gives -0.02
+  to -0.03. The start code's pads were as high (same `amp` formula) but only `P + D + 0.15 H` (~17 mm)
+  deep, a narrow roll along the piece's free edge; ours reach `0.85 (P + D + 2 H)` (36-53 mm), which is
+  what makes them read as plump lobes, and what the fur and foam pay for.
 - LOOKED AT (leg 2), all at the current shape:
   - `all4/sheet_1..4.png`, all 24 bases in clay (front, 3/4, side, top): every nose is a rounded
     triangle capping the top-front corner, shows from above, outline on the bulge; lips are two smooth
@@ -73,48 +91,50 @@ asked for them; the brief asks for none): whoever merges can squash.
     edge in every view and shows in Top; the lobes are smooth with a clean lip seam; fluffy fur fine;
     the jaw opens along the lip line. Dev server stopped, port 5201 free.
 - README (73ba255): new "Nose" bullet, the mouth bullet (broad lobes, toony curve), the head model
-  paragraph (nose pad + outline, mouth sheet). One sentence there still needs a test behind it:
-  "A nose too big for its snout is made smaller until it fits."
+  paragraph (nose pad + outline, mouth sheet). Its sentence "A nose too big for its snout is made
+  smaller until it fits" has a test behind it now (noseAndLips.test.ts).
 
 ## Left, in order
-1. **Patterns** (the only open quality problem; do this first). Brief: fewer auto-split fur pieces than
-   the baseline, no new warnings, no piece more than 0.03 worse in max stretch without a reason.
-   Now (no jaw; T toony, R realistic; baseline > now):
-   worse: T base 1>3, bear 2>4, deer 0>2, ferret 2>4, fox 1>3, raccoon 2>4, wolf 1>3; R deer 1>2,
-   dragon 2>3, ferret 0>2, raccoon 1>2, wolf 0>1. better: T cat 6>5, otter 5>4, rabbit 4>2; R cat 2>0,
-   fox 2>0, otter 2>1.
-   The extra pieces are the fur piece "Muzzle side" cut into "upper" / "lower back" / "lower front"
-   (toony base: areas 3101 / 2247 / 496); new warnings are all "Muzzle side ... / Muzzle top needs up to
-   N% stretch". Foam worst stretch jumps on four bases: T cat 0.143 > 0.781, R husky 0.099 > 0.339,
-   R rabbit 0.093 > 0.263, T raccoon 0.103 > 0.214 (realistic wolf: "Muzzle side · front (foam) 15%").
-   Fur worst stretch: R ferret +0.072, T deer +0.052, the rest within 0.03; wolves and R deer improved.
-   Not diagnosed yet. First step: on one base (toony:wolf, then realistic:ferret) switch things off one
-   at a time and re-run the pattern stats (`OUT=x.json WHO=toony:wolf JAW=0 npx vitest run
-   tests/_patstat.test.ts`; check whether _patstat takes PARAMS, else a probe calling buildPattern):
-   lipPuff 0 (pads), whiskerPads 0, noseProtrusion 0, noseTilt 0. Suspects, in order: (a) the 5 mm pad +
-   crease groove now reach further into "Muzzle side" (broad dome: more area is doubly curved) and the
-   toony lip curve is deeper (af29bf2; but fox / ferret / raccoon, which it does not touch, are worse too);
-   (b) the snout tip is a tighter corner under the nose (apex + LEAN + tip fillets); (c) foam pieces are
-   flattened from the foam mid-surface, which a narrow groove (LIP_SOFT 1.6 mm crease, the cat's cheek
-   fold) can turn inside out: look at which foam piece carries the 0.78. Cheap levers if (a): lower the
-   pad height for the pattern-relevant default (the `amp` line in buildLip, 10 -> 8), make the crease
-   shallower / wider, or lower the toonify factor. After any change of shape: re-render all 24 and look,
-   re-run the sweep, re-take the app screenshots (see lessons for the commands), update the lift test.
-2. Tests for the new behaviour, in a new file (the two changed tests above are done): the nose is a
-   rounded triangle (triangularity of regions.nose seen along the nose normal >= 0.40 on the canine /
-   feline / mustelid / rodent defaults, >= 0.55 at noseShape 1, <= 0.10 at noseShape 0, symmetric, no
-   cusps); it sits on the top-front edge (`noseFrame.normal` 30-50 deg above +Z at default, noseTilt 0
-   faces ahead); outline == bulge (just inside the outline the surface is raised above the hull, just
-   outside it is not); the front pole is inside regions.nose with margin on all 24 and at the slider
-   extremes (noseWidth 20 / 120, noseHeight 15 / 90, noseProtrusion 0 / 35, noseTilt 0 / 60); the nose
-   shrinks to fit a small snout; lips smooth (the off-line dihedral measure as in tools/_clay.test.ts, the
-   lip line does not cross itself, lipLevel ~ 0 on `model.lip`); toonify lip curve in proportion to the
-   nose width; the marking clip guard (realistic wolf noseHeight 90 builds regions). tools/_clay.test.ts
-   has the metric definitions to copy.
-3. `eval.sh <checkout> out/a/final` (full) and `check.sh <checkout>` on the final commit; then the report.
-   If no shape changes after af29bf2, `all4/` and `app2/` remain the "looked at" evidence.
+1. Tests still missing (the rest is in tests/noseAndLips.test.ts, 10 tests, see below): **lips smooth**
+   (the off-line dihedral measure on the viewport mesh, `buildHeadMesh`; copy the definition from
+   tools/_clay.test.ts `lipDihedralOffLineDeg`; now p99 8.4-18.0, max 12.9-48.5 over the 24 bases, only
+   toony cat above 25: pin e.g. p99 < 20 on all, max < 30 on all but toony cat) and **mouth slider
+   extremes** (lipPuff 0 / 1, philtrumLength 0 / 40, lipCurve 0 / 30, lipWidth 0.5 / 1.6 on a few bases:
+   lip line finite, ends at theta = PI, no crossing; calibrate the kink limit first: at noseHeight 90 the
+   toony rabbit's lip line turns 59 deg between two of its 72 points and steps back 1.6 mm in z, toony cat
+   52 deg / 0.4 mm, so do not pin "no kink" at nose extremes).
+   What noseAndLips.test.ts pins (measures as seen along `noseFrame.normal`; values now): triangularity
+   >= 0.40 on base / wolf / fox / husky / cat / ferret / raccoon / rabbit in both styles (0.42-0.57),
+   > 0.2 on bear / otter / deer / dragon (0.23-0.39); noseShape 0 -> 0.00, 1 -> 0.576; sharpest turn
+   between outline points < 35 deg (10-30), no dent; frame normal 30-50 deg up (36.0 everywhere), tilt 0 /
+   60 exact; top edge faces more up, bottom point more forward than the nose; depth from above > height /
+   3 (0.47-0.6); front pole >= 3.5 mm inside top and bottom at default (3.9-31), >= 1.5 mm at the extremes
+   of noseShape / Width / Height / Protrusion / Tilt on T wolf, rabbit, cat, R dragon, ferret (least: 1.9
+   R dragon tilt 60); no crossing in the (theta, v) chart; too-big nose shrinks (R ferret width 120 ->
+   half width 20.7); pad level on the outline (< 0.05 mm) and outside, raised inside and at the pole;
+   regions build at R wolf noseHeight 90; lip line: turn < 25 deg between its points (10-21), forward
+   along the side, inward across the front, ends on the centre below the nose; toonify lip curve.
+   (theta along `noseOutline` is NOT monotone on some heads, e.g. realistic wolf default: harmless, the
+   outline does not cross itself in the chart; do not pin monotone theta.)
+2. `eval.sh <checkout> out/a/final` (full) and `check.sh <checkout>` on the final commit; then the report.
+   No shape changed after af29bf2, so `all4/` and `app2/` remain the "looked at" evidence, and
+   `eval_leg2/` (at 73ba255) has the numbers the final run should reproduce.
+3. Patterns, only if a later decision asks for it (leg 3 decided to keep the plump lobes and explain):
+   a pattern-friendlier variant is `amp = lipPuff * 8` with `rFront` x 0.6 in buildLip (measured with a
+   rise-and-plateau profile: wolf foam 0.119 at reach 0.6, 0.114 at 4 mm; T ferret fur 0.151 / 0.164, so
+   the small snouts still split). It would win back most of the foam splits on the big muzzles and none on
+   ferret / raccoon / otter / cat; getting those under 0.12 needs 2.5 mm pads or the old narrow roll.
+   Untried idea in the spirit of this attempt: let the omega of the mouth sheet fade with height above
+   the line (level lines straighten), so only a narrow band follows the two curves and the upper part of
+   each pad is a simple broad swell. Any of this is a change of shape: re-render all 24, re-run the full
+   eval, re-take the app screenshots, re-check the lift test in mouthLip.test.ts.
 
 ## Known problem cases (document, do not sink time)
+- Patterns: 2 more auto-split fur pieces and 8 more foam pieces than the start code over the 24 bases, all
+  "Muzzle side", the price of broad lip lobes (see Verified). Stretch warnings that are new: foam T cat
+  "Muzzle side · lower back" 78% (the cheek fold below), R husky 34%, R rabbit 26%, T raccoon 21%; fur
+  R ferret "Muzzle side · Cream muzzle" 18% (not split: no cut helps enough). Lip puff is a slider: at 0.3
+  (3 mm) most of it goes away.
 - Toony cat (and less so rabbit): fold where the short snout meets the defined cheek (z ~ 138-141,
   theta ~ +-80..99 deg): near-singular parametrisation there (sliver cells), whisker pad + lip pad raised
   in a tight hollow. offMax 48.5 now (baseline 86). Three engineers and leg 1 worked on it; time-boxed.
@@ -138,6 +158,14 @@ asked for them; the brief asks for none): whoever merges can squash.
 - noseTilt 42 as default: the nose read as a cape in the front view (sides concave); 36 is right.
 - lipPuff above 0.5 as default: offMax +5 deg, nose lead -1 mm, stretchier fur.
 
+- (leg 3) Foam flattened from a middle surface offset along a normal taken across the foam's own thickness
+  (span +-thickness / 2), or along the sculpted volume's normal, instead of the surface normal at the point
+  (buildPattern.ts `foamMidSurface`): both fix the worst foam cases (T cat 0.385 -> 0.33 / 0.19, R deer
+  0.307 -> 0.118 / 0.128) but make others worse (R base 0.159 -> 0.241; "Muzzle top" T wolf 0.067 -> 0.124)
+  and leave "Muzzle side" foam above 0.12 on most bases. Mixed, so dropped.
+- (leg 3) Other pad profiles (rise over 8 / 12 / 16 mm then level, falling as (1 - r^2)^2), no philtrum dip,
+  full-height or no pads along the side: no gain in stretch (see Verified, patterns).
+
 ## Lessons
 - Never `git checkout <file>` to undo an experiment (uncommitted edits were lost once). Commit before
   experiments; undo with a targeted edit.
@@ -156,3 +184,11 @@ asked for them; the brief asks for none): whoever merges can squash.
   `python3 $T/grid.py <out>/col grid.png "Toony_Ferret,Toony_Wolf" "Front,¾,Side,Top" 960,260,2480,1760 0.1667`.
 - polygon-clipping can throw on near-coincident slivers after any tiny change of the lip line: a new
   "threw" in the sweep is probably that, not the geometry.
+- The linter is oxlint (`npm run lint`; one file: `npx oxlint tests/x.test.ts`), not eslint.
+- patdiff's split total counts split events over both jaw variants; count extra pieces per group from the
+  piece names (" · upper / lower / front / back ...") to see fur and foam apart.
+- Leg 3's probes (git-ignored): client/tests/_leg3.test.ts (unsplit stretch of the muzzle pieces:
+  `OUT=file WHO=toony:wolf,realistic:ferret LIST='[{},{"lipPuff":0.3}]' npx vitest run tests/_leg3.test.ts`,
+  about 1.3 s per build; `SPLIT=1` keeps the auto-split on) and _leg3b.test.ts (the outline / lip line
+  measures behind the new tests, all bases and nose extremes -> `leg3/cal.txt`).
+

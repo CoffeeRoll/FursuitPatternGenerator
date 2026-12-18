@@ -1,0 +1,132 @@
+== defaults
+toony base                                   true p99 11.3 max 21.8 n 13194 | tool p99 12.2 max 21.8 | lead 7.1 | line fin true turn 19.8 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony bear                                   true p99 10.0 max 16.1 n 11784 | tool p99 10.1 max 16.1 | lead 8.8 | line fin true turn 18.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony cat                                    true p99 17.7 max 48.5 n 17580 | tool p99 18.0 max 48.5 | lead 2.2 | line fin true turn 44.2 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony deer                                   true p99 12.7 max 22.3 n 14214 | tool p99 13.2 max 22.3 | lead 7.7 | line fin true turn 20.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony dragon                                 true p99 8.0 max 12.5 n 15510 | tool p99 9.3 max 12.9 | lead 3.7 | line fin true turn 12.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+toony ferret                                 true p99 12.2 max 18.2 n 15468 | tool p99 13.0 max 19.0 | lead 6.9 | line fin true turn 20.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony fox                                    true p99 12.1 max 18.5 n 16056 | tool p99 12.2 max 18.5 | lead 5.6 | line fin true turn 19.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony husky                                  true p99 11.2 max 19.4 n 13503 | tool p99 11.5 max 19.4 | lead 6.7 | line fin true turn 20.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony otter                                  true p99 10.8 max 24.5 n 11652 | tool p99 11.2 max 24.5 | lead 6.2 | line fin true turn 14.8 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony rabbit                                 true p99 10.5 max 23.2 n 18270 | tool p99 11.4 max 23.6 | lead 2.1 | line fin true turn 19.3 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+toony raccoon                                true p99 12.4 max 18.0 n 15762 | tool p99 13.1 max 18.0 | lead 5.5 | line fin true turn 19.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony wolf                                   true p99 10.3 max 17.3 n 13794 | tool p99 10.5 max 17.3 | lead 6.6 | line fin true turn 21.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic base                               true p99 11.0 max 24.2 n 13956 | tool p99 12.2 max 24.2 | lead 5.9 | line fin true turn 15.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic bear                               true p99 11.7 max 24.6 n 11454 | tool p99 12.2 max 24.6 | lead 7.7 | line fin true turn 10.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic cat                                true p99 10.7 max 21.1 n 18696 | tool p99 10.6 max 21.1 | lead 2.8 | line fin true turn 17.2 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+realistic deer                               true p99 13.1 max 19.2 n 14436 | tool p99 14.4 max 19.3 | lead 6.5 | line fin true turn 17.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic dragon                             true p99 8.4 max 15.4 n 16068 | tool p99 9.5 max 15.4 | lead 3.6 | line fin true turn 12.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+realistic ferret                             true p99 13.0 max 23.1 n 15660 | tool p99 13.2 max 23.1 | lead 6.3 | line fin true turn 19.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic fox                                true p99 14.5 max 23.7 n 16605 | tool p99 14.9 max 23.7 | lead 3.3 | line fin true turn 20.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic husky                              true p99 11.1 max 24.6 n 14190 | tool p99 12.0 max 24.6 | lead 5.7 | line fin true turn 16.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic otter                              true p99 12.4 max 20.1 n 13371 | tool p99 12.3 max 20.1 | lead 6.4 | line fin true turn 11.7 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+realistic rabbit                             true p99 7.4 max 20.1 n 20310 | tool p99 8.4 max 20.1 | lead 2.6 | line fin true turn 18.4 back 0.00 outw 0.00 cross false endX -0.002 th true below 6.8
+realistic raccoon                            true p99 13.3 max 23.1 n 15828 | tool p99 14.1 max 23.1 | lead 4.2 | line fin true turn 19.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic wolf                               true p99 11.2 max 22.9 n 14148 | tool p99 12.2 max 22.9 | lead 5.4 | line fin true turn 17.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+== lipPuff 1, all bases
+toony base lipPuff 1                         true p99 14.0 max 32.0 n 12858 | tool p99 15.0 max 32.0 | lead 3.5 | line fin true turn 20.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony bear lipPuff 1                         true p99 14.0 max 23.7 n 11394 | tool p99 14.9 max 23.7 | lead 4.7 | line fin true turn 19.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony cat lipPuff 1                          true p99 17.7 max 48.5 n 17580 | tool p99 18.0 max 48.5 | lead 2.2 | line fin true turn 44.2 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony deer lipPuff 1                         true p99 17.6 max 41.8 n 14328 | tool p99 20.2 max 41.8 | lead 4.3 | line fin true turn 20.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony dragon lipPuff 1                       true p99 13.1 max 22.9 n 15678 | tool p99 15.3 max 22.9 | lead 2.7 | line fin true turn 12.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+toony ferret lipPuff 1                       true p99 15.6 max 52.9 n 15498 | tool p99 17.0 max 52.9 | lead 4.4 | line fin true turn 21.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony fox lipPuff 1                          true p99 15.3 max 23.5 n 16188 | tool p99 16.0 max 28.4 | lead 3.1 | line fin true turn 19.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony husky lipPuff 1                        true p99 13.3 max 25.0 n 13182 | tool p99 14.3 max 25.0 | lead 3.6 | line fin true turn 20.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony otter lipPuff 1                        true p99 14.8 max 38.5 n 11526 | tool p99 15.2 max 38.5 | lead 2.7 | line fin true turn 15.0 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+toony rabbit lipPuff 1                       true p99 10.5 max 23.2 n 18270 | tool p99 11.4 max 23.6 | lead 2.1 | line fin true turn 19.3 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+toony raccoon lipPuff 1                      true p99 14.5 max 23.1 n 15732 | tool p99 15.9 max 26.0 | lead 3.2 | line fin true turn 19.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony wolf lipPuff 1                         true p99 12.8 max 23.5 n 13392 | tool p99 13.3 max 23.5 | lead 3.3 | line fin true turn 21.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic base lipPuff 1                     true p99 13.7 max 32.7 n 13863 | tool p99 15.1 max 32.7 | lead 3.5 | line fin true turn 15.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic bear lipPuff 1                     true p99 18.7 max 37.0 n 11136 | tool p99 18.8 max 37.0 | lead 3.6 | line fin true turn 10.8 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic cat lipPuff 1                      true p99 10.7 max 21.1 n 18696 | tool p99 10.6 max 21.1 | lead 2.8 | line fin true turn 17.2 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+realistic deer lipPuff 1                     true p99 20.2 max 46.3 n 14586 | tool p99 22.2 max 50.4 | lead 3.1 | line fin true turn 17.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic dragon lipPuff 1                   true p99 12.1 max 21.7 n 16182 | tool p99 13.5 max 21.7 | lead 2.6 | line fin true turn 12.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+realistic ferret lipPuff 1                   true p99 16.0 max 24.9 n 15792 | tool p99 16.9 max 28.3 | lead 3.1 | line fin true turn 20.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.7
+realistic fox lipPuff 1                      true p99 14.9 max 24.4 n 16608 | tool p99 15.4 max 24.4 | lead 3.0 | line fin true turn 20.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic husky lipPuff 1                    true p99 13.2 max 32.2 n 14109 | tool p99 14.2 max 32.2 | lead 3.6 | line fin true turn 16.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic otter lipPuff 1                    true p99 14.1 max 37.2 n 13287 | tool p99 14.6 max 37.2 | lead 3.7 | line fin true turn 11.9 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+realistic rabbit lipPuff 1                   true p99 7.4 max 20.1 n 20310 | tool p99 8.4 max 20.1 | lead 2.6 | line fin true turn 18.4 back 0.00 outw 0.00 cross false endX -0.002 th true below 6.8
+realistic raccoon lipPuff 1                  true p99 15.2 max 26.5 n 15852 | tool p99 15.8 max 26.5 | lead 3.2 | line fin true turn 19.8 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic wolf lipPuff 1                     true p99 13.5 max 29.4 n 14052 | tool p99 14.7 max 29.4 | lead 3.3 | line fin true turn 17.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+== mouth extremes
+toony wolf {"lipPuff":0}                     true p99 5.6 max 13.3 n 13914 | tool p99 5.9 max 13.5 | lead 8.1 | line fin true turn 21.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+toony wolf {"philtrumLength":0}              true p99 10.9 max 19.8 n 14934 | tool p99 11.4 max 19.8 | lead 6.3 | line fin true turn 21.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+toony wolf {"philtrumLength":40}             true p99 9.4 max 28.8 n 12303 | tool p99 10.1 max 28.8 | lead 7.6 | line fin true turn 20.6 back 0.00 outw 0.00 cross false endX 0.000 th true below 20.9
+toony wolf {"lipCurve":0}                    true p99 13.0 max 18.6 n 14778 | tool p99 13.3 max 18.6 | lead 6.6 | line fin true turn 7.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony wolf {"lipCurve":30}                   true p99 11.3 max 24.6 n 14442 | tool p99 11.3 max 24.6 | lead 7.9 | line fin true turn 34.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony wolf {"lipWidth":0.5}                  true p99 10.8 max 17.4 n 14262 | tool p99 11.0 max 17.4 | lead 6.4 | line fin true turn 19.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony wolf {"lipWidth":1.6}                  true p99 10.3 max 17.3 n 13794 | tool p99 10.5 max 17.3 | lead 6.6 | line fin true turn 21.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony wolf {"mouthCornerOffset":-60}         true p99 10.6 max 27.4 n 15126 | tool p99 11.2 max 28.8 | lead 6.6 | line fin true turn 18.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony wolf {"mouthCornerOffset":40}          true p99 9.4 max 18.5 n 12039 | tool p99 9.9 max 18.5 | lead 6.6 | line fin true turn 21.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony cat {"lipPuff":0}                      true p99 14.5 max 24.0 n 17334 | tool p99 15.7 max 25.3 | lead 4.5 | line fin true turn 45.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+toony cat {"philtrumLength":0}               true p99 14.6 max 27.9 n 17904 | tool p99 14.9 max 27.9 | lead 2.4 | line fin true turn 27.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+toony cat {"philtrumLength":40}              true p99 19.2 max 46.2 n 16344 | tool p99 20.5 max 46.2 | lead 3.0 | line fin true turn 28.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 14.3
+toony cat {"lipCurve":0}                     true p99 15.4 max 34.4 n 18048 | tool p99 15.7 max 34.4 | lead 2.5 | line fin true turn 37.2 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+toony cat {"lipCurve":30}                    true p99 20.7 max 45.1 n 17538 | tool p99 20.8 max 45.1 | lead 2.7 | line fin true turn 44.6 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony cat {"lipWidth":0.5}                   true p99 14.8 max 33.1 n 18234 | tool p99 15.8 max 33.1 | lead 2.8 | line fin true turn 32.4 back 0.25 outw 0.00 cross false endX 0.000 th true below 6.8
+toony cat {"lipWidth":1.6}                   true p99 19.6 max 46.2 n 17538 | tool p99 20.0 max 46.2 | lead 2.2 | line fin true turn 42.8 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony cat {"mouthCornerOffset":-60}          true p99 32.1 max 156.2 n 18708 | tool p99 32.6 max 156.2 | lead 2.2 | line fin true turn 26.8 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony cat {"mouthCornerOffset":40}           true p99 17.4 max 27.7 n 14724 | tool p99 18.0 max 30.2 | lead 2.2 | line fin true turn 15.5 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony rabbit {"lipPuff":0}                   true p99 7.9 max 16.7 n 18036 | tool p99 7.8 max 16.7 | lead 3.8 | line fin true turn 19.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+toony rabbit {"philtrumLength":0}            true p99 10.6 max 20.9 n 18360 | tool p99 11.6 max 20.9 | lead 2.4 | line fin true turn 19.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+toony rabbit {"philtrumLength":40}           true p99 15.9 max 55.8 n 15912 | tool p99 16.7 max 55.8 | lead 2.5 | line fin true turn 19.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 16.9
+toony rabbit {"lipCurve":0}                  true p99 10.6 max 19.2 n 18162 | tool p99 11.2 max 19.2 | lead 2.4 | line fin true turn 9.8 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony rabbit {"lipCurve":30}                 true p99 13.0 max 35.8 n 19476 | tool p99 13.3 max 35.8 | lead 2.3 | line fin true turn 22.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony rabbit {"lipWidth":0.5}                true p99 9.6 max 20.5 n 18318 | tool p99 9.7 max 20.5 | lead 2.5 | line fin true turn 20.1 back 0.05 outw 0.00 cross false endX 0.000 th true below 6.8
+toony rabbit {"lipWidth":1.6}                true p99 11.4 max 28.3 n 18210 | tool p99 12.2 max 28.3 | lead 2.1 | line fin true turn 15.3 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+toony rabbit {"mouthCornerOffset":-60}       true p99 11.2 max 23.2 n 19533 | tool p99 12.5 max 23.2 | lead 2.1 | line fin true turn 24.7 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+toony rabbit {"mouthCornerOffset":40}        true p99 10.8 max 22.3 n 15156 | tool p99 11.9 max 23.4 | lead 2.1 | line fin true turn 22.9 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.7
+toony ferret {"lipPuff":0}                   true p99 8.7 max 17.9 n 15264 | tool p99 8.8 max 17.9 | lead 7.0 | line fin true turn 20.6 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+toony ferret {"philtrumLength":0}            true p99 14.2 max 18.9 n 15312 | tool p99 14.4 max 21.3 | lead 6.9 | line fin true turn 19.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+toony ferret {"philtrumLength":40}           true p99 21.0 max 34.9 n 16422 | tool p99 20.9 max 34.9 | lead 6.2 | line fin true turn 20.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 13.2
+toony ferret {"lipCurve":0}                  true p99 14.7 max 21.6 n 15294 | tool p99 14.9 max 21.6 | lead 7.0 | line fin true turn 12.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony ferret {"lipCurve":30}                 true p99 15.7 max 44.4 n 16893 | tool p99 15.8 max 44.4 | lead 6.6 | line fin true turn 21.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony ferret {"lipWidth":0.5}                true p99 15.7 max 33.8 n 14304 | tool p99 15.8 max 33.8 | lead 6.8 | line fin true turn 21.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony ferret {"lipWidth":1.6}                true p99 12.2 max 18.2 n 15468 | tool p99 13.0 max 19.0 | lead 6.9 | line fin true turn 20.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony ferret {"mouthCornerOffset":-60}       true p99 12.6 max 21.2 n 16725 | tool p99 13.2 max 25.0 | lead 6.9 | line fin true turn 19.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony ferret {"mouthCornerOffset":40}        true p99 12.0 max 31.3 n 11634 | tool p99 12.0 max 31.3 | lead 6.9 | line fin true turn 17.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony otter {"lipPuff":0}                    true p99 5.5 max 7.8 n 11682 | tool p99 5.9 max 9.8 | lead 8.3 | line fin true turn 14.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+toony otter {"philtrumLength":0}             true p99 10.8 max 23.4 n 12669 | tool p99 11.4 max 23.4 | lead 6.0 | line fin true turn 14.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+toony otter {"philtrumLength":40}            true p99 15.3 max 40.1 n 11652 | tool p99 16.2 max 40.1 | lead 7.7 | line fin true turn 14.8 back 0.00 outw 0.00 cross false endX 0.000 th true below 14.3
+toony otter {"lipCurve":0}                   true p99 11.4 max 22.8 n 13050 | tool p99 11.6 max 22.8 | lead 5.9 | line fin true turn 6.7 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony otter {"lipCurve":30}                  true p99 17.1 max 29.6 n 11958 | tool p99 17.2 max 29.6 | lead 7.4 | line fin true turn 20.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony otter {"lipWidth":0.5}                 true p99 10.7 max 21.2 n 13758 | tool p99 10.7 max 17.7 | lead 6.0 | line fin true turn 23.1 back 0.12 outw 0.00 cross false endX 0.001 th true below 6.8
+toony otter {"lipWidth":1.6}                 true p99 9.6 max 24.5 n 11250 | tool p99 9.9 max 24.5 | lead 6.1 | line fin true turn 72.7 back 0.15 outw 0.00 cross false endX 0.001 th true below 6.8
+toony otter {"mouthCornerOffset":-60}        true p99 16.8 max 39.8 n 16074 | tool p99 18.8 max 44.2 | lead 6.2 | line fin true turn 18.7 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony otter {"mouthCornerOffset":40}         true p99 10.8 max 24.5 n 11652 | tool p99 11.2 max 24.5 | lead 6.2 | line fin true turn 14.8 back 0.00 outw 0.00 cross false endX 0.001 th true below 6.8
+toony bear {"lipPuff":0}                     true p99 5.6 max 11.6 n 11796 | tool p99 6.0 max 12.6 | lead 9.2 | line fin true turn 18.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+toony bear {"philtrumLength":0}              true p99 10.9 max 18.6 n 12624 | tool p99 11.0 max 18.6 | lead 9.1 | line fin true turn 18.6 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+toony bear {"philtrumLength":40}             true p99 12.0 max 52.2 n 11076 | tool p99 12.0 max 52.2 | lead 8.9 | line fin true turn 19.6 back 0.00 outw 0.00 cross false endX 0.000 th true below 18.4
+toony bear {"lipCurve":0}                    true p99 12.0 max 17.9 n 12663 | tool p99 12.5 max 18.5 | lead 9.4 | line fin true turn 6.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+toony bear {"lipCurve":30}                   true p99 11.8 max 29.9 n 12450 | tool p99 11.8 max 29.9 | lead 9.1 | line fin true turn 21.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony bear {"lipWidth":0.5}                  true p99 12.7 max 18.7 n 12360 | tool p99 12.7 max 20.5 | lead 8.4 | line fin true turn 22.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony bear {"lipWidth":1.6}                  true p99 10.0 max 16.1 n 11784 | tool p99 10.1 max 16.1 | lead 8.8 | line fin true turn 18.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony bear {"mouthCornerOffset":-60}         true p99 11.1 max 18.0 n 13332 | tool p99 11.9 max 28.3 | lead 8.8 | line fin true turn 19.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+toony bear {"mouthCornerOffset":40}          true p99 10.9 max 29.1 n 9678 | tool p99 10.9 max 29.1 | lead 8.8 | line fin true turn 16.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic wolf {"lipPuff":0}                 true p99 5.5 max 12.8 n 14214 | tool p99 5.5 max 12.8 | lead 7.6 | line fin true turn 17.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+realistic wolf {"philtrumLength":0}          true p99 12.9 max 26.8 n 15222 | tool p99 13.7 max 26.8 | lead 4.7 | line fin true turn 17.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+realistic wolf {"philtrumLength":40}         true p99 9.7 max 23.1 n 11658 | tool p99 10.6 max 23.1 | lead 7.0 | line fin true turn 17.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 23.1
+realistic wolf {"lipCurve":0}                true p99 13.1 max 24.5 n 15018 | tool p99 14.3 max 24.5 | lead 4.7 | line fin true turn 7.6 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic wolf {"lipCurve":30}               true p99 11.3 max 22.3 n 14586 | tool p99 11.4 max 22.3 | lead 7.4 | line fin true turn 40.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic wolf {"lipWidth":0.5}              true p99 12.4 max 22.1 n 14724 | tool p99 13.0 max 22.1 | lead 5.1 | line fin true turn 16.8 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic wolf {"lipWidth":1.6}              true p99 11.2 max 22.9 n 14148 | tool p99 12.2 max 22.9 | lead 5.4 | line fin true turn 17.3 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic wolf {"mouthCornerOffset":-60}     true p99 11.8 max 19.0 n 15906 | tool p99 13.1 max 19.4 | lead 5.4 | line fin true turn 14.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic wolf {"mouthCornerOffset":40}      true p99 11.4 max 23.6 n 12438 | tool p99 12.1 max 23.6 | lead 5.4 | line fin true turn 17.8 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.9
+realistic ferret {"lipPuff":0}               true p99 8.7 max 21.3 n 15402 | tool p99 8.7 max 21.3 | lead 6.5 | line fin true turn 19.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 7.0
+realistic ferret {"philtrumLength":0}        true p99 14.7 max 23.3 n 15672 | tool p99 14.7 max 23.3 | lead 6.5 | line fin true turn 19.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+realistic ferret {"philtrumLength":40}       true p99 15.5 max 34.2 n 16650 | tool p99 15.5 max 34.2 | lead 5.6 | line fin true turn 19.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 14.7
+realistic ferret {"lipCurve":0}              true p99 15.5 max 23.7 n 15768 | tool p99 15.6 max 23.7 | lead 6.5 | line fin true turn 12.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic ferret {"lipCurve":30}             true p99 14.3 max 38.5 n 17628 | tool p99 14.4 max 38.5 | lead 6.1 | line fin true turn 21.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic ferret {"lipWidth":0.5}            true p99 15.0 max 28.8 n 14910 | tool p99 15.0 max 28.8 | lead 5.7 | line fin true turn 22.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic ferret {"lipWidth":1.6}            true p99 13.0 max 23.1 n 15660 | tool p99 13.2 max 23.1 | lead 6.3 | line fin true turn 19.9 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic ferret {"mouthCornerOffset":-60}   true p99 13.8 max 27.8 n 17280 | tool p99 14.7 max 27.8 | lead 6.3 | line fin true turn 19.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic ferret {"mouthCornerOffset":40}    true p99 13.1 max 28.6 n 12366 | tool p99 13.1 max 28.6 | lead 6.3 | line fin true turn 21.6 back 0.00 outw 0.00 cross false endX 0.000 th true below 6.8
+realistic dragon {"lipPuff":0}               true p99 5.1 max 14.4 n 15852 | tool p99 5.3 max 14.4 | lead 3.6 | line fin true turn 12.1 back 0.00 outw 0.00 cross false endX 0.000 th true below 4.0
+realistic dragon {"philtrumLength":0}        true p99 9.4 max 16.3 n 15834 | tool p99 10.8 max 16.3 | lead 3.6 | line fin true turn 12.0 back 0.00 outw 0.00 cross false endX 0.000 th true below 0.0
+realistic dragon {"philtrumLength":40}       true p99 7.1 max 13.8 n 13218 | tool p99 7.6 max 13.8 | lead 3.7 | line fin true turn 15.4 back 0.00 outw 0.00 cross false endX 0.001 th true below 27.3
+realistic dragon {"lipCurve":0}              true p99 8.8 max 16.3 n 15930 | tool p99 10.1 max 16.3 | lead 3.6 | line fin true turn 11.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+realistic dragon {"lipCurve":30}             true p99 9.3 max 21.1 n 17676 | tool p99 9.3 max 21.1 | lead 3.6 | line fin true turn 36.4 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+realistic dragon {"lipWidth":0.5}            true p99 9.5 max 16.8 n 16110 | tool p99 10.2 max 16.8 | lead 3.6 | line fin true turn 14.7 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+realistic dragon {"lipWidth":1.6}            true p99 8.3 max 15.4 n 16038 | tool p99 9.6 max 15.4 | lead 3.6 | line fin true turn 12.2 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+realistic dragon {"mouthCornerOffset":-60}   true p99 8.6 max 15.5 n 17355 | tool p99 9.7 max 15.5 | lead 3.6 | line fin true turn 16.6 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
+realistic dragon {"mouthCornerOffset":40}    true p99 7.8 max 15.0 n 14604 | tool p99 9.2 max 15.0 | lead 3.6 | line fin true turn 10.5 back 0.00 outw 0.00 cross false endX 0.000 th true below 3.9
