@@ -965,7 +965,12 @@ export class HeadModel {
       const R = 0.5 * Math.min(hw, hh)
       const qx = Math.abs(x) - hw + R
       const qy = Math.abs(dy) - hh + R
-      const dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R
+      // Inside the box the depth is that below the nearer wall, with the two walls blended smoothly
+      // toward the corner's diagonal. The plain "nearer wall" has a crease along that diagonal,
+      // and the rounding of the tip, which reaches deeper than the corner's radius, carried it
+      // out onto the front shoulders of a broad boxy snout as a ridge (otter).
+      const inner = qx < 0 && qy < 0 ? -(qx * qy) / h2(qx, qy) : 0
+      const dR = h2(Math.max(qx, 0), Math.max(qy, 0)) + inner - R
       d += (dR - d) * this.muzBox
     }
     // Front face, sloping back below the nose for the chin.
