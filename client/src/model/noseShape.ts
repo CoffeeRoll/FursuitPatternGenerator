@@ -23,34 +23,39 @@ export interface NosePlan {
 export const triangleShare = (shape: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, shape)), 1.6)
 
 /**
- * A soft triangle is drawn like a shield: its top edge bows up in the middle and its sides bow
- * out (by these fractions of the half-height at shape 0.6 and below), so that wrapped over the
- * snout's corner it still reads as a triangle from the front, where the part on top of the snout
- * is seen at a slant. Toward shape 1 the edges straighten into a crisp triangle.
+ * The triangle is drawn like a shield: two sides that run up and out from the bottom tip to the
+ * widest point, and a rounded cap over the top from there. Wrapped over the snout's top front
+ * corner, the nose shows its sides from the front and its cap from above; with the widest point
+ * near where the snout turns over (rather than at the very top, which lies on top of the snout
+ * and is seen at a slant from the front), it reads as a rounded triangle from both.
+ *
+ * CAP is the height of the widest point in the unscaled triangle, whose tip is at -1 and whose
+ * top is at 1. The sides bow out by BOW_SOFT at shape 0.6 and below, and straighten toward shape
+ * 1 into a crisp triangle.
  */
-const ARCH_SOFT = 0.32
-const ARCH_CRISP = 0.18
+const CAP = 0.4
 const BOW_SOFT = 0.2
 
 /**
- * Unscaled gauge: a mix of a circle and a triangle with corners (+-1, 1) and (0, -1) whose
- * corners are rounded by taking the 6-norm of the three edge distances. Each edge distance is 0
- * at the middle and grows outward; `arch` and `bow` curve the top edge and the sides.
+ * Unscaled gauge: a mix of a circle and that triangle, with corners (+-1, CAP) and (0, -1). Its
+ * three edges (two sides and the cap, half an ellipse) are joined by taking the 6-norm of their
+ * gauges, which rounds the corners. Each edge's gauge is 0 at the middle and 1 on the edge.
  */
 let rawInner = 0
-function rawGauge(share: number, arch: number, bow: number, X: number, Y: number): number {
+function rawGauge(share: number, bow: number, X: number, Y: number): number {
   const round = Math.sqrt(X * X + Y * Y)
   if (share <= 0) {
     rawInner = round
     return round
   }
-  // (Along a side, measured from the point of it nearest the middle: X + 2Y and -X + 2Y.)
-  const s2 = X + 2 * Y
-  const s3 = 2 * Y - X
-  const e1 = Math.max(0, Y + arch * X * X)
-  const e2 = Math.max(0, 2 * X - Y + bow * s2 * s2)
-  const e3 = Math.max(0, -2 * X - Y + bow * s3 * s3)
-  const a = e1 * e1
+  const k = 1 + CAP
+  // (Along a side, measured from the point of it nearest the middle: X + kY and kY - X.)
+  const s2 = X + k * Y
+  const s3 = k * Y - X
+  const e2 = Math.max(0, k * X - Y + bow * s2 * s2)
+  const e3 = Math.max(0, -k * X - Y + bow * s3 * s3)
+  const m = Y > CAP ? (Y - CAP) / (1 - CAP) : 0
+  const a = X * X + m * m
   const b = e2 * e2
   const c = e3 * e3
   const tri = Math.cbrt(Math.sqrt(a * a * a + b * b * b + c * c * c))
@@ -67,9 +72,7 @@ export function nosePlan(shape: number): NosePlan {
   if (hit) return hit
   const share = triangleShare(key / 1000)
   const crisp = Math.min(1, Math.max(0, (key / 1000 - 0.6) / 0.4))
-  const k = crisp * crisp * (3 - 2 * crisp)
-  const arch = ARCH_SOFT + (ARCH_CRISP - ARCH_SOFT) * k
-  const bow = (BOW_SOFT * (1 - k)) / 5
+  const bow = (BOW_SOFT * (1 - crisp * crisp * (3 - 2 * crisp))) / (1 + (1 + CAP) * (1 + CAP))
   // Trace the unscaled outline along rays from the origin (which is always inside).
   const N = 96
   const raw: [number, number][] = []
@@ -81,7 +84,7 @@ export function nosePlan(shape: number): NosePlan {
     let hi = 4
     for (let k = 0; k < 40; k++) {
       const mid = (lo + hi) / 2
-      if (rawGauge(share, arch, bow, mid * dx, mid * dy) < 1) lo = mid
+      if (rawGauge(share, bow, mid * dx, mid * dy) < 1) lo = mid
       else hi = mid
     }
     raw.push([i === 0 || i === N ? 0 : lo * dx, lo * dy])
@@ -94,7 +97,7 @@ export function nosePlan(shape: number): NosePlan {
   const yHalf = (y1 - y0) / 2
   const plan: NosePlan = {
     gauge: (X, Y) => {
-      const g = rawGauge(share, arch, bow, X * xMax, yMid + Y * yHalf)
+      const g = rawGauge(share, bow, X * xMax, yMid + Y * yHalf)
       plan.inner = rawInner
       return g
     },
