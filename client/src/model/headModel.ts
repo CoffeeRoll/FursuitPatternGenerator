@@ -96,6 +96,10 @@ interface LipShape {
   zFade: number
   /** Half-width of the philtrum, the dip between the two pads. */
   xPhil: number
+  /** The philtrum is also a groove of its own on the centre line, from the split up to the nose: its depth, its half width, and how far above the split the nose begins. */
+  phil: number
+  wPhil: number
+  hPhil: number
   /** The tuck along the line (the upper lip closing over the lower): depth, and how far it reaches below and above the line. */
   tuck: number
   wLow: number
@@ -298,6 +302,8 @@ function padProfile(u: number): number {
 const PAD_SIDE = 0.45
 /** The pads give way to the nose: none inside its outline, full from this gauge outward (1 = the outline). */
 const PAD_CLEAR = 1.6
+/** The philtrum groove runs closer: it is whole from this gauge outward, so it meets the nose's bottom point. */
+const PHIL_CLEAR = 1.25
 /** The pads are no higher than this fraction of the room left behind the tip of the nose. */
 const PAD_ROOM = 0.8
 /**
@@ -1163,7 +1169,7 @@ export class HeadModel {
     const yCorner = this.hull(zMC, tMo)[1]
     const rSide = 0.45 * this.hm0
     // In front the pads are broad: they ease out beside the upper part of the nose.
-    const rFront = Math.max(12, (X.r ?? 1) * 0.85 * (hang + P + D + 2 * H) + (X.r0 ?? 0)) // TEMP-KNOB
+    const rFront = Math.max(12, hang + P + 6, (X.r ?? 1) * 0.85 * (hang + P + D + 2 * H) + (X.r0 ?? 0)) // TEMP-KNOB
     const wLow = 8
     const wUp = 6
     const shape: LipShape = {
@@ -1183,6 +1189,9 @@ export class HeadModel {
       zPadB: zEnd,
       zFade: zEnd,
       xPhil: (X.ph ?? 1) * Math.max(xLobe, 0.6 * xJoin), // TEMP-KNOB
+      phil: 0,
+      wPhil: Math.max(6, 0.6 * xLobe),
+      hPhil: hang + P,
       tuck: 0,
       wLow,
       wUp,
@@ -1401,8 +1410,11 @@ export class HeadModel {
     // lobe needs about 13-19% stretch at that height, so the pattern cuts such a piece in two;
     // puffier pads need more. Narrow lips (short curves on a slim snout) get lower pads, which
     // would otherwise be too curved across for the fur.
-    let amp = p.lipPuff * (X.a ?? 10) * Math.min(1, xEnd / 25) // TEMP-KNOB
-    ;(this as unknown as { dbgLip: unknown }).dbgLip = { hang, P, D, yJoin, yCorner, yLobe: ySplit - D, xJoin, xLobe, xEnd, rFront, rSide, room, amp0: amp } // TEMP-KNOB
+    // A lobe that is narrow (short curves on a slim snout, or curves squeezed onto a small round
+    // tip) gets lower pads and shallower grooves: they would be too curved across for the fur.
+    const lobeHalf = Math.min(xLobe, Math.max(1, xEnd - xLobe))
+    const size = Math.min(1, xEnd / 25) * (X.sz ? Math.min(1, Math.pow((2 * lobeHalf) / 25, X.sz)) : 1) // TEMP-KNOB
+    let full = (X.a ?? 10) * size // TEMP-KNOB
     let x1 = 0
     let y0 = Infinity
     let y1 = -Infinity
@@ -1417,9 +1429,10 @@ export class HeadModel {
     shape.zPadA = Math.max(zMC, shape.zPadB - Math.max(14, 0.4 * (shape.zPadB - zMC)))
     shape.zFade = Math.min(shape.zPadB, lerp(zMC, shape.zPadB, 0.6) + 6)
     shape.box = { x1: x1 + reach, y0: y0 - wLow - LIP_SOFT, y1: y1 + 2.5 * reach, z0: zMC - 4 }
-    if (amp > 0.05) {
+    {
       // The pads stay behind the tip of the nose: measure them at height 1 over the front of the
-      // snout and hold their height to the room there is.
+      // snout. The highest pad there is room for is what the Lip puff slider reaches at its top,
+      // so the whole slider does something on every snout.
       shape.amp = 1
       this.lipShape = shape
       let most = Infinity
@@ -1435,11 +1448,13 @@ export class HeadModel {
           if (n[2] > 0.05) most = Math.min(most, (this.zNoseFront - NOSE_LEAD - q[2]) / (n[2] * d))
         }
       }
-      amp = Math.min(amp, Math.max(0, PAD_ROOM * most))
+      full = Math.min(full, Math.max(0, PAD_ROOM * most))
     }
-    shape.amp = amp
-    shape.tuck = (X.t ?? 1) * (0.6 + 0.12 * amp) // TEMP-KNOB
-    // The crease stays when there are no pads to speak of.
+    const puff = p.lipPuff * size
+    shape.amp = p.lipPuff * full
+    shape.tuck = (X.t ?? 1) * (0.6 + 1.2 * puff) // TEMP-KNOB
+    shape.phil = (X.g ?? 0) * puff // TEMP-KNOB
+    ;(this as unknown as { dbgLip: unknown }).dbgLip = { hang, P, D, yJoin, yCorner, yLobe: ySplit - D, xJoin, xLobe, xEnd, rFront, rSide, room, amp0: full } // TEMP-KNOB
     this.lipShape = shape
     return { params, frontStart, lobe }
   }
@@ -1526,15 +1541,21 @@ export class HeadModel {
     const w = h > 0 ? L.wUp : L.wLow
     const c = 1 - (Math.sqrt(h * h + LIP_SOFT * LIP_SOFT) - LIP_SOFT) / w
     if (c > 0) disp -= L.tuck * c * c
-    // Nothing of the lip on the nose itself.
-    return disp * fade * this.noseClear(x, q[1], q[2])
+    // Nothing of the lip on the nose itself; the philtrum runs up to the nose's bottom point.
+    const clear = this.noseClear(x, q[1], q[2])
+    if (L.phil > 0 && h > 0 && x < L.wPhil) {
+      const t = 1 - (x * x) / (L.wPhil * L.wPhil)
+      const groove = L.phil * t * t * t * smoothstep(0, 5, h) * (1 - smoothstep(L.hPhil - 2, L.hPhil + 4, h))
+      if (groove > 0) return (disp * clear - groove * this.noseClear(x, q[1], q[2], PHIL_CLEAR)) * fade
+    }
+    return disp * fade * clear
   }
 
   /**
    * How much room the nose leaves other features at a point: 0 inside its outline (as far back
    * from the nose's face as the nose pad goes), 1 from PAD_CLEAR times the outline outward.
    */
-  private noseClear(x: number, y: number, z: number): number {
+  private noseClear(x: number, y: number, z: number, full = PAD_CLEAR): number {
     const N = this.nose
     if (!N) return 1
     const dy = y - N.oy
@@ -1543,9 +1564,9 @@ export class HeadModel {
     if (c <= N.cFar) return 1
     const b = dy * N.ty + dz * N.tz - N.bc
     const a = x < 0 ? -x : x
-    if (b <= (N.bLo - N.bc) * PAD_CLEAR || b >= (N.bHi - N.bc) * PAD_CLEAR || a >= N.aMax * PAD_CLEAR) return 1
+    if (b <= (N.bLo - N.bc) * full || b >= (N.bHi - N.bc) * full || a >= N.aMax * full) return 1
     const g = noseGauge(a * N.ka, b * N.kb, N.tri)
-    return g >= PAD_CLEAR ? 1 : 1 - (1 - smoothstep(1, PAD_CLEAR, g)) * smoothstep(N.cFar, N.cNear, c)
+    return g >= full ? 1 : 1 - (1 - smoothstep(1, full, g)) * smoothstep(N.cFar, N.cNear, c)
   }
 
   /** The ray-marched tables, to rebuild this model elsewhere with `new HeadModel(params, tables)`. */
