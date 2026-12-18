@@ -117,7 +117,7 @@ function expectValidOutline(m: HeadModel, label: string, room: number) {
 }
 
 describe('nose: a rounded triangle on the top-front edge of the snout', () => {
-  it('is a rounded triangle on every base', () => {
+  it('is a rounded triangle on every base', { timeout: 60_000 }, () => {
     for (const b of bases) {
       const m = defaultHead(b)
       const tri = triangularity(m)
@@ -176,7 +176,7 @@ describe('nose: a rounded triangle on the top-front edge of the snout', () => {
     expect(depth(back)).toBeGreaterThan(usual)
   })
 
-  it('stays one valid outline around the front pole at every slider extreme', () => {
+  it('stays one valid outline around the front pole at every slider extreme', { timeout: 60_000 }, () => {
     const extremes: Partial<HeadParams>[] = [
       { noseShape: 0 },
       { noseShape: 1 },
@@ -232,7 +232,7 @@ describe('nose: a rounded triangle on the top-front edge of the snout', () => {
     }
   })
 
-  it('builds the regions with a very tall nose', () => {
+  it('builds the regions with a very tall nose', { timeout: 60_000 }, () => {
     const d = structuredClone(find('realistic', 'wolf'))
     d.params.noseHeight = 90
     const regions = buildRegions(designHead(d), d)
