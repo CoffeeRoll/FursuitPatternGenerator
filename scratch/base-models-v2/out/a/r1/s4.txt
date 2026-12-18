@@ -1,0 +1,24 @@
+toony:base V0 sp=2 fur=0.099 foam=0.090 jc=-4.8 lobe-corner=-13.2 amp=2.50 tuck=1.20 phil=1.50 rFront=42.3 fs/lobe/low=34/51/52 zStop=156.1 warn=[] o:M.side/upper,o:M.side/lower
+toony:bear V0 sp=2 fur=0.109 foam=0.115 jc=-1.5 lobe-corner=-10.5 amp=2.50 tuck=1.20 phil=1.50 rFront=42.3 fs/lobe/low=22/46/46 zStop=151.6 warn=[] 
+toony:cat V0 sp=5 fur=0.104 foam=0.119 jc=-14.2 lobe-corner=-21.2 amp=2.50 tuck=1.20 phil=1.50 rFront=28.1 fs/lobe/low=29/52/50 zStop=137.5 warn=[] u:M.side/White m,u:M.side/White m,u:M.side/White m,o:M.side/upper u,o:M.side/upper l,o:M.side/lower f,o:M.side/lower b
+toony:deer V0 sp=1 fur=0.112 foam=0.114 jc=-29.3 lobe-corner=-37.4 amp=2.50 tuck=1.20 phil=1.50 rFront=39.2 fs/lobe/low=52/60/61 zStop=146.0 warn=[] o:M.side/front,o:M.side/back
+toony:dragon V0 sp=1 fur=0.087 foam=0.094 jc=0.4 lobe-corner=-1.5 amp=0.75 tuck=0.78 phil=0.45 rFront=26.1 fs/lobe/low=48/61/62 zStop=154.2 warn=[] 
+toony:ferret V0 sp=3 fur=0.103 foam=0.117 jc=-20.7 lobe-corner=-28.4 amp=1.76 tuck=1.02 phil=1.06 rFront=31.5 fs/lobe/low=41/60/61 zStop=150.5 warn=[] u:M.side/Cream m,u:M.side/Cream m,o:M.side/upper,o:M.side/lower
+toony:fox V0 sp=2 fur=0.090 foam=0.089 jc=-10.8 lobe-corner=-17.0 amp=2.43 tuck=1.18 phil=1.46 rFront=35.5 fs/lobe/low=51/60/61 zStop=153.9 warn=[] o:M.side/front,o:M.side/back
+toony:husky V0 sp=2 fur=0.089 foam=0.090 jc=-7.1 lobe-corner=-15.0 amp=2.50 tuck=1.20 phil=1.50 rFront=41.5 fs/lobe/low=36/53/54 zStop=152.5 warn=[] o:M.side/upper,o:M.side/lower
+toony:otter V0 sp=4 fur=0.096 foam=0.097 jc=0.9 lobe-corner=0.3 amp=2.50 tuck=1.20 phil=1.50 rFront=31.5 fs/lobe/low=1/38/31 zStop=137.4 warn=[] u:M.side/Pale mu,u:M.side/Pale mu,o:M.side/upper,o:M.side/lower
+toony:rabbit V0 sp=3 fur=0.092 foam=0.189 jc=-9.0 lobe-corner=-18.2 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=30/53/50 zStop=138.5 warn=[M.top (foam) 19%] u:M.side/front,u:M.side/back,o:M.side/upper,o:M.side/lower
+toony:raccoon V0 sp=3 fur=0.102 foam=0.091 jc=-10.2 lobe-corner=-15.7 amp=2.50 tuck=1.20 phil=1.50 rFront=33.0 fs/lobe/low=41/57/57 zStop=148.5 warn=[] u:M.side/Pale mu,u:M.side/Pale mu,o:M.side/front,o:M.side/back
+toony:wolf V0 sp=1 fur=0.095 foam=0.104 jc=-13.3 lobe-corner=-21.9 amp=2.50 tuck=1.20 phil=1.50 rFront=44.5 fs/lobe/low=47/58/58 zStop=153.6 warn=[] 
+realistic:base V0 sp=1 fur=0.094 foam=0.095 jc=9.4 lobe-corner=4.4 amp=2.50 tuck=1.20 phil=1.50 rFront=38.5 fs/lobe/low=36/54/55 zStop=161.8 warn=[] o:M.side/upper,o:M.side/lower
+realistic:bear V0 sp=0 fur=0.107 foam=0.107 jc=6.7 lobe-corner=2.5 amp=2.50 tuck=1.20 phil=1.50 rFront=36.7 fs/lobe/low=1/39/1 zStop=155.7 warn=[] 
+realistic:cat V0 sp=1 fur=0.107 foam=0.174 jc=1.3 lobe-corner=-1.1 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=22/48/48 zStop=139.1 warn=[M.top (foam) 17%] o:M.side/upper,o:M.side/lower
+realistic:deer V0 sp=1 fur=0.095 foam=0.116 jc=-14.9 lobe-corner=-19.6 amp=2.39 tuck=1.17 phil=1.43 rFront=35.8 fs/lobe/low=55/62/63 zStop=149.2 warn=[] o:M.side/upper,o:M.side/lower
+realistic:dragon V0 sp=2 fur=0.181 foam=0.106 jc=12.2 lobe-corner=10.3 amp=0.75 tuck=0.78 phil=0.45 rFront=28.9 fs/lobe/low=56/64/64 zStop=135.6 warn=[Brow (fur) 18%] o:Brow/front fro,o:Brow/front bac,o:Brow/back
+realistic:ferret V0 sp=1 fur=0.127 foam=0.095 jc=-9.4 lobe-corner=-14.2 amp=1.84 tuck=1.04 phil=1.11 rFront=29.9 fs/lobe/low=41/61/61 zStop=152.7 warn=[] o:M.side/upper,o:M.side/lower
+realistic:fox V0 sp=0 fur=0.094 foam=0.112 jc=1.1 lobe-corner=-3.8 amp=2.16 tuck=1.12 phil=1.30 rFront=35.4 fs/lobe/low=55/63/63 zStop=150.0 warn=[] 
+realistic:husky V0 sp=1 fur=0.112 foam=0.110 jc=8.1 lobe-corner=3.1 amp=2.50 tuck=1.20 phil=1.50 rFront=37.9 fs/lobe/low=40/56/56 zStop=155.7 warn=[] o:M.side/upper,o:M.side/lower
+realistic:otter V0 sp=1 fur=0.118 foam=0.112 jc=4.7 lobe-corner=3.9 amp=2.50 tuck=1.20 phil=1.50 rFront=30.7 fs/lobe/low=1/41/1 zStop=139.3 warn=[] o:M.side/upper,o:M.side/lower
+realistic:rabbit V0 sp=0 fur=0.102 foam=0.560 jc=5.6 lobe-corner=-0.8 amp=2.42 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=28/51/51 zStop=144.4 warn=[M.top (foam) 56%] 
+realistic:raccoon V0 sp=1 fur=0.118 foam=0.105 jc=2.4 lobe-corner=-2.3 amp=2.50 tuck=1.20 phil=1.50 rFront=33.0 fs/lobe/low=45/57/58 zStop=147.7 warn=[] o:M.side/upper,o:M.side/lower
+realistic:wolf V0 sp=0 fur=0.093 foam=0.124 jc=2.6 lobe-corner=-2.2 amp=2.50 tuck=1.20 phil=1.50 rFront=41.0 fs/lobe/low=50/60/60 zStop=152.5 warn=[] 

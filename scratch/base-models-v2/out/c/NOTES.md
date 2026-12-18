@@ -223,6 +223,28 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
 - Lint after the new test file: 15 warnings, 0 errors (`work/l7_lint.log`; must be exactly 15 and 0). tsc clean.
   **Not run since 37efd86: the whole suite (check.sh) and the full eval.sh.**
 
+**Leg 8** (the harness counts this leg as its 7th: the leg numbers in these notes run one ahead):
+- c25be35 **Lip line clean with a very narrow / very wide nose** (`buildLip` in headModel.ts, two small changes):
+  (1) the side trace: a z-slice ahead of the rearmost point of the front curve (`zCut`) cuts that curve as well as the
+  line behind it (nose 20 mm wide on an 80 mm snout: the curves end at x = 22 in the middle of the front, the bottoms of
+  the lobes lie further down the cone and so further back than the curves' ends); the bisection over the whole slice
+  then landed on any of three crossings. Now on such slices it looks only above the angle of the curve's end
+  (`hi = join.theta`), and skips the sample if there is no crossing there. (2) the front trace stops where a point
+  would be located behind the mouth corner (`q.z < zMC`; realistic rabbit with noseWidth=120: the curve ran past the
+  corner and came back). Defaults: the traced line of all 24 bases is identical to before (`work/l8_liphash_before.txt`
+  against `l8_liphash_after3.txt`: 23 lines equal to the last digit; realistic otter: same points to 0.001 mm, its
+  `frontStart` 1 -> 3 because one front point used to lie behind its corner; `frontStart` is only used for where the
+  canine teeth sit, mouth.ts). Sweep of noseWidth, noseHeight, lipWidth, lipCurve, philtrumLength on realistic rabbit /
+  otter / wolf, toony cat / rabbit / bear (`work/l8_sw3/sweep.txt`): 66 builds, **0 FAIL** (noseWidth=20 on toony bear,
+  realistic base / husky / wolf and noseWidth=120 on the realistic rabbit failed before). New test in
+  `tests/noseLip.test.ts` ("the line stays clean at the extremes of the nose and mouth sliders": realistic wolf, toony
+  bear, realistic rabbit x 10 extremes). muzzleVertical=-110 / 30 and muzzleLength=0 still tangle the line (unchanged).
+- c25be35 **README**: a Nose paragraph (on the top-front edge, Tilt, Round <-> triangle, Width / Height = the outline,
+  Protrusion levels off, the species), the Mouth paragraph (philtrum lengthened so the mouth runs level, smooth lobes,
+  pads held back only in front of the nose), "How it works" (the nose is a pad, not an ellipsoid; the lips depend only
+  on the height above one smooth curve; mesh rows closer at the front).
+- The starting code's toony cat, for comparison with our 14.7 / 40.4: off-line p99 39.8, max 85.8 (`base/clay/metrics.json`).
+
 ## Left to do, in order
 1. **README** (not started): the Tilt slider, the nose on the top-front edge, Round <-> triangle, Protrusion levels off
    on a small nose, the philtrum lengthens by itself so the mouth runs level to its corner, Lip puff is held back only

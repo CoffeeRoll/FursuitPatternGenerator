@@ -26,13 +26,14 @@ it('r1', () => {
         delete ov.__x
         Object.assign(d.params, ov)
         try {
-          const m = designHead(d) as unknown as { dbgLip: Record<string, number>; lipShape: { amp: number } | null; lip: { frontStart: number; lobe: number; params: { z: number; theta: number }[] }; point(z: number, t: number): number[]; zStop: number }
-          const g = m.dbgLip
+          const m = designHead(d) as unknown as { lipShape: { amp: number; tuck: number; phil: number; yJoin: number; yCorner: number; rFront: number } | null; lip: { frontStart: number; lobe: number; params: { z: number; theta: number }[] }; point(z: number, t: number): number[]; zStop: number }
+          const g = m.lipShape!
           const L = m.lip
           const pts = L.params.map((q) => m.point(q.z, q.theta))
           let iLow = L.frontStart
           for (let i = L.frontStart; i < pts.length; i++) if (pts[i][1] < pts[iLow][1]) iLow = i
-          let txt = `${key} ${JSON.stringify(over)}\n    hang=${f1(g.hang)} P=${f1(g.P)} D=${f1(g.D)} room=${f1(g.room)} join-corner=${f1(g.yJoin - g.yCorner)} lobe-corner=${f1(g.yLobe - g.yCorner)} xJoin=${f1(g.xJoin)} xLobe=${f1(g.xLobe)} xEnd=${f1(g.xEnd)} rFront=${f1(g.rFront)} amp0=${g.amp0.toFixed(2)} amp=${m.lipShape ? m.lipShape.amp.toFixed(2) : 'NONE'} fs/lobe=${L.frontStart}/${L.lobe} iLow=${iLow} zStop=${f1(m.zStop)}`
+          const jc = `jc=${f1(g.yJoin - g.yCorner)} lobe-corner=${f1(pts[L.lobe][1] - pts[0][1])} amp=${g.amp.toFixed(2)} tuck=${g.tuck.toFixed(2)} phil=${g.phil.toFixed(2)} rFront=${f1(g.rFront)} fs/lobe/low=${L.frontStart}/${L.lobe}/${iLow} zStop=${f1(m.zStop)}`
+          let txt = `${key} ${JSON.stringify(over)}\n    ${jc}`
           if (!noPat) {
             const r = buildPattern(d, { ...DEFAULT_PATTERN_OPTIONS, autoSplit: split ? DEFAULT_PATTERN_OPTIONS.autoSplit : 0 })
             const worst: Record<string, number> = {}
@@ -53,7 +54,7 @@ it('r1', () => {
             const wf: Record<string, number> = { fur: 0, foam: 0 }
             for (const p of r.pieces) if (p.group === 'fur' || p.group === 'foam') wf[p.group] = Math.max(wf[p.group], p.stats.maxStretch)
             const names = r.pieces.filter((p) => (p.group === 'fur' || p.group === 'foam') && / · (upper|lower|front|back)/.test(p.name)).map((p) => p.group[1] + ':' + p.name.replace('Muzzle ', 'M.').replace(/ · /g, '/')).join(', ')
-            txt = `${key} V${list.indexOf(over)} sp=${sp || 0} amp=${m.lipShape ? m.lipShape.amp.toFixed(1) : 'NONE'} fur=${wf.fur.toFixed(3)} foam=${wf.foam.toFixed(3)} jc=${f1(g.yJoin - g.yCorner)} xL/xE=${f1(g.xLobe)}/${f1(g.xEnd)} fs/lobe=${L.frontStart}/${L.lobe}/${iLow} warn=[${st.join('; ')}] ${names.length > 0 ? names.split(', ').filter((n) => !/Cheek/.test(n)).map((n) => n.slice(0, 16)).join(',') : ''}`
+            txt = `${key} V${list.indexOf(over)} sp=${sp || 0} fur=${wf.fur.toFixed(3)} foam=${wf.foam.toFixed(3)} ${jc} warn=[${st.join('; ')}] ${names.length > 0 ? names.split(', ').filter((n) => !/Cheek/.test(n)).map((n) => n.slice(0, 16)).join(',') : ''}`
           }
           lines.push(txt)
         } catch (e) {
