@@ -30,6 +30,14 @@ export interface SmoothParams {
   noFlips?: boolean
   /** A new point further than this fraction of the edge length from the edge's midpoint is not trusted. */
   chartTol?: number
+  /**
+   * Sharp creases of the model (e.g. where the muzzle meets the face) cannot be followed by triangles that
+   * cross them at random, which prints as a jagged line: round them a little. Edges whose facets meet at
+   * more than `deg` degrees seed a band `width` mm wide (each side) that gets `iterations` extra Laplacian steps.
+   */
+  crease?: { deg: number; width: number; iterations: number; lambda?: number }
+  /** Keep splitting edges down to `minLen` where their facets meet at more than `deg` degrees (creases). */
+  adapt?: { deg: number; minLen: number }
 }
 
 export interface SmoothStats {
@@ -315,9 +323,11 @@ function split(H: Half, surf: Surf, h: number, tol: number): number[] {
   return touched
 }
 
-function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean, tol: number): { splits: number; flips: number } {
+function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean, tol: number, adapt?: { deg: number; minLen: number }): { splits: number; flips: number } {
   let splits = 0
   let flips = 0
+  const sharp = adapt ? (adapt.deg * Math.PI) / 180 : Infinity
+  const faceNormal = (f: number) => cross(sub(H, H.tri[3 * f], H.tri[3 * f + 1]), sub(H, H.tri[3 * f], H.tri[3 * f + 2]))
   for (let pass = 0; pass < 16; pass++) {
     const cand: number[] = []
     const lens: number[] = []
@@ -325,7 +335,7 @@ function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean, tol: numb
       const t = H.twin[h]
       if (t >= 0 && t < h) continue
       const l = len(sub(H, H.tri[h], H.tri[nx(h)]))
-      if (l > maxLen) {
+      if (l > maxLen || (adapt && t >= 0 && l > adapt.minLen && angle(faceNormal((h / 3) | 0), faceNormal((t / 3) | 0)) > sharp)) {
         cand.push(h)
         lens.push(l)
       }
@@ -382,7 +392,7 @@ function mirrorJoin(H: Half): { pos: Float64Array; idx: Uint32Array; nLeft: numb
  * Taubin smoothing with uniform weights. Boundary vertices stay put and the smoothing fades in over
  * `fade` mm from them; the left half is smoothed and the right half follows as its mirror image.
  */
-export function taubin(pos: Float64Array, idx: Uint32Array, nLeft: number, mirror: Int32Array, centre: (i: number) => boolean, p: { iterations: number; fade: number; lambda?: number; mu?: number }) {
+export function taubin(pos: Float64Array, idx: Uint32Array, nLeft: number, mirror: Int32Array, centre: (i: number) => boolean, p: Pick<SmoothParams, 'iterations' | 'fade' | 'lambda' | 'mu' | 'crease'>) {
   const nv = pos.length / 3
   const lambda = p.lambda ?? 0.5
   const mu = p.mu ?? -0.53
@@ -441,10 +451,16 @@ export function taubin(pos: Float64Array, idx: Uint32Array, nLeft: number, mirro
     wgt[i] = s * s * (3 - 2 * s)
   }
   const tmp = new Float64Array(3 * nLeft)
-  for (let it = 0; it < p.iterations; it++)
-    for (const step of [lambda, mu]) {
+  const steps: [Float64Array, number][] = []
+  for (let it = 0; it < p.iterations; it++) steps.push([wgt, lambda], [wgt, mu])
+  if (p.crease && p.crease.iterations > 0) {
+    const band = creaseBand(pos, idx, deg, adj, p.crease.deg, p.crease.width)
+    for (let i = 0; i < nv; i++) band[i] *= wgt[i]
+    for (let it = 0; it < p.crease.iterations; it++) steps.push([band, p.crease.lambda ?? 0.5])
+  }
+  for (const [wv, step] of steps) {
       for (let i = 0; i < nLeft; i++) {
-        const w = wgt[i] * step
+        const w = wv[i] * step
         const n = deg[i + 1] - deg[i]
         if (!w || !n) {
           tmp[3 * i] = pos[3 * i]
@@ -479,6 +495,68 @@ export function taubin(pos: Float64Array, idx: Uint32Array, nLeft: number, mirro
     }
 }
 
+/**
+ * Per-vertex weight of the crease band: 1 on the vertices of edges whose two facets meet at more than
+ * `maxDeg` degrees, falling off smoothly to 0 at `width` mm from them (along the edges).
+ */
+function creaseBand(pos: Float64Array, idx: Uint32Array, deg: Int32Array, adj: Int32Array, maxDeg: number, width: number): Float64Array {
+  const nv = pos.length / 3
+  const nt = idx.length / 3
+  const fn = new Float64Array(3 * nt)
+  for (let t = 0; t < nt; t++) {
+    const a = 3 * idx[3 * t],
+      b = 3 * idx[3 * t + 1],
+      c = 3 * idx[3 * t + 2]
+    const n = cross([pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]], [pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]])
+    const l = len(n) || 1
+    fn[3 * t] = n[0] / l
+    fn[3 * t + 1] = n[1] / l
+    fn[3 * t + 2] = n[2] / l
+  }
+  const cosMax = Math.cos((maxDeg * Math.PI) / 180)
+  const first = new Map<number, number>()
+  const dist = new Float64Array(nv).fill(Infinity)
+  let front: number[] = []
+  for (let t = 0; t < nt; t++)
+    for (let k = 0; k < 3; k++) {
+      const a = idx[3 * t + k],
+        b = idx[3 * t + ((k + 1) % 3)]
+      const key = ekey(a, b)
+      const o = first.get(key)
+      if (o === undefined) {
+        first.set(key, t)
+        continue
+      }
+      const c = fn[3 * o] * fn[3 * t] + fn[3 * o + 1] * fn[3 * t + 1] + fn[3 * o + 2] * fn[3 * t + 2]
+      if (c >= cosMax) continue
+      for (const v of [a, b])
+        if (dist[v] > 0) {
+          dist[v] = 0
+          front.push(v)
+        }
+    }
+  while (front.length) {
+    const next: number[] = []
+    for (const v of front)
+      for (let e = deg[v]; e < deg[v + 1]; e++) {
+        const w = adj[e]
+        const d = dist[v] + Math.hypot(pos[3 * v] - pos[3 * w], pos[3 * v + 1] - pos[3 * w + 1], pos[3 * v + 2] - pos[3 * w + 2])
+        if (d < dist[w] - 1e-9 && d < width) {
+          dist[w] = d
+          next.push(w)
+        }
+      }
+    front = next
+  }
+  const w = new Float64Array(nv)
+  for (let i = 0; i < nv; i++) {
+    if (!(dist[i] < width)) continue
+    const s = 1 - dist[i] / width
+    w[i] = s * s * (3 - 2 * s)
+  }
+  return w
+}
+
 /** The smoothed open head (or jaw) surface for a left-half parameter region. */
 export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: number; interior: number }, p: SmoothParams): { solid: Solid; stats: SmoothStats } {
   const t0 = performance.now()
@@ -487,7 +565,7 @@ export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: 
   const t1 = performance.now()
   const flips0 = p.noFlips ? 0 : flipAll(H)
   const t2 = performance.now()
-  const r = refine(H, surf, p.edge, !!p.noFlips, p.chartTol ?? 0.35)
+  const r = refine(H, surf, p.edge, !!p.noFlips, p.chartTol ?? 0.35, p.adapt)
   const t3 = performance.now()
   const J = mirrorJoin(H)
   const centre = (i: number) => H.centre[i] === 1
