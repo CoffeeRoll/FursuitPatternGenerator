@@ -1,0 +1,28 @@
+realistic wolf normal split 0 old   : worst 0.128 warn 0 | Muzzle top 0.026 | Muzzle side 0.128
+      hot st 0.128 area 11324 depth 0 u 1.91 v 0.129 at (47, -66, 249) zFront-z 40 noseGauge 3.60 dist 65 (rb 40)
+realistic wolf normal split 0 new   : worst 0.158 warn 1 | Muzzle top 0.028 | Muzzle side 0.158
+      hot st 0.158 area 11094 depth 0 u 1.90 v 0.123 at (46, -64, 253) zFront-z 36 noseGauge 3.62 dist 63 (rb 40)
+realistic wolf normal split 0 tight : worst 0.158 warn 1 | Muzzle top 0.028 | Muzzle side 0.158
+      hot st 0.158 area 11097 depth 0 u 1.88 v 0.124 at (47, -64, 252) zFront-z 36 noseGauge 3.62 dist 63 (rb 40)
+realistic wolf normal split 0 tight2: worst 0.157 warn 1 | Muzzle top 0.028 | Muzzle side 0.157
+      hot st 0.157 area 11096 depth 0 u 1.88 v 0.124 at (47, -64, 252) zFront-z 36 noseGauge 3.62 dist 63 (rb 40)
+realistic wolf normal split 0.12 old   : worst 0.128 warn 0 | Muzzle top 0.026 | Muzzle side 0.128
+realistic wolf normal split 0.12 new   : worst 0.158 warn 1 | Muzzle top 0.028 | Muzzle side 0.158
+realistic wolf normal split 0.12 tight : worst 0.158 warn 1 | Muzzle top 0.028 | Muzzle side 0.158
+realistic wolf normal split 0.12 tight2: worst 0.157 warn 1 | Muzzle top 0.028 | Muzzle side 0.157
+realistic raccoon normal split 0 old   : worst 0.147 warn 0 | Muzzle top 0.041 | Muzzle side 0.147
+      hot st 0.152 area 4729 depth 0 u 2.02 v 0.085 at (32, -53, 214) zFront-z 18 noseGauge 3.71 dist 45 (rb 26)
+      hot st 0.147 area 6968 depth 0 u 1.94 v 0.103 at (36, -56, 203) zFront-z 29 noseGauge 3.79 dist 52 (rb 26)
+realistic raccoon normal split 0 new   : worst 0.188 warn 1 | Muzzle top 0.035 | Muzzle side 0.188
+      hot st 0.152 area 4729 depth 0 u 2.02 v 0.085 at (32, -53, 214) zFront-z 18 noseGauge 3.71 dist 45 (rb 26)
+      hot st 0.188 area 6815 depth 0 u 1.83 v 0.103 at (39, -52, 204) zFront-z 28 noseGauge 3.83 dist 52 (rb 26)
+realistic raccoon normal split 0 tight : worst 0.188 warn 1 | Muzzle top 0.035 | Muzzle side 0.188
+      hot st 0.152 area 4729 depth 0 u 2.02 v 0.085 at (32, -53, 214) zFront-z 18 noseGauge 3.71 dist 45 (rb 26)
+      hot st 0.188 area 6815 depth 0 u 1.83 v 0.103 at (39, -52, 204) zFront-z 28 noseGauge 3.83 dist 52 (rb 26)
+realistic raccoon normal split 0 tight2: worst 0.195 warn 1 | Muzzle top 0.035 | Muzzle side 0.195
+      hot st 0.152 area 4729 depth 0 u 2.02 v 0.085 at (32, -53, 214) zFront-z 18 noseGauge 3.71 dist 45 (rb 26)
+      hot st 0.195 area 6817 depth 0 u 1.89 v 0.103 at (38, -54, 203) zFront-z 29 noseGauge 3.82 dist 52 (rb 26)
+realistic raccoon normal split 0.12 old   : worst 0.147 warn 0 | Muzzle top 0.041 | Muzzle side 0.147
+realistic raccoon normal split 0.12 new   : worst 0.103 warn 0 | Muzzle top 0.035 | Muzzle side · front front 0.031 | Muzzle side · front back 0.047 | Muzzle side · back 0.103
+realistic raccoon normal split 0.12 tight : worst 0.103 warn 0 | Muzzle top 0.035 | Muzzle side · front front 0.031 | Muzzle side · front back 0.054 | Muzzle side · back 0.103
+realistic raccoon normal split 0.12 tight2: worst 0.195 warn 1 | Muzzle top 0.035 | Muzzle side 0.195
