@@ -43,3 +43,14 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
   code under review; reused, not re-run (timing re-measured separately, see below).
 - brk/sweep.txt (864 builds: 37 FAIL, 448 WARN) was produced by the first session but not analysed. To do: analyse it; 520 px looks
   at the doubtful bases; app screenshots; clay renders of the break cases; timing.
+- [2nd session] Looked at refs, baseline sheet 1, new clay sheets 1-4, curv sheet, puff1 sheet; cmp/*.png = my 480 px composites.
+  Lips: curvature clean (W spikes and centre kink gone; fillet streaks about as baseline; realistic rabbit centre-line crease is inherited).
+- scratch/_crit2.test.ts (old model = tests/_baseHeadModel.ts left by the engineers, new model, same process) -> scratch/crit2.json:
+  * build time interleaved on an idle machine: old 108.2 ms, new 114.8 ms median = +6 % (per base +2..+16 %). Speed gate OK.
+  * pad height (max lipDisp): default old 2.9 / new 2.8 mm (same); at lipPuff=1 old 5.8, new 2.6 (toony base): the slider does nothing
+    above 0.5 and goes slightly DOWN on base, bear, cat, deer, otter, raccoon (size^2 term). Dead / non-monotonic slider.
+  * lip line: split under the nose is 10-20 mm higher than before (toony base -57.0 -> -42.4, dragon -57.2 -> -36.6), mouth corner
+    unchanged -> the line now falls toward the corner: front-start minus corner y: toony base -5.2 -> +10.5, realistic base 7.4 -> 22.7,
+    realistic dragon 6.3 -> 33.0, husky 6.4 -> 21.9. Shows as down-hooks at both ends of the line in the front view (downturned mouth).
+- First looks at 480 px: nose triangle good on canines; small noses (cat, rabbit) have a sharp bottom tip and tight top corners,
+  realistic wolf / cat / rabbit sides concave; realistic rabbit has a boxy pedestal round the nose. Side: nose proud of the bridge (ok).
