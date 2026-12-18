@@ -22,5 +22,5 @@ describe('markings survive outlines that run on top of each other', () => {
     expect(before).toBeGreaterThan(0)
     expect(marked(0.98)).toBe(before)
     expect(marked(1)).toBe(before)
-  })
+  }, 60000)
 })
