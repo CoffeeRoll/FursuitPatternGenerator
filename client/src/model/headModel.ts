@@ -190,8 +190,12 @@ const LIP_CREASE = 3.5
 const LIP_TUCK = 10
 /** Share of the pads' height the philtrum's groove takes out on the centre line. */
 const LIP_PHILTRUM = 0.75
-/** The pads and the crease stop this far outside the nose's outline (as a share of its size). */
-const LIP_NOSE_CLEAR = 0.3
+/**
+ * The pads and the crease grow from nothing at the nose's outline to their full height this far
+ * outside it (as a share of the nose's size): the lip swells away from the nose instead of
+ * standing against it like a step.
+ */
+const LIP_NOSE_CLEAR = 0.9
 
 /** Smooth displacement: amplitude * (1 - d^2)^3 inside an ellipsoid. Mirrored ones use |x|. */
 interface Bump {
@@ -285,6 +289,9 @@ export function noseOutlineShape(noseShape: number): { w: number; g: number; kb:
   }
   return { w, g, kb, sa }
 }
+
+/** Width of the fillet between nose and snout, as a share of the nose's smaller half-size. */
+const NOSE_FILLET = 0.14
 
 /** The sides of a full triangle meet in a rounded apex exactly at the bottom of the outline. */
 const NOSE_APEX = Math.pow(2, 0.25)
@@ -793,12 +800,12 @@ export class HeadModel {
     L.crease = 0.5 + 0.125 * amp
     // The nose stays in front: the pads come no closer than 2 mm behind its frontmost point.
     let zPad = -Infinity
-    for (const f of [0.6, 1, 1.5]) {
+    for (const f of [0.35, 0.7, 1, 1.4, 1.8]) {
       const x = Math.min(f * xLobe, 0.9 * xEnd)
       lipLineAt(L, x, 1e9, tmp)
-      zPad = Math.max(zPad, this.frontLocate(x, tmp[0] + 0.4 * L.rFront).z)
+      for (const h of [0.25, 0.45]) zPad = Math.max(zPad, this.frontLocate(x, tmp[0] + h * L.rFront).z)
     }
-    amp = Math.max(0, Math.min(amp, (this.zFront - 2 - zPad) / 0.55))
+    amp = Math.max(0, Math.min(amp, (this.zFront - 2.5 - zPad) / 0.6))
     L.amp = amp
     let x1 = 0
     let y0 = Infinity
@@ -867,9 +874,10 @@ export class HeadModel {
       const dy = y - n.ey
       const dz = z - n.ez
       const g2 = noseGauge2((x * n.sa) / n.W, (dy * n.cs - dz * n.sn) / n.H, n.w, n.g, n.kb)
-      const out = 1 + LIP_NOSE_CLEAR
-      if (g2 <= 1) return 0
-      if (g2 < out * out) disp *= smoothstep(1, out, Math.sqrt(g2))
+      const edge = 1 + n.k / Math.min(n.W, n.H)
+      const out = edge + LIP_NOSE_CLEAR
+      if (g2 <= edge * edge) return 0
+      if (g2 < out * out) disp *= smoothstep(edge, out, Math.sqrt(g2))
     }
     return disp * fade
   }
@@ -948,8 +956,11 @@ export class HeadModel {
    */
   private placeNose(): number {
     const p = this.p
-    const W = p.noseWidth / 2
-    const H = p.noseHeight / 2
+    // The nose's outline (the hole in the fur) is noseWidth x noseHeight and takes in the fillet
+    // where the nose runs into the snout, so the solid itself is that much smaller.
+    const fillet = NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight) / 2
+    const W = p.noseWidth / 2 - fillet
+    const H = p.noseHeight / 2 - fillet
     const lift = 2 + 0.9 * p.noseProtrusion
     const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
     const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
@@ -1025,7 +1036,7 @@ export class HeadModel {
       const need = this.zTip0 + 2 - ez
       if (need > 0 && need * need > H * H * sn * sn + D * D * cs * cs) D = Math.sqrt(need * need - H * H * sn * sn) / cs
       const Din = Math.max(D, 0.5 * Math.max(W, H))
-      const k = clamp(0.2 * Math.min(W, H), 2.5, 5)
+      const k = clamp(fillet, 1.5, 5)
       this.nose = { ey, ez, sn, cs, W, H, D, Din, q, w, g, kb, sa, k, rb: h3(W, H, Math.max(D, Din + q * W * W)) }
       return ey + (sn * cs * (D * D - H * H)) / Math.sqrt(H * H * sn * sn + D * D * cs * cs)
     }
@@ -1079,8 +1090,9 @@ export class HeadModel {
 
   /**
    * Where the nose ends along the meridian `theta`: going back from the front pole, the z of the
-   * first point of the surface that belongs to the snout rather than the nose (where the two
-   * meet in a crease). The nose region is drawn through these points, so it matches the bulge.
+   * first point of the surface that is plain snout: past the fillet in which the nose runs into
+   * it. The nose region is drawn through these points, so it matches the bulge, and the fur
+   * around it lies on the smooth snout.
    */
   noseEdgeZ(theta: number): number {
     const n = this.nose
@@ -1088,7 +1100,7 @@ export class HeadModel {
     if (!n) return zCap
     const own = (z: number) => {
       const q = this.hull(z, theta)
-      return this.noseField(q[0], q[1], q[2]) - this.bare(q[0], q[1], q[2])
+      return this.noseField(q[0], q[1], q[2]) - this.bare(q[0], q[1], q[2]) - 0.9 * n.k
     }
     let zIn = this.zFront - 0.05
     if (own(zIn) >= 0) return zCap
