@@ -1,0 +1,7 @@
+base | new jaw mesh: longest edge in the front 50 mm | new upper mesh | start jaw mesh | start upper mesh
+toony:cat | 55 mm, 24 tris over 15 mm (871 mm2) | 8 mm, 0 tris over 15 mm (0 mm2) | 10 mm, 0 tris over 15 mm (0 mm2) | 17 mm, 10 tris over 15 mm (156 mm2)
+toony:wolf | 61 mm, 36 tris over 15 mm (771 mm2) | 4 mm, 0 tris over 15 mm (0 mm2) | 8 mm, 0 tris over 15 mm (0 mm2) | 15 mm, 4 tris over 15 mm (74 mm2)
+realistic:otter | 60 mm, 22 tris over 15 mm (236 mm2) | 11 mm, 0 tris over 15 mm (0 mm2) | 10 mm, 0 tris over 15 mm (0 mm2) | 21 mm, 20 tris over 15 mm (342 mm2)
+toony:base | 70 mm, 48 tris over 15 mm (1099 mm2) | 4 mm, 0 tris over 15 mm (0 mm2) | 10 mm, 0 tris over 15 mm (0 mm2) | 15 mm, 4 tris over 15 mm (74 mm2)
+realistic:fox | 39 mm, 26 tris over 15 mm (334 mm2) | 13 mm, 0 tris over 15 mm (0 mm2) | 9 mm, 0 tris over 15 mm (0 mm2) | 19 mm, 4 tris over 15 mm (92 mm2)
+toony:ferret | 57 mm, 56 tris over 15 mm (928 mm2) | 12 mm, 0 tris over 15 mm (0 mm2) | 10 mm, 0 tris over 15 mm (0 mm2) | 17 mm, 8 tris over 15 mm (165 mm2)

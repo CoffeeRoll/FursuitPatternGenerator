@@ -1,0 +1,7 @@
+base | long tris (edge > 15 mm) | centre outside the jaw region: count, area mm2 | centre off the surface: max mm | y of those centres | y of the front lip line | of all jaw tris: centre outside the region count, area mm2
+toony:cat | 24 | 24, 871 | 14.5 | -58..-55 | -63..-53 | 236, 1314
+toony:wolf | 36 | 16, 288 | 9.1 | -61..-59 | -64..-57 | 16, 288
+realistic:otter | 22 | 22, 236 | 7.2 | -53..-53 | -64..-48 | 250, 791
+toony:base | 48 | 46, 1073 | 11.9 | -48..-44 | -50..-42 | 46, 1073
+realistic:fox | 26 | 24, 313 | 6.4 | -50..-47 | -52..-44 | 24, 313
+toony:ferret | 56 | 56, 928 | 11.6 | -58..-53 | -60..-52 | 104, 981

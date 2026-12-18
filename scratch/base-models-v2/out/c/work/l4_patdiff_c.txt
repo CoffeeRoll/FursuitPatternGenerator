@@ -1,0 +1,23 @@
+toony:base
+  pieces 22 -> 21
+  auto-split pieces 1 -> 2  (more: worse)
+  worst stretch [foam] 0.125 -> 0.097
+  + piece: Cheek · lower (area 15449, max stretch 0.04)
+  + piece: Cheek · upper (area 17008, max stretch 0.029)
+  + piece: Muzzle side · lower (area 2513, max stretch 0.097)
+  + piece: Muzzle side · upper (area 2645, max stretch 0.043)
+  - piece: Cheek · back
+  - piece: Cheek · front
+  - piece: Muzzle side
+  Lower jaw: max stretch 0.044 -> 0.085
+toony:ferret
+  auto-split pieces 2 -> 3  (more: worse)
+  + piece: Cheek · Cream muzzle (area 1761, max stretch 0.004)
+  + piece: Muzzle side · Cream muzzle · lower (area 2024, max stretch 0.077)
+  + piece: Muzzle side · Cream muzzle · upper (area 1952, max stretch 0.078)
+  - piece: Cheek · Cream muzzle (1)
+  - piece: Cheek · Cream muzzle (2)
+  - piece: Muzzle side · Cream muzzle
+
+auto-split pieces over all bases: 3 -> 5
+2 new warnings/errors (a base with more auto-split pieces than before counts as one)
