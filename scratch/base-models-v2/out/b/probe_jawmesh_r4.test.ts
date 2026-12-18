@@ -4,7 +4,7 @@ import { loadStyledPresets } from './presetLoader'
 import { designHead } from '../src/model/designHead'
 import { buildRegions } from '../src/model/regions'
 import { buildMouth } from '../src/model/mouth'
-import { buildSplitHead } from '../src/render/splitHead'
+import { buildSplitHead, fineFrontEdge } from '../src/render/splitHead'
 
 // Quality of the moving-jaw head mesh (render/splitHead.ts): how far the normals it is shaded with
 // are from the normals of its own triangles, near the front pole, on the nose, and along the lip.
@@ -73,7 +73,7 @@ test('jaw mesh', { timeout: 120000 }, () => {
       })
     }
     lines.push(`== ${w}: upper ${m.positions.length / 3} verts, ${m.indices.length / 3} tris, jaw ${split.jaw.positions.length / 3} verts, flipped ${flipped}, built in ${ms.toFixed(0)} ms`)
-    const vF = model.vOfZ(model.zFront - 50)
+    const vF = fineFrontEdge(model, regions)
     const seam: number[][] = []
     for (let i = 0; i < m.positions.length / 3; i++) if (Math.abs(m.uvs[2 * i + 1] - vF) < 1e-6) seam.push(P(i))
     let gap = 0
@@ -89,7 +89,7 @@ test('jaw mesh', { timeout: 120000 }, () => {
       const fb = ((globalThis as any).__cdt ?? []) as string[]
       if (fb.length) lines.push(`   fallbacks: ${fb.join(' | ')}`)
       ;(globalThis as any).__cdt = []
-      lines.push(`${w.padEnd(18)} verts ${m.positions.length / 3}+${split.jaw.positions.length / 3} ${ms.toFixed(0)} ms flipped ${flipped} | pole max ${q(zones.pole, 1)} | nose n ${zones.nose.length} p50 ${q(zones.nose, 0.5)} p90 ${q(zones.nose, 0.9)} max ${q(zones.nose, 1)} edge p50 ${noseEdges[Math.floor(noseEdges.length / 2)]?.toFixed(2)} p95 ${noseEdges[Math.floor(noseEdges.length * 0.95)]?.toFixed(2)} max ${noseEdges[noseEdges.length - 1]?.toFixed(2)} | lip p50 ${q(zones.lip, 0.5)} p90 ${q(zones.lip, 0.9)} | seam ${seam.length} gap ${gap.toExponential(1)}`)
+      lines.push(`${w.padEnd(18)} verts ${m.positions.length / 3}+${split.jaw.positions.length / 3} ${ms.toFixed(0)} ms flipped ${flipped} | pole max ${q(zones.pole, 1)} | nose n ${zones.nose.length} p50 ${q(zones.nose, 0.5)} p90 ${q(zones.nose, 0.9)} max ${q(zones.nose, 1)} edge p50 ${noseEdges[Math.floor(noseEdges.length / 2)]?.toFixed(2)} p95 ${noseEdges[Math.floor(noseEdges.length * 0.95)]?.toFixed(2)} max ${noseEdges[noseEdges.length - 1]?.toFixed(2)} | lip p50 ${q(zones.lip, 0.5)} p90 ${q(zones.lip, 0.9)} | front ${(model.zFront - model.zOfV(vF)).toFixed(0)} mm seam ${seam.length} gap ${gap.toExponential(1)}`)
       continue
     }
     for (const z of Object.keys(zones)) {
