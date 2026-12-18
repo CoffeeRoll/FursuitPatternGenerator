@@ -1,0 +1,4 @@
+{"noseHeight":90} ok: nose rings 1, pts 116, vmax 0.1654
+{"noseHeight":85} ok: nose rings 1, pts 116, vmax 0.1654
+{"noseHeight":80} ok: nose rings 1, pts 116, vmax 0.1654
+{"noseHeight":70} ok: nose rings 1, pts 116, vmax 0.1550

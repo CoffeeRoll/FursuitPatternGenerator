@@ -1,62 +1,89 @@
-# Attempt B notes (second engineer, continuing from HANDOVER.md)
+# Attempt B notes (the relay's memory; edit in place, keep it short and true)
 
-## Design (as inherited)
-- Nose = pad seated on the snout's top-front corner (`noseShape.ts`: `nosePlan` = outline gauge in the
-  plane square to the nose's axis; `seatNose` = where it sits on the corner). In `headModel.ts`:
-  `placeNose`/`seatNosePad` (parameters only), `noseGaugeAt` (1 on the edge), `noseLift` (core dome
-  in the field via `muz`, rest laid over in `featured`), `traceNoseRim` -> `noseRim` -> `regions.nose`.
-- Lips: `lipFrontY` (smooth omega height), `lipDisp` = function of height above the line (no
-  closest-point distance). `steadyLip` drops back-stepping samples.
-- Mesh: `headMeshRows` (rows twice as dense at the front).
-- New slider `nosePosition` (0 front .. 0.5 edge .. 1 top). `toonify` keeps `noseShape`.
+Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. Last commit: beeafe5. Tree clean, tsc clean.
+All paths below are under `/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/` unless they start with `client/`.
 
-## Log
-- 19:58 quick eval of inherited tree: out/b/q (tilt 35-38, tri 0.29-0.66, offP99 med 13.5, offMax 14-50, build +20%).
-- Committed WIP as 6406199.
+## Design (maker-built nose piece)
+- Nose = a pad with its own outline, seated on the snout's top front corner.
+  `client/src/model/noseShape.ts`: `nosePlan(shape)` = outline gauge in the plane square to the nose's axis
+  (circle at shape 0 mixed into a shield: two sides from the bottom tip to the widest point at CAP = 0.4,
+  half-ellipse cap above, corners joined by a 6-norm; sides bow by BOW_SOFT = 0.2 up to shape 0.6, straight at 1);
+  `seatNose` = where the pad sits on the corner (balanced, tip below the snout's frontmost point).
+  `client/src/model/headModel.ts`: `placeNose` / `seatNosePad` (parameters only), `noseGaugeAt` (1 on the edge),
+  `noseLift` (core dome in the field via `muz`, the rest laid over in `featured`), `traceNoseRim` -> `noseRim` -> `regions.nose`.
+  The snout is carved to suit: corner radius under the nose (NOSE_SEAT), shelf under a wide nose (NOSE_DROOP),
+  boss forward of the mouth so the lip pads stay behind the nose (NOSE_LEAD, BOSS_MAX), eye beds kept 4 mm clear.
+- Slider `nosePosition` (0 front .. 0.5 edge .. 1 top): tilt = `noseTiltAt` = 80 deg x position up to 0.5 (40 deg on
+  the edge), easing to 62 deg at 1 (NOSE_TILT_EDGE / NOSE_TILT_TOP), times the corner's turn / 90 deg.
+- `toonify`: noseShape = min(p, halfway to 0.6) (toony wolf 0.725, cat 0.75, ferret 0.625, base 0.6).
+- Lips: `lipFrontY` (smooth omega height), `lipDisp` = function of height above the line (no closest-point distance);
+  half-cosine rise, roll angle 50 deg (LIP_ROLL_ANGLE), pad height x min(1, xEnd/40) (LIP_FULL_WIDTH). `steadyLip` drops back-stepping samples.
+- Mesh: `headMeshRows` (rows twice as dense to 85 mm from the front, easing to 110).
+- Foam: `foamPoint` = the carved snout (`featured(z, th, true)`: no nose, no lip pads). Whisker pads end at the face (`rzBack`).
 
-## Weak points seen (worst first)
-1. Nose reads as a concave-sided "bat"/"thorn" in front and 3/4 views (app too), not a soft rounded
-   triangle like the reference. Top corners sharp and drooping (NOSE_WRAP), sides concave.
-2. toony cat lips offMax 50; ferret 36.
-3. build time +20%.
-4. sweep: 1 FAIL (toony ferret muzzleVertical=-110) at last full run; needs re-run.
-5. No tests, README not updated.
+## Commits (after 2dead80)
+6406199 WIP nose pad + smooth lip | 28ca5af shield plan, seat, softer toony noses | 17f027c shelf, corner radius
+corrected for slope, eye bed clear of nose | e6cfab3 lips and patterns (gentler roll, foam cut to the carved snout,
+whisker pads end at the face, denser rows) | 2aecdcb nose outline with a cap (below) | beeafe5 tilt eases past the corner (below).
 
-## Second engineer: log (continued after the context break)
+## Done and verified
+- Handover item 1 (leg 1, 2aecdcb): the capped shield is KEPT. Before it the widest point was at the top of the
+  outline, which lies on top of the snout and is foreshortened from the front: concave "bat". Now front and 3/4 views
+  read as a soft rounded triangle (r1_cmp_nose.png = old | new pairs; r1_new_nose.png). Tuned CAP 0.35 -> 0.4 and
+  BOW_SOFT 0.3 -> 0.2 so the defaults reach the brief's 0.40: plan triangularity 0.41 at shape 0.6, 0.46 at 0.725,
+  0.52 at 0.85, 0.56 at 1, 0.27 at 0.3, 0 at 0 (r1_cands.png shows the candidates; row C is what is in).
+- Quick eval at 2aecdcb (r1q2/, r1q2.log; defaults are identical at beeafe5): tilt 32.9-36.3; tri ferret 0.42,
+  wolf 0.46, cat 0.48, base 0.41, dragon 0.20, realistic wolf 0.53, rabbit 0.57, bear 0.28; topFr 0.40-0.51;
+  lead 2.3-7.5; offP99 7.8-13.7; offMax 12.5-33.5 (toony cat 33.5, toony ferret 30.9); frontNose true on all 8;
+  build ms median 130 vs baseline 110 (+19 %, noisy on a shared machine).
+- Handover item 2 (leg 1, beeafe5): at nosePosition = 1 the tilt was 77-80 deg and the outline, projected onto the
+  front face, stretched by 1/cos(tilt + lean): a "golf tee" (cap on top, thin stem down the face, lip pushed down
+  14 mm; r1_pos1_old.png). With the top at 62 deg it is a nose on top with a tapered tip over the edge
+  (r1_pos1_new.png). Lead at position 1: toony cat 0.5 -> 1.9, realistic rabbit 0.2 -> 0.8, wolf 3.6, dragon 1.8;
+  the lip no longer moves. Position <= 0.5 is unchanged to the digit.
+- Sweep of nosePosition + noseShape on ALL 24 bases at beeafe5 (r1_sw/sweep.txt): 120 builds, 4 FAIL, 4 WARN,
+  lead min 0.8 (see "Known problem cases").
+- Earlier (still true): sweep of 8 bases after 17f027c: 0 FAIL (x/sw5). Patterns diagnosed and fixed in e6cfab3
+  (e2/patdiff.txt was the input; foam muzzle sides 0.075-0.10, were 0.11-0.18; toony cat offMax 53 -> 35).
 
-Commits on wip/v2-b so far: 6406199 (inherited WIP), 28ca5af (shield plan, seat, softer toony
-noses), 17f027c (shelf under a wide nose, corner radius corrected for slope, eye bed clear of nose).
+## Left, in order
+1. noseShape = 0 on fox and raccoon (the 4 FAILs below): look at one render, fix in `placeNose` if it is a real blob.
+   Then toony cat at nosePosition = 0 (180 deg fold in the lip zone): look, fix or record.
+2. All 24 bases in clay after the last change of shape (four sheets from the full eval): tune where a base needs it.
+3. The real app on port 5202 (the screenshots under app/ are older than the nose reshaping: retake):
+   Fur colours zoomed Front, 3/4, Side, Top; Fluffy fur; Toony Ferret, Wolf, Cat, Rabbit, Dragon, Realistic Wolf; one moving jaw.
+4. Tests for the new behaviour: nose is a rounded triangle (plan triangularity by shape), sits on the edge (tilt 30-50
+   at position 0.5, eased at 1), outline matches the bulge and encloses the front pole, lips smooth, slider extremes
+   valid, foam cut to the snout without nose and lip pads. README (nose sliders incl. "Front <-> top"), and the
+   guide sentence about the foam (the foam is the carved snout; nose and lip pads are separate pieces).
+5. Build time: +19 % vs baseline (brief: about +15 %). Not yet looked at.
+6. Full eval + check.sh on the final commit; re-read final/patdiff.txt (new warnings, pieces that stretch more).
 
-What 17f027c contains and why:
-- NOSE_DROOP shelf: `shelf`, `shelfZ0/Z1` in placeNose, used in muz(): the top of the snout is
-  boxier under a nose nearly as wide as the snout (narrow snouts: deer, fox, ferret, raccoon, wolf).
-  Allowed droop is 0.45 x min(H, 0.75 W).
-- `tight` in placeNose: roundMax's fillet on a corner that turns through phi has real radius
-  r * sqrt(1+cos phi)/(1-cos phi); the seat radius and the idealised corner handed to seatNose
-  now use the real radius. Tilt = NOSE_TILT_MAX * nosePosition * turn/90deg.
-- Nose width cap 0.92 -> 0.8 of the tip's half-width.
-- makeEyeBed: the bed's blend (`fall` table) is capped so it ends 4 mm short of the nose's rim.
-  THIS was the cause of the last sweep FAILs (muzzleSlope=25, also muzzleVertical=30 and
-  muzzleHeight=180 ratios): with flat eyes the bed reached the nose's top corners and pulled them
-  in by up to 14 mm. Found with tests/_p6 (prints what moves the rim off the hull).
+## Known problem cases
+- FAIL (all-base sweep only; the standard sweep's 8 bases have neither fox nor raccoon): noseShape = 0 gives
+  "nose area does not fit its outline": toony fox 1.44, toony raccoon 1.41, realistic fox 1.52, realistic raccoon 1.49
+  (limit 1.4 = surface area / (width seen x height seen)). A round nose nearly as wide as a narrow snout tip wraps it
+  like a hemisphere. Not from leg 1 (the plan at shape 0 is a circle before and after). Places to look: the width
+  cap `0.8 * wm0 * taper * ...`, the shelf allowance `NOSE_DROOP * min(H, 0.75 W)`, the thickness cap `T`.
+- WARN at nosePosition = 0, lip off-line dihedral max: toony cat 179.8 (a fold), realistic ferret 48.9, toony ferret
+  39.6, toony rabbit 39.4.
+- Crease where a short snout meets the cheek (toony cat 33.5, toony ferret 30.9 at defaults): partly older than this
+  work, already improved (cat 53 -> 35). Time-boxed by the coordinator: leave unless one concrete idea fits in a few steps.
+- Realistic dragon Brow piece 16 % -> 19 % stretch: eye socket, 220 mm from the nose, varies 0.169-0.185 with any
+  re-mesh; same warning as the baseline.
+- Highest nose area ratios in the 8-base sweep: realistic bear muzzleWidth=60 1.39, muzzleTaper=0.3 1.38.
+- At shape 0.85+ (realistic wolf) the sides look slightly concave from the front (straight in plan, top corners sit
+  lower on the snout's shoulders). Reads as a crisp triangle; left.
 
-Sweep after 17f027c (out/b/x/sw5): 440 builds, 0 FAIL, 117 WARN (116 x lip off-line dihedral
-max > 35 deg, almost all toony cat (50 rows) and toony ferret (40 rows) whose unchanged value is
-already 54 / 36; 2 x nose lead < 0.5 mm at nosePosition=1 on rabbit and cat).
-Highest nose area ratios: realistic bear muzzleWidth=60 1.39, muzzleTaper=0.3 1.38 (limit 1.4).
-
-Still to do, in order: cat/ferret junction crease (lip-zone dihedral max), lead at nosePosition=1,
-build time (+20% vs baseline), all-24 review, app screenshots (port 5202), tests, README, final
-eval + check.
-
-## Third engineer (from 21:05)
-- 21:06 quick eval of 17f027c: out/b/q3 (tilt 34-37, tri 0.24-0.62, offP99 med 13.3, offMax 14-54, lead 2.4-7.3).
-- Working through HANDOVER.md's list: 1 patterns (e2/patdiff.txt), 2 lead at nosePosition=1 / cat+ferret crease (time-boxed), 3 all 24 in clay, 4 app, 5 tests + README, 6 final eval/check/commit.
-- 21:5x Patterns (e2/patdiff.txt) diagnosed with tests/_q1 (stretch hot spots per piece; `out/b/t3/ps.sh <tag>` prints p97 of muzzle pieces):
-  * fox/husky "(1)" marking pieces + raccoon/base/ferret foam: hot row is the lip roll at the lobe bottom. Cause: roll's extra path over a tightly curved line (smoothstep rise: R 7 mm on narrow snouts) + pad ridge wrapping the snout's shoulder. Fix: outer rise = half cosine, xLobe <= 0.45 xJoin, roll angle 60 -> 50 deg (LIP_ROLL_ANGLE), pad height * min(1, xEnd/40) (LIP_FULL_WIDTH).
-  * foam: `foamPoint` is now the carved snout (featured(z, th, true): no nose, no lip pads); foam muzzle sides 0.075-0.10 (were 0.11-0.18). TODO guide sentence + README + test.
-  * toony cat foam 0.178 and lip-zone crease 54 deg: whisker pad bump (12 mm, rz 34) ran over the snout/face inside corner; pads now end at the face (`rzBack`). cat offMax 53 -> 35, offP99 22 -> 14.
-  * realistic dragon Brow 16% -> 19%: eye socket, 220 mm from the nose; varies 0.169-0.185 with any re-mesh (tried noseProtrusion/nosePosition/noseHeight changes). Not caused by nose/lip; same warning as baseline.
-  * mesh: dense rows to 85 mm (easing to 110) instead of 60/85: ferret offMax 36 -> 28.
-- Committed as "Lips and patterns: ..." (after 17f027c).
-- NEXT: nose front view reads as a concave-sided "bat" (widest part is on top of the snout, foreshortened): try a more arched top edge so the widest point sits at the fold.
+## Lessons and tools
+- Triangularity measured on the mesh = the plan's own triangularity within 0.01: tune the plan offline with
+  `python3 r1_explore.py` (a port of `rawGauge`; prints tri by CAP / BOW / share exponent / norm).
+- The standard sweep covers 8 bases. All 24 for some keys: from `client/`,
+  `SWEEP=1 OUT=<dir> WHO=all KEYS=nosePosition,noseShape npx vitest run tests/_clay.test.ts` (45 s for two keys).
+- Probe for the nose lead and placement: copy `probe_lead_r2.test.ts` to `client/tests/_r2.test.ts`, run with
+  `OUT=<file> WHO=toony:cat POS=0.5,1 PARAMS='{...}'`; it prints the lead, where the frontmost non-nose point is, and the pad's frame.
+  At a low lead that point is on the nose's rim beside its tip (gauge 1.00), not on the lip pads.
+- `python3 r1_tile.py <render dir> <out.png> base_a,base_b front,q34,side 300` tiles single renders into one small image.
+- The eye bed once pulled the nose's top corners in by 14 mm (found with a probe that prints what moves the rim off
+  the hull): anything that displaces the surface near the nose must end short of its rim.
+- vitest swallows console.log: write probe output to a file. Never commit `client/tests/_*`.
