@@ -1,4 +1,4 @@
-# NOTES: attempt A (conforming geometry). Relay memory, kept current (last edit: relay leg 1)
+# NOTES: attempt A (conforming geometry). Relay memory, kept current (last edit: end of relay leg 1)
 
 ## Design (all in client/src/model/headModel.ts unless said)
 - sculpt = cranium + muzzle + cheeks; the ray tables are built from it. The snout tip has its
@@ -18,59 +18,68 @@
 - The snout cannot be set lower than the face can hold it (FACE_FRONT, `yFaceLow` clamps `ycm`).
 - Viewport mesh (render/headGeometry.ts): rows denser at the front (`meshRows`), skewed cells cut
   along their shorter diagonal.
+- baseStyle.ts `toonify`: lipCurve x max(1, toony nose width / 40), so a wide toony muzzle gets lip
+  curves as deep for their width as the ferret's (base / wolf 8 -> ~12.5 mm, bear 13.4, husky 12,
+  otter 11.5, deer 9.7; ferret, cat, rabbit, fox, raccoon stay ~8; dragon 3 -> 3.3). Realistic untouched.
 - regions.ts, markings loop: the difference / union with slivers is guarded (polygon-clipping threw
   "Infinite loop when passing sweep line" on realistic wolf with noseHeight >= ~75).
 
 ## Commits on wip/v2-a (start 2dead80)
 5ac4719 nose on the corner + mouth sheet + mesh rows | 29739e8 crease as groove, smoother pads, pole caps
 | 4fce531 nose dome, tilt 36, tip fillets | df85e52 diagonal cut | 2444878 snout stays on the face, lip line
-slice by slice at a step | 4a38c6d raiseNormal, onLine, marking clip guard (HEAD when leg 1 wrote this;
-`git log` is the truth if there are more).
+slice by slice at a step | 4a38c6d raiseNormal, onLine, marking clip guard | af29bf2 toony lip curve in
+proportion (HEAD at the end of leg 1; tree clean; `git log` is the truth if there are more).
 
-## Verified at 4a38c6d (tsc clean; the full test suite, lint and build have NOT been run on this branch yet)
-- Full slider sweep (`sw10/sweep.txt`): 440 builds, **0 FAIL**, 59 WARN (baseline 13 FAIL / 292 WARN;
+## Verified at af29bf2 (tsc clean; the full test suite, lint and build have NOT been run on this branch yet)
+- Full slider sweep (`sw11/sweep.txt`): 440 builds, **0 FAIL**, 60 WARN (baseline 13 FAIL / 292 WARN;
   df85e52 had 4 FAIL / 74 WARN). All WARNs are "lip off-line dihedral max > 35 deg": 36 of them toony
   cat (its default is already 48.5, see known cases); ~180 deg at muzzleLength=0 (ferret, wolf, dragon,
   cat; base 126), muzzleVertical=-110 (ferret, base), realistic rabbit muzzleTaper=1.15 / noseWidth=120
-  / noseTilt=60 (97); 35..59 at lipPuff=1, philtrumLength=40, lipCurve=30, whiskerPads=1, noseHeight
-  15 / 90 on ferret / bear / rabbit. The baseline code folds at the same extremes.
-- All 24 bases at default (`all3/metrics.txt`, sheets `all3/sheet_1..4.png`), min / median / max:
+  / noseTilt=60 (97); 35..59 at lipPuff=1, philtrumLength=40, lipCurve=30, whiskerPads=1, muzzleTaper=0.3,
+  noseHeight 15 / 90 on ferret / wolf / bear / rabbit. The baseline code folds at the same extremes.
+- All 24 bases at default (`all4/metrics.txt`, sheets `all4/sheet_1..4.png`), min / median / max:
   tilt 32.2 / 38.6 / 49.1; tri 0.23 / 0.465 / 0.56 (>= 0.43 on every canine / feline / mustelid /
-  rodent / base; bear 0.32-0.36, otter 0.35-0.39, deer 0.23-0.27, dragon 0.24-0.28); lead 2.1 / 5.8 / 9;
-  lipMax 22.8 / 32.4 / 52.8 (baseline 20.9 / 47.4 / 177); offP99 8.4 / 12.2 / 18.0 (10.5 / 23.5 / 39.8);
-  offMax 13.0 / 20.6 / 48.5 (17.4 / 37.5 / 177); frontmostIsNose true on all 24.
+  rodent / base; bear 0.32-0.36, otter 0.35-0.39, deer 0.23-0.27, dragon 0.24-0.28); lead 2.1 / 5.8 / 8.8;
+  lipMax 22.1 / 31.0 / 52.8 (baseline 20.9 / 47.4 / 177); offP99 8.4 / 12.2 / 18.0 (10.5 / 23.5 / 39.8);
+  offMax 12.9 / 21.5 / 48.5 (17.4 / 37.5 / 177); frontmostIsNose true on all 24.
   Only toony cat is above 25 on offMax (48.5; it was 71.6 before raiseNormal, baseline 86).
-  mesh ms 24 / 26 / 43 (baseline 23 / 26.5 / 37); build ms 106 / 117 / 164 (99 / 107 / 147) on a shared
-  machine: check the speed again in the final eval (raiseNormal costs 4 more hull look-ups per raised vertex).
-- Looked at `all3/sheet_1.png` only (toony base, bear, cat, deer, dragon, ferret): noses are rounded
-  triangles capping the top-front corner, visible from above; surfaces smooth at that size; lips are
-  two low lobes over a shallow M (see "left" 1); toony cat side view shows the step where the short
-  snout meets the cheek.
+  Speed, measured before the toonify change on a shared machine (`all3/metrics.txt`): mesh ms 24 / 26 / 43
+  (baseline 23 / 26.5 / 37), build ms 106 / 117 / 164 (99 / 107 / 147). Check again in the final eval
+  (raiseNormal costs 4 more hull look-ups per raised vertex).
+- LOOKED AT: `all3/sheet_1.png` (toony base, bear, cat, deer, dragon, ferret, before the toonify change):
+  noses are rounded triangles capping the top-front corner, visible from above; surfaces smooth at that
+  size; lips were two low lobes over a shallow M; toony cat side view shows the step where the short
+  snout meets the cheek. And `lipx/cmp.png` (toony base / wolf / ferret, front + 3/4, default vs
+  lipCurve 13 + lipPuff 0.65): at 13 mm base and wolf show a clear omega; the ferret (40 mm nose) gets a
+  pinched spike at the split at 13 mm, which is why the toony curve is tied to the nose width and the
+  ferret stays at 8. lipPuff was left at 0.5 (more puff: offMax +5 deg, nose lead -1 mm, stretchier fur).
+- NOT LOOKED AT: any `all4` sheet (the state after the toonify change), sheets 2-4 of either set, the app.
 
 ## Left, in order
-1. Look at `all3/sheet_2..4.png` (sheet_1 is described above). Open look question: the toony lips read
-   as a shallow M rather than an omega with two plump lobes (reference: v2/ref/ref_23878_5.png). Decide by
-   trying a deeper `lipCurve` (and/or more lipPuff) in `toonify` (baseStyle.ts) or per preset; the third
-   engineer tried it on four toony bases (`d7/`, `lipy.txt`) without recording the outcome. After any
-   change of shape: re-render all 24 (`OUT=.../allN WHO=all VIEWS=front,q34,side,top`), re-run the sweep.
-2. The real app: no screenshots exist for this attempt yet (serve on port 5201, tools/shots.cjs; Fur
-   colours zoomed Front / 3/4 / Side / Top, Fluffy fur, Toony Ferret / Wolf / Cat / Rabbit / Dragon and
-   Realistic Wolf, one base with a moving jaw). Stop the server afterwards.
-3. Remove the `dbgNose` debug hook in the HeadModel constructor (grep dbgNose).
+1. Look at `all4/sheet_1..4.png` (all 24 bases at HEAD). Check the toony lips now read as an omega with
+   two lobes on the wide muzzles (base, wolf, husky, bear, otter) without a pinch at the split; if a base
+   looks pinched or too deep, lower the factor in `toonify` (the 40) or cap it. Tune presets where a base
+   needs it. After any change of shape: re-render all 24 (`OUT=.../allN WHO=all VIEWS=front,q34,side,top`
+   + tools/claysheet.py), re-run the sweep (2.5 min).
+2. The real app: no screenshots exist for this attempt yet (tools/wt.sh serve <checkout> 5201,
+   tools/shots.cjs; Fur colours zoomed Front / 3/4 / Side / Top, Fluffy fur, Toony Ferret / Wolf / Cat /
+   Rabbit / Dragon and Realistic Wolf, one base with a moving jaw). Stop the server afterwards.
+3. Remove the `dbgNose` debug hook in the HeadModel constructor (headModel.ts line ~871, grep dbgNose).
 4. Tests for the new behaviour (nose is a rounded triangle, on the top-front edge, outline == bulge,
-   encloses the front pole; lips smooth; slider extremes valid; the marking clip guard) and fix existing
-   tests that the new shape legitimately changes (the suite has not been run yet: expect work in
-   mouthLip / features / seams / fur / picking tests). README (nose tilt slider, lips).
+   encloses the front pole; lips smooth; slider extremes valid; toonify lip curve; the marking clip guard)
+   and fix existing tests that the new shape legitimately changes (the suite has not been run yet: expect
+   work in mouthLip / features / seams / fur / picking tests). README (nose tilt slider, lips, toony lips).
 5. `eval.sh <checkout> out/a/final` (full) and `check.sh <checkout>` on the final commit; then the report.
 
 ## Known problem cases (document, do not sink time)
 - Toony cat (and less so rabbit): fold where the short snout meets the defined cheek (z ~ 138-141,
   theta ~ +-80..99 deg): near-singular parametrisation there (sliver cells), whisker pad + lip pad raised
-  in a tight hollow. offMax 48.5 now. Three engineers and this leg worked on it; time-boxed.
+  in a tight hollow. offMax 48.5 now. Three engineers and leg 1 worked on it; time-boxed.
 - Slider extremes muzzleLength=0 and muzzleVertical=-110: the lip zone folds (~180 deg WARN), no FAIL.
   The lip line itself is clean on the hull there; the raised points still jitter by about a mm.
 - Faint scalloped streaks beside the nose of short snouts (curvature map only): hull table ringing at
   the tight top-front corner fillet. Known, minor.
+- offP99 is 12-15 deg on about half the bases (target "about 12"): accepted.
 
 ## Tried and dropped
 - Whisker pads inside the sculpted volume with a flat cap behind the apex: curtains (180 deg).

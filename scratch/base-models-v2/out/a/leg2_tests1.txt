@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /tmp/claude-0/s/720324897355/scratchpad/v2/wt/a/client
+
+ ❯ tests/mouthLip.test.ts (28 tests | 1 failed) 4682ms
+   ❯ mouth lip line (the :3) (28)
+     × lip puff raises the upper lip pads over the line and 0 leaves the hull as it was 186ms
+ ❯ tests/vision.test.ts (17 tests | 1 failed) 173714ms
+   ❯ wearer vision (17)
+     × never tears the face to line up large eyes; falls back to moving the eyes alone 3905ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mouthLip.test.ts > mouth lip line (the :3) > lip puff raises the upper lip pads over the line and 0 leaves the hull as it was
+AssertionError: expected 1.3897547356535824 to be greater than 2
+ ❯ tests/mouthLip.test.ts:69:18
+     67|       lift = Math.max(lift, r(puffy, q.z, t) - r(flat, q.z, t))
+     68|     }
+     69|     expect(lift).toBeGreaterThan(2)
+       |                  ^
+     70|     // far from the mouth nothing moves
+     71|     expect(r(puffy, flat.zMouthCorner - 80, 0.3)).toBeCloseTo(r(flat, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/vision.test.ts > wearer vision > never tears the face to line up large eyes; falls back to moving the eyes alone
+AssertionError: expected 'face' to be 'eyes' // Object.is equality
+
+Expected: "eyes"
+Received: "face"
+
+ ❯ tests/vision.test.ts:155:24
+    153|       expect(computeVision(m).status, id).toBe('clear')
+    154|       if (id === 'ferret') {
+    155|         expect(a.mode).toBe('eyes')
+       |                        ^
+    156|         expect(a.params.muzzleVertical).toBe(p.muzzleVertical)
+    157|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 23 passed (25)
+      Tests  2 failed | 426 passed (428)
+   Start at  01:25:05
+   Duration  174.07s (tests 96%, import 4%)
+
+exit 1
