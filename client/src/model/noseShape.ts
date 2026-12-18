@@ -235,12 +235,11 @@ export function seatNose(k: SnoutCorner, plan: NosePlan, halfHeight: number, til
     const { prof, c } = place(r, H)
     return -prof.along(c - H) - tipMargin(H)
   }
-  let H = halfHeight
-  let r = k.radius
-  let c = 0
-  let prof = cornerProfile(k, r, tilt)
-  for (let pass = 0; pass < 12; pass++) {
-    r = k.radius
+  // A nose too tall for the snout is built as the tallest one that fits on it (found by halving
+  // between a height that fits and one that does not), so the built height rises with the slider
+  // and then stays put.
+  const fit = (H: number) => {
+    let r = k.radius
     const rMin = Math.min(r, Math.max(3, 0.6 * H))
     if (tipSlack(r, H) < 0 && rMin < r) {
       let lo = rMin
@@ -252,18 +251,39 @@ export function seatNose(k: SnoutCorner, plan: NosePlan, halfHeight: number, til
       }
       r = lo
     }
-    ;({ prof, c } = place(r, H))
-    // Still not below the front of the snout: slide down (the nose then faces a little lower).
-    const tipMax = prof.at(-tipMargin(H))
+    const placed = place(r, H)
+    let c = placed.c
+    const tipMax = placed.prof.at(-tipMargin(H))
     if (c - H > tipMax) c = tipMax + H
-    // The top edge stays above the snout's frontmost point too, so the pad covers it.
-    const topMin = prof.at(0.3 * H)
+    const topMin = placed.prof.at(0.3 * H)
     if (c + H < topMin) c = Math.min(topMin - H, tipMax + H)
-    // A nose too tall for the snout is shortened until it fits on it.
-    const over = Math.max(prof.along(c + H) - (prof.topEnd + k.bridgeRoom), -k.faceRoom - prof.along(c - H))
-    if (over <= 0 || H <= 4) break
-    H = Math.max(4, H * 0.88)
+    const over = Math.max(placed.prof.along(c + H) - (placed.prof.topEnd + k.bridgeRoom), -k.faceRoom - placed.prof.along(c - H))
+    return { r, prof: placed.prof, c, over }
   }
+  let H = halfHeight
+  let best = fit(H)
+  if (best.over > 0 && H > 4) {
+    let bad = H
+    let good = H
+    for (let pass = 0; pass < 12; pass++) {
+      good = Math.max(4, bad * 0.88)
+      best = fit(good)
+      if (best.over <= 0 || good <= 4) break
+      bad = good
+    }
+    if (best.over <= 0) {
+      for (let i = 0; i < 8; i++) {
+        const mid = (good + bad) / 2
+        const f = fit(mid)
+        if (f.over <= 0) {
+          good = mid
+          best = f
+        } else bad = mid
+      }
+    }
+    H = good
+  }
+  const { r, prof, c } = best
   const sin = Math.sin(tilt)
   const cos = Math.cos(tilt)
   const qz = k.zFront - r + r * cos

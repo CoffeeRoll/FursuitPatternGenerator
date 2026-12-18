@@ -223,6 +223,16 @@ describe('nose on the top front edge of the snout', () => {
     }
   })
 
+  it('Nose height: the built nose grows with the slider, then stays at the tallest that fits', { timeout: 60000 }, () => {
+    for (const [style, id] of [['toony', 'cat'], ['realistic', 'wolf'], ['toony', 'rabbit']] as const) {
+      const built: number[] = []
+      for (let h = 15; h <= 90; h += 3) built.push(withParams(style, id, { noseHeight: h }).noseFrame.halfHeight)
+      // Never shorter for a higher setting (it used to step down by an eighth at a time above the fit).
+      for (let i = 1; i < built.length; i++) expect(built[i]).toBeGreaterThan(built[i - 1] - 0.05)
+      expect(built[built.length - 1]).toBeGreaterThan(built[0] + 5)
+    }
+  })
+
   it('stays one outline round the front pole at every extreme of the nose sliders', () => {
     const extremes: Partial<Design['params']>[] = [
       { noseWidth: 20 }, { noseWidth: 120 }, { noseHeight: 15 }, { noseHeight: 90 }, { noseProtrusion: 0 }, { noseProtrusion: 35 },
