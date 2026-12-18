@@ -1,0 +1,19 @@
+
+> client@0.0.0 lint
+> oxlint
+
+src/components/PrintView.tsx:97:7: warning react-hooks(exhaustive-deps): React hook useMemo depends on `parts`, which changes every render help: Try memoizing this variable with `useRef` or `useCallback`.
+src/hooks/useHeadScene.ts:193:5: warning react(immutability): This value cannot be modified help: Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook
+src/hooks/useHeadScene.ts:196:5: warning react(immutability): This value cannot be modified help: Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook
+src/hooks/useHeadScene.ts:152:9: warning react(refs): Cannot access refs during render help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+src/components/RealisticFur.tsx:484:9: warning react(immutability): This value cannot be modified help: Modifying a value returned from a hook is not allowed. Consider moving the modification into the hook where the value is constructed
+src/components/RealisticFur.tsx:504:9: warning react(immutability): This value cannot be modified help: Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook
+src/components/RealisticFur.tsx:498:9: warning react(immutability): This value cannot be modified help: Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook
+src/components/RealisticFur.tsx:410:5: warning react(immutability): This value cannot be modified help: Do not mutate component props or hook arguments. If the value should change, update it where it is owned and pass an update callback, or use local state
+src/components/RealisticFur.tsx:484:9: warning react(immutability): Cannot modify local variables after render completes help: This argument is a function which may reassign or mutate `gl` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead
+src/components/RealisticFur.tsx:40:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/RealisticFur.tsx:81:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/Controls.tsx:4:17: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/Viewport.tsx:89:3: warning react(immutability): This value cannot be modified help: Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook
+src/components/Viewport.tsx:90:3: warning react(immutability): This value cannot be modified help: Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook
+src/components/PatternView.tsx:31:17: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
