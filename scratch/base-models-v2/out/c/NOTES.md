@@ -81,107 +81,145 @@ Same 200 x 170 grid, but the rows are not evenly spaced in v: 0.42 x the even sp
 (nose, lips, muzzle: 1.1-2 mm instead of 2.6-4.5), a smoothstep ramp, 1.475 x from 60% of the rows on (plain back of
 the head). The uv attribute is the true (u, v); every consumer only reads that attribute.
 
-## State (end of leg 3)
-Commits on wip/v2-c: f410d1a, 41db428, dacf0ff, 824e4f9, 12823ec, 14e7337 (legs 1-2), then this leg: 8613904 (pad
-nose + lift levelling off), 5006de6 (width fits the tip, shallow plug), **ae7ddb9** (crown 0.6) = the last commit.
-Tree clean, no debug files in the checkout, dev server never started.
+### Added in legs 4-5
+- **Boxy snout, inside of its cross-section** (`muz`): where both wall distances `qx, qy` are negative the old
+  `max(qx, qy)` has a crease along the diagonal; the tip rounding (rTip 30 > corner radius 20 on the otter) carried it
+  onto the front shoulders (realistic otter: a 66 degree fold). Now a smooth max confined to a wedge round the
+  diagonal: `kb = -0.25 (qx + qy)`, `hb = max(kb - |qx - qy|, 0)`, `inner = max(qx, qy) + hb^2 / (4 kb)`. (The first
+  try, `-(qx qy) / hypot(qx, qy)`, changed the shoulders everywhere and the default base's fur "Cheek" got auto-split.)
+- **The mouth runs level to its corner** (`buildLip`, field `lipSettle`, constants `LIP_STD_DROP` 9.4, `LIP_CORNER_SLACK` 2,
+  `LIP_SETTLE_MAX` 0.45): with the nose up on the corner the line's front sat 3-34 mm above the mouth corner (which is a
+  fixed angle round the head, `THETA_MOUTH`, at `zMouthCorner`), so the mouth ran downhill to the corner and its ends
+  hooked down in the front view (a frown; the reviewers reject that). Now
+  `P0 = min(philtrumLength, 0.4 room)`, `D = min(lipCurve, max(0, 0.75 room - P0))`,
+  `settle = clamp(yNose - 9.4 - 2 - yCorner, 0, max(0, min(0.45 room, 0.75 room - P0 - D)))`, `P = P0 + settle`,
+  `ySplit = yNose - P`. The settle does not depend on the mouth sliders, so Philtrum and Lip curve stay live over their
+  whole range; it never squeezes the curve or takes more of the chin than the sliders could.
+  Result (`work/dbg7_c.txt`): the line's front is within 2 mm of the corner's height on base, husky, fox, raccoon, wolf,
+  ferret, toony bear / otter; still above it where the chin at the front is higher than the corner (short snouts):
+  realistic rabbit 9.1, realistic otter 7.6, realistic cat 6.4, realistic bear 5.7, realistic deer 3.8. Corner higher
+  than the front (a smile, settle 0): toony cat, deer, ferret, rabbit. Settle: realistic dragon 27.6, base 25.5, husky
+  23, wolf 18.2, fox / raccoon 14.9, bear 11.9; toony bear 11.8, dragon 11.5, base 10.6, husky 6.9.
+- **Markings** (`regions.ts`, in `buildRegions`): the union that folds slivers into a marking, and the difference before
+  it, are guarded: the clipping library threw "Infinite loop when passing sweep line over endpoints" on toony bear after
+  0c90c99. All slivers at once as before; if that throws, one at a time, leaving out the one that cannot be merged.
 
-**Full evaluation on ae7ddb9: `out/c/full3`** (log `out/c/full3.log`; 3.6 minutes). All 24 at the defaults:
-- tilt 31.9-45.4 (median 39.5); share facing up 0.42-0.52; the nose is the frontmost thing on all 24.
-- triangularity: deer 0.25, dragon 0.26 / 0.27, toony bear 0.29, realistic bear 0.33, otter 0.36, ferret 0.41,
-  raccoon 0.42 / 0.44, base 0.44, fox 0.44 / 0.46, husky 0.48, wolf 0.50, cat 0.53 / 0.54, rabbit 0.54 / 0.56.
-- nose area / (seen width x seen height): 0.95-1.32 (wolves 1.12 / 1.15, were 1.42 / 1.50; realistic fox 1.32 is
-  the highest). Target <= 1.35: met on all 24.
-- nose lead: **toony rabbit 1.3 (under 2)**, realistic rabbit 3.0, realistic dragon 3.2, toony cat 3.3, realistic cat
-  4.3, dragon / otter 4.7-4.8, others 5.5-9.7 (wolves 9.4 / 9.7, were 13.2 / 13.7).
-- lips off the line: p99 7.4-15.3, median 11.4 (target 12; over: toony cat 15.3, deer 13.2 / 13.9, realistic fox
-  12.5, toony bear 12.25); max 15.5-66.3, median 19.9 (target 25; over: **realistic otter 66.3**, toony cat 39.5,
-  bears 26.8 / 27.0, toony rabbit 26.6). Baseline: p99 10.5-39.8, max 17.4-177.
-- lipPuff=1 (`full3/puff1`): p99 10.6-18.3 (median 15.7); max over 25: toony cat 39.2, realistic bear 37.7, toony
-  base 26.6, realistic rabbit 25.0; lead >= 2 everywhere.
-- build 92-134 ms (baseline 99-147), mesh 21-34 ms (23-37).
-- Patterns (`full3/patdiff.txt`): auto-split pieces 78 -> 46 over all bases, but **more on four**: toony base 1 -> 2,
-  toony ferret 2 -> 3, realistic dragon 2 -> 3, realistic ferret 0 -> 1. New warnings: realistic cat "Muzzle top
-  (foam) 33% stretch", realistic rabbit "Muzzle top (foam) 38%", realistic dragon "Brow (fur) 18%" (was 16%) and
-  "Brow - front front (foam) 18%". "Lower jaw: max stretch" is up on 13 bases (e.g. 0.027 -> 0.086: the lower lip's
-  tuck): more than the 0.03 the brief allows without a reason. Worst stretch overall is down (e.g. 0.118 -> 0.095).
+## State (end of leg 5; the coordinator calls it leg 4 again, the first leg 4 was cut off)
+Commits on wip/v2-c: legs 1-3 up to ae7ddb9; leg 4: 9e11843, d43c5ca (presets), 0c90c99 (wedge blend); leg 5: 5c72237
+(markings guard), fcffc11 (mouth level to its corner; dragon philtrum 4 -> 8.5), 6451671 (dragon lipPuff 0.15 -> 0.1),
+then the last one: the lip puff test looks further round the lobe. Tree clean, dev server never started, no debug
+files in the checkout.
 
-**check.sh on ae7ddb9: clean** (`out/c/work/check_leg3.log`): tsc clean, lint 15 warnings 0 errors, build OK,
-**428 of 428 tests pass** (the two failures of leg 2, bear "Head top strip" and vision toony otter, are gone).
+**Presets as they are** (realistic values; toony = toonify): bear 64x40 shape 0.42 lipCurve 6 lipPuff 0.42; cat
+protrusion 9 shape 0.92 lipWidth 1.15; deer 52x28 shape 0.32 philtrum 6 lipCurve 5.5 lipPuff 0.38; dragon 34x17
+protrusion 3 shape 0.3 philtrum 8.5 lipCurve 3 lipPuff 0.1; ferret shape 0.62; fox 0.75; otter 0.48 lipWidth 1.15;
+rabbit protrusion 10 shape 1 philtrum 6 lipWidth 1.15. Keep lipWidth <= 1.15 on short muzzles (1.45 on the rabbit / 1.3
+on the toony cat made the line zigzag at its ends).
 
-**Looked at this leg** (clay, app mesh, all on ae7ddb9 unless said): realistic wolf side + three-quarter
-(`out/c/q13`, `out/c/q15`), and three of the four sheets of `out/c/full3/clay`:
-- `sheet_1.png` (toony base, bear, cat, deer, dragon, ferret): base and ferret a shield on the corner over two smooth
-  lobes (the ferret is close to the reference); bear broad and blunt; cat a small sharp triangle with a flat top over
-  two big lobes; **deer** a wide egg-shaped pad, too tall to read as "wide and low" (lower `noseHeight` / rounder
-  shape in the preset); **dragon** a wide low oval at the tip over a straight lip line (acceptable, could be smaller).
-- `sheet_2.png` (toony fox, husky, otter, rabbit, raccoon, wolf): shields capping the corner, a clear band from
-  above; otter a wide rounded triangle over broad lobes; rabbit a small triangle over two lobes with a deep centre.
-- `sheet_4.png` (realistic fox, husky, otter, rabbit, raccoon, wolf): fox, husky, raccoon, wolf good. **Realistic
-  otter: the 66 degree fold shows** as a crease on each front-side shoulder of the broad tip (three-quarter view,
-  right of the nose; dark streaks in the top view). Realistic rabbit: fine but the lip line has the narrow pinched
-  peak under the tiny nose. Realistic raccoon: the old faint radial streaks where the muzzle meets the face.
-**Not looked at yet: `full3/clay/sheet_3.png`** (realistic base, bear, cat, deer, dragon, ferret; nothing has changed
-shape since it was rendered) and `full3/curv`.
+**Full evaluation `out/c/full8` on fcffc11** (the only later change of shape is the dragon's lipPuff 0.15 -> 0.1):
+- all 24 build; tilt 32.7-46 (median 40); triangularity 0.33-0.56 (deer 0.35, dragon 0.33 / 0.34, bear 0.35 / 0.39,
+  otter 0.41, others 0.42-0.56); the nose is the frontmost thing on all 24, lead 2.8-9.7 (realistic dragon 2.8, toony
+  rabbit 3.2, realistic rabbit 3.3).
+- lips off the line: p99 7.0-14.4, median 9.5 (over 12: toony cat 14.4, deer 12.4 / 12.3); max 11.2-36.6, median 18.2
+  (over 25: toony cat 36.6, the old crease where the muzzle meets the face; toony ferret 25.3). Baseline p99
+  10.5-39.8, max 17.4-177. The realistic otter's fold is gone (66.3 -> 23.4).
+- build 89-152 ms (baseline 99-147), mesh 20-40 ms (23-37): medians 96.5 / 22 against 107 / 26.5.
+- sweep, 8 key bases: 439 builds: 27 FAIL, 63 WARN (baseline 13 FAIL, 292 WARN of 424): nose area ratio 16; lip line crosses itself 10; frontmost not nose 1.
+  By slider: frontmost not nose / muzzleLength x1; lip line crosses itself / muzzleHeight x1; lip line crosses itself / muzzleLength x2; lip line crosses itself / muzzleVertical x4; lip line crosses itself / noseWidth x3; nose area ratio / muzzleHeight x2; nose area ratio / muzzleSlope x6; nose area ratio / muzzleTaper x2; nose area ratio / muzzleVertical x2; nose area ratio / muzzleWidth x4. Same three kinds as in leg 3 (see "Sweep" below); not worked on in legs 4-5.
+- patterns (`full8/patdiff.txt`): auto-split pieces 78 -> 60 over all bases (52 before the mouth was levelled), but
+  **more than the baseline on six**: toony base 1->2, toony bear 2->4, toony ferret 2->3, toony fox 1->2, realistic
+  base 0->1, realistic ferret 0->2. It is nearly always the fur "Muzzle side" piece (the lobe): it needs 12-13% of
+  stretch and is split into upper / lower (after the split 0.06-0.11); on realistic ferret also "Back of head" (0.3 mm of
+  settle flipped it: these counts sit on the 12% threshold and flip on tiny changes). New warnings: realistic cat /
+  rabbit "Muzzle top (foam)" 41% / 36%, realistic dragon "Brow (fur)" 17% (was 16%). "Lower jaw: max stretch" is up on
+  12 bases (the tuck under the line).
 
-**Slider sweep (8 key bases, in `full3/sweep/sweep.txt`): 25 FAIL, 62 WARN of 440** (leg 2: 230 FAIL; baseline 13
-FAIL, 292 WARN of 424). Three kinds:
-1. *Nose area ratio 1.41-1.72* (13 lines): muzzleSlope=25 (ferret 1.65, wolf 1.63, base 1.72, realistic wolf 1.67,
-   bear 1.59), muzzleWidth=60 (wolf 1.61, base 1.61, realistic wolf 1.62, bear 1.50), muzzleTaper=0.3 (wolf 1.41,
-   realistic wolf 1.48), muzzleHeight=180 (ferret 1.51, base 1.45), and ferret muzzleVertical=30 (1.47). Looked at
-   (`out/c/work/y_sheet.png`: wolf muzzleSlope=25, wolf muzzleWidth=60, ferret muzzleHeight=180; front, 3/4, side,
-   top): each is one clean shield-shaped pad round the pole, on the corner, no horns. The rule compares the nose's
-   true area with the box of its outline seen along its mean normal, and that grows when (a) the tip is upturned
-   (muzzleSlope=25 raises the tip: the corner between bridge and front is acute, about 77 degrees, and the nose folds
-   over it: it shows nearly full size from the front and from above), (b) the rim sits on steep flanks (narrow tip):
-   the pad's wall there is a cut parallel to the nose's axis, as long as thickness / cos(angle between flank and
-   axis). So these are explained, not broken; to bring them under 1.4 anyway see "Left to do" 4.
-2. *The lip line crosses itself* (11 lines; the baseline had 9 of this kind): muzzleVertical=-110 (ferret, cat, base,
-   rabbit: off-line max 179-180), muzzleVertical=30 (ferret, cat, rabbit, bear), muzzleLength=0 (cat, dragon, rabbit,
-   bear). Picture of ferret muzzleVertical=30: `out/c/work/x_sheet.png` row 2 (the line loops under the nose).
-3. *toony cat muzzleLength=0*: the frontmost point is not on the nose (lead -2.2); the baseline failed this too.
-Fixed this leg: all of noseProtrusion=35, noseWidth=20 / 120, noseHeight=90, muzzleTipRound=0, toony base
-muzzleLength=0.
+**check.sh on 6451671** (`work/check_leg5.log`): tsc clean, lint 15 warnings 0 errors, build OK, tests 426 of 428:
+(1) mouthLip "lip puff raises the upper lip pads": it looked for the pad within 0.24 rad of the lobe's bottom at the
+lobe's z; the lobes hang lower now and the crest is further round: the test scans 0.6 rad now (the only existing test
+changed so far); (2) baseStyle "fits the wearer and flattens cleanly": a timeout while the machine was busy; both
+files pass alone (57 of 57, `work/l5_tests.log`). The full suite has not been rerun after the test change.
+
+**Looked at after the mouth was levelled** (clay, app mesh): `out/c/q16/clay/sheet_1.png` (the 8 key bases),
+`out/c/full8/clay/sheet_3.png` (realistic base, bear, cat, deer, dragon, ferret), `out/c/l5b/sheet_1.png` (both
+dragons at lipPuff 0.25, toony bear, toony husky). What they show:
+- toony base, bear, husky, wolf, ferret: a shield on the corner over two tall smooth lobes, the line level out to its
+  ends, no hooks: close to the fursuit reference. Toony cat: a small sharp triangle over two big lobes, the line rises
+  to the corners. Toony dragon: a small tip, a clean level line.
+- realistic wolf, base, ferret: nose on the corner, a long philtrum groove between two pads, the line low and level:
+  reads like the ferret photo. On the realistic base the two pads under the nose are quite marked (a Y of shading under
+  the nose); fine, but lipPuff 0.4 on the realistic set would be calmer.
+- realistic bear: small down-hooks left at the ends of its short mouth (5.7 mm in 4 mm of length); realistic cat: the
+  line droops to the corners at the far ends (6.4), reads as a cat. Realistic deer: wide low nose, level line.
+- realistic dragon: the boxy front shows two square pads with a groove between them (it did at lipPuff 0.15 and 0.25):
+  set to 0.1 afterwards, **not looked at since**.
+- `out/c/full8/clay/sheet_4.png` (looked at last): realistic fox, husky, raccoon, wolf good: shield on the corner, a
+  philtrum groove between two pads, the line low and level out to its ends. **Realistic otter: down-hooks at both ends
+  of the mouth** (the line drops 7.6 mm to the corner within 6 mm of length; shows in front, three-quarter and side
+  view), the same thing as the realistic bear's, only clearer. Realistic rabbit: a busy wavy line (narrow pinched peak
+  under the tiny nose, deep lobes, a crest at x about 45, then down to the corners by 9 mm).
+**Not looked at after the mouth was levelled**: `full8/clay/sheet_2.png` (toony fox, otter, rabbit, raccoon; settle
+0-3.4; toony husky and wolf were seen elsewhere), toony deer (settle 0), `full8/curv`, `full8/puff1`. The app has
+never been started.
+
+**Found at the very end of leg 5, not fixed: Lip puff is dead on short snouts.** The pad's height `amp` is cut as a
+whole so the pads keep 2.5 mm behind the nose's front (`amp = min(amp, (zFront - 2.5 - zPad) / 0.6)` near the end of
+`buildLip`; leg 4 added the whisker pad bump to `zPad`). `work/dbg7_puff0.5.txt` / `dbg7_puff1.txt` (amp at lipPuff 0.5
+-> 1): **toony rabbit 0 -> 0** (no lip pad at all: its lobes are the whisker pads only), toony cat 4.0 -> 4.0,
+realistic rabbit 3.3 -> 3.3, deer 6.0 -> 6.0 / 6.1, realistic cat 6.0 -> 6.3, ferret 6.0 -> 7.0 / 6.8, otter -> 7.2 /
+8.5, toony raccoon -> 8.6, dragon -> 9.8 / 8.1; full (12) only on base, bear, husky, wolf, realistic fox. The reviewers
+step Lip puff 0 -> 1 and expect the lobes to get plumper all the way.
 
 ## Left to do, in order
-1. **Look at the last six bases** (`full3/clay/sheet_3.png`; then `full3/curv`) and fix what shows at the defaults.
-   Known:
-   - realistic otter: a 66 degree fold between column neighbours at row j=39, i=141 / 57, pos (+-42.6, -38.1, 174.7),
-     23.6 mm above the lip line, lip displacement only 0.57 there (`work/dbg5_otter.txt`): not the lips. It is on the
-     front-side shoulders of the broad tip (muzzle 150 wide, rake 0.39): suspect the cone of the snout front meeting
-     the tip's rounding, or the whisker pad. Render `WHO=realistic:otter SHADE=curv MESH=fine`, try `lipPuff 0`.
-   - toony rabbit: nose lead 1.3 mm (find what comes that close: `_dbg5` shows its worst pairs at x = +-25, 18 mm
-     above the line, in the whisker pads). More `noseProtrusion` for rabbit and cat is the likely answer (their pads
-     are also capped by the small lead).
-   - wolves, three-quarter view: faint short streaks on the snout front just under the nose's lower side edge
-     (`out/c/q15/clay/realistic_wolf_q34.png` around x 250-270, y 262); they were there before the pad too.
-   - old: toony cat 39.5 (crease where the muzzle meets the face, z about 143, x about +-50), bears 27 (a row crease
-     at the end of the short mouth), toony ferret 24.5.
-2. **Presets + `toonify`** per species (the heart of this attempt): nose shape / tilt / size / protrusion and mouth
-   values so each base looks right as it loads. Known wishes: bear and deer wider at the top than now reads (0.25-
-   0.33), dragon a small snout tip only, realistic rabbit a clearer "Y", wolves' upper lip a little flat, cat and
-   rabbit more protrusion. `toonify` still multiplies noseWidth / noseHeight by 1.12 and leaves noseShape alone.
-3. **Patterns**: the four bases with one more auto-split piece than the baseline (toony base, toony ferret, realistic
-   dragon, realistic ferret), the new foam warnings ("Muzzle top" on realistic cat / rabbit: the foam panel over
-   the nose corner, see `regions.ts`), and "Lower jaw" stretch up by 0.04-0.06 (the tuck under the lip line: make it
-   shallower or say why).
-4. **Sweep to 0 FAIL or explained** (rerun: `SWEEP=1 OUT=... npx vitest run tests/_clay.test.ts`, 2.3 minutes):
-   - area ratio: ideas, cheapest first: thin the rim more where the snout falls away fast at the rim (raise the
-     crown with `q W`, which `placeNose` already has: `q W` is 0 .. 0.24 at the defaults, 0.4 on narrow tips); let the
-     tilt follow an upturned snout less (for muzzleSlope > 0 the measured tilt reaches 55); otherwise keep the
-     explanation above.
-   - the crossing lip line at muzzleVertical=-110 / 30 and muzzleLength=0 (`buildLip`: the front curve's peak under
-     the nose, or the side trace near the corner; start from the ferret muzzleVertical=30 picture);
-   - toony cat muzzleLength=0 (pole off the nose).
-   - Then the mouth sliders' extremes and lip puff 1 (bear 37.7, toony cat 39.2 at lipPuff=1).
-5. **The app** (port 5203; never started so far): Fur colours zoomed Front / three-quarter / Side / Top, Fluffy fur,
-   at least Toony Ferret, Wolf, Cat, Rabbit, Dragon and Realistic Wolf, one base with a moving jaw.
-6. **Tests for the new behaviour** (none written yet): nose is a rounded triangle (triangularity by `noseShape`), on
-   the top-front edge (tilt, share facing up), outline matches the bulge and encloses the pole, the bare snout's
-   frontmost point under the nose on all 24, the nose is a pad (area ratio <= 1.35, lead) and no wider than the tip
-   carries, lips smooth, slider extremes valid, `headRowV` monotone from 0 to 1 and finer at the front. **README**
-   (Tilt slider, nose on the top-front edge, Protrusion levels off on a small nose).
-7. Final `eval.sh` (full) and `check.sh` on the last commit; stop the dev server; no `tests/_*` committed.
+1. **Lip puff alive everywhere** (design, not started): drop the global cut of `amp` and limit the pad per point
+   instead, where the lip and the whisker pad are added (`featured`, which has the hull point `q`, the bump and the lip
+   displacement): for `lip > 0`, `b = softpos(zFront - 2.5 - q.z - bump)` (`softpos(v) = 0.5 (v + sqrt(v^2 + 0.25))`),
+   `lip = lip / (1 + (lip / b)^4)^(1/4)`: slope 1 at 0, levels off at `b`, smooth in both, so the pad flattens only
+   where it would pass the plane 2.5 mm behind the nose's front and keeps growing below and beside the nose. It is on
+   the safe side (the displacement runs along the normal, whose z part is <= 1). The crease depth `0.7 + 0.07 amp`
+   then follows the uncut amp. Check: lead >= 2 on all 24 at lipPuff 0.5 and 1, toony rabbit / cat visibly plumper
+   from 0 to 1, off-line p99 / max at lipPuff 1 (`eval.sh` puff1), `tests/mouthLip.test.ts`. Then a full evaluation.
+2. **Look at every sheet after that** (all four of the new `clay`, plus `curv` and `puff1`): the six criteria need
+   every base seen after the last change of shape. **Hooks at the mouth corners of the realistic otter (7.6 mm) and
+   the realistic bear (5.7 mm)**: their corner is 4-6 mm behind the front curve and lower than the chin lets the line
+   settle. Idea: where the settle is cut short by the room, take the rest out of the outer arm of the curve: lower
+   `yJoin` from `ySplit - 0.3 D` toward the lobes' bottom `ySplit - D` by the height that is left over (keep at least
+   0.1 D of rise so it still reads as a 3), in `buildLip` and wherever 0.3 D / 0.35 D appear in `lipLineAt`. The
+   realistic rabbit (9.1) and cat (6.4) have longer sides and read fine. Other wishes: realistic dragon's square pads, realistic set lipPuff 0.4 with toonify scaling it up for Toony
+   (`lipPuff: min(1, 1.25 p.lipPuff)`) if the pads look too marked, wolves' faint streaks under the nose's lower side
+   edge in the three-quarter view, toony cat's old crease where the muzzle meets the face (36.6).
+3. **The app** (port 5203): `tools/wt.sh serve <checkout> 5203`; Fur colours zoomed Front / three-quarter / Side / Top,
+   Fluffy fur, Toony Ferret, Wolf, Cat, Rabbit, Dragon and Realistic Wolf; one base with the moving jaw on and the
+   mouth open (`OPEN=25`, last argument `jaw`): no stretched triangles across the lip line, no gap between the upper
+   lip and the mouth lining (the line is 10-25 mm lower at the front now: the lower jaw is thinner there). Step Lip
+   puff, nose width / height / protrusion in the app or by numbers. Stop the server.
+4. **Sliders**: `eval.sh <checkout> <out> sweepall` once (8 minutes); fix what throws or breaks near a default, explain
+   the far extremes (see "Sweep" below).
+5. **Patterns**: the six bases with more auto-split pieces (the "Muzzle side" fur piece over the lobe). Ideas: less pad
+   height where the lobe is tall (`amp` scaled by something like `min(1, 30 / rFront)`), or lipPuff 0.4 on the
+   realistic set; the tuck under the line shallower ("Lower jaw" stretch); "Muzzle top (foam)" on realistic cat /
+   rabbit (the foam panel over the nose corner, `regions.ts`).
+6. **Tests for the new behaviour** (none written yet): the nose is a rounded triangle (triangularity by `noseShape`),
+   on the top-front edge (tilt, share facing up), outline on the bulge and round the pole, the bare snout's frontmost
+   point under the nose on all 24, a pad (area ratio <= 1.35, lead >= 2) no wider than the tip carries, the lips smooth,
+   the mouth level to its corner (`lipSettle`; `yJoin - yCorner <= 2.5` where the chin leaves room), Lip puff alive from
+   0 to 1, slider extremes valid, `headRowV` monotone from 0 to 1 and finer at the front, a marking whose sliver cannot
+   be merged does not throw. **README**: Tilt slider, nose on the top-front edge, Protrusion levels off on a small
+   nose, the philtrum lengthens by itself so the mouth runs level to its corner.
+7. Final `eval.sh` (full) and `check.sh` on the last commit; dev server stopped; no `tests/_*` committed.
+
+## Sweep (8 key bases), the three kinds of FAIL (from leg 3; still the same in `full8/sweep/sweep.txt`)
+1. *Nose area ratio 1.41-1.72*: muzzleSlope=25, muzzleWidth=60, muzzleTaper=0.3, muzzleHeight=180, ferret
+   muzzleVertical=30. Looked at in leg 3 (`out/c/work/y_sheet.png`): each is one clean shield-shaped pad round the
+   pole, on the corner, no horns. The rule compares the nose's true area with the box of its outline seen along its
+   mean normal; that grows when the tip is upturned (the nose folds over an acute corner) or the rim sits on steep
+   flanks (the pad's wall there is a cut parallel to the nose's axis). Explained, not broken. To bring them under 1.4
+   anyway: thin the rim more where the snout falls away fast (`q W` in `placeNose`), or let the tilt follow an
+   upturned snout less.
+2. *The lip line crosses itself*: muzzleVertical=-110 / 30 and muzzleLength=0 on short snouts (the baseline had 9 of
+   this kind). Picture of ferret muzzleVertical=30: `out/c/work/x_sheet.png` row 2 (the line loops under the nose).
+   Start in `buildLip`: the front curve's peak under the nose, or the side trace near the corner.
+3. *toony cat muzzleLength=0*: the frontmost point is not on the nose; the baseline failed this too.
 
 ## Tried and dropped
 - Lip crease as a separate groove `(1 - (s/w)^2)^3` above the line, w = 3.5 / 4.5 / 5.5 mm: its wall has a ledge
@@ -192,6 +230,11 @@ muzzleLength=0.
   near its top end, so it became a bulb (D / H about 1.2, lead 13 mm, area ratio 1.5). Replaced by the pad limit.
 - Thinking about shearing the dome toward the corner: it would overhang the bridge (a second lump in a z-slice).
 - NOSE_CROWN 0.3: a slab with rounded edges; 0.6 reads as a cushion and has less wall (area ratio -0.05 .. -0.1).
+- Inside blend of the boxy snout as `-(qx qy) / hypot(qx, qy)` (9e11843): smooth, but it changes the shoulders of the tip
+  everywhere, not only on the diagonal (the default base's fur "Cheek" got auto-split, tests/earStyles failed).
+- Philtrum settle capped at 0.3 of the room and allowed to squeeze the lip curve: the realistic cat's curve fell from 8
+  to 3.4 (its chin at the front is higher than its mouth corner). Now the curve and the chin come first.
+- Dragon lipPuff 0.25: the realistic dragon's boxy front shows two square pads; 0.1 now.
 
 ## Lessons
 - `tsc`: use `npx tsc -p tsconfig.app.json --noEmit` (plain `tsc -p .` checks nothing).
@@ -216,27 +259,11 @@ muzzleLength=0.
   nose's rim (`PARAMSETS='[{"muzzleWidth":60},{"muzzleSlope":25}]'` runs several settings).
 - `frontLocate` gives hull parameters (it marches the field); `sideLocate` uses the displaced surface.
 - `lipPuff = 0` switches the whole lip displacement off (`lipShape = null`): handy to tell lip problems from snout ones.
-
-## Leg 4, interim (to be folded into State at the end of the leg)
-- 9e11843: boxy snout cross-section, inside blend `-(qx qy)/hypot(qx, qy)` instead of `min(max(qx, qy), 0)`: the realistic
-  otter's 66 degree fold is gone (off-line max 66.3 -> 20.9). Cause: the diagonal crease of the rounded-box distance
-  inside the corner, carried onto the front shoulders by the tip rounding (rTip 30 > corner radius 20), then opened
-  up by the 4-5 mm of whisker pad + lip displacement along normals that jump across it.
-- d43c5ca: presets (bear 64x40 shape 0.42 lipCurve 6 lipPuff 0.42; cat protrusion 9 shape 0.92 lipWidth 1.15; deer
-  52x28 shape 0.32 philtrum 6 lipCurve 5.5 lipPuff 0.38; dragon 34x17 protrusion 3 shape 0.3; ferret shape 0.62; fox
-  0.75; otter 0.48 lipWidth 1.15; rabbit protrusion 10 shape 1 philtrum 6 lipWidth 1.15) and the lip pad cap now
-  counts the whisker pad bump (toony rabbit lead 1.3 -> 3.2). lipWidth 1.45 on the rabbit / 1.3 on the toony cat
-  made the lip line zigzag at its ends (out/c/full4/clay/sheet_2.png): keep lipWidth <= 1.15 on short muzzles.
-- Evidence: out/c/full4 (before the lipWidth / cap fix), out/c/l4r1/sheet_1.png (rabbits, cats, toony otter after).
-- 0c90c99 (after the notes above were written, before the cut-off): the inside blend of the boxy snout is now a smooth
-  max confined to a wedge round the diagonal (`kb = 0.25 (|qx| + |qy|)`), because the blend of 9e11843 changed the
-  shoulders everywhere and the default base's fur "Cheek" piece got auto-split (tests/earStyles "puts the ear pile on
-  the ear pieces" looks the piece up by that name and failed on d43c5ca; it passes on 0c90c99).
-  But 0c90c99 made **toony bear throw** in `buildRegions` ("Infinite loop when passing sweep line over endpoints",
-  the clipping library, in the union that folds slivers into a marking): `full6` has no clay metrics because of it.
-- Leg 5 (this one), commit after 0c90c99: `regions.ts` guards that union and the difference before it (try all the
-  slivers at once as before; if that throws, one at a time, leaving out the one that cannot be merged). All 24 build.
-  **Full evaluation `out/c/full7`**: tilt 32.7-46 (median 40), tri 0.33-0.56, lead 2.8-9.7, off-line p99 7.8-14.4
-  (median 11.2), off-line max 15.7-36.6 (median 18.3), sweep 27 FAIL / 61 WARN of 439, auto-split 78 -> 52 with more
-  on toony base 1->2, toony ferret 2->3, realistic ferret 0->1, realistic rabbit 0->2; new warnings realistic cat /
-  rabbit "Muzzle top (foam)" 41% / 36%, realistic dragon "Brow (fur)" 17% (was 16%).
+- `eval.sh`'s clay step stops at the first base that throws, and then `metrics.txt` is empty: look at the head of the
+  log (`grep -n "failed\|Error" fullN.log`) before reading numbers. The pattern step skips a base that throws (the
+  total of the baseline then reads 74 instead of 78).
+- The auto-split counts sit on a threshold (a fur piece is split when it needs more than 12% of stretch): tiny changes
+  flip single bases, so compare the total and which piece is split, not single counts.
+- A test that points at the `it.each` line with no assertion is a timeout (the machine is shared): rerun that file alone.
+- `_dbg7` (in `out/c/work/`): one line per base: settle, lip curve, ySplit, yJoin, yCorner, how far the line's front
+  sits above the corner, the side's length, xLobe, xJoin, `amp`, `rFront` (`PARAMS='{"lipPuff":1}'` for one setting).

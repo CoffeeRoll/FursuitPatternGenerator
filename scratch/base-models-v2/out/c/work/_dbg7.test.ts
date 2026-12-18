@@ -16,7 +16,7 @@ it('lip line against the mouth corner', () => {
       const L = m.lipShape
       if (!L) continue
       const f = (v: number) => v.toFixed(1).padStart(6)
-      lines.push(`${(style + ':' + pr.id).padEnd(17)}${f(m.lipSettle)}${f(L.drop)}${f(L.ySplit)}${f(L.yJoin)}${f(L.yCorner)}   ${f(L.yJoin - L.yCorner)}   ${f(L.zJoin - L.zCorner)}${f(L.xLobe)}${f(L.xJoin)}   ${f(params.philtrumLength)}${f(params.lipCurve)}`)
+      lines.push(`${(style + ':' + pr.id).padEnd(17)}${f(m.lipSettle)}${f(L.drop)}${f(L.ySplit)}${f(L.yJoin)}${f(L.yCorner)}   ${f(L.yJoin - L.yCorner)}   ${f(L.zJoin - L.zCorner)}${f(L.xLobe)}${f(L.xJoin)}   ${f(params.philtrumLength)}${f(params.lipCurve)} amp${f(L.amp)} rFront${f(L.rFront)}`)
     }
   }
   writeFileSync(process.env.OUT!, lines.join('\n') + '\n')
