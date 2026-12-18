@@ -1,870 +1,491 @@
-864 builds: 37 FAIL, 827 WARN
-FAIL toony:ferret {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 14.8 mm on 6959 vertices; nose area 3487 mm2 does not fit its outline 44.3 x 54.6 (ratio 1.44); lip off-line dihedral max 42.01 deg
-FAIL toony:ferret {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 5292 vertices; nose area 2227 mm2 does not fit its outline 41.9 x 33.6 (ratio 1.58); lip off-line dihedral max 35.89 deg
-FAIL toony:ferret {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 5087 vertices; nose area 2031 mm2 does not fit its outline 41.9 x 33.7 (ratio 1.44); lip off-line dihedral max 38.63 deg
-FAIL toony:ferret {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 7.5 mm on 4075 vertices; nose area 1474 mm2 does not fit its outline 29.9 x 33.6 (ratio 1.47)
-FAIL toony:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 20.8 mm on 7729 vertices; nose area 6371 mm2 does not fit its outline 64.5 x 70.4 (ratio 1.40)
-FAIL toony:wolf {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 14.9 mm on 6463 vertices; nose area 4284 mm2 does not fit its outline 61.8 x 44.8 (ratio 1.55)
-FAIL toony:wolf {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4733 vertices; nose area 2196 mm2 does not fit its outline 32.2 x 44.8 (ratio 1.52)
-FAIL toony:cat {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 9.6 mm on 4259 vertices; nose area 1518 mm2 does not fit its outline 38.1 x 26.9 (ratio 1.48); lip off-line dihedral max 35.39 deg
-FAIL toony:base {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 22.4 mm on 8580 vertices; nose area 7391 mm2 does not fit its outline 72.9 x 70.3 (ratio 1.44); lip off-line dihedral max 43.3 deg
-FAIL toony:base {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 14.3 mm on 6764 vertices; nose area 4120 mm2 does not fit its outline 65 x 42.6 (ratio 1.49)
-FAIL toony:base {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4853 vertices; nose area 2095 mm2 does not fit its outline 32.6 x 42.6 (ratio 1.51)
-FAIL toony:dragon {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 21.8 mm on 7829 vertices; nose area 7765 mm2 does not fit its outline 68.7 x 70.5 (ratio 1.60)
-FAIL toony:dragon {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 3821 vertices; nose area 1423 mm2 does not fit its outline 44.8 x 22.4 (ratio 1.42)
-FAIL toony:dragon {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 21.8 mm on 6731 vertices; nose area 9260 mm2 does not fit its outline 68.6 x 90.3 (ratio 1.49)
-FAIL toony:dragon {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 8.1 mm on 3728 vertices; nose area 1433 mm2 does not fit its outline 44.8 x 22.4 (ratio 1.43)
-FAIL realistic:wolf {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 13.5 mm on 5483 vertices; nose area 3665 mm2 does not fit its outline 59.2 x 40 (ratio 1.55)
-FAIL realistic:wolf {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 3914 vertices; nose area 1880 mm2 does not fit its outline 30.9 x 40 (ratio 1.52)
-FAIL realistic:rabbit {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 7.5 mm on 3057 vertices; nose area 742 mm2 does not fit its outline 26 x 20 (ratio 1.43)
-FAIL realistic:bear {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 22.3 mm on 8815 vertices; nose area 9656 mm2 does not fit its outline 83.2 x 79.7 (ratio 1.46); lip off-line dihedral max 40.56 deg
-FAIL realistic:bear {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 14.1 mm on 6215 vertices; nose area 3749 mm2 does not fit its outline 62 x 42 (ratio 1.44)
-FAIL realistic:bear {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 8.6 mm on 4048 vertices; nose area 2032 mm2 does not fit its outline 38.4 x 37.3 (ratio 1.42)
-FAIL realistic:bear {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 4.2 mm on 2942 vertices; nose outline corner of 83 deg (cusp); nose area 798 mm2 does not fit its outline 62 x 8.9 (ratio 1.45)
-FAIL realistic:bear {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 14.0 mm on 6021 vertices; nose area 3773 mm2 does not fit its outline 62 x 42.2 (ratio 1.44)
-FAIL realistic:bear {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4768 vertices; nose area 2271 mm2 does not fit its outline 36.4 x 41.9 (ratio 1.49)
-FAIL toony:rabbit {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 3695 vertices; nose area 985 mm2 does not fit its outline 29.1 x 22.4 (ratio 1.51)
-FAIL realistic:cat {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 8.7 mm on 3636 vertices; nose area 1200 mm2 does not fit its outline 34 x 24 (ratio 1.47)
+864 builds: 37 FAIL, 448 WARN
+FAIL toony:ferret {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: nose area 3487 mm2 does not fit its outline 44.3 x 54.6 (ratio 1.44); lip off-line dihedral max 42.01 deg
+FAIL toony:ferret {"noseShape":0,"noseProtrusion":35}: nose area 2227 mm2 does not fit its outline 41.9 x 33.6 (ratio 1.58); lip off-line dihedral max 35.89 deg
+FAIL toony:ferret {"muzzleTipRound":0,"noseProtrusion":35}: nose area 2031 mm2 does not fit its outline 41.9 x 33.7 (ratio 1.44); lip off-line dihedral max 38.63 deg
+FAIL toony:ferret {"muzzleWidth":60,"noseShape":0}: nose area 1474 mm2 does not fit its outline 29.9 x 33.6 (ratio 1.47)
+FAIL toony:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: nose area 6371 mm2 does not fit its outline 64.5 x 70.4 (ratio 1.40)
+FAIL toony:wolf {"noseShape":0,"noseProtrusion":35}: nose area 4284 mm2 does not fit its outline 61.8 x 44.8 (ratio 1.55)
+FAIL toony:wolf {"muzzleWidth":60,"noseShape":0}: nose area 2196 mm2 does not fit its outline 32.2 x 44.8 (ratio 1.52)
+FAIL toony:cat {"noseShape":0,"noseProtrusion":35}: nose area 1518 mm2 does not fit its outline 38.1 x 26.9 (ratio 1.48); lip off-line dihedral max 35.39 deg
+FAIL toony:base {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: nose area 7391 mm2 does not fit its outline 72.9 x 70.3 (ratio 1.44); lip off-line dihedral max 43.3 deg
+FAIL toony:base {"noseShape":0,"noseProtrusion":35}: nose area 4120 mm2 does not fit its outline 65 x 42.6 (ratio 1.49)
+FAIL toony:base {"muzzleWidth":60,"noseShape":0}: nose area 2095 mm2 does not fit its outline 32.6 x 42.6 (ratio 1.51)
+FAIL toony:dragon {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: nose area 7765 mm2 does not fit its outline 68.7 x 70.5 (ratio 1.60)
+FAIL toony:dragon {"noseShape":0,"noseProtrusion":35}: nose area 1423 mm2 does not fit its outline 44.8 x 22.4 (ratio 1.42)
+FAIL toony:dragon {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: nose area 9260 mm2 does not fit its outline 68.6 x 90.3 (ratio 1.49)
+FAIL toony:dragon {"muzzleTipRound":0,"noseProtrusion":35}: nose area 1433 mm2 does not fit its outline 44.8 x 22.4 (ratio 1.43)
+FAIL realistic:wolf {"noseShape":0,"noseProtrusion":35}: nose area 3665 mm2 does not fit its outline 59.2 x 40 (ratio 1.55)
+FAIL realistic:wolf {"muzzleWidth":60,"noseShape":0}: nose area 1880 mm2 does not fit its outline 30.9 x 40 (ratio 1.52)
+FAIL realistic:rabbit {"noseShape":0,"noseProtrusion":35}: nose area 742 mm2 does not fit its outline 26 x 20 (ratio 1.43)
+FAIL realistic:bear {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: nose area 9656 mm2 does not fit its outline 83.2 x 79.7 (ratio 1.46); lip off-line dihedral max 40.56 deg
+FAIL realistic:bear {"noseShape":0,"noseProtrusion":35}: nose area 3749 mm2 does not fit its outline 62 x 42 (ratio 1.44)
+FAIL realistic:bear {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: nose area 2032 mm2 does not fit its outline 38.4 x 37.3 (ratio 1.42)
+FAIL realistic:bear {"muzzleLength":0,"nosePosition":1}: nose outline corner of 83 deg (cusp); nose area 798 mm2 does not fit its outline 62 x 8.9 (ratio 1.45)
+FAIL realistic:bear {"muzzleTipRound":0,"noseProtrusion":35}: nose area 3773 mm2 does not fit its outline 62 x 42.2 (ratio 1.44)
+FAIL realistic:bear {"muzzleWidth":60,"noseShape":0}: nose area 2271 mm2 does not fit its outline 36.4 x 41.9 (ratio 1.49)
+FAIL toony:rabbit {"noseShape":0,"noseProtrusion":35}: nose area 985 mm2 does not fit its outline 29.1 x 22.4 (ratio 1.51)
+FAIL realistic:cat {"noseShape":0,"noseProtrusion":35}: nose area 1200 mm2 does not fit its outline 34 x 24 (ratio 1.47)
 FAIL realistic:cat {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: threw: Infinite loop when passing sweep line over endpoints (queue size too big).
-FAIL toony:fox {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 15.4 mm on 6783 vertices; nose area 3699 mm2 does not fit its outline 46.4 x 54.9 (ratio 1.45)
-FAIL toony:fox {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4094 vertices; nose area 2188 mm2 does not fit its outline 43.4 x 34.6 (ratio 1.46)
-FAIL toony:fox {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 6257 vertices; nose area 4035 mm2 does not fit its outline 46.6 x 61.2 (ratio 1.41); lip off-line dihedral max 40.28 deg
-FAIL toony:fox {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 5034 vertices; nose area 2333 mm2 does not fit its outline 43.5 x 33.6 (ratio 1.60)
-FAIL toony:fox {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 4829 vertices; nose area 2096 mm2 does not fit its outline 43.5 x 33.7 (ratio 1.43)
-FAIL toony:fox {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4032 vertices; nose area 1483 mm2 does not fit its outline 27.4 x 33.6 (ratio 1.61)
-FAIL toony:otter {"noseShape":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 5538 vertices; nose area 2783 mm2 does not fit its outline 58.2 x 33.6 (ratio 1.42)
-FAIL toony:otter {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2443 vertices; nose outline corner of 81 deg (cusp); nose area 725 mm2 does not fit its outline 58.2 x 8.4 (ratio 1.48); lip off-line dihedral max 179.81 deg
-FAIL toony:otter {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 11.5 mm on 5314 vertices; nose area 2757 mm2 does not fit its outline 58.2 x 33.8 (ratio 1.40)
-FAIL toony:otter {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4488 vertices; nose area 1837 mm2 does not fit its outline 36.8 x 33.6 (ratio 1.49); lip off-line dihedral max 39.46 deg
-WARN toony:ferret (unchanged): bare bulge outside the paint: 7.5 mm on 3910 vertices
-WARN toony:ferret {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 5205 vertices; lip off-line dihedral max 35.6 deg
-WARN toony:ferret {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2179 vertices
-WARN toony:ferret {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2495 vertices; nose outline corner of 92 deg (cusp)
-WARN toony:ferret {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3388 vertices; nose outline corner of 58 deg (cusp)
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3622 vertices; lip off-line dihedral max 44.02 deg
-WARN toony:ferret {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2179 vertices
-WARN toony:ferret {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1244 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN toony:ferret {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2764 vertices; lip off-line dihedral max 42.84 deg
-WARN toony:ferret {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 10.4 mm on 4093 vertices; lip off-line dihedral max 37.82 deg
-WARN toony:ferret {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2310 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN toony:ferret {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 4235 vertices; lip off-line dihedral max 39.56 deg
-WARN toony:ferret {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 7.5 mm on 3429 vertices; lip off-line dihedral max 35.55 deg
-WARN toony:ferret {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 7.5 mm on 2863 vertices; nose outline corner of 77 deg (cusp)
-WARN toony:ferret {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 7.5 mm on 3593 vertices
-WARN toony:ferret {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 7.5 mm on 4076 vertices
-WARN toony:ferret {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 4897 vertices; nose outline corner of 92 deg (cusp); lip off-line dihedral max 35.68 deg
-WARN toony:ferret {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 5952 vertices; lip off-line dihedral max 36.71 deg
-WARN toony:ferret {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2173 vertices; nose outline corner of 92 deg (cusp)
-WARN toony:ferret {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2370 vertices; nose outline corner of 79 deg (cusp)
-WARN toony:ferret {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3292 vertices; nose outline corner of 39 deg (cusp); lip off-line dihedral max 36.05 deg
-WARN toony:ferret {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 4722 vertices; lip off-line dihedral max 35.88 deg
-WARN toony:ferret {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2023 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 7.5 mm on 4691 vertices; lip off-line dihedral max 179.91 deg
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 7.5 mm on 3726 vertices; nose outline corner of 98 deg (cusp)
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 7.5 mm on 3097 vertices; lip off-line dihedral max 179.99 deg
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 7.5 mm on 4122 vertices; lip off-line dihedral max 36.71 deg
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 7.3 mm on 3471 vertices; nose outline corner of 86 deg (cusp); lip off-line dihedral max 36.16 deg
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 14.8 mm on 5263 vertices; lip off-line dihedral max 47.2 deg
-WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 7.3 mm on 3471 vertices; nose outline corner of 86 deg (cusp); lip off-line dihedral max 36.16 deg
-WARN toony:ferret {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 7.5 mm on 4329 vertices; lip off-line dihedral max 38 deg
-WARN toony:ferret {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 7.5 mm on 4329 vertices; lip off-line dihedral max 38 deg
-WARN toony:ferret {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 7.5 mm on 3967 vertices
-WARN toony:ferret {"lipPuff":0}: bare bulge outside the paint: 7.5 mm on 3910 vertices
-WARN toony:ferret {"lipPuff":1}: bare bulge outside the paint: 7.5 mm on 3910 vertices
-WARN toony:ferret {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 7.5 mm on 4396 vertices; lip off-line dihedral max 42.28 deg
-WARN toony:ferret {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 7.5 mm on 3947 vertices
-WARN toony:ferret {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 7.5 mm on 4396 vertices; lip off-line dihedral max 42.64 deg
-WARN toony:ferret {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 7.5 mm on 3910 vertices
-WARN toony:ferret {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 7.5 mm on 3910 vertices; lip off-line dihedral max 35.9 deg
-WARN toony:ferret {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 7.5 mm on 3890 vertices; lip off-line dihedral max 41.6 deg
-WARN toony:ferret {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 5205 vertices; lip off-line dihedral max 35.6 deg
-WARN toony:ferret {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 7.5 mm on 3706 vertices; lip off-line dihedral max 39.74 deg
-WARN toony:ferret {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 7.5 mm on 3395 vertices
-WARN toony:ferret {"muzzleLength":0}: bare bulge outside the paint: 7.5 mm on 3661 vertices; nose outline corner of 96 deg (cusp); lip off-line dihedral max 178.71 deg
-WARN toony:ferret {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 6.2 mm on 2675 vertices; nose outline corner of 88 deg (cusp); lip off-line dihedral max 179.24 deg
-WARN toony:ferret {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 7.5 mm on 3784 vertices; lip off-line dihedral max 179.59 deg
-WARN toony:ferret {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 5022 vertices; lip off-line dihedral max 102.21 deg
-WARN toony:ferret {"muzzleLength":240}: bare bulge outside the paint: 7.5 mm on 3117 vertices
-WARN toony:ferret {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 7.5 mm on 3429 vertices
-WARN toony:ferret {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 7.5 mm on 3853 vertices; lip off-line dihedral max 46.54 deg
-WARN toony:ferret {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 7.5 mm on 3495 vertices; lip off-line dihedral max 36.86 deg
-WARN toony:ferret {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 7.5 mm on 3387 vertices
-WARN toony:ferret {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 5172 vertices
-WARN toony:ferret {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 7.5 mm on 2435 vertices; painted nose on flat fur: 17 % of nose vertices have no bulge; lip off-line dihedral max 42.7 deg
-WARN toony:ferret {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 7.5 mm on 3306 vertices
-WARN toony:ferret {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 7.5 mm on 3317 vertices; nose outline corner of 97 deg (cusp)
-WARN toony:ferret {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 7.5 mm on 3815 vertices
-WARN toony:ferret {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 7.5 mm on 4106 vertices; lip off-line dihedral max 40.12 deg
-WARN toony:ferret {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 7.4 mm on 3362 vertices; nose outline corner of 77 deg (cusp)
-WARN toony:ferret {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 7.5 mm on 4495 vertices; lip off-line dihedral max 43.26 deg
-WARN toony:ferret {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 7.5 mm on 3432 vertices; nose outline corner of 84 deg (cusp)
-WARN toony:ferret {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 4038 vertices
-WARN toony:ferret {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 7.5 mm on 3442 vertices
-WARN toony:ferret {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 7.5 mm on 4069 vertices; lip off-line dihedral max 46.02 deg
-WARN toony:ferret {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 7.5 mm on 3954 vertices
-WARN toony:ferret {"nosePosition":0.25}: bare bulge outside the paint: 7.5 mm on 4072 vertices
-WARN toony:ferret {"nosePosition":0.75}: bare bulge outside the paint: 7.5 mm on 3596 vertices
-WARN toony:wolf (unchanged): bare bulge outside the paint: 8.7 mm on 4641 vertices
-WARN toony:wolf {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5742 vertices
-WARN toony:wolf {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2055 vertices
-WARN toony:wolf {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2837 vertices; nose outline corner of 77 deg (cusp)
-WARN toony:wolf {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3085 vertices; nose outline corner of 44 deg (cusp)
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 4053 vertices; painted nose on flat fur: 10 % of nose vertices have no bulge
-WARN toony:wolf {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2055 vertices
-WARN toony:wolf {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1076 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge
-WARN toony:wolf {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3853 vertices
-WARN toony:wolf {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 14.9 mm on 5516 vertices; lip off-line dihedral max 41.12 deg
-WARN toony:wolf {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2653 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN toony:wolf {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 14.9 mm on 4769 vertices
-WARN toony:wolf {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 4577 vertices
-WARN toony:wolf {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3435 vertices; nose outline corner of 82 deg (cusp)
-WARN toony:wolf {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4457 vertices
-WARN toony:wolf {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4788 vertices
-WARN toony:wolf {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5537 vertices
-WARN toony:wolf {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 6660 vertices
-WARN toony:wolf {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2071 vertices; nose outline corner of 93 deg (cusp)
-WARN toony:wolf {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2687 vertices; nose outline corner of 68 deg (cusp)
-WARN toony:wolf {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3065 vertices; nose outline corner of 35 deg (cusp)
-WARN toony:wolf {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 14.9 mm on 6094 vertices
-WARN toony:wolf {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3026 vertices
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 5449 vertices; nose outline corner of 95 deg (cusp); lip off-line dihedral max 60.68 deg
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 8.7 mm on 3671 vertices; nose outline corner of 92 deg (cusp)
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 8.7 mm on 3253 vertices; nose outline corner of 38 deg (cusp); lip off-line dihedral max 179.97 deg
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 4413 vertices
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4154 vertices; nose outline corner of 92 deg (cusp); lip off-line dihedral max 42.09 deg
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 20.8 mm on 5688 vertices
-WARN toony:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 10.0 mm on 4360 vertices; nose outline corner of 92 deg (cusp)
-WARN toony:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 5088 vertices
-WARN toony:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 8.7 mm on 5088 vertices
-WARN toony:wolf {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 4671 vertices
-WARN toony:wolf {"lipPuff":0}: bare bulge outside the paint: 8.7 mm on 4641 vertices
-WARN toony:wolf {"lipPuff":1}: bare bulge outside the paint: 8.7 mm on 4641 vertices
-WARN toony:wolf {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 5348 vertices
-WARN toony:wolf {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 8.7 mm on 4661 vertices
-WARN toony:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 5388 vertices; lip off-line dihedral max 43.11 deg
-WARN toony:wolf {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 8.7 mm on 4641 vertices
-WARN toony:wolf {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 8.7 mm on 4641 vertices
-WARN toony:wolf {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 8.7 mm on 4605 vertices
-WARN toony:wolf {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5742 vertices; lip off-line dihedral max 35.17 deg
-WARN toony:wolf {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4699 vertices
-WARN toony:wolf {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3816 vertices
-WARN toony:wolf {"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 4559 vertices; nose outline corner of 9 deg (cusp)
-WARN toony:wolf {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 7.0 mm on 3502 vertices; nose outline corner of 81 deg (cusp); lip off-line dihedral max 173.81 deg
-WARN toony:wolf {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 5219 vertices; lip off-line dihedral max 175.33 deg
-WARN toony:wolf {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 14.9 mm on 6595 vertices; lip off-line dihedral max 43.97 deg
-WARN toony:wolf {"muzzleLength":240}: bare bulge outside the paint: 8.7 mm on 3975 vertices
-WARN toony:wolf {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3868 vertices
-WARN toony:wolf {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4661 vertices
-WARN toony:wolf {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4199 vertices
-WARN toony:wolf {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3769 vertices
-WARN toony:wolf {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 14.9 mm on 6142 vertices
-WARN toony:wolf {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5675 vertices
-WARN toony:wolf {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 2977 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 93 deg (cusp); lip off-line dihedral max 58.63 deg
-WARN toony:wolf {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3618 vertices
-WARN toony:wolf {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4041 vertices; nose outline corner of 94 deg (cusp)
-WARN toony:wolf {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4495 vertices
-WARN toony:wolf {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 8.7 mm on 4778 vertices
-WARN toony:wolf {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 8.7 mm on 4154 vertices; nose outline corner of 83 deg (cusp); lip off-line dihedral max 43.9 deg
-WARN toony:wolf {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 8.7 mm on 5032 vertices
-WARN toony:wolf {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 4191 vertices; nose outline corner of 77 deg (cusp)
-WARN toony:wolf {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 4211 vertices
-WARN toony:wolf {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3909 vertices
-WARN toony:wolf {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 8.7 mm on 5075 vertices
-WARN toony:wolf {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 8.7 mm on 4632 vertices
-WARN toony:wolf {"nosePosition":0.25}: bare bulge outside the paint: 8.7 mm on 4804 vertices
-WARN toony:wolf {"nosePosition":0.75}: bare bulge outside the paint: 8.7 mm on 3982 vertices
-WARN toony:cat (unchanged): bare bulge outside the paint: 5.1 mm on 2779 vertices
-WARN toony:cat {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 4569 vertices; lip off-line dihedral max 178.59 deg
-WARN toony:cat {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 1977 vertices
-WARN toony:cat {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 2734 vertices; nose outline corner of 78 deg (cusp); lip off-line dihedral max 35.88 deg
-WARN toony:cat {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 2518 vertices; nose outline corner of 49 deg (cusp); lip off-line dihedral max 179.49 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 17.7 mm on 7311 vertices; lip off-line dihedral max 179.68 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3760 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 179.16 deg
-WARN toony:cat {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2166 vertices
-WARN toony:cat {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1141 vertices; painted nose on flat fur: 15 % of nose vertices have no bulge
-WARN toony:cat {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2037 vertices; lip off-line dihedral max 144.22 deg
-WARN toony:cat {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 9.6 mm on 3118 vertices; lip off-line dihedral max 179.02 deg
-WARN toony:cat {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1648 vertices; painted nose on flat fur: 17 % of nose vertices have no bulge; nose outline corner of 71 deg (cusp); lip off-line dihedral max 35.5 deg
-WARN toony:cat {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 9.6 mm on 3124 vertices; nose outline corner of 83 deg (cusp)
-WARN toony:cat {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 5.1 mm on 2407 vertices; lip off-line dihedral max 179.24 deg
-WARN toony:cat {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 5.1 mm on 2043 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp)
-WARN toony:cat {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 5.1 mm on 2588 vertices; lip off-line dihedral max 163.9 deg
-WARN toony:cat {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 5.1 mm on 3106 vertices
-WARN toony:cat {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 4356 vertices; lip off-line dihedral max 179.77 deg
-WARN toony:cat {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 5648 vertices; lip off-line dihedral max 179.88 deg
-WARN toony:cat {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 1985 vertices; nose outline corner of 90 deg (cusp)
-WARN toony:cat {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 2647 vertices; nose outline corner of 70 deg (cusp); lip off-line dihedral max 37 deg
-WARN toony:cat {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 2479 vertices; nose outline corner of 40 deg (cusp); lip off-line dihedral max 178.95 deg
-WARN toony:cat {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 9.6 mm on 3789 vertices; lip off-line dihedral max 40.14 deg
-WARN toony:cat {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1700 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 5.1 mm on 3982 vertices; nose outline corner of 97 deg (cusp); lip off-line dihedral max 179.76 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 5.1 mm on 3247 vertices; lip off-line dihedral max 85.5 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 5.1 mm on 2650 vertices; nose outline corner of 94 deg (cusp); lip off-line dihedral max 179.03 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 3880 vertices; lip off-line dihedral max 173.84 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 3552 vertices; nose outline corner of 79 deg (cusp); lip off-line dihedral max 179.19 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 15.7 mm on 5455 vertices; lip off-line dihedral max 51.63 deg
-WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 7.3 mm on 4159 vertices; nose outline corner of 79 deg (cusp); lip off-line dihedral max 179.79 deg
-WARN toony:cat {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 5.1 mm on 2959 vertices; lip off-line dihedral max 49.54 deg
-WARN toony:cat {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 5.1 mm on 2959 vertices; lip off-line dihedral max 131.76 deg
-WARN toony:cat {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 5.1 mm on 2820 vertices; lip off-line dihedral max 35.22 deg
-WARN toony:cat {"lipPuff":0}: bare bulge outside the paint: 5.1 mm on 2781 vertices
-WARN toony:cat {"lipPuff":1}: bare bulge outside the paint: 5.1 mm on 2773 vertices; lip off-line dihedral max 40.44 deg
-WARN toony:cat {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 5.1 mm on 2988 vertices; lip off-line dihedral max 178.61 deg
-WARN toony:cat {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 5.1 mm on 2820 vertices
-WARN toony:cat {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 5.1 mm on 2996 vertices; lip off-line dihedral max 179.32 deg
-WARN toony:cat {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 5.1 mm on 2773 vertices
-WARN toony:cat {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 5.1 mm on 2773 vertices; lip off-line dihedral max 66.94 deg
-WARN toony:cat {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 5.1 mm on 2772 vertices; lip off-line dihedral max 42.02 deg
-WARN toony:cat {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 3244 vertices; nose outline corner of 88 deg (cusp); lip off-line dihedral max 179.97 deg
-WARN toony:cat {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2501 vertices; lip off-line dihedral max 179.04 deg
-WARN toony:cat {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 2285 vertices; nose outline corner of 64 deg (cusp); lip off-line dihedral max 44.83 deg
-WARN toony:cat {"muzzleLength":0}: bare bulge outside the paint: 5.1 mm on 2656 vertices; lip off-line dihedral max 179.84 deg
-WARN toony:cat {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 2027 vertices; nose outline corner of 77 deg (cusp); lip off-line dihedral max 179.25 deg
-WARN toony:cat {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2169 vertices; lip off-line dihedral max 178.4 deg
-WARN toony:cat {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 9.6 mm on 3705 vertices; lip off-line dihedral max 178.91 deg
-WARN toony:cat {"muzzleLength":240}: bare bulge outside the paint: 5.1 mm on 2146 vertices
-WARN toony:cat {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 2278 vertices; nose outline corner of 85 deg (cusp); lip off-line dihedral max 43.33 deg
-WARN toony:cat {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2467 vertices; lip off-line dihedral max 66.68 deg
-WARN toony:cat {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2341 vertices; lip off-line dihedral max 179.58 deg
-WARN toony:cat {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 2379 vertices; nose outline corner of 71 deg (cusp)
-WARN toony:cat {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 9.6 mm on 3770 vertices; lip off-line dihedral max 69.57 deg
-WARN toony:cat {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 4532 vertices; lip off-line dihedral max 179.87 deg
-WARN toony:cat {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 1685 vertices; painted nose on flat fur: 17 % of nose vertices have no bulge; lip off-line dihedral max 36.99 deg
-WARN toony:cat {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 2433 vertices; lip off-line dihedral max 50.79 deg
-WARN toony:cat {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2795 vertices; lip off-line dihedral max 48.78 deg
-WARN toony:cat {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2423 vertices; lip off-line dihedral max 67.45 deg
-WARN toony:cat {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 5.1 mm on 2821 vertices; lip off-line dihedral max 70.66 deg
-WARN toony:cat {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 5.1 mm on 2597 vertices; nose outline corner of 99 deg (cusp); lip off-line dihedral max 179.85 deg
-WARN toony:cat {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 5.1 mm on 4053 vertices; nose outline corner of 89 deg (cusp); lip off-line dihedral max 50.49 deg
-WARN toony:cat {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 5.1 mm on 3432 vertices; lip off-line dihedral max 44.2 deg
-WARN toony:cat {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 5.1 mm on 2771 vertices; lip off-line dihedral max 54.66 deg
-WARN toony:cat {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 2933 vertices; nose outline corner of 99 deg (cusp); lip off-line dihedral max 178.1 deg
-WARN toony:cat {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 2444 vertices; nose outline corner of 83 deg (cusp)
-WARN toony:cat {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 5.1 mm on 3079 vertices; lip off-line dihedral max 141.67 deg
-WARN toony:cat {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 5.1 mm on 2808 vertices
-WARN toony:cat {"nosePosition":0.25}: bare bulge outside the paint: 5.1 mm on 2780 vertices; lip off-line dihedral max 35.44 deg
-WARN toony:cat {"nosePosition":0.75}: bare bulge outside the paint: 5.1 mm on 2518 vertices; nose outline corner of 98 deg (cusp)
-WARN toony:base (unchanged): bare bulge outside the paint: 8.7 mm on 4914 vertices
-WARN toony:base {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 6250 vertices; lip off-line dihedral max 42.01 deg
-WARN toony:base {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2235 vertices
-WARN toony:base {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 3249 vertices; nose outline corner of 86 deg (cusp)
-WARN toony:base {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3358 vertices; nose outline corner of 54 deg (cusp)
-WARN toony:base {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 4540 vertices; painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 42.08 deg
-WARN toony:base {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2235 vertices
-WARN toony:base {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1196 vertices; painted nose on flat fur: 15 % of nose vertices have no bulge
-WARN toony:base {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3970 vertices
-WARN toony:base {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 14.2 mm on 5805 vertices
-WARN toony:base {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3013 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN toony:base {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 14.2 mm on 5078 vertices
-WARN toony:base {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 4713 vertices
-WARN toony:base {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3634 vertices; nose outline corner of 93 deg (cusp)
-WARN toony:base {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4660 vertices
-WARN toony:base {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 5096 vertices
-WARN toony:base {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5956 vertices; lip off-line dihedral max 43.1 deg
-WARN toony:base {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 7170 vertices
-WARN toony:base {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2234 vertices; nose outline corner of 92 deg (cusp)
-WARN toony:base {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2994 vertices; nose outline corner of 70 deg (cusp)
-WARN toony:base {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3306 vertices; nose outline corner of 39 deg (cusp); lip off-line dihedral max 38.09 deg
-WARN toony:base {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 14.3 mm on 6317 vertices
-WARN toony:base {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3045 vertices
-WARN toony:base {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 6217 vertices; nose outline corner of 12 deg (cusp)
-WARN toony:base {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 8.7 mm on 4149 vertices
-WARN toony:base {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 8.7 mm on 3892 vertices; lip off-line dihedral max 179.57 deg
-WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 5209 vertices; lip off-line dihedral max 37.7 deg
-WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4816 vertices; lip off-line dihedral max 36.23 deg
-WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 22.4 mm on 6688 vertices; lip off-line dihedral max 49.41 deg
-WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 11.2 mm on 5267 vertices; lip off-line dihedral max 39.5 deg
-WARN toony:base {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 5193 vertices
-WARN toony:base {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 8.7 mm on 5193 vertices
-WARN toony:base {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 4944 vertices
-WARN toony:base {"lipPuff":0}: bare bulge outside the paint: 8.7 mm on 4914 vertices
-WARN toony:base {"lipPuff":1}: bare bulge outside the paint: 8.7 mm on 4914 vertices
-WARN toony:base {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 5530 vertices
-WARN toony:base {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 8.7 mm on 4948 vertices
-WARN toony:base {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 5737 vertices; lip off-line dihedral max 55.39 deg
-WARN toony:base {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 8.7 mm on 4914 vertices
-WARN toony:base {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 8.7 mm on 4914 vertices
-WARN toony:base {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 8.7 mm on 4876 vertices
-WARN toony:base {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5961 vertices; lip off-line dihedral max 35.05 deg
-WARN toony:base {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4894 vertices
-WARN toony:base {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 4214 vertices
-WARN toony:base {"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 5225 vertices
-WARN toony:base {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 5.5 mm on 3368 vertices; nose outline corner of 79 deg (cusp); lip off-line dihedral max 56.48 deg
-WARN toony:base {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 5448 vertices; lip off-line dihedral max 178.92 deg
-WARN toony:base {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 14.2 mm on 6818 vertices; lip off-line dihedral max 35.34 deg
-WARN toony:base {"muzzleLength":240}: bare bulge outside the paint: 8.7 mm on 4014 vertices
-WARN toony:base {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 4153 vertices
-WARN toony:base {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4833 vertices
-WARN toony:base {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4396 vertices
-WARN toony:base {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 4179 vertices
-WARN toony:base {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 14.2 mm on 6352 vertices
-WARN toony:base {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 6189 vertices
-WARN toony:base {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3696 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 56 deg (cusp)
-WARN toony:base {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 4072 vertices
-WARN toony:base {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4819 vertices
-WARN toony:base {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4712 vertices
-WARN toony:base {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 8.7 mm on 5019 vertices
-WARN toony:base {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 8.7 mm on 4409 vertices
-WARN toony:base {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 8.7 mm on 5488 vertices
-WARN toony:base {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 4307 vertices; nose outline corner of 77 deg (cusp)
-WARN toony:base {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 4557 vertices
-WARN toony:base {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 4285 vertices
-WARN toony:base {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 8.7 mm on 5564 vertices
-WARN toony:base {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 8.7 mm on 4947 vertices
-WARN toony:base {"nosePosition":0.25}: bare bulge outside the paint: 8.7 mm on 5086 vertices
-WARN toony:base {"nosePosition":0.75}: bare bulge outside the paint: 8.7 mm on 4369 vertices
-WARN toony:dragon (unchanged): bare bulge outside the paint: 3.9 mm on 2791 vertices
-WARN toony:dragon {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 4824 vertices
-WARN toony:dragon {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 3.9 mm on 1795 vertices
-WARN toony:dragon {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 3.9 mm on 2867 vertices
-WARN toony:dragon {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 2543 vertices; nose outline corner of 66 deg (cusp)
-WARN toony:dragon {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 4203 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN toony:dragon {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 5.9 mm on 2195 vertices
-WARN toony:dragon {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1261 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN toony:dragon {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1771 vertices
-WARN toony:dragon {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 8.1 mm on 2936 vertices
-WARN toony:dragon {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2179 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN toony:dragon {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 8.1 mm on 3336 vertices
-WARN toony:dragon {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 3.9 mm on 2045 vertices; nose outline corner of 96 deg (cusp)
-WARN toony:dragon {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 3.9 mm on 1817 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 99 deg (cusp)
-WARN toony:dragon {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 3.9 mm on 2278 vertices
-WARN toony:dragon {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 3.9 mm on 2910 vertices
-WARN toony:dragon {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 4130 vertices
-WARN toony:dragon {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 5360 vertices
-WARN toony:dragon {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 3.9 mm on 1625 vertices; nose outline corner of 94 deg (cusp)
-WARN toony:dragon {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 3.9 mm on 2429 vertices; nose outline corner of 61 deg (cusp)
-WARN toony:dragon {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 2115 vertices; nose outline corner of 34 deg (cusp)
-WARN toony:dragon {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 3025 vertices; nose outline corner of 96 deg (cusp)
-WARN toony:dragon {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1635 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 96 deg (cusp)
-WARN toony:dragon {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 3.9 mm on 4837 vertices; nose outline corner of 56 deg (cusp)
-WARN toony:dragon {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 3.9 mm on 2876 vertices
-WARN toony:dragon {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 3.9 mm on 3033 vertices; lip off-line dihedral max 128.48 deg
-WARN toony:dragon {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 4516 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN toony:dragon {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 3.9 mm on 3208 vertices
-WARN toony:dragon {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 9.9 mm on 4498 vertices
-WARN toony:dragon {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 3.9 mm on 2931 vertices
-WARN toony:dragon {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 3.9 mm on 2931 vertices
-WARN toony:dragon {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 3.9 mm on 2556 vertices
-WARN toony:dragon {"lipPuff":0}: bare bulge outside the paint: 3.9 mm on 2791 vertices
-WARN toony:dragon {"lipPuff":1}: bare bulge outside the paint: 3.9 mm on 2576 vertices
-WARN toony:dragon {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 3.9 mm on 3049 vertices
-WARN toony:dragon {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 3.9 mm on 2552 vertices
-WARN toony:dragon {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 3.9 mm on 3663 vertices; lip off-line dihedral max 44.46 deg
-WARN toony:dragon {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 3.9 mm on 2576 vertices
-WARN toony:dragon {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 3.9 mm on 2576 vertices
-WARN toony:dragon {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 3.9 mm on 2550 vertices
-WARN toony:dragon {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 3612 vertices
-WARN toony:dragon {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 3.8 mm on 2246 vertices
-WARN toony:dragon {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2195 vertices
-WARN toony:dragon {"muzzleLength":0}: bare bulge outside the paint: 3.9 mm on 3460 vertices; lip off-line dihedral max 50.63 deg
-WARN toony:dragon {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2880 vertices; nose outline corner of 78 deg (cusp); lip off-line dihedral max 123.06 deg
-WARN toony:dragon {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 3.9 mm on 2743 vertices; lip off-line dihedral max 162.05 deg
-WARN toony:dragon {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 8.1 mm on 4270 vertices
-WARN toony:dragon {"muzzleLength":240}: bare bulge outside the paint: 3.9 mm on 2484 vertices
-WARN toony:dragon {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2687 vertices
-WARN toony:dragon {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 3.8 mm on 2298 vertices
-WARN toony:dragon {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 3.9 mm on 2331 vertices
-WARN toony:dragon {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2710 vertices
-WARN toony:dragon {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 4738 vertices
-WARN toony:dragon {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2289 vertices; painted nose on flat fur: 19 % of nose vertices have no bulge
-WARN toony:dragon {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2666 vertices
-WARN toony:dragon {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 3.9 mm on 2348 vertices
-WARN toony:dragon {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 3.9 mm on 2171 vertices
-WARN toony:dragon {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 3.9 mm on 3043 vertices
-WARN toony:dragon {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 3.9 mm on 2288 vertices
-WARN toony:dragon {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 3.9 mm on 3817 vertices
-WARN toony:dragon {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 3.9 mm on 2740 vertices
-WARN toony:dragon {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 3.9 mm on 2085 vertices
-WARN toony:dragon {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 3.9 mm on 3001 vertices
-WARN toony:dragon {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 3.9 mm on 2812 vertices
-WARN toony:dragon {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 3.9 mm on 3874 vertices
-WARN toony:dragon {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 3.9 mm on 2644 vertices
-WARN toony:dragon {"nosePosition":0.25}: bare bulge outside the paint: 3.9 mm on 2535 vertices
-WARN toony:dragon {"nosePosition":0.75}: bare bulge outside the paint: 3.9 mm on 2755 vertices
-WARN realistic:wolf (unchanged): bare bulge outside the paint: 8.7 mm on 4107 vertices
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5166 vertices
-WARN realistic:wolf {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 1843 vertices; nose outline corner of 100 deg (cusp)
-WARN realistic:wolf {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2504 vertices; nose outline corner of 73 deg (cusp)
-WARN realistic:wolf {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 2806 vertices; nose outline corner of 38 deg (cusp); lip off-line dihedral max 38.2 deg
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 20.3 mm on 6934 vertices; lip off-line dihedral max 39.66 deg
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3598 vertices; painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 37.8 deg
-WARN realistic:wolf {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 1843 vertices; nose outline corner of 100 deg (cusp)
-WARN realistic:wolf {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 950 vertices; painted nose on flat fur: 15 % of nose vertices have no bulge; nose outline corner of 98 deg (cusp)
-WARN realistic:wolf {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3121 vertices
-WARN realistic:wolf {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 13.5 mm on 4523 vertices
-WARN realistic:wolf {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2160 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 97 deg (cusp)
-WARN realistic:wolf {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 13.5 mm on 3824 vertices; nose outline corner of 97 deg (cusp)
-WARN realistic:wolf {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3843 vertices
-WARN realistic:wolf {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3054 vertices; nose outline corner of 94 deg (cusp)
-WARN realistic:wolf {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 3825 vertices
-WARN realistic:wolf {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4207 vertices
-WARN realistic:wolf {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5086 vertices
-WARN realistic:wolf {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 6165 vertices; lip off-line dihedral max 39.19 deg
-WARN realistic:wolf {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 1855 vertices; nose outline corner of 93 deg (cusp)
-WARN realistic:wolf {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2478 vertices; nose outline corner of 70 deg (cusp)
-WARN realistic:wolf {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 2828 vertices; nose outline corner of 35 deg (cusp); lip off-line dihedral max 36.45 deg
-WARN realistic:wolf {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 13.5 mm on 5083 vertices
-WARN realistic:wolf {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2797 vertices
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 5311 vertices; nose outline corner of 86 deg (cusp)
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 8.7 mm on 2921 vertices; nose outline corner of 86 deg (cusp)
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 8.7 mm on 3732 vertices; nose outline corner of 93 deg (cusp); lip off-line dihedral max 174.07 deg
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3762 vertices; nose outline corner of 94 deg (cusp)
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3622 vertices; nose outline corner of 84 deg (cusp)
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 20.3 mm on 4836 vertices; nose outline corner of 94 deg (cusp)
-WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 10.0 mm on 3857 vertices; nose outline corner of 84 deg (cusp); lip off-line dihedral max 39.29 deg
-WARN realistic:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 4479 vertices
-WARN realistic:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 8.7 mm on 4479 vertices
-WARN realistic:wolf {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 4072 vertices
-WARN realistic:wolf {"lipPuff":0}: bare bulge outside the paint: 8.7 mm on 4107 vertices
-WARN realistic:wolf {"lipPuff":1}: bare bulge outside the paint: 8.7 mm on 4107 vertices
-WARN realistic:wolf {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 4753 vertices
-WARN realistic:wolf {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 8.7 mm on 4072 vertices
-WARN realistic:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 4848 vertices; lip off-line dihedral max 40.63 deg
-WARN realistic:wolf {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 8.7 mm on 4107 vertices
-WARN realistic:wolf {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 8.7 mm on 4107 vertices
-WARN realistic:wolf {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 8.7 mm on 4085 vertices
-WARN realistic:wolf {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5076 vertices
-WARN realistic:wolf {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3869 vertices
-WARN realistic:wolf {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3166 vertices; nose outline corner of 99 deg (cusp)
-WARN realistic:wolf {"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 4712 vertices
-WARN realistic:wolf {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 7.8 mm on 3640 vertices; nose outline corner of 93 deg (cusp)
-WARN realistic:wolf {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4724 vertices
-WARN realistic:wolf {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 13.5 mm on 6027 vertices
-WARN realistic:wolf {"muzzleLength":240}: bare bulge outside the paint: 8.7 mm on 3732 vertices
-WARN realistic:wolf {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3255 vertices; nose outline corner of 97 deg (cusp)
-WARN realistic:wolf {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3849 vertices
-WARN realistic:wolf {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3710 vertices
-WARN realistic:wolf {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3105 vertices; nose outline corner of 95 deg (cusp)
-WARN realistic:wolf {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 13.5 mm on 5112 vertices
-WARN realistic:wolf {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5062 vertices
-WARN realistic:wolf {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 7.8 mm on 2448 vertices; painted nose on flat fur: 15 % of nose vertices have no bulge; nose outline corner of 69 deg (cusp); lip off-line dihedral max 51.87 deg
-WARN realistic:wolf {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3113 vertices
-WARN realistic:wolf {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3574 vertices; nose outline corner of 98 deg (cusp)
-WARN realistic:wolf {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3671 vertices
-WARN realistic:wolf {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 8.7 mm on 4093 vertices
-WARN realistic:wolf {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 8.7 mm on 3392 vertices; nose outline corner of 76 deg (cusp)
-WARN realistic:wolf {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 8.7 mm on 4414 vertices
-WARN realistic:wolf {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3407 vertices; nose outline corner of 82 deg (cusp)
-WARN realistic:wolf {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 3541 vertices
-WARN realistic:wolf {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3300 vertices; nose outline corner of 97 deg (cusp)
-WARN realistic:wolf {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 8.7 mm on 4768 vertices; lip off-line dihedral max 39.43 deg
-WARN realistic:wolf {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 8.7 mm on 4094 vertices
-WARN realistic:wolf {"nosePosition":0.25}: bare bulge outside the paint: 8.7 mm on 4179 vertices
-WARN realistic:wolf {"nosePosition":0.75}: bare bulge outside the paint: 8.7 mm on 3537 vertices
-WARN realistic:rabbit (unchanged): bare bulge outside the paint: 4.5 mm on 2261 vertices; nose outline corner of 94 deg (cusp)
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 3849 vertices; lip off-line dihedral max 105.49 deg
-WARN realistic:rabbit {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 1951 vertices; nose outline corner of 99 deg (cusp)
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 2510 vertices; nose outline corner of 66 deg (cusp)
-WARN realistic:rabbit {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2180 vertices; nose outline corner of 44 deg (cusp)
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 17.7 mm on 7327 vertices
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3184 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN realistic:rabbit {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2281 vertices; nose outline corner of 98 deg (cusp)
-WARN realistic:rabbit {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1138 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 96 deg (cusp)
-WARN realistic:rabbit {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1308 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN realistic:rabbit {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 7.5 mm on 2017 vertices
-WARN realistic:rabbit {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 887 vertices; painted nose on flat fur: 24 % of nose vertices have no bulge; nose outline corner of 62 deg (cusp); nose leads by only 0.3 mm
-WARN realistic:rabbit {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 7.5 mm on 2192 vertices; nose outline corner of 71 deg (cusp)
-WARN realistic:rabbit {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 4.5 mm on 1649 vertices
-WARN realistic:rabbit {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 4.5 mm on 1508 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 63 deg (cusp)
-WARN realistic:rabbit {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 4.5 mm on 1828 vertices
-WARN realistic:rabbit {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 4.5 mm on 2361 vertices
-WARN realistic:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 3841 vertices; lip off-line dihedral max 107.12 deg
-WARN realistic:rabbit {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 5010 vertices
-WARN realistic:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 1945 vertices; nose outline corner of 98 deg (cusp)
-WARN realistic:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 2508 vertices; nose outline corner of 66 deg (cusp)
-WARN realistic:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2180 vertices; nose outline corner of 43 deg (cusp)
-WARN realistic:rabbit {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 7.5 mm on 2795 vertices; nose outline corner of 94 deg (cusp)
-WARN realistic:rabbit {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1261 vertices; painted nose on flat fur: 16 % of nose vertices have no bulge; nose outline corner of 89 deg (cusp)
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 4.5 mm on 4133 vertices
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 4.5 mm on 2784 vertices; nose outline corner of 88 deg (cusp); lip off-line dihedral max 35.19 deg
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 4.5 mm on 2889 vertices; nose outline corner of 92 deg (cusp); lip off-line dihedral max 178.79 deg
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 3176 vertices
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 3264 vertices; nose outline corner of 76 deg (cusp)
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 14.0 mm on 4538 vertices
-WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 7.3 mm on 3750 vertices; nose outline corner of 77 deg (cusp); lip off-line dihedral max 37.6 deg
-WARN realistic:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 4.5 mm on 2240 vertices
-WARN realistic:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 4.5 mm on 2244 vertices; lip off-line dihedral max 42.93 deg
-WARN realistic:rabbit {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 4.5 mm on 2165 vertices; nose outline corner of 89 deg (cusp)
-WARN realistic:rabbit {"lipPuff":0}: bare bulge outside the paint: 4.5 mm on 2281 vertices; nose outline corner of 96 deg (cusp)
-WARN realistic:rabbit {"lipPuff":1}: bare bulge outside the paint: 4.5 mm on 2189 vertices; nose outline corner of 91 deg (cusp)
-WARN realistic:rabbit {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 4.5 mm on 2325 vertices
-WARN realistic:rabbit {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 4.5 mm on 2171 vertices; nose outline corner of 89 deg (cusp)
-WARN realistic:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 4.5 mm on 2362 vertices; lip off-line dihedral max 54.14 deg
-WARN realistic:rabbit {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 4.5 mm on 2189 vertices; nose outline corner of 91 deg (cusp)
-WARN realistic:rabbit {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 4.5 mm on 2189 vertices; nose outline corner of 91 deg (cusp)
-WARN realistic:rabbit {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 4.5 mm on 2173 vertices; nose outline corner of 89 deg (cusp)
-WARN realistic:rabbit {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2369 vertices; nose outline corner of 51 deg (cusp); lip off-line dihedral max 40.85 deg
-WARN realistic:rabbit {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1699 vertices
-WARN realistic:rabbit {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1508 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 45 deg (cusp)
-WARN realistic:rabbit {"muzzleLength":0}: bare bulge outside the paint: 4.5 mm on 2370 vertices; nose outline corner of 98 deg (cusp)
-WARN realistic:rabbit {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1939 vertices; nose outline corner of 75 deg (cusp)
-WARN realistic:rabbit {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1782 vertices
-WARN realistic:rabbit {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 7.5 mm on 2872 vertices; nose outline corner of 96 deg (cusp)
-WARN realistic:rabbit {"muzzleLength":240}: bare bulge outside the paint: 4.5 mm on 1653 vertices; nose outline corner of 94 deg (cusp)
-WARN realistic:rabbit {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1462 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 65 deg (cusp)
-WARN realistic:rabbit {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1621 vertices
-WARN realistic:rabbit {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1707 vertices
-WARN realistic:rabbit {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1540 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 65 deg (cusp)
-WARN realistic:rabbit {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 7.5 mm on 2759 vertices; nose outline corner of 97 deg (cusp)
-WARN realistic:rabbit {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 3802 vertices; lip off-line dihedral max 44.17 deg
-WARN realistic:rabbit {"muzzleSlope":25,"nosePosition":1}: front pole only 3.0 mm inside the nose outline; bare bulge outside the paint: 4.5 mm on 723 vertices; painted nose on flat fur: 29 % of nose vertices have no bulge; nose outline corner of 61 deg (cusp); nose leads by only 0.2 mm
-WARN realistic:rabbit {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1857 vertices; nose outline corner of 98 deg (cusp)
-WARN realistic:rabbit {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1880 vertices
-WARN realistic:rabbit {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1671 vertices
-WARN realistic:rabbit {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 4.5 mm on 2201 vertices; nose outline corner of 96 deg (cusp)
-WARN realistic:rabbit {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 4.5 mm on 1981 vertices; nose outline corner of 92 deg (cusp); lip off-line dihedral max 43.66 deg
-WARN realistic:rabbit {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 4.5 mm on 3293 vertices; nose outline corner of 71 deg (cusp)
-WARN realistic:rabbit {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 4.5 mm on 2550 vertices; lip off-line dihedral max 42.37 deg
-WARN realistic:rabbit {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 4.5 mm on 2087 vertices; nose outline corner of 92 deg (cusp); lip off-line dihedral max 39.95 deg
-WARN realistic:rabbit {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2414 vertices; nose outline corner of 60 deg (cusp)
-WARN realistic:rabbit {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1394 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp); lip off-line dihedral max 180 deg
-WARN realistic:rabbit {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 4.5 mm on 2489 vertices; nose outline corner of 97 deg (cusp); lip off-line dihedral max 177.13 deg
-WARN realistic:rabbit {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 4.5 mm on 2240 vertices; nose outline corner of 94 deg (cusp)
-WARN realistic:rabbit {"nosePosition":0.25}: bare bulge outside the paint: 4.5 mm on 2147 vertices
-WARN realistic:rabbit {"nosePosition":0.75}: bare bulge outside the paint: 4.5 mm on 1842 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 75 deg (cusp)
-WARN realistic:bear (unchanged): bare bulge outside the paint: 8.6 mm on 4693 vertices
-WARN realistic:bear {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 6908 vertices; lip off-line dihedral max 41.51 deg
-WARN realistic:bear {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 5.9 mm on 2250 vertices
-WARN realistic:bear {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 5.9 mm on 3728 vertices; nose outline corner of 93 deg (cusp)
-WARN realistic:bear {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.4 mm on 3539 vertices; nose outline corner of 63 deg (cusp); lip off-line dihedral max 41.13 deg
-WARN realistic:bear {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 5372 vertices; lip off-line dihedral max 41.91 deg
-WARN realistic:bear {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 5.9 mm on 2250 vertices
-WARN realistic:bear {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1233 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge
-WARN realistic:bear {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3667 vertices
-WARN realistic:bear {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 14.0 mm on 5222 vertices
-WARN realistic:bear {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3062 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN realistic:bear {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 14.0 mm on 5043 vertices
-WARN realistic:bear {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 4351 vertices
-WARN realistic:bear {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3291 vertices; nose outline corner of 92 deg (cusp)
-WARN realistic:bear {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4265 vertices
-WARN realistic:bear {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4711 vertices
-WARN realistic:bear {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5702 vertices
-WARN realistic:bear {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 7686 vertices; lip off-line dihedral max 38.67 deg
-WARN realistic:bear {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2195 vertices; nose outline corner of 97 deg (cusp)
-WARN realistic:bear {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 3251 vertices; nose outline corner of 57 deg (cusp)
-WARN realistic:bear {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3158 vertices; nose outline corner of 38 deg (cusp)
-WARN realistic:bear {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 14.1 mm on 6033 vertices
-WARN realistic:bear {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2523 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN realistic:bear {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.6 mm on 6418 vertices
-WARN realistic:bear {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 8.6 mm on 4349 vertices; lip off-line dihedral max 161.86 deg
-WARN realistic:bear {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 5694 vertices
-WARN realistic:bear {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4926 vertices; lip off-line dihedral max 53.03 deg
-WARN realistic:bear {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 22.3 mm on 7188 vertices; lip off-line dihedral max 38.24 deg
-WARN realistic:bear {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 11.1 mm on 5372 vertices; lip off-line dihedral max 36.16 deg
-WARN realistic:bear {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 8.6 mm on 4903 vertices
-WARN realistic:bear {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 8.6 mm on 4903 vertices
-WARN realistic:bear {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 8.6 mm on 4685 vertices
-WARN realistic:bear {"lipPuff":0}: bare bulge outside the paint: 8.6 mm on 4693 vertices
-WARN realistic:bear {"lipPuff":1}: bare bulge outside the paint: 8.6 mm on 4693 vertices
-WARN realistic:bear {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 8.6 mm on 5197 vertices
-WARN realistic:bear {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 8.6 mm on 4695 vertices
-WARN realistic:bear {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 8.6 mm on 5446 vertices; lip off-line dihedral max 48.66 deg
-WARN realistic:bear {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 8.6 mm on 4693 vertices
-WARN realistic:bear {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 8.6 mm on 4693 vertices; lip off-line dihedral max 36.63 deg
-WARN realistic:bear {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 8.6 mm on 4689 vertices
-WARN realistic:bear {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 5924 vertices; lip off-line dihedral max 45.54 deg
-WARN realistic:bear {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4493 vertices
-WARN realistic:bear {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4232 vertices
-WARN realistic:bear {"muzzleLength":0}: bare bulge outside the paint: 8.6 mm on 5355 vertices
-WARN realistic:bear {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4847 vertices
-WARN realistic:bear {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 14.0 mm on 6569 vertices
-WARN realistic:bear {"muzzleLength":240}: bare bulge outside the paint: 8.6 mm on 3861 vertices
-WARN realistic:bear {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4279 vertices
-WARN realistic:bear {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4503 vertices
-WARN realistic:bear {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4054 vertices
-WARN realistic:bear {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4262 vertices
-WARN realistic:bear {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 6644 vertices
-WARN realistic:bear {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 3948 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 64 deg (cusp)
-WARN realistic:bear {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4203 vertices
-WARN realistic:bear {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4575 vertices
-WARN realistic:bear {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4291 vertices
-WARN realistic:bear {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 8.6 mm on 4925 vertices
-WARN realistic:bear {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 8.6 mm on 4432 vertices
-WARN realistic:bear {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 8.6 mm on 5852 vertices
-WARN realistic:bear {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 4182 vertices; nose outline corner of 87 deg (cusp)
-WARN realistic:bear {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 4370 vertices
-WARN realistic:bear {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4230 vertices
-WARN realistic:bear {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 8.6 mm on 5526 vertices; lip off-line dihedral max 58.56 deg
-WARN realistic:bear {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 8.6 mm on 4705 vertices
-WARN realistic:bear {"nosePosition":0.25}: bare bulge outside the paint: 8.6 mm on 4727 vertices
-WARN realistic:bear {"nosePosition":0.75}: bare bulge outside the paint: 8.6 mm on 4370 vertices
-WARN toony:rabbit (unchanged): bare bulge outside the paint: 4.5 mm on 2308 vertices
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 4387 vertices; lip off-line dihedral max 178.87 deg
-WARN toony:rabbit {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 1952 vertices
-WARN toony:rabbit {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 2566 vertices; nose outline corner of 71 deg (cusp)
-WARN toony:rabbit {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2295 vertices; nose outline corner of 48 deg (cusp); lip off-line dihedral max 177.63 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 17.7 mm on 7547 vertices; lip off-line dihedral max 178.52 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3644 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 179.23 deg
-WARN toony:rabbit {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2240 vertices
-WARN toony:rabbit {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1173 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge
-WARN toony:rabbit {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1546 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 42 deg
-WARN toony:rabbit {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 2458 vertices; lip off-line dihedral max 44.42 deg
-WARN toony:rabbit {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1179 vertices; painted nose on flat fur: 20 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp)
-WARN toony:rabbit {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 2642 vertices; nose outline corner of 74 deg (cusp)
-WARN toony:rabbit {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 4.5 mm on 1894 vertices; lip off-line dihedral max 43.19 deg
-WARN toony:rabbit {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 4.5 mm on 1669 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 48 deg (cusp)
-WARN toony:rabbit {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 4.5 mm on 2097 vertices; lip off-line dihedral max 40.25 deg
-WARN toony:rabbit {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 4.5 mm on 2745 vertices
-WARN toony:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 4192 vertices; lip off-line dihedral max 179.39 deg
-WARN toony:rabbit {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 5464 vertices; lip off-line dihedral max 178.83 deg
-WARN toony:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 1986 vertices; nose outline corner of 89 deg (cusp)
-WARN toony:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 4.5 mm on 2443 vertices; nose outline corner of 65 deg (cusp)
-WARN toony:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2222 vertices; nose outline corner of 40 deg (cusp); lip off-line dihedral max 179.27 deg
-WARN toony:rabbit {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 3131 vertices; nose outline corner of 94 deg (cusp)
-WARN toony:rabbit {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1403 vertices; painted nose on flat fur: 16 % of nose vertices have no bulge; nose outline corner of 86 deg (cusp)
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 4.5 mm on 4135 vertices; lip off-line dihedral max 179.07 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 4.5 mm on 3250 vertices; lip off-line dihedral max 79.92 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 4.5 mm on 2790 vertices; lip off-line dihedral max 178.44 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 3750 vertices; lip off-line dihedral max 178.07 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 3443 vertices; nose outline corner of 78 deg (cusp); lip off-line dihedral max 177.39 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 12.5 mm on 5018 vertices; lip off-line dihedral max 60.59 deg
-WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 7.3 mm on 4383 vertices; nose outline corner of 86 deg (cusp); lip off-line dihedral max 178.82 deg
-WARN toony:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 4.5 mm on 2514 vertices; lip off-line dihedral max 57.91 deg
-WARN toony:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 4.5 mm on 2545 vertices; lip off-line dihedral max 55.08 deg
-WARN toony:rabbit {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 4.5 mm on 2289 vertices
-WARN toony:rabbit {"lipPuff":0}: bare bulge outside the paint: 4.5 mm on 2342 vertices
-WARN toony:rabbit {"lipPuff":1}: bare bulge outside the paint: 4.5 mm on 2286 vertices; nose outline corner of 98 deg (cusp)
-WARN toony:rabbit {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 4.5 mm on 2647 vertices; lip off-line dihedral max 135.95 deg
-WARN toony:rabbit {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 4.5 mm on 2293 vertices
-WARN toony:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 4.5 mm on 2662 vertices; lip off-line dihedral max 88.75 deg
-WARN toony:rabbit {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 4.5 mm on 2286 vertices; nose outline corner of 98 deg (cusp)
-WARN toony:rabbit {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 4.5 mm on 2286 vertices; nose outline corner of 98 deg (cusp)
-WARN toony:rabbit {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 4.5 mm on 2274 vertices; nose outline corner of 88 deg (cusp)
-WARN toony:rabbit {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2745 vertices; nose outline corner of 72 deg (cusp); lip off-line dihedral max 179.26 deg
-WARN toony:rabbit {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1882 vertices; lip off-line dihedral max 42.14 deg
-WARN toony:rabbit {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1715 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 51 deg (cusp)
-WARN toony:rabbit {"muzzleLength":0}: bare bulge outside the paint: 4.5 mm on 2327 vertices; nose outline corner of 93 deg (cusp); lip off-line dihedral max 179.73 deg
-WARN toony:rabbit {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1857 vertices; nose outline corner of 81 deg (cusp); lip off-line dihedral max 179.4 deg
-WARN toony:rabbit {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1886 vertices; lip off-line dihedral max 177.2 deg
-WARN toony:rabbit {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 3128 vertices; lip off-line dihedral max 39.31 deg
-WARN toony:rabbit {"muzzleLength":240}: bare bulge outside the paint: 4.5 mm on 1777 vertices
-WARN toony:rabbit {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1796 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 72 deg (cusp); lip off-line dihedral max 78.96 deg
-WARN toony:rabbit {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1967 vertices; painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 76.72 deg
-WARN toony:rabbit {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1984 vertices; lip off-line dihedral max 176.2 deg
-WARN toony:rabbit {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1906 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 63 deg (cusp)
-WARN toony:rabbit {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 8.2 mm on 3008 vertices; lip off-line dihedral max 40.31 deg
-WARN toony:rabbit {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 4352 vertices; lip off-line dihedral max 179.64 deg
-WARN toony:rabbit {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1346 vertices; painted nose on flat fur: 19 % of nose vertices have no bulge; nose leads by only 0.4 mm; lip off-line dihedral max 60.98 deg
-WARN toony:rabbit {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 2053 vertices
-WARN toony:rabbit {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 2136 vertices; lip off-line dihedral max 91.18 deg
-WARN toony:rabbit {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 4.5 mm on 1918 vertices
-WARN toony:rabbit {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 4.5 mm on 2349 vertices
-WARN toony:rabbit {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 4.5 mm on 2156 vertices; nose outline corner of 90 deg (cusp)
-WARN toony:rabbit {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 4.5 mm on 3446 vertices; nose outline corner of 83 deg (cusp); lip off-line dihedral max 50.74 deg
-WARN toony:rabbit {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 4.5 mm on 3014 vertices; lip off-line dihedral max 48.46 deg
-WARN toony:rabbit {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 4.5 mm on 2244 vertices; nose outline corner of 90 deg (cusp); lip off-line dihedral max 57.69 deg
-WARN toony:rabbit {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 4.5 mm on 2583 vertices; nose outline corner of 85 deg (cusp); lip off-line dihedral max 179.74 deg
-WARN toony:rabbit {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 4.5 mm on 1923 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp)
-WARN toony:rabbit {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 4.5 mm on 2553 vertices; lip off-line dihedral max 151.12 deg
-WARN toony:rabbit {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 4.5 mm on 2320 vertices; nose outline corner of 93 deg (cusp)
-WARN toony:rabbit {"nosePosition":0.25}: bare bulge outside the paint: 4.5 mm on 2283 vertices; lip off-line dihedral max 39.47 deg
-WARN toony:rabbit {"nosePosition":0.75}: bare bulge outside the paint: 4.5 mm on 2093 vertices; nose outline corner of 83 deg (cusp)
-WARN realistic:cat (unchanged): bare bulge outside the paint: 5.1 mm on 2469 vertices
-WARN realistic:cat {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 4074 vertices; lip off-line dihedral max 166.03 deg
-WARN realistic:cat {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 1901 vertices
-WARN realistic:cat {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 2711 vertices; nose outline corner of 64 deg (cusp)
-WARN realistic:cat {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 2406 vertices; nose outline corner of 44 deg (cusp); lip off-line dihedral max 59.39 deg
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 17.7 mm on 6974 vertices; lip off-line dihedral max 168.28 deg
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3312 vertices; painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 37.91 deg
-WARN realistic:cat {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2068 vertices
-WARN realistic:cat {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1050 vertices; painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 98 deg (cusp)
-WARN realistic:cat {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1604 vertices
-WARN realistic:cat {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 8.7 mm on 2462 vertices
-WARN realistic:cat {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1120 vertices; painted nose on flat fur: 20 % of nose vertices have no bulge; nose outline corner of 68 deg (cusp)
-WARN realistic:cat {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 8.7 mm on 2490 vertices; nose outline corner of 70 deg (cusp)
-WARN realistic:cat {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 5.1 mm on 1990 vertices
-WARN realistic:cat {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 5.1 mm on 1813 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 60 deg (cusp)
-WARN realistic:cat {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 5.1 mm on 2219 vertices
-WARN realistic:cat {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 5.1 mm on 2737 vertices
-WARN realistic:cat {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 4027 vertices; lip off-line dihedral max 175.37 deg
-WARN realistic:cat {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 5278 vertices
-WARN realistic:cat {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 1934 vertices; nose outline corner of 89 deg (cusp)
-WARN realistic:cat {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 5.1 mm on 2699 vertices; nose outline corner of 63 deg (cusp)
-WARN realistic:cat {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 2400 vertices; nose outline corner of 41 deg (cusp); lip off-line dihedral max 73.39 deg
-WARN realistic:cat {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 8.7 mm on 3246 vertices
-WARN realistic:cat {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1490 vertices; painted nose on flat fur: 15 % of nose vertices have no bulge; nose outline corner of 100 deg (cusp)
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 5.1 mm on 4078 vertices; nose outline corner of 88 deg (cusp); lip off-line dihedral max 174.32 deg
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 5.1 mm on 2837 vertices; nose outline corner of 92 deg (cusp); lip off-line dihedral max 38.68 deg
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 3522 vertices
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 3318 vertices; nose outline corner of 80 deg (cusp); lip off-line dihedral max 45.14 deg
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 17.7 mm on 4995 vertices
-WARN realistic:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 7.3 mm on 3756 vertices; nose outline corner of 79 deg (cusp); lip off-line dihedral max 179.64 deg
-WARN realistic:cat {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 5.1 mm on 2536 vertices
-WARN realistic:cat {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 5.1 mm on 2536 vertices
-WARN realistic:cat {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 5.1 mm on 2483 vertices; nose outline corner of 96 deg (cusp)
-WARN realistic:cat {"lipPuff":0}: bare bulge outside the paint: 5.1 mm on 2469 vertices
-WARN realistic:cat {"lipPuff":1}: bare bulge outside the paint: 5.1 mm on 2465 vertices
-WARN realistic:cat {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 5.1 mm on 2614 vertices
-WARN realistic:cat {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 5.1 mm on 2483 vertices; nose outline corner of 96 deg (cusp)
-WARN realistic:cat {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 5.1 mm on 2618 vertices
-WARN realistic:cat {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 5.1 mm on 2465 vertices
-WARN realistic:cat {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 5.1 mm on 2465 vertices
-WARN realistic:cat {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 5.1 mm on 2470 vertices; nose outline corner of 91 deg (cusp)
-WARN realistic:cat {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 2841 vertices; nose outline corner of 69 deg (cusp); lip off-line dihedral max 113.93 deg
-WARN realistic:cat {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2008 vertices
-WARN realistic:cat {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 1826 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 46 deg (cusp)
-WARN realistic:cat {"muzzleLength":0}: bare bulge outside the paint: 5.1 mm on 2675 vertices; lip off-line dihedral max 179.31 deg
-WARN realistic:cat {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 4.8 mm on 2038 vertices; nose outline corner of 67 deg (cusp); lip off-line dihedral max 179.71 deg
-WARN realistic:cat {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2181 vertices; lip off-line dihedral max 164.08 deg
-WARN realistic:cat {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 8.7 mm on 3479 vertices; nose outline corner of 98 deg (cusp)
-WARN realistic:cat {"muzzleLength":240}: bare bulge outside the paint: 5.1 mm on 1960 vertices
-WARN realistic:cat {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 1895 vertices; painted nose on flat fur: 10 % of nose vertices have no bulge; nose outline corner of 73 deg (cusp)
-WARN realistic:cat {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2010 vertices
-WARN realistic:cat {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 1907 vertices; lip off-line dihedral max 41.6 deg
-WARN realistic:cat {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 1875 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 65 deg (cusp)
-WARN realistic:cat {"muzzleTipRound":0,"noseProtrusion":35}: bare bulge outside the paint: 8.7 mm on 3179 vertices
-WARN realistic:cat {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 4039 vertices; lip off-line dihedral max 170.65 deg
-WARN realistic:cat {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 961 vertices; painted nose on flat fur: 26 % of nose vertices have no bulge; nose outline corner of 58 deg (cusp); nose leads by only 0.3 mm
-WARN realistic:cat {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 2070 vertices
-WARN realistic:cat {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 2243 vertices
-WARN realistic:cat {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 5.1 mm on 1942 vertices
-WARN realistic:cat {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 5.1 mm on 2549 vertices
-WARN realistic:cat {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 5.1 mm on 2192 vertices; nose outline corner of 92 deg (cusp)
-WARN realistic:cat {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 5.1 mm on 3779 vertices; nose outline corner of 82 deg (cusp)
-WARN realistic:cat {"muzzleWidth":60,"noseShape":0}: bare bulge outside the paint: 5.1 mm on 2882 vertices; lip off-line dihedral max 41.15 deg
-WARN realistic:cat {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 5.1 mm on 2329 vertices; lip off-line dihedral max 43.28 deg
-WARN realistic:cat {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 5.1 mm on 2706 vertices; nose outline corner of 80 deg (cusp); lip off-line dihedral max 41.91 deg
-WARN realistic:cat {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 5.1 mm on 1666 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 63 deg (cusp); lip off-line dihedral max 179.99 deg
-WARN realistic:cat {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 5.1 mm on 2862 vertices; lip off-line dihedral max 35.64 deg
-WARN realistic:cat {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 5.1 mm on 2498 vertices; nose outline corner of 100 deg (cusp)
-WARN realistic:cat {"nosePosition":0.25}: bare bulge outside the paint: 5.1 mm on 2392 vertices
-WARN realistic:cat {"nosePosition":0.75}: bare bulge outside the paint: 5.1 mm on 2122 vertices; nose outline corner of 84 deg (cusp)
-WARN toony:fox (unchanged): bare bulge outside the paint: 8.7 mm on 4078 vertices
-WARN toony:fox {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5386 vertices; lip off-line dihedral max 44.18 deg
-WARN toony:fox {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2081 vertices
-WARN toony:fox {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2391 vertices; nose outline corner of 90 deg (cusp)
-WARN toony:fox {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3116 vertices; nose outline corner of 59 deg (cusp); lip off-line dihedral max 38.27 deg
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 3679 vertices
-WARN toony:fox {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 6.0 mm on 2081 vertices
-WARN toony:fox {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1109 vertices; painted nose on flat fur: 15 % of nose vertices have no bulge
-WARN toony:fox {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2945 vertices
-WARN toony:fox {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 4248 vertices
-WARN toony:fox {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2174 vertices; painted nose on flat fur: 13 % of nose vertices have no bulge
-WARN toony:fox {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 3867 vertices
-WARN toony:fox {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3636 vertices
-WARN toony:fox {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 2853 vertices; nose outline corner of 71 deg (cusp)
-WARN toony:fox {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 3666 vertices
-WARN toony:fox {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5171 vertices; nose outline corner of 97 deg (cusp); lip off-line dihedral max 44.58 deg
-WARN toony:fox {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2031 vertices; nose outline corner of 91 deg (cusp)
-WARN toony:fox {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2306 vertices; nose outline corner of 78 deg (cusp)
-WARN toony:fox {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3074 vertices; nose outline corner of 40 deg (cusp); lip off-line dihedral max 43.99 deg
-WARN toony:fox {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 4535 vertices
-WARN toony:fox {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2343 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 5055 vertices; nose outline corner of 81 deg (cusp); lip off-line dihedral max 179.79 deg
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 8.7 mm on 3546 vertices; nose outline corner of 97 deg (cusp)
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 8.7 mm on 3594 vertices; lip off-line dihedral max 179.76 deg
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 4108 vertices
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 8.1 mm on 3449 vertices; nose outline corner of 91 deg (cusp); lip off-line dihedral max 42.53 deg
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 15.4 mm on 4970 vertices; lip off-line dihedral max 35.51 deg
-WARN toony:fox {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 8.1 mm on 3449 vertices; nose outline corner of 91 deg (cusp); lip off-line dihedral max 42.53 deg
-WARN toony:fox {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 4450 vertices
-WARN toony:fox {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 8.7 mm on 4450 vertices
-WARN toony:fox {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 8.7 mm on 4095 vertices
-WARN toony:fox {"lipPuff":0}: bare bulge outside the paint: 8.7 mm on 4078 vertices
-WARN toony:fox {"lipPuff":1}: bare bulge outside the paint: 8.7 mm on 4078 vertices
-WARN toony:fox {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 4611 vertices
-WARN toony:fox {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 8.7 mm on 4073 vertices
-WARN toony:fox {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 8.7 mm on 4603 vertices
-WARN toony:fox {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 8.7 mm on 4078 vertices
-WARN toony:fox {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 8.7 mm on 4078 vertices
-WARN toony:fox {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 8.7 mm on 4036 vertices
-WARN toony:fox {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5386 vertices; lip off-line dihedral max 44.34 deg
-WARN toony:fox {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3867 vertices
-WARN toony:fox {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3361 vertices; nose outline corner of 94 deg (cusp)
-WARN toony:fox {"muzzleLength":0}: bare bulge outside the paint: 8.7 mm on 4246 vertices; nose outline corner of 98 deg (cusp); lip off-line dihedral max 136.11 deg
-WARN toony:fox {"muzzleLength":0,"nosePosition":1}: bare bulge outside the paint: 8.4 mm on 3402 vertices; lip off-line dihedral max 148.45 deg
-WARN toony:fox {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 4319 vertices; lip off-line dihedral max 81.13 deg
-WARN toony:fox {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 5138 vertices
-WARN toony:fox {"muzzleLength":240}: bare bulge outside the paint: 8.7 mm on 3416 vertices
-WARN toony:fox {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3381 vertices
-WARN toony:fox {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3827 vertices
-WARN toony:fox {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3655 vertices; lip off-line dihedral max 36.22 deg
-WARN toony:fox {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3322 vertices
-WARN toony:fox {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5224 vertices
-WARN toony:fox {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 8.4 mm on 2521 vertices; painted nose on flat fur: 16 % of nose vertices have no bulge
-WARN toony:fox {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3382 vertices
-WARN toony:fox {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3559 vertices
-WARN toony:fox {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 8.7 mm on 3693 vertices
-WARN toony:fox {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 8.7 mm on 4124 vertices
-WARN toony:fox {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 8.1 mm on 3421 vertices; nose outline corner of 88 deg (cusp)
-WARN toony:fox {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 8.7 mm on 4576 vertices
-WARN toony:fox {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3458 vertices; nose outline corner of 73 deg (cusp)
-WARN toony:fox {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 3881 vertices
-WARN toony:fox {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 8.7 mm on 3424 vertices
-WARN toony:fox {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 8.7 mm on 4246 vertices
-WARN toony:fox {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 8.7 mm on 4053 vertices
-WARN toony:fox {"nosePosition":0.25}: bare bulge outside the paint: 8.7 mm on 4027 vertices
-WARN toony:fox {"nosePosition":0.75}: bare bulge outside the paint: 8.7 mm on 3626 vertices
-WARN toony:otter (unchanged): bare bulge outside the paint: 8.6 mm on 4601 vertices
-WARN toony:otter {"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 6369 vertices; lip off-line dihedral max 179.64 deg
-WARN toony:otter {"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 5.9 mm on 2164 vertices
-WARN toony:otter {"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 5.9 mm on 3728 vertices; nose outline corner of 85 deg (cusp)
-WARN toony:otter {"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.4 mm on 3627 vertices; nose outline corner of 66 deg (cusp); lip off-line dihedral max 177.55 deg
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: bare bulge outside the paint: 19.7 mm on 8352 vertices; lip off-line dihedral max 172.47 deg
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 4882 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 179.6 deg
-WARN toony:otter {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: bare bulge outside the paint: 5.9 mm on 2164 vertices
-WARN toony:otter {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 1267 vertices; painted nose on flat fur: 15 % of nose vertices have no bulge
-WARN toony:otter {"nosePosition":0,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2658 vertices
-WARN toony:otter {"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 10.3 mm on 4289 vertices
-WARN toony:otter {"nosePosition":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2930 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge
-WARN toony:otter {"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 11.5 mm on 4618 vertices
-WARN toony:otter {"nosePosition":0,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3721 vertices; lip off-line dihedral max 179.73 deg
-WARN toony:otter {"nosePosition":1,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3284 vertices; nose outline corner of 97 deg (cusp)
-WARN toony:otter {"nosePosition":0,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 3875 vertices; lip off-line dihedral max 178.96 deg
-WARN toony:otter {"nosePosition":1,"noseShape":0}: bare bulge outside the paint: 8.7 mm on 4487 vertices
-WARN toony:otter {"noseShape":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 5680 vertices; lip off-line dihedral max 179.93 deg
-WARN toony:otter {"noseShape":0,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.7 mm on 7217 vertices; lip off-line dihedral max 168.98 deg
-WARN toony:otter {"noseShape":1,"noseWidth":20,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 2250 vertices; nose outline corner of 96 deg (cusp); lip off-line dihedral max 51.6 deg
-WARN toony:otter {"noseShape":1,"noseWidth":120,"noseHeight":15}: bare bulge outside the paint: 6.0 mm on 3333 vertices; nose outline corner of 60 deg (cusp)
-WARN toony:otter {"noseShape":1,"noseWidth":20,"noseHeight":90}: bare bulge outside the paint: 7.5 mm on 3356 vertices; nose outline corner of 38 deg (cusp); lip off-line dihedral max 179.54 deg
-WARN toony:otter {"noseShape":1,"noseProtrusion":35}: bare bulge outside the paint: 11.6 mm on 5392 vertices
-WARN toony:otter {"noseShape":1,"noseProtrusion":0}: bare bulge outside the paint: 1.5 mm on 2492 vertices; painted nose on flat fur: 11 % of nose vertices have no bulge
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.6 mm on 5304 vertices; lip off-line dihedral max 179.59 deg
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: bare bulge outside the paint: 8.6 mm on 4272 vertices; lip off-line dihedral max 49.48 deg
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 8.6 mm on 2913 vertices; nose outline corner of 98 deg (cusp); lip off-line dihedral max 179.97 deg
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 5767 vertices
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"nosePosition":0}: bare bulge outside the paint: 8.0 mm on 5065 vertices; lip off-line dihedral max 179.67 deg
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: bare bulge outside the paint: 15.6 mm on 6745 vertices
-WARN toony:otter {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: bare bulge outside the paint: 8.0 mm on 5065 vertices; lip off-line dihedral max 179.67 deg
-WARN toony:otter {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: bare bulge outside the paint: 8.6 mm on 4719 vertices
-WARN toony:otter {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: bare bulge outside the paint: 8.6 mm on 4719 vertices
-WARN toony:otter {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: bare bulge outside the paint: 8.6 mm on 4624 vertices
-WARN toony:otter {"lipPuff":0}: bare bulge outside the paint: 8.6 mm on 4601 vertices
-WARN toony:otter {"lipPuff":1}: bare bulge outside the paint: 8.6 mm on 4596 vertices
-WARN toony:otter {"lipPuff":1,"philtrumLength":40}: bare bulge outside the paint: 8.6 mm on 4908 vertices; lip off-line dihedral max 43.89 deg
-WARN toony:otter {"lipPuff":1,"philtrumLength":0}: bare bulge outside the paint: 8.6 mm on 4623 vertices
-WARN toony:otter {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: bare bulge outside the paint: 8.6 mm on 4932 vertices; lip off-line dihedral max 40.87 deg
-WARN toony:otter {"lipPuff":1,"mouthCornerOffset":40}: bare bulge outside the paint: 8.6 mm on 4596 vertices
-WARN toony:otter {"lipPuff":1,"mouthCornerOffset":-60}: bare bulge outside the paint: 8.6 mm on 4596 vertices; lip off-line dihedral max 48.75 deg
-WARN toony:otter {"lipPuff":1,"whiskerPads":1}: bare bulge outside the paint: 8.6 mm on 4596 vertices
-WARN toony:otter {"lipPuff":1,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 4958 vertices; lip off-line dihedral max 179.35 deg
-WARN toony:otter {"lipPuff":1,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 3958 vertices
-WARN toony:otter {"lipPuff":1,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4124 vertices
-WARN toony:otter {"muzzleLength":0}: bare bulge outside the paint: 8.6 mm on 4514 vertices; lip off-line dihedral max 179.8 deg
-WARN toony:otter {"muzzleLength":0,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 3986 vertices; lip off-line dihedral max 178.75 deg
-WARN toony:otter {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 11.5 mm on 5215 vertices; lip off-line dihedral max 179.8 deg
-WARN toony:otter {"muzzleLength":240}: bare bulge outside the paint: 8.6 mm on 3629 vertices
-WARN toony:otter {"muzzleTipRound":0,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4028 vertices
-WARN toony:otter {"muzzleTipRound":0,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4056 vertices
-WARN toony:otter {"muzzleTipRound":1,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 3840 vertices; lip off-line dihedral max 179.29 deg
-WARN toony:otter {"muzzleTipRound":1,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4091 vertices
-WARN toony:otter {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 6387 vertices; lip off-line dihedral max 179.92 deg
-WARN toony:otter {"muzzleSlope":25,"nosePosition":1}: bare bulge outside the paint: 8.3 mm on 3394 vertices; painted nose on flat fur: 12 % of nose vertices have no bulge; lip off-line dihedral max 35.7 deg
-WARN toony:otter {"muzzleSlope":-25,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4159 vertices
-WARN toony:otter {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 4167 vertices
-WARN toony:otter {"muzzleSlope":-25,"nosePosition":0}: bare bulge outside the paint: 8.6 mm on 3906 vertices; lip off-line dihedral max 179.96 deg
-WARN toony:otter {"muzzleBoxiness":1,"muzzleTipRound":0}: bare bulge outside the paint: 8.6 mm on 4743 vertices
-WARN toony:otter {"muzzleTaper":0.3,"noseWidth":120}: bare bulge outside the paint: 8.6 mm on 4257 vertices; lip off-line dihedral max 133.25 deg
-WARN toony:otter {"muzzleTaper":1.15,"noseWidth":120}: bare bulge outside the paint: 8.6 mm on 6116 vertices
-WARN toony:otter {"muzzleWidth":60,"noseShape":1}: bare bulge outside the paint: 8.7 mm on 3896 vertices; nose outline corner of 92 deg (cusp); lip off-line dihedral max 49.45 deg
-WARN toony:otter {"muzzleHeight":50,"noseHeight":90}: bare bulge outside the paint: 8.6 mm on 4370 vertices; lip off-line dihedral max 179.98 deg
-WARN toony:otter {"muzzleVertical":30,"nosePosition":1}: bare bulge outside the paint: 8.6 mm on 4220 vertices
-WARN toony:otter {"jawDrop":70,"chinRecede":0}: bare bulge outside the paint: 8.6 mm on 5049 vertices
-WARN toony:otter {"jawDrop":-20,"chinRecede":1}: bare bulge outside the paint: 8.6 mm on 4654 vertices
-WARN toony:otter {"nosePosition":0.25}: bare bulge outside the paint: 8.6 mm on 4486 vertices
-WARN toony:otter {"nosePosition":0.75}: bare bulge outside the paint: 8.6 mm on 4331 vertices
+FAIL toony:fox {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: nose area 3699 mm2 does not fit its outline 46.4 x 54.9 (ratio 1.45)
+FAIL toony:fox {"nosePosition":1,"noseShape":0}: nose area 2188 mm2 does not fit its outline 43.4 x 34.6 (ratio 1.46)
+FAIL toony:fox {"noseShape":0,"noseWidth":120,"noseHeight":90}: nose area 4035 mm2 does not fit its outline 46.6 x 61.2 (ratio 1.41); lip off-line dihedral max 40.28 deg
+FAIL toony:fox {"noseShape":0,"noseProtrusion":35}: nose area 2333 mm2 does not fit its outline 43.5 x 33.6 (ratio 1.60)
+FAIL toony:fox {"muzzleTipRound":0,"noseProtrusion":35}: nose area 2096 mm2 does not fit its outline 43.5 x 33.7 (ratio 1.43)
+FAIL toony:fox {"muzzleWidth":60,"noseShape":0}: nose area 1483 mm2 does not fit its outline 27.4 x 33.6 (ratio 1.61)
+FAIL toony:otter {"noseShape":0,"noseProtrusion":35}: nose area 2783 mm2 does not fit its outline 58.2 x 33.6 (ratio 1.42)
+FAIL toony:otter {"muzzleLength":0,"nosePosition":1}: nose outline corner of 81 deg (cusp); nose area 725 mm2 does not fit its outline 58.2 x 8.4 (ratio 1.48); lip off-line dihedral max 179.81 deg
+FAIL toony:otter {"muzzleTipRound":0,"noseProtrusion":35}: nose area 2757 mm2 does not fit its outline 58.2 x 33.8 (ratio 1.40)
+FAIL toony:otter {"muzzleWidth":60,"noseShape":0}: nose area 1837 mm2 does not fit its outline 36.8 x 33.6 (ratio 1.49); lip off-line dihedral max 39.46 deg
+WARN toony:ferret {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 35.6 deg
+WARN toony:ferret {"noseWidth":120,"noseHeight":15}: nose outline corner of 92 deg (cusp)
+WARN toony:ferret {"noseWidth":20,"noseHeight":90}: nose outline corner of 58 deg (cusp)
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: lip off-line dihedral max 44.02 deg
+WARN toony:ferret {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN toony:ferret {"nosePosition":0,"noseProtrusion":0}: lip off-line dihedral max 42.84 deg
+WARN toony:ferret {"nosePosition":0,"noseProtrusion":35}: lip off-line dihedral max 37.82 deg
+WARN toony:ferret {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN toony:ferret {"nosePosition":1,"noseProtrusion":35}: lip off-line dihedral max 39.56 deg
+WARN toony:ferret {"nosePosition":0,"noseShape":1}: lip off-line dihedral max 35.55 deg
+WARN toony:ferret {"nosePosition":1,"noseShape":1}: nose outline corner of 77 deg (cusp)
+WARN toony:ferret {"noseShape":1,"noseWidth":120,"noseHeight":90}: nose outline corner of 92 deg (cusp); lip off-line dihedral max 35.68 deg
+WARN toony:ferret {"noseShape":0,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 36.71 deg
+WARN toony:ferret {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 92 deg (cusp)
+WARN toony:ferret {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 79 deg (cusp)
+WARN toony:ferret {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 39 deg (cusp); lip off-line dihedral max 36.05 deg
+WARN toony:ferret {"noseShape":1,"noseProtrusion":35}: lip off-line dihedral max 35.88 deg
+WARN toony:ferret {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 7.1 mm on 1126 vertices; lip off-line dihedral max 179.91 deg
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: nose outline corner of 98 deg (cusp)
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 6.9 mm on 2177 vertices; lip off-line dihedral max 179.99 deg
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":1}: lip off-line dihedral max 36.71 deg
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 86 deg (cusp); lip off-line dihedral max 36.16 deg
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: lip off-line dihedral max 47.2 deg
+WARN toony:ferret {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 86 deg (cusp); lip off-line dihedral max 36.16 deg
+WARN toony:ferret {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: lip off-line dihedral max 38 deg
+WARN toony:ferret {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: lip off-line dihedral max 38 deg
+WARN toony:ferret {"lipPuff":1,"philtrumLength":40}: lip off-line dihedral max 42.28 deg
+WARN toony:ferret {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 42.64 deg
+WARN toony:ferret {"lipPuff":1,"mouthCornerOffset":-60}: lip off-line dihedral max 35.9 deg
+WARN toony:ferret {"lipPuff":1,"whiskerPads":1}: lip off-line dihedral max 41.6 deg
+WARN toony:ferret {"lipPuff":1,"noseHeight":90}: lip off-line dihedral max 35.6 deg
+WARN toony:ferret {"lipPuff":1,"nosePosition":0}: lip off-line dihedral max 39.74 deg
+WARN toony:ferret {"muzzleLength":0}: bare bulge outside the paint: 5.1 mm on 535 vertices; nose outline corner of 96 deg (cusp); lip off-line dihedral max 178.71 deg
+WARN toony:ferret {"muzzleLength":0,"nosePosition":1}: nose outline corner of 88 deg (cusp); lip off-line dihedral max 179.24 deg
+WARN toony:ferret {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 179.59 deg
+WARN toony:ferret {"muzzleLength":0,"noseProtrusion":35}: lip off-line dihedral max 102.21 deg
+WARN toony:ferret {"muzzleTipRound":0,"nosePosition":0}: lip off-line dihedral max 46.54 deg
+WARN toony:ferret {"muzzleTipRound":1,"nosePosition":0}: lip off-line dihedral max 36.86 deg
+WARN toony:ferret {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 17 % of nose vertices have no bulge; lip off-line dihedral max 42.7 deg
+WARN toony:ferret {"muzzleSlope":25,"nosePosition":0}: nose outline corner of 97 deg (cusp)
+WARN toony:ferret {"muzzleBoxiness":1,"muzzleTipRound":0}: lip off-line dihedral max 40.12 deg
+WARN toony:ferret {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 77 deg (cusp)
+WARN toony:ferret {"muzzleTaper":1.15,"noseWidth":120}: lip off-line dihedral max 43.26 deg
+WARN toony:ferret {"muzzleWidth":60,"noseShape":1}: nose outline corner of 84 deg (cusp)
+WARN toony:ferret {"jawDrop":70,"chinRecede":0}: lip off-line dihedral max 46.02 deg
+WARN toony:wolf {"noseWidth":120,"noseHeight":15}: nose outline corner of 77 deg (cusp)
+WARN toony:wolf {"noseWidth":20,"noseHeight":90}: nose outline corner of 44 deg (cusp)
+WARN toony:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 10 % of nose vertices have no bulge
+WARN toony:wolf {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 14 % of nose vertices have no bulge
+WARN toony:wolf {"nosePosition":0,"noseProtrusion":35}: lip off-line dihedral max 41.12 deg
+WARN toony:wolf {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN toony:wolf {"nosePosition":1,"noseShape":1}: nose outline corner of 82 deg (cusp)
+WARN toony:wolf {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 93 deg (cusp)
+WARN toony:wolf {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 68 deg (cusp)
+WARN toony:wolf {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 35 deg (cusp)
+WARN toony:wolf {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.2 mm on 1057 vertices; nose outline corner of 95 deg (cusp); lip off-line dihedral max 60.68 deg
+WARN toony:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: nose outline corner of 92 deg (cusp)
+WARN toony:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 7.4 mm on 2578 vertices; nose outline corner of 38 deg (cusp); lip off-line dihedral max 179.97 deg
+WARN toony:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 92 deg (cusp); lip off-line dihedral max 42.09 deg
+WARN toony:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 92 deg (cusp)
+WARN toony:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 43.11 deg
+WARN toony:wolf {"lipPuff":1,"noseHeight":90}: lip off-line dihedral max 35.17 deg
+WARN toony:wolf {"muzzleLength":0}: bare bulge outside the paint: 7.6 mm on 733 vertices; nose outline corner of 9 deg (cusp)
+WARN toony:wolf {"muzzleLength":0,"nosePosition":1}: nose outline corner of 81 deg (cusp); lip off-line dihedral max 173.81 deg
+WARN toony:wolf {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 175.33 deg
+WARN toony:wolf {"muzzleLength":0,"noseProtrusion":35}: bare bulge outside the paint: 1.3 mm on 27 vertices; lip off-line dihedral max 43.97 deg
+WARN toony:wolf {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 93 deg (cusp); lip off-line dihedral max 58.63 deg
+WARN toony:wolf {"muzzleSlope":25,"nosePosition":0}: nose outline corner of 94 deg (cusp)
+WARN toony:wolf {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 83 deg (cusp); lip off-line dihedral max 43.9 deg
+WARN toony:wolf {"muzzleWidth":60,"noseShape":1}: nose outline corner of 77 deg (cusp)
+WARN toony:cat {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 178.59 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":15}: nose outline corner of 78 deg (cusp); lip off-line dihedral max 35.88 deg
+WARN toony:cat {"noseWidth":20,"noseHeight":90}: nose outline corner of 49 deg (cusp); lip off-line dihedral max 179.49 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: lip off-line dihedral max 179.68 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 179.16 deg
+WARN toony:cat {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 15 % of nose vertices have no bulge
+WARN toony:cat {"nosePosition":0,"noseProtrusion":0}: lip off-line dihedral max 144.22 deg
+WARN toony:cat {"nosePosition":0,"noseProtrusion":35}: lip off-line dihedral max 179.02 deg
+WARN toony:cat {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 17 % of nose vertices have no bulge; nose outline corner of 71 deg (cusp); lip off-line dihedral max 35.5 deg
+WARN toony:cat {"nosePosition":1,"noseProtrusion":35}: nose outline corner of 83 deg (cusp)
+WARN toony:cat {"nosePosition":0,"noseShape":1}: lip off-line dihedral max 179.24 deg
+WARN toony:cat {"nosePosition":1,"noseShape":1}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp)
+WARN toony:cat {"nosePosition":0,"noseShape":0}: lip off-line dihedral max 163.9 deg
+WARN toony:cat {"noseShape":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.77 deg
+WARN toony:cat {"noseShape":0,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.88 deg
+WARN toony:cat {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 90 deg (cusp)
+WARN toony:cat {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 70 deg (cusp); lip off-line dihedral max 37 deg
+WARN toony:cat {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 40 deg (cusp); lip off-line dihedral max 178.95 deg
+WARN toony:cat {"noseShape":1,"noseProtrusion":35}: lip off-line dihedral max 40.14 deg
+WARN toony:cat {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 14 % of nose vertices have no bulge
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 4.8 mm on 2522 vertices; nose outline corner of 97 deg (cusp); lip off-line dihedral max 179.76 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: lip off-line dihedral max 85.5 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 4.8 mm on 3441 vertices; nose outline corner of 94 deg (cusp); lip off-line dihedral max 179.03 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":1}: lip off-line dihedral max 173.84 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 79 deg (cusp); lip off-line dihedral max 179.19 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: lip off-line dihedral max 51.63 deg
+WARN toony:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 79 deg (cusp); lip off-line dihedral max 179.79 deg
+WARN toony:cat {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: lip off-line dihedral max 49.54 deg
+WARN toony:cat {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: lip off-line dihedral max 131.76 deg
+WARN toony:cat {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: lip off-line dihedral max 35.22 deg
+WARN toony:cat {"lipPuff":1}: lip off-line dihedral max 40.44 deg
+WARN toony:cat {"lipPuff":1,"philtrumLength":40}: lip off-line dihedral max 178.61 deg
+WARN toony:cat {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 179.32 deg
+WARN toony:cat {"lipPuff":1,"mouthCornerOffset":-60}: lip off-line dihedral max 66.94 deg
+WARN toony:cat {"lipPuff":1,"whiskerPads":1}: lip off-line dihedral max 42.02 deg
+WARN toony:cat {"lipPuff":1,"noseHeight":90}: nose outline corner of 88 deg (cusp); lip off-line dihedral max 179.97 deg
+WARN toony:cat {"lipPuff":1,"nosePosition":0}: lip off-line dihedral max 179.04 deg
+WARN toony:cat {"lipPuff":1,"nosePosition":1}: nose outline corner of 64 deg (cusp); lip off-line dihedral max 44.83 deg
+WARN toony:cat {"muzzleLength":0}: lip off-line dihedral max 179.84 deg
+WARN toony:cat {"muzzleLength":0,"nosePosition":1}: nose outline corner of 77 deg (cusp); lip off-line dihedral max 179.25 deg
+WARN toony:cat {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 178.4 deg
+WARN toony:cat {"muzzleLength":0,"noseProtrusion":35}: lip off-line dihedral max 178.91 deg
+WARN toony:cat {"muzzleTipRound":0,"nosePosition":1}: nose outline corner of 85 deg (cusp); lip off-line dihedral max 43.33 deg
+WARN toony:cat {"muzzleTipRound":0,"nosePosition":0}: lip off-line dihedral max 66.68 deg
+WARN toony:cat {"muzzleTipRound":1,"nosePosition":0}: lip off-line dihedral max 179.58 deg
+WARN toony:cat {"muzzleTipRound":1,"nosePosition":1}: nose outline corner of 71 deg (cusp)
+WARN toony:cat {"muzzleTipRound":0,"noseProtrusion":35}: lip off-line dihedral max 69.57 deg
+WARN toony:cat {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.87 deg
+WARN toony:cat {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 17 % of nose vertices have no bulge; lip off-line dihedral max 36.99 deg
+WARN toony:cat {"muzzleSlope":-25,"nosePosition":1}: lip off-line dihedral max 50.79 deg
+WARN toony:cat {"muzzleSlope":25,"nosePosition":0}: lip off-line dihedral max 48.78 deg
+WARN toony:cat {"muzzleSlope":-25,"nosePosition":0}: lip off-line dihedral max 67.45 deg
+WARN toony:cat {"muzzleBoxiness":1,"muzzleTipRound":0}: lip off-line dihedral max 70.66 deg
+WARN toony:cat {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 99 deg (cusp); lip off-line dihedral max 179.85 deg
+WARN toony:cat {"muzzleTaper":1.15,"noseWidth":120}: nose outline corner of 89 deg (cusp); lip off-line dihedral max 50.49 deg
+WARN toony:cat {"muzzleWidth":60,"noseShape":0}: lip off-line dihedral max 44.2 deg
+WARN toony:cat {"muzzleWidth":60,"noseShape":1}: lip off-line dihedral max 54.66 deg
+WARN toony:cat {"muzzleHeight":50,"noseHeight":90}: nose outline corner of 99 deg (cusp); lip off-line dihedral max 178.1 deg
+WARN toony:cat {"muzzleVertical":30,"nosePosition":1}: nose outline corner of 83 deg (cusp)
+WARN toony:cat {"jawDrop":70,"chinRecede":0}: lip off-line dihedral max 141.67 deg
+WARN toony:cat {"nosePosition":0.25}: lip off-line dihedral max 35.44 deg
+WARN toony:cat {"nosePosition":0.75}: nose outline corner of 98 deg (cusp)
+WARN toony:base {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 42.01 deg
+WARN toony:base {"noseWidth":120,"noseHeight":15}: nose outline corner of 86 deg (cusp)
+WARN toony:base {"noseWidth":20,"noseHeight":90}: nose outline corner of 54 deg (cusp)
+WARN toony:base {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 42.08 deg
+WARN toony:base {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 15 % of nose vertices have no bulge
+WARN toony:base {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN toony:base {"nosePosition":1,"noseShape":1}: nose outline corner of 93 deg (cusp)
+WARN toony:base {"noseShape":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 43.1 deg
+WARN toony:base {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 92 deg (cusp)
+WARN toony:base {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 70 deg (cusp)
+WARN toony:base {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 39 deg (cusp); lip off-line dihedral max 38.09 deg
+WARN toony:base {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 7.7 mm on 111 vertices; nose outline corner of 12 deg (cusp)
+WARN toony:base {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 4.2 mm on 357 vertices; lip off-line dihedral max 179.57 deg
+WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":1}: lip off-line dihedral max 37.7 deg
+WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":0}: lip off-line dihedral max 36.23 deg
+WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: lip off-line dihedral max 49.41 deg
+WARN toony:base {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: lip off-line dihedral max 39.5 deg
+WARN toony:base {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 55.39 deg
+WARN toony:base {"lipPuff":1,"noseHeight":90}: lip off-line dihedral max 35.05 deg
+WARN toony:base {"muzzleLength":0,"nosePosition":1}: nose outline corner of 79 deg (cusp); lip off-line dihedral max 56.48 deg
+WARN toony:base {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 178.92 deg
+WARN toony:base {"muzzleLength":0,"noseProtrusion":35}: lip off-line dihedral max 35.34 deg
+WARN toony:base {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 56 deg (cusp)
+WARN toony:base {"muzzleWidth":60,"noseShape":1}: nose outline corner of 77 deg (cusp)
+WARN toony:dragon {"noseWidth":20,"noseHeight":90}: nose outline corner of 66 deg (cusp)
+WARN toony:dragon {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN toony:dragon {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN toony:dragon {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN toony:dragon {"nosePosition":0,"noseShape":1}: nose outline corner of 96 deg (cusp)
+WARN toony:dragon {"nosePosition":1,"noseShape":1}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 99 deg (cusp)
+WARN toony:dragon {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 94 deg (cusp)
+WARN toony:dragon {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 61 deg (cusp)
+WARN toony:dragon {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 34 deg (cusp)
+WARN toony:dragon {"noseShape":1,"noseProtrusion":35}: nose outline corner of 96 deg (cusp)
+WARN toony:dragon {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 96 deg (cusp)
+WARN toony:dragon {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 3.6 mm on 522 vertices; nose outline corner of 56 deg (cusp)
+WARN toony:dragon {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 3.5 mm on 1735 vertices; lip off-line dihedral max 128.48 deg
+WARN toony:dragon {"noseWidth":120,"noseHeight":90,"nosePosition":1}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN toony:dragon {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 44.46 deg
+WARN toony:dragon {"muzzleLength":0}: lip off-line dihedral max 50.63 deg
+WARN toony:dragon {"muzzleLength":0,"nosePosition":1}: nose outline corner of 78 deg (cusp); lip off-line dihedral max 123.06 deg
+WARN toony:dragon {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 162.05 deg
+WARN toony:dragon {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 19 % of nose vertices have no bulge
+WARN toony:dragon {"muzzleSlope":25,"nosePosition":0}: bare bulge outside the paint: 1.0 mm on 71 vertices
+WARN realistic:wolf {"noseWidth":20,"noseHeight":15}: nose outline corner of 100 deg (cusp)
+WARN realistic:wolf {"noseWidth":120,"noseHeight":15}: nose outline corner of 73 deg (cusp)
+WARN realistic:wolf {"noseWidth":20,"noseHeight":90}: nose outline corner of 38 deg (cusp); lip off-line dihedral max 38.2 deg
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: lip off-line dihedral max 39.66 deg
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 37.8 deg
+WARN realistic:wolf {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: nose outline corner of 100 deg (cusp)
+WARN realistic:wolf {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 15 % of nose vertices have no bulge; nose outline corner of 98 deg (cusp)
+WARN realistic:wolf {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 97 deg (cusp)
+WARN realistic:wolf {"nosePosition":1,"noseProtrusion":35}: nose outline corner of 97 deg (cusp)
+WARN realistic:wolf {"nosePosition":1,"noseShape":1}: nose outline corner of 94 deg (cusp)
+WARN realistic:wolf {"noseShape":0,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 39.19 deg
+WARN realistic:wolf {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 93 deg (cusp)
+WARN realistic:wolf {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 70 deg (cusp)
+WARN realistic:wolf {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 35 deg (cusp); lip off-line dihedral max 36.45 deg
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 7.9 mm on 260 vertices; nose outline corner of 86 deg (cusp)
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: nose outline corner of 86 deg (cusp)
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: nose outline corner of 93 deg (cusp); lip off-line dihedral max 174.07 deg
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":1}: nose outline corner of 94 deg (cusp)
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 84 deg (cusp)
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: nose outline corner of 94 deg (cusp)
+WARN realistic:wolf {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 84 deg (cusp); lip off-line dihedral max 39.29 deg
+WARN realistic:wolf {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 40.63 deg
+WARN realistic:wolf {"lipPuff":1,"nosePosition":1}: nose outline corner of 99 deg (cusp)
+WARN realistic:wolf {"muzzleLength":0}: bare bulge outside the paint: 3.9 mm on 65 vertices
+WARN realistic:wolf {"muzzleLength":0,"nosePosition":1}: nose outline corner of 93 deg (cusp)
+WARN realistic:wolf {"muzzleTipRound":0,"nosePosition":1}: nose outline corner of 97 deg (cusp)
+WARN realistic:wolf {"muzzleTipRound":1,"nosePosition":1}: nose outline corner of 95 deg (cusp)
+WARN realistic:wolf {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 15 % of nose vertices have no bulge; nose outline corner of 69 deg (cusp); lip off-line dihedral max 51.87 deg
+WARN realistic:wolf {"muzzleSlope":25,"nosePosition":0}: nose outline corner of 98 deg (cusp)
+WARN realistic:wolf {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 76 deg (cusp)
+WARN realistic:wolf {"muzzleWidth":60,"noseShape":1}: nose outline corner of 82 deg (cusp)
+WARN realistic:wolf {"muzzleVertical":30,"nosePosition":1}: nose outline corner of 97 deg (cusp)
+WARN realistic:wolf {"jawDrop":70,"chinRecede":0}: lip off-line dihedral max 39.43 deg
+WARN realistic:rabbit (unchanged): nose outline corner of 94 deg (cusp)
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 105.49 deg
+WARN realistic:rabbit {"noseWidth":20,"noseHeight":15}: nose outline corner of 99 deg (cusp)
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":15}: nose outline corner of 66 deg (cusp)
+WARN realistic:rabbit {"noseWidth":20,"noseHeight":90}: nose outline corner of 44 deg (cusp)
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN realistic:rabbit {"noseWidth":20,"noseHeight":15,"noseProtrusion":35}: nose outline corner of 98 deg (cusp)
+WARN realistic:rabbit {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 96 deg (cusp)
+WARN realistic:rabbit {"nosePosition":0,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN realistic:rabbit {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 24 % of nose vertices have no bulge; nose outline corner of 62 deg (cusp); nose leads by only 0.3 mm
+WARN realistic:rabbit {"nosePosition":1,"noseProtrusion":35}: nose outline corner of 71 deg (cusp)
+WARN realistic:rabbit {"nosePosition":1,"noseShape":1}: painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 63 deg (cusp)
+WARN realistic:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 107.12 deg
+WARN realistic:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 98 deg (cusp)
+WARN realistic:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 66 deg (cusp)
+WARN realistic:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 43 deg (cusp)
+WARN realistic:rabbit {"noseShape":1,"noseProtrusion":35}: nose outline corner of 94 deg (cusp)
+WARN realistic:rabbit {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 16 % of nose vertices have no bulge; nose outline corner of 89 deg (cusp)
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 3.9 mm on 196 vertices
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: nose outline corner of 88 deg (cusp); lip off-line dihedral max 35.19 deg
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: nose outline corner of 92 deg (cusp); lip off-line dihedral max 178.79 deg
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 76 deg (cusp)
+WARN realistic:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 77 deg (cusp); lip off-line dihedral max 37.6 deg
+WARN realistic:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: lip off-line dihedral max 42.93 deg
+WARN realistic:rabbit {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: nose outline corner of 89 deg (cusp)
+WARN realistic:rabbit {"lipPuff":0}: nose outline corner of 96 deg (cusp)
+WARN realistic:rabbit {"lipPuff":1}: nose outline corner of 91 deg (cusp)
+WARN realistic:rabbit {"lipPuff":1,"philtrumLength":0}: nose outline corner of 89 deg (cusp)
+WARN realistic:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 54.14 deg
+WARN realistic:rabbit {"lipPuff":1,"mouthCornerOffset":40}: nose outline corner of 91 deg (cusp)
+WARN realistic:rabbit {"lipPuff":1,"mouthCornerOffset":-60}: nose outline corner of 91 deg (cusp)
+WARN realistic:rabbit {"lipPuff":1,"whiskerPads":1}: nose outline corner of 89 deg (cusp)
+WARN realistic:rabbit {"lipPuff":1,"noseHeight":90}: nose outline corner of 51 deg (cusp); lip off-line dihedral max 40.85 deg
+WARN realistic:rabbit {"lipPuff":1,"nosePosition":1}: painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 45 deg (cusp)
+WARN realistic:rabbit {"muzzleLength":0}: nose outline corner of 98 deg (cusp)
+WARN realistic:rabbit {"muzzleLength":0,"nosePosition":1}: nose outline corner of 75 deg (cusp)
+WARN realistic:rabbit {"muzzleLength":0,"noseProtrusion":35}: nose outline corner of 96 deg (cusp)
+WARN realistic:rabbit {"muzzleLength":240}: nose outline corner of 94 deg (cusp)
+WARN realistic:rabbit {"muzzleTipRound":0,"nosePosition":1}: painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 65 deg (cusp)
+WARN realistic:rabbit {"muzzleTipRound":1,"nosePosition":1}: painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 65 deg (cusp)
+WARN realistic:rabbit {"muzzleTipRound":0,"noseProtrusion":35}: nose outline corner of 97 deg (cusp)
+WARN realistic:rabbit {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 44.17 deg
+WARN realistic:rabbit {"muzzleSlope":25,"nosePosition":1}: front pole only 3.0 mm inside the nose outline; painted nose on flat fur: 29 % of nose vertices have no bulge; nose outline corner of 61 deg (cusp); nose leads by only 0.2 mm
+WARN realistic:rabbit {"muzzleSlope":-25,"nosePosition":1}: nose outline corner of 98 deg (cusp)
+WARN realistic:rabbit {"muzzleBoxiness":1,"muzzleTipRound":0}: nose outline corner of 96 deg (cusp)
+WARN realistic:rabbit {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 92 deg (cusp); lip off-line dihedral max 43.66 deg
+WARN realistic:rabbit {"muzzleTaper":1.15,"noseWidth":120}: nose outline corner of 71 deg (cusp)
+WARN realistic:rabbit {"muzzleWidth":60,"noseShape":0}: lip off-line dihedral max 42.37 deg
+WARN realistic:rabbit {"muzzleWidth":60,"noseShape":1}: nose outline corner of 92 deg (cusp); lip off-line dihedral max 39.95 deg
+WARN realistic:rabbit {"muzzleHeight":50,"noseHeight":90}: nose outline corner of 60 deg (cusp)
+WARN realistic:rabbit {"muzzleVertical":30,"nosePosition":1}: painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp); lip off-line dihedral max 180 deg
+WARN realistic:rabbit {"jawDrop":70,"chinRecede":0}: nose outline corner of 97 deg (cusp); lip off-line dihedral max 177.13 deg
+WARN realistic:rabbit {"jawDrop":-20,"chinRecede":1}: nose outline corner of 94 deg (cusp)
+WARN realistic:rabbit {"nosePosition":0.75}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 75 deg (cusp)
+WARN realistic:bear {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 41.51 deg
+WARN realistic:bear {"noseWidth":120,"noseHeight":15}: nose outline corner of 93 deg (cusp)
+WARN realistic:bear {"noseWidth":20,"noseHeight":90}: nose outline corner of 63 deg (cusp); lip off-line dihedral max 41.13 deg
+WARN realistic:bear {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: lip off-line dihedral max 41.91 deg
+WARN realistic:bear {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 14 % of nose vertices have no bulge
+WARN realistic:bear {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN realistic:bear {"nosePosition":1,"noseShape":1}: nose outline corner of 92 deg (cusp)
+WARN realistic:bear {"noseShape":0,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 38.67 deg
+WARN realistic:bear {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 97 deg (cusp)
+WARN realistic:bear {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 57 deg (cusp)
+WARN realistic:bear {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 38 deg (cusp)
+WARN realistic:bear {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN realistic:bear {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 5.9 mm on 281 vertices; lip off-line dihedral max 161.86 deg
+WARN realistic:bear {"noseWidth":120,"noseHeight":90,"nosePosition":0}: lip off-line dihedral max 53.03 deg
+WARN realistic:bear {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: lip off-line dihedral max 38.24 deg
+WARN realistic:bear {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: lip off-line dihedral max 36.16 deg
+WARN realistic:bear {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 48.66 deg
+WARN realistic:bear {"lipPuff":1,"mouthCornerOffset":-60}: lip off-line dihedral max 36.63 deg
+WARN realistic:bear {"lipPuff":1,"noseHeight":90}: lip off-line dihedral max 45.54 deg
+WARN realistic:bear {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 64 deg (cusp)
+WARN realistic:bear {"muzzleWidth":60,"noseShape":1}: nose outline corner of 87 deg (cusp)
+WARN realistic:bear {"jawDrop":70,"chinRecede":0}: lip off-line dihedral max 58.56 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 178.87 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":15}: nose outline corner of 71 deg (cusp)
+WARN toony:rabbit {"noseWidth":20,"noseHeight":90}: nose outline corner of 48 deg (cusp); lip off-line dihedral max 177.63 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: lip off-line dihedral max 178.52 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 179.23 deg
+WARN toony:rabbit {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 14 % of nose vertices have no bulge
+WARN toony:rabbit {"nosePosition":0,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 42 deg
+WARN toony:rabbit {"nosePosition":0,"noseProtrusion":35}: lip off-line dihedral max 44.42 deg
+WARN toony:rabbit {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 20 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp)
+WARN toony:rabbit {"nosePosition":1,"noseProtrusion":35}: nose outline corner of 74 deg (cusp)
+WARN toony:rabbit {"nosePosition":0,"noseShape":1}: lip off-line dihedral max 43.19 deg
+WARN toony:rabbit {"nosePosition":1,"noseShape":1}: painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 48 deg (cusp)
+WARN toony:rabbit {"nosePosition":0,"noseShape":0}: lip off-line dihedral max 40.25 deg
+WARN toony:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.39 deg
+WARN toony:rabbit {"noseShape":0,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 178.83 deg
+WARN toony:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 89 deg (cusp)
+WARN toony:rabbit {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 65 deg (cusp)
+WARN toony:rabbit {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 40 deg (cusp); lip off-line dihedral max 179.27 deg
+WARN toony:rabbit {"noseShape":1,"noseProtrusion":35}: nose outline corner of 94 deg (cusp)
+WARN toony:rabbit {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 16 % of nose vertices have no bulge; nose outline corner of 86 deg (cusp)
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 4.1 mm on 1287 vertices; lip off-line dihedral max 179.07 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: lip off-line dihedral max 79.92 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 3.3 mm on 1777 vertices; lip off-line dihedral max 178.44 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":1}: lip off-line dihedral max 178.07 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 78 deg (cusp); lip off-line dihedral max 177.39 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: lip off-line dihedral max 60.59 deg
+WARN toony:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 86 deg (cusp); lip off-line dihedral max 178.82 deg
+WARN toony:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":1.6}: lip off-line dihedral max 57.91 deg
+WARN toony:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":0.5}: lip off-line dihedral max 55.08 deg
+WARN toony:rabbit {"lipPuff":1}: nose outline corner of 98 deg (cusp)
+WARN toony:rabbit {"lipPuff":1,"philtrumLength":40}: lip off-line dihedral max 135.95 deg
+WARN toony:rabbit {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 88.75 deg
+WARN toony:rabbit {"lipPuff":1,"mouthCornerOffset":40}: nose outline corner of 98 deg (cusp)
+WARN toony:rabbit {"lipPuff":1,"mouthCornerOffset":-60}: nose outline corner of 98 deg (cusp)
+WARN toony:rabbit {"lipPuff":1,"whiskerPads":1}: nose outline corner of 88 deg (cusp)
+WARN toony:rabbit {"lipPuff":1,"noseHeight":90}: nose outline corner of 72 deg (cusp); lip off-line dihedral max 179.26 deg
+WARN toony:rabbit {"lipPuff":1,"nosePosition":0}: lip off-line dihedral max 42.14 deg
+WARN toony:rabbit {"lipPuff":1,"nosePosition":1}: painted nose on flat fur: 13 % of nose vertices have no bulge; nose outline corner of 51 deg (cusp)
+WARN toony:rabbit {"muzzleLength":0}: nose outline corner of 93 deg (cusp); lip off-line dihedral max 179.73 deg
+WARN toony:rabbit {"muzzleLength":0,"nosePosition":1}: nose outline corner of 81 deg (cusp); lip off-line dihedral max 179.4 deg
+WARN toony:rabbit {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 177.2 deg
+WARN toony:rabbit {"muzzleLength":0,"noseProtrusion":35}: lip off-line dihedral max 39.31 deg
+WARN toony:rabbit {"muzzleTipRound":0,"nosePosition":1}: painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 72 deg (cusp); lip off-line dihedral max 78.96 deg
+WARN toony:rabbit {"muzzleTipRound":0,"nosePosition":0}: painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 76.72 deg
+WARN toony:rabbit {"muzzleTipRound":1,"nosePosition":0}: lip off-line dihedral max 176.2 deg
+WARN toony:rabbit {"muzzleTipRound":1,"nosePosition":1}: painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 63 deg (cusp)
+WARN toony:rabbit {"muzzleTipRound":0,"noseProtrusion":35}: lip off-line dihedral max 40.31 deg
+WARN toony:rabbit {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.64 deg
+WARN toony:rabbit {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 19 % of nose vertices have no bulge; nose leads by only 0.4 mm; lip off-line dihedral max 60.98 deg
+WARN toony:rabbit {"muzzleSlope":25,"nosePosition":0}: lip off-line dihedral max 91.18 deg
+WARN toony:rabbit {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 90 deg (cusp)
+WARN toony:rabbit {"muzzleTaper":1.15,"noseWidth":120}: nose outline corner of 83 deg (cusp); lip off-line dihedral max 50.74 deg
+WARN toony:rabbit {"muzzleWidth":60,"noseShape":0}: lip off-line dihedral max 48.46 deg
+WARN toony:rabbit {"muzzleWidth":60,"noseShape":1}: nose outline corner of 90 deg (cusp); lip off-line dihedral max 57.69 deg
+WARN toony:rabbit {"muzzleHeight":50,"noseHeight":90}: nose outline corner of 85 deg (cusp); lip off-line dihedral max 179.74 deg
+WARN toony:rabbit {"muzzleVertical":30,"nosePosition":1}: painted nose on flat fur: 12 % of nose vertices have no bulge; nose outline corner of 66 deg (cusp)
+WARN toony:rabbit {"jawDrop":70,"chinRecede":0}: lip off-line dihedral max 151.12 deg
+WARN toony:rabbit {"jawDrop":-20,"chinRecede":1}: nose outline corner of 93 deg (cusp)
+WARN toony:rabbit {"nosePosition":0.25}: lip off-line dihedral max 39.47 deg
+WARN toony:rabbit {"nosePosition":0.75}: nose outline corner of 83 deg (cusp)
+WARN realistic:cat {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 166.03 deg
+WARN realistic:cat {"noseWidth":120,"noseHeight":15}: nose outline corner of 64 deg (cusp)
+WARN realistic:cat {"noseWidth":20,"noseHeight":90}: nose outline corner of 44 deg (cusp); lip off-line dihedral max 59.39 deg
+WARN realistic:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: lip off-line dihedral max 168.28 deg
+WARN realistic:cat {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 10 % of nose vertices have no bulge; lip off-line dihedral max 37.91 deg
+WARN realistic:cat {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 14 % of nose vertices have no bulge; nose outline corner of 98 deg (cusp)
+WARN realistic:cat {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 20 % of nose vertices have no bulge; nose outline corner of 68 deg (cusp)
+WARN realistic:cat {"nosePosition":1,"noseProtrusion":35}: nose outline corner of 70 deg (cusp)
+WARN realistic:cat {"nosePosition":1,"noseShape":1}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 60 deg (cusp)
+WARN realistic:cat {"noseShape":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 175.37 deg
+WARN realistic:cat {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 89 deg (cusp)
+WARN realistic:cat {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 63 deg (cusp)
+WARN realistic:cat {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 41 deg (cusp); lip off-line dihedral max 73.39 deg
+WARN realistic:cat {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 15 % of nose vertices have no bulge; nose outline corner of 100 deg (cusp)
+WARN realistic:cat {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 4.6 mm on 390 vertices; nose outline corner of 88 deg (cusp); lip off-line dihedral max 174.32 deg
+WARN realistic:cat {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: nose outline corner of 92 deg (cusp); lip off-line dihedral max 38.68 deg
+WARN realistic:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 80 deg (cusp); lip off-line dihedral max 45.14 deg
+WARN realistic:cat {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 79 deg (cusp); lip off-line dihedral max 179.64 deg
+WARN realistic:cat {"lipPuff":1,"lipCurve":0,"lipWidth":1.6}: nose outline corner of 96 deg (cusp)
+WARN realistic:cat {"lipPuff":1,"philtrumLength":0}: nose outline corner of 96 deg (cusp)
+WARN realistic:cat {"lipPuff":1,"whiskerPads":1}: nose outline corner of 91 deg (cusp)
+WARN realistic:cat {"lipPuff":1,"noseHeight":90}: nose outline corner of 69 deg (cusp); lip off-line dihedral max 113.93 deg
+WARN realistic:cat {"lipPuff":1,"nosePosition":1}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 46 deg (cusp)
+WARN realistic:cat {"muzzleLength":0}: lip off-line dihedral max 179.31 deg
+WARN realistic:cat {"muzzleLength":0,"nosePosition":1}: nose outline corner of 67 deg (cusp); lip off-line dihedral max 179.71 deg
+WARN realistic:cat {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 164.08 deg
+WARN realistic:cat {"muzzleLength":0,"noseProtrusion":35}: nose outline corner of 98 deg (cusp)
+WARN realistic:cat {"muzzleTipRound":0,"nosePosition":1}: painted nose on flat fur: 10 % of nose vertices have no bulge; nose outline corner of 73 deg (cusp)
+WARN realistic:cat {"muzzleTipRound":1,"nosePosition":0}: lip off-line dihedral max 41.6 deg
+WARN realistic:cat {"muzzleTipRound":1,"nosePosition":1}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 65 deg (cusp)
+WARN realistic:cat {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 170.65 deg
+WARN realistic:cat {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 26 % of nose vertices have no bulge; nose outline corner of 58 deg (cusp); nose leads by only 0.3 mm
+WARN realistic:cat {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 92 deg (cusp)
+WARN realistic:cat {"muzzleTaper":1.15,"noseWidth":120}: nose outline corner of 82 deg (cusp)
+WARN realistic:cat {"muzzleWidth":60,"noseShape":0}: lip off-line dihedral max 41.15 deg
+WARN realistic:cat {"muzzleWidth":60,"noseShape":1}: lip off-line dihedral max 43.28 deg
+WARN realistic:cat {"muzzleHeight":50,"noseHeight":90}: nose outline corner of 80 deg (cusp); lip off-line dihedral max 41.91 deg
+WARN realistic:cat {"muzzleVertical":30,"nosePosition":1}: painted nose on flat fur: 11 % of nose vertices have no bulge; nose outline corner of 63 deg (cusp); lip off-line dihedral max 179.99 deg
+WARN realistic:cat {"jawDrop":70,"chinRecede":0}: lip off-line dihedral max 35.64 deg
+WARN realistic:cat {"jawDrop":-20,"chinRecede":1}: nose outline corner of 100 deg (cusp)
+WARN realistic:cat {"nosePosition":0.75}: nose outline corner of 84 deg (cusp)
+WARN toony:fox {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 44.18 deg
+WARN toony:fox {"noseWidth":120,"noseHeight":15}: nose outline corner of 90 deg (cusp)
+WARN toony:fox {"noseWidth":20,"noseHeight":90}: nose outline corner of 59 deg (cusp); lip off-line dihedral max 38.27 deg
+WARN toony:fox {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 15 % of nose vertices have no bulge
+WARN toony:fox {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 13 % of nose vertices have no bulge
+WARN toony:fox {"nosePosition":1,"noseShape":1}: nose outline corner of 71 deg (cusp)
+WARN toony:fox {"noseShape":1,"noseWidth":120,"noseHeight":90}: nose outline corner of 97 deg (cusp); lip off-line dihedral max 44.58 deg
+WARN toony:fox {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 91 deg (cusp)
+WARN toony:fox {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 78 deg (cusp)
+WARN toony:fox {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 40 deg (cusp); lip off-line dihedral max 43.99 deg
+WARN toony:fox {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN toony:fox {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 8.1 mm on 642 vertices; nose outline corner of 81 deg (cusp); lip off-line dihedral max 179.79 deg
+WARN toony:fox {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: nose outline corner of 97 deg (cusp)
+WARN toony:fox {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 5.6 mm on 938 vertices; lip off-line dihedral max 179.76 deg
+WARN toony:fox {"noseWidth":120,"noseHeight":90,"nosePosition":0}: nose outline corner of 91 deg (cusp); lip off-line dihedral max 42.53 deg
+WARN toony:fox {"noseWidth":120,"noseHeight":90,"nosePosition":1,"noseProtrusion":35}: lip off-line dihedral max 35.51 deg
+WARN toony:fox {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: nose outline corner of 91 deg (cusp); lip off-line dihedral max 42.53 deg
+WARN toony:fox {"lipPuff":1,"noseHeight":90}: lip off-line dihedral max 44.34 deg
+WARN toony:fox {"lipPuff":1,"nosePosition":1}: nose outline corner of 94 deg (cusp)
+WARN toony:fox {"muzzleLength":0}: bare bulge outside the paint: 2.3 mm on 70 vertices; nose outline corner of 98 deg (cusp); lip off-line dihedral max 136.11 deg
+WARN toony:fox {"muzzleLength":0,"nosePosition":1}: lip off-line dihedral max 148.45 deg
+WARN toony:fox {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 81.13 deg
+WARN toony:fox {"muzzleTipRound":1,"nosePosition":0}: lip off-line dihedral max 36.22 deg
+WARN toony:fox {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 16 % of nose vertices have no bulge
+WARN toony:fox {"muzzleTaper":0.3,"noseWidth":120}: nose outline corner of 88 deg (cusp)
+WARN toony:fox {"muzzleWidth":60,"noseShape":1}: nose outline corner of 73 deg (cusp)
+WARN toony:otter {"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.64 deg
+WARN toony:otter {"noseWidth":120,"noseHeight":15}: nose outline corner of 85 deg (cusp)
+WARN toony:otter {"noseWidth":20,"noseHeight":90}: nose outline corner of 66 deg (cusp); lip off-line dihedral max 177.55 deg
+WARN toony:otter {"noseWidth":120,"noseHeight":90,"noseProtrusion":35}: lip off-line dihedral max 172.47 deg
+WARN toony:otter {"noseWidth":120,"noseHeight":90,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge; lip off-line dihedral max 179.6 deg
+WARN toony:otter {"noseWidth":20,"noseHeight":15,"noseProtrusion":0}: painted nose on flat fur: 15 % of nose vertices have no bulge
+WARN toony:otter {"nosePosition":1,"noseProtrusion":0}: painted nose on flat fur: 12 % of nose vertices have no bulge
+WARN toony:otter {"nosePosition":0,"noseShape":1}: lip off-line dihedral max 179.73 deg
+WARN toony:otter {"nosePosition":1,"noseShape":1}: nose outline corner of 97 deg (cusp)
+WARN toony:otter {"nosePosition":0,"noseShape":0}: lip off-line dihedral max 178.96 deg
+WARN toony:otter {"noseShape":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.93 deg
+WARN toony:otter {"noseShape":0,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 168.98 deg
+WARN toony:otter {"noseShape":1,"noseWidth":20,"noseHeight":15}: nose outline corner of 96 deg (cusp); lip off-line dihedral max 51.6 deg
+WARN toony:otter {"noseShape":1,"noseWidth":120,"noseHeight":15}: nose outline corner of 60 deg (cusp)
+WARN toony:otter {"noseShape":1,"noseWidth":20,"noseHeight":90}: nose outline corner of 38 deg (cusp); lip off-line dihedral max 179.54 deg
+WARN toony:otter {"noseShape":1,"noseProtrusion":0}: painted nose on flat fur: 11 % of nose vertices have no bulge
+WARN toony:otter {"noseWidth":120,"noseHeight":90,"muzzleLength":0}: bare bulge outside the paint: 7.9 mm on 2178 vertices; lip off-line dihedral max 179.59 deg
+WARN toony:otter {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50}: lip off-line dihedral max 49.48 deg
+WARN toony:otter {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20}: bare bulge outside the paint: 8.6 mm on 4791 vertices; nose outline corner of 98 deg (cusp); lip off-line dihedral max 179.97 deg
+WARN toony:otter {"noseWidth":120,"noseHeight":90,"nosePosition":0}: lip off-line dihedral max 179.67 deg
+WARN toony:otter {"noseWidth":120,"noseHeight":90,"nosePosition":0,"noseProtrusion":35}: lip off-line dihedral max 179.67 deg
+WARN toony:otter {"lipPuff":1,"philtrumLength":40}: lip off-line dihedral max 43.89 deg
+WARN toony:otter {"lipPuff":1,"lipCurve":30,"lipWidth":1.6,"philtrumLength":40}: lip off-line dihedral max 40.87 deg
+WARN toony:otter {"lipPuff":1,"mouthCornerOffset":-60}: lip off-line dihedral max 48.75 deg
+WARN toony:otter {"lipPuff":1,"noseHeight":90}: lip off-line dihedral max 179.35 deg
+WARN toony:otter {"muzzleLength":0}: lip off-line dihedral max 179.8 deg
+WARN toony:otter {"muzzleLength":0,"nosePosition":0}: lip off-line dihedral max 178.75 deg
+WARN toony:otter {"muzzleLength":0,"noseProtrusion":35}: lip off-line dihedral max 179.8 deg
+WARN toony:otter {"muzzleTipRound":1,"nosePosition":0}: lip off-line dihedral max 179.29 deg
+WARN toony:otter {"muzzleTipRound":1,"noseWidth":120,"noseHeight":90}: lip off-line dihedral max 179.92 deg
+WARN toony:otter {"muzzleSlope":25,"nosePosition":1}: painted nose on flat fur: 12 % of nose vertices have no bulge; lip off-line dihedral max 35.7 deg
+WARN toony:otter {"muzzleSlope":-25,"nosePosition":0}: lip off-line dihedral max 179.96 deg
+WARN toony:otter {"muzzleTaper":0.3,"noseWidth":120}: lip off-line dihedral max 133.25 deg
+WARN toony:otter {"muzzleWidth":60,"noseShape":1}: nose outline corner of 92 deg (cusp); lip off-line dihedral max 49.45 deg
+WARN toony:otter {"muzzleHeight":50,"noseHeight":90}: lip off-line dihedral max 179.98 deg
 
-ms max = 161 (realistic:rabbit {"noseWidth":120,"noseHeight":90,"nosePosition":1})
+ms max = 149 (toony:base {"lipPuff":1,"philtrumLength":0})
 lead min = 0.2 (realistic:rabbit {"muzzleSlope":25,"nosePosition":1})
 offMax max = 180 (realistic:rabbit {"muzzleVertical":30,"nosePosition":1})
 offP99 max = 159.5 (toony:ferret {"noseWidth":120,"noseHeight":90,"muzzleWidth":60,"muzzleHeight":50,"muzzleLength":20})
