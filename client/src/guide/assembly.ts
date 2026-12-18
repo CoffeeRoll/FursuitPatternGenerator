@@ -359,6 +359,7 @@ export function buildGuide(
       text: [
         'Trim any foam that sticks out at the seams and sand or cut the outside smooth with scissors, so no ridge shows through the fur.',
         'Try the base on and check that you can see out of it; enlarge the vision holes if you need to.',
+        'The foam is the plain snout: the nose and the two pads of the upper lip are not part of it. If your design has puffed lips, glue a low dome of soft foam or a wad of stuffing on each side of the centre line under the nose before the fur goes on.',
       ],
       parts: [],
       scene: { done: [...foamDone], fresh: [], base: false, eyes: false, nose: false },
@@ -512,7 +513,7 @@ export function buildGuide(
     stage: 'finish',
     title: 'Nose and finishing',
     text: [
-      'Glue the nose on (a sculpted foam nose sealed with fabric paint or plasti-dip, or a resin one).',
+      'Glue the nose on over the top front edge of the snout, in the opening the fur leaves for it (a sculpted foam nose sealed with fabric paint or plasti-dip, or a resin one).',
       'Trim the fur short around the eyes, the muzzle and the lips with scissors or clippers so the face reads clearly, then brush the whole head.',
     ],
     parts: [],

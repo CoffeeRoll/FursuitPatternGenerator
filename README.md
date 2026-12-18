@@ -175,6 +175,18 @@ Features (in the tabs of the part they belong to):
   flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
   binary STL files in a ZIP.
   The sewing pattern then leaves out the foam pieces.
+* **Nose** (Muzzle › Nose). The nose is a pad of its own, seated on the top front edge of the
+  snout the way a maker glues a sculpted nose onto the carved foam: it wraps over the corner, so
+  it shows from the front, from the side and from above. *Triangle ↔ round* takes its outline
+  from a round button (0) to a rounded triangle (1): a wide, gently rounded top edge and sides
+  that narrow to a rounded tip above the philtrum. *Front ↔ top* slides it from the front of the
+  snout (0) over the edge (0.5, the default) onto the top (1). *Width*, *Height* and
+  *Protrusion* set its size and how far it stands out; the snout's corner is rounded to seat it,
+  and the lips stay behind it. The opening in the fur and the nose colour follow the rim of the
+  pad exactly. The foam base is cut to the snout alone: the nose and the upper lip's two pads are
+  separate pieces that go on top of it (the build guide says when). A lower-face marking that
+  comes up to the mouth keeps a strip of upper lip wide enough to sew, instead of running along
+  the lip line.
 * **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
   nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
   ω, or :3) that dip by *Lip curve* and sweep back to the mouth corners. *Lip width* sets how far
@@ -375,8 +387,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
 
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
    cranium is an ellipsoid that can be pushed toward a rounded box; the muzzle is a tapered section
-   with a rounded front, flared where it meets the face; cheeks, cheek tufts and the nose are
-   ellipsoids. They are joined with a smooth union whose blend radius is largest at the stop, so the
+   with a rounded front, flared where it meets the face; cheeks and cheek tufts are
+   ellipsoids. The nose is a pad with a rounded-triangle outline, laid over the snout's top front
+   corner in a tilted frame (the corner is carved round to seat it). They are joined with a smooth union whose blend radius is largest at the stop, so the
    muzzle grows out of the face instead of being stuck on. The volume is sampled into a table of
    rays (angle around, position front to back) and read back with bicubic interpolation, so the
    surface is smooth everywhere. Ray-marching that table is most of the work, so in the editor a
@@ -385,7 +398,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    along the surface normal on top of that. The lip line is traced on the surface (philtrum,
    then the two lip curves found from the front, then back along the side to the mouth corner);
    the upper lip pads are a displacement that rises above that line and fades out toward the
-   cheeks, with a soft crease on the line itself. All slider values are in millimetres of the finished
+   cheeks, with a soft crease on the line itself. The pads are a smooth function of the height above
+   the line (not of the distance to it), so they have no ridges, and they are kept low and broad so the
+   fur over them lies flat without darts. All slider values are in millimetres of the finished
    head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
    width), a rounded cranium and ears high on the top corners of the head.
    Ears are shells (a cupped inner surface and a rounded back) placed by spread, position and tilt.
