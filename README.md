@@ -177,7 +177,7 @@ Features (in the tabs of the part they belong to):
   The sewing pattern then leaves out the foam pieces.
 * **Nose** (Muzzle › Nose). The nose is a pad of its own, seated on the top front edge of the
   snout the way a maker glues a sculpted nose onto the carved foam: it wraps over the corner, so
-  it shows from the front, from the side and from above. *Triangle ↔ round* takes its outline
+  it shows from the front, from the side and from above. *Round ↔ triangle* takes its outline
   from a round button (0) to a rounded triangle (1): a wide, gently rounded top edge and sides
   that narrow to a rounded tip above the philtrum. *Front ↔ top* slides it from the front of the
   snout (0) over the edge (0.5, the default) onto the top (1). *Width*, *Height* and

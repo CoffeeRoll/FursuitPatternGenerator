@@ -166,7 +166,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('noseWidth', 'Width', 'nose', 20, 120, 58, 1, 'mm'),
   d('noseHeight', 'Height', 'nose', 15, 90, 38, 1, 'mm'),
   d('noseProtrusion', 'Protrusion', 'nose', 0, 35, 12, 1, 'mm'),
-  d('noseShape', 'Triangle ↔ round', 'nose', 0, 1, 0.6, 0.01, undefined, '0 = round button, 1 = canine triangle'),
+  d('noseShape', 'Round ↔ triangle', 'nose', 0, 1, 0.6, 0.01, undefined, '0 = round button, 1 = canine triangle'),
   d('nosePosition', 'Front ↔ top', 'nose', 0, 1, 0.5, 0.01, undefined, '0 = on the front of the snout, 0.5 = wrapped over its top front edge, 1 = on top'),
 
   d('eyeSize', 'Size', 'eyes', 20, 150, 88, 1, 'mm', 'Eye width'),
@@ -198,7 +198,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('philtrumLength', 'Philtrum', 'mouth', 0, 40, 7, 0.5, 'mm', 'Gap between the bottom of the nose and where the upper lip splits into its two curves (the :3)'),
   d('lipCurve', 'Lip curve', 'mouth', 0, 30, 8, 0.5, 'mm', 'How far the two curves of the upper lip dip below the split'),
   d('lipWidth', 'Lip width', 'mouth', 0.5, 1.6, 1, 0.01, undefined, 'Width of the upper lip curves, relative to the nose'),
-  d('lipPuff', 'Lip puff', 'mouth', 0, 1, 0.5, 0.01, undefined, 'How much the upper lip pads bulge over the lower lip (above 0.5 the fur over them needs more stretch)'),
+  d('lipPuff', 'Lip puff', 'mouth', 0, 1, 0.5, 0.01, undefined, 'How much the upper lip pads bulge over the lower lip (above 0.5 they only get higher, and the fur over them needs more stretch)'),
   d('mouthDepth', 'Mouth depth', 'mouth', 8, 70, 30, 1, 'mm', 'How deep the lower mouth lining sags (moving jaw)'),
   d('jawHingeBack', 'Hinge position', 'mouth', 10, 140, 55, 1, 'mm', 'Distance of the jaw hinge behind the mouth corner'),
   d('toothSize', 'Tooth size', 'mouth', 4, 25, 9, 0.5, 'mm'),

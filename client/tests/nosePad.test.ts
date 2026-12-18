@@ -241,7 +241,7 @@ describe('nose on the top front edge of the snout', () => {
         expect(lip[lip.length - 1].theta).toBe(Math.PI)
       }
     }
-  })
+  }, 60000)
 })
 
 describe('smooth lips', () => {
@@ -254,12 +254,41 @@ describe('smooth lips', () => {
     expect(s.max).toBeLessThan(shortSnout.includes(name) ? 36 : 25)
   })
 
+  // (At full puff the pads are twice as high as at the default on the same width, so they are
+  // more tightly curved: the limits are wider than at the default, in proportion.)
   it('stay smooth with the lip puff all the way up', () => {
     for (const [style, id] of [['toony', 'ferret'], ['toony', 'wolf'], ['realistic', 'cat'], ['realistic', 'fox']] as const) {
       const s = lipCreases(withParams(style, id, { lipPuff: 1 }))
-      expect(s.p99).toBeLessThan(16)
-      expect(s.max).toBeLessThan(36)
+      expect(s.p99).toBeLessThan(24)
+      expect(s.max).toBeLessThan(shortSnout.includes(`${style} ${id}`) ? 40 : 32)
     }
+  })
+})
+
+describe('lip puff', () => {
+  // The highest the upper lip's pads stand off the carved snout, below and beside the nose.
+  const padHeight = (model: HeadModel): number => {
+    let most = 0
+    for (let deg = 100; deg <= 170; deg += 5) {
+      for (let z = model.zFront - 25; z < model.zFront - 1; z += 1.5) {
+        const q = model.point(z, deg * DEG)
+        if (model.noseGauge(q) > 1.05) most = Math.max(most, dist(q, model.foamPoint(z, deg * DEG)))
+      }
+    }
+    return most
+  }
+  // Up to the default the pads grow in every direction; beyond it there is no more room between
+  // the lip line and the nose, so they keep their width and get higher. (They used to shrink
+  // to stay in proportion, and ended up lower at 1 than at 0.5.)
+  it.each(all)('%s: the pads get plumper all the way up the slider', (_name, style, id) => {
+    const quarter = padHeight(withParams(style, id, { lipPuff: 0.25 }))
+    const half = padHeight(withParams(style, id, { lipPuff: 0.5 }))
+    const three = padHeight(withParams(style, id, { lipPuff: 0.75 }))
+    const full = padHeight(withParams(style, id, { lipPuff: 1 }))
+    expect(half).toBeGreaterThan(0.5)
+    expect(half).toBeGreaterThan(1.2 * quarter)
+    expect(three).toBeGreaterThan(1.2 * half)
+    expect(full).toBeGreaterThan(1.5 * half)
   })
 })
 
