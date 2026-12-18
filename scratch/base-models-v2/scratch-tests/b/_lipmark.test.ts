@@ -2,6 +2,7 @@ import { test } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { loadStyledPresets } from './presetLoader'
 import { designHead } from '../src/model/designHead'
+import * as regions from '../src/model/regions'
 
 // Where the lip line runs against the lower edge of a 'lowerFace' marking: the width of the strip of
 // marking left above the lip (mm, negative = the lip line is above the marking's edge).
@@ -26,7 +27,17 @@ test('lipmark', () => {
     lines.push(`  frontStart ${model.lip.frontStart} lobe ${model.lip.lobe} n ${lip.length} zEnd ${f(zEnd)}`)
     for (let i = 0; i < lip.length; i += 3) {
       const q = lip[i]
-      const tm = lerp(ta, tb, sstep(model.zFront, zEnd, q.z))
+      let tm = lerp(ta, tb, sstep(model.zFront, zEnd, q.z))
+      // The marking's real edge where the code has one (the ring starts along the edge, front to back).
+      const build = (regions as any).buildMarkingGeom
+      if (build && process.env.FORMULA !== '1') {
+        const ring = build(model, m)[0][0] as [number, number][]
+        const v = model.vOfZ(q.z)
+        for (let j = 0; j + 1 < ring.length; j++) {
+          if (ring[j + 1][1] < ring[j][1]) break
+          if (ring[j][1] <= v && v <= ring[j + 1][1]) { tm = Math.abs(lerp(ring[j][0], ring[j + 1][0], (v - ring[j][1]) / Math.max(1e-9, ring[j + 1][1] - ring[j][1]))); break }
+        }
+      }
       const a = model.point(q.z, q.theta), b = model.point(q.z, tm)
       const gap = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * Math.sign(q.theta - tm)
       lines.push(`  ${String(i).padStart(2)} z ${f(q.z).padStart(6)} th ${f(q.theta / DEG).padStart(6)} edge ${f(tm / DEG).padStart(6)} strip ${f(gap).padStart(6)} | x ${f(a[0]).padStart(5)} y ${f(a[1]).padStart(6)}`)
