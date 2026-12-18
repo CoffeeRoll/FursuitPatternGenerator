@@ -3,7 +3,7 @@ import Delaunator from 'delaunator'
 import Constrainautor from '@kninnug/constrainautor'
 import type { Polygon } from 'polygon-clipping'
 import type { Vec3 } from '../geometry/vec'
-import { pointInPoly } from '../model/regions'
+import { pointInPoly, pointInRing } from '../model/regions'
 import type { TriMesh } from './flatten'
 
 export interface ParamSurface {
@@ -214,7 +214,19 @@ export function meshPolygon(
   // 4. Constrained Delaunay in a roughly isotropic space
   const plane = opts.plane
   const scaled = plane ? pts.map(([u, v]) => plane(u, v)) : pts.map(([u, v]) => [u * SU, v * SV] as [number, number])
+  // With a flat map, "inside the region" has to be asked on that map as well: the triangulation is
+  // held to the straight lines between the mapped boundary points, and near a pole the middle of a
+  // triangle's parameters can lie on the other side of the outline from the triangle itself (the
+  // triangles spanning a dip in the outline were kept: long flaps across the lip line).
+  const flatRings = plane ? ringIdx.map((idx) => idx.map((i) => scaled[i])) : null
   const tris = constrainedTriangles(scaled, edges, (i, j, k) => {
+    if (flatRings) {
+      const x = (scaled[i][0] + scaled[j][0] + scaled[k][0]) / 3
+      const y = (scaled[i][1] + scaled[j][1] + scaled[k][1]) / 3
+      let inside = false
+      for (const ring of flatRings) if (pointInRing(x, y, ring)) inside = !inside
+      return inside
+    }
     const cu = (pts[i][0] + pts[j][0] + pts[k][0]) / 3
     const cv = (pts[i][1] + pts[j][1] + pts[k][1]) / 3
     return pointInPoly(cu, cv, poly)

@@ -491,6 +491,32 @@ function clean(geom: MultiPolygon, model: HeadModel): { big: MultiPolygon; small
   return { big, small }
 }
 
+/**
+ * The clipper loses its footing now and then when two outlines run almost exactly on top of each
+ * other (a marking's edge along a panel's edge, slivers a hair wide): it throws "Unable to find
+ * segment ... in SweepLine tree" or "Infinite loop when passing sweep line over endpoints", and
+ * the whole paint job would be lost. The shapes themselves are fine: rounding their corners onto
+ * one fine grid makes the nearly equal points equal, which it handles. The grid is far below
+ * anything that shows (1e-5 of the parameters is a few thousandths of a millimetre).
+ * Null when even that fails, and the caller keeps what it had.
+ */
+function clipSteady(op: 'union' | 'difference' | 'intersection', a: MultiPolygon, b: MultiPolygon): MultiPolygon | null {
+  try {
+    return polygonClipping[op](a, b)
+  } catch {
+    // try again on a grid
+  }
+  for (const grid of [1e-9, 1e-7, 1e-5]) {
+    const snap = (g: MultiPolygon): MultiPolygon => g.map((poly) => poly.map((ring) => ring.map(([x, y]): [number, number] => [Math.round(x / grid) * grid, Math.round(y / grid) * grid])))
+    try {
+      return polygonClipping[op](snap(a), snap(b))
+    } catch {
+      // coarser
+    }
+  }
+  return null
+}
+
 export function buildRegions(model: HeadModel, design: Design): HeadRegions {
   const key = buildSeamKey(model)
   const panels = buildPanels(model, key)
@@ -604,10 +630,8 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     if (!mg.length) continue
     const next: Region[] = []
     for (const r of fur) {
-      let inter: MultiPolygon
-      try {
-        inter = polygonClipping.intersection(r.geom, mg)
-      } catch {
+      const inter = clipSteady('intersection', r.geom, mg)
+      if (!inter) {
         next.push(r)
         continue
       }
@@ -616,9 +640,14 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
         next.push(r)
         continue
       }
-      const rest = clean(polygonClipping.difference(r.geom, big), model)
+      const left = clipSteady('difference', r.geom, big)
+      if (!left) {
+        next.push(r)
+        continue
+      }
+      const rest = clean(left, model)
       // Fold slivers of the remaining base colour into the marking.
-      const markGeom = rest.small.length ? polygonClipping.union(big, rest.small) : big
+      const markGeom = rest.small.length ? (clipSteady('union', big, rest.small) ?? big) : big
       if (rest.big.length) next.push({ ...r, geom: rest.big })
       next.push({
         id: `${r.panelId}-${r.side}-${mk.id}`,
@@ -644,7 +673,7 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
       continue
     }
     try {
-      same.geom = polygonClipping.union(same.geom, r.geom)
+      same.geom = clipSteady('union', same.geom, r.geom) ?? [...same.geom, ...r.geom]
     } catch {
       merged.push({ ...r, id: `${r.id}~${merged.length}` })
     }

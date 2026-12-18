@@ -141,3 +141,61 @@ describe('head meshes for a moving jaw', () => {
     })
   }
 })
+
+/**
+ * The two meshes keep to their own side of the lip line. The triangles of the fine front are
+ * chosen on a flat map around the front pole, so "inside the region" has to be decided on that
+ * map too: decided on the parameters instead, the mesher kept triangles that span the dip of the
+ * lip line (edges of 40-70 mm, flaps of jaw above the mouth that show as dark triangles when
+ * the jaw opens).
+ */
+describe('moving jaw: the meshes keep to their side of the lip line (all 24 bases)', () => {
+  it('no long triangle in the fine front, no jaw above the lip line, no upper head below it', () => {
+    const bad: string[] = []
+    for (const style of ['toony', 'realistic'] as const)
+      for (const preset of loadStyledPresets(style)) {
+        const design = structuredClone(preset.design)
+        design.features.movingJaw = true
+        const model = designHead(design)
+        const regions = buildRegions(model, design)
+        const mouth = buildMouth(model, regions)
+        const split = buildSplitHead(model, regions, mouth)!
+        const vEdge = fineFrontEdge(model, regions)
+        // the front of the lip line as height over |x|: from its highest point to the centre
+        let top = 0
+        for (let i = 0; i < mouth.lip.length - 6; i++) if (mouth.lip[i][1] > mouth.lip[top][1]) top = i
+        const front = mouth.lip.slice(top)
+        const lipY = (x: number) => {
+          for (let i = 0; i + 1 < front.length; i++) {
+            const a = front[i]
+            const b = front[i + 1]
+            if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])
+          }
+          return front[front.length - 1][1]
+        }
+        const scan = (m: { positions: Float32Array; uvs: Float32Array; indices: Uint32Array }, wrongSide: 1 | -1) => {
+          let longest = 0
+          let wrong = 0
+          for (let t = 0; t < m.indices.length; t += 3) {
+            const ids = [m.indices[t], m.indices[t + 1], m.indices[t + 2]]
+            const [a, b, c] = ids.map((i): V3 => [m.positions[3 * i], m.positions[3 * i + 1], m.positions[3 * i + 2]])
+            if (ids.every((i) => m.uvs[2 * i + 1] < vEdge - 1e-6)) longest = Math.max(longest, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]), Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]))
+            const cx = Math.abs(a[0] + b[0] + c[0]) / 3
+            if ((a[2] + b[2] + c[2]) / 3 < front[0][2] || cx > front[0][0] - 2) continue
+            if (((a[1] + b[1] + c[1]) / 3 - lipY(cx)) * wrongSide <= 3) continue
+            const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+            const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+            wrong += 0.5 * Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+          }
+          return { longest, wrong }
+        }
+        const jaw = scan(split.jaw, 1)
+        const upper = scan(split.upper, -1)
+        const id = `${style} ${preset.id}`
+        if (jaw.longest > 8 || upper.longest > 8) bad.push(`${id}: longest edge in the fine front ${jaw.longest.toFixed(1)} (jaw) / ${upper.longest.toFixed(1)} (head) mm`)
+        if (jaw.wrong > 20) bad.push(`${id}: ${jaw.wrong.toFixed(0)} mm2 of jaw more than 3 mm above the lip line`)
+        if (upper.wrong > 20) bad.push(`${id}: ${upper.wrong.toFixed(0)} mm2 of head more than 3 mm below the lip line`)
+      }
+    expect(bad).toEqual([])
+  }, 120000)
+})
