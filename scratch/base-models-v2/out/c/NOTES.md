@@ -110,9 +110,9 @@ the head). The uv attribute is the true (u, v); every consumer only reads that a
   it, are guarded: the clipping library threw "Infinite loop when passing sweep line over endpoints" on toony bear after
   0c90c99. All slivers at once as before; if that throws, one at a time, leaving out the one that cannot be merged.
 
-## State (end of leg 6)
+## State (end of leg 7)
 Commits on wip/v2-c: legs 1-5 up to 2dc4010; leg 6: f2033b6 (Lip puff alive on short snouts, lower outer arm of the lip
-curves), 37efd86 (`frontStart >= 1`). Tree clean, dev server stopped (port 5203 closed), no debug files in the checkout
+curves), 37efd86 (`frontStart >= 1`); leg 7: 45b4eca (markings: the toony bear), 3ba7e78 (`tests/noseLip.test.ts`). Tree clean, dev server stopped (port 5203 closed), no debug files in the checkout
 (`client/tests/_clay.test.ts` and `_patstat.test.ts` are the tools' own copies, ignored by git).
 
 **Presets as they are** (realistic values; toony = toonify): bear 64x40 shape 0.42 lipCurve 6 lipPuff 0.42; cat
@@ -156,9 +156,8 @@ on the toony cat made the line zigzag at its ends).
 **check.sh on 37efd86** (`work/check_leg6.log`): tsc clean, lint 15 warnings 0 errors, build OK, tests 427 of 428. The
 one failure is a 5 s timeout: baseStyle "toony bear fits the wearer and flattens cleanly". Alone the file passes (29 of
 29), but **the toony bear takes 4.4 s there while the other toony bases take 0.85-1.2 s** (realistic ones 0.25-0.3 s):
-that is not the busy machine, something on the toony bear is slow. Most likely the markings guard of leg 5 (5c72237,
-`buildRegions` in regions.ts: when the union of all slivers throws, it merges them one at a time), possibly the four
-auto-split pieces. Not looked into yet. It would also make the Toony Bear sluggish in the app.
+that was not the busy machine: found and fixed in leg 7 (45b4eca, see "Leg 7" below: the markings guard of leg 5 caught
+a failure of the clipping library that takes 4 s to happen). The whole suite has not been run since.
 
 **Looked at after the last change of shape** (clay, app mesh, all four sheets of `out/c/full9/clay`): all 24 read right.
 - toony base, husky, wolf, fox, raccoon, ferret: a shield on the top-front corner over two smooth lobes, the line level
@@ -187,7 +186,8 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   (compare with the baseline's `v2/cur_col_front.png` before worrying); the Realistic Otter's right eye is blank white
   in the Front shot only (the other three views are fine: probably the eye texture not yet drawn).
 
-**Leg 7** (in progress; each line added as the step was finished):
+**Leg 7** (no change of shape: `regions.ts` markings and a new test file only, so everything recorded above for
+`full9` and for the looks of the 24 bases still holds):
 - 45b4eca **Toony bear no longer slow** (`work/l7_time*.txt`): it was `buildRegions` inside `buildPattern` (4.5 s of 5.1):
   the marking "Tan muzzle" covers the whole "Muzzle side" panel but for one sliver, and the union of the marking with
   that sliver made the clipping library loop until its queue limit (4 s) and throw, on the right side only, so left and
@@ -195,36 +195,72 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   pattern comparison). Now: nothing but slivers left of a region -> the marking takes the region itself (`r.geom`, no
   clipping); otherwise union, then `difference(r.geom, rest.big)`, then the marking without the slivers. Toony bear
   pattern 690 ms (wolf 614, cat 592), 22 pieces, "Muzzle side · Tan muzzle" one mirrored pair again. Tests with
-  markings (features, fur, model, picking, seams, vision: 145) pass. The whole suite has not been run since.
+  markings (features, fur, model, picking, seams, vision: 145) pass.
+- **The app close up, moving jaw open 25 degrees** (`out/c/app2j`, DSF=2, Toony Wolf and Cat, Front / three-quarter /
+  Side; crops `work/l7_jaw_close.png`; the same shots on the starting code `out/c/app2j_base`, side by side in
+  `work/l7_jaw_base_vs_new.png`; no console errors): the mouth opens along the lip line, the lining meets the upper lip
+  everywhere along the line, no stray or stretched triangles. The light wedges at the two mouth corners in the front
+  view (the gap behind the corner where the jaw's rear cut opens) **are in the starting code too, same size**: not ours.
+  New and intended: the lining shows in the narrow peak of the lip line between the two lobes (the lower jaw carries
+  the matching point). Cosmetic, seen only with the jaw open in the three-quarter view: faint scallops along the lower
+  rim of the upper lip on the wolf's side (mesh columns crossing the lip line).
+- **Sliders on all 24** (`out/c/l7/sweep24/sweep.txt`, log `out/c/l7_sweepall.log`): 1316 builds, nothing throws,
+  **75 FAIL, 119 WARN** (starting code: 1270 builds, 35 FAIL, 893 WARN). See "Sweep on all 24 bases" below.
+- 3ba7e78 **Tests for the new behaviour**: `client/tests/noseLip.test.ts`, 132 tests, all pass (35 s alone;
+  `work/l7_test2.log`). Per base (24): tilt 28-50, triangularity > 0.38 (bear, deer, otter, dragon > 0.28), size within
+  20% + 3 mm of the sliders, a band shows from above; one outline round the pole, clear of it by > 1 mm, the nose leads
+  everything else by > 2 mm; nothing of the nose outside its outline (the snout 25% outside the outline is the same
+  with Protrusion 0, within 0.6 mm); the lip line does not cross itself and its front ends at most 5.5 mm above the
+  corner; off-line angles p99 < 16.5, max < 28 (toony cat < 45). Sliders: Round <-> triangle 0 -> under 0.15, 1 -> over
+  0.5, rising all the way (toony wolf, realistic cat); every nose extreme (width 20 / 120, height 15 / 90, protrusion
+  0 / 35, tilt 0 / 60, shape 0 / 1) gives one valid outline (toony ferret, realistic wolf, toony rabbit); width, height
+  and protrusion in 1 mm steps round the default each move the built size (0.2-2.2 mm per step, protrusion 0.05-1.2):
+  **no dead stretch, no jump** (toony wolf); Lip puff 0 -> 1 in quarters grows the lobes at every step with the nose
+  still > 2 mm in front (toony rabbit, cat, wolf; the rabbit's lobes grow about 1 mm in all, 7 mm above the line); a
+  design without `noseTilt` loads with 32 and is otherwise unchanged; `headRowV`; the toony bear's muzzle marking is
+  one mirrored pair. The measures are the clay tool's (the outline's vector area gives the same mean normal as the
+  mesh). No existing test was changed in leg 7.
+- Lint after the new test file: 15 warnings, 0 errors (`work/l7_lint.log`; must be exactly 15 and 0). tsc clean.
+  **Not run since 37efd86: the whole suite (check.sh) and the full eval.sh.**
 
 ## Left to do, in order
-1. (done in leg 7, 45b4eca) Toony bear slow. The whole suite still has to be run (check.sh) on the final commit.
-2. **The app, close up**: `tools/wt.sh serve <checkout> 5203`, `DSF=2 PORT=5203 OPEN=25 VIEW="Fur colours" ZOOM=5
-   CAMS="Front,¾,Side" node tools/shots.cjs <out> "Wolf,Cat" "Toony" jaw`, crop the mouth: no see-through gap between the
-   upper lip and the lining, no stretched triangles across the lip line (the line is 10-25 mm lower at the front than in
-   the starting code: the lower jaw is thinner there). Step Lip puff 0 -> 1 and nose width / height / protrusion in 1 mm
-   steps by numbers (`metrics.json`: `noseWidthSeen`, `noseHeightSeen`, `noseLeadMm`): no dead stretch, no jump. Stop the
-   server.
-3. **Sliders on all 24**: `eval.sh <checkout> <out> sweepall` once (8 minutes); fix what throws or breaks near a
-   default, explain the far extremes (see "Sweep" below).
-4. **Toony cat's crease** (40.4 at the default, 57.5 at lipPuff 1), if cheap: keep the lip pad off the place where a short
-   muzzle meets the face, e.g. an extra factor on the pad only (not the crease), `smoothstep(zCorner, zCorner + 25, z)`
-   in `lipDisp`, or a smaller `rSide` on short snouts. The crease itself is in the hull (36 without the pad).
-5. **Patterns**: the seven bases with more auto-split pieces (the fur "Muzzle side" piece over the lobe, 12-13% against a
-   threshold of 12%). Ideas: lipPuff 0.4 on the realistic set with toonify scaling it up (`min(1, 1.25 p.lipPuff)`), the
-   pad's height scaled down where the lobe is tall (`rFront` 36-50 on base / husky / bear), a shallower tuck under the
-   line ("Lower jaw" stretch); "Muzzle top (foam)" on realistic cat / rabbit (the foam panel over the nose corner).
-6. **Tests for the new behaviour** (none written yet): the nose is a rounded triangle (triangularity by `noseShape`),
-   on the top-front edge (tilt, share facing up), outline on the bulge and round the pole, the bare snout's frontmost
-   point under the nose on all 24, a pad (area ratio <= 1.35, lead >= 2) no wider than the tip carries, the lips smooth,
-   the mouth level to its corner (`lipSettle`, `arm`; the line's end at most about 4.5 above the corner on all 24), Lip
-   puff alive from 0 to 1 on short snouts (toony rabbit and cat: the lobe's crest moves out by more than 1 mm from 0.5
-   to 1) with the nose still in front (lead >= 2 at lipPuff 1 on all 24), slider extremes valid, `headRowV` monotone
-   from 0 to 1 and finer at the front, a marking whose sliver cannot be merged does not throw. **README**: Tilt
-   slider, nose on the top-front edge, Protrusion levels off on a small nose, the philtrum lengthens by itself so the
-   mouth runs level to its corner, Lip puff is held back only right behind the nose.
-7. Look at `puff1` and `curv` of the final evaluation; final `eval.sh` (full) and `check.sh` on the last commit; dev
-   server stopped; no `tests/_*` committed.
+1. **README** (not started): the Tilt slider, the nose on the top-front edge, Round <-> triangle, Protrusion levels off
+   on a small nose, the philtrum lengthens by itself so the mouth runs level to its corner, Lip puff is held back only
+   right behind the nose. `grep -n -i "nose\|philtrum\|lip" README.md` first; keep it short and in the README's voice.
+2. **check.sh on the last commit** (2.7 minutes): at 37efd86 it was 427 of 428, the one failure being the toony bear's
+   5 s timeout in tests/baseStyle (fixed in 45b4eca: confirm). Lint must read exactly 15 warnings, 0 errors.
+3. **Final eval.sh (full, 3.6 minutes) on the last commit** into `out/c/final`. The shape has not changed since `full9`,
+   so the numbers should repeat; in `patdiff.txt` the toony bear should be back to 2 auto-splits. Look at the four clay
+   sheets once more and at `final/puff1` and `final/curv` (never looked at so far).
+4. If there are calls left, in this order: (a) `noseWidth=20` makes the lip line cross itself on toony bear, realistic
+   base / husky / wolf, and `noseWidth=120` on the realistic rabbit (see "Sweep on all 24 bases"); (b) the toony cat's
+   crease (40.4 at the default, 57.5 at lipPuff 1): keep the lip pad off the place where a short muzzle meets the face,
+   e.g. an extra factor on the pad only, `smoothstep(zCorner, zCorner + 25, z)` in `lipDisp`; (c) patterns: the bases
+   with more auto-split pieces than the starting code (the fur "Muzzle side" piece over the lobe, 12-13% against a
+   threshold of 12%). Any of these changes the shape: then the clay sheets and the app have to be looked at again and
+   `tests/noseLip.test.ts` rerun.
+5. The report (dev server stopped, no `tests/_*` committed, tree clean: all true at the end of leg 7).
+
+## Sweep on all 24 bases (leg 7, `out/c/l7/sweep24/sweep.txt`; starting code `v2/base/sweep24/sweep.txt`)
+1316 builds, nothing throws. 75 FAIL (starting code 35), 119 WARN (893). By kind:
+- **Nose area ratio 1.41-1.77 (limit 1.4), 49** (starting code 10, all on nose sliders; ours: none on a nose slider):
+  muzzleSlope=25 x17, muzzleWidth=60 x14, muzzleTaper=0.3 x9, muzzleHeight=180 x4, muzzleTipRound=0 x3,
+  muzzleVertical=30 / -110 x1 each. Far extremes of the muzzle sliders: a tip much narrower than the nose, or upturned.
+  Looked at in leg 3 on the key bases (`work/y_sheet.png`): one clean pad round the pole each time; the rule compares
+  the nose's true area with the box of its outline seen along its mean normal, which grows when the pad folds over an
+  acute corner or its rim sits on steep flanks. Explained, not chased. The three muzzleTipRound=0 have not been looked at.
+- **The lip line crosses itself, 24** (starting code 22): muzzleVertical=-110 x10 (13 before), muzzleLength=0 x5 (1),
+  noseWidth=20 x4 (0), muzzleVertical=30 x2 (4), muzzleHeight=50 / 180 x1 each, noseWidth=120 x1 (realistic rabbit).
+  The mouth sliders' own extremes (philtrumLength=40, lipCurve=30 failed before) are clean now. **New and on a nose
+  slider: noseWidth=20** (toony bear, realistic base / husky / wolf): the lip's width follows the nose, so `xLobe` is
+  at its floor of 10 and `xJoin` 22 (`work/l7_dbg7_nw20.txt`): an 8 mm deep curve 20 mm wide on a snout 80 mm wide, and
+  the level part of the line then runs 20-25 mm across the front of the snout before it turns the corner. Where exactly
+  the trace crosses was not located (the check is the front part in the front view, the side part in the side view).
+  Ideas: a floor on the lip's width from the snout (not only from the nose), or the curve's depth limited to about
+  0.6 xLobe.
+- **The frontmost point is not on the nose, 3** (5 before): toony cat / otter muzzleLength=0, toony rabbit
+  muzzleVertical=-110 (lead -1 to -1.6 mm).
+- No FAIL for folds in the lips any more (35 of the starting code's FAILs were "lip off-line dihedral").
 
 ## Sweep (8 key bases), the three kinds of FAIL (from leg 3; still the same in `full9/sweep/sweep.txt`)
 1. *Nose area ratio 1.41-1.72*: muzzleSlope=25, muzzleWidth=60, muzzleTaper=0.3, muzzleHeight=180, ferret
@@ -293,3 +329,13 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   380 px per shot: good for the overall look, too small for the mouth: crop, or take them with `DSF=2`.
 - `out/c/work/mont.py out.png cell cols file...` tiles any renders (used for the looks of single bases).
 - `work/NOTES_before_leg6_rewrite.md` is the notes file as it stood before leg 6 rewrote the State section.
+- The clipping library's "Infinite loop ... queue size too big" is not only a failure but a 4 s wait: where an operation
+  can be skipped (a marking that takes a whole region), skip it rather than catch it. Time pattern stages with a
+  throwaway `tests/_time.test.ts` and `globalThis.__pt?.push(...)` lines in the source, then `git checkout` the source.
+- A look at the starting code in the app without another checkout: with the dev server running,
+  `git checkout 2dead80 -- client/src`, take the shots, `git checkout HEAD -- client/src` (all in one command, tree
+  clean before and after). That is how the jaw-open comparison of leg 7 was made.
+- `regions.nose[0][0]` runs from u = pi down to -pi and closes through the pole (v = 0): drop the v = 0 points to get
+  the outline. The preset ids are base, bear, cat, deer, dragon, ferret, fox, husky, otter, rabbit, raccoon, wolf.
+- `npm run lint` (in `client/`) prints one line per warning; `npx eslint <file>` does not work there.
+- `_dbg7` ignores WHO (it always lists all 24).

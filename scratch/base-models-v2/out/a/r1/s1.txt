@@ -1,0 +1,120 @@
+toony:cat {}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=39.8 amp0=5.00 amp=5.00 fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.125 | foam:M.side 0.334 | foam:M.top 0.130 | fur:L.jaw 0.062 | fur:M.side 0.223 | fur:M.top 0.003
+toony:cat {"__x":{"a":6}}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=39.8 amp0=3.00 amp=3.00 fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.089 | foam:M.side 0.280 | foam:M.top 0.132 | fur:L.jaw 0.067 | fur:M.side 0.191 | fur:M.top 0.003
+toony:cat {"__x":{"a":6,"r":0.6}}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=23.9 amp0=3.00 amp=3.00 fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.089 | foam:M.side 0.297 | foam:M.top 0.113 | fur:L.jaw 0.067 | fur:M.side 0.197 | fur:M.top 0.003
+toony:cat {"__x":{"r":0.5}}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=19.9 amp0=5.00 amp=5.00 fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.125 | foam:M.side 0.416 | foam:M.top 0.113 | fur:L.jaw 0.062 | fur:M.side 0.231 | fur:M.top 0.003
+toony:cat {"__x":{"a":8,"r":0.5,"n":5}}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=19.9 amp0=4.00 amp=4.00 fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.122 | foam:M.side 0.373 | foam:M.top 0.113 | fur:L.jaw 0.062 | fur:M.side 0.203 | fur:M.top 0.003
+toony:cat {"lipPuff":0}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=39.8 amp0=0.00 amp=NONE fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.116 | foam:M.side 0.158 | foam:M.top 0.113 | fur:L.jaw 0.068 | fur:M.side 0.149 | fur:M.top 0.003
+toony:cat {"__x":{"a":6,"r":0.5}}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=19.9 amp0=3.00 amp=3.00 fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.089 | foam:M.side 0.291 | foam:M.top 0.113 | fur:L.jaw 0.067 | fur:M.side 0.179 | fur:M.top 0.003
+toony:cat {"__x":{"r":0.4,"n":2}}
+    hang=7.6 P=7.0 D=8.0 room=26.2 join-corner=-14.2 lobe-corner=-19.8 xJoin=44.6 xLobe=20.3 xEnd=44.6 rFront=15.9 amp0=5.00 amp=5.00 fs/lobe=29/53 iLow=50 zStop=137.5
+    foam:L.jaw 0.110 | foam:M.side 0.326 | foam:M.top 0.113 | fur:L.jaw 0.062 | fur:M.side 0.228 | fur:M.top 0.003
+toony:ferret {}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=44.7 amp0=5.00 amp=5.00 fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.062 | foam:M.side 0.275 | foam:M.top 0.047 | fur:L.jaw 0.065 | fur:M.side 0.206 | fur:M.top 0.017
+toony:ferret {"__x":{"a":6}}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=44.7 amp0=3.00 amp=3.00 fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.063 | foam:M.side 0.235 | foam:M.top 0.048 | fur:L.jaw 0.065 | fur:M.side 0.172 | fur:M.top 0.017
+toony:ferret {"__x":{"a":6,"r":0.6}}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=26.8 amp0=3.00 amp=3.00 fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.064 | foam:M.side 0.212 | foam:M.top 0.048 | fur:L.jaw 0.065 | fur:M.side 0.156 | fur:M.top 0.017
+toony:ferret {"__x":{"r":0.5}}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=22.3 amp0=5.00 amp=5.00 fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.061 | foam:M.side 0.251 | foam:M.top 0.048 | fur:L.jaw 0.065 | fur:M.side 0.189 | fur:M.top 0.017
+toony:ferret {"__x":{"a":8,"r":0.5,"n":5}}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=22.3 amp0=4.00 amp=4.00 fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.057 | foam:M.side 0.231 | foam:M.top 0.048 | fur:L.jaw 0.065 | fur:M.side 0.164 | fur:M.top 0.017
+toony:ferret {"lipPuff":0}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=44.7 amp0=0.00 amp=NONE fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.058 | foam:M.side 0.085 | foam:M.top 0.048 | fur:L.jaw 0.065 | fur:M.side 0.104 | fur:M.top 0.017
+toony:ferret {"__x":{"a":6,"r":0.5}}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=22.3 amp0=3.00 amp=3.00 fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.064 | foam:M.side 0.203 | foam:M.top 0.048 | fur:L.jaw 0.065 | fur:M.side 0.152 | fur:M.top 0.017
+toony:ferret {"__x":{"r":0.4,"n":2}}
+    hang=6.2 P=7.0 D=9.0 room=25.5 join-corner=-20.7 lobe-corner=-26.9 xJoin=29.3 xLobe=8.8 xEnd=29.2 rFront=17.9 amp0=5.00 amp=5.00 fs/lobe=41/60 iLow=61 zStop=150.5
+    foam:L.jaw 0.061 | foam:M.side 0.307 | foam:M.top 0.048 | fur:L.jaw 0.065 | fur:M.side 0.180 | fur:M.top 0.017
+toony:wolf {}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=63.0 amp0=5.00 amp=5.00 fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.030 | foam:M.side 0.142 | foam:M.top 0.080 | fur:L.jaw 0.026 | fur:M.side 0.086 | fur:M.top 0.045
+toony:wolf {"__x":{"a":6}}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=63.0 amp0=3.00 amp=3.00 fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.028 | foam:M.side 0.110 | foam:M.top 0.080 | fur:L.jaw 0.026 | fur:M.side 0.074 | fur:M.top 0.045
+toony:wolf {"__x":{"a":6,"r":0.6}}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=37.8 amp0=3.00 amp=3.00 fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.028 | foam:M.side 0.110 | foam:M.top 0.080 | fur:L.jaw 0.026 | fur:M.side 0.072 | fur:M.top 0.045
+toony:wolf {"__x":{"r":0.5}}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=31.5 amp0=5.00 amp=5.00 fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.027 | foam:M.side 0.144 | foam:M.top 0.080 | fur:L.jaw 0.027 | fur:M.side 0.118 | fur:M.top 0.045
+toony:wolf {"__x":{"a":8,"r":0.5,"n":5}}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=31.5 amp0=4.00 amp=4.00 fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.026 | foam:M.side 0.145 | foam:M.top 0.080 | fur:L.jaw 0.027 | fur:M.side 0.104 | fur:M.top 0.045
+toony:wolf {"lipPuff":0}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=63.0 amp0=0.00 amp=NONE fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.023 | foam:M.side 0.077 | foam:M.top 0.080 | fur:L.jaw 0.019 | fur:M.side 0.072 | fur:M.top 0.045
+toony:wolf {"__x":{"a":6,"r":0.5}}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=31.5 amp0=3.00 amp=3.00 fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.028 | foam:M.side 0.105 | foam:M.top 0.080 | fur:L.jaw 0.025 | fur:M.side 0.074 | fur:M.top 0.045
+toony:wolf {"__x":{"r":0.4,"n":2}}
+    hang=13.8 P=7.0 D=13.4 room=36.2 join-corner=-13.3 lobe-corner=-22.8 xJoin=36.2 xLobe=19.9 xEnd=36.2 rFront=25.2 amp0=5.00 amp=5.00 fs/lobe=47/58 iLow=58 zStop=153.6
+    foam:L.jaw 0.028 | foam:M.side 0.144 | foam:M.top 0.080 | fur:L.jaw 0.028 | fur:M.side 0.114 | fur:M.top 0.045
+realistic:base {}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=54.5 amp0=5.00 amp=5.00 fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.056 | foam:M.side 0.163 | foam:M.top 0.064 | fur:L.jaw 0.046 | fur:M.side 0.096 | fur:M.top 0.017
+realistic:base {"__x":{"a":6}}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=54.5 amp0=3.00 amp=3.00 fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.053 | foam:M.side 0.139 | foam:M.top 0.064 | fur:L.jaw 0.045 | fur:M.side 0.086 | fur:M.top 0.017
+realistic:base {"__x":{"a":6,"r":0.6}}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=32.7 amp0=3.00 amp=3.00 fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.050 | foam:M.side 0.129 | foam:M.top 0.064 | fur:L.jaw 0.044 | fur:M.side 0.086 | fur:M.top 0.017
+realistic:base {"__x":{"r":0.5}}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=27.3 amp0=5.00 amp=5.00 fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.046 | foam:M.side 0.147 | foam:M.top 0.064 | fur:L.jaw 0.046 | fur:M.side 0.093 | fur:M.top 0.017
+realistic:base {"__x":{"a":8,"r":0.5,"n":5}}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=27.3 amp0=4.00 amp=4.00 fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.051 | foam:M.side 0.134 | foam:M.top 0.064 | fur:L.jaw 0.045 | fur:M.side 0.110 | fur:M.top 0.017
+realistic:base {"lipPuff":0}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=54.5 amp0=0.00 amp=NONE fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.041 | foam:M.side 0.090 | foam:M.top 0.064 | fur:L.jaw 0.041 | fur:M.side 0.071 | fur:M.top 0.017
+realistic:base {"__x":{"a":6,"r":0.5}}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=27.3 amp0=3.00 amp=3.00 fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.050 | foam:M.side 0.128 | foam:M.top 0.064 | fur:L.jaw 0.044 | fur:M.side 0.084 | fur:M.top 0.017
+realistic:base {"__x":{"r":0.4,"n":2}}
+    hang=15.2 P=7.0 D=8.0 room=45.8 join-corner=9.4 lobe-corner=3.8 xJoin=48.0 xLobe=26.4 xEnd=48.0 rFront=21.8 amp0=5.00 amp=5.00 fs/lobe=36/54 iLow=55 zStop=161.8
+    foam:L.jaw 0.056 | foam:M.side 0.168 | foam:M.top 0.064 | fur:L.jaw 0.046 | fur:M.side 0.097 | fur:M.top 0.017
+realistic:ferret {}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=42.3 amp0=5.00 amp=5.00 fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.051 | foam:M.side 0.220 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.192 | fur:M.top 0.038
+realistic:ferret {"__x":{"a":6}}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=42.3 amp0=3.00 amp=3.00 fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.053 | foam:M.side 0.184 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.147 | fur:M.top 0.038
+realistic:ferret {"__x":{"a":6,"r":0.6}}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=25.4 amp0=3.00 amp=3.00 fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.053 | foam:M.side 0.173 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.145 | fur:M.top 0.038
+realistic:ferret {"__x":{"r":0.5}}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=21.2 amp0=5.00 amp=5.00 fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.051 | foam:M.side 0.226 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.181 | fur:M.top 0.038
+realistic:ferret {"__x":{"a":8,"r":0.5,"n":5}}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=21.2 amp0=4.00 amp=4.00 fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.052 | foam:M.side 0.201 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.164 | fur:M.top 0.038
+realistic:ferret {"lipPuff":0}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=42.3 amp0=0.00 amp=NONE fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.050 | foam:M.side 0.079 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.093 | fur:M.top 0.038
+realistic:ferret {"__x":{"a":6,"r":0.5}}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=21.2 amp0=3.00 amp=3.00 fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.053 | foam:M.side 0.174 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.140 | fur:M.top 0.038
+realistic:ferret {"__x":{"r":0.4,"n":2}}
+    hang=7.6 P=7.0 D=8.0 room=26.3 join-corner=-9.4 lobe-corner=-15.0 xJoin=28.7 xLobe=9.2 xEnd=28.6 rFront=16.9 amp0=5.00 amp=5.00 fs/lobe=41/61 iLow=61 zStop=152.7
+    foam:L.jaw 0.052 | foam:M.side 0.243 | foam:M.top 0.062 | fur:L.jaw 0.043 | fur:M.side 0.170 | fur:M.top 0.038
