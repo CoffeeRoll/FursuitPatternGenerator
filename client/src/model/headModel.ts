@@ -1993,12 +1993,12 @@ export class HeadModel {
   }
 
   /**
-   * The direction a feature of height h is raised along at hull(z, theta) = b: the normal of the
-   * sculpted volume as seen at the scale of the feature (see RAISE_SPAN). On an even surface
-   * that is the normal at the point; across a tight hollow or a sharp corner it turns gradually
-   * from one side to the other, so what is raised there keeps its order and cannot fold.
+   * The direction a feature of height d (negative: sunk in) is raised along at hull(z, theta) = b:
+   * the normal of the sculpted volume as seen at the scale of the feature (see RAISE_SPAN). On an
+   * even surface that is the normal at the point; across a tight hollow or a sharp corner it
+   * turns gradually from one side to the other, so what is raised there keeps its order.
    */
-  private raiseNormal(z: number, theta: number, b: Vec3, h: number): Vec3 {
+  private raiseNormal(z: number, theta: number, b: Vec3, d: number): Vec3 {
     const pole: Vec3 = z > 0 ? [0, 0, 1] : [0, 0, -1]
     const dz = z - this.zBack > 1 ? -0.4 : 0.4
     const pz = this.hull(z + dz, theta)
@@ -2008,7 +2008,7 @@ export class HeadModel {
     const lt = h3(Ft[0], Ft[1], Ft[2])
     if (lt < 1e-6) return pole
     const fine = normalize(cross(Fz, Ft), pole)
-    const span = RAISE_SPAN * h - RAISE_FINE
+    const span = RAISE_SPAN * Math.abs(d) - RAISE_FINE
     if (span <= 0.5) return fine
     // The same span along the surface both ways, in each direction: the steps in z and theta
     // that cover it where the surface is as steep as it is here.
@@ -2030,7 +2030,7 @@ export class HeadModel {
   private featured(z: number, theta: number, b: Vec3, lift: number): Vec3 {
     let d = this.bumpAt(b[0], b[1], b[2]) + this.lipDisp(b)
     if (d === 0) return b
-    const n = this.raiseNormal(z, theta, b, Math.abs(d))
+    const n = this.raiseNormal(z, theta, b, d)
     if (d > 0 && n[2] > 0) {
       // Nothing raised from the surface stands out in front of the nose: close to its tip the
       // height is held back, smoothly, to the room left behind it.
