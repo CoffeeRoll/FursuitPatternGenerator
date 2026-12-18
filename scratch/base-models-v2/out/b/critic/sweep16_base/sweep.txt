@@ -1,0 +1,191 @@
+240 builds: 17 FAIL, 164 WARN
+FAIL toony:bear muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.99 deg
+FAIL toony:deer muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.81 deg
+FAIL toony:fox muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.83 deg
+FAIL toony:husky muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.94 deg
+FAIL toony:otter muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.93 deg
+FAIL toony:otter muzzleVertical=30: the lip line crosses itself; lip off-line dihedral max 179.56 deg
+FAIL toony:rabbit muzzleWidth=210: the lip line crosses itself; lip off-line dihedral max 179.78 deg
+FAIL toony:rabbit muzzleTaper=1.15: the frontmost point of the head is not on the nose; nose leads by only -0.2 mm; lip off-line dihedral max 178.18 deg
+FAIL toony:rabbit muzzleVertical=-110: nose area 18173 mm2 does not fit its outline 21.3 x 179.8 (ratio 4.75); the lip line crosses itself; lip off-line dihedral max 179.66 deg
+FAIL toony:rabbit muzzleVertical=30: the lip line crosses itself; lip off-line dihedral max 179.75 deg
+FAIL toony:rabbit noseProtrusion=0: the frontmost point of the head is not on the nose; nose leads by only -0.2 mm; lip off-line dihedral max 174.02 deg
+FAIL toony:rabbit noseProtrusion=35: nose area 1627 mm2 does not fit its outline 29.9 x 34.2 (ratio 1.59); lip off-line dihedral max 93.53 deg
+FAIL toony:raccoon muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.96 deg
+FAIL realistic:cat muzzleVertical=-110: the lip line crosses itself; lip off-line dihedral max 179.99 deg
+FAIL realistic:cat noseProtrusion=35: nose area 1836 mm2 does not fit its outline 35.3 x 34.5 (ratio 1.51); lip off-line dihedral max 179.81 deg
+FAIL realistic:fox noseProtrusion=35: nose area 2308 mm2 does not fit its outline 43 x 36.6 (ratio 1.47); lip off-line dihedral max 41.38 deg
+FAIL realistic:otter muzzleVertical=30: the lip line crosses itself; lip off-line dihedral max 179.88 deg
+WARN toony:bear muzzleWidth=60: lip off-line dihedral max 54.1 deg
+WARN toony:bear muzzleWidth=210: lip off-line dihedral max 178.83 deg
+WARN toony:bear muzzleTaper=0.3: lip off-line dihedral max 155.31 deg
+WARN toony:bear muzzleVertical=30: lip off-line dihedral max 80.46 deg
+WARN toony:bear muzzleSlope=25: lip off-line dihedral max 47.28 deg
+WARN toony:bear chinRecede=0: lip off-line dihedral max 35.65 deg
+WARN toony:deer (unchanged): lip off-line dihedral max 38.44 deg
+WARN toony:deer muzzleWidth=60: lip off-line dihedral max 42.99 deg
+WARN toony:deer muzzleWidth=210: lip off-line dihedral max 133.1 deg
+WARN toony:deer muzzleTaper=0.3: lip off-line dihedral max 43.87 deg
+WARN toony:deer muzzleVertical=30: lip off-line dihedral max 36.71 deg
+WARN toony:deer muzzleSlope=-25: lip off-line dihedral max 38.91 deg
+WARN toony:deer muzzleSlope=25: lip off-line dihedral max 40.48 deg
+WARN toony:deer chinRecede=0: lip off-line dihedral max 57.83 deg
+WARN toony:deer noseProtrusion=35: lip off-line dihedral max 42.95 deg
+WARN toony:deer noseShape=0: lip off-line dihedral max 38.41 deg
+WARN toony:deer noseShape=1: lip off-line dihedral max 40.19 deg
+WARN toony:fox (unchanged): lip off-line dihedral max 38.04 deg
+WARN toony:fox muzzleWidth=60: lip off-line dihedral max 43.58 deg
+WARN toony:fox muzzleWidth=210: lip off-line dihedral max 178.72 deg
+WARN toony:fox muzzleTaper=0.3: lip off-line dihedral max 46.65 deg
+WARN toony:fox muzzleVertical=30: lip off-line dihedral max 38.79 deg
+WARN toony:fox muzzleSlope=-25: lip off-line dihedral max 40.46 deg
+WARN toony:fox muzzleSlope=25: lip off-line dihedral max 40.39 deg
+WARN toony:fox chinRecede=0: lip off-line dihedral max 68.71 deg
+WARN toony:fox noseProtrusion=35: lip off-line dihedral max 50.64 deg
+WARN toony:fox noseShape=0: lip off-line dihedral max 38.1 deg
+WARN toony:fox noseShape=1: lip off-line dihedral max 40.46 deg
+WARN toony:husky muzzleWidth=60: lip off-line dihedral max 51.37 deg
+WARN toony:husky muzzleWidth=210: lip off-line dihedral max 176.13 deg
+WARN toony:husky muzzleTaper=0.3: lip off-line dihedral max 58.29 deg
+WARN toony:husky muzzleSlope=-25: lip off-line dihedral max 37.5 deg
+WARN toony:husky muzzleSlope=25: lip off-line dihedral max 43.16 deg
+WARN toony:husky chinRecede=0: lip off-line dihedral max 36.18 deg
+WARN toony:husky noseProtrusion=35: lip off-line dihedral max 45.54 deg
+WARN toony:otter muzzleWidth=60: lip off-line dihedral max 165.23 deg
+WARN toony:otter muzzleWidth=210: lip off-line dihedral max 177.58 deg
+WARN toony:otter muzzleTaper=0.3: lip off-line dihedral max 179.27 deg
+WARN toony:otter muzzleTaper=1.15: lip off-line dihedral max 179.06 deg
+WARN toony:otter muzzleSlope=25: lip off-line dihedral max 45.63 deg
+WARN toony:otter noseProtrusion=35: lip off-line dihedral max 41.87 deg
+WARN toony:rabbit (unchanged): lip off-line dihedral max 119.64 deg
+WARN toony:rabbit muzzleWidth=60: lip off-line dihedral max 170.03 deg
+WARN toony:rabbit muzzleTaper=0.3: lip off-line dihedral max 179.28 deg
+WARN toony:rabbit muzzleSlope=-25: lip off-line dihedral max 120.88 deg
+WARN toony:rabbit muzzleSlope=25: lip off-line dihedral max 170.69 deg
+WARN toony:rabbit chinRecede=0: lip off-line dihedral max 179.87 deg
+WARN toony:rabbit chinRecede=1: lip off-line dihedral max 178.73 deg
+WARN toony:rabbit noseShape=0: lip off-line dihedral max 109.17 deg
+WARN toony:rabbit noseShape=1: lip off-line dihedral max 118.62 deg
+WARN toony:raccoon muzzleWidth=60: lip off-line dihedral max 41.97 deg
+WARN toony:raccoon muzzleWidth=210: lip off-line dihedral max 164.59 deg
+WARN toony:raccoon muzzleTaper=0.3: lip off-line dihedral max 144.91 deg
+WARN toony:raccoon muzzleVertical=30: lip off-line dihedral max 37.98 deg
+WARN toony:raccoon muzzleSlope=-25: lip off-line dihedral max 42.61 deg
+WARN toony:raccoon muzzleSlope=25: lip off-line dihedral max 43.38 deg
+WARN toony:raccoon chinRecede=0: lip off-line dihedral max 59.09 deg
+WARN toony:raccoon noseProtrusion=35: lip off-line dihedral max 41.91 deg
+WARN toony:raccoon noseShape=1: lip off-line dihedral max 35.44 deg
+WARN realistic:base (unchanged): lip off-line dihedral max 37.46 deg
+WARN realistic:base muzzleWidth=60: lip off-line dihedral max 62.74 deg
+WARN realistic:base muzzleWidth=210: lip off-line dihedral max 179.24 deg
+WARN realistic:base muzzleTaper=0.3: lip off-line dihedral max 63.69 deg
+WARN realistic:base muzzleTaper=1.15: lip off-line dihedral max 42.37 deg
+WARN realistic:base muzzleVertical=-110: lip off-line dihedral max 112.47 deg
+WARN realistic:base muzzleSlope=25: lip off-line dihedral max 39.2 deg
+WARN realistic:base chinRecede=0: lip off-line dihedral max 49.2 deg
+WARN realistic:base noseProtrusion=35: lip off-line dihedral max 56.09 deg
+WARN realistic:base noseShape=0: lip off-line dihedral max 36.05 deg
+WARN realistic:base noseShape=1: lip off-line dihedral max 35.06 deg
+WARN realistic:cat (unchanged): lip off-line dihedral max 174.8 deg
+WARN realistic:cat muzzleWidth=60: lip off-line dihedral max 45.03 deg
+WARN realistic:cat muzzleWidth=210: lip off-line dihedral max 178.38 deg
+WARN realistic:cat muzzleTaper=0.3: lip off-line dihedral max 172.62 deg
+WARN realistic:cat muzzleTaper=1.15: lip off-line dihedral max 178.63 deg
+WARN realistic:cat muzzleVertical=30: lip off-line dihedral max 179.62 deg
+WARN realistic:cat muzzleSlope=-25: lip off-line dihedral max 44.92 deg
+WARN realistic:cat muzzleSlope=25: lip off-line dihedral max 179.75 deg
+WARN realistic:cat chinRecede=0: lip off-line dihedral max 38.46 deg
+WARN realistic:cat chinRecede=1: lip off-line dihedral max 135.85 deg
+WARN realistic:cat noseProtrusion=0: lip off-line dihedral max 172.08 deg
+WARN realistic:cat noseShape=0: lip off-line dihedral max 62.08 deg
+WARN realistic:cat noseShape=1: lip off-line dihedral max 175.28 deg
+WARN realistic:deer (unchanged): lip off-line dihedral max 42.15 deg
+WARN realistic:deer muzzleWidth=60: lip off-line dihedral max 45.59 deg
+WARN realistic:deer muzzleWidth=210: lip off-line dihedral max 82.32 deg
+WARN realistic:deer muzzleTaper=0.3: lip off-line dihedral max 47.63 deg
+WARN realistic:deer muzzleTaper=1.15: lip off-line dihedral max 36.02 deg
+WARN realistic:deer muzzleVertical=-110: lip off-line dihedral max 108.74 deg
+WARN realistic:deer muzzleVertical=30: lip off-line dihedral max 41.37 deg
+WARN realistic:deer muzzleSlope=-25: lip off-line dihedral max 42.91 deg
+WARN realistic:deer muzzleSlope=25: lip off-line dihedral max 43.7 deg
+WARN realistic:deer chinRecede=0: lip off-line dihedral max 63.27 deg
+WARN realistic:deer noseProtrusion=0: lip off-line dihedral max 36.44 deg
+WARN realistic:deer noseProtrusion=35: lip off-line dihedral max 46.31 deg
+WARN realistic:deer noseShape=0: lip off-line dihedral max 41.5 deg
+WARN realistic:deer noseShape=1: lip off-line dihedral max 45.05 deg
+WARN realistic:dragon (unchanged): lip off-line dihedral max 84.79 deg
+WARN realistic:dragon muzzleWidth=210: lip off-line dihedral max 151.15 deg
+WARN realistic:dragon muzzleTaper=1.15: lip off-line dihedral max 143.99 deg
+WARN realistic:dragon muzzleVertical=-110: lip off-line dihedral max 62.45 deg
+WARN realistic:dragon muzzleVertical=30: lip off-line dihedral max 63.25 deg
+WARN realistic:dragon muzzleSlope=-25: lip off-line dihedral max 85.37 deg
+WARN realistic:dragon muzzleSlope=25: lip off-line dihedral max 81.62 deg
+WARN realistic:dragon chinRecede=1: lip off-line dihedral max 77.36 deg
+WARN realistic:dragon noseProtrusion=0: lip off-line dihedral max 49.71 deg
+WARN realistic:dragon noseProtrusion=35: lip off-line dihedral max 73.33 deg
+WARN realistic:dragon noseShape=0: lip off-line dihedral max 97.35 deg
+WARN realistic:dragon noseShape=1: lip off-line dihedral max 35.35 deg
+WARN realistic:ferret muzzleWidth=210: lip off-line dihedral max 98.54 deg
+WARN realistic:ferret muzzleTaper=0.3: lip off-line dihedral max 44.02 deg
+WARN realistic:ferret muzzleVertical=-110: lip off-line dihedral max 178.84 deg
+WARN realistic:ferret muzzleSlope=25: lip off-line dihedral max 37.6 deg
+WARN realistic:ferret chinRecede=0: lip off-line dihedral max 36.73 deg
+WARN realistic:ferret chinRecede=1: lip off-line dihedral max 43.98 deg
+WARN realistic:ferret noseProtrusion=0: lip off-line dihedral max 39.32 deg
+WARN realistic:ferret noseProtrusion=35: lip off-line dihedral max 42.18 deg
+WARN realistic:ferret noseShape=1: lip off-line dihedral max 39.3 deg
+WARN realistic:fox (unchanged): lip off-line dihedral max 45.42 deg
+WARN realistic:fox muzzleWidth=60: lip off-line dihedral max 48.07 deg
+WARN realistic:fox muzzleWidth=210: lip off-line dihedral max 179.89 deg
+WARN realistic:fox muzzleTaper=0.3: lip off-line dihedral max 50.68 deg
+WARN realistic:fox muzzleTaper=1.15: lip off-line dihedral max 55.01 deg
+WARN realistic:fox muzzleVertical=-110: lip off-line dihedral max 111.96 deg
+WARN realistic:fox muzzleVertical=30: lip off-line dihedral max 49.31 deg
+WARN realistic:fox muzzleSlope=-25: lip off-line dihedral max 44.11 deg
+WARN realistic:fox muzzleSlope=25: lip off-line dihedral max 48.45 deg
+WARN realistic:fox chinRecede=0: lip off-line dihedral max 122.72 deg
+WARN realistic:fox chinRecede=1: lip off-line dihedral max 36.23 deg
+WARN realistic:fox noseProtrusion=0: lip off-line dihedral max 40.41 deg
+WARN realistic:fox noseShape=0: lip off-line dihedral max 45.77 deg
+WARN realistic:fox noseShape=1: lip off-line dihedral max 45.4 deg
+WARN realistic:husky (unchanged): lip off-line dihedral max 36.04 deg
+WARN realistic:husky muzzleWidth=60: lip off-line dihedral max 65.28 deg
+WARN realistic:husky muzzleWidth=210: lip off-line dihedral max 179.74 deg
+WARN realistic:husky muzzleTaper=0.3: lip off-line dihedral max 67.33 deg
+WARN realistic:husky muzzleTaper=1.15: lip off-line dihedral max 43.43 deg
+WARN realistic:husky muzzleVertical=-110: lip off-line dihedral max 107.43 deg
+WARN realistic:husky muzzleSlope=-25: lip off-line dihedral max 36.92 deg
+WARN realistic:husky muzzleSlope=25: lip off-line dihedral max 38.61 deg
+WARN realistic:husky chinRecede=0: lip off-line dihedral max 47.2 deg
+WARN realistic:husky noseProtrusion=35: lip off-line dihedral max 42.46 deg
+WARN realistic:husky noseShape=0: lip off-line dihedral max 37.58 deg
+WARN realistic:otter muzzleWidth=60: lip off-line dihedral max 178.98 deg
+WARN realistic:otter muzzleWidth=210: lip off-line dihedral max 179.65 deg
+WARN realistic:otter muzzleTaper=0.3: lip off-line dihedral max 179.49 deg
+WARN realistic:otter muzzleTaper=1.15: lip off-line dihedral max 179.81 deg
+WARN realistic:otter muzzleVertical=-110: lip off-line dihedral max 179.74 deg
+WARN realistic:otter noseProtrusion=0: lip off-line dihedral max 50.79 deg
+WARN realistic:otter noseProtrusion=35: lip off-line dihedral max 65.59 deg
+WARN realistic:raccoon (unchanged): lip off-line dihedral max 40.34 deg
+WARN realistic:raccoon muzzleWidth=60: lip off-line dihedral max 89.32 deg
+WARN realistic:raccoon muzzleWidth=210: lip off-line dihedral max 117.37 deg
+WARN realistic:raccoon muzzleTaper=0.3: lip off-line dihedral max 53.93 deg
+WARN realistic:raccoon muzzleTaper=1.15: lip off-line dihedral max 46.18 deg
+WARN realistic:raccoon muzzleVertical=-110: lip off-line dihedral max 179.98 deg
+WARN realistic:raccoon muzzleVertical=30: lip off-line dihedral max 178.62 deg
+WARN realistic:raccoon muzzleSlope=-25: lip off-line dihedral max 48.57 deg
+WARN realistic:raccoon muzzleSlope=25: lip off-line dihedral max 42.03 deg
+WARN realistic:raccoon chinRecede=0: lip off-line dihedral max 81.17 deg
+WARN realistic:raccoon noseProtrusion=0: lip off-line dihedral max 36.2 deg
+WARN realistic:raccoon noseProtrusion=35: lip off-line dihedral max 44.46 deg
+WARN realistic:raccoon noseShape=0: lip off-line dihedral max 44.02 deg
+WARN realistic:raccoon noseShape=1: lip off-line dihedral max 42.87 deg
+
+ms max = 130 (realistic:cat muzzleVertical=30)
+lead min = -0.2 (toony:rabbit muzzleTaper=1.15)
+offMax max = 179.99 (toony:bear muzzleVertical=-110)
+offP99 max = 178.73 (toony:otter muzzleVertical=30)
+tri min = -1.98 (toony:rabbit muzzleVertical=-110)
+tri max = 0.62 (toony:otter muzzleVertical=30)
+tilt min = -47.7 (realistic:cat noseProtrusion=35)
+tilt max = 17.2 (toony:otter muzzleTaper=1.15)

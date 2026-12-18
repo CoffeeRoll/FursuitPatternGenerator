@@ -68,3 +68,19 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
   = fluffy specks at the front pole on the rabbit nose are in the baseline too.
 - critic/basewt = private baseline copy (git archive 2dead80 + hard-linked node_modules, cache dirs removed). Not a git worktree.
 - TODO: break-it clay renders; baseline numbers for the break combos (which folds are inherited); the 'threw' case.
+- Official sweep vs baseline (my comparison of sweep.json): fold-overs (offMax > 120) 72 -> 16; 12 of the 16 inherited, 4 new:
+  toony cat noseHeight=90 (75 -> 177), toony cat philtrumLength=40 (88 -> 179), toony cat nosePosition=0, realistic rabbit
+  muzzleVertical=30 (82 -> 180; rendered: baseline far worse there, cmp/brk_rabbit_mv30.png). Renders cmp/brk_newfolds.png: only small
+  specks at the lip line on cat noseHeight=90; not serious.
+- Standard sweep on the 16 bases OUTSIDE the key set (critic/sweep16/sweep.txt): 878 builds, 19 FAIL, 87 WARN.
+  16x 'nose area does not fit outline' (deer muzzleWidth=60/muzzleTaper=.3/muzzleSlope=25/noseProtrusion=35, fox + raccoon
+  noseShape=0, fox muzzleSlope=25, toony bear muzzleWidth=60...), 1x toony rabbit muzzleVertical=-110 nose region EMPTY,
+  1x THROW: toony bear chinRecede=1 (buildRegions: polygon-clipping 'Infinite loop ... sweep line'); also at 0.98.
+  Baseline on the same bases (critic/sweep16_base, 7 keys): 17 FAIL (lip line crosses itself at muzzleVertical extremes, etc.) but NO
+  throw at toony bear chinRecede (scratch/chin_basewt.json: 0 problems in 168 builds; scratch/chin_b.json: 2).
+  -> all 24 bases: 20 FAIL in the standard sweep, not 1.
+- Throws at multi-slider extremes (scratch/throw_*.json, 264 builds each): new 1 (realistic cat, 5 sliders), baseline 1 (realistic otter,
+  6 sliders): same class, not new.
+- Break renders (brkclay/, cmp/brk_bear_huge.png): realistic bear muzzleWidth=60 = a clean thimble over the narrow tip (egg, not a
+  triangle), heuristic FAIL only; huge nose on tiny snout holds (teardrop, small lip wiggles).
+- TODO: app behaviour at toony bear chinRecede=1; clay for nosePosition x protrusion, lipPuff+curve+width, muzzleLength=0, puff series.

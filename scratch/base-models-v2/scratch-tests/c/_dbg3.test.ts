@@ -1,6 +1,7 @@
 import { it } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { loadStyledPresets } from './presetLoader'
+import { headRowV } from "../src/render/headGeometry"
 import { designHead } from '../src/model/designHead'
 
 it('dbg3', () => {
@@ -20,7 +21,7 @@ it('dbg3', () => {
     out.push(`${w} zFront ${f(model.zFront)} zTip0 ${f(model.zTip0)} nose ${JSON.stringify(model.nose, (k, v) => typeof v === 'number' ? +v.toFixed(2) : v)}`)
     out.push(`lipShape ${JSON.stringify(model.lipShape, (k, v) => typeof v === 'number' ? +v.toFixed(2) : (Array.isArray(v) && v.length > 8 ? undefined : v))}`)
     for (let j = j0; j <= j1; j++) {
-      const z = model.zOfV(j / nv)
+      const z = model.zOfV((headRowV as any)(j, nv))
       out.push(`row j=${j} z=${f(z)} noseEdge(th)`)
       for (let i = i0; i <= i1; i++) {
         const th = -Math.PI + (2 * Math.PI * i) / nu
