@@ -311,12 +311,21 @@ const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
   p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)))
 
 /**
- * Tilt of the nose's axis above straight ahead at nose position 1 (on top of the snout), on a
- * snout with a level bridge. Where the bridge climbs or falls toward the tip, the corner between
- * it and the front of the snout turns through less or more than a right angle, and the tilt
- * keeps its share of that turn, so position 0.5 is always astride the corner.
+ * Tilt of the nose's axis above straight ahead, on a snout with a level bridge: at nose position
+ * 0.5 (astride the top front corner) and at position 1 (on top of the snout). Up to the corner
+ * the tilt grows evenly with the position; past it the tilt eases off, because a nose facing
+ * nearly straight up can only reach the front of the snout with a long thin stem down its face.
+ * Where the bridge climbs or falls toward the tip, the corner between it and the front of the
+ * snout turns through less or more than a right angle, and the tilt keeps its share of that
+ * turn, so position 0.5 is always astride the corner.
  */
-const NOSE_TILT_MAX = 80 * DEG
+const NOSE_TILT_EDGE = 40 * DEG
+const NOSE_TILT_TOP = 62 * DEG
+/** The nose's tilt on a level snout by its position slider (see NOSE_TILT_EDGE). */
+const noseTiltAt = (position: number) => {
+  const past = Math.max(0, 2 * position - 1)
+  return 2 * NOSE_TILT_EDGE * position - (2 * NOSE_TILT_EDGE - NOSE_TILT_TOP) * past * past
+}
 /**
  * Thickness of the nose pad, as a fraction of its greatest: full in the middle, then over the
  * outer PAD_RIM of the way to the edge (more on a small nose, whose edge would otherwise be a
@@ -818,7 +827,7 @@ export class HeadModel {
       },
       plan,
       p.noseHeight / 2,
-      NOSE_TILT_MAX * p.nosePosition * (turn / (Math.PI / 2)),
+      noseTiltAt(p.nosePosition) * (turn / (Math.PI / 2)),
     )
     const H = seat.H
     // A pad much thicker than it is wide would be a spike: the protrusion stops at about its half-size.

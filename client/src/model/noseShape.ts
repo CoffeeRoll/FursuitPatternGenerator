@@ -33,8 +33,8 @@ export const triangleShare = (shape: number) => 1 - Math.pow(1 - Math.min(1, Mat
  * top is at 1. The sides bow out by BOW_SOFT at shape 0.6 and below, and straighten toward shape
  * 1 into a crisp triangle.
  */
-const CAP = 0.35
-const BOW_SOFT = 0.3
+const CAP = 0.4
+const BOW_SOFT = 0.2
 
 /**
  * Unscaled gauge: a mix of a circle and that triangle, with corners (+-1, CAP) and (0, -1). Its
