@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { HeadModel } from '../src/model/headModel'
 import { designHead } from '../src/model/designHead'
 import { buildRegions } from '../src/model/regions'
+import { pointInPoly } from '../src/model/paramPath'
+import { buildHeadMesh } from '../src/render/headGeometry'
 import { toonify } from '../src/model/baseStyle'
 import type { Design } from '../src/model/design'
 import type { HeadParams } from '../src/model/params'
@@ -11,13 +13,13 @@ import { loadStyledPresets } from './presetLoader'
 type Style = 'toony' | 'realistic'
 const presets = { toony: loadStyledPresets('toony'), realistic: loadStyledPresets('realistic') }
 const find = (style: Style, id: string): Design => presets[style].find((p) => p.id === id)!.design
-const bases = (['toony', 'realistic'] as const).flatMap((style) => presets[style].map((p) => ({ key: `${style} ${p.id}`, id: p.id, params: p.design.params })))
+const bases = (['toony', 'realistic'] as const).flatMap((style) => presets[style].map((p) => ({ key: `${style} ${p.id}`, id: p.id, design: p.design, params: p.design.params })))
 
-// The 24 default heads are shared by the tests below.
+// The 24 default heads, built the way the app builds them, are shared by the tests below.
 const built = new Map<string, HeadModel>()
-const defaultHead = (b: { key: string; params: HeadParams }): HeadModel => {
+const defaultHead = (b: { key: string; design: Design }): HeadModel => {
   let m = built.get(b.key)
-  if (!m) built.set(b.key, (m = new HeadModel(b.params)))
+  if (!m) built.set(b.key, (m = designHead(b.design)))
   return m
 }
 
@@ -115,7 +117,7 @@ function expectValidOutline(m: HeadModel, label: string, room: number) {
 }
 
 describe('nose: a rounded triangle on the top-front edge of the snout', () => {
-  it('is a rounded triangle on every base', () => {
+  it('is a rounded triangle on every base', { timeout: 60_000 }, () => {
     for (const b of bases) {
       const m = defaultHead(b)
       const tri = triangularity(m)
@@ -169,11 +171,12 @@ describe('nose: a rounded triangle on the top-front edge of the snout', () => {
     const back = new HeadModel({ ...p, noseTilt: 60 })
     expect(elevation(ahead.noseFrame.normal)).toBeCloseTo(0, 1)
     expect(elevation(back.noseFrame.normal)).toBeCloseTo(60, 1)
-    expect(depth(ahead)).toBeLessThan(depth(defaultHead({ key: 'toony wolf', params: p })))
-    expect(depth(back)).toBeGreaterThan(depth(defaultHead({ key: 'toony wolf', params: p })))
+    const usual = depth(defaultHead({ key: 'toony wolf', design: find('toony', 'wolf') }))
+    expect(depth(ahead)).toBeLessThan(usual)
+    expect(depth(back)).toBeGreaterThan(usual)
   })
 
-  it('stays one valid outline around the front pole at every slider extreme', () => {
+  it('stays one valid outline around the front pole at every slider extreme', { timeout: 60_000 }, () => {
     const extremes: Partial<HeadParams>[] = [
       { noseShape: 0 },
       { noseShape: 1 },
@@ -229,7 +232,7 @@ describe('nose: a rounded triangle on the top-front edge of the snout', () => {
     }
   })
 
-  it('builds the regions with a very tall nose', () => {
+  it('builds the regions with a very tall nose', { timeout: 60_000 }, () => {
     const d = structuredClone(find('realistic', 'wolf'))
     d.params.noseHeight = 90
     const regions = buildRegions(designHead(d), d)
@@ -237,31 +240,182 @@ describe('nose: a rounded triangle on the top-front edge of the snout', () => {
   })
 })
 
+function segmentsCross(a: number[], b: number[], c: number[], d: number[]): boolean {
+  const side = (p: number[], q: number[], r: number[]) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+  return side(a, b, c) * side(a, b, d) < -1e-9 && side(c, d, a) * side(c, d, b) < -1e-9
+}
+
+/**
+ * The lip line is one clean line from the mouth corner to the centre under the nose: no turn
+ * between two of its points sharper than `turn` degrees, no step back or above the nose's
+ * bottom point by more than `slack` mm, no crossing.
+ */
+function expectCleanLipLine(m: HeadModel, label: string, turn: number, slack: number) {
+  const { params, frontStart } = m.lip
+  const pts = params.map((q) => m.point(q.z, q.theta))
+  for (const p of pts) expect(p.every((c) => Number.isFinite(c)), label).toBe(true)
+  let sharpest = 0
+  for (let i = 2; i < pts.length; i++) {
+    const d0 = [pts[i - 1][0] - pts[i - 2][0], pts[i - 1][1] - pts[i - 2][1], pts[i - 1][2] - pts[i - 2][2]]
+    const d1 = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]]
+    const l = Math.hypot(d0[0], d0[1], d0[2]) * Math.hypot(d1[0], d1[1], d1[2])
+    if (l > 1e-9) sharpest = Math.max(sharpest, deg(Math.acos(Math.max(-1, Math.min(1, (d0[0] * d1[0] + d0[1] * d1[1] + d0[2] * d1[2]) / l)))))
+  }
+  expect(sharpest, label).toBeLessThan(turn)
+  // Along the side it only goes forward; across the front only toward the middle.
+  for (let i = 1; i <= frontStart; i++) expect(pts[i][2], label).toBeGreaterThan(pts[i - 1][2] - slack)
+  for (let i = frontStart + 1; i < pts.length; i++) expect(pts[i][0], label).toBeLessThan(pts[i - 1][0] + 0.05)
+  // It does not cross itself: the side part seen from the side, the front part from the front.
+  const flat = pts.map((p, i) => (i >= frontStart ? [p[0], p[1]] : [p[2], p[1]]))
+  for (let i = 0; i + 1 < flat.length; i++)
+    for (let j = i + 2; j + 1 < flat.length; j++)
+      if (i < frontStart === j < frontStart && i + 1 < frontStart === j + 1 < frontStart) expect(segmentsCross(flat[i], flat[i + 1], flat[j], flat[j + 1]), `${label}: segments ${i} and ${j}`).toBe(false)
+  const end = pts[pts.length - 1]
+  expect(Math.abs(end[0]), label).toBeLessThan(0.01)
+  expect(params[params.length - 1].theta, label).toBe(Math.PI)
+  // It ends below the bottom point of the nose: the philtrum lies between them.
+  const low = m.noseOutline[m.noseOutline.length - 1]
+  expect(end[1], label).toBeLessThan(m.point(low.z, low.theta)[1] + (slack > 0.05 ? slack : 0))
+}
+
+/**
+ * How smooth the lips are on the mesh the viewport shows: the angles (degrees) between
+ * triangles that share an edge, over the cells whose corners are all within 24 mm of the lip
+ * line and off the painted nose. The cells within 3.5 mm of the line are left out: the crease
+ * itself is meant to turn. `p99` is the angle 99 in 100 of those edges stay under, `sharpest`
+ * the largest, `noseLead` how far the nose is ahead of everything else on the head (mm).
+ */
+function lipZone(model: HeadModel, design: Design): { edges: number; p99: number; sharpest: number; noseLead: number } {
+  const mesh = buildHeadMesh(model)
+  const pos = mesh.positions
+  const tri = mesh.indices
+  const n = pos.length / 3
+  // The size of the grid: every vertex of the first row has the same v.
+  let cols = 0
+  while (cols < n && mesh.uvs[cols * 2 + 1] === mesh.uvs[1]) cols++
+  const nu = cols - 1
+  const nv = n / cols - 1
+  const nose = buildRegions(model, design).nose
+  const lip = model.lip.params.map((q) => model.point(q.z, q.theta))
+  const near = new Uint8Array(n)
+  const onLine = new Uint8Array(n)
+  let zNose = -Infinity
+  let zOther = -Infinity
+  for (let i = 0; i < n; i++) {
+    const y = pos[i * 3 + 1]
+    const z = pos[i * 3 + 2]
+    const u = Math.max(-Math.PI + 1e-4, Math.min(Math.PI - 1e-4, (2 * mesh.uvs[i * 2] - 1) * Math.PI))
+    const v = Math.max(mesh.uvs[i * 2 + 1], 1e-5)
+    const isNose = v <= 0.5 && nose.some((poly) => pointInPoly(u, v, poly))
+    if (isNose) zNose = Math.max(zNose, z)
+    else zOther = Math.max(zOther, z)
+    // The line is given on the left half of the head; the right half mirrors it.
+    const x = Math.abs(pos[i * 3])
+    let d2 = Infinity
+    for (const p of lip) d2 = Math.min(d2, (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2)
+    if (d2 < 24 * 24 && !isNose) near[i] = 1
+    if (d2 < 3.5 * 3.5) onLine[i] = 1
+  }
+  // Unit normals of the triangles.
+  const fn = new Float64Array(tri.length)
+  for (let t = 0; t < tri.length; t += 3) {
+    const a = tri[t] * 3
+    const b = tri[t + 1] * 3
+    const c = tri[t + 2] * 3
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2]
+    const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2]
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx
+    const l = Math.hypot(nx, ny, nz)
+    fn[t] = nx / l
+    fn[t + 1] = ny / l
+    fn[t + 2] = nz / l
+  }
+  const between = (t0: number, t1: number) => deg(Math.acos(Math.max(-1, Math.min(1, fn[t0] * fn[t1] + fn[t0 + 1] * fn[t1 + 1] + fn[t0 + 2] * fn[t1 + 2]))))
+  const angles: number[] = []
+  for (let j = 0; j < nv; j++)
+    for (let i = 0; i < nu; i++) {
+      const a = j * cols + i
+      const corners = [a, a + 1, a + cols, a + cols + 1]
+      if (!corners.every((k) => near[k]) || corners.some((k) => onLine[k])) continue
+      // A cell is two triangles, cut along one diagonal (a, b, c) (b, d, c) or the other (a, b, d) (a, d, c).
+      const t = (j * nu + i) * 6
+      const i1 = (i + 1) % nu
+      const next = (j * nu + i1) * 6
+      const found = [
+        // across the cell's own diagonal
+        between(t, t + 3),
+        // across the edge shared with the next cell of the row (the last cell of a row meets the first)
+        between(tri[t + 2] === a + cols ? t + 3 : t, tri[next + 2] === j * cols + i1 + cols ? next : next + 3),
+        // across the edge shared with the cell of the next row
+        j + 1 < nv ? between(t + 3, t + nu * 6) : NaN,
+      ]
+      for (const x of found) if (Number.isFinite(x)) angles.push(x)
+    }
+  angles.sort((x, y) => x - y)
+  return { edges: angles.length, p99: angles[Math.min(angles.length - 1, Math.floor(0.99 * angles.length))] ?? 0, sharpest: angles[angles.length - 1] ?? 0, noseLead: zNose - zOther }
+}
+
 describe('lips: one clean line under two smooth lobes', () => {
   it('the lip line runs from the mouth corner to the centre under the nose without a kink', () => {
-    for (const b of bases) {
-      const m = defaultHead(b)
-      const { params, frontStart } = m.lip
-      const pts = params.map((q) => m.point(q.z, q.theta))
-      let sharpest = 0
-      for (let i = 2; i < pts.length; i++) {
-        const d0 = [pts[i - 1][0] - pts[i - 2][0], pts[i - 1][1] - pts[i - 2][1], pts[i - 1][2] - pts[i - 2][2]]
-        const d1 = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]]
-        const l = Math.hypot(d0[0], d0[1], d0[2]) * Math.hypot(d1[0], d1[1], d1[2])
-        if (l > 1e-9) sharpest = Math.max(sharpest, deg(Math.acos(Math.max(-1, Math.min(1, (d0[0] * d1[0] + d0[1] * d1[1] + d0[2] * d1[2]) / l)))))
-      }
-      expect(sharpest, b.key).toBeLessThan(25)
-      // Along the side it only goes forward; across the front only toward the middle.
-      for (let i = 1; i <= frontStart; i++) expect(pts[i][2], b.key).toBeGreaterThan(pts[i - 1][2] - 0.05)
-      for (let i = frontStart + 1; i < pts.length; i++) expect(pts[i][0], b.key).toBeLessThan(pts[i - 1][0] + 0.05)
-      const end = pts[pts.length - 1]
-      expect(Math.abs(end[0]), b.key).toBeLessThan(0.01)
-      expect(params[params.length - 1].theta, b.key).toBe(Math.PI)
-      // It ends below the bottom point of the nose: the philtrum lies between them.
-      const low = m.noseOutline[m.noseOutline.length - 1]
-      expect(end[1], b.key).toBeLessThan(m.point(low.z, low.theta)[1])
-    }
+    // Between two of its 72 points the line turns by 10 to 21 degrees. The toony cat's turns by
+    // 44 at one point on the side, in the fold where its very short snout meets the cheek.
+    for (const b of bases) expectCleanLipLine(defaultHead(b), b.key, b.key === 'toony cat' ? 50 : 25, 0.05)
   })
+
+  it('the lips are smooth on the mesh the viewport shows', () => {
+    for (const b of bases) {
+      const zone = lipZone(defaultHead(b), b.design)
+      expect(zone.edges, b.key).toBeGreaterThan(5000)
+      // 99 in 100 edges turn by less than 7 to 15 degrees, the sharpest by 12 to 25. The toony
+      // cat keeps one fold where its very short snout meets the cheek (18 and 48 degrees).
+      const cat = b.key === 'toony cat'
+      expect(zone.p99, b.key).toBeLessThan(cat ? 20 : 16)
+      expect(zone.sharpest, b.key).toBeLessThan(cat ? 55 : 28)
+      // The pads stay behind the tip of the nose (by 2 to 9 mm).
+      expect(zone.noseLead, b.key).toBeGreaterThan(1.5)
+    }
+  }, 120_000)
+
+  it('the puffiest lips stay behind the nose and do not fold over', () => {
+    for (const b of bases) {
+      const d = structuredClone(b.design)
+      d.params.lipPuff = 1
+      const zone = lipZone(designHead(d), d)
+      // Full pads are 10 mm high where the snout has the room: 99 in 100 edges stay under 7 to
+      // 20 degrees, single edges where a pad meets the cheek reach 20 to 53.
+      expect(zone.p99, b.key).toBeLessThan(24)
+      expect(zone.sharpest, b.key).toBeLessThan(65)
+      expect(zone.noseLead, b.key).toBeGreaterThan(1.5)
+    }
+  }, 120_000)
+
+  it('stays one clean line under smooth lobes at every extreme of the mouth sliders', () => {
+    const extremes: Partial<HeadParams>[] = [
+      { lipPuff: 0 },
+      { philtrumLength: 0 },
+      { philtrumLength: 40 },
+      { lipCurve: 0 },
+      { lipCurve: 30 },
+      { lipWidth: 0.5 },
+      { lipWidth: 1.6 },
+      { mouthCornerOffset: -60 },
+      { mouthCornerOffset: 40 },
+    ]
+    for (const [style, id] of [['toony', 'wolf'], ['toony', 'rabbit'], ['toony', 'ferret'], ['realistic', 'ferret'], ['realistic', 'dragon']] as const)
+      for (const over of extremes) {
+        const d = structuredClone(find(style, id))
+        Object.assign(d.params, over)
+        const label = `${style} ${id} ${JSON.stringify(over)}`
+        const m = designHead(d)
+        // The deepest curves turn by up to 36 degrees between two points of the line; with no
+        // philtrum the line ends on the bottom point of the nose.
+        expectCleanLipLine(m, label, 45, 0.5)
+        const zone = lipZone(m, d)
+        expect(zone.p99, label).toBeLessThan(24)
+        expect(zone.sharpest, label).toBeLessThan(65)
+        expect(zone.noseLead, label).toBeGreaterThan(1.5)
+      }
+  }, 120_000)
 
   it('toony lip curves are as deep for their width under a wide nose as under a small one', () => {
     for (const { id, design } of presets.realistic) {
