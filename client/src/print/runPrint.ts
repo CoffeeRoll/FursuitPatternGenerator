@@ -1,6 +1,6 @@
 import type { Design } from '../model/design'
 import type { PrintResult, PrintSettingsLike } from './buildPrint'
-import { toStl, zip } from './files'
+import { deflateEntries, toStl, zip } from './files'
 import { smoothingParams } from './smooth'
 
 let worker: Worker | null = null
@@ -44,10 +44,11 @@ function smoothNote(settings: PrintSettingsLike): string {
   const p = smoothingParams(settings.smoothing, settings.resolution)
   if (!p) return `Smoothing: off (head and jaw shells as meshed at ${settings.resolution} detail).`
   const name = settings.smoothing === 'extra' ? 'extra smooth' : 'smooth'
-  return `Smoothing: ${name} (head and jaw surfaces remeshed to triangles of ${Math.round(p.edge * 10) / 10} mm or less, sharp creases rounded and facets smoothed out before the wall was added; the outlines of the openings and the wall thickness are unchanged).`
+  return `Smoothing: ${name} (head and jaw surfaces remeshed to triangles of ${Math.round(p.edge * 10) / 10} mm or less, sharp creases rounded and facets smoothed out before the wall was added; the outlines of the openings, the flat eye beds and the wall thickness are unchanged).`
 }
 
-export function printZip(result: PrintResult, designName: string, settings: PrintSettingsLike): Blob {
+/** The ZIP download: one STL per part and a README.txt (compressed where the browser can). */
+export async function printZip(result: PrintResult, designName: string, settings: PrintSettingsLike): Promise<Blob> {
   const enc = new TextEncoder()
   const files = result.parts.map((p, i) => ({
     name: `${String(i + 1).padStart(2, '0')}-${fileSlug(p.name)}.stl`,
@@ -80,5 +81,5 @@ export function printZip(result: PrintResult, designName: string, settings: Prin
     ),
   ]
   files.push({ name: 'README.txt', data: enc.encode(lines.join('\r\n')) })
-  return new Blob([zip(files) as BlobPart], { type: 'application/zip' })
+  return new Blob([zip(await deflateEntries(files)) as BlobPart], { type: 'application/zip' })
 }

@@ -56,8 +56,36 @@ export function crc32(data: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0
 }
 
-/** Minimal ZIP archive (stored, no compression). */
-export function zip(files: { name: string; data: Uint8Array }[]): Uint8Array {
+/** A file for `zip`: `deflated`, when given, is the raw DEFLATE stream of `data` (the entry is then compressed). */
+export interface ZipEntry {
+  name: string
+  data: Uint8Array
+  deflated?: Uint8Array
+}
+
+/**
+ * The raw DEFLATE stream of data, by the browser's CompressionStream ('deflate' without its 2-byte zlib header
+ * and 4-byte Adler-32 trailer); null where CompressionStream is not available.
+ */
+export async function deflateRaw(data: Uint8Array): Promise<Uint8Array | null> {
+  if (typeof CompressionStream === 'undefined') return null
+  const stream = new Blob([data as BlobPart]).stream().pipeThrough(new CompressionStream('deflate'))
+  const z = new Uint8Array(await new Response(stream).arrayBuffer())
+  return z.length > 6 ? z.subarray(2, z.length - 4) : null
+}
+
+/** The entries with their data deflated where that makes them smaller (stored otherwise). */
+export async function deflateEntries(files: ZipEntry[]): Promise<ZipEntry[]> {
+  return Promise.all(
+    files.map(async (f) => {
+      const d = await deflateRaw(f.data)
+      return d && d.length < f.data.length ? { ...f, deflated: d } : f
+    }),
+  )
+}
+
+/** Minimal ZIP archive: entries with `deflated` data are compressed (DEFLATE), the others stored. */
+export function zip(files: ZipEntry[]): Uint8Array {
   const enc = new TextEncoder()
   const chunks: Uint8Array[] = []
   const central: Uint8Array[] = []
@@ -65,34 +93,36 @@ export function zip(files: { name: string; data: Uint8Array }[]): Uint8Array {
   for (const f of files) {
     const name = enc.encode(f.name)
     const crc = crc32(f.data)
+    const body = f.deflated ?? f.data
+    const method = f.deflated ? 8 : 0
     const local = new DataView(new ArrayBuffer(30))
     local.setUint32(0, 0x04034b50, true)
     local.setUint16(4, 20, true)
     local.setUint16(6, 0x0800, true) // UTF-8 names
-    local.setUint16(8, 0, true)
+    local.setUint16(8, method, true)
     local.setUint16(10, 0, true)
     local.setUint16(12, 0x21, true) // 1980-01-01
     local.setUint32(14, crc, true)
-    local.setUint32(18, f.data.length, true)
+    local.setUint32(18, body.length, true)
     local.setUint32(22, f.data.length, true)
     local.setUint16(26, name.length, true)
     local.setUint16(28, 0, true)
-    chunks.push(new Uint8Array(local.buffer), name, f.data)
+    chunks.push(new Uint8Array(local.buffer), name, body)
     const cd = new DataView(new ArrayBuffer(46))
     cd.setUint32(0, 0x02014b50, true)
     cd.setUint16(4, 20, true)
     cd.setUint16(6, 20, true)
     cd.setUint16(8, 0x0800, true)
-    cd.setUint16(10, 0, true)
+    cd.setUint16(10, method, true)
     cd.setUint16(12, 0, true)
     cd.setUint16(14, 0x21, true)
     cd.setUint32(16, crc, true)
-    cd.setUint32(20, f.data.length, true)
+    cd.setUint32(20, body.length, true)
     cd.setUint32(24, f.data.length, true)
     cd.setUint16(28, name.length, true)
     cd.setUint32(42, offset, true)
     central.push(new Uint8Array(cd.buffer), name)
-    offset += 30 + name.length + f.data.length
+    offset += 30 + name.length + body.length
   }
   const cdSize = central.reduce((s, c) => s + c.length, 0)
   const end = new DataView(new ArrayBuffer(22))

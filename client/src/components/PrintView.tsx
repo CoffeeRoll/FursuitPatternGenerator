@@ -71,9 +71,9 @@ export default function PrintView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const download = () => {
+  const download = async () => {
     if (!job.result) return
-    const blob = printZip(job.result, design.name, settings)
+    const blob = await printZip(job.result, design.name, settings)
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'head'}-printable-base.zip`
@@ -214,7 +214,7 @@ export default function PrintView() {
             </Section>
           )}
           <Section title="Download">
-            <button type="button" className="btn primary wide" disabled={!job.result || job.busy} onClick={download}>
+            <button type="button" className="btn primary wide" disabled={!job.result || job.busy} onClick={() => void download()}>
               STL files (.zip)
             </button>
             {job.result && (
