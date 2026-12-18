@@ -100,6 +100,8 @@ interface LipShape {
   phil: number
   wPhil: number
   hPhil: number
+  /** The philtrum groove is whole from this nose gauge outward (see `noseClear`). */
+  philClear: number
   /** The tuck along the line (the upper lip closing over the lower): depth, and how far it reaches below and above the line. */
   tuck: number
   wLow: number
@@ -308,6 +310,8 @@ const PHIL_DEPTH = 3
 const PAD_CLEAR = 1.6
 /** The philtrum groove runs closer: it is whole from this gauge outward, so it meets the nose's bottom point. */
 const PHIL_CLEAR = 1.25
+/** ...and takes at least this far below the nose to reach its depth (mm): under a small nose it would start as a step. */
+const PHIL_EASE = 6
 /** The pads are no higher than this fraction of the room left behind the tip of the nose. */
 const PAD_ROOM = 0.8
 /**
@@ -649,7 +653,11 @@ export class HeadModel {
         this.topR = rTop
         this.topK = kTop
         this.topX0 = 0.5 * W
-        this.topX1 = this.topX0 + Math.max(1.5 * W, 2 * (this.rTip - rTop), 2 * Math.abs(k0 * this.rTip - kTop * rTop))
+        // Beside the nose the corner is gone within one and a half of the nose's half widths,
+        // however much tighter it is than the snout's own rounding: a tight edge running on
+        // far beside a small nose (a rabbit's) folds the foam's "Muzzle top" piece, which is
+        // flattened from half the foam's thickness inside the surface.
+        this.topX1 = this.topX0 + 1.5 * W
         // From the end of that corner the front falls away in every direction, so that point
         // is the tip of the snout. It stands a little ahead of where the flat front used to be
         // and the lip a little behind, by half of what the lean takes off down to the lip line.
@@ -1200,6 +1208,7 @@ export class HeadModel {
       phil: 0,
       wPhil: Math.max(6, 0.6 * xLobe),
       hPhil: hang + P,
+      philClear: Math.max(PHIL_CLEAR, 1 + PHIL_EASE / Math.max(2, this.nose!.bc - this.nose!.bLo)),
       tuck: 0,
       wLow,
       wUp,
@@ -1556,7 +1565,7 @@ export class HeadModel {
     if (L.phil > 0 && h > 0 && x < L.wPhil) {
       const t = 1 - (x * x) / (L.wPhil * L.wPhil)
       const groove = L.phil * t * t * t * smoothstep(0, 5, h) * (1 - smoothstep(L.hPhil - 2, L.hPhil + 4, h))
-      if (groove > 0) return (disp * clear - groove * this.noseClear(x, q[1], q[2], PHIL_CLEAR)) * fade
+      if (groove > 0) return (disp * clear - groove * this.noseClear(x, q[1], q[2], L.philClear)) * fade
     }
     return disp * fade * clear
   }
