@@ -100,6 +100,8 @@ interface LipShape {
   phil: number
   wPhil: number
   hPhil: number
+  /** The philtrum groove is whole from this nose gauge outward (see `noseClear`). */
+  philClear: number
   /** The tuck along the line (the upper lip closing over the lower): depth, and how far it reaches below and above the line. */
   tuck: number
   wLow: number
@@ -308,6 +310,8 @@ const PHIL_DEPTH = 3
 const PAD_CLEAR = 1.6
 /** The philtrum groove runs closer: it is whole from this gauge outward, so it meets the nose's bottom point. */
 const PHIL_CLEAR = 1.25
+/** ...and takes at least this far below the nose to reach its depth (mm): under a small nose it would start as a step. */
+const PHIL_EASE = 6
 /** The pads are no higher than this fraction of the room left behind the tip of the nose. */
 const PAD_ROOM = 0.8
 /**
@@ -623,6 +627,7 @@ export class HeadModel {
         return Math.sin(t0) * ty + k * (1 - Math.cos(t0)) * ny
       }
       const NRIM = 56
+      const KNOB = ((globalThis as unknown as { __LIPX?: { rMin?: number; easeCap?: number; oldDrop?: number } }).__LIPX ?? {}) // TEMP-KNOB
       for (let attempt = 0; ; attempt++) {
         // The tip under the nose. On a round snout the foremost point would be far below the
         // corner the nose sits on, so under the nose the corner is drawn out along the bridge
@@ -634,7 +639,7 @@ export class HeadModel {
         if (rTop * below(kTop) > want) {
           if (rTop * below(TOP_STRETCH) > want) {
             kTop = TOP_STRETCH
-            rTop = Math.max(3, want / below(TOP_STRETCH))
+            rTop = Math.max(KNOB.rMin ?? 3, want / below(TOP_STRETCH)) // TEMP-KNOB
           } else {
             let lo = k0
             let hi = TOP_STRETCH
@@ -649,14 +654,14 @@ export class HeadModel {
         this.topR = rTop
         this.topK = kTop
         this.topX0 = 0.5 * W
-        this.topX1 = this.topX0 + Math.max(1.5 * W, 2 * (this.rTip - rTop), 2 * Math.abs(k0 * this.rTip - kTop * rTop))
+        this.topX1 = this.topX0 + Math.max(1.5 * W, Math.min((KNOB.easeCap ?? 1e9) * W, Math.max(2 * (this.rTip - rTop), 2 * Math.abs(k0 * this.rTip - kTop * rTop)))) // TEMP-KNOB
         // From the end of that corner the front falls away in every direction, so that point
         // is the tip of the snout. It stands a little ahead of where the flat front used to be
         // and the lip a little behind, by half of what the lean takes off down to the lip line.
         this.apexY = this.ycTip + hTop - rTop - 1
         this.topY1 = Math.min(this.ycTip + 0.1 * hTop, this.apexY - 2)
         this.topY0 = this.topY1 - 0.6 * hBot
-        this.apexZ = this.zTip0 + 0.5 * LEAN * (h2(Math.max(0.7 * H, this.apexY - yGuard + H * (1 + 0.08 * p.noseShape)) + p.philtrumLength + p.lipCurve, LEAN_SOFT) - LEAN_SOFT)
+        this.apexZ = this.zTip0 + 0.5 * LEAN * (h2((KNOB.oldDrop ? 0.7 * H : Math.max(0.7 * H, this.apexY - yGuard + H * (1 + 0.08 * p.noseShape))) + p.philtrumLength + p.lipCurve, LEAN_SOFT) - LEAN_SOFT) // TEMP-KNOB
         // A first guess for the chin, until the nose is placed.
         let chin = chinFor(this.apexY - 0.7 * H, 2 * H)
         this.hhChin = chin.hhChin
@@ -1200,6 +1205,7 @@ export class HeadModel {
       phil: 0,
       wPhil: Math.max(6, 0.6 * xLobe),
       hPhil: hang + P,
+      philClear: Math.max(PHIL_CLEAR, 1 + PHIL_EASE / Math.max(2, this.nose!.bc - this.nose!.bLo)),
       tuck: 0,
       wLow,
       wUp,
@@ -1556,7 +1562,7 @@ export class HeadModel {
     if (L.phil > 0 && h > 0 && x < L.wPhil) {
       const t = 1 - (x * x) / (L.wPhil * L.wPhil)
       const groove = L.phil * t * t * t * smoothstep(0, 5, h) * (1 - smoothstep(L.hPhil - 2, L.hPhil + 4, h))
-      if (groove > 0) return (disp * clear - groove * this.noseClear(x, q[1], q[2], PHIL_CLEAR)) * fade
+      if (groove > 0) return (disp * clear - groove * this.noseClear(x, q[1], q[2], L.philClear)) * fade
     }
     return disp * fade * clear
   }
