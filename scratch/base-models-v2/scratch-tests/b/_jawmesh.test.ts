@@ -21,7 +21,9 @@ test('jaw mesh', () => {
     const model = designHead(design) as any
     const regions = buildRegions(model, design)
     const mouth = buildMouth(model, regions)
+    const t0 = performance.now()
     const split = buildSplitHead(model, regions, mouth)!
+    const ms = performance.now() - t0
     const pole = model.evalUV(0, 0) as number[]
     const lipPts: number[][] = []
     for (const sp of model.lip.params as { z: number; theta: number }[]) {
@@ -68,7 +70,7 @@ test('jaw mesh', () => {
         info: `dev ${dev.toFixed(1)} (${angs.map((x) => x.toFixed(0)).join(',')}) area ${(len / 2).toFixed(2)} at ${cen.map((x) => x.toFixed(1)).join(',')} dPole ${dPole.toFixed(1)} dLip ${dLip.toFixed(1)} uv ${uv.map((q) => `${q[0].toFixed(2)}/${q[1].toFixed(4)}`).join(' ')}`,
       })
     }
-    lines.push(`== ${w}: upper ${m.positions.length / 3} verts, ${m.indices.length / 3} tris, flipped ${flipped}`)
+    lines.push(`== ${w}: upper ${m.positions.length / 3} verts, ${m.indices.length / 3} tris, jaw ${split.jaw.positions.length / 3} verts, flipped ${flipped}, built in ${ms.toFixed(0)} ms`)
     for (const z of Object.keys(zones)) {
       const arr = zones[z].sort((x, y) => y.dev - x.dev)
       if (!arr.length) { lines.push(`  ${z}: none`); continue }

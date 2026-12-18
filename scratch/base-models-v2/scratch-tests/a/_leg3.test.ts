@@ -25,11 +25,11 @@ it('leg3', () => {
         Object.assign(d.params, ov)
         try {
           const r = buildPattern(d, { ...DEFAULT_PATTERN_OPTIONS, autoSplit: split ? DEFAULT_PATTERN_OPTIONS.autoSplit : 0 })
-          const ps = r.pieces.filter((p) => /Muzzle side/.test(p.name) && p.stats.area > 1000)
-          const txt = ps.map((p) => `${p.group === 'fur' ? 'FUR' : p.group}:${p.name.replace('Muzzle side', 'Ms').replace(/ · .*/, '')} ${Math.round(p.stats.area)} ${p.stats.maxStretch.toFixed(3)}`).join(' | ')
+          const ps = r.pieces.filter((p) => p.group === 'foam' && (/Muzzle|Lower jaw|Chin/.test(p.name) || p.stats.maxStretch > 0.1))
+          const txt = ps.map((p) => `${p.group === 'fur' ? 'FUR' : p.group}:${p.name.replace('Muzzle ', 'M.')} ${Math.round(p.stats.area)} ${p.stats.maxStretch.toFixed(3)}`).join(' | ')
           const sp = r.warnings.filter((w) => /split/.test(w)).map((w) => w.split(' ')[0]).join('+')
           const L = (new HeadModel(d.params) as unknown as { lipShape: { amp: number; rFront: number; rSide: number; tuck: number } | null }).lipShape
-          lines.push(`${key} ${JSON.stringify(over)} pieces=${r.pieces.length} splits=${sp || 0} amp=${L ? L.amp.toFixed(2) : 0} rFront=${L ? L.rFront.toFixed(1) : 0} rSide=${L ? L.rSide.toFixed(1) : 0}\n    ${txt}`)
+          lines.push(`${key} ${JSON.stringify(over)} ms=${Math.round(r.millis)} splits=${sp || 0} amp=${L ? L.amp.toFixed(2) : 0} rFront=${L ? L.rFront.toFixed(1) : 0} rSide=${L ? L.rSide.toFixed(1) : 0}\n    ${txt}`)
         } catch (e) {
           lines.push(`${key} ${JSON.stringify(over)} ERROR ${(e as Error).message}`)
         }

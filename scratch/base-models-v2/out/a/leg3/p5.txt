@@ -1,0 +1,48 @@
+toony:base {} ms=1486 splits=0 amp=5.00 rFront=49.2 rSide=23.6
+    foam:M.top 3574 0.100 | foam:M.side 5706 0.158 | foam:Lower jaw 5791 0.061 | foam:Cheek 32452 0.128
+toony:bear {} ms=1257 splits=0 amp=5.00 rFront=53.3 rSide=23.6
+    foam:M.top 3219 0.057 | foam:M.side 4966 0.142 | foam:Lower jaw 3851 0.054 | foam:Cheek 34526 0.158 | foam:Back of head 37633 0.116
+toony:cat {} ms=1235 splits=0 amp=4.87 rFront=33.2 rSide=16.2
+    foam:M.top 1510 0.098 | foam:M.side 3165 0.333 | foam:Lower jaw 3244 0.188 | foam:Cheek 30586 0.102
+toony:deer {} ms=1265 splits=0 amp=5.00 rFront=44.3 rSide=21.4
+    foam:M.top 3981 0.063 | foam:M.side 5838 0.113 | foam:Lower jaw 6233 0.064 | foam:Cheek 26169 0.104
+toony:dragon {} ms=1270 splits=0 amp=1.50 rFront=23.6 rSide=21.4
+    foam:M.top 7695 0.036 | foam:M.side 6008 0.072 | foam:Lower jaw 10929 0.105 | foam:Cheek 35690 0.124
+toony:ferret {} ms=1212 splits=0 amp=5.00 rFront=39.3 rSide=17.6
+    foam:M.top 1810 0.045 | foam:M.side 3975 0.188 | foam:Lower jaw 3285 0.058 | foam:Cheek 29083 0.124
+toony:fox {} ms=1255 splits=0 amp=5.00 rFront=39.4 rSide=19.1
+    foam:M.top 3027 0.032 | foam:M.side 4725 0.213 | foam:Lower jaw 5492 0.060 | foam:Cheek 32737 0.199
+toony:husky {} ms=1307 splits=0 amp=5.00 rFront=48.7 rSide=22.5
+    foam:M.top 3897 0.089 | foam:M.side 5706 0.137 | foam:Lower jaw 5946 0.066 | foam:Cheek 33539 0.128
+toony:otter {} ms=1312 splits=0 amp=5.00 rFront=41.4 rSide=19.1
+    foam:M.top 3061 0.040 | foam:M.side 4781 0.207 | foam:Lower jaw 1483 0.024 | foam:Cheek 39970 0.163
+toony:rabbit {} ms=1295 splits=0 amp=4.10 rFront=29.9 rSide=16.9
+    foam:M.top 810 0.137 | foam:M.side 2029 0.135 | foam:Lower jaw 3129 0.135 | foam:Cheek 27436 0.128
+toony:raccoon {} ms=1205 splits=0 amp=5.00 rFront=37.4 rSide=18.0
+    foam:M.top 2725 0.055 | foam:M.side 4104 0.186 | foam:Lower jaw 4104 0.069 | foam:Cheek 34531 0.168
+toony:wolf {} ms=1219 splits=0 amp=5.00 rFront=51.3 rSide=22.5
+    foam:M.top 5300 0.070 | foam:M.side 6926 0.128 | foam:Lower jaw 6758 0.065 | foam:Cheek 35272 0.149
+realistic:base {} ms=1325 splits=0 amp=5.00 rFront=41.5 rSide=23.6
+    foam:M.top 4809 0.039 | foam:M.side 7270 0.241 | foam:Lower jaw 6290 0.091
+realistic:bear {} ms=1395 splits=0 amp=5.00 rFront=44.5 rSide=23.6
+    foam:M.top 3742 0.041 | foam:M.side 6146 0.101 | foam:Lower jaw 2504 0.026 | foam:Back of head 41499 0.107
+realistic:cat {} ms=1266 splits=0 amp=4.58 rFront=31.1 rSide=16.2
+    foam:M.top 1190 0.179 | foam:M.side 3276 0.111 | foam:Lower jaw 1760 0.054
+realistic:deer {} ms=1231 splits=0 amp=5.00 rFront=38.9 rSide=21.4
+    foam:M.top 5000 0.048 | foam:M.side 7643 0.118 | foam:Lower jaw 7067 0.073
+realistic:dragon {} ms=1403 splits=0 amp=1.50 rFront=21.5 rSide=21.4
+    foam:M.top 11003 0.032 | foam:M.side 8931 0.106 | foam:Lower jaw 15082 0.126 | foam:Brow 13017 0.194
+realistic:ferret {} ms=1230 splits=0 amp=5.00 rFront=35.8 rSide=17.6
+    foam:M.top 2377 0.057 | foam:M.side 5068 0.201 | foam:Lower jaw 3090 0.060
+realistic:fox {} ms=1299 splits=0 amp=5.00 rFront=34.9 rSide=19.1
+    foam:M.top 4924 0.041 | foam:M.side 6927 0.181 | foam:Lower jaw 5615 0.079 | foam:Cheek 40227 0.113
+realistic:husky {} ms=1391 splits=0 amp=5.00 rFront=41.5 rSide=22.5
+    foam:M.top 5139 0.059 | foam:M.side 7467 0.177 | foam:Lower jaw 6676 0.093
+realistic:otter {} ms=1307 splits=0 amp=5.00 rFront=35.6 rSide=19.1
+    foam:M.top 3547 0.080 | foam:M.side 5877 0.124 | foam:Lower jaw 2159 0.043 | foam:Back of head 30993 0.113
+realistic:rabbit {} ms=1285 splits=0 amp=3.03 rFront=28.1 rSide=16.9
+    foam:M.top 616 0.251 | foam:M.side 2451 0.043 | foam:Lower jaw 2334 0.073
+realistic:raccoon {} ms=1318 splits=0 amp=5.00 rFront=33.9 rSide=18.0
+    foam:M.top 3718 0.037 | foam:M.side 5945 0.253 | foam:Lower jaw 3600 0.071
+realistic:wolf {} ms=1335 splits=0 amp=5.00 rFront=42.8 rSide=22.5
+    foam:M.top 7072 0.038 | foam:M.side 9339 0.144 | foam:Lower jaw 7884 0.075
