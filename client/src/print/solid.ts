@@ -155,35 +155,61 @@ export function smoothNormals(s: Solid, normals: Vec3[], iterations: number): Ve
 const edgeKey = (a: number, b: number) => a * 4294967296 + b
 
 /** Closed loops of boundary edges, each following the triangles' winding. */
+/** Outgoing directed edges per vertex (a -> b for every triangle corner a), in triangle order. */
+function outEdges(indices: number[]): { nv: number; start: Int32Array; to: Int32Array } {
+  let nv = 0
+  for (const i of indices) if (i + 1 > nv) nv = i + 1
+  const start = new Int32Array(nv + 1)
+  for (const i of indices) start[i + 1]++
+  for (let i = 0; i < nv; i++) start[i + 1] += start[i]
+  const fill = start.slice(0, nv)
+  const to = new Int32Array(indices.length)
+  for (let t = 0; t < indices.length; t++) to[fill[indices[t]]++] = indices[t - (t % 3) + ((t % 3) + 1) % 3]
+  return { nv, start, to }
+}
+
 export function boundaryLoops(s: Solid): number[][] {
-  const directed = new Set<number>()
-  for (let t = 0; t < s.indices.length; t += 3) {
-    for (let k = 0; k < 3; k++) directed.add(edgeKey(s.indices[t + k], s.indices[t + ((k + 1) % 3)]))
+  const idx = s.indices
+  const { nv, start, to } = outEdges(idx)
+  const has = (a: number, b: number) => {
+    for (let f = start[a]; f < start[a + 1]; f++) if (to[f] === b) return true
+    return false
   }
-  const next = new Map<number, number[]>()
-  for (let t = 0; t < s.indices.length; t += 3) {
-    for (let k = 0; k < 3; k++) {
-      const a = s.indices[t + k]
-      const b = s.indices[t + ((k + 1) % 3)]
-      if (directed.has(edgeKey(b, a))) continue
-      const l = next.get(a)
-      if (l) l.push(b)
-      else next.set(a, [b])
+  // Boundary edges (no reverse edge) as lists per start vertex, in triangle order; starts in order of appearance.
+  const from: number[] = []
+  const dest: number[] = []
+  const nstart = new Int32Array(nv + 1)
+  const order: number[] = []
+  const seen = new Uint8Array(nv)
+  for (let t = 0; t < idx.length; t++) {
+    const a = idx[t]
+    const b = idx[t - (t % 3) + ((t % 3) + 1) % 3]
+    if (has(b, a)) continue
+    from.push(a)
+    dest.push(b)
+    nstart[a + 1]++
+    if (!seen[a]) {
+      seen[a] = 1
+      order.push(a)
     }
   }
+  for (let i = 0; i < nv; i++) nstart[i + 1] += nstart[i]
+  const count = new Int32Array(nv)
+  const next = new Int32Array(from.length)
+  for (let k = 0; k < from.length; k++) next[nstart[from[k]] + count[from[k]]++] = dest[k]
+  const pop = (v: number) => next[nstart[v] + --count[v]]
   const loops: number[][] = []
-  for (const start of [...next.keys()]) {
-    while ((next.get(start)?.length ?? 0) > 0) {
-      const loop = [start]
-      let cur = next.get(start)!.pop()!
+  for (const first of order) {
+    while (count[first] > 0) {
+      const loop = [first]
+      let cur = pop(first)
       let guard = 0
-      while (cur !== start && guard++ < 1e6) {
+      while (cur !== first && guard++ < 1e6) {
         loop.push(cur)
-        const l = next.get(cur)
-        if (!l || !l.length) break
-        cur = l.pop()!
+        if (!count[cur]) break
+        cur = pop(cur)
       }
-      if (cur === start && loop.length >= 3) loops.push(loop)
+      if (cur === first && loop.length >= 3) loops.push(loop)
     }
   }
   return loops
@@ -191,19 +217,15 @@ export function boundaryLoops(s: Solid): number[][] {
 
 /** True when every edge is shared by exactly two triangles with opposite directions. */
 export function isWatertight(s: Solid): boolean {
-  const count = new Map<number, number>()
-  for (let t = 0; t < s.indices.length; t += 3) {
-    for (let k = 0; k < 3; k++) {
-      const key = edgeKey(s.indices[t + k], s.indices[t + ((k + 1) % 3)])
-      count.set(key, (count.get(key) ?? 0) + 1)
+  const { nv, start, to } = outEdges(s.indices)
+  for (let a = 0; a < nv; a++)
+    for (let e = start[a]; e < start[a + 1]; e++) {
+      const b = to[e]
+      for (let f = e + 1; f < start[a + 1]; f++) if (to[f] === b) return false
+      let back = 0
+      for (let f = start[b]; f < start[b + 1]; f++) if (to[f] === a) back++
+      if (back !== 1) return false
     }
-  }
-  for (const [key, c] of count) {
-    if (c !== 1) return false
-    const a = Math.floor(key / 4294967296)
-    const b = key - a * 4294967296
-    if (count.get(edgeKey(b, a)) !== 1) return false
-  }
   return true
 }
 
