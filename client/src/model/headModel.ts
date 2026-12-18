@@ -1288,15 +1288,7 @@ export class HeadModel {
     const n = this.nose
     if (!n || z < n.ez - n.rb - 8) return null
     const b = this.hull(z, theta)
-    let w = 1 - smoothstep(n.rb + 2, n.rb + 8, h3(b[0], b[1] - n.ey, b[2] - n.ez))
-    const dbgVar = (globalThis as { __foamVar?: string }).__foamVar ?? 'new' // DEBUG-FOAM
-    if (dbgVar === 'old') return null // DEBUG-FOAM
-    if (dbgVar.startsWith('tight') && w > 0) { // DEBUG-FOAM
-      const g2 = noseGauge2((Math.abs(b[0]) * n.sa) / n.W, ((b[1] - n.ey) * n.cs - (b[2] - n.ez) * n.sn) / n.H, n.w, n.g, n.kb) // DEBUG-FOAM
-      const edge = 1 + n.k / Math.min(n.W, n.H) // DEBUG-FOAM
-      const m = dbgVar === 'tight2' ? [0.02, 0.2] : [0.1, 0.5] // DEBUG-FOAM
-      w *= 1 - smoothstep(edge + m[0], edge + m[1], Math.sqrt(g2)) // DEBUG-FOAM
-    } // DEBUG-FOAM
+    const w = 1 - smoothstep(n.rb + 2, n.rb + 8, h3(b[0], b[1] - n.ey, b[2] - n.ez))
     if (w <= 0) return null
     let x = b[0]
     let y = b[1]
