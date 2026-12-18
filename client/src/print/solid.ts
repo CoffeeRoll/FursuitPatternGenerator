@@ -15,10 +15,24 @@ const P = (s: Solid, i: number): Vec3 => [s.positions[3 * i], s.positions[3 * i 
 /** Merge vertices closer than tol and drop triangles that collapse. */
 export function weld(s: Solid, tol = 1e-3): Solid {
   const cell = tol * 4
-  const grid = new Map<string, number[]>()
   const out: number[] = []
   const remap = new Int32Array(s.positions.length / 3)
   const n = s.positions.length / 3
+  // Cells are keyed by an exact integer when the mesh spans fewer than 2^17 cells per axis (much faster
+  // than string keys; the same cells, buckets and search order, so the same result), else by string.
+  const lo = [Infinity, Infinity, Infinity]
+  const hi = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < 3 * n; i++) {
+    const c = Math.floor(s.positions[i] / cell)
+    if (c < lo[i % 3]) lo[i % 3] = c
+    if (c > hi[i % 3]) hi[i % 3] = c
+  }
+  const span = 131072
+  const numeric = [0, 1, 2].every((k) => hi[k] - lo[k] + 3 < span)
+  const key = numeric
+    ? (cx: number, cy: number, cz: number) => ((cx - lo[0] + 1) * span + (cy - lo[1] + 1)) * span + (cz - lo[2] + 1)
+    : (cx: number, cy: number, cz: number) => `${cx},${cy},${cz}`
+  const grid = new Map<number | string, number[]>()
   for (let i = 0; i < n; i++) {
     const x = s.positions[3 * i]
     const y = s.positions[3 * i + 1]
@@ -30,7 +44,7 @@ export function weld(s: Solid, tol = 1e-3): Solid {
     search: for (let dx = -1; dx <= 1; dx++)
       for (let dy = -1; dy <= 1; dy++)
         for (let dz = -1; dz <= 1; dz++) {
-          const bucket = grid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+          const bucket = grid.get(key(cx + dx, cy + dy, cz + dz))
           if (!bucket) continue
           for (const j of bucket) {
             if (Math.abs(out[3 * j] - x) <= tol && Math.abs(out[3 * j + 1] - y) <= tol && Math.abs(out[3 * j + 2] - z) <= tol) {
@@ -42,7 +56,7 @@ export function weld(s: Solid, tol = 1e-3): Solid {
     if (found < 0) {
       found = out.length / 3
       out.push(x, y, z)
-      const k = `${cx},${cy},${cz}`
+      const k = key(cx, cy, cz)
       const b = grid.get(k)
       if (b) b.push(found)
       else grid.set(k, [found])
@@ -62,13 +76,13 @@ export function weld(s: Solid, tol = 1e-3): Solid {
 
 /** Remove unused vertices. */
 export function compact(s: Solid): Solid {
-  const map = new Map<number, number>()
+  const map = new Int32Array(s.positions.length / 3).fill(-1)
   const positions: number[] = []
   const indices = s.indices.map((i) => {
-    let j = map.get(i)
-    if (j === undefined) {
+    let j = map[i]
+    if (j < 0) {
       j = positions.length / 3
-      map.set(i, j)
+      map[i] = j
       positions.push(s.positions[3 * i], s.positions[3 * i + 1], s.positions[3 * i + 2])
     }
     return j
