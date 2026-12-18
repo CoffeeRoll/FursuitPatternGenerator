@@ -1,0 +1,8 @@
+toony ferret {} -> mode=face moved=-35 spacing=-20 reached=true crowded=false muzzleVertical -46 -> -81 (model ycm -58.2) clean=true vision=clear
+toony ferret {"eyeSize":1.15} -> mode=face moved=-27 spacing=-12 reached=true crowded=false muzzleVertical -46 -> -73 (model ycm -58.2) clean=true vision=clear
+toony ferret {"eyeSize":1.3} -> mode=face moved=-25 spacing=0 reached=true crowded=false muzzleVertical -46 -> -71 (model ycm -58.2) clean=true vision=clear
+toony ferret {"muzzleWidth":1.25} -> mode=face moved=-35 spacing=-20 reached=true crowded=false muzzleVertical -46 -> -81 (model ycm -58.2) clean=true vision=clear
+toony cat {"eyeSize":1.2} -> mode=face moved=-13 spacing=0 reached=true crowded=false muzzleVertical -55 -> -68 (model ycm -57.9) clean=true vision=clear
+toony rabbit {"eyeSize":1.2} -> mode=face moved=-8 spacing=-10 reached=true crowded=false muzzleVertical -45 -> -53 (model ycm -53.0) clean=true vision=clear
+toony otter {"eyeSize":1.2} -> mode=face moved=-48 spacing=-12 reached=true crowded=false muzzleVertical -55 -> -103 (model ycm -62.7) clean=true vision=clear
+realistic ferret {"eyeSize":1.3} -> mode=face moved=-37 spacing=0 reached=true crowded=false muzzleVertical -46 -> -83 (model ycm -59.6) clean=true vision=clear
