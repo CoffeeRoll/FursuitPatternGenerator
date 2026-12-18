@@ -1,0 +1,21 @@
+A. built half-height by noseHeight slider (15..90 in steps of 3): as is | fixed; drops = steps where the built height falls by more than 0.05 mm
+toony:cat
+  as is: drops 4, largest 2.29 mm, max built 26.99, at 90: 26.99 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 23.8 25.1 26.4 24.4 25.6 26.7 24.5 25.6 26.6 24.3 25.2 26.1 27.0
+  fixed: drops 0, largest 0.00 mm, max built 27.65, at 90: 27.65 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 26.9 27.0 27.1 27.2 27.3 27.4 27.5 27.5 27.6 27.6 27.6 27.6 27.6
+realistic:wolf
+  as is: drops 2, largest 3.12 mm, max built 35.64, at 90: 34.85 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 28.5 30.0 31.5 33.0 34.5 31.7 33.0 34.3 35.6 32.5 33.7 34.8
+  fixed: drops 0, largest 0.00 mm, max built 36.37, at 90: 36.37 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 28.5 30.0 31.5 33.0 34.5 35.7 35.8 35.9 36.0 36.2 36.3 36.4
+toony:rabbit
+  as is: drops 4, largest 2.54 mm, max built 28.62, at 90: 26.99 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 25.1 26.4 27.7 25.6 26.7 27.9 25.6 26.6 27.6 28.6 26.1 27.0
+  fixed: drops 0, largest 0.00 mm, max built 28.96, at 90: 28.96 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 28.3 28.3 28.4 28.5 28.6 28.7 28.8 28.9 28.9 28.9 28.9 29.0
+toony:ferret
+  as is: drops 4, largest 2.66 mm, max built 29.64, at 90: 26.99 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 28.5 26.4 27.7 29.0 26.7 27.9 29.0 26.6 27.6 28.6 29.6 27.0
+  fixed: drops 0, largest 0.00 mm, max built 30.26, at 90: 30.26 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 28.5 29.4 29.5 29.6 29.8 29.9 30.0 30.1 30.2 30.2 30.3 30.3
+realistic:fox
+  as is: drops 4, largest 2.54 mm, max built 29.04, at 90: 26.99 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 28.5 26.4 27.7 29.0 26.7 27.9 29.0 26.6 27.6 28.6 26.1 27.0
+  fixed: drops 0, largest 0.00 mm, max built 29.56, at 90: 29.56 | 7.5 9.0 10.5 12.0 13.5 15.0 16.5 18.0 19.5 21.0 22.5 24.0 25.5 27.0 28.5 28.9 29.0 29.2 29.3 29.4 29.5 29.5 29.5 29.5 29.5 29.6
+B. defaults on all bases: largest difference of the built half-height and of zNose, fixed against as is
+  half-height 0.0000 mm, zNose 0.0000 mm
+C. build time, noseHeight 90 (capped), interleaved, min of 7: as is | fixed (ms)
+  toony:cat 112.9 | 120.7
+  realistic:wolf 107.2 | 115.5

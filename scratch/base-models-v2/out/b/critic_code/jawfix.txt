@@ -1,0 +1,40 @@
+toony:cat
+  jaw   as is: 5696 tris, area 7175 mm2, longest front edge 55.0 mm, 24 over 15 mm (871 mm2)
+  jaw   fixed: 5662 tris, area 6303 mm2, longest front edge 4.2 mm, 0 over 15 mm (0 mm2)
+  upper as is: 32002 tris, area 252392 mm2, longest front edge 8.5 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 32002 tris, area 252392 mm2, longest front edge 8.5 mm, 0 over 15 mm (0 mm2)
+toony:wolf
+  jaw   as is: 4250 tris, area 15741 mm2, longest front edge 61.1 mm, 36 over 15 mm (771 mm2)
+  jaw   fixed: 4176 tris, area 14970 mm2, longest front edge 3.6 mm, 0 over 15 mm (0 mm2)
+  upper as is: 30240 tris, area 265729 mm2, longest front edge 4.3 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 30240 tris, area 265729 mm2, longest front edge 4.3 mm, 0 over 15 mm (0 mm2)
+realistic:otter
+  jaw   as is: 3902 tris, area 7770 mm2, longest front edge 59.7 mm, 22 over 15 mm (236 mm2)
+  jaw   fixed: 3872 tris, area 7533 mm2, longest front edge 4.1 mm, 0 over 15 mm (0 mm2)
+  upper as is: 30438 tris, area 273389 mm2, longest front edge 11.4 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 30438 tris, area 273389 mm2, longest front edge 11.4 mm, 0 over 15 mm (0 mm2)
+toony:base
+  jaw   as is: 4490 tris, area 14240 mm2, longest front edge 69.7 mm, 48 over 15 mm (1099 mm2)
+  jaw   fixed: 4394 tris, area 13140 mm2, longest front edge 3.6 mm, 0 over 15 mm (0 mm2)
+  upper as is: 28732 tris, area 255678 mm2, longest front edge 4.2 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 28732 tris, area 255678 mm2, longest front edge 4.2 mm, 0 over 15 mm (0 mm2)
+realistic:fox
+  jaw   as is: 3022 tris, area 12655 mm2, longest front edge 39.2 mm, 26 over 15 mm (334 mm2)
+  jaw   fixed: 2966 tris, area 12320 mm2, longest front edge 8.4 mm, 0 over 15 mm (0 mm2)
+  upper as is: 30464 tris, area 277438 mm2, longest front edge 12.7 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 30464 tris, area 277438 mm2, longest front edge 12.7 mm, 0 over 15 mm (0 mm2)
+toony:ferret
+  jaw   as is: 2454 tris, area 8170 mm2, longest front edge 57.1 mm, 56 over 15 mm (928 mm2)
+  jaw   fixed: 2370 tris, area 7236 mm2, longest front edge 9.9 mm, 0 over 15 mm (0 mm2)
+  upper as is: 25512 tris, area 244205 mm2, longest front edge 12.0 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 25512 tris, area 244205 mm2, longest front edge 12.0 mm, 0 over 15 mm (0 mm2)
+toony:rabbit
+  jaw   as is: 5174 tris, area 7682 mm2, longest front edge 47.4 mm, 26 over 15 mm (639 mm2)
+  jaw   fixed: 5142 tris, area 7043 mm2, longest front edge 4.3 mm, 0 over 15 mm (0 mm2)
+  upper as is: 29620 tris, area 244103 mm2, longest front edge 9.1 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 29620 tris, area 244103 mm2, longest front edge 9.1 mm, 0 over 15 mm (0 mm2)
+realistic:dragon
+  jaw   as is: 8256 tris, area 35873 mm2, longest front edge 45.6 mm, 28 over 15 mm (420 mm2)
+  jaw   fixed: 8162 tris, area 35441 mm2, longest front edge 8.4 mm, 0 over 15 mm (0 mm2)
+  upper as is: 30574 tris, area 274891 mm2, longest front edge 8.1 mm, 0 over 15 mm (0 mm2)
+  upper fixed: 30574 tris, area 274891 mm2, longest front edge 8.1 mm, 0 over 15 mm (0 mm2)
