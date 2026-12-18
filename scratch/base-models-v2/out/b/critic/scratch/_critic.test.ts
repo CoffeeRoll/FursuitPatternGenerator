@@ -673,8 +673,8 @@ it.runIf(!!process.env.SWEEP)('sweep', () => {
           const b = mm.hull(z, Math.abs(th))
           const T = mm.noseLift(Math.abs(b[0]), b[1], b[2], false) + mm.noseLift(Math.abs(b[0]), b[1], b[2], true)
           if (isNose[i]) { paintN++; if (T < 0.05) flat++; maxT = Math.max(maxT, T) }
-          if (!isNose[i]) { const dl = ml.lipDisp([Math.abs(b[0]), b[1], b[2]]); if (dl > padMax) padMax = dl; if (dl < tuckMin) tuckMin = dl }
           else if (T > 0.3) { bareN++; bare = Math.max(bare, T) }
+          if (!isNose[i]) { const dl = ml.lipDisp([Math.abs(b[0]), b[1], b[2]]); if (dl > padMax) padMax = dl; if (dl < tuckMin) tuckMin = dl }
         }
         Object.assign(row.m, { padMax: +padMax.toFixed(1), tuckMin: +tuckMin.toFixed(1), polys, rings, flips, poleMm: +poleMm.toFixed(1), minAng: +minAng.toFixed(0), bareMm: +bare.toFixed(2), bareN, flatFrac: +(flat / Math.max(1, paintN)).toFixed(3), paintN, maxT: +maxT.toFixed(1), frontNose: met.frontmostIsNose, ratio: +(met.noseAreaMm2 / Math.max(1, met.noseWidthSeen * met.noseHeightSeen)).toFixed(2), lipMax: met.lipDihedralDeg.max })
         if (polys !== 1 || rings !== 1) fail(`nose region is ${polys} polygons / ${rings} rings`)
