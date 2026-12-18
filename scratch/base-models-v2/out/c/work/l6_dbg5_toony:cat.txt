@@ -1,0 +1,10 @@
+toony:cat: off-line pairs 17694 p99 19.6 max 61.1
+  top 1%: 177; by kind diag 26 col 41 row 110; by distance to line <5: 23 5-8: 44 8-14: 65 14+: 45; front (z>zFront-25) 22
+  lip points 72; spacing min 0.9 max 1.5; first gaps 1.2,1.2,1.2,1.2,1.2,1.2 last 1.1,1.1,1.1,1.1
+  61.1 row j=59 i=58 pos=-50.3,-40.3,143.6 dLine=13.3 dSeg=13.3 above=true bump=0.74 lip=2.49
+  61.0 row j=59 i=59 pos=-49.4,-39.4,143.4 dLine=14.3 dSeg=14.3 above=true bump=0.57 lip=2.03
+  55.6 row j=59 i=57 pos=-51.1,-41.3,143.8 dLine=12.4 dSeg=12.4 above=true bump=0.94 lip=2.97
+  54.0 row j=59 i=60 pos=-48.5,-38.5,143.2 dLine=15.4 dSeg=15.4 above=true bump=0.43 lip=1.61
+  46.2 row j=59 i=56 pos=-51.9,-42.3,144.0 dLine=11.4 dSeg=11.4 above=true bump=1.16 lip=3.45
+  45.0 row j=59 i=142 pos=50.3,-40.3,143.6 dLine=13.3 dSeg=13.3 above=true bump=0.74 lip=2.50
+  44.2 row j=59 i=143 pos=51.2,-41.3,143.8 dLine=12.3 dSeg=12.3 above=true bump=0.94 lip=2.98
