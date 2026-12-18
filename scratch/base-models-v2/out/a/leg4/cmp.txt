@@ -1,0 +1,10 @@
+toony:cat designHead eyeStyle flat: p99 17.7 max 48.5 lead 2.2 turn 44.2
+toony:cat no options eyeStyle flat: p99 16.8 max 39.4 lead 2.2 turn 20.8
+toony:rabbit designHead eyeStyle flat: p99 10.5 max 23.2 lead 2.1 turn 19.3
+toony:rabbit no options eyeStyle flat: p99 10.3 max 23.3 lead 2.1 turn 19.3
+toony:ferret designHead eyeStyle flat: p99 12.2 max 18.2 lead 6.9 turn 20.5
+toony:ferret no options eyeStyle flat: p99 11.1 max 18.0 lead 6.9 turn 20.6
+realistic:cat designHead eyeStyle flat: p99 10.7 max 21.1 lead 2.8 turn 17.2
+realistic:cat no options eyeStyle flat: p99 10.6 max 21.1 lead 2.8 turn 17.2
+toony:wolf designHead eyeStyle flat: p99 10.3 max 17.3 lead 6.6 turn 21.1
+toony:wolf no options eyeStyle flat: p99 10.2 max 17.3 lead 6.6 turn 21.1

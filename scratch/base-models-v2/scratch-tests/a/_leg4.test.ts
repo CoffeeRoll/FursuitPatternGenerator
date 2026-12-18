@@ -125,7 +125,7 @@ function lipLine(m: HeadModel) {
   return { finite, sharpest, back, outward, crossed, endX: end[0], endTheta: params[params.length - 1].theta, belowNose: m.point(low.z, low.theta)[1] - end[1], n: pts.length, frontStart }
 }
 
-it('leg4 probe', () => {
+it.runIf(!process.env.CMP)('leg4 probe', () => {
   const OUT = process.env.OUT!
   const lines: string[] = []
   const f = (x: number) => x.toFixed(1)
@@ -153,4 +153,18 @@ it('leg4 probe', () => {
       row(`${style} ${id} ${JSON.stringify(over)}`, d)
     }
   writeFileSync(OUT, lines.join('\n') + '\n')
+}, 900_000)
+
+it.runIf(!!process.env.CMP)('with and without the flat eye bed', () => {
+  const lines: string[] = []
+  for (const who of (process.env.WHO || 'toony:cat').split(',')) {
+    const [style, id] = who.split(':')
+    const d = find(style as Style, id)
+    for (const [label, m] of [['designHead', designHead(d)], ['no options', new HeadModel(d.params)]] as const) {
+      const z = lipZone(m, d)
+      const l = lipLine(m)
+      lines.push(`${who} ${label} eyeStyle ${d.features.eyeStyle}: p99 ${pct(z.angles, 0.99).toFixed(1)} max ${Math.max(0, ...z.angles).toFixed(1)} lead ${z.lead.toFixed(1)} turn ${l.sharpest.toFixed(1)}`)
+    }
+  }
+  writeFileSync(process.env.OUT!, lines.join('\n') + '\n')
 }, 900_000)
