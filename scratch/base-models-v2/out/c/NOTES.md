@@ -55,13 +55,21 @@ from the tube wall. The surface tables are slices of constant z, so a face squar
 
 ## State (end of leg 2)
 Commits: f410d1a (leg 1's nose), 41db428 (lips + cone front), then "Nose outline takes in the fillet ...". Tree
-clean, type-checks. Not run yet: lint, tests, build, sweep, full evaluation, the app. **Existing tests have not been
-run against any of this**; expect failures in mouthLip / features / seams tests that pin old numbers.
+clean, type-checks. Not run yet: lint, build, sweep, full evaluation, the app.
+Full test suite on the last commit (log `out/c/work/tests_leg2.log`): **426 of 428 pass**. The two failures:
+- `tests/pattern.test.ts` > pattern for bear > "flattens every piece with low average distortion": foam piece
+  "Head top strip" has average distortion 0.207 (limit 0.12). A foam panel on the bear, most likely where the top
+  strip now runs over the nose on the bridge or the cone-shaped front: look at the bear's foam panels near the nose
+  (`regions.ts`, panels and seams around the muzzle) before touching the test.
+- `tests/vision.test.ts` > "gives every preset a clear view with more head room ...": toony otter 52 (limit 50) at
+  tests/vision.test.ts:118. Read what the number is first; probably the nose now sitting higher on the snout
+  (or the cone front) in the wearer's view, to settle with the otter's preset rather than the test.
 
 Quick evaluation of the last commit: `out/c/q6` (sheet `out/c/q6/clay/sheet_1.png`, looked at: rounded-triangle
 noses on the corner on all 8, smooth lobes over a clean :3 line, no scratches). Numbers (8 key bases, baseline in brackets):
 - tilt 32-46 (-4..6); share of the nose facing up 0.41-0.47 (0.08-0.26); triangularity 0.27 dragon, 0.33 bear,
-  0.42 ferret, 0.44 base, 0.50 wolves, 0.54 cat, 0.56 rabbit (0.04-0.29); nose size within 2.5 mm of before.
+  0.42 ferret, 0.44 base, 0.50 wolves, 0.54 cat, 0.56 rabbit (0.04-0.29); nose height within 1.5 mm of before,
+  width 0.4-3.6 mm smaller (realistic wolf 58.4 vs 62: raise the solid's width a little if that matters).
 - nose lead 2.9 rabbit, 3.2 cat, 4.2 dragon, 9.5 ferret, 10.9 bear, 12.6 base, 16-17 wolves (4.5-11.7).
 - lip zone dihedral, off the line p99 11.9-28.6, median 21.5 (10.5-39.8, median 24.2); max 20.6-66 plus rabbit 171
   (17-177). Targets are 12 / 25: not there yet, see below.
@@ -84,7 +92,8 @@ noses on the corner on all 8, smooth lobes over a clean :3 line, no scratches). 
 5. Slider sweep to 0 FAIL (`SWEEP=1`, section 7 of the brief), then lip puff 1 and the mouth sliders' extremes.
 6. All 24 bases: presets + `toonify` (nose shape / tilt / size per species; cat and rabbit pads are capped by the
    small nose lead, consider more `noseProtrusion` or `chinRecede` there), look at every base in clay.
-7. The app (screenshots, port 5203), tests for the new behaviour + fix the old ones, README, full eval, check.sh.
+7. The app (screenshots, port 5203), tests for the new behaviour, the two failing tests above, README (it must
+   describe the Tilt slider and the nose on the top-front edge), full eval, check.sh (lint has not been run yet).
 
 ## Lessons
 - `tsc`: use `npx tsc -p tsconfig.app.json --noEmit` (plain `tsc -p .` checks nothing).

@@ -54,3 +54,17 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
     realistic dragon 6.3 -> 33.0, husky 6.4 -> 21.9. Shows as down-hooks at both ends of the line in the front view (downturned mouth).
 - First looks at 480 px: nose triangle good on canines; small noses (cat, rabbit) have a sharp bottom tip and tight top corners,
   realistic wolf / cat / rabbit sides concave; realistic rabbit has a boxy pedestal round the nose. Side: nose proud of the bridge (ok).
+- APP (port 5202, server stopped again): app/colT, colR (Fur colours DSF=2 ZOOM=5 Front+3/4), colZ3T/colZ3R (ZOOM=3, 3/4 Side Top),
+  flufT/flufR (Fluffy Front), jawT (wolf, cat OPEN=25), jawT2 (generic base, dragon OPEN=25), jawFluf. errors.txt = [] in every run.
+  Composites: app/colT_front.png, colT_q34.png, z3_close.png, fluf_front.png, fluf_cmp.png, jaw_close.png, jaw2_close.png.
+  + noses read as rounded triangles in front and 3/4, cap the corner; looks like a made nose. Ferret/wolf/cat/rabbit good.
+  - dragon + bear + generic base: mouth line now flat across the front with down-hooks at the ends (frown); dragon gets green
+    'fangs' beside the mouth (fluf_cmp.png, colT_front.png). Baseline had a level / slightly smiling line.
+  - MOVING JAW REGRESSION (verified against a baseline copy served on 5202 from critic/basewt = git archive 2dead80):
+    app/jaw_base_vs_new.png, jaw_cat_base_vs_new.png. New: white see-through band between upper lip and mouth lining on toony
+    generic base and dragon at 25 deg, bow-tie crossing lining with black see-through patches on toony cat; baseline: none.
+    Jaw closed, fluffy cat: more red lining pokes out at the centre and at both ends (app/jawfluf_cmp.png).
+  + moving-jaw nose outline is clean now (baseline: ragged star) -> keep splitHead.ts work.
+  = fluffy specks at the front pole on the rabbit nose are in the baseline too.
+- critic/basewt = private baseline copy (git archive 2dead80 + hard-linked node_modules, cache dirs removed). Not a git worktree.
+- TODO: break-it clay renders; baseline numbers for the break combos (which folds are inherited); the 'threw' case.

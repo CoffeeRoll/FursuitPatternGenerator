@@ -1,0 +1,47 @@
+realistic:rabbit zFront 173.16 zTip0 171.05 nose {"ey":-22.93,"ez":164.33,"sn":0.53,"cs":0.85,"W":11.6,"H":8.6,"D":8.91,"Din":8.91,"q":0,"w":1,"g":1.2,"kb":0.39,"sa":0.84,"k":1.5,"rb":17.05}
+lipShape {"ySplit":-38.66,"drop":8,"xLobe":13,"xJoin":28.6,"yJoin":-41.06,"zCorner":145.63,"zJoin":164.33,"yCorner":-53.26,"zFade":162.97,"rSide":16.88,"rFront":20,"amp":2.68,"crease":1.25,"wPhil":5.85,"box":{"x1":86.47,"y0":-71.49,"y1":-2.19,"z0":141.63}}
+row j=4 z=169.26 noseEdge(th)
+  i=162 th=1.95 hull=3.24,-25.85,169.26 r=3.24 point=3.24,-25.85,169.26 bump=0.00 lip=0.00 nose-bare=-0.65 edgeZ=169.02
+  i=163 th=1.98 hull=3.25,-26.06,169.26 r=3.25 point=3.25,-26.06,169.26 bump=0.00 lip=0.00 nose-bare=-0.51 edgeZ=169.02
+  i=164 th=2.01 hull=3.26,-26.30,169.26 r=3.26 point=3.26,-26.30,169.26 bump=0.00 lip=0.00 nose-bare=-0.37 edgeZ=169.03
+  i=165 th=2.04 hull=3.30,-26.55,169.26 r=3.30 point=3.30,-26.55,169.26 bump=0.00 lip=0.00 nose-bare=-0.19 edgeZ=169.04
+  i=166 th=2.07 hull=3.66,-27.15,169.26 r=3.66 point=3.66,-27.15,169.26 bump=0.00 lip=0.00 nose-bare=0.43 edgeZ=169.12
+  i=167 th=2.10 hull=5.43,-29.29,169.26 r=5.43 point=5.44,-29.33,169.66 bump=0.00 lip=0.40 nose-bare=2.92 edgeZ=169.39
+  i=168 th=2.14 hull=5.25,-29.51,169.26 r=5.25 point=5.31,-29.52,169.65 bump=0.00 lip=0.39 nose-bare=2.91 edgeZ=169.39
+  i=169 th=2.17 hull=5.14,-29.78,169.26 r=5.14 point=5.18,-29.81,169.67 bump=0.00 lip=0.41 nose-bare=2.97 edgeZ=169.40
+row j=5 z=168.99 noseEdge(th)
+  i=162 th=1.95 hull=4.85,-27.82,168.99 r=4.85 point=4.85,-27.82,169.04 bump=0.00 lip=0.05 nose-bare=1.79 edgeZ=169.02
+  i=163 th=1.98 hull=4.75,-28.09,168.99 r=4.75 point=4.76,-28.09,169.05 bump=0.00 lip=0.07 nose-bare=1.88 edgeZ=169.02
+  i=164 th=2.01 hull=4.67,-28.36,168.99 r=4.67 point=4.67,-28.36,169.07 bump=0.00 lip=0.08 nose-bare=1.98 edgeZ=169.03
+  i=165 th=2.04 hull=4.61,-28.65,168.99 r=4.61 point=4.61,-28.65,169.08 bump=0.00 lip=0.10 nose-bare=2.09 edgeZ=169.04
+  i=166 th=2.07 hull=4.95,-29.36,168.99 r=4.95 point=5.06,-29.27,168.77 bump=0.00 lip=0.26 nose-bare=2.74 edgeZ=169.12
+  i=167 th=2.10 hull=6.96,-32.05,168.99 r=6.96 point=6.97,-32.22,170.19 bump=0.00 lip=1.21 nose-bare=5.62 edgeZ=169.39
+  i=168 th=2.14 hull=6.66,-32.26,168.99 r=6.66 point=6.82,-32.37,170.19 bump=0.00 lip=1.22 nose-bare=5.49 edgeZ=169.39
+  i=169 th=2.17 hull=6.43,-32.54,168.99 r=6.43 point=6.57,-32.68,170.21 bump=0.00 lip=1.24 nose-bare=5.45 edgeZ=169.40
+row j=6 z=168.82 noseEdge(th)
+  i=162 th=1.95 hull=7.34,-30.52,168.82 r=7.34 point=7.38,-30.56,169.73 bump=0.00 lip=0.92 nose-bare=5.22 edgeZ=169.02
+  i=163 th=1.98 hull=7.05,-30.81,168.82 r=7.05 point=7.08,-30.85,169.79 bump=0.00 lip=0.97 nose-bare=5.16 edgeZ=169.02
+  i=164 th=2.01 hull=6.74,-31.06,168.82 r=6.74 point=6.78,-31.11,169.81 bump=0.00 lip=0.99 nose-bare=5.07 edgeZ=169.03
+  i=165 th=2.04 hull=6.46,-31.30,168.82 r=6.46 point=6.47,-31.39,169.82 bump=0.00 lip=1.00 nose-bare=4.98 edgeZ=169.04
+  i=166 th=2.07 hull=6.41,-31.78,168.82 r=6.41 point=6.69,-31.60,169.85 bump=0.00 lip=1.09 nose-bare=5.18 edgeZ=169.12
+  i=167 th=2.10 hull=7.32,-33.44,168.82 r=7.32 point=7.34,-33.66,170.15 bump=0.00 lip=1.35 nose-bare=6.64 edgeZ=169.39
+  i=168 th=2.14 hull=6.94,-33.59,168.82 r=6.94 point=7.03,-33.74,170.19 bump=0.00 lip=1.39 nose-bare=6.41 edgeZ=169.39
+  i=169 th=2.17 hull=6.61,-33.77,168.82 r=6.61 point=6.70,-33.95,170.19 bump=0.00 lip=1.39 nose-bare=6.25 edgeZ=169.40
+row j=7 z=168.65 noseEdge(th)
+  i=162 th=1.95 hull=9.95,-33.13,168.65 r=9.95 point=10.00,-33.21,169.46 bump=0.00 lip=0.82 nose-bare=8.55 edgeZ=169.02
+  i=163 th=1.98 hull=9.46,-33.46,168.65 r=9.46 point=9.51,-33.55,169.59 bump=0.00 lip=0.95 nose-bare=8.35 edgeZ=169.02
+  i=164 th=2.01 hull=8.96,-33.71,168.65 r=8.96 point=9.01,-33.83,169.72 bump=0.00 lip=1.08 nose-bare=8.09 edgeZ=169.03
+  i=165 th=2.04 hull=8.46,-33.91,168.65 r=8.46 point=8.50,-34.07,169.84 bump=0.00 lip=1.21 nose-bare=7.80 edgeZ=169.04
+  i=166 th=2.07 hull=8.03,-34.13,168.65 r=8.03 point=8.15,-34.13,169.94 bump=0.00 lip=1.30 nose-bare=7.58 edgeZ=169.12
+  i=167 th=2.10 hull=7.85,-34.60,168.65 r=7.85 point=7.89,-34.86,169.98 bump=0.00 lip=1.36 nose-bare=7.64 edgeZ=169.39
+  i=168 th=2.14 hull=7.39,-34.70,168.65 r=7.39 point=7.45,-34.93,170.03 bump=0.00 lip=1.40 nose-bare=7.33 edgeZ=169.39
+  i=169 th=2.17 hull=6.97,-34.79,168.65 r=6.97 point=7.02,-35.05,170.04 bump=0.00 lip=1.42 nose-bare=7.05 edgeZ=169.40
+row j=8 z=168.38 noseEdge(th)
+  i=162 th=1.95 hull=13.19,-34.46,168.38 r=13.19 point=13.31,-34.57,169.29 bump=0.00 lip=0.92 nose-bare=11.70 edgeZ=169.02
+  i=163 th=1.98 hull=12.70,-34.94,168.38 r=12.70 point=12.82,-35.09,169.35 bump=0.00 lip=0.99 nose-bare=11.57 edgeZ=169.02
+  i=164 th=2.01 hull=12.14,-35.32,168.38 r=12.14 point=12.25,-35.52,169.40 bump=0.00 lip=1.05 nose-bare=11.32 edgeZ=169.03
+  i=165 th=2.04 hull=11.55,-35.61,168.38 r=11.55 point=11.65,-35.83,169.44 bump=0.00 lip=1.09 nose-bare=11.00 edgeZ=169.04
+  i=166 th=2.07 hull=10.90,-35.79,168.38 r=10.90 point=10.79,-36.81,167.91 bump=0.00 lip=1.13 nose-bare=10.59 edgeZ=169.12
+  i=167 th=2.10 hull=10.10,-35.77,168.38 r=10.10 point=10.17,-36.03,169.52 bump=0.00 lip=1.17 nose-bare=9.98 edgeZ=169.39
+  i=168 th=2.14 hull=9.52,-35.89,168.38 r=9.52 point=9.57,-36.24,169.57 bump=0.00 lip=1.24 nose-bare=9.58 edgeZ=169.39
+  i=169 th=2.17 hull=8.96,-35.96,168.38 r=8.96 point=9.00,-36.35,169.64 bump=0.00 lip=1.32 nose-bare=9.18 edgeZ=169.40
