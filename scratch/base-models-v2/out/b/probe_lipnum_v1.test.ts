@@ -1,10 +1,15 @@
+// Probe (copy into client/tests/ as _lipnum.test.ts, never commit): per base the lip line's heights and the pad height.
+//   OUT=/abs/file.txt [PARAMS='{"nosePosition":0.5}'] npx vitest run tests/_lipnum.test.ts
+// Columns: yTip (nose's bottom tip), ySplit, drop, yJoin (outer end of the front curve), yCorn (the line's height at the mouth corner),
+// fall = yJoin - yCorn (positive = the line comes DOWN to the corner = frown), xLobe, xJoin, the sliders P and D, largest pad at the
+// base's own lip puff and at 1, chin floor under the front half of the snout, room below the nose, front-to-corner distance.
 import { it } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { loadStyledPresets } from './presetLoader'
 import { designHead } from '../src/model/designHead'
 
 it('lipnum', () => {
-  const lines: string[] = ['base              yTip ySplit  drop yJoin yCorn  fall xLobe xJoin  P    D  | padMax@.5 @1 | yFloor room | zFront-zCorner | lead']
+  const lines: string[] = ['base              yTip ySplit  drop yJoin yCorn  fall xLobe xJoin  P    D  | padMax@own @1 | yFloor room | zFront-zCorner | puff']
   const f = (x: number, w = 6) => x.toFixed(1).padStart(w)
   const extra = process.env.PARAMS ? JSON.parse(process.env.PARAMS) : {}
   for (const style of ['toony', 'realistic'] as const)
@@ -20,8 +25,7 @@ it('lipnum', () => {
         for (let x = 0; x <= L.xJoin + 10; x += 1.5)
           for (let y = L.ySplit - L.drop - 2; y <= L.yTip + 6; y += 1) {
             const loc = m.frontLocate(Math.max(0.01, x), y)
-            const q = m.hull(loc.z, loc.theta)
-            max = Math.max(max, m.lipDisp(q))
+            max = Math.max(max, m.lipDisp(m.hull(loc.z, loc.theta)))
           }
         return { m, L, max }
       }
