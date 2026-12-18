@@ -65,24 +65,27 @@ export interface LipLine {
   lobe: number
 }
 
-/** The lip line's pads and crease (see `lipDisp`). */
+/** The upper lip: its line as a height over (|x|, z), and the pads and crease along it (see `lipDisp`). */
 interface LipShape {
-  pts: Vec3[]
-  /** Unit vectors along the surface, across the line toward the upper lip. */
-  up: Vec3[]
+  /** The front curve seen from the front (see `lipLineAt`). */
   ySplit: number
-  /** The front curve seen from the front (see `lipCurveY`). */
   drop: number
-  /** Half-width of the inner curve: the philtrum dips over this. */
   xLobe: number
   xJoin: number
+  yJoin: number
+  /** Along the side the line runs from the front curve's outer height (at zJoin) to the mouth corner. */
   zCorner: number
-  zFront: number
+  zJoin: number
+  yCorner: number
+  /** The pads and the crease fade in from the mouth corner to here. */
+  zFade: number
   /** How far the pads reach above the line along the side and in front. */
   rSide: number
   rFront: number
   amp: number
   crease: number
+  /** Half-width of the philtrum's groove between the two pads. */
+  wPhil: number
   box: { x1: number; y0: number; y1: number; z0: number }
 }
 
@@ -143,14 +146,52 @@ export interface EarAnchor {
 }
 
 /**
- * The upper lip's front curve seen from the front, for 0 <= x <= xJoin: from the split under
- * the nose it drops steeply, rounds out at xLobe (`drop` below the split) and rises again.
+ * Height of the upper lip line over (|x|, z), written to `out` as [y, dy/dx, dy/dz].
+ *
+ * Seen from the front the line is the :3: from the split under the nose (a narrow rounded peak
+ * on the centre line) each half drops to its lowest point at xLobe and rises again to yJoin at
+ * xJoin; further out it stays level. Seen from the side it runs from that level back to the
+ * mouth corner. The two are simply added, so the line is one smooth function of the position:
+ * the pads and the crease are built from the height above it, with no search for the nearest
+ * point of the line (which is what used to put folds and facets into the lip).
  */
-function lipCurveY(x: number, ySplit: number, drop: number, xLobe: number, xJoin: number): number {
-  return x <= xLobe
-    ? ySplit - drop * Math.pow(Math.sin((Math.PI / 2) * (x / xLobe)), 0.6)
-    : ySplit - drop + 0.7 * drop * (1 - Math.cos((Math.PI / 2) * ((x - xLobe) / Math.max(1e-6, xJoin - xLobe))))
+function lipLineAt(L: LipShape, ax: number, z: number, out: Float64Array): void {
+  let y: number
+  let yx: number
+  if (ax < L.xLobe) {
+    const t = ax / L.xLobe
+    const m = 1 - t * t
+    const m3 = m * m * m
+    y = L.ySplit - L.drop * (1 - m3 * m)
+    yx = (-8 * L.drop * t * m3) / L.xLobe
+  } else if (ax < L.xJoin) {
+    const k = Math.PI / (L.xJoin - L.xLobe)
+    const t = k * (ax - L.xLobe)
+    y = L.ySplit - L.drop + 0.35 * L.drop * (1 - Math.cos(t))
+    yx = 0.35 * L.drop * k * Math.sin(t)
+  } else {
+    y = L.yJoin
+    yx = 0
+  }
+  const span = L.zJoin - L.zCorner
+  const t = clamp((z - L.zCorner) / span, 0, 1)
+  const dy = L.yCorner - L.yJoin
+  out[0] = y + dy * (1 - t * t * (3 - 2 * t))
+  out[1] = yx
+  out[2] = (-6 * dy * t * (1 - t)) / span
 }
+
+const LIP_TMP = new Float64Array(3)
+/** The pads start within this distance of the line (mm) and round out over LIP_RISE above it. */
+const LIP_SOFT = 1.5
+const LIP_RISE = 6
+/** The crease: how far its groove reaches above the line, and the lower lip's tuck below it (mm). */
+const LIP_CREASE = 3.5
+const LIP_TUCK = 10
+/** Share of the pads' height the philtrum's groove takes out on the centre line. */
+const LIP_PHILTRUM = 0.75
+/** The pads and the crease stop this far outside the nose's outline (as a share of its size). */
+const LIP_NOSE_CLEAR = 0.3
 
 /** Smooth displacement: amplitude * (1 - d^2)^3 inside an ellipsoid. Mirrored ones use |x|. */
 interface Bump {
@@ -349,6 +390,7 @@ export class HeadModel {
   private nose: NoseSolid | null = null
   /** The front of the snout leans back below the nose: slope and the height where it starts. */
   private readonly rake: number
+  private readonly rakeSoft: number
   private readonly yRake: number
   private bed: EyeBed | null = null
   private bumps: Bump[] = []
@@ -427,8 +469,13 @@ export class HeadModel {
       this.hhChin = clamp(this.ycTip - (lipLow - 0.4 * p.noseHeight), 0, 1.1 * this.hm0)
       const hhB = Math.max(this.hm0 * this.taper, this.hhChin)
       this.yRecede = Math.min(this.ycTip, Math.max(lipLow, this.ycTip - 0.8 * hhB))
-      this.rake = Math.min(0.22, 0.4 * this.recede)
-      this.yRake = noseLow
+      // The front of the snout is a shallow cone with its (rounded) point under the middle of the
+      // nose: everything that shows of it leans back from the nose, the lip pads below it and to
+      // its sides stay behind it, and no part of the front stands square to the head's long axis
+      // (the surface is tabulated in slices across that axis, which cannot hold such a face).
+      this.rake = clamp(0.4 * this.recede, 0.14, 0.22)
+      this.yRake = noseLow + 0.5 * p.noseHeight * Math.cos(tau)
+      this.rakeSoft = 0.15 * p.noseHeight
     }
 
     // ----- Cheeks, tufts and nose: placed on the cranium + muzzle -----
@@ -572,14 +619,16 @@ export class HeadModel {
   /**
    * The upper lip line, drawn the way it reads from the front: the lip splits a philtrum's
    * length below the nose, each half curves down and out (the :3) and rises again, then the
-   * line runs back along the side of the muzzle to the mouth corner. Also sets up the pads
-   * above it and the crease along it (see `lipDisp`).
+   * line runs back along the side of the muzzle to the mouth corner. The line is where the
+   * sculpted volume has the height `lipLineAt` gives, so the crease (see `lipDisp`, which uses
+   * the same function) lies exactly on it. Also sets up the pads above it.
    */
   private buildLip(): LipLine {
     const p = this.p
     const H = p.noseHeight / 2
     const zMC = this.zMouthCorner
     const tMo = THETA_MOUTH
+    const tmp = LIP_TMP
     const yNose = this.hull(this.noseEdgeZ(Math.PI), Math.PI)[1]
     // Room below the nose: down to the chin under the front half of the snout.
     let yFloor = Infinity
@@ -605,7 +654,30 @@ export class HeadModel {
     const xJoin = Math.max(6, Math.min(1.1 * p.noseWidth * p.lipWidth, 0.95 * faceEdge(yJoin)))
     // The bottom of each curve must still be on the front of the snout at its own height.
     const xLobe = Math.max(3, Math.min(0.5 * p.noseWidth * p.lipWidth, 0.55 * xJoin, 0.8 * faceEdge(ySplit - D)))
-    const curveY = (x: number) => lipCurveY(x, ySplit, D, xLobe, xJoin)
+
+    const L: LipShape = {
+      ySplit,
+      drop: D,
+      xLobe,
+      xJoin,
+      yJoin,
+      zCorner: zMC,
+      zJoin: zMC + 1,
+      yCorner: yJoin,
+      zFade: zMC + 1,
+      rSide: 0.45 * this.hm0,
+      rFront: 10,
+      amp: 0,
+      crease: 0,
+      wPhil: clamp(0.45 * xLobe, 3, 9),
+      box: { x1: 0, y0: 0, y1: 0, z0: zMC - 4 },
+    }
+    /** Height of the surface point above the line (0 on the line). */
+    const above = (z: number, theta: number): number => {
+      const q = this.hull(z, theta)
+      lipLineAt(L, Math.abs(q[0]), q[2], tmp)
+      return q[1] - tmp[0]
+    }
 
     // Front curve, from the split outward.
     // It ends early where the muzzle turns away to the side (seen from the front a narrow snout
@@ -616,7 +688,8 @@ export class HeadModel {
     for (let k = 0; k <= NF; k++) {
       const t = k / NF
       const x = t <= 0.5 ? xLobe * Math.pow(2 * t, 1.5) : xLobe + (xJoin - xLobe) * (2 * t - 1)
-      const loc = this.frontLocate(Math.max(0.01, x), curveY(x))
+      lipLineAt(L, x, 1e9, tmp)
+      const loc = this.frontLocate(Math.max(0.01, x), tmp[0])
       const q: SurfaceParam = { z: loc.z, theta: k === 0 ? Math.PI : Math.abs(loc.theta) }
       if (k > 2) {
         const prev = front[front.length - 1]
@@ -626,32 +699,62 @@ export class HeadModel {
       xEnd = x
     }
     const nf = front.length - 1
-    // Side: from the end of the front curve back to the mouth corner.
+
+    // The side: behind the whole front curve the line leaves its level for the mouth corner's.
+    const corner = this.hull(zMC, tMo)
+    lipLineAt(L, corner[0], 1e9, tmp)
+    L.yCorner = corner[1] - tmp[0] + yJoin
+    let zFrontMin = Infinity
+    for (const q of front) zFrontMin = Math.min(zFrontMin, q.z)
+    // Never steeper than about 2 in 1, however close the corner is to the front.
+    L.zJoin = zMC + Math.max(4, zFrontMin - zMC, 0.75 * Math.abs(L.yCorner - yJoin))
+    // Put the front points on the line as it is now (they move only where the corner is so far
+    // forward that the side's change of height reaches the front curve).
+    for (let k = 0; k <= nf; k++) {
+      let z = Math.min(front[k].z, this.zFront - 0.05)
+      let th = front[k].theta
+      for (let it = 0; it < 4; it++) {
+        const f = above(z, th)
+        if (Math.abs(f) < 0.005) break
+        const hz = z + 0.25 < this.zFront - 0.02 ? 0.25 : -0.25
+        const fz = (above(z + hz, th) - f) / hz
+        let ft = 0
+        let r = 1
+        if (k > 0) {
+          const ht = 0.004
+          r = Math.max(1, dist3(this.hull(z, th), this.hull(z, th - ht)) / ht)
+          ft = (above(z, th - ht) - f) / (-ht * r)
+        }
+        const g2 = fz * fz + ft * ft
+        if (g2 < 1e-9) break
+        z = clamp(z + clamp((-f * fz) / g2, -3, 3), zMC, this.zFront - 0.05)
+        th = clamp(th + clamp((-f * ft) / g2, -3, 3) / r, 0.05, Math.PI)
+      }
+      front[k] = { z, theta: k === 0 ? Math.PI : th }
+    }
     const join = front[nf]
-    const yCorner = this.point(zMC, tMo)[1]
     const side: SurfaceParam[] = [{ z: zMC, theta: tMo }]
-    const NS = 24
+    const NS = 28
     if (join.z > zMC + 4) {
+      let th = tMo
       for (let k = 1; k < NS; k++) {
+        // Closer together toward the front, where the line turns the corner of the snout.
         const t = k / NS
-        const z = lerp(zMC, join.z, t)
-        const y = lerp(yCorner, yJoin, smoothstep(0, 1, t))
-        side.push({ z, theta: clamp(this.sideLocate(z, y), Math.PI / 2, Math.PI) })
+        const z = lerp(zMC, join.z, 1 - (1 - t) * (1 - t))
+        let lo = 0.2 * Math.PI
+        let hi = Math.PI
+        if (above(z, lo) > 0 && above(z, hi) < 0) {
+          for (let i = 0; i < 26; i++) {
+            const mid = (lo + hi) / 2
+            if (above(z, mid) > 0) lo = mid
+            else hi = mid
+          }
+          th = (lo + hi) / 2
+        }
+        side.push({ z, theta: th })
       }
     }
     const raw = [...side, ...front.slice().reverse()]
-    // Round off the corner where the front curve turns back along the side of the muzzle.
-    if (side.length > 3) {
-      const j = side.length
-      const lo = Math.max(1, j - 8)
-      const hi = Math.min(raw.length - 2, j + 6)
-      for (let it = 0; it < 12; it++) {
-        const prev = raw.map((q) => ({ ...q }))
-        for (let i = lo; i <= hi; i++) {
-          raw[i] = { z: (prev[i - 1].z + 2 * prev[i].z + prev[i + 1].z) / 4, theta: (prev[i - 1].theta + 2 * prev[i].theta + prev[i + 1].theta) / 4 }
-        }
-      }
-    }
     const rawPts = raw.map((q) => this.hull(q.z, q.theta))
 
     // Resample evenly along the line.
@@ -679,119 +782,95 @@ export class HeadModel {
     params[N - 1] = { z: params[N - 1].z, theta: Math.PI }
 
     // Pads and crease.
-    const pts = params.map((q) => this.hull(q.z, q.theta))
-    const up: Vec3[] = []
-    for (let i = 0; i < N; i++) {
-      const tan = normalize(sub(pts[Math.min(N - 1, i + 1)], pts[Math.max(0, i - 1)]), [0, 0, 1])
-      const n = this.normal(params[i].z, params[i].theta)
-      up.push(normalize(cross(tan, n), [0, 1, 0]))
+    // The pads end below the bridge of the snout, however long the lip's curves are.
+    const yBridge = this.hull(this.noseEdgeZ(0), 0)[1]
+    L.rFront = Math.max(8, Math.min(P + D + 0.5 * H, 0.8 * (yBridge - yJoin)))
+    L.zFade = lerp(zMC, join.z, 0.6) + 6
+    // About 3 mm of pad at the default 0.5 (the pads reach half of `amp` at their fullest): fur
+    // lies over that without darts; puffier pads need stretchy fur. Narrow lips (short curves on
+    // a slim snout) get lower pads, which would otherwise be too curved across for the fur.
+    let amp = p.lipPuff * 12 * Math.min(1, xEnd / 25)
+    L.crease = 0.5 + 0.125 * amp
+    // The nose stays in front: the pads come no closer than 2 mm behind its frontmost point.
+    let zPad = -Infinity
+    for (const f of [0.6, 1, 1.5]) {
+      const x = Math.min(f * xLobe, 0.9 * xEnd)
+      lipLineAt(L, x, 1e9, tmp)
+      zPad = Math.max(zPad, this.frontLocate(x, tmp[0] + 0.4 * L.rFront).z)
     }
-    const rSide = 0.45 * this.hm0
-    const rFront = Math.max(10, P + D + 0.15 * H)
-    // 5 mm at the default 0.5: fur lies over that without darts; puffier pads need stretchy fur.
-    // Narrow lips (short curves on a slim snout) get lower pads, which would otherwise be too
-    // curved across for the fur.
-    const amp = p.lipPuff * 10 * Math.min(1, xEnd / 25)
+    amp = Math.max(0, Math.min(amp, (this.zFront - 2 - zPad) / 0.55))
+    L.amp = amp
     let x1 = 0
     let y0 = Infinity
     let y1 = -Infinity
-    for (const q of pts) {
-      x1 = Math.max(x1, q[0])
-      y0 = Math.min(y0, q[1])
-      y1 = Math.max(y1, q[1])
+    for (const q of params) {
+      const pt = this.hull(q.z, q.theta)
+      x1 = Math.max(x1, pt[0])
+      y0 = Math.min(y0, pt[1])
+      y1 = Math.max(y1, pt[1])
     }
-    const reach = Math.max(rSide, rFront)
-    this.lipShape =
-      amp > 0.05
-        ? {
-            pts,
-            up,
-            ySplit,
-            drop: D,
-            xLobe,
-            xJoin: Math.max(xEnd, 1),
-            zCorner: zMC,
-            zFront: this.hull(join.z, join.theta)[2],
-            rSide,
-            rFront,
-            amp,
-            crease: 0.5 + 0.15 * amp,
-            box: { x1: x1 + reach, y0: y0 - 12, y1: y1 + reach, z0: zMC - 4 },
-          }
-        : null
+    // The height above the line is measured square to it: where the line is steep the pads
+    // reach further up and down than their reach.
+    const steep = h3(1, Math.max((1.9 * D) / xLobe, (0.35 * D * Math.PI) / Math.max(1e-6, xJoin - xLobe)), (1.5 * (L.yCorner - yJoin)) / (L.zJoin - zMC))
+    const reach = Math.max(L.rSide, L.rFront)
+    L.box = { x1: x1 + reach, y0: y0 - LIP_TUCK * steep, y1: Math.max(y1, ySplit) + reach * steep, z0: zMC - 4 }
+    this.lipShape = p.lipPuff > 0.005 ? L : null
     return { params, frontStart, lobe }
   }
 
   /**
-   * Upper lip shape at a point of the sculpted volume: the pads bulge just above the lip line
-   * and fall away toward the nose and up the side of the muzzle, and a crease runs along the
-   * line, so the upper lip sits over the lower one. Fades out toward the mouth corner.
+   * Upper lip shape at a point of the sculpted volume: the pads swell above the lip line and
+   * fall away toward the nose and up the side of the muzzle, the philtrum runs down between
+   * them, and a crease follows the line, with the lower lip tucked in under it. Everything is a
+   * smooth function of the height above the line (`lipLineAt`), so the lip has no folds of its
+   * own. Fades out toward the mouth corner, and stops short of the nose.
    */
   private lipDisp(q: Vec3): number {
     const L = this.lipShape
     if (!L) return 0
     const x = Math.abs(q[0])
+    const y = q[1]
+    const z = q[2]
     const { box } = L
-    if (x > box.x1 || q[1] < box.y0 || q[1] > box.y1 || q[2] < box.z0) return 0
-    const pts = L.pts
-    let best = Infinity
-    let bi = 0
-    let bt = 0
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i]
-      const b = pts[i + 1]
-      const ex = b[0] - a[0]
-      const ey = b[1] - a[1]
-      const ez = b[2] - a[2]
-      const qx = x - a[0]
-      const qy = q[1] - a[1]
-      const qz = q[2] - a[2]
-      const ee = ex * ex + ey * ey + ez * ez
-      const t = ee > 1e-12 ? clamp((qx * ex + qy * ey + qz * ez) / ee, 0, 1) : 0
-      const dx = qx - t * ex
-      const dy = qy - t * ey
-      const dz = qz - t * ez
-      const d2 = dx * dx + dy * dy + dz * dz
-      if (d2 < best) {
-        best = d2
-        bi = i
-        bt = t
-      }
-    }
-    const d = Math.sqrt(best)
-    const last = pts.length - 1
-    let s: number
-    if (bi === last - 1 && bt >= 1 - 1e-9 && q[1] > L.ySplit) {
-      // Above the split: the philtrum, between the two pads.
-      s = d
-    } else {
-      const a = pts[bi]
-      const b = pts[bi + 1]
-      const u0 = L.up[bi]
-      const u1 = L.up[bi + 1]
-      const ux = lerp(u0[0], u1[0], bt)
-      const uy = lerp(u0[1], u1[1], bt)
-      const uz = lerp(u0[2], u1[2], bt)
-      // The distance with the side's sign: continuous where the nearest part of the line jumps.
-      const side = (x - lerp(a[0], b[0], bt)) * ux + (q[1] - lerp(a[1], b[1], bt)) * uy + (q[2] - lerp(a[2], b[2], bt)) * uz
-      s = side >= 0 ? d : -d
-    }
-    const toFront = smoothstep(L.zCorner, L.zFront, q[2])
-    const fade = smoothstep(L.zCorner, lerp(L.zCorner, L.zFront, 0.6) + 6, q[2])
+    if (x > box.x1 || y < box.y0 || y > box.y1 || z < box.z0) return 0
+    const fade = smoothstep(L.zCorner, L.zFade, z)
     if (fade <= 0) return 0
+    lipLineAt(L, x, z, LIP_TMP)
+    // Height above the line, square to it.
+    const s = (y - LIP_TMP[0]) / Math.sqrt(1 + LIP_TMP[1] * LIP_TMP[1] + LIP_TMP[2] * LIP_TMP[2])
+    const toFront = smoothstep(L.zCorner, L.zJoin, z)
     const reach = lerp(L.rSide, L.rFront, toFront)
-    const dip = 0.35 + 0.65 * smoothstep(0, 0.6 * L.xLobe, x)
-    // In front the pads rise with the height above the curve (seen from the front), which stays
-    // smooth where the nearest part of a tightly curved line jumps from one arm to the other.
-    const wFront = (1 - smoothstep(0.85 * L.xJoin, 1.15 * L.xJoin, x)) * smoothstep(L.zFront - 12, L.zFront, q[2])
-    const sPad = wFront > 0 ? lerp(s, q[1] - lipCurveY(Math.min(x, L.xJoin), L.ySplit, L.drop, L.xLobe, L.xJoin), wFront) : s
+    if (s >= reach || s <= -LIP_TUCK) return 0
     let disp = 0
-    if (sPad > 0 && sPad < reach) {
-      const r = sPad / reach
-      disp += L.amp * lerp(0.45, 1, toFront) * dip * (1 - Math.exp(-sPad / 4)) * (1 - r * r) * (1 - r * r)
+    // The crease: a narrow groove on the line, wider below it (the lower lip's tuck).
+    const tc = s >= 0 ? s / LIP_CREASE : s / LIP_TUCK
+    if (tc < 1) {
+      const m = 1 - tc * tc
+      disp -= L.crease * m * m * m
     }
-    const c = (s + 1) / 7
-    disp -= L.crease * Math.exp(-c * c)
+    // The pads: starting at the line, rising fast and rounding off, then falling away with the reach.
+    if (s > -LIP_SOFT && L.amp > 0) {
+      const sp = s >= LIP_SOFT ? s : ((s + LIP_SOFT) * (s + LIP_SOFT)) / (4 * LIP_SOFT)
+      const r = s > 0 ? s / reach : 0
+      const e = 1 - r * r
+      let a = L.amp * lerp(0.45, 1, toFront) * (1 - Math.exp(-sp / LIP_RISE)) * e * e
+      const tp = x / L.wPhil
+      if (tp < 1) {
+        const m = 1 - tp * tp
+        a *= 1 - LIP_PHILTRUM * m * m * m
+      }
+      disp += a
+    }
+    // Nothing on the nose itself, and nothing right against it.
+    const n = this.nose
+    if (n) {
+      const dy = y - n.ey
+      const dz = z - n.ez
+      const g2 = noseGauge2((x * n.sa) / n.W, (dy * n.cs - dz * n.sn) / n.H, n.w, n.g, n.kb)
+      const out = 1 + LIP_NOSE_CLEAR
+      if (g2 <= 1) return 0
+      if (g2 < out * out) disp *= smoothstep(1, out, Math.sqrt(g2))
+    }
     return disp * fade
   }
 
@@ -850,9 +929,11 @@ export class HeadModel {
       d += (dR - d) * this.muzBox
     }
     // Front face, sloping back below the nose for the chin.
-    const rc = this.recede
     const rk = this.rake
-    const dF = (z - this.zTip0 + rk * softplus(this.yRake - y, 6) + (rc - rk) * softplus(this.yRecede - y, 8)) / Math.sqrt(1 + rc * rc)
+    const rc = Math.max(this.recede, rk)
+    const dyR = y - this.yRake
+    const lean = Math.sqrt(x * x + dyR * dyR + this.rakeSoft * this.rakeSoft) - this.rakeSoft
+    const dF = (z - this.zTip0 + rk * lean + (rc - rk) * softplus(this.yRecede - y, 8)) / Math.sqrt(1 + rc * rc)
     d = roundMax(d, dF, this.rTip)
     d = roundMax(d, this.zM0 - z, 0.4 * this.C)
     return d
