@@ -1,0 +1,27 @@
+66 builds: 0 FAIL, 17 WARN
+WARN realistic:rabbit noseWidth=20: lip off-line dihedral max 44.31 deg
+WARN realistic:rabbit noseHeight=90: lip off-line dihedral max 178.37 deg
+WARN realistic:rabbit lipWidth=0.5: lip off-line dihedral max 43.47 deg
+WARN toony:cat (unchanged): lip off-line dihedral max 40.4 deg
+WARN toony:cat noseWidth=20: lip off-line dihedral max 44.68 deg
+WARN toony:cat noseWidth=120: lip off-line dihedral max 35.38 deg
+WARN toony:cat noseHeight=90: lip off-line dihedral max 173.93 deg
+WARN toony:cat philtrumLength=40: lip off-line dihedral max 50.94 deg
+WARN toony:cat lipCurve=30: lip off-line dihedral max 49.35 deg
+WARN toony:cat lipWidth=1.6: lip off-line dihedral max 39.74 deg
+WARN toony:rabbit noseHeight=90: lip off-line dihedral max 179.83 deg
+WARN toony:rabbit philtrumLength=40: lip off-line dihedral max 43.1 deg
+WARN toony:rabbit lipCurve=30: lip off-line dihedral max 42.27 deg
+WARN realistic:otter noseHeight=90: lip off-line dihedral max 175.23 deg
+WARN toony:bear noseHeight=90: lip off-line dihedral max 54.54 deg
+WARN realistic:wolf noseWidth=20: lip off-line dihedral max 49.05 deg
+WARN realistic:wolf noseHeight=90: lip off-line dihedral max 43.2 deg
+
+ms max = 138 (toony:rabbit noseWidth=20)
+lead min = 2.5 (toony:rabbit philtrumLength=40)
+offMax max = 179.83 (toony:rabbit noseHeight=90)
+offP99 max = 47.44 (toony:rabbit noseHeight=90)
+tri min = 0.3 (realistic:otter noseWidth=120)
+tri max = 0.58 (realistic:rabbit noseHeight=90)
+tilt min = 20.3 (realistic:rabbit noseHeight=90)
+tilt max = 47.8 (realistic:wolf noseHeight=90)

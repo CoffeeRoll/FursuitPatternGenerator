@@ -1,0 +1,20 @@
+35 builds: 1 FAIL, 9 WARN
+FAIL realistic:rabbit noseWidth=120: the lip line crosses itself
+WARN toony:bear noseHeight=90: lip off-line dihedral max 54.54 deg
+WARN realistic:base noseHeight=90: lip off-line dihedral max 43.01 deg
+WARN realistic:husky noseWidth=20: lip off-line dihedral max 39.94 deg
+WARN realistic:husky noseHeight=90: lip off-line dihedral max 38.63 deg
+WARN realistic:wolf noseWidth=20: lip off-line dihedral max 49.05 deg
+WARN realistic:wolf noseHeight=90: lip off-line dihedral max 43.2 deg
+WARN realistic:rabbit noseWidth=20: lip off-line dihedral max 44.31 deg
+WARN realistic:rabbit noseHeight=90: lip off-line dihedral max 178.37 deg
+WARN realistic:rabbit lipWidth=0.5: lip off-line dihedral max 43.47 deg
+
+ms max = 140 (toony:bear (unchanged))
+lead min = 2.9 (realistic:rabbit noseHeight=15)
+offMax max = 178.37 (realistic:rabbit noseHeight=90)
+offP99 max = 20.14 (realistic:rabbit noseHeight=90)
+tri min = 0.35 (toony:bear (unchanged))
+tri max = 0.58 (realistic:rabbit noseHeight=90)
+tilt min = 20.3 (realistic:rabbit noseHeight=90)
+tilt max = 47.9 (realistic:husky noseHeight=90)

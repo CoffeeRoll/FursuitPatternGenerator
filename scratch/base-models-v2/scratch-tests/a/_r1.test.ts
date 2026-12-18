@@ -53,7 +53,7 @@ it('r1', () => {
             const wf: Record<string, number> = { fur: 0, foam: 0 }
             for (const p of r.pieces) if (p.group === 'fur' || p.group === 'foam') wf[p.group] = Math.max(wf[p.group], p.stats.maxStretch)
             const names = r.pieces.filter((p) => (p.group === 'fur' || p.group === 'foam') && / · (upper|lower|front|back)/.test(p.name)).map((p) => p.group[1] + ':' + p.name.replace('Muzzle ', 'M.').replace(/ · /g, '/')).join(', ')
-            txt = `${key} ${JSON.stringify(over)} splits=${sp || 0} amp=${m.lipShape ? m.lipShape.amp.toFixed(1) : 'NONE'} fur=${wf.fur.toFixed(3)} foam=${wf.foam.toFixed(3)} warn=[${st.join('; ')}] :: ${names}`
+            txt = `${key} V${list.indexOf(over)} sp=${sp || 0} amp=${m.lipShape ? m.lipShape.amp.toFixed(1) : 'NONE'} fur=${wf.fur.toFixed(3)} foam=${wf.foam.toFixed(3)} jc=${f1(g.yJoin - g.yCorner)} xL/xE=${f1(g.xLobe)}/${f1(g.xEnd)} fs/lobe=${L.frontStart}/${L.lobe}/${iLow} warn=[${st.join('; ')}] ${names.length > 0 ? names.split(', ').filter((n) => !/Cheek/.test(n)).map((n) => n.slice(0, 16)).join(',') : ''}`
           }
           lines.push(txt)
         } catch (e) {

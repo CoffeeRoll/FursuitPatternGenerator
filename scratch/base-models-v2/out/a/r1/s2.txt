@@ -1,0 +1,120 @@
+toony:base {"__x":{"a":6,"r":0.6}} splits=2 amp=3.0 fur=0.101 foam=0.090 warn=[] :: o:M.side/upper, o:M.side/lower, o:Cheek/front, o:Cheek/back
+toony:base {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=2 amp=3.0 fur=0.101 foam=0.104 warn=[] :: o:M.side/front, o:M.side/back, o:Cheek/front, o:Cheek/back
+toony:base {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.097 foam=0.115 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:base {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.097 foam=0.090 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:base {"lipPuff":0} splits=1 amp=0.0 fur=0.097 foam=0.105 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:bear {"__x":{"a":6,"r":0.6}} splits=2 amp=3.0 fur=0.109 foam=0.119 warn=[] :: u:Cheek/upper, u:Cheek/lower, o:Cheek/front, o:Cheek/back
+toony:bear {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=2 amp=3.0 fur=0.109 foam=0.119 warn=[] :: u:Cheek/upper, u:Cheek/lower, o:Cheek/front, o:Cheek/back
+toony:bear {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=2 amp=2.5 fur=0.109 foam=0.115 warn=[] :: u:Cheek/upper, u:Cheek/lower, o:Cheek/front, o:Cheek/back
+toony:bear {"lipPuff":0,"__x":{"t":0}} splits=2 amp=0.0 fur=0.109 foam=0.115 warn=[] :: u:Cheek/upper, u:Cheek/lower, o:Cheek/front, o:Cheek/back
+toony:bear {"lipPuff":0} splits=2 amp=0.0 fur=0.109 foam=0.115 warn=[] :: u:Cheek/upper, u:Cheek/lower, o:Cheek/front, o:Cheek/back
+toony:cat {"__x":{"a":6,"r":0.6}} splits=2 amp=3.0 fur=0.104 foam=0.118 warn=[] :: u:M.side/White muzzle/front, u:M.side/White muzzle/back, o:M.side/upper, o:M.side/lower
+toony:cat {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=3 amp=3.0 fur=0.104 foam=0.113 warn=[] :: u:M.side/White muzzle/front, u:M.side/White muzzle/back, o:M.side/upper upper, o:M.side/upper lower, o:M.side/lower
+toony:cat {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=3 amp=2.5 fur=0.106 foam=0.187 warn=[M.side · lower upper (foam) 19%] :: u:M.side/White muzzle/front, u:M.side/White muzzle/back, o:M.side/upper, o:M.side/lower upper, o:M.side/lower lower
+toony:cat {"lipPuff":0,"__x":{"t":0}} splits=2 amp=0.0 fur=0.104 foam=0.116 warn=[] :: u:M.side/White muzzle/upper, u:M.side/White muzzle/lower, o:M.side/upper, o:M.side/lower
+toony:cat {"lipPuff":0} splits=2 amp=0.0 fur=0.104 foam=0.113 warn=[] :: u:M.side/White muzzle/upper, u:M.side/White muzzle/lower, o:M.side/upper, o:M.side/lower
+toony:deer {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.112 foam=0.106 warn=[] :: o:M.side/front, o:M.side/back
+toony:deer {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.112 foam=0.105 warn=[] :: o:M.side/front, o:M.side/back
+toony:deer {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.5 fur=0.112 foam=0.110 warn=[] :: 
+toony:deer {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.112 foam=0.105 warn=[] :: 
+toony:deer {"lipPuff":0} splits=0 amp=0.0 fur=0.112 foam=0.105 warn=[] :: 
+toony:dragon {"__x":{"a":6,"r":0.6}} splits=1 amp=0.9 fur=0.087 foam=0.098 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:dragon {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=0.9 fur=0.087 foam=0.098 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:dragon {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=0.8 fur=0.087 foam=0.079 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:dragon {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.087 foam=0.079 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:dragon {"lipPuff":0} splits=1 amp=0.0 fur=0.087 foam=0.082 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:ferret {"__x":{"a":6,"r":0.6}} splits=3 amp=3.0 fur=0.156 foam=0.159 warn=[M.side · Cream muzzle (fur) 16%; M.side · front (foam) 16%] :: o:M.side/front, o:M.side/back front, o:M.side/back back, o:Cheek/front, o:Cheek/back
+toony:ferret {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=4 amp=3.0 fur=0.116 foam=0.153 warn=[M.side · front (foam) 15%] :: u:M.side/Cream muzzle/upper, u:M.side/Cream muzzle/lower, o:M.side/front, o:M.side/back front, o:M.side/back back, o:Cheek/front, o:Cheek/back
+toony:ferret {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=3 amp=2.5 fur=0.145 foam=0.091 warn=[] :: o:M.side/upper, o:M.side/lower upper, o:M.side/lower lower, o:Cheek/front, o:Cheek/back
+toony:ferret {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.104 foam=0.091 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:ferret {"lipPuff":0} splits=1 amp=0.0 fur=0.115 foam=0.104 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:fox {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.097 foam=0.116 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:fox {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.090 foam=0.119 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:fox {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.090 foam=0.094 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:fox {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.090 foam=0.089 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:fox {"lipPuff":0} splits=1 amp=0.0 fur=0.090 foam=0.089 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:husky {"__x":{"a":6,"r":0.6}} splits=2 amp=3.0 fur=0.089 foam=0.096 warn=[] :: o:M.side/upper, o:M.side/lower, o:Cheek/upper, o:Cheek/lower
+toony:husky {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.089 foam=0.127 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:husky {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.089 foam=0.115 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:husky {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.089 foam=0.090 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:husky {"lipPuff":0} splits=1 amp=0.0 fur=0.089 foam=0.096 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:otter {"__x":{"a":6,"r":0.6}} splits=4 amp=3.0 fur=0.096 foam=0.097 warn=[] :: u:M.side/Pale muzzle/upper, u:M.side/Pale muzzle/lower, u:Cheek/upper, u:Cheek/lower, o:M.side/upper, o:M.side/lower, o:Cheek/upper, o:Cheek/lower
+toony:otter {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=4 amp=3.0 fur=0.096 foam=0.097 warn=[] :: u:M.side/Pale muzzle/upper, u:M.side/Pale muzzle/lower, u:Cheek/upper, u:Cheek/lower, o:M.side/upper, o:M.side/lower, o:Cheek/upper, o:Cheek/lower
+toony:otter {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=4 amp=2.5 fur=0.096 foam=0.097 warn=[] :: u:M.side/Pale muzzle/upper, u:M.side/Pale muzzle/lower, u:Cheek/upper, u:Cheek/lower, o:M.side/upper, o:M.side/lower, o:Cheek/upper, o:Cheek/lower
+toony:otter {"lipPuff":0,"__x":{"t":0}} splits=4 amp=0.0 fur=0.096 foam=0.097 warn=[] :: u:M.side/Pale muzzle/upper, u:M.side/Pale muzzle/lower, u:Cheek/upper, u:Cheek/lower, o:M.side/upper, o:M.side/lower, o:Cheek/upper, o:Cheek/lower
+toony:otter {"lipPuff":0} splits=4 amp=0.0 fur=0.096 foam=0.097 warn=[] :: u:M.side/Pale muzzle/upper, u:M.side/Pale muzzle/lower, u:Cheek/upper, u:Cheek/lower, o:M.side/upper, o:M.side/lower, o:Cheek/upper, o:Cheek/lower
+toony:rabbit {"__x":{"a":6,"r":0.6}} splits=3 amp=3.0 fur=0.119 foam=0.189 warn=[M.top (foam) 19%] :: u:M.side/upper, u:M.side/lower, o:M.side/upper, o:M.side/lower, o:Cheek/front, o:Cheek/back
+toony:rabbit {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=3 amp=3.0 fur=0.119 foam=0.189 warn=[M.top (foam) 19%] :: u:M.side/upper, u:M.side/lower, o:M.side/upper, o:M.side/lower, o:Cheek/front, o:Cheek/back
+toony:rabbit {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=3 amp=2.5 fur=0.100 foam=0.189 warn=[M.top (foam) 19%] :: u:M.side/upper, u:M.side/lower, o:M.side/upper, o:M.side/lower, o:Cheek/front, o:Cheek/back
+toony:rabbit {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.092 foam=0.189 warn=[M.top (foam) 19%] :: o:Cheek/front, o:Cheek/back
+toony:rabbit {"lipPuff":0} splits=1 amp=0.0 fur=0.099 foam=0.189 warn=[M.top (foam) 19%] :: o:Cheek/front, o:Cheek/back
+toony:raccoon {"__x":{"a":6,"r":0.6}} splits=3 amp=3.0 fur=0.102 foam=0.094 warn=[] :: u:M.side/Pale muzzle/front, u:M.side/Pale muzzle/back, o:M.side/front, o:M.side/back, o:Cheek/front, o:Cheek/back
+toony:raccoon {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=3 amp=3.0 fur=0.113 foam=0.091 warn=[] :: u:M.side/Pale muzzle/front, u:M.side/Pale muzzle/back, o:M.side/front, o:M.side/back, o:Cheek/front, o:Cheek/back
+toony:raccoon {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.120 foam=0.111 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:raccoon {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.102 foam=0.088 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:raccoon {"lipPuff":0} splits=1 amp=0.0 fur=0.102 foam=0.088 warn=[] :: o:Cheek/front, o:Cheek/back
+toony:wolf {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.095 foam=0.110 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:wolf {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.095 foam=0.113 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:wolf {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.095 foam=0.095 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:wolf {"lipPuff":0,"__x":{"t":0}} splits=1 amp=0.0 fur=0.095 foam=0.088 warn=[] :: o:Cheek/upper, o:Cheek/lower
+toony:wolf {"lipPuff":0} splits=1 amp=0.0 fur=0.095 foam=0.088 warn=[] :: o:Cheek/upper, o:Cheek/lower
+realistic:base {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.094 foam=0.095 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:base {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.094 foam=0.115 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:base {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.5 fur=0.094 foam=0.116 warn=[] :: 
+realistic:base {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.094 foam=0.095 warn=[] :: 
+realistic:base {"lipPuff":0} splits=0 amp=0.0 fur=0.094 foam=0.096 warn=[] :: 
+realistic:bear {"__x":{"a":6,"r":0.6}} splits=0 amp=3.0 fur=0.107 foam=0.107 warn=[] :: 
+realistic:bear {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=0 amp=3.0 fur=0.107 foam=0.107 warn=[] :: 
+realistic:bear {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.5 fur=0.107 foam=0.107 warn=[] :: 
+realistic:bear {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.107 foam=0.107 warn=[] :: 
+realistic:bear {"lipPuff":0} splits=0 amp=0.0 fur=0.107 foam=0.107 warn=[] :: 
+realistic:cat {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.117 foam=0.174 warn=[M.top (foam) 17%] :: o:M.side/upper, o:M.side/lower
+realistic:cat {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.117 foam=0.174 warn=[M.top (foam) 17%] :: o:M.side/upper, o:M.side/lower
+realistic:cat {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.5 fur=0.108 foam=0.174 warn=[M.top (foam) 17%] :: 
+realistic:cat {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.107 foam=0.174 warn=[M.top (foam) 17%] :: 
+realistic:cat {"lipPuff":0} splits=0 amp=0.0 fur=0.107 foam=0.174 warn=[M.top (foam) 17%] :: 
+realistic:deer {"__x":{"a":6,"r":0.6}} splits=2 amp=3.0 fur=0.095 foam=0.130 warn=[] :: o:M.side/upper, o:M.side/lower front, o:M.side/lower back
+realistic:deer {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.095 foam=0.089 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:deer {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.5 fur=0.095 foam=0.103 warn=[] :: 
+realistic:deer {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.095 foam=0.086 warn=[] :: 
+realistic:deer {"lipPuff":0} splits=0 amp=0.0 fur=0.095 foam=0.087 warn=[] :: 
+realistic:dragon {"__x":{"a":6,"r":0.6}} splits=2 amp=0.9 fur=0.181 foam=0.106 warn=[Brow (fur) 18%] :: o:Brow/front front, o:Brow/front back, o:Brow/back
+realistic:dragon {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=2 amp=0.9 fur=0.181 foam=0.106 warn=[Brow (fur) 18%] :: o:Brow/front front, o:Brow/front back, o:Brow/back
+realistic:dragon {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=2 amp=0.8 fur=0.181 foam=0.106 warn=[Brow (fur) 18%] :: o:Brow/front front, o:Brow/front back, o:Brow/back
+realistic:dragon {"lipPuff":0,"__x":{"t":0}} splits=2 amp=0.0 fur=0.181 foam=0.106 warn=[Brow (fur) 18%] :: o:Brow/front front, o:Brow/front back, o:Brow/back
+realistic:dragon {"lipPuff":0} splits=2 amp=0.0 fur=0.181 foam=0.106 warn=[Brow (fur) 18%] :: o:Brow/front front, o:Brow/front back, o:Brow/back
+realistic:ferret {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.145 foam=0.163 warn=[M.side · lower (foam) 16%] :: o:M.side/upper, o:M.side/lower
+realistic:ferret {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.172 foam=0.346 warn=[M.side · Cream muzzle (fur) 17%; M.side · lower (foam) 35%] :: o:M.side/upper, o:M.side/lower
+realistic:ferret {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.137 foam=0.435 warn=[M.side · lower (foam) 44%] :: o:M.side/upper, o:M.side/lower
+realistic:ferret {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.115 foam=0.095 warn=[] :: 
+realistic:ferret {"lipPuff":0} splits=0 amp=0.0 fur=0.115 foam=0.095 warn=[] :: 
+realistic:fox {"__x":{"a":6,"r":0.6}} splits=0 amp=2.9 fur=0.100 foam=0.119 warn=[] :: 
+realistic:fox {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=0 amp=2.9 fur=0.099 foam=0.119 warn=[] :: 
+realistic:fox {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.4 fur=0.094 foam=0.112 warn=[] :: 
+realistic:fox {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.094 foam=0.112 warn=[] :: 
+realistic:fox {"lipPuff":0} splits=0 amp=0.0 fur=0.094 foam=0.112 warn=[] :: 
+realistic:husky {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.112 foam=0.116 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:husky {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.112 foam=0.099 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:husky {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.5 fur=0.112 foam=0.119 warn=[] :: 
+realistic:husky {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.112 foam=0.099 warn=[] :: 
+realistic:husky {"lipPuff":0} splits=0 amp=0.0 fur=0.112 foam=0.110 warn=[] :: 
+realistic:otter {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.120 foam=0.112 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:otter {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.119 foam=0.112 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:otter {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.118 foam=0.112 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:otter {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.118 foam=0.112 warn=[] :: 
+realistic:otter {"lipPuff":0} splits=0 amp=0.0 fur=0.118 foam=0.112 warn=[] :: 
+realistic:rabbit {"__x":{"a":6,"r":0.6}} splits=0 amp=3.0 fur=0.102 foam=0.560 warn=[M.top (foam) 56%] :: 
+realistic:rabbit {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=0 amp=3.0 fur=0.102 foam=0.560 warn=[M.top (foam) 56%] :: 
+realistic:rabbit {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=0 amp=2.5 fur=0.102 foam=0.560 warn=[M.top (foam) 56%] :: 
+realistic:rabbit {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.102 foam=0.560 warn=[M.top (foam) 56%] :: 
+realistic:rabbit {"lipPuff":0} splits=0 amp=0.0 fur=0.102 foam=0.560 warn=[M.top (foam) 56%] :: 
+realistic:raccoon {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.116 foam=0.113 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:raccoon {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=1 amp=3.0 fur=0.120 foam=0.105 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:raccoon {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.112 foam=0.102 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:raccoon {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.097 foam=0.108 warn=[] :: 
+realistic:raccoon {"lipPuff":0} splits=1 amp=0.0 fur=0.102 foam=0.096 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:wolf {"__x":{"a":6,"r":0.6}} splits=1 amp=3.0 fur=0.093 foam=0.097 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:wolf {"__x":{"a":6,"r":0.6,"ph":0.35}} splits=0 amp=3.0 fur=0.093 foam=0.143 warn=[] :: 
+realistic:wolf {"__x":{"a":5,"r":0.5,"ph":0.35,"t":0.5}} splits=1 amp=2.5 fur=0.093 foam=0.104 warn=[] :: o:M.side/upper, o:M.side/lower
+realistic:wolf {"lipPuff":0,"__x":{"t":0}} splits=0 amp=0.0 fur=0.093 foam=0.097 warn=[] :: 
+realistic:wolf {"lipPuff":0} splits=0 amp=0.0 fur=0.093 foam=0.114 warn=[] :: 
