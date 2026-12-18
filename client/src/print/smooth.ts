@@ -1,0 +1,499 @@
+/**
+ * Smoothing for printed parts. A print-only path that replaces the faceted head surface (the mesh shared
+ * with the 3D view and the pattern) with a finer, evenly triangulated and low-pass filtered one before the
+ * wall is thickened, so the shell prints smooth while openings, the centre line and the wall stay as they are.
+ *
+ * 1. The left half is meshed as for the 3D view (meshPolygon), keeping each vertex's (u, v).
+ * 2. 3D Delaunay edge flips: meshPolygon triangulates in a globally scaled parameter space, which near the
+ *    snout's pole joins well spaced points into long slivers (the star at the snout tip).
+ * 3. Long edges are split, new points on the true surface (opening edges at their straight midpoint, so
+ *    the outline of every opening is the same polyline as before).
+ * 4. The half is mirrored and joined along the centre line (which stays exactly on x = 0).
+ * 5. Taubin lambda/mu smoothing (no shrinking), opening vertices locked and the smoothing faded in with
+ *    distance from them.
+ */
+import type { MultiPolygon } from 'polygon-clipping'
+import type { Vec3 } from '../geometry/vec'
+import { meshPolygon, type ParamSurface } from '../pattern/meshPiece'
+import type { Solid } from './solid'
+
+export interface SmoothParams {
+  /** Longest edge after refinement, mm. */
+  edge: number
+  /** Taubin iterations (one lambda and one mu step each). */
+  iterations: number
+  /** Distance from an opening over which the smoothing fades in, mm. */
+  fade: number
+  lambda?: number
+  mu?: number
+  /** Skip the edge flips (for comparisons). */
+  noFlips?: boolean
+}
+
+export interface SmoothStats {
+  flips: number
+  splits: number
+  vertices: number
+  triangles: number
+  ms: { mesh: number; flip: number; refine: number; smooth: number }
+}
+
+interface Surf {
+  evalUV(u: number, v: number): Vec3
+}
+
+/** A triangle mesh with implicit half-edges: half-edge h runs from tri[h] to tri[next(h)]. */
+interface Half {
+  pos: number[]
+  uv: number[]
+  centre: number[]
+  tri: number[]
+  twin: number[]
+  edges: Set<number>
+}
+
+const K = 4194304
+const ekey = (a: number, b: number) => (a < b ? a * K + b : b * K + a)
+const nx = (h: number) => h - (h % 3) + ((h % 3) + 1) % 3
+const pv = (h: number) => h - (h % 3) + ((h % 3) + 2) % 3
+const onCentre = (u: number) => Math.abs(u) < 1e-9 || Math.abs(Math.abs(u) - Math.PI) < 1e-9
+
+function sub(H: Half, a: number, b: number): Vec3 {
+  return [H.pos[3 * a] - H.pos[3 * b], H.pos[3 * a + 1] - H.pos[3 * b + 1], H.pos[3 * a + 2] - H.pos[3 * b + 2]]
+}
+const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const len = (a: Vec3) => Math.hypot(a[0], a[1], a[2])
+const angle = (a: Vec3, b: Vec3) => Math.atan2(len(cross(a, b)), dot(a, b))
+
+/** The left half (u = 0..pi), welded, with (u, v) and centre-line flags per vertex. */
+function meshLeft(surf: Surf, geomL: MultiPolygon, res: { boundary: number; interior: number }): Half {
+  const surface: ParamSurface = { eval: (u, v) => surf.evalUV(u, v), orientation: 1 }
+  const snap = (u: number) => (Math.abs(u) < 1e-7 ? 0 : Math.abs(u - Math.PI) < 1e-7 ? Math.PI : u)
+  const pos: number[] = []
+  const uv: number[] = []
+  const centre: number[] = []
+  const tri: number[] = []
+  const grid = new Map<string, number[]>()
+  const tol = 1e-3
+  const cell = tol * 4
+  const add = (p: Vec3, u: number, v: number): number => {
+    const c = onCentre(u)
+    const x = c ? 0 : p[0]
+    const cx = Math.floor(x / cell)
+    const cy = Math.floor(p[1] / cell)
+    const cz = Math.floor(p[2] / cell)
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const b = grid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+          if (!b) continue
+          for (const j of b)
+            if (Math.abs(pos[3 * j] - x) <= tol && Math.abs(pos[3 * j + 1] - p[1]) <= tol && Math.abs(pos[3 * j + 2] - p[2]) <= tol) {
+              if (c && !centre[j]) {
+                centre[j] = 1
+                pos[3 * j] = 0
+              }
+              return j
+            }
+        }
+    const i = pos.length / 3
+    pos.push(x, p[1], p[2])
+    uv.push(u, v)
+    centre.push(c ? 1 : 0)
+    const k = `${cx},${cy},${cz}`
+    const b = grid.get(k)
+    if (b) b.push(i)
+    else grid.set(k, [i])
+    return i
+  }
+  for (const polyIn of geomL) {
+    const poly = polyIn.map((ring) => ring.map(([u, v]) => [snap(u), v] as [number, number]))
+    const pm = meshPolygon(surface, poly, res)
+    const ids = pm.mesh.positions.map((p, i) => add(p, pm.param[i][0], pm.param[i][1]))
+    for (const [a, b, c] of pm.mesh.triangles) {
+      const A = ids[a],
+        B = ids[b],
+        C = ids[c]
+      if (A !== B && B !== C && A !== C) tri.push(A, B, C)
+    }
+  }
+  return { pos, uv, centre, tri, twin: [], edges: new Set() }
+}
+
+/** Half-edge twins; an edge not shared by exactly two consistently oriented triangles is a boundary. */
+function linkTwins(H: Half) {
+  const dir = new Map<number, number>()
+  const count = new Map<number, number>()
+  for (let h = 0; h < H.tri.length; h++) {
+    const a = H.tri[h],
+      b = H.tri[nx(h)]
+    dir.set(a * K + b, dir.has(a * K + b) ? -1 : h)
+    count.set(ekey(a, b), (count.get(ekey(a, b)) ?? 0) + 1)
+  }
+  H.twin = new Array(H.tri.length).fill(-1)
+  H.edges = new Set(count.keys())
+  for (let h = 0; h < H.tri.length; h++) {
+    const a = H.tri[h],
+      b = H.tri[nx(h)]
+    const t = dir.get(b * K + a)
+    if (t !== undefined && t >= 0 && dir.get(a * K + b)! >= 0 && count.get(ekey(a, b)) === 2) H.twin[h] = t
+  }
+}
+
+const setTwin = (H: Half, x: number, t: number) => {
+  H.twin[x] = t
+  if (t >= 0) H.twin[t] = x
+}
+
+/** Flip edge h if that makes the pair of triangles Delaunay in 3D without bending the surface more. */
+function tryFlip(H: Half, h: number, maxDihedral: number): boolean {
+  const t = H.twin[h]
+  if (t < 0) return false
+  const f = (h / 3) | 0
+  const g = (t / 3) | 0
+  const hn = nx(h),
+    hp = pv(h),
+    tn = nx(t),
+    tp = pv(t)
+  const a = H.tri[h],
+    b = H.tri[hn],
+    c = H.tri[hp],
+    d = H.tri[tp]
+  if (H.tri[t] !== b || H.tri[tn] !== a || c === d) return false
+  if (H.centre[c] && H.centre[d]) return false
+  if (H.edges.has(ekey(c, d))) return false
+  const angC = angle(sub(H, a, c), sub(H, b, c))
+  const angD = angle(sub(H, a, d), sub(H, b, d))
+  if (angC + angD <= Math.PI + 1e-9) return false
+  const nF = cross(sub(H, b, a), sub(H, c, a))
+  const nG = cross(sub(H, a, b), sub(H, d, b))
+  const n1 = cross(sub(H, d, a), sub(H, c, a))
+  const n2 = cross(sub(H, b, d), sub(H, c, d))
+  const lF = len(nF),
+    lG = len(nG),
+    l1 = len(n1),
+    l2 = len(n2)
+  if (l1 < 1e-10 || l2 < 1e-10) return false
+  const m: Vec3 = lF > 0 && lG > 0 ? [nF[0] / lF + nG[0] / lG, nF[1] / lF + nG[1] / lG, nF[2] / lF + nG[2] / lG] : lF > 0 ? nF : nG
+  if (dot(n1, m) <= 0 || dot(n2, m) <= 0) return false
+  const oldDih = lF > 0 && lG > 0 ? angle(nF, nG) : Math.PI
+  if (angle(n1, n2) > Math.max(oldDih, maxDihedral)) return false
+  const Tb = H.twin[hn],
+    Tc = H.twin[hp],
+    Ta = H.twin[tn],
+    Td = H.twin[tp]
+  H.tri[3 * f] = a
+  H.tri[3 * f + 1] = d
+  H.tri[3 * f + 2] = c
+  H.tri[3 * g] = d
+  H.tri[3 * g + 1] = b
+  H.tri[3 * g + 2] = c
+  setTwin(H, 3 * f, Ta)
+  setTwin(H, 3 * f + 2, Tc)
+  setTwin(H, 3 * g, Td)
+  setTwin(H, 3 * g + 1, Tb)
+  setTwin(H, 3 * f + 1, 3 * g + 2)
+  H.edges.delete(ekey(a, b))
+  H.edges.add(ekey(c, d))
+  return true
+}
+
+function flipAll(H: Half, maxDihedral = (20 * Math.PI) / 180, maxPasses = 30): number {
+  let total = 0
+  for (let pass = 0; pass < maxPasses; pass++) {
+    let flips = 0
+    for (let h = 0; h < H.tri.length; h++) {
+      const t = H.twin[h]
+      if (t > h && tryFlip(H, h, maxDihedral)) flips++
+    }
+    total += flips
+    if (!flips) break
+  }
+  return total
+}
+
+/** A new vertex for the middle of edge a-b. */
+function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean): number {
+  const ua = H.uv[2 * a],
+    va = H.uv[2 * a + 1],
+    ub = H.uv[2 * b],
+    vb = H.uv[2 * b + 1]
+  // Average in a disk chart around the nearer pole ((v cos u, v sin u) at the snout, v = 0, and
+  // ((1 - v) cos u, (1 - v) sin u) at the back, v = 1), which is regular there; plain (u, v) between.
+  let um = (ua + ub) / 2
+  let vm = (va + vb) / 2
+  const front = va < 0.5 && vb < 0.5
+  if (front || (va > 0.5 && vb > 0.5)) {
+    const ra = front ? va : 1 - va
+    const rb = front ? vb : 1 - vb
+    const xm = (ra * Math.cos(ua) + rb * Math.cos(ub)) / 2
+    const ym = (ra * Math.sin(ua) + rb * Math.sin(ub)) / 2
+    const rm = Math.hypot(xm, ym)
+    if (rm > 1e-12) um = Math.min(Math.PI, Math.max(0, Math.atan2(ym, xm)))
+    vm = front ? rm : 1 - rm
+  }
+  const i = H.pos.length / 3
+  const both = H.centre[a] && H.centre[b]
+  if (boundary && !both) {
+    // an opening: the straight midpoint keeps the outline
+    for (let k = 0; k < 3; k++) H.pos.push((H.pos[3 * a + k] + H.pos[3 * b + k]) / 2)
+    H.uv.push(um, vm)
+    H.centre.push(0)
+    return i
+  }
+  if (boundary && both) um = um < Math.PI / 2 ? 0 : Math.PI
+  let p = surf.evalUV(um, vm)
+  // A chart that misbehaves (the point lands far from the edge): keep the straight midpoint.
+  const lin: Vec3 = [0, 1, 2].map((k) => (H.pos[3 * a + k] + H.pos[3 * b + k]) / 2) as Vec3
+  const l = len(sub(H, a, b))
+  if (!(Math.hypot(p[0] - lin[0], p[1] - lin[1], p[2] - lin[2]) <= 0.35 * l)) p = lin
+  const c = boundary && both
+  H.pos.push(c ? 0 : p[0], p[1], p[2])
+  H.uv.push(um, vm)
+  H.centre.push(c ? 1 : 0)
+  return i
+}
+
+/** Split edge h (face (a, b, c), twin face (b, a, d)) at a new vertex m. */
+function split(H: Half, surf: Surf, h: number): number[] {
+  const t = H.twin[h]
+  const f = (h / 3) | 0
+  const hn = nx(h),
+    hp = pv(h)
+  const a = H.tri[h],
+    b = H.tri[hn],
+    c = H.tri[hp]
+  const m = midpoint(H, surf, a, b, t < 0)
+  const Tb = H.twin[hn],
+    Tc = H.twin[hp]
+  const f2 = H.tri.length / 3
+  H.tri[3 * f] = a
+  H.tri[3 * f + 1] = m
+  H.tri[3 * f + 2] = c
+  H.tri.push(m, b, c)
+  H.twin.push(-1, -1, -1)
+  setTwin(H, 3 * f + 2, Tc)
+  setTwin(H, 3 * f2 + 1, Tb)
+  setTwin(H, 3 * f + 1, 3 * f2 + 2)
+  H.edges.delete(ekey(a, b))
+  H.edges.add(ekey(a, m))
+  H.edges.add(ekey(m, b))
+  H.edges.add(ekey(m, c))
+  const touched = [f, f2]
+  if (t >= 0) {
+    const g = (t / 3) | 0
+    const tn = nx(t),
+      tp = pv(t)
+    const d = H.tri[tp]
+    const Ta = H.twin[tn],
+      Td = H.twin[tp]
+    const g2 = H.tri.length / 3
+    H.tri[3 * g] = b
+    H.tri[3 * g + 1] = m
+    H.tri[3 * g + 2] = d
+    H.tri.push(m, a, d)
+    H.twin.push(-1, -1, -1)
+    setTwin(H, 3 * g + 2, Td)
+    setTwin(H, 3 * g2 + 1, Ta)
+    setTwin(H, 3 * g + 1, 3 * g2 + 2)
+    setTwin(H, 3 * f, 3 * g2)
+    setTwin(H, 3 * f2, 3 * g)
+    H.edges.add(ekey(m, d))
+    touched.push(g, g2)
+  } else {
+    H.twin[3 * f] = -1
+    H.twin[3 * f2] = -1
+  }
+  return touched
+}
+
+function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean): { splits: number; flips: number } {
+  let splits = 0
+  let flips = 0
+  for (let pass = 0; pass < 16; pass++) {
+    const cand: number[] = []
+    const lens: number[] = []
+    for (let h = 0; h < H.tri.length; h++) {
+      const t = H.twin[h]
+      if (t >= 0 && t < h) continue
+      const l = len(sub(H, H.tri[h], H.tri[nx(h)]))
+      if (l > maxLen) {
+        cand.push(h)
+        lens.push(l)
+      }
+    }
+    if (!cand.length || H.tri.length > 3 * 4_000_000) break
+    const order = cand.map((_, i) => i).sort((x, y) => lens[y] - lens[x])
+    const touched = new Set<number>()
+    for (const o of order) {
+      const h = cand[o]
+      const t = H.twin[h]
+      if (touched.has((h / 3) | 0) || (t >= 0 && touched.has((t / 3) | 0))) continue
+      for (const f of split(H, surf, h)) touched.add(f)
+      splits++
+    }
+    if (!noFlips) flips += flipAll(H)
+  }
+  return { splits, flips }
+}
+
+/** Mirror the left half to the right and join them along the centre line. */
+function mirrorJoin(H: Half): { pos: Float64Array; idx: Uint32Array; nLeft: number; mirror: Int32Array } {
+  const n = H.pos.length / 3
+  const R = new Int32Array(n)
+  let k = n
+  for (let i = 0; i < n; i++) R[i] = H.centre[i] ? i : k++
+  const pos = new Float64Array(3 * k)
+  const mirror = new Int32Array(k)
+  for (let i = 0; i < n; i++) {
+    pos[3 * i] = H.centre[i] ? 0 : H.pos[3 * i]
+    pos[3 * i + 1] = H.pos[3 * i + 1]
+    pos[3 * i + 2] = H.pos[3 * i + 2]
+    const j = R[i]
+    mirror[i] = j
+    mirror[j] = i
+    if (j !== i) {
+      pos[3 * j] = -pos[3 * i]
+      pos[3 * j + 1] = pos[3 * i + 1]
+      pos[3 * j + 2] = pos[3 * i + 2]
+    }
+  }
+  const nt = H.tri.length / 3
+  const idx = new Uint32Array(6 * nt)
+  for (let t = 0; t < nt; t++) {
+    const a = H.tri[3 * t],
+      b = H.tri[3 * t + 1],
+      c = H.tri[3 * t + 2]
+    idx.set([a, b, c], 3 * t)
+    idx.set([R[a], R[c], R[b]], 3 * (nt + t))
+  }
+  return { pos, idx, nLeft: n, mirror }
+}
+
+/**
+ * Taubin smoothing with uniform weights. Boundary vertices stay put and the smoothing fades in over
+ * `fade` mm from them; the left half is smoothed and the right half follows as its mirror image.
+ */
+export function taubin(pos: Float64Array, idx: Uint32Array, nLeft: number, mirror: Int32Array, centre: (i: number) => boolean, p: { iterations: number; fade: number; lambda?: number; mu?: number }) {
+  const nv = pos.length / 3
+  const lambda = p.lambda ?? 0.5
+  const mu = p.mu ?? -0.53
+  // neighbours (CSR) and boundary
+  const deg = new Int32Array(nv + 1)
+  const seen = new Map<number, number>()
+  for (let t = 0; t < idx.length; t += 3)
+    for (let k = 0; k < 3; k++) {
+      const a = idx[t + k],
+        b = idx[t + ((k + 1) % 3)]
+      const key = ekey(a, b)
+      seen.set(key, (seen.get(key) ?? 0) + 1)
+    }
+  const locked = new Uint8Array(nv)
+  for (const [key, c] of seen) {
+    const a = Math.floor(key / K),
+      b = key - a * K
+    deg[a + 1]++
+    deg[b + 1]++
+    if (c !== 2) locked[a] = locked[b] = 1
+  }
+  for (let i = 0; i < nv; i++) deg[i + 1] += deg[i]
+  const fill = deg.slice(0, nv)
+  const adj = new Int32Array(deg[nv])
+  for (const key of seen.keys()) {
+    const a = Math.floor(key / K),
+      b = key - a * K
+    adj[fill[a]++] = b
+    adj[fill[b]++] = a
+  }
+  // distance from the boundary (Dijkstra-lite: repeated relaxation in BFS order is enough for a fade)
+  const dist = new Float64Array(nv).fill(Infinity)
+  let front: number[] = []
+  for (let i = 0; i < nv; i++)
+    if (locked[i]) {
+      dist[i] = 0
+      front.push(i)
+    }
+  while (front.length) {
+    const next: number[] = []
+    for (const v of front)
+      for (let e = deg[v]; e < deg[v + 1]; e++) {
+        const w = adj[e]
+        const d = dist[v] + Math.hypot(pos[3 * v] - pos[3 * w], pos[3 * v + 1] - pos[3 * w + 1], pos[3 * v + 2] - pos[3 * w + 2])
+        if (d < dist[w] - 1e-9 && d < p.fade) {
+          dist[w] = d
+          next.push(w)
+        }
+      }
+    front = next
+  }
+  const wgt = new Float64Array(nv)
+  for (let i = 0; i < nv; i++) {
+    if (locked[i]) continue
+    const s = Math.min(1, dist[i] / Math.max(1e-6, p.fade))
+    wgt[i] = s * s * (3 - 2 * s)
+  }
+  const tmp = new Float64Array(3 * nLeft)
+  for (let it = 0; it < p.iterations; it++)
+    for (const step of [lambda, mu]) {
+      for (let i = 0; i < nLeft; i++) {
+        const w = wgt[i] * step
+        const n = deg[i + 1] - deg[i]
+        if (!w || !n) {
+          tmp[3 * i] = pos[3 * i]
+          tmp[3 * i + 1] = pos[3 * i + 1]
+          tmp[3 * i + 2] = pos[3 * i + 2]
+          continue
+        }
+        let sx = 0,
+          sy = 0,
+          sz = 0
+        for (let e = deg[i]; e < deg[i + 1]; e++) {
+          const j = adj[e]
+          sx += pos[3 * j]
+          sy += pos[3 * j + 1]
+          sz += pos[3 * j + 2]
+        }
+        tmp[3 * i] = pos[3 * i] + w * (sx / n - pos[3 * i])
+        tmp[3 * i + 1] = pos[3 * i + 1] + w * (sy / n - pos[3 * i + 1])
+        tmp[3 * i + 2] = pos[3 * i + 2] + w * (sz / n - pos[3 * i + 2])
+      }
+      for (let i = 0; i < nLeft; i++) {
+        pos[3 * i] = centre(i) ? 0 : tmp[3 * i]
+        pos[3 * i + 1] = tmp[3 * i + 1]
+        pos[3 * i + 2] = tmp[3 * i + 2]
+        const j = mirror[i]
+        if (j !== i) {
+          pos[3 * j] = -pos[3 * i]
+          pos[3 * j + 1] = pos[3 * i + 1]
+          pos[3 * j + 2] = pos[3 * i + 2]
+        }
+      }
+    }
+}
+
+/** The smoothed open head (or jaw) surface for a left-half parameter region. */
+export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: number; interior: number }, p: SmoothParams): { solid: Solid; stats: SmoothStats } {
+  const t0 = performance.now()
+  const H = meshLeft(surf, geomL, res)
+  linkTwins(H)
+  const t1 = performance.now()
+  const flips0 = p.noFlips ? 0 : flipAll(H)
+  const t2 = performance.now()
+  const r = refine(H, surf, p.edge, !!p.noFlips)
+  const t3 = performance.now()
+  const J = mirrorJoin(H)
+  const centre = (i: number) => H.centre[i] === 1
+  taubin(J.pos, J.idx, J.nLeft, J.mirror, centre, p)
+  const t4 = performance.now()
+  return {
+    solid: { positions: Array.from(J.pos), indices: Array.from(J.idx) },
+    stats: {
+      flips: flips0 + r.flips,
+      splits: r.splits,
+      vertices: J.pos.length / 3,
+      triangles: J.idx.length / 3,
+      ms: { mesh: Math.round(t1 - t0), flip: Math.round(t2 - t1), refine: Math.round(t3 - t2), smooth: Math.round(t4 - t3) },
+    },
+  }
+}
