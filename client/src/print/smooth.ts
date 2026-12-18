@@ -28,11 +28,14 @@ export interface SmoothParams {
   mu?: number
   /** Skip the edge flips (for comparisons). */
   noFlips?: boolean
+  /** A new point further than this fraction of the edge length from the edge's midpoint is not trusted. */
+  chartTol?: number
 }
 
 export interface SmoothStats {
   flips: number
   splits: number
+  fallbacks: number
   vertices: number
   triangles: number
   ms: { mesh: number; flip: number; refine: number; smooth: number }
@@ -50,6 +53,7 @@ interface Half {
   tri: number[]
   twin: number[]
   edges: Set<number>
+  fallbacks?: number
 }
 
 const K = 4194304
@@ -214,7 +218,7 @@ function flipAll(H: Half, maxDihedral = (20 * Math.PI) / 180, maxPasses = 30): n
 }
 
 /** A new vertex for the middle of edge a-b. */
-function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean): number {
+function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean, tol: number): number {
   const ua = H.uv[2 * a],
     va = H.uv[2 * a + 1],
     ub = H.uv[2 * b],
@@ -247,7 +251,10 @@ function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean):
   // A chart that misbehaves (the point lands far from the edge): keep the straight midpoint.
   const lin: Vec3 = [0, 1, 2].map((k) => (H.pos[3 * a + k] + H.pos[3 * b + k]) / 2) as Vec3
   const l = len(sub(H, a, b))
-  if (!(Math.hypot(p[0] - lin[0], p[1] - lin[1], p[2] - lin[2]) <= 0.35 * l)) p = lin
+  if (!(Math.hypot(p[0] - lin[0], p[1] - lin[1], p[2] - lin[2]) <= tol * l)) {
+    p = lin
+    H.fallbacks = (H.fallbacks ?? 0) + 1
+  }
   const c = boundary && both
   H.pos.push(c ? 0 : p[0], p[1], p[2])
   H.uv.push(um, vm)
@@ -256,7 +263,7 @@ function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean):
 }
 
 /** Split edge h (face (a, b, c), twin face (b, a, d)) at a new vertex m. */
-function split(H: Half, surf: Surf, h: number): number[] {
+function split(H: Half, surf: Surf, h: number, tol: number): number[] {
   const t = H.twin[h]
   const f = (h / 3) | 0
   const hn = nx(h),
@@ -264,7 +271,7 @@ function split(H: Half, surf: Surf, h: number): number[] {
   const a = H.tri[h],
     b = H.tri[hn],
     c = H.tri[hp]
-  const m = midpoint(H, surf, a, b, t < 0)
+  const m = midpoint(H, surf, a, b, t < 0, tol)
   const Tb = H.twin[hn],
     Tc = H.twin[hp]
   const f2 = H.tri.length / 3
@@ -308,7 +315,7 @@ function split(H: Half, surf: Surf, h: number): number[] {
   return touched
 }
 
-function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean): { splits: number; flips: number } {
+function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean, tol: number): { splits: number; flips: number } {
   let splits = 0
   let flips = 0
   for (let pass = 0; pass < 16; pass++) {
@@ -330,7 +337,7 @@ function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean): { splits
       const h = cand[o]
       const t = H.twin[h]
       if (touched.has((h / 3) | 0) || (t >= 0 && touched.has((t / 3) | 0))) continue
-      for (const f of split(H, surf, h)) touched.add(f)
+      for (const f of split(H, surf, h, tol)) touched.add(f)
       splits++
     }
     if (!noFlips) flips += flipAll(H)
@@ -480,7 +487,7 @@ export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: 
   const t1 = performance.now()
   const flips0 = p.noFlips ? 0 : flipAll(H)
   const t2 = performance.now()
-  const r = refine(H, surf, p.edge, !!p.noFlips)
+  const r = refine(H, surf, p.edge, !!p.noFlips, p.chartTol ?? 0.35)
   const t3 = performance.now()
   const J = mirrorJoin(H)
   const centre = (i: number) => H.centre[i] === 1
@@ -491,6 +498,7 @@ export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: 
     stats: {
       flips: flips0 + r.flips,
       splits: r.splits,
+      fallbacks: H.fallbacks ?? 0,
       vertices: J.pos.length / 3,
       triangles: J.idx.length / 3,
       ms: { mesh: Math.round(t1 - t0), flip: Math.round(t2 - t1), refine: Math.round(t3 - t2), smooth: Math.round(t4 - t3) },
