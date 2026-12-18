@@ -984,7 +984,7 @@ export class HeadModel {
     const fillet = NOSE_FILLET * Math.min(p.noseWidth, p.noseHeight) / 2
     const W = p.noseWidth / 2 - fillet
     const H = p.noseHeight / 2 - fillet
-    const lift = 2 + 0.9 * p.noseProtrusion
+    const lift = 2 + 0.55 * p.noseProtrusion
     const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
     const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
     // A point inside the tip, about the centre of its top-front rounding.
