@@ -1,0 +1,9 @@
+toony:base         verts 15256+2298 265 ms flipped 0 | pole max 5.2 | nose n 2322 p50 3.8 p90 10.1 max 19.8 edge p50 2.20 p95 3.35 max 3.98 | lip p50 5.8 p90 24.3 | seam 220 gap 0.0e+0
+   fallbacks: Error: Infinite loop: no further intersect after non-convex n=3884 e=414
+realistic:rabbit   verts 18528+2088 822 ms flipped 0 | pole max 63.3 | nose n 246 p50 12.9 p90 20.9 max 68.8 edge p50 2.50 p95 3.63 max 4.37 | lip p50 2.6 p90 9.5 | seam 760 gap 0.0e+0
+   fallbacks: Error: Infinite loop: no further intersect after non-convex n=2630 e=382
+toony:rabbit       verts 15804+2760 565 ms flipped 0 | pole max 23.2 | nose n 408 p50 8.7 p90 16.1 max 40.5 edge p50 2.33 p95 3.44 max 4.05 | lip p50 3.9 p90 11.9 | seam 604 gap 0.0e+0
+toony:cat          verts 17006+3022 190 ms flipped 0 | pole max 17.2 | nose n 688 p50 7.5 p90 15.5 max 39.1 edge p50 2.30 p95 3.57 max 3.93 | lip p50 4.0 p90 18.7 | seam 596 gap 0.0e+0
+   fallbacks: Error: Infinite loop: no further intersect after non-convex n=1218 e=160
+realistic:fox      verts 16112+1822 325 ms flipped 0 | pole max 8.9 | nose n 1324 p50 7.2 p90 13.1 max 25.5 edge p50 2.22 p95 3.36 max 3.83 | lip p50 5.4 p90 16.4 | seam 164 gap 0.0e+0
+toony:wolf         verts 15510+2202 153 ms flipped 0 | pole max 4.6 | nose n 2240 p50 3.9 p90 9.9 max 21.1 edge p50 2.24 p95 3.40 max 4.16 | lip p50 6.2 p90 20.4 | seam 220 gap 0.0e+0

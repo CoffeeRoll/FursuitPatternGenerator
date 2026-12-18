@@ -9,7 +9,7 @@ import { buildSplitHead } from '../src/render/splitHead'
 // Quality of the moving-jaw head mesh (render/splitHead.ts): how far the normals it is shaded with
 // are from the normals of its own triangles, near the front pole, on the nose, and along the lip.
 //   OUT=<file> WHO=toony:cat,toony:wolf [TOP=8] npx vitest run tests/_jawmesh.test.ts
-test('jaw mesh', () => {
+test('jaw mesh', { timeout: 120000 }, () => {
   const sets = { toony: loadStyledPresets('toony'), realistic: loadStyledPresets('realistic') }
   const lines: string[] = []
   const TOP = Number(process.env.TOP ?? 8)
@@ -36,6 +36,7 @@ test('jaw mesh', () => {
     const UV = (i: number) => [m.uvs[2 * i] * 2 * Math.PI - Math.PI, m.uvs[2 * i + 1]]
     const zones: Record<string, { dev: number; area: number; info: string }[]> = { pole: [], nose: [], lip: [], rest: [] }
     let flipped = 0
+    const noseEdges: number[] = []
     for (let t = 0; t < m.indices.length; t += 3) {
       const [a, b, c] = [m.indices[t], m.indices[t + 1], m.indices[t + 2]]
       const pa = P(a), pb = P(b), pc = P(c)
@@ -64,6 +65,7 @@ test('jaw mesh', () => {
       const uMid = (uv[0][0] + uv[1][0] + uv[2][0]) / 3
       const inNose = pointInRing(regions.nose as any, uMid, vMid)
       const zone = dPole < 6 ? 'pole' : inNose ? 'nose' : dLip < 24 ? 'lip' : 'rest'
+      if (inNose) noseEdges.push(Math.max(Math.hypot(e1[0], e1[1], e1[2]), Math.hypot(e2[0], e2[1], e2[2]), Math.hypot(pc[0] - pb[0], pc[1] - pb[1], pc[2] - pb[2])))
       zones[zone].push({
         dev,
         area: len / 2,
@@ -71,6 +73,25 @@ test('jaw mesh', () => {
       })
     }
     lines.push(`== ${w}: upper ${m.positions.length / 3} verts, ${m.indices.length / 3} tris, jaw ${split.jaw.positions.length / 3} verts, flipped ${flipped}, built in ${ms.toFixed(0)} ms`)
+    const vF = model.vOfZ(model.zFront - 50)
+    const seam: number[][] = []
+    for (let i = 0; i < m.positions.length / 3; i++) if (Math.abs(m.uvs[2 * i + 1] - vF) < 1e-6) seam.push(P(i))
+    let gap = 0
+    seam.forEach((a, i) => {
+      let best = 1e9
+      seam.forEach((b, j) => { if (i !== j) best = Math.min(best, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])) })
+      gap = Math.max(gap, best)
+    })
+    noseEdges.sort((a, b) => a - b)
+    const q = (arr: { dev: number }[], f: number) => { const s2 = arr.map((x) => x.dev).sort((a, b) => a - b); return s2.length ? s2[Math.min(s2.length - 1, Math.floor(s2.length * f))].toFixed(1) : '-' }
+    if (process.env.COMPACT) {
+      lines.pop()
+      const fb = ((globalThis as any).__cdt ?? []) as string[]
+      if (fb.length) lines.push(`   fallbacks: ${fb.join(' | ')}`)
+      ;(globalThis as any).__cdt = []
+      lines.push(`${w.padEnd(18)} verts ${m.positions.length / 3}+${split.jaw.positions.length / 3} ${ms.toFixed(0)} ms flipped ${flipped} | pole max ${q(zones.pole, 1)} | nose n ${zones.nose.length} p50 ${q(zones.nose, 0.5)} p90 ${q(zones.nose, 0.9)} max ${q(zones.nose, 1)} edge p50 ${noseEdges[Math.floor(noseEdges.length / 2)]?.toFixed(2)} p95 ${noseEdges[Math.floor(noseEdges.length * 0.95)]?.toFixed(2)} max ${noseEdges[noseEdges.length - 1]?.toFixed(2)} | lip p50 ${q(zones.lip, 0.5)} p90 ${q(zones.lip, 0.9)} | seam ${seam.length} gap ${gap.toExponential(1)}`)
+      continue
+    }
     for (const z of Object.keys(zones)) {
       const arr = zones[z].sort((x, y) => y.dev - x.dev)
       if (!arr.length) { lines.push(`  ${z}: none`); continue }

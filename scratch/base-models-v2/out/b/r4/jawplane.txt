@@ -1,0 +1,33 @@
+== realistic:rabbit vFront 0.3133 rMax current 214.1 equidistant 122.6
+  upper P0 current: 3883 verts 7351 tris 703 ms Error: Infinite loop: no further intersect after non-convex n=3884 e=414
+  upper P1 exact centre: 3883 verts 7351 tris 78 ms 
+  upper P2 equidistant exact: 3883 verts 7351 tris 123 ms 
+  upper P3 equidistant, pole 0.3: 3883 verts 7351 tris 59 ms 
+  upper P4 current, pole 0.3: 3883 verts 7351 tris 58 ms 
+  jaw P0 current: 1044 verts 1933 tris 12 ms 
+  jaw P1 exact centre: 1044 verts 1933 tris 11 ms 
+  jaw P2 equidistant exact: 1044 verts 1934 tris 11 ms 
+  jaw P3 equidistant, pole 0.3: 1044 verts 1934 tris 11 ms 
+  jaw P4 current, pole 0.3: 1044 verts 1933 tris 11 ms 
+== toony:rabbit vFront 0.2804 rMax current 257.8 equidistant 109.0
+  upper P0 current: 2629 verts 4875 tris 432 ms Error: Infinite loop: no further intersect after non-convex n=2630 e=382
+  upper P1 exact centre: 2629 verts 4875 tris 41 ms 
+  upper P2 equidistant exact: 2629 verts 4875 tris 42 ms 
+  upper P3 equidistant, pole 0.3: 2629 verts 4875 tris 40 ms 
+  upper P4 current, pole 0.3: 2629 verts 4875 tris 40 ms 
+  jaw P0 current: 1380 verts 2587 tris 15 ms 
+  jaw P1 exact centre: 1380 verts 2587 tris 15 ms 
+  jaw P2 equidistant exact: 1380 verts 2591 tris 15 ms 
+  jaw P3 equidistant, pole 0.3: 1380 verts 2591 tris 15 ms 
+  jaw P4 current, pole 0.3: 1380 verts 2587 tris 15 ms 
+== realistic:fox vFront 0.1393 rMax current 185.8 equidistant 75.4
+  upper P0 current: 1217 verts 2273 tris 209 ms Error: Infinite loop: no further intersect after non-convex n=1218 e=160
+  upper P1 exact centre: 1217 verts 2273 tris 11 ms 
+  upper P2 equidistant exact: 1217 verts 2273 tris 10 ms 
+  upper P3 equidistant, pole 0.3: 1217 verts 2273 tris 11 ms 
+  upper P4 current, pole 0.3: 1217 verts 2273 tris 11 ms 
+  jaw P0 current: 521 verts 935 tris 6 ms 
+  jaw P1 exact centre: 521 verts 935 tris 5 ms 
+  jaw P2 equidistant exact: 521 verts 930 tris 5 ms 
+  jaw P3 equidistant, pole 0.3: 521 verts 931 tris 5 ms 
+  jaw P4 current, pole 0.3: 521 verts 935 tris 5 ms 

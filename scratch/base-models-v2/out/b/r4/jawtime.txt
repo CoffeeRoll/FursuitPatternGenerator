@@ -1,0 +1,25 @@
+== toony:wolf vFront 0.1617
+  upper front: rings 40 -> 1667 verts 3144 tris, 8214 evals, 42 ms 
+  upper front, no plane: rings 40 -> 1667 verts 3144 tris, 8214 evals, 58 ms 
+  upper rest: rings 43 -> 6088 verts 11463 tris, 23885 evals, 104 ms 
+  upper rest b3: rings 43 -> 5752 verts 11146 tris, 23642 evals, 52 ms 
+  jaw front: rings 38 -> 662 verts 1203 tris, 3347 evals, 7 ms 
+  jaw rest: rings 41 -> 439 verts 662 tris, 1618 evals, 3 ms 
+  20000 normals: 49 ms
+  60000 evalUV: 47 ms 
+== realistic:rabbit vFront 0.3133
+  upper front: rings 78 -> 3883 verts 7351 tris, 17174 evals, 658 ms Error: Infinite loop: no further intersect after non-convex n=3884 e=414
+  upper front, no plane: rings 78 -> 3883 verts 7351 tris, 17174 evals, 40 ms 
+  upper rest: rings 5 -> 5381 verts 10112 tris, 20253 evals, 48 ms 
+  upper rest b3: rings 5 -> 5034 verts 9741 tris, 19825 evals, 37 ms 
+  jaw front: rings 74 -> 1044 verts 1933 tris, 4737 evals, 10 ms 
+  20000 normals: 61 ms
+  60000 evalUV: 59 ms 
+== toony:rabbit vFront 0.2804
+  upper front: rings 78 -> 2629 verts 4875 tris, 14651 evals, 427 ms Error: Infinite loop: no further intersect after non-convex n=2630 e=382
+  upper front, no plane: rings 78 -> 2629 verts 4875 tris, 14651 evals, 30 ms 
+  upper rest: rings 5 -> 5273 verts 9935 tris, 19914 evals, 45 ms 
+  upper rest b3: rings 5 -> 5029 verts 9751 tris, 19847 evals, 33 ms 
+  jaw front: rings 74 -> 1380 verts 2587 tris, 6672 evals, 15 ms 
+  20000 normals: 58 ms
+  60000 evalUV: 57 ms 

@@ -1,0 +1,8 @@
+toony:base         verts 11548+768 155 ms flipped 2 | pole max 22.8 | nose n 394 p50 11.0 p90 22.9 max 90.1 edge p50 6.00 p95 10.50 max 18.80 | lip p50 13.8 p90 30.3 | seam 0 gap 0.0e+0
+toony:cat          verts 11076+618 161 ms flipped 2 | pole max 38.0 | nose n 120 p50 18.0 p90 39.9 max 45.6 edge p50 6.91 p95 11.80 max 13.68 | lip p50 7.1 p90 28.0 | seam 0 gap 0.0e+0
+toony:wolf         verts 12174+922 95 ms flipped 0 | pole max 26.5 | nose n 380 p50 10.2 p90 25.5 max 74.4 edge p50 6.35 p95 13.25 max 22.19 | lip p50 14.4 p90 31.4 | seam 0 gap 0.0e+0
+toony:rabbit       verts 10820+622 85 ms flipped 0 | pole max 42.6 | nose n 78 p50 23.6 p90 40.9 max 51.2 edge p50 7.95 p95 14.48 max 15.32 | lip p50 6.9 p90 27.3 | seam 0 gap 0.0e+0
+realistic:rabbit   verts 11988+486 90 ms flipped 6 | pole max 39.8 | nose n 62 p50 27.0 p90 45.3 max 128.1 edge p50 6.77 p95 10.06 max 12.38 | lip p50 6.1 p90 26.7 | seam 0 gap 0.0e+0
+realistic:otter    verts 12534+490 118 ms flipped 2 | pole max 45.5 | nose n 264 p50 16.4 p90 39.5 max 88.0 edge p50 5.89 p95 13.73 max 17.23 | lip p50 7.7 p90 23.4 | seam 0 gap 0.0e+0
+realistic:cat      verts 12072+442 112 ms flipped 4 | pole max 40.9 | nose n 98 p50 23.4 p90 41.7 max 125.8 edge p50 7.54 p95 16.38 max 19.42 | lip p50 6.6 p90 26.4 | seam 0 gap 0.0e+0
+toony:base         verts 11548+768 91 ms flipped 2 | pole max 22.8 | nose n 394 p50 11.0 p90 22.9 max 90.1 edge p50 6.00 p95 10.50 max 18.80 | lip p50 13.8 p90 30.3 | seam 0 gap 0.0e+0
