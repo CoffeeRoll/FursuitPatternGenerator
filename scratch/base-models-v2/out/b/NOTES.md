@@ -108,6 +108,9 @@ README, guide text | 8027a24 marking threshold 9/5 -> 8/4 (ferret's edge exactly
   Side), realistic otter and rabbit (Front, 3/4); Fluffy fur toony cat. r4/cat_jaw_before_after.png (before | after: streaks and
   scalloped lip edge gone), r4/jaw_after_sheet.png (six crops, all clean, no line where the fine front meets the rest),
   r4/cat_nose_fan_cmp.png (fluffy: dark triangle at the pole before 103e36d | gone after | colours view). No console errors.
+- Leg 4, Fluffy fur for the two bases leg 2 had not looked at in that view: toony rabbit and toony dragon, Front and 3/4
+  (app5/fluf_grid.png, at 103e36d): nose and lips read right, no console errors. With leg 2's set that makes Fluffy fur looked at on
+  toony ferret, wolf, cat, rabbit, dragon and realistic wolf.
 - Leg 4, tests: `client/tests/splitHead.test.ts` (16 tests on toony cat, toony wolf, realistic otter, realistic rabbit: nose made of
   > 200 triangles with edges p95 < 6 mm, normals within 15 deg median / 27 deg p90 of the triangles, none facing away; one normal at the
   pole; pole triangles span < 0.35 of the texture; fine front and rest meet within 0.001 mm). No existing test changed.

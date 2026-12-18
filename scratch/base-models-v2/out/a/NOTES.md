@@ -1,4 +1,4 @@
-# NOTES: attempt A (conforming geometry). Relay memory, kept current (last edit: end of relay leg 3)
+# NOTES: attempt A (conforming geometry). Relay memory, kept current (last edit: end of relay leg 4. FINISHED: all six points of the definition hold at 6284971)
 
 ## Design (all in client/src/model/headModel.ts unless said)
 - sculpt = cranium + muzzle + cheeks; the ray tables are built from it. The snout tip has its
@@ -31,14 +31,16 @@
 | 4fce531 nose dome, tilt 36, tip fillets | df85e52 diagonal cut | 2444878 snout stays on the face, lip line
 slice by slice at a step | 4a38c6d raiseNormal, onLine, marking clip guard | af29bf2 toony lip curve in
 proportion (LAST CHANGE OF SHAPE) | 09fa0f3 (leg 2) dbgNose hook removed, two tests updated | 73ba255 (leg 2)
-README | 454ccbb (leg 3) tests/noseAndLips.test.ts (HEAD at the end of leg 3; tree clean; `git log` is the
-truth if there are more). No source file has changed since af29bf2 except the removed debug hook.
-The commits of legs 2 and 3 end with the session's attribution trailer lines (the session's own commit
+README | 454ccbb (leg 3) tests/noseAndLips.test.ts | db2bc84 (leg 4) lip
+tests | 6284971 (leg 4) README sentence + code comment on what the pads cost the pattern (HEAD at the end of
+leg 4; tree clean). No behaviour has changed since af29bf2: only the removed debug hook and one comment in
+headModel.ts (`git diff --stat 09fa0f3 HEAD -- client/src`: headModel.ts, 4 lines of comment).
+The commits of legs 2, 3 and 4 end with the session's attribution trailer lines (the session's own commit
 rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo): whoever merges can squash.
 
 ## Verified
-- check.sh at 454ccbb (`leg3_check.txt`): tsc clean, lint 15 warnings / 0 errors, build OK, 26 files /
-  **438 tests passed**. Two existing tests were changed (leg 2), both
+- check.sh at 6284971, the final commit (`final_check.txt`): tsc clean, lint 15 warnings / 0 errors, build OK,
+  26 files / **441 tests passed**. Two existing tests were changed (leg 2), both
   because the intended behaviour changed:
   - mouthLip "lip puff raises the upper lip pads...": the lift was sampled within 0.24 rad of the lobe
     (the old steep pad); the pad is a broad dome now, so it samples 0.72 rad, expects > 4 mm (realistic
@@ -47,7 +49,8 @@ rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo):
     because the snout hung off the face and tore the openings; with the `yFaceLow` clamp the whole-face
     move is clean (toony ferret: mode 'face', muzzleVertical -46 -> -81 stored, the model holds the snout
     at -58.2). The test now accepts either mode (clean, reached, clear in both).
-- Full eval at 73ba255 (`eval_leg2/`, log `eval_leg2.log`): sweep **440 builds, 0 FAIL, 60 WARN**
+- Full eval at 6284971, the final commit (`final/`, log `final_eval.log`; the same numbers as `eval_leg2/` at
+  73ba255): sweep **440 builds, 0 FAIL, 60 WARN**
   (baseline 13 FAIL / 292 WARN). All WARNs are "lip off-line dihedral max > 35 deg" (36 of them toony cat,
   whose default is 48.5; ~180 deg at muzzleLength=0 and muzzleVertical=-110; details in `sw11/sweep.txt`).
   24 bases, min / median / max: tilt 32.1 / 38.65 / 49.1; tri 0.23 / 0.465 / 0.56 (>= 0.42 on every
@@ -55,11 +58,12 @@ rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo):
   0.24-0.28); lead 2.1 / 5.8 / 8.8; lipMax 22.1 / 31.0 / 52.8 (baseline 20.9 / 47.4 / 177); offP99
   8.4 / 12.2 / 18.0 (10.5 / 23.5 / 39.8); offMax 12.9 / 21.5 / 48.5 (17.4 / 37.5 / 177); frontmostIsNose
   true on all 24. Only toony cat is above 25 on offMax.
-  Speed is noisy on the shared machine: this run build ms 108 / 122 / 207, mesh ms 27 / 35.5 / 67; the
-  `all4` run (same code) had 108 / 118.5 / 169 and 25 / 27.5 / 42; baseline 99 / 107 / 147 and 23 / 26.5 / 37.
-  Re-measure in the final eval; if mesh stays above +15%, the denser front rows / raiseNormal are the cost.
+  Speed (noisy, the machine is shared): the final run had build ms 109 / 119 / 183 and mesh ms 26 / 30 / 44
+  (baseline 99 / 107 / 147 and 23 / 26.5 / 37: medians +11% and +13%); the run an hour before on the same
+  code 105 / 112 / 160 and 25 / 28 / 42 (+5% and +6%). Within the +15% asked; the denser front rows and
+  raiseNormal are the cost.
 - **Patterns: not clean, diagnosed in leg 3, shape left as it is (explain it in the report).**
-  `eval_leg2/patdiff.txt`: "auto-split 78 -> 100, 38 new warnings" (counts split events over both jaw
+  `final/patdiff.txt`: "auto-split 78 -> 100, 38 new warnings" (counts split events over both jaw
   variants). Counted as extra pieces, no jaw: **fur 8 -> 10, foam 32 -> 40**. Fur worse: T bear +1,
   T ferret +2, T raccoon +1, R raccoon +1, R ferret +1 (its "Back of head", 0.126: noise at the 0.12
   limit); fur better: T cat, T rabbit, R fox, R otter (-1 each). Foam worse: T base +2, deer +2, fox +2,
@@ -77,7 +81,8 @@ rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo):
   to -0.03. The start code's pads were as high (same `amp` formula) but only `P + D + 0.15 H` (~17 mm)
   deep, a narrow roll along the piece's free edge; ours reach `0.85 (P + D + 2 H)` (36-53 mm), which is
   what makes them read as plump lobes, and what the fur and foam pay for.
-- LOOKED AT (leg 2), all at the current shape:
+- LOOKED AT, all at the current shape (leg 2; leg 4 looked at the final commit's own renders of all 24,
+  `final/clay/sheet_1..4.png`, and found the same):
   - `all4/sheet_1..4.png`, all 24 bases in clay (front, 3/4, side, top): every nose is a rounded
     triangle capping the top-front corner, shows from above, outline on the bulge; lips are two smooth
     lobes over one clean line (an M / omega; dragon flat as designed); no pinch at the split on the wide
@@ -94,32 +99,35 @@ rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo):
   paragraph (nose pad + outline, mouth sheet). Its sentence "A nose too big for its snout is made
   smaller until it fits" has a test behind it now (noseAndLips.test.ts).
 
-## Left, in order
-1. Tests still missing (the rest is in tests/noseAndLips.test.ts, 10 tests, see below): **lips smooth**
-   (the off-line dihedral measure on the viewport mesh, `buildHeadMesh`; copy the definition from
-   tools/_clay.test.ts `lipDihedralOffLineDeg`; now p99 8.4-18.0, max 12.9-48.5 over the 24 bases, only
-   toony cat above 25: pin e.g. p99 < 20 on all, max < 30 on all but toony cat) and **mouth slider
-   extremes** (lipPuff 0 / 1, philtrumLength 0 / 40, lipCurve 0 / 30, lipWidth 0.5 / 1.6 on a few bases:
-   lip line finite, ends at theta = PI, no crossing; calibrate the kink limit first: at noseHeight 90 the
-   toony rabbit's lip line turns 59 deg between two of its 72 points and steps back 1.6 mm in z, toony cat
-   52 deg / 0.4 mm, so do not pin "no kink" at nose extremes).
-   What noseAndLips.test.ts pins (measures as seen along `noseFrame.normal`; values now): triangularity
-   >= 0.40 on base / wolf / fox / husky / cat / ferret / raccoon / rabbit in both styles (0.42-0.57),
-   > 0.2 on bear / otter / deer / dragon (0.23-0.39); noseShape 0 -> 0.00, 1 -> 0.576; sharpest turn
-   between outline points < 35 deg (10-30), no dent; frame normal 30-50 deg up (36.0 everywhere), tilt 0 /
-   60 exact; top edge faces more up, bottom point more forward than the nose; depth from above > height /
-   3 (0.47-0.6); front pole >= 3.5 mm inside top and bottom at default (3.9-31), >= 1.5 mm at the extremes
-   of noseShape / Width / Height / Protrusion / Tilt on T wolf, rabbit, cat, R dragon, ferret (least: 1.9
-   R dragon tilt 60); no crossing in the (theta, v) chart; too-big nose shrinks (R ferret width 120 ->
-   half width 20.7); pad level on the outline (< 0.05 mm) and outside, raised inside and at the pole;
-   regions build at R wolf noseHeight 90; lip line: turn < 25 deg between its points (10-21), forward
-   along the side, inward across the front, ends on the centre below the nose; toonify lip curve.
-   (theta along `noseOutline` is NOT monotone on some heads, e.g. realistic wolf default: harmless, the
-   outline does not cross itself in the chart; do not pin monotone theta.)
-2. `eval.sh <checkout> out/a/final` (full) and `check.sh <checkout>` on the final commit; then the report.
-   No shape changed after af29bf2, so `all4/` and `app2/` remain the "looked at" evidence, and
-   `eval_leg2/` (at 73ba255) has the numbers the final run should reproduce.
-3. Patterns, only if a later decision asks for it (leg 3 decided to keep the plump lobes and explain):
+## Tests (tests/noseAndLips.test.ts, 13 tests; the 24 default heads and every lip test build with `designHead`,
+## as the app does; the nose slider extremes still use `new HeadModel(params)`: the nose does not depend on the eyes)
+- Nose (leg 3; measures as seen along `noseFrame.normal`; values now): triangularity >= 0.40 on base / wolf /
+  fox / husky / cat / ferret / raccoon / rabbit in both styles (0.42-0.57), > 0.2 on bear / otter / deer /
+  dragon (0.23-0.39); noseShape 0 -> 0.00, 1 -> 0.576; sharpest turn between outline points < 35 deg (10-30),
+  no dent; frame normal 30-50 deg up (36.0 everywhere), tilt 0 / 60 exact; top edge faces more up, bottom
+  point more forward than the nose; depth from above > height / 3 (0.47-0.6); front pole >= 3.5 mm inside
+  top and bottom at default (3.9-31), >= 1.5 mm at the extremes of noseShape / Width / Height / Protrusion /
+  Tilt on T wolf, rabbit, cat, R dragon, ferret (least: 1.9 R dragon tilt 60); no crossing in the (theta, v)
+  chart; too-big nose shrinks (R ferret width 120 -> half width 20.7); pad level on the outline (< 0.05 mm)
+  and outside, raised inside and at the pole; regions build at R wolf noseHeight 90; toonify lip curve.
+  (theta along `noseOutline` is NOT monotone on some heads: harmless, do not pin it.)
+- Lips (leg 4). `expectCleanLipLine(m, label, turn, slack)`: finite, turn between two of the 72 points under
+  `turn`, forward along the side, inward across the front, no crossing (the sweep's definition), ends on the
+  centre (theta = PI) at or below the nose's bottom point. `lipZone(model, design)`: the smoothness measure on
+  `buildHeadMesh`: angles between triangles that SHARE AN EDGE (the tool compares some that do not; the
+  results agree within about 1 deg on p99 and are the same on max), cells with all corners within 24 mm of
+  the line and off `regions.nose`, cells within 3.5 mm of the line left out; also the nose lead.
+  - default, 24 bases: turn < 25 (10-21; toony cat < 50, it is 44.2); p99 < 16 (7.4-14.5; toony cat < 20:
+    17.7); sharpest < 28 (12.5-24.6; toony cat < 55: 48.5); nose lead > 1.5 mm (2.1-8.8).
+  - lipPuff 1, 24 bases: p99 < 24 (7.4-20.2), sharpest < 65 (20-53), lead > 1.5 (2.1-4.7).
+  - extremes of lipPuff 0, philtrumLength 0 / 40, lipCurve 0 / 30, lipWidth 0.5 / 1.6, mouthCornerOffset
+    -60 / 40 on T wolf, T rabbit, T ferret, R ferret, R dragon: clean line (turn < 45: up to 36.4 at
+    lipCurve 30; step back < 0.5 mm), p99 < 24 (up to 21.0), sharpest < 65 (up to 55.8), lead > 1.5.
+  - The three slow tests have a 60 s timeout (they took 3-4.5 s against vitest's default 5 s).
+  All measured values, including bases outside the tests: `leg4/cal.txt`.
+
+## Left: nothing required (finished). For a refine stage, if asked
+1. Patterns (leg 3 decided to keep the plump lobes and explain; README and the code comment say it now):
    a pattern-friendlier variant is `amp = lipPuff * 8` with `rFront` x 0.6 in buildLip (measured with a
    rise-and-plateau profile: wolf foam 0.119 at reach 0.6, 0.114 at 4 mm; T ferret fur 0.151 / 0.164, so
    the small snouts still split). It would win back most of the foam splits on the big muzzles and none on
@@ -127,7 +135,9 @@ rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo):
    Untried idea in the spirit of this attempt: let the omega of the mouth sheet fade with height above
    the line (level lines straighten), so only a narrow band follows the two curves and the upper part of
    each pad is a simple broad swell. Any of this is a change of shape: re-render all 24, re-run the full
-   eval, re-take the app screenshots, re-check the lift test in mouthLip.test.ts.
+   eval, re-take the app screenshots, re-check the lift test in mouthLip.test.ts and the lip tests' limits.
+2. Toony cat fold: a lead found in leg 4, not tried (see known problem cases): the flat eye bed.
+3. Realistic rabbit: the little V at the centre of a shallow lip (a preset tune: philtrum / lip curve).
 
 ## Known problem cases (document, do not sink time)
 - Patterns: 2 more auto-split fur pieces and 8 more foam pieces than the start code over the 24 bases, all
@@ -138,6 +148,17 @@ rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo):
 - Toony cat (and less so rabbit): fold where the short snout meets the defined cheek (z ~ 138-141,
   theta ~ +-80..99 deg): near-singular parametrisation there (sliver cells), whisker pad + lip pad raised
   in a tight hollow. offMax 48.5 now (baseline 86). Three engineers and leg 1 worked on it; time-boxed.
+  Leg 4 found that the flat eye bed adds to it: built as the app builds it (`designHead`, flat eyes) the fold
+  is 48.5 deg and the lip line bends 44 deg at its points 13-15 (z ~ 139-140); with `new HeadModel(params)`
+  (eye sockets instead of the bed) 39.4 and 20.8. The bed's blend reaches the mouth corner under the big
+  eye. Limiting its reach there would take about 9 deg off, not the fold (`leg4/cmp.txt`).
+- Mouth sliders (leg 4, `leg4/cal.txt`): lipWidth above 1 does nothing where the curves already fill the
+  front of the snout (T wolf, T ferret, T bear, R wolf, R ferret); lipPuff above 0.5 does nothing on cat and
+  rabbit (the pads are held to the room behind the tip of the nose). Toony otter at lipWidth 1.6: a 2.2 mm
+  hook at the mouth-corner end of the lip line (72.7 deg between its first two segments; the front curve
+  reaches the corner, `frontStart` is clamped to 1). Single sharp edges at extremes while p99 stays <= 21:
+  T ferret 52.9 and R deer 46.3 at lipPuff 1, T rabbit 55.8 and T bear 52.2 at philtrumLength 40; T cat
+  156 at mouthCornerOffset -60 (p99 32; one of the sweep's WARNs).
 - Slider extremes muzzleLength=0 and muzzleVertical=-110: the lip zone folds (~180 deg WARN), no FAIL.
   The lip line itself is clean on the hull there; the raised points still jitter by about a mm.
 - Faint scalloped streaks beside the nose of short snouts (curvature map only): hull table ringing at
@@ -184,6 +205,12 @@ rule asks for them; the brief asks for none; there is no CLAUDE.md in the repo):
   `python3 $T/grid.py <out>/col grid.png "Toony_Ferret,Toony_Wolf" "Front,¾,Side,Top" 960,260,2480,1760 0.1667`.
 - polygon-clipping can throw on near-coincident slivers after any tiny change of the lip line: a new
   "threw" in the sweep is probably that, not the geometry.
+- Tests and probes must build heads with `designHead(design)`, not `new HeadModel(params)`: the app passes
+  `flatEyes`, and the flat eye bed changes the surface near a short snout (toony cat).
+- Leg 4's probes (git-ignored): client/tests/_leg4.test.ts (`OUT=file npx vitest run tests/_leg4.test.ts`:
+  lip smoothness, nose lead and lip line measures for the 24 defaults, lipPuff 1 and the mouth extremes;
+  `CMP=1 WHO=toony:cat,...` compares with and without the flat eye bed) and _leg4b.test.ts (lip line dump:
+  `OUT=file WHO=toony:otter PARAMS='{"lipWidth":1.6}'`).
 - The linter is oxlint (`npm run lint`; one file: `npx oxlint tests/x.test.ts`), not eslint.
 - patdiff's split total counts split events over both jaw variants; count extra pieces per group from the
   piece names (" · upper / lower / front / back ...") to see fur and foam apart.
