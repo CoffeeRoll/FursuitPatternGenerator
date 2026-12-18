@@ -1,0 +1,35 @@
+52 builds: 0 FAIL, 25 WARN
+WARN toony:cat muzzleLength=0: lip off-line dihedral max 179.96 deg
+WARN toony:cat muzzleTaper=0.3: lip off-line dihedral max 158.94 deg
+WARN toony:cat noseHeight=90: lip off-line dihedral max 96.2 deg
+WARN toony:cat philtrumLength=0: lip off-line dihedral max 38.19 deg
+WARN toony:cat philtrumLength=40: lip off-line dihedral max 176.18 deg
+WARN toony:cat lipCurve=0: lip off-line dihedral max 39.67 deg
+WARN toony:cat lipCurve=30: lip off-line dihedral max 63.67 deg
+WARN toony:cat lipPuff=1: lip off-line dihedral max 41.97 deg
+WARN realistic:rabbit muzzleTaper=0.3: lip off-line dihedral max 41 deg
+WARN realistic:rabbit noseHeight=90: lip off-line dihedral max 56.98 deg
+WARN realistic:rabbit philtrumLength=40: lip off-line dihedral max 38.78 deg
+WARN realistic:rabbit lipCurve=30: lip off-line dihedral max 42.84 deg
+WARN realistic:rabbit lipPuff=1: lip off-line dihedral max 52.01 deg
+WARN toony:rabbit muzzleLength=0: lip off-line dihedral max 179.21 deg
+WARN toony:rabbit muzzleTaper=0.3: lip off-line dihedral max 56.69 deg
+WARN toony:rabbit noseHeight=15: lip off-line dihedral max 35.99 deg
+WARN toony:rabbit noseHeight=90: lip off-line dihedral max 172.31 deg
+WARN toony:rabbit philtrumLength=40: lip off-line dihedral max 55.77 deg
+WARN toony:rabbit lipCurve=30: lip off-line dihedral max 37.18 deg
+WARN toony:rabbit lipPuff=1: lip off-line dihedral max 45.61 deg
+WARN toony:ferret muzzleLength=0: lip off-line dihedral max 179.95 deg
+WARN toony:ferret muzzleTaper=0.3: lip off-line dihedral max 43.32 deg
+WARN toony:ferret noseHeight=90: lip off-line dihedral max 43.92 deg
+WARN toony:ferret philtrumLength=40: lip off-line dihedral max 40.57 deg
+WARN toony:ferret lipCurve=30: lip off-line dihedral max 37.91 deg
+
+ms max = 148 (toony:cat muzzleLength=0)
+lead min = 2 (toony:cat muzzleLength=0)
+offMax max = 179.96 (toony:cat muzzleLength=0)
+offP99 max = 151.05 (toony:cat muzzleLength=0)
+tri min = 0.4 (toony:ferret muzzleTaper=0.3)
+tri max = 0.58 (realistic:rabbit muzzleTaper=0.3)
+tilt min = 33.1 (toony:ferret muzzleLength=0)
+tilt max = 46 (toony:cat noseHeight=90)

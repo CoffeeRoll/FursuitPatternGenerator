@@ -1,0 +1,17 @@
+18 builds: 2 FAIL, 5 WARN
+FAIL toony:cat muzzleTaper=0.3: the lip line crosses itself; lip off-line dihedral max 160.98 deg
+FAIL realistic:rabbit noseHeight=90: the lip line crosses itself
+WARN toony:cat muzzleLength=0: lip off-line dihedral max 179.97 deg
+WARN toony:cat noseHeight=90: lip off-line dihedral max 35.43 deg
+WARN toony:cat lipCurve=0: lip off-line dihedral max 39.67 deg
+WARN toony:cat lipCurve=30: lip off-line dihedral max 52.69 deg
+WARN realistic:rabbit muzzleTaper=0.3: lip off-line dihedral max 45.98 deg
+
+ms max = 128 (toony:cat (unchanged))
+lead min = 2 (toony:cat muzzleLength=0)
+offMax max = 179.97 (toony:cat muzzleLength=0)
+offP99 max = 149.98 (toony:cat muzzleLength=0)
+tri min = 0.48 (toony:cat noseHeight=90)
+tri max = 0.58 (realistic:rabbit muzzleTaper=0.3)
+tilt min = 34.8 (realistic:rabbit muzzleTaper=0.3)
+tilt max = 46 (toony:cat noseHeight=90)
