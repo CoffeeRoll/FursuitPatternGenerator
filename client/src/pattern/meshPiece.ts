@@ -98,7 +98,16 @@ export function constrainedTriangles(
 export function meshPolygon(
   surface: ParamSurface,
   poly: Polygon,
-  opts: { boundary?: number; interior?: number } = {},
+  opts: {
+    boundary?: number
+    interior?: number
+    /**
+     * A flat map of the region to choose the triangles in. Without one the parameters are scaled
+     * by their typical size, which suits a patch of ordinary proportions but not one that takes in
+     * a pole of the surface, where a whole edge of the parameter domain is a single point.
+     */
+    plane?: (u: number, v: number) => [number, number]
+  } = {},
 ): PieceMesh {
   const hb = opts.boundary ?? 4
   const hi = opts.interior ?? 8
@@ -203,7 +212,8 @@ export function meshPolygon(
   }
 
   // 4. Constrained Delaunay in a roughly isotropic space
-  const scaled = pts.map(([u, v]) => [u * SU, v * SV] as [number, number])
+  const plane = opts.plane
+  const scaled = plane ? pts.map(([u, v]) => plane(u, v)) : pts.map(([u, v]) => [u * SU, v * SV] as [number, number])
   const tris = constrainedTriangles(scaled, edges, (i, j, k) => {
     const cu = (pts[i][0] + pts[j][0] + pts[k][0]) / 3
     const cv = (pts[i][1] + pts[j][1] + pts[k][1]) / 3
