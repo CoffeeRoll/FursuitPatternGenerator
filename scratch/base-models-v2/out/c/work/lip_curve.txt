@@ -1,0 +1,47 @@
+/**
+ * Height of the upper lip line over (|x|, z), written to `out` as [y, dy/dx, dy/dz].
+ *
+ * Seen from the front the line is the :3: from the split under the nose (a narrow rounded peak
+ * on the centre line) each half drops to its lowest point at xLobe and rises again to yJoin at
+ * xJoin; further out it stays level. Seen from the side it runs from that level back to the
+ * mouth corner. The two are simply added, so the line is one smooth function of the position:
+ * the pads and the crease are built from the height above it, with no search for the nearest
+ * point of the line (which is what used to put folds and facets into the lip).
+ */
+function lipLineAt(L: LipShape, ax: number, z: number, out: Float64Array): void {
+  let y: number
+  let yx: number
+  if (ax < L.xLobe) {
+    const t = ax / L.xLobe
+    const m = 1 - t * t
+    const m3 = m * m * m
+    y = L.ySplit - L.drop * (1 - m3 * m)
+    yx = (-8 * L.drop * t * m3) / L.xLobe
+  } else if (ax < L.xJoin) {
+    const k = Math.PI / (L.xJoin - L.xLobe)
+    const t = k * (ax - L.xLobe)
+    y = L.ySplit - L.drop + 0.35 * L.drop * (1 - Math.cos(t))
+    yx = 0.35 * L.drop * k * Math.sin(t)
+  } else {
+    y = L.yJoin
+    yx = 0
+  }
+  const span = L.zJoin - L.zCorner
+  const t = clamp((z - L.zCorner) / span, 0, 1)
+  const dy = L.yCorner - L.yJoin
+  out[0] = y + dy * (1 - t * t * (3 - 2 * t))
+  out[1] = yx
+  out[2] = (-6 * dy * t * (1 - t)) / span
+}
+
+const LIP_TMP = new Float64Array(3)
+/** The pads start within this distance of the line (mm) and round out over LIP_RISE above it. */
+const LIP_SOFT = 1.5
+const LIP_RISE = 6
+/** The crease: how far its groove reaches above the line, and the lower lip's tuck below it (mm). */
+const LIP_CREASE = 3.5
+const LIP_TUCK = 10
+/** Share of the pads' height the philtrum's groove takes out on the centre line. */
+const LIP_PHILTRUM = 0.75
+/** The pads and the crease stop this far outside the nose's outline (as a share of its size). */
+const LIP_NOSE_CLEAR = 0.3

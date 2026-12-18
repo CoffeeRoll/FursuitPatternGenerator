@@ -1,0 +1,23 @@
+/** The upper lip: its line as a height over (|x|, z), and the pads and crease along it (see `lipDisp`). */
+interface LipShape {
+  /** The front curve seen from the front (see `lipLineAt`). */
+  ySplit: number
+  drop: number
+  xLobe: number
+  xJoin: number
+  yJoin: number
+  /** Along the side the line runs from the front curve's outer height (at zJoin) to the mouth corner. */
+  zCorner: number
+  zJoin: number
+  yCorner: number
+  /** The pads and the crease fade in from the mouth corner to here. */
+  zFade: number
+  /** How far the pads reach above the line along the side and in front. */
+  rSide: number
+  rFront: number
+  amp: number
+  crease: number
+  /** Half-width of the philtrum's groove between the two pads. */
+  wPhil: number
+  box: { x1: number; y0: number; y1: number; z0: number }
+}
