@@ -191,8 +191,10 @@ interface NoseSolid {
   Din: number
   /** The base bends back with the sides of the snout: c + q a^2. */
   q: number
-  /** Triangle weight of the outline (0 = ellipse, 1 = rounded triangle) and its width scale. */
+  /** The outline (see `noseOutlineShape`). */
   w: number
+  g: number
+  kb: number
   sa: number
   /** Fillet where the nose meets the snout, and a radius that holds the whole solid. */
   k: number
@@ -205,40 +207,46 @@ const NOSE_SAMPLES: [number, number][] = [
   [0.45, 0.3], [0.45, 0], [0.45, -0.3], [0.7, 0.4],
 ]
 
-/** Slope of the triangle's sides in the nose outline: they meet in a rounded apex at b = -H. */
-const NOSE_BETA = Math.pow(2, 0.25)
-
 /**
  * Squared gauge of the nose outline at (ea, eb) = (a / W, b / H): 1 on the outline, growing in
  * proportion to the square of the distance from the centre. An ellipse blended (by `w`) with a
- * rounded triangle: a flat top edge at eb = 1 and two sides running down to an apex at eb = -1.
+ * rounded shield: a flat top edge at eb = 1, two sides that would meet at eb = -g, and a short
+ * bottom edge at eb = -1 that blunts the apex (`kb`; none when the sides meet there).
  */
-export function noseGauge2(ea: number, eb: number, w: number): number {
+export function noseGauge2(ea: number, eb: number, w: number, g: number, kb: number): number {
   const re2 = ea * ea + eb * eb
   if (w <= 0) return re2
   const t = eb > 0 ? eb : 0
-  const sp = (ea * (1 + NOSE_BETA) - eb) / NOSE_BETA
-  const sm = (-ea * (1 + NOSE_BETA) - eb) / NOSE_BETA
+  const b = eb < 0 ? -kb * eb : 0
+  const sp = (ea * (1 + g) - eb) / g
+  const sm = (-ea * (1 + g) - eb) / g
   const s1 = sp > 0 ? sp : 0
   const s2 = sm > 0 ? sm : 0
-  const t2 = t * t
-  const a2 = s1 * s1
-  const b2 = s2 * s2
-  return (1 - w) * re2 + w * Math.sqrt(t2 * t2 + a2 * a2 + b2 * b2)
+  return (1 - w) * re2 + w * Math.sqrt(t * t * t * t + b * b * b * b + s1 * s1 * s1 * s1 + s2 * s2 * s2 * s2)
 }
 
-/** The nose outline for a `noseShape` value: triangle weight and the width scale that keeps the outline `noseWidth` wide. */
-export function noseOutlineShape(noseShape: number): { w: number; sa: number } {
+/**
+ * The nose outline for a `noseShape` value: 0 is an ellipse, toward 1 it turns into a shield
+ * and then a triangle with a flat top and a narrow rounded apex. `sa` scales the width so the
+ * outline stays `noseWidth` wide.
+ */
+export function noseOutlineShape(noseShape: number): { w: number; g: number; kb: number; sa: number } {
   const s = clamp(noseShape, 0, 1)
   const w = s * (2 - s)
+  // Where the sides would meet below the centre: at the bottom edge itself for a full triangle.
+  const g = lerp(1.45, NOSE_APEX, smoothstep(0.5, 1, s))
+  const kb = Math.pow(Math.max(0, 1 - 2 / (g * g * g * g)), 0.25)
   let sa = 0
   for (let i = 1; i < 96; i++) {
     const psi = (Math.PI * i) / 96
     const ea = Math.sin(psi)
-    sa = Math.max(sa, ea / Math.sqrt(noseGauge2(ea, Math.cos(psi), w)))
+    sa = Math.max(sa, ea / Math.sqrt(noseGauge2(ea, Math.cos(psi), w, g, kb)))
   }
-  return { w, sa }
+  return { w, g, kb, sa }
 }
+
+/** The sides of a full triangle meet in a rounded apex exactly at the bottom of the outline. */
+const NOSE_APEX = Math.pow(2, 0.25)
 
 type Field = (x: number, y: number, z: number) => number
 
@@ -862,7 +870,7 @@ export class HeadModel {
     const W = p.noseWidth / 2
     const H = p.noseHeight / 2
     const lift = 2 + 0.9 * p.noseProtrusion
-    const { w, sa } = noseOutlineShape(p.noseShape)
+    const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
     const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
     // A point inside the tip, about the centre of its top-front rounding.
     const y0 = this.ycTip + this.hm0 * lerp(1, this.taper, 0.45) - this.rTip
@@ -914,7 +922,7 @@ export class HeadModel {
       // The dome stands `lift` proud of the corner, and clear of the snout under it everywhere.
       let sag = 0
       for (const [fa, fb] of NOSE_SAMPLES) {
-        const rho2 = noseGauge2(fa * sa, fb, w)
+        const rho2 = noseGauge2(fa * sa, fb, w, g, kb)
         if (rho2 > 0.85) continue
         const a = fa * W
         sag = Math.max(sag, (surf(b0 + fb * H, a) - (c0 - q * a * a)) / Math.sqrt(1 - rho2))
@@ -937,7 +945,7 @@ export class HeadModel {
       if (need > 0 && need * need > H * H * sn * sn + D * D * cs * cs) D = Math.sqrt(need * need - H * H * sn * sn) / cs
       const Din = Math.max(D, 0.5 * Math.max(W, H))
       const k = clamp(0.2 * Math.min(W, H), 2.5, 5)
-      this.nose = { ey, ez, sn, cs, W, H, D, Din, q, w, sa, k, rb: h3(W, H, Math.max(D, Din + q * W * W)) }
+      this.nose = { ey, ez, sn, cs, W, H, D, Din, q, w, g, kb, sa, k, rb: h3(W, H, Math.max(D, Din + q * W * W)) }
       return ey + (sn * cs * (D * D - H * H)) / Math.sqrt(H * H * sn * sn + D * D * cs * cs)
     }
   }
@@ -954,19 +962,20 @@ export class HeadModel {
     const eb = b / n.H
     // Squared gauge of the outline and half its gradient (see `noseGauge2`).
     const t = eb > 0 ? eb : 0
-    const sp = (ea * (1 + NOSE_BETA) - eb) / NOSE_BETA
-    const sm = (-ea * (1 + NOSE_BETA) - eb) / NOSE_BETA
+    const bt = eb < 0 ? -n.kb * eb : 0
+    const sp = (ea * (1 + n.g) - eb) / n.g
+    const sm = (-ea * (1 + n.g) - eb) / n.g
     const s1 = sp > 0 ? sp : 0
     const s2 = sm > 0 ? sm : 0
-    const rt2 = Math.sqrt(t * t * t * t + s1 * s1 * s1 * s1 + s2 * s2 * s2 * s2)
+    const rt2 = Math.sqrt(t * t * t * t + bt * bt * bt * bt + s1 * s1 * s1 * s1 + s2 * s2 * s2 * s2)
     const rho2 = (1 - n.w) * (ea * ea + eb * eb) + n.w * rt2
     let ga = (1 - n.w) * ea
     let gb = (1 - n.w) * eb
     if (rt2 > 1e-12) {
       const s13 = s1 * s1 * s1
       const s23 = s2 * s2 * s2
-      ga += (n.w * (s13 - s23) * (1 + NOSE_BETA)) / (NOSE_BETA * rt2)
-      gb += (n.w * (t * t * t - (s13 + s23) / NOSE_BETA)) / rt2
+      ga += (n.w * (s13 - s23) * (1 + n.g)) / (n.g * rt2)
+      gb += (n.w * (t * t * t - n.kb * bt * bt * bt - (s13 + s23) / n.g)) / rt2
     }
     const dd = c > 0 ? n.D : n.Din
     const gc = c / (dd * dd)

@@ -167,7 +167,7 @@ export const PARAM_DEFS: ParamDef[] = [
   d('noseHeight', 'Height', 'nose', 15, 90, 38, 1, 'mm'),
   d('noseProtrusion', 'Protrusion', 'nose', 0, 35, 12, 1, 'mm'),
   d('noseShape', 'Round ↔ triangle', 'nose', 0, 1, 0.6, 0.01, undefined, '0 = round button, 1 = triangle with a flat top edge and a narrow bottom'),
-  d('noseTilt', 'Tilt', 'nose', 0, 60, 40, 1, 'deg', 'How far the nose leans back over the top-front edge of the snout: 0 faces straight ahead'),
+  d('noseTilt', 'Tilt', 'nose', 0, 60, 32, 1, 'deg', 'How far the nose leans back over the top-front edge of the snout: 0 faces straight ahead'),
 
   d('eyeSize', 'Size', 'eyes', 20, 150, 88, 1, 'mm', 'Eye width'),
   d('eyeAspect', 'Height / width', 'eyes', 0.3, 1.4, 0.88, 0.01),
