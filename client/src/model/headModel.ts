@@ -849,7 +849,6 @@ export class HeadModel {
     const zc = clamp(zm + p.mouthCornerOffset, zLow, zHigh)
     if (zc !== zm) at = side(zc)
     if (!at) return 0
-    ;(this as any).dbgDrop = [zEye, zc, at[0], at[1]]
     const fall = yTip - LIP_PHILTRUM - 0.3 * p.lipCurve - at[1]
     const frontNose = this.ycTip + 0.45 * this.hm0 * this.taper - 0.5 * p.noseHeight * (1 + 0.08 * p.noseShape)
     return Math.min(softplus(fall - LIP_FALL, 2), Math.max(0, yTip - frontNose) + LIP_DROP_PAST)
@@ -1126,7 +1125,7 @@ export class HeadModel {
       }
     }
     const { curve, ySide, fall } = laid
-    const { ySplit, yJoin, xJoin, xLobe } = curve
+    const { xJoin, xLobe } = curve
     let zEase = zMC + 1e-3
     const lineY = (x: number, z: number) => lipFrontY(curve, x) - fall * lipSweep(zMC, zEase, z)
 
