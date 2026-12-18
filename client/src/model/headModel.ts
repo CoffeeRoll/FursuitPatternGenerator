@@ -173,6 +173,81 @@ interface Ellipsoid {
   rz: number
 }
 
+/**
+ * The nose: a dome over a rounded-triangle outline, laid across the top-front corner of the
+ * snout. Local coordinates of a point q: a = |x|, b = (q - e) . t up the nose's face (toward the
+ * bridge), c = (q - e) . n out of it, with n = (0, sn, cs) and t = (0, cs, -sn).
+ */
+interface NoseSolid {
+  ey: number
+  ez: number
+  sn: number
+  cs: number
+  /** Half width and half height of the outline. */
+  W: number
+  H: number
+  /** Height of the dome above its base, and how deep the solid reaches below it. */
+  D: number
+  Din: number
+  /** The base bends back with the sides of the snout: c + q a^2. */
+  q: number
+  /** The outline (see `noseOutlineShape`). */
+  w: number
+  g: number
+  kb: number
+  sa: number
+  /** Fillet where the nose meets the snout, and a radius that holds the whole solid. */
+  k: number
+  rb: number
+}
+
+/** Where the dome of the nose is checked against the snout under it: (a / W, b / H). */
+const NOSE_SAMPLES: [number, number][] = [
+  [0, 0], [0, 0.3], [0, 0.6], [0, -0.3], [0, -0.6],
+  [0.45, 0.3], [0.45, 0], [0.45, -0.3], [0.7, 0.4],
+]
+
+/**
+ * Squared gauge of the nose outline at (ea, eb) = (a / W, b / H): 1 on the outline, growing in
+ * proportion to the square of the distance from the centre. An ellipse blended (by `w`) with a
+ * rounded shield: a flat top edge at eb = 1, two sides that would meet at eb = -g, and a short
+ * bottom edge at eb = -1 that blunts the apex (`kb`; none when the sides meet there).
+ */
+export function noseGauge2(ea: number, eb: number, w: number, g: number, kb: number): number {
+  const re2 = ea * ea + eb * eb
+  if (w <= 0) return re2
+  const t = eb > 0 ? eb : 0
+  const b = eb < 0 ? -kb * eb : 0
+  const sp = (ea * (1 + g) - eb) / g
+  const sm = (-ea * (1 + g) - eb) / g
+  const s1 = sp > 0 ? sp : 0
+  const s2 = sm > 0 ? sm : 0
+  return (1 - w) * re2 + w * Math.sqrt(t * t * t * t + b * b * b * b + s1 * s1 * s1 * s1 + s2 * s2 * s2 * s2)
+}
+
+/**
+ * The nose outline for a `noseShape` value: 0 is an ellipse, toward 1 it turns into a shield
+ * and then a triangle with a flat top and a narrow rounded apex. `sa` scales the width so the
+ * outline stays `noseWidth` wide.
+ */
+export function noseOutlineShape(noseShape: number): { w: number; g: number; kb: number; sa: number } {
+  const s = clamp(noseShape, 0, 1)
+  const w = s * (2 - s)
+  // Where the sides would meet below the centre: at the bottom edge itself for a full triangle.
+  const g = lerp(1.45, NOSE_APEX, smoothstep(0.5, 1, s))
+  const kb = Math.pow(Math.max(0, 1 - 2 / (g * g * g * g)), 0.25)
+  let sa = 0
+  for (let i = 1; i < 96; i++) {
+    const psi = (Math.PI * i) / 96
+    const ea = Math.sin(psi)
+    sa = Math.max(sa, ea / Math.sqrt(noseGauge2(ea, Math.cos(psi), w, g, kb)))
+  }
+  return { w, g, kb, sa }
+}
+
+/** The sides of a full triangle meet in a rounded apex exactly at the bottom of the outline. */
+const NOSE_APEX = Math.pow(2, 0.25)
+
 type Field = (x: number, y: number, z: number) => number
 
 /** Gap (mm) the wearer's head rests at from the inside of the foam, above and behind. */
@@ -271,8 +346,10 @@ export class HeadModel {
   private kCheek = 0
   private tuft: Ellipsoid | null = null
   private kTuft = 0
-  private nose: Ellipsoid | null = null
-  private noseTri = 0
+  private nose: NoseSolid | null = null
+  /** The front of the snout leans back below the nose: slope and the height where it starts. */
+  private readonly rake: number
+  private readonly yRake: number
   private bed: EyeBed | null = null
   private bumps: Bump[] = []
 
@@ -325,24 +402,34 @@ export class HeadModel {
     const cranOnly: Field = (x, y, z) => this.cran(x, y, z)
     this.zFace = this.marchZ(cranOnly, 0, this.ycm, this.C + 50, -1) ?? 0.7 * this.C
     const tipCenter = this.ycm + this.slope * p.muzzleLength
-    this.noseY = tipCenter + this.hm0 * this.taper * 0.45
-    const zCranAtNose = this.marchZ(cranOnly, 0, this.noseY, this.C + 50, -1) ?? this.zFace
+    // The snout keeps the length it had when the nose sat on its front: the tip stays clear of
+    // the skull at that height.
+    const yNoseRef = tipCenter + this.hm0 * this.taper * 0.45
+    const zCranAtNose = this.marchZ(cranOnly, 0, yNoseRef, this.C + 50, -1) ?? this.zFace
     this.zTip0 = Math.max(this.zFace + p.muzzleLength, zCranAtNose + 14 + p.noseProtrusion * 0.3)
     this.muzLen = Math.max(1, this.zTip0 - this.zFace)
     this.ycTip = this.ycm + this.slope * this.muzLen
     this.zM0 = this.zFace - 0.55 * this.C
     this.recede = p.chinRecede * 1.25
+    const tipHalf = Math.min(this.wm0, this.hm0) * this.taper
+    this.rTip = clamp(lerp(6, 0.95 * tipHalf, p.muzzleTipRound), 3, Math.max(3, 0.8 * this.muzLen + 6))
     {
-      // The front of the snout stays upright down past the upper lip (the nose, the philtrum
-      // and the lip's curves); the lower lip and chin are below that, receding, so the lower jaw
+      // The tip of the snout in profile: the nose caps the top-front corner; below it the front
+      // leans back a little past the upper lip (the philtrum and the lip's curves), so the lip
+      // stays behind the nose; the lower lip and chin are below that, receding, and the lower jaw
       // reaches down far enough near the tip to leave room for them.
-      const lipLow = this.noseY - (p.noseHeight / 2) * (1 + 0.08 * p.noseShape) - p.philtrumLength - p.lipCurve
+      const tau = p.noseTilt * DEG
+      const yTopTip = this.ycTip + this.hm0 * lerp(1, this.taper, 0.45)
+      // About where the nose ends on the front (its top end is on the bridge, or on the
+      // rounding of the tip when the nose faces forward).
+      const noseLow = yTopTip - this.rTip * Math.max(0, 1 - Math.sin(tau + 25 * DEG)) - p.noseHeight * Math.cos(tau)
+      const lipLow = noseLow - p.philtrumLength - p.lipCurve
       this.hhChin = clamp(this.ycTip - (lipLow - 0.4 * p.noseHeight), 0, 1.1 * this.hm0)
       const hhB = Math.max(this.hm0 * this.taper, this.hhChin)
       this.yRecede = Math.min(this.ycTip, Math.max(lipLow, this.ycTip - 0.8 * hhB))
+      this.rake = Math.min(0.22, 0.4 * this.recede)
+      this.yRake = noseLow
     }
-    const tipHalf = Math.min(this.wm0, this.hm0) * this.taper
-    this.rTip = clamp(lerp(6, 0.95 * tipHalf, p.muzzleTipRound), 3, Math.max(3, 0.8 * this.muzLen + 6))
 
     // ----- Cheeks, tufts and nose: placed on the cranium + muzzle -----
     const baseField: Field = (x, y, z) => smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
@@ -373,15 +460,7 @@ export class HeadModel {
       }
     }
     this.cheekCenter = cheekBase
-    {
-      const W = p.noseWidth / 2
-      const H = p.noseHeight / 2
-      const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
-      const zn = this.marchZ(muzOnly, 0, this.noseY, this.zTip0 + 60, -1) ?? this.zTip0
-      const rz = Math.max(W, H) * 0.75 + 4
-      this.nose = { cx: 0, cy: this.noseY, cz: zn - rz + 2 + p.noseProtrusion * 0.9, rx: W * 1.05, ry: H * 1.05, rz }
-      this.noseTri = p.noseShape
-    }
+    this.noseY = this.placeNose()
 
     // ----- Whisker pads and forehead dome -----
     const preEye: Field = (x, y, z) => this.volume(x, y, z)
@@ -501,7 +580,7 @@ export class HeadModel {
     const H = p.noseHeight / 2
     const zMC = this.zMouthCorner
     const tMo = THETA_MOUTH
-    const yNose = this.noseY - H * (1 + 0.08 * p.noseShape)
+    const yNose = this.hull(this.noseEdgeZ(Math.PI), Math.PI)[1]
     // Room below the nose: down to the chin under the front half of the snout.
     let yFloor = Infinity
     for (let k = 0; k <= 24; k++) yFloor = Math.min(yFloor, this.point(lerp(this.zFront - 1, lerp(zMC, this.zFront, 0.5), k / 24), Math.PI)[1])
@@ -772,17 +851,179 @@ export class HeadModel {
     }
     // Front face, sloping back below the nose for the chin.
     const rc = this.recede
-    const dF = (z - this.zTip0 + rc * softplus(this.yRecede - y, 8)) / Math.sqrt(1 + rc * rc)
+    const rk = this.rake
+    const dF = (z - this.zTip0 + rk * softplus(this.yRake - y, 6) + (rc - rk) * softplus(this.yRecede - y, 8)) / Math.sqrt(1 + rc * rc)
     d = roundMax(d, dF, this.rTip)
     d = roundMax(d, this.zM0 - z, 0.4 * this.C)
     return d
   }
 
+  /**
+   * The nose: a dome with a rounded-triangle outline that caps the top-front corner of the snout.
+   * Its base faces `noseTilt` above straight ahead and lies across the corner like a chord, the
+   * top end on the bridge and the bottom end on the front of the snout, so the dome takes the
+   * corner's place and the nose shows from the front and from above. Returns the height of the
+   * nose's own frontmost point.
+   */
+  private placeNose(): number {
+    const p = this.p
+    const W = p.noseWidth / 2
+    const H = p.noseHeight / 2
+    const lift = 2 + 0.9 * p.noseProtrusion
+    const { w, g, kb, sa } = noseOutlineShape(p.noseShape)
+    const muzOnly: Field = (x, y, z) => this.muz(x, y, z)
+    // A point inside the tip, about the centre of its top-front rounding.
+    const y0 = this.ycTip + this.hm0 * lerp(1, this.taper, 0.45) - this.rTip
+    const z0 = this.zTip0 - this.rTip
+    const far = 300
+    let tau = p.noseTilt * DEG
+    for (let pass = 0; ; pass++) {
+      const sn = Math.sin(tau)
+      const cs = Math.cos(tau)
+      // Height of the bare snout seen along the way the nose faces: b up the nose's face, a to the side.
+      const surf = (b: number, a = 0): number => {
+        const t = this.march(muzOnly, a, y0 + b * cs + far * sn, z0 - b * sn + far * cs, 0, -sn, -cs, 2 * far)
+        return t === null ? -far : far - t
+      }
+      // The corner: where the snout reaches furthest that way.
+      const span = 2 * H + this.rTip + 30
+      let bA = 0
+      let cA = -Infinity
+      for (let i = 0; i <= 24; i++) {
+        const b = lerp(-span, span, i / 24)
+        const c = surf(b)
+        if (c > cA) {
+          cA = c
+          bA = b
+        }
+      }
+      for (let k = 0, step = span / 12; k < 8; k++) {
+        step /= 2
+        for (const b of [bA - step, bA + step]) {
+          const c = surf(b)
+          if (c > cA) {
+            cA = c
+            bA = b
+          }
+        }
+      }
+      // The chord: both ends of the nose on the snout (where a flat front leaves a choice, the highest).
+      let lo = bA - H
+      let hi = bA + H
+      for (let k = 0; k < 18; k++) {
+        const mid = (lo + hi) / 2
+        if (surf(mid + H) - surf(mid - H) >= -1e-3) lo = mid
+        else hi = mid
+      }
+      const b0 = lo
+      const c0 = Math.min(surf(b0 + H), surf(b0 - H))
+      // The base bends back with the sides of the snout, so the rim lies on it at the nose's widest too.
+      const q = clamp((c0 - surf(b0 + 0.35 * w * H, W)) / (W * W), 0, 0.5 / W)
+      // The dome stands `lift` proud of the corner, and clear of the snout under it everywhere.
+      let sag = 0
+      for (const [fa, fb] of NOSE_SAMPLES) {
+        const rho2 = noseGauge2(fa * sa, fb, w, g, kb)
+        if (rho2 > 0.85) continue
+        const a = fa * W
+        sag = Math.max(sag, (surf(b0 + fb * H, a) - (c0 - q * a * a)) / Math.sqrt(1 - rho2))
+      }
+      let D = sag + lift
+      // The nose's own frontmost point has to be well inside its outline (the outline goes round
+      // the front of the head): a low nose cannot lean far back, so it faces forward more.
+      const tanMax = (1.04 * D) / H
+      if (Math.tan(tau) > tanMax + 1e-6) {
+        if (pass < 3) {
+          tau = Math.atan(tanMax)
+          continue
+        }
+        D = (H * Math.tan(tau)) / 1.04
+      }
+      const ey = y0 + b0 * cs + c0 * sn
+      const ez = z0 - b0 * sn + c0 * cs
+      // ... and ahead of the bare snout.
+      const need = this.zTip0 + 2 - ez
+      if (need > 0 && need * need > H * H * sn * sn + D * D * cs * cs) D = Math.sqrt(need * need - H * H * sn * sn) / cs
+      const Din = Math.max(D, 0.5 * Math.max(W, H))
+      const k = clamp(0.2 * Math.min(W, H), 2.5, 5)
+      this.nose = { ey, ez, sn, cs, W, H, D, Din, q, w, g, kb, sa, k, rb: h3(W, H, Math.max(D, Din + q * W * W)) }
+      return ey + (sn * cs * (D * D - H * H)) / Math.sqrt(H * H * sn * sn + D * D * cs * cs)
+    }
+  }
+
+  /** Approximate signed distance to the nose solid. */
   private noseField(x: number, y: number, z: number): number {
     const n = this.nose!
-    const yn = clamp((y - n.cy) / n.ry, -1, 1)
-    const wx = 1 + this.noseTri * 0.38 * yn
-    return ellipsoid(x / wx, y - n.cy, z - n.cz, n.rx, n.ry, n.rz)
+    const dy = y - n.ey
+    const dz = z - n.ez
+    const a = Math.abs(x)
+    const b = dy * n.cs - dz * n.sn
+    const c = dy * n.sn + dz * n.cs + n.q * a * a
+    const ea = (a * n.sa) / n.W
+    const eb = b / n.H
+    // Squared gauge of the outline and half its gradient (see `noseGauge2`).
+    const t = eb > 0 ? eb : 0
+    const bt = eb < 0 ? -n.kb * eb : 0
+    const sp = (ea * (1 + n.g) - eb) / n.g
+    const sm = (-ea * (1 + n.g) - eb) / n.g
+    const s1 = sp > 0 ? sp : 0
+    const s2 = sm > 0 ? sm : 0
+    const rt2 = Math.sqrt(t * t * t * t + bt * bt * bt * bt + s1 * s1 * s1 * s1 + s2 * s2 * s2 * s2)
+    const rho2 = (1 - n.w) * (ea * ea + eb * eb) + n.w * rt2
+    let ga = (1 - n.w) * ea
+    let gb = (1 - n.w) * eb
+    if (rt2 > 1e-12) {
+      const s13 = s1 * s1 * s1
+      const s23 = s2 * s2 * s2
+      ga += (n.w * (s13 - s23) * (1 + n.g)) / (n.g * rt2)
+      gb += (n.w * (t * t * t - n.kb * bt * bt * bt - (s13 + s23) / n.g)) / rt2
+    }
+    const dd = c > 0 ? n.D : n.Din
+    const gc = c / (dd * dd)
+    const k0 = Math.sqrt(rho2 + c * gc)
+    const k1 = h3((ga * n.sa) / n.W + gc * 2 * n.q * a, gb / n.H, gc)
+    if (k1 < 1e-12) return -Math.min(n.W, n.H, dd)
+    return (k0 * (k0 - 1)) / k1
+  }
+
+  /** The head without its nose. */
+  private bare(x: number, y: number, z: number): number {
+    let d = smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
+    const ax = Math.abs(x)
+    const c = this.cheek
+    if (c) d = smin(d, ellipsoid(ax - c.cx, y - c.cy, z - c.cz, c.rx, c.ry, c.rz), this.kCheek)
+    const t = this.tuft
+    if (t) d = smin(d, ellipsoid(ax - t.cx, y - t.cy, z - t.cz, t.rx, t.ry, t.rz), this.kTuft)
+    return d
+  }
+
+  /**
+   * Where the nose ends along the meridian `theta`: going back from the front pole, the z of the
+   * first point of the surface that belongs to the snout rather than the nose (where the two
+   * meet in a crease). The nose region is drawn through these points, so it matches the bulge.
+   */
+  noseEdgeZ(theta: number): number {
+    const n = this.nose
+    const zCap = this.zFront - 0.5
+    if (!n) return zCap
+    const own = (z: number) => {
+      const q = this.hull(z, theta)
+      return this.noseField(q[0], q[1], q[2]) - this.bare(q[0], q[1], q[2])
+    }
+    let zIn = this.zFront - 0.05
+    if (own(zIn) >= 0) return zCap
+    const zMin = this.zFront - (2 * (n.W + n.H) + n.D + 20)
+    let zOut = zIn
+    while (zOut > zMin) {
+      zOut -= 0.75
+      if (own(zOut) >= 0) break
+      zIn = zOut
+    }
+    for (let k = 0; k < 14; k++) {
+      const zm = (zIn + zOut) / 2
+      if (own(zm) >= 0) zOut = zm
+      else zIn = zm
+    }
+    return Math.min(zCap, (zIn + zOut) / 2)
   }
 
   /** Fillet between skull and muzzle: generous at the stop and cheeks, none toward the nose. */
@@ -792,13 +1033,15 @@ export class HeadModel {
   }
 
   private volume(x: number, y: number, z: number): number {
-    let d = smin(this.cran(x, y, z), this.muz(x, y, z), this.stopBlend(z))
-    const ax = Math.abs(x)
-    const c = this.cheek
-    if (c) d = smin(d, ellipsoid(ax - c.cx, y - c.cy, z - c.cz, c.rx, c.ry, c.rz), this.kCheek)
-    const t = this.tuft
-    if (t) d = smin(d, ellipsoid(ax - t.cx, y - t.cy, z - t.cz, t.rx, t.ry, t.rz), this.kTuft)
-    if (this.nose) d = smin(d, this.noseField(x, y, z), 10)
+    let d = this.bare(x, y, z)
+    const n = this.nose
+    if (n) {
+      // Far from the nose it cannot be the nearer solid.
+      const dy = y - n.ey
+      const dz = z - n.ez
+      const reach = n.rb + 2 * Math.max(d, 0) + 30
+      if (x * x + dy * dy + dz * dz < reach * reach) d = smin(d, this.noseField(x, y, z), n.k)
+    }
     return d
   }
 

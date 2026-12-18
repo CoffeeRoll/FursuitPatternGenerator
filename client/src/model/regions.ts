@@ -255,19 +255,12 @@ export function buildEyeRing(model: HeadModel): Ring {
 }
 
 export function buildNose(model: HeadModel): MultiPolygon {
-  const p = model.p
-  const W = p.noseWidth / 2
-  const H = p.noseHeight / 2
-  const s = p.noseShape
+  // The outline is where the nose's bulge meets the snout, meridian by meridian around the front pole.
   const pts: [number, number][] = []
-  const n = 48
+  const n = 64
   for (let i = 0; i <= n; i++) {
-    const phi = (Math.PI * i) / n
-    const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
-    const y = model.noseY + H * Math.cos(phi) - H * 0.08 * s
-    const loc = i === 0 ? { theta: 0, z: model.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: model.frontLocate(0.01, y).z } : model.frontLocate(x, y)
-    const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
-    pts.push([theta, model.vOfZ(loc.z)])
+    const theta = (Math.PI * i) / n
+    pts.push([theta, Math.max(1e-4, model.vOfZ(model.noseEdgeZ(theta)))])
   }
   pts.sort((a, b) => a[0] - b[0])
   // Make theta strictly increasing.
