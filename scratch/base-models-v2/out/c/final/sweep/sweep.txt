@@ -85,7 +85,7 @@ WARN realistic:bear muzzleTipRound=0: lip off-line dihedral max 42.61 deg
 WARN realistic:bear noseHeight=90: lip off-line dihedral max 47.77 deg
 WARN realistic:bear philtrumLength=0: lip off-line dihedral max 37.2 deg
 
-ms max = 126 (toony:cat muzzleVertical=30)
+ms max = 161 (toony:cat noseProtrusion=35)
 lead min = -1 (toony:cat muzzleLength=0)
 offMax max = 180 (realistic:rabbit muzzleVertical=30)
 offP99 max = 155.7 (toony:base muzzleVertical=-110)

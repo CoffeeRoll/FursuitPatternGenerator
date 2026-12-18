@@ -1,0 +1,63 @@
+toony:rabbit {}
+    jc=-9.0 lobe-corner=-18.2 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=30/53/50 zStop=138.5
+    foam:L.jaw 0.042 | foam:M.side 0.219 | foam:M.top 0.189 | fur:L.jaw 0.034 | fur:M.side 0.133 | fur:M.top 0.000
+toony:rabbit {"__x":{"oldDrop":1}}
+    jc=-9.1 lobe-corner=-18.7 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=29/52/49 zStop=137.0
+    foam:L.jaw 0.051 | foam:M.side 0.238 | foam:M.top 0.242 | fur:L.jaw 0.032 | fur:M.side 0.122 | fur:M.top 0.000
+toony:rabbit {"__x":{"rMin":5}}
+    jc=-9.0 lobe-corner=-18.2 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=30/53/50 zStop=138.5
+    foam:L.jaw 0.042 | foam:M.side 0.219 | foam:M.top 0.189 | fur:L.jaw 0.034 | fur:M.side 0.133 | fur:M.top 0.000
+toony:rabbit {"__x":{"rMin":7}}
+    jc=-9.0 lobe-corner=-18.2 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=30/53/50 zStop=138.5
+    foam:L.jaw 0.042 | foam:M.side 0.219 | foam:M.top 0.189 | fur:L.jaw 0.034 | fur:M.side 0.133 | fur:M.top 0.000
+toony:rabbit {"__x":{"easeCap":2.5}}
+    jc=-9.0 lobe-corner=-18.2 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=30/53/50 zStop=138.5
+    foam:L.jaw 0.042 | foam:M.side 0.219 | foam:M.top 0.189 | fur:L.jaw 0.034 | fur:M.side 0.133 | fur:M.top 0.000
+toony:rabbit {"__x":{"easeCap":1.5}}
+    jc=-9.0 lobe-corner=-18.2 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=30/53/50 zStop=138.5
+    foam:L.jaw 0.042 | foam:M.side 0.219 | foam:M.top 0.189 | fur:L.jaw 0.034 | fur:M.side 0.133 | fur:M.top 0.000
+toony:rabbit {"__x":{"rMin":6,"easeCap":2}}
+    jc=-9.0 lobe-corner=-18.2 amp=2.50 tuck=1.20 phil=1.50 rFront=27.5 fs/lobe/low=30/53/50 zStop=138.5
+    foam:L.jaw 0.042 | foam:M.side 0.219 | foam:M.top 0.189 | fur:L.jaw 0.034 | fur:M.side 0.133 | fur:M.top 0.000
+realistic:cat {}
+    jc=2.3 lobe-corner=-0.1 amp=2.50 tuck=1.20 phil=1.50 rFront=26.8 fs/lobe/low=22/48/48 zStop=139.1
+    foam:L.jaw 0.010 | foam:M.side 0.137 | foam:M.top 0.174 | fur:L.jaw 0.007 | fur:M.side 0.100 | fur:M.top 0.003
+realistic:cat {"__x":{"oldDrop":1}}
+    jc=2.4 lobe-corner=-0.1 amp=2.50 tuck=1.20 phil=1.50 rFront=26.6 fs/lobe/low=22/48/48 zStop=139.3
+    foam:L.jaw 0.011 | foam:M.side 0.140 | foam:M.top 0.089 | fur:L.jaw 0.007 | fur:M.side 0.014 | fur:M.top 0.002
+realistic:cat {"__x":{"rMin":5}}
+    jc=2.3 lobe-corner=-0.1 amp=2.50 tuck=1.20 phil=1.50 rFront=26.8 fs/lobe/low=22/48/48 zStop=139.1
+    foam:L.jaw 0.010 | foam:M.side 0.137 | foam:M.top 0.174 | fur:L.jaw 0.007 | fur:M.side 0.100 | fur:M.top 0.003
+realistic:cat {"__x":{"rMin":7}}
+    jc=2.3 lobe-corner=-0.1 amp=2.50 tuck=1.20 phil=1.50 rFront=26.8 fs/lobe/low=22/48/48 zStop=139.1
+    foam:L.jaw 0.010 | foam:M.side 0.137 | foam:M.top 0.174 | fur:L.jaw 0.007 | fur:M.side 0.100 | fur:M.top 0.003
+realistic:cat {"__x":{"easeCap":2.5}}
+    jc=2.3 lobe-corner=-0.1 amp=2.50 tuck=1.20 phil=1.50 rFront=26.8 fs/lobe/low=22/48/48 zStop=139.1
+    foam:L.jaw 0.010 | foam:M.side 0.137 | foam:M.top 0.174 | fur:L.jaw 0.007 | fur:M.side 0.100 | fur:M.top 0.003
+realistic:cat {"__x":{"easeCap":1.5}}
+    jc=2.3 lobe-corner=-0.1 amp=2.50 tuck=1.20 phil=1.50 rFront=26.8 fs/lobe/low=22/48/48 zStop=139.1
+    foam:L.jaw 0.010 | foam:M.side 0.137 | foam:M.top 0.174 | fur:L.jaw 0.007 | fur:M.side 0.100 | fur:M.top 0.003
+realistic:cat {"__x":{"rMin":6,"easeCap":2}}
+    jc=2.3 lobe-corner=-0.1 amp=2.50 tuck=1.20 phil=1.50 rFront=26.8 fs/lobe/low=22/48/48 zStop=139.1
+    foam:L.jaw 0.010 | foam:M.side 0.137 | foam:M.top 0.174 | fur:L.jaw 0.007 | fur:M.side 0.100 | fur:M.top 0.003
+realistic:rabbit {}
+    jc=5.6 lobe-corner=-0.8 amp=2.42 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=28/51/51 zStop=144.4
+    foam:L.jaw 0.015 | foam:M.side 0.082 | foam:M.top 0.560 | fur:L.jaw 0.014 | fur:M.side 0.068 | fur:M.top 0.000
+realistic:rabbit {"__x":{"oldDrop":1}}
+    jc=5.1 lobe-corner=-0.8 amp=2.32 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=27/50/50 zStop=144.2
+    foam:L.jaw 0.015 | foam:M.side 0.097 | foam:M.top 0.401 | fur:L.jaw 0.020 | fur:M.side 0.064 | fur:M.top 0.000
+realistic:rabbit {"__x":{"rMin":5}}
+    jc=5.6 lobe-corner=-0.8 amp=2.42 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=28/51/51 zStop=144.4
+    foam:L.jaw 0.015 | foam:M.side 0.082 | foam:M.top 0.560 | fur:L.jaw 0.014 | fur:M.side 0.068 | fur:M.top 0.000
+realistic:rabbit {"__x":{"rMin":7}}
+    jc=5.6 lobe-corner=-0.8 amp=2.42 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=28/51/51 zStop=144.4
+    foam:L.jaw 0.015 | foam:M.side 0.082 | foam:M.top 0.560 | fur:L.jaw 0.014 | fur:M.side 0.068 | fur:M.top 0.000
+realistic:rabbit {"__x":{"easeCap":2.5}}
+    jc=5.6 lobe-corner=-0.8 amp=2.42 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=28/51/51 zStop=144.4
+    foam:L.jaw 0.015 | foam:M.side 0.082 | foam:M.top 0.560 | fur:L.jaw 0.014 | fur:M.side 0.068 | fur:M.top 0.000
+realistic:rabbit {"__x":{"easeCap":1.5}}
+    jc=5.6 lobe-corner=-0.8 amp=2.50 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=28/51/51 zStop=144.4
+    foam:L.jaw 0.014 | foam:M.side 0.081 | foam:M.top 0.126 | fur:L.jaw 0.014 | fur:M.side 0.063 | fur:M.top 0.000
+realistic:rabbit {"__x":{"rMin":6,"easeCap":2}}
+    jc=5.6 lobe-corner=-0.8 amp=2.42 tuck=1.20 phil=1.50 rFront=27.0 fs/lobe/low=28/51/51 zStop=144.4
+    foam:L.jaw 0.015 | foam:M.side 0.082 | foam:M.top 0.560 | fur:L.jaw 0.014 | fur:M.side 0.068 | fur:M.top 0.000

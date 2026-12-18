@@ -1,0 +1,10 @@
+realistic:ferret outline n 57 halfW 9.74 halfH 13.60 zFront 220.03
+  1 across 0.66 up 14.48 th 0.030 z 206.38 turn -2.10 seg 0.66
+  2 across 1.32 up 14.44 th 0.059 z 206.40 turn -2.05 seg 0.66
+  3 across 1.98 up 14.38 th 0.089 z 206.41 turn -1.98 seg 0.66
+  45 across 4.44 up -7.24 th 1.906 z 219.89 turn 1.13 seg 0.66
+  51 across 2.46 up -10.67 th 2.768 z 219.52 turn -2.34 seg 0.66
+  52 across 2.07 up -11.21 th 2.845 z 219.41 turn -3.59 seg 0.66
+  53 across 1.65 up -11.72 th 2.916 z 219.30 turn -6.06 seg 0.66
+  54 across 1.19 up -12.19 th 2.987 z 219.19 turn -10.88 seg 0.66
+  55 across 0.64 up -12.56 th 3.061 z 219.09 turn -20.28 seg 0.66

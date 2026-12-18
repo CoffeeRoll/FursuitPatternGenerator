@@ -1,0 +1,6 @@
+toony:ferret edges 14346 frontStart 56 [14.6 -71.1 186.2] lobe 57 [14.0 -71.1 187.5] end [0.0 -62.5 199.7] corner [68.6 -42.1 137.1]
+  33.1 deg kind 2 cell i 56 j 54 at -37.0 -39.1 153.6 u -79.2 v 0.1709 toLine 15.2
+  33.1 deg kind 2 cell i 143 j 54 at 36.7 -38.0 153.6 u 77.4 v 0.1709 toLine 16.3
+realistic:rabbit edges 14850 frontStart 28 [47.1 -54.4 169.2] lobe 51 [19.5 -56.4 166.1] end [0.0 -48.4 169.3] corner [71.5 -55.1 151.2]
+  9.1 deg kind 1 cell i 26 j 18 at -20.4 -39.0 172.0 u -133.2 v 0.0569 toLine 18.3
+  8.4 deg kind 1 cell i 32 j 14 at -18.6 -33.6 172.7 u -122.4 v 0.0442 toLine 23.0

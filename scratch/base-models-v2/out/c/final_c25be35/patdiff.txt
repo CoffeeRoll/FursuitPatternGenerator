@@ -1,0 +1,391 @@
+toony:base
+  auto-split pieces 1 -> 2  (more: worse)
+  worst stretch [foam] 0.125 -> 0.090
+  worst stretch [fur] 0.092 -> 0.109
+  + piece: Cheek · lower (area 15449, max stretch 0.04)
+  + piece: Cheek · upper (area 17008, max stretch 0.029)
+  + piece: Muzzle side · lower (area 2949, max stretch 0.084)
+  + piece: Muzzle side · upper (area 3155, max stretch 0.057)
+  - piece: Cheek · back
+  - piece: Cheek · front
+toony:base+jaw
+  auto-split pieces 1 -> 2  (more: worse)
+  worst stretch [foam] 0.125 -> 0.090
+  worst stretch [fur] 0.092 -> 0.109
+  + piece: Cheek · lower (area 15449, max stretch 0.04)
+  + piece: Cheek · upper (area 17008, max stretch 0.029)
+  + piece: Muzzle side · lower (area 2949, max stretch 0.084)
+  + piece: Muzzle side · upper (area 3155, max stretch 0.057)
+  - piece: Cheek · back
+  - piece: Cheek · front
+toony:bear
+  pieces 24 -> 26
+  auto-split pieces 2 -> 4  (more: worse)
+  + piece: Cheek · lower (area 18720, max stretch 0.059)
+  + piece: Cheek · upper (area 17995, max stretch 0.039)
+  + piece: Muzzle side · Tan muzzle · lower (area 1695, max stretch 0.052)
+  + piece: Muzzle side · Tan muzzle · upper (area 3256, max stretch 0.056)
+  + piece: Muzzle side · back (area 2577, max stretch 0.061)
+  + piece: Muzzle side · front (area 2514, max stretch 0.068)
+  - piece: Muzzle side
+  - piece: Muzzle side · Tan muzzle
+toony:bear+jaw
+  pieces 27 -> 29
+  auto-split pieces 2 -> 4  (more: worse)
+  + piece: Cheek · lower (area 18720, max stretch 0.059)
+  + piece: Cheek · upper (area 17995, max stretch 0.039)
+  + piece: Muzzle side · Tan muzzle · lower (area 1695, max stretch 0.052)
+  + piece: Muzzle side · Tan muzzle · upper (area 3256, max stretch 0.056)
+  + piece: Muzzle side · back (area 2577, max stretch 0.061)
+  + piece: Muzzle side · front (area 2514, max stretch 0.068)
+  - piece: Muzzle side
+  - piece: Muzzle side · Tan muzzle
+toony:cat
+  pieces 30 -> 27
+  auto-split pieces 6 -> 3  (fewer: better)
+  + piece: Lower jaw (area 2716, max stretch 0.102)
+  + piece: Muzzle side · White muzzle · lower (area 1731, max stretch 0.065)
+  + piece: Muzzle side · White muzzle · upper (area 1344, max stretch 0.031)
+  + piece: Muzzle side · back (area 1290, max stretch 0.147)
+  + piece: Muzzle side · front lower (area 725, max stretch 0.085)
+  + piece: Muzzle side · front upper (area 1009, max stretch 0.034)
+  - piece: Lower jaw · back
+  - piece: Lower jaw · front back
+  - piece: Lower jaw · front front
+  - piece: Muzzle side · White muzzle · back
+  - piece: Muzzle side · White muzzle · front lower
+  - piece: Muzzle side · White muzzle · front upper
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper lower
+  - piece: Muzzle side · upper upper
+  Muzzle top: max stretch 0.022 -> 0.120
+toony:cat+jaw
+  pieces 33 -> 30
+  auto-split pieces 6 -> 3  (fewer: better)
+  + piece: Lower jaw (area 2716, max stretch 0.102)
+  + piece: Muzzle side · White muzzle · lower (area 1731, max stretch 0.065)
+  + piece: Muzzle side · White muzzle · upper (area 1344, max stretch 0.031)
+  + piece: Muzzle side · back (area 1290, max stretch 0.147)
+  + piece: Muzzle side · front lower (area 725, max stretch 0.085)
+  + piece: Muzzle side · front upper (area 1009, max stretch 0.034)
+  - piece: Lower jaw · back
+  - piece: Lower jaw · front back
+  - piece: Lower jaw · front front
+  - piece: Muzzle side · White muzzle · back
+  - piece: Muzzle side · White muzzle · front lower
+  - piece: Muzzle side · White muzzle · front upper
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper lower
+  - piece: Muzzle side · upper upper
+  Muzzle top: max stretch 0.022 -> 0.120
+toony:deer
+  pieces 21 -> 22
+  worst stretch [foam] 0.120 -> 0.105
+  worst stretch [fur] 0.085 -> 0.115  (worse)
+  Lower jaw: max stretch 0.046 -> 0.085
+toony:deer+jaw
+  pieces 24 -> 25
+  worst stretch [foam] 0.120 -> 0.105
+  worst stretch [fur] 0.085 -> 0.115  (worse)
+  Lower jaw: max stretch 0.046 -> 0.085
+toony:ferret
+  auto-split pieces 2 -> 3  (more: worse)
+  + piece: Cheek · Cream muzzle (area 1761, max stretch 0.004)
+  + piece: Muzzle side · Cream muzzle · lower (area 2022, max stretch 0.076)
+  + piece: Muzzle side · Cream muzzle · upper (area 1949, max stretch 0.078)
+  - piece: Cheek · Cream muzzle (1)
+  - piece: Cheek · Cream muzzle (2)
+  - piece: Muzzle side · Cream muzzle
+toony:ferret+jaw
+  auto-split pieces 2 -> 3  (more: worse)
+  + piece: Cheek · Cream muzzle (area 1761, max stretch 0.004)
+  + piece: Muzzle side · Cream muzzle · lower (area 2022, max stretch 0.076)
+  + piece: Muzzle side · Cream muzzle · upper (area 1949, max stretch 0.078)
+  - piece: Cheek · Cream muzzle (1)
+  - piece: Cheek · Cream muzzle (2)
+  - piece: Muzzle side · Cream muzzle
+toony:fox
+  pieces 24 -> 25
+  auto-split pieces 1 -> 2  (more: worse)
+  worst stretch [foam] 0.115 -> 0.093
+  + piece: Muzzle side · back (area 3805, max stretch 0.057)
+  + piece: Muzzle side · front (area 916, max stretch 0.093)
+toony:fox+jaw
+  pieces 27 -> 28
+  auto-split pieces 1 -> 2  (more: worse)
+  worst stretch [foam] 0.115 -> 0.093
+  + piece: Muzzle side · back (area 3805, max stretch 0.057)
+  + piece: Muzzle side · front (area 916, max stretch 0.093)
+toony:husky
+  + piece: Cheek · lower (area 14882, max stretch 0.055)
+  + piece: Cheek · upper (area 18512, max stretch 0.038)
+  + piece: Muzzle side · lower (area 2847, max stretch 0.076)
+  + piece: Muzzle side · upper (area 3252, max stretch 0.058)
+  - piece: Cheek · back
+  - piece: Cheek · front
+  - piece: Muzzle side · back
+  - piece: Muzzle side · front
+toony:husky+jaw
+  + piece: Cheek · lower (area 14882, max stretch 0.055)
+  + piece: Cheek · upper (area 18512, max stretch 0.038)
+  + piece: Muzzle side · lower (area 2847, max stretch 0.076)
+  + piece: Muzzle side · upper (area 3252, max stretch 0.058)
+  - piece: Cheek · back
+  - piece: Cheek · front
+  - piece: Muzzle side · back
+  - piece: Muzzle side · front
+toony:otter
+  pieces 26 -> 25
+  auto-split pieces 5 -> 4  (fewer: better)
+  + piece: Muzzle side · Pale muzzle · back (area 2538, max stretch 0.088)
+  + piece: Muzzle side · Pale muzzle · front (area 2146, max stretch 0.08)
+  - piece: Head top strip · lower
+  - piece: Head top strip · upper
+  - piece: Muzzle side · Pale muzzle · lower
+  - piece: Muzzle side · Pale muzzle · upper
+toony:otter+jaw
+  pieces 29 -> 28
+  auto-split pieces 5 -> 4  (fewer: better)
+  + piece: Muzzle side · Pale muzzle · back (area 2538, max stretch 0.088)
+  + piece: Muzzle side · Pale muzzle · front (area 2146, max stretch 0.08)
+  - piece: Head top strip · lower
+  - piece: Head top strip · upper
+  - piece: Muzzle side · Pale muzzle · lower
+  - piece: Muzzle side · Pale muzzle · upper
+toony:rabbit
+  pieces 25 -> 22
+  auto-split pieces 4 -> 1  (fewer: better)
+  worst stretch [foam] 0.115 -> 0.132
+  worst stretch [fur] 0.108 -> 0.094
+  + piece: Muzzle side (area 1965, max stretch 0.107)
+  - piece: Lower jaw · back
+  - piece: Lower jaw · front
+  - piece: Muzzle side · back
+  - piece: Muzzle side · front
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Lower jaw: max stretch 0.065 -> 0.104
+  Muzzle top: max stretch 0.013 -> 0.132
+toony:rabbit+jaw
+  pieces 28 -> 25
+  auto-split pieces 4 -> 1  (fewer: better)
+  worst stretch [foam] 0.115 -> 0.132
+  worst stretch [fur] 0.108 -> 0.094
+  + piece: Muzzle side (area 1965, max stretch 0.107)
+  - piece: Lower jaw · back
+  - piece: Lower jaw · front
+  - piece: Muzzle side · back
+  - piece: Muzzle side · front
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Lower jaw: max stretch 0.065 -> 0.104
+  Muzzle top: max stretch 0.013 -> 0.132
+toony:raccoon
+  Lower jaw: max stretch 0.038 -> 0.073
+  Lower jaw · Pale muzzle: max stretch 0.021 -> 0.069
+  Muzzle side · Bandit mask: max stretch 0.004 -> 0.064
+toony:raccoon+jaw
+  Lower jaw: max stretch 0.038 -> 0.073
+  Lower jaw · Pale muzzle: max stretch 0.021 -> 0.069
+  Muzzle side · Bandit mask: max stretch 0.004 -> 0.064
+toony:wolf
+  worst stretch [fur] 0.115 -> 0.087
+  + piece: Cheek · back (area 19069, max stretch 0.059)
+  + piece: Cheek · front (area 16570, max stretch 0.079)
+  - piece: Cheek · lower
+  - piece: Cheek · upper
+toony:wolf+jaw
+  worst stretch [fur] 0.115 -> 0.087
+  + piece: Cheek · back (area 19069, max stretch 0.059)
+  + piece: Cheek · front (area 16570, max stretch 0.079)
+  - piece: Cheek · lower
+  - piece: Cheek · upper
+realistic:base
+  auto-split pieces 0 -> 1  (more: worse)
+  worst stretch [fur] 0.108 -> 0.094
+  + piece: Muzzle side · lower (area 4368, max stretch 0.108)
+  + piece: Muzzle side · upper (area 4918, max stretch 0.059)
+realistic:base+jaw
+  auto-split pieces 0 -> 1  (more: worse)
+  worst stretch [fur] 0.108 -> 0.094
+  + piece: Muzzle side · lower (area 4368, max stretch 0.108)
+  + piece: Muzzle side · upper (area 4918, max stretch 0.059)
+realistic:cat
+  pieces 27 -> 26
+  auto-split pieces 2 -> 1  (fewer: better)
+  + warning: Muzzle top (foam) needs up to 41% stretch to fit; consider adding a dart or a marking seam.
+  - warning gone: Muzzle side · lower front (foam) needs up to 28% stretch to fit; consider adding a dart or a marking seam.
+  worst stretch [foam] 0.276 -> 0.409  (worse)
+  worst stretch [fur] 0.087 -> 0.107
+  + piece: Head top strip · White muzzle · back (area 1385, max stretch 0.009)
+  + piece: Head top strip · White muzzle · front (area 804, max stretch 0.026)
+  + piece: Muzzle side (area 3406, max stretch 0.112)
+  - piece: Head top strip · White muzzle
+  - piece: Muzzle side · lower back
+  - piece: Muzzle side · lower front
+  - piece: Muzzle side · upper
+  Muzzle top: max stretch 0.012 -> 0.409
+realistic:cat+jaw
+  pieces 30 -> 29
+  auto-split pieces 2 -> 1  (fewer: better)
+  + warning: Muzzle top (foam) needs up to 41% stretch to fit; consider adding a dart or a marking seam.
+  - warning gone: Muzzle side · lower front (foam) needs up to 28% stretch to fit; consider adding a dart or a marking seam.
+  worst stretch [foam] 0.276 -> 0.409  (worse)
+  worst stretch [fur] 0.087 -> 0.107
+  + piece: Head top strip · White muzzle · back (area 1385, max stretch 0.009)
+  + piece: Head top strip · White muzzle · front (area 804, max stretch 0.026)
+  + piece: Muzzle side (area 3406, max stretch 0.112)
+  - piece: Head top strip · White muzzle
+  - piece: Muzzle side · lower back
+  - piece: Muzzle side · lower front
+  - piece: Muzzle side · upper
+  Muzzle top: max stretch 0.012 -> 0.409
+realistic:deer
+  pieces 23 -> 22
+  auto-split pieces 1 -> 0  (fewer: better)
+  worst stretch [fur] 0.121 -> 0.092
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Lower jaw: max stretch 0.039 -> 0.077
+realistic:deer+jaw
+  pieces 26 -> 25
+  auto-split pieces 1 -> 0  (fewer: better)
+  worst stretch [fur] 0.121 -> 0.092
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Lower jaw: max stretch 0.039 -> 0.077
+realistic:dragon
+  pieces 24 -> 22
+  auto-split pieces 2 -> 1  (fewer: better)
+  + warning: Brow (fur) needs up to 17% stretch to fit; consider adding a dart or a marking seam.
+  - warning gone: Brow (fur) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+  - warning gone: Brow · front lower (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+  worst stretch [foam] 0.165 -> 0.098
+  + piece: Brow · front (area 2280, max stretch 0.093)
+  - piece: Brow · front lower
+  - piece: Brow · front lowest
+  - piece: Brow · front upper
+realistic:dragon+jaw
+  pieces 27 -> 25
+  auto-split pieces 2 -> 1  (fewer: better)
+  + warning: Brow (fur) needs up to 17% stretch to fit; consider adding a dart or a marking seam.
+  - warning gone: Brow (fur) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+  - warning gone: Brow · front lower (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+  worst stretch [foam] 0.165 -> 0.098
+  + piece: Brow · front (area 2280, max stretch 0.093)
+  - piece: Brow · front lower
+  - piece: Brow · front lowest
+  - piece: Brow · front upper
+realistic:ferret
+  pieces 27 -> 29
+  auto-split pieces 0 -> 3  (more: worse)
+  + piece: Back of head · lower (area 20115, max stretch 0.06)
+  + piece: Back of head · upper (area 10690, max stretch 0.101)
+  + piece: Muzzle side · Cream muzzle · lower (area 2724, max stretch 0.065)
+  + piece: Muzzle side · Cream muzzle · upper (area 2668, max stretch 0.05)
+  + piece: Muzzle side · lower (area 2391, max stretch 0.116)
+  + piece: Muzzle side · upper (area 2445, max stretch 0.061)
+  - piece: Muzzle side
+  - piece: Muzzle side · Cream muzzle
+realistic:ferret+jaw
+  pieces 30 -> 32
+  auto-split pieces 0 -> 3  (more: worse)
+  + piece: Back of head · lower (area 20115, max stretch 0.06)
+  + piece: Back of head · upper (area 10690, max stretch 0.101)
+  + piece: Muzzle side · Cream muzzle · lower (area 2724, max stretch 0.065)
+  + piece: Muzzle side · Cream muzzle · upper (area 2668, max stretch 0.05)
+  + piece: Muzzle side · lower (area 2391, max stretch 0.116)
+  + piece: Muzzle side · upper (area 2445, max stretch 0.061)
+  - piece: Muzzle side
+  - piece: Muzzle side · Cream muzzle
+realistic:fox
+  pieces 24 -> 22
+  auto-split pieces 2 -> 0  (fewer: better)
+  worst stretch [foam] 0.111 -> 0.127
+  - piece: Back of head · lower
+  - piece: Back of head · upper
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Muzzle side: max stretch 0.073 -> 0.127
+realistic:fox+jaw
+  pieces 27 -> 25
+  auto-split pieces 2 -> 0  (fewer: better)
+  worst stretch [foam] 0.111 -> 0.127
+  - piece: Back of head · lower
+  - piece: Back of head · upper
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Muzzle side: max stretch 0.073 -> 0.127
+realistic:husky
+  pieces 26 -> 25
+  auto-split pieces 2 -> 1  (fewer: better)
+  worst stretch [fur] 0.111 -> 0.096
+  + piece: Muzzle side · lower (area 2726, max stretch 0.085)
+  - piece: Muzzle side · lower lower
+  - piece: Muzzle side · lower upper
+realistic:husky+jaw
+  pieces 29 -> 28
+  auto-split pieces 2 -> 1  (fewer: better)
+  worst stretch [fur] 0.111 -> 0.096
+  + piece: Muzzle side · lower (area 2726, max stretch 0.085)
+  - piece: Muzzle side · lower lower
+  - piece: Muzzle side · lower upper
+realistic:otter
+  pieces 23 -> 22
+  auto-split pieces 2 -> 1  (fewer: better)
+  worst stretch [fur] 0.088 -> 0.118  (worse)
+  - piece: Back of head · back
+  - piece: Back of head · front
+realistic:otter+jaw
+  pieces 26 -> 25
+  auto-split pieces 2 -> 1  (fewer: better)
+  worst stretch [fur] 0.088 -> 0.118  (worse)
+  - piece: Back of head · back
+  - piece: Back of head · front
+realistic:rabbit
+  pieces 21 -> 20
+  auto-split pieces 0 -> 1  (more: worse)
+  + warning: Muzzle top (foam) needs up to 36% stretch to fit; consider adding a dart or a marking seam.
+  worst stretch [foam] 0.093 -> 0.364  (worse)
+  + piece: Muzzle side · lower (area 1422, max stretch 0.096)
+  + piece: Muzzle side · upper (area 1240, max stretch 0.079)
+  Lower jaw: max stretch 0.013 -> 0.068
+  Lower jaw · White chin: max stretch 0.011 -> 0.057
+  Muzzle top: max stretch 0.007 -> 0.364
+realistic:rabbit+jaw
+  pieces 24 -> 23
+  auto-split pieces 0 -> 1  (more: worse)
+  + warning: Muzzle top (foam) needs up to 36% stretch to fit; consider adding a dart or a marking seam.
+  worst stretch [foam] 0.093 -> 0.364  (worse)
+  + piece: Muzzle side · lower (area 1422, max stretch 0.096)
+  + piece: Muzzle side · upper (area 1240, max stretch 0.079)
+  Lower jaw: max stretch 0.013 -> 0.068
+  Lower jaw · White chin: max stretch 0.011 -> 0.057
+  Muzzle top: max stretch 0.007 -> 0.364
+realistic:raccoon
+  worst stretch [foam] 0.114 -> 0.147  (worse)
+  + piece: Muzzle side · Pale muzzle · lower (area 963, max stretch 0.066)
+  + piece: Muzzle side · Pale muzzle · upper (area 3762, max stretch 0.088)
+  - piece: Muzzle side · Pale muzzle
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Lower jaw: max stretch 0.027 -> 0.058
+  Muzzle side: max stretch 0.046 -> 0.147
+realistic:raccoon+jaw
+  worst stretch [foam] 0.114 -> 0.147  (worse)
+  + piece: Muzzle side · Pale muzzle · lower (area 963, max stretch 0.066)
+  + piece: Muzzle side · Pale muzzle · upper (area 3762, max stretch 0.088)
+  - piece: Muzzle side · Pale muzzle
+  - piece: Muzzle side · lower
+  - piece: Muzzle side · upper
+  Lower jaw: max stretch 0.027 -> 0.058
+  Muzzle side: max stretch 0.046 -> 0.147
+realistic:wolf
+  pieces 21 -> 19
+  worst stretch [fur] 0.114 -> 0.096
+realistic:wolf+jaw
+  pieces 24 -> 22
+  worst stretch [fur] 0.114 -> 0.096
+
+auto-split pieces over all bases: 78 -> 70
+20 new warnings/errors (a base with more auto-split pieces than before counts as one)

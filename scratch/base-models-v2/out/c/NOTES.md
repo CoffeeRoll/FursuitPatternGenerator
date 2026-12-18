@@ -309,7 +309,7 @@ change of the head's shape in either: `final2/clay/metrics.json` equals `final/c
   11 degrees) and null away from it; realistic cat and rabbit, normal quality, no auto-split: every muzzle foam piece
   under 0.13 and no foam warning (with the pad in the foam: 0.41 and 0.36).
 - **check.sh on 02f6732** (`work/check_leg10.log`): tsc clean, lint 15 warnings 0 errors, build OK, **26 files, 566 tests passed**.
-- **Full eval.sh on 02f6732 -> `out/c/final2`** (log `work/final2_eval.log`): shape metrics identical to `final` (tilt 32.7
+- **Full eval.sh on 02f6732 -> `out/c/final2`** (log `work/final2_eval.log`; **copied over `out/c/final`** afterwards, sweep24 included, so `final` holds the last commit's results; c25be35's are kept in `out/c/final_c25be35`): shape metrics identical to `final` (tilt 32.7
   / 39.95 / 46, top share 0.42 / 0.47 / 0.52, triangularity 0.33 / 0.44 / 0.56, nose seen 26-67 x 17-43, lead 2.8 / 6.25
   / 9.7, off-line p99 6.97 / 9.44 / 14.71, max 11.2 / 17.5 / 40.4); build 95 / 102.5 / 143 ms (starting code 99 / 107 /
   147), mesh 23 / 24.5 / 39 (23 / 26.5 / 37). Sweep, 8 key bases: 439 builds, **22 FAIL**, 63 WARN: the same 22 as on
@@ -332,9 +332,13 @@ head's shape, so the clay sheets and the app have to be looked at again and `tes
    on the bases with more auto-split pieces than the starting code: both sit on the 12% threshold; the levers are the
    choice of cuts in `flattenWithSplits` (buildPattern.ts) and lower / broader lobes at the default Lip puff.
 
-## Sweep on all 24 bases (leg 7, `out/c/l7/sweep24/sweep.txt`; starting code `v2/base/sweep24/sweep.txt`)
-1316 builds, nothing throws. 75 FAIL (starting code 35), 119 WARN (893). By kind:
-(Leg 8, c25be35: the five noseWidth FAILs listed below are fixed; the sweep on all 24 was not run again: expect 70.)
+## Sweep on all 24 bases (leg 10, on 02f6732: `out/c/final2/sweep24/sweep.txt`, log `work/final2_sweepall.log`; starting code `v2/base/sweep24/sweep.txt`)
+1316 builds, nothing throws. **69 FAIL** (starting code 35 of 1270), 120 WARN (893). **No FAIL on a nose or mouth slider.**
+Final counts by kind: nose area ratio 1.41-1.77 **49** (muzzleSlope=25 x17, muzzleWidth=60 x14, muzzleTaper=0.3 x9,
+muzzleHeight=180 x4, muzzleTipRound=0 x3, muzzleVertical=30 / -110 x1 each); the lip line crosses itself **17**
+(muzzleVertical=-110 x9, muzzleLength=0 x5, muzzleVertical=30 x2, muzzleHeight=50 x1); the frontmost point is not on the
+nose **3** (muzzleLength=0 x2, muzzleVertical=-110 x1). The bullets below were written on leg 7's run (75 FAIL, `out/c/l7/sweep24`):
+the noseWidth FAILs they mention were fixed in c25be35 and are gone.
 - **Nose area ratio 1.41-1.77 (limit 1.4), 49** (starting code 10, all on nose sliders; ours: none on a nose slider):
   muzzleSlope=25 x17, muzzleWidth=60 x14, muzzleTaper=0.3 x9, muzzleHeight=180 x4, muzzleTipRound=0 x3,
   muzzleVertical=30 / -110 x1 each. Far extremes of the muzzle sliders: a tip much narrower than the nose, or upturned.

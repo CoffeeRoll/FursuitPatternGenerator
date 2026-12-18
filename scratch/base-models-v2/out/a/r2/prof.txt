@@ -1,0 +1,16 @@
+toony:ferret zStop 150.4646700150593 zMouthCorner 131.3 zFront 204.9
+  z 146.6 hull 40.82 -30.40 146.60 point 42.20 -29.43 148.92 disp 2.48 turnHull 0.0 turnPoint 0.0
+  z 147.6 hull 39.66 -32.25 147.60 point 40.59 -31.59 149.17 disp 1.70 turnHull 0.0 turnPoint 0.0
+  z 148.6 hull 38.68 -33.91 148.60 point 39.23 -33.52 149.54 disp 1.05 turnHull 3.0 turnPoint 3.9
+  z 149.6 hull 37.87 -35.37 149.60 point 38.16 -35.17 150.09 disp 0.57 turnHull 3.9 turnPoint 7.0
+  z 150.6 hull 37.25 -36.62 150.60 point 37.42 -36.54 150.83 disp 0.30 turnHull 5.1 turnPoint 11.0
+  z 151.6 hull 36.81 -37.68 151.60 point 37.01 -37.63 151.74 disp 0.25 turnHull 6.5 turnPoint 13.9
+  z 152.6 hull 36.58 -38.52 152.60 point 36.92 -38.45 152.71 disp 0.37 turnHull 9.0 turnPoint 15.5
+  z 153.6 hull 36.46 -39.17 153.60 point 36.99 -39.06 153.73 disp 0.55 turnHull 8.4 turnPoint 12.0
+  z 154.6 hull 36.34 -39.64 154.60 point 37.07 -39.50 154.74 disp 0.75 turnHull 7.7 turnPoint 7.6
+  z 155.6 hull 36.20 -39.95 155.60 point 37.14 -39.78 155.79 disp 0.95 turnHull 7.8 turnPoint 8.3
+  z 156.6 hull 36.02 -40.11 156.60 point 37.17 -39.90 156.84 disp 1.16 turnHull 8.6 turnPoint 8.6
+  z 157.6 hull 35.83 -40.19 157.60 point 37.19 -39.94 157.88 disp 1.37 turnHull 4.5 turnPoint 4.3
+  z 158.6 hull 35.62 -40.21 158.60 point 37.21 -39.92 158.93 disp 1.58 turnHull 3.4 turnPoint 3.5
+  z 159.6 hull 35.42 -40.26 159.60 point 37.23 -39.92 159.98 disp 1.80 turnHull 1.2 turnPoint 1.4
+  z 160.6 hull 35.22 -40.30 160.60 point 37.27 -39.93 161.03 disp 2.03 turnHull 0.4 turnPoint 0.5
