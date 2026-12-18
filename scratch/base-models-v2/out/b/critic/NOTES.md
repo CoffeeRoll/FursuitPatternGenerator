@@ -124,3 +124,6 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
 ### State at the end
 - Dev server on 5202 stopped (curl gives 000); no vite / vitest / chromium of mine left.
 - Tracked files untouched (git status clean at 103e36d). My scratch tests in wt/b/client/tests/_crit*.test.ts are ignored files.
+- Removed my own copies of _crit2 ... _crit7.test.ts from wt/b/client/tests/ again (originals stay in critic/scratch/;
+  to rerun one, copy it to client/tests/ and run `OUT=/abs/out.json npx vitest run tests/<name>`; the same files run in
+  critic/basewt/client for the baseline). _critic.test.ts (first critic session), _clay, _patstat, _baseHeadModel.ts left as found.
