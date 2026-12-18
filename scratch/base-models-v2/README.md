@@ -29,3 +29,10 @@ The attempts themselves are on the sibling branches `claude/base-models-v2-wip-a
 4. The orchestration script in `workflow/` runs three stages per attempt (implement, critique,
    refine); its journal shows which stages had finished. A stage that was cut off should continue
    from the files in its working copy (the brief tells it to).
+
+## After a usage limit or a machine restart (relay, second form)
+1. `uptime`; if the machine restarted: `rm -f $S/snap.stop; (setsid nohup $S/tools/snap.sh loop 300 >> $S/snap.err 2>&1 &)`.
+2. `python3 $S/tools/state.py --write` : prints which stages are finished, saves their results under out/<k>/
+   (REPORT.json, REVIEW_look.json, REVIEW_code.json, FINAL_REPORT.json) and prints the args for the next launch.
+3. Launch tools/workflow_relay2.js (the copy under the session's workflows/scripts) as a NEW run with those args
+   (no resumeFromRunId: finished stages are skipped through the args, unfinished legs carry on from NOTES.md).

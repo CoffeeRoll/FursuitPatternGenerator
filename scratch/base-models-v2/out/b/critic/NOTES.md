@@ -37,3 +37,9 @@ Scratch output: this directory. Nothing in the checkout is edited (only tests/_*
 - Scratch tool: critic/scratch/_critic.test.ts (copy of tools/_clay.test.ts; SWEEP=1 COMBOS=/abs/combos.json runs each combo on each
   WHO base and adds: polys/rings, theta flips, poleMm, minAng (cusp), bareMm/bareN (bulge outside paint), flatFrac (paint w/o bulge),
   padMax/tuckMin (lip pad mm)). Copied to wt/b/client/tests/_critic.test.ts (untracked scratch). combos: scratch/combos_break.json (71).
+
+## Takeover (second critic session, started 05:58 UTC)
+- Checkout still clean at 103e36d (HEAD commit 02:34), so the eval.sh (02:52-02:56) and check.sh (02:59) results above are for the
+  code under review; reused, not re-run (timing re-measured separately, see below).
+- brk/sweep.txt (864 builds: 37 FAIL, 448 WARN) was produced by the first session but not analysed. To do: analyse it; 520 px looks
+  at the doubtful bases; app screenshots; clay renders of the break cases; timing.
