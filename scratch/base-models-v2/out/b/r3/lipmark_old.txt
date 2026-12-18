@@ -1,0 +1,26 @@
+realistic:fox: zFront 284.6 zMouthCorner 155.3 zSeamCorner 131.3 marking White cheeks size 0.6 extent 0.55
+  frontStart 54 lobe 62 n 72 zEnd 50.0
+   0 z  155.3 th  112.0 edge  102.3 strip    9.7 | x  60.7 y  -60.8
+   3 z  157.7 th  111.3 edge  102.1 strip    8.1 | x  54.4 y  -60.6
+   6 z  160.5 th  110.4 edge  102.0 strip    6.7 | x  48.9 y  -60.9
+   9 z  164.6 th  109.1 edge  101.8 strip    5.5 | x  44.5 y  -60.8
+  12 z  170.1 th  109.1 edge  101.4 strip    5.6 | x  41.4 y  -60.7
+  15 z  175.9 th  109.6 edge  101.1 strip    6.2 | x  39.3 y  -60.6
+  18 z  182.0 th  110.2 edge  100.8 strip    6.9 | x  38.0 y  -60.5
+  21 z  188.1 th  110.8 edge  100.4 strip    7.7 | x  37.4 y  -60.4
+  24 z  194.3 th  111.5 edge  100.1 strip    8.5 | x  36.9 y  -60.3
+  27 z  200.5 th  112.2 edge   99.8 strip    9.3 | x  36.4 y  -60.1
+  30 z  206.7 th  112.9 edge   99.5 strip   10.1 | x  35.7 y  -60.0
+  33 z  212.9 th  113.8 edge   99.2 strip   10.9 | x  35.0 y  -59.8
+  36 z  219.1 th  114.8 edge   98.9 strip   11.7 | x  34.0 y  -59.7
+  39 z  225.2 th  115.9 edge   98.6 strip   12.3 | x  32.8 y  -59.6
+  42 z  231.4 th  117.0 edge   98.4 strip   12.8 | x  31.4 y  -59.4
+  45 z  237.6 th  118.0 edge   98.1 strip   13.1 | x  30.0 y  -59.0
+  48 z  243.7 th  118.7 edge   97.9 strip   13.2 | x  28.4 y  -58.8
+  51 z  249.7 th  119.5 edge   97.7 strip   13.6 | x  26.5 y  -60.1
+  54 z  255.8 th  121.2 edge   97.6 strip   14.2 | x  24.9 y  -60.9
+  57 z  261.6 th  125.7 edge   97.4 strip   15.9 | x  22.6 y  -61.2
+  60 z  265.2 th  135.9 edge   97.4 strip   19.7 | x  18.3 y  -63.3
+  63 z  267.4 th  148.7 edge   97.3 strip   23.3 | x  13.1 y  -64.7
+  66 z  268.8 th  162.4 edge   97.3 strip   26.4 | x   7.4 y  -63.6
+  69 z  269.7 th  174.5 edge   97.3 strip   28.5 | x   2.3 y  -60.4

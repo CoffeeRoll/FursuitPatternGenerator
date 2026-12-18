@@ -1,0 +1,52 @@
+toony:fox: zFront 249.6 zMouthCorner 134.3 zSeamCorner 128.3 marking White cheeks size 0.74 extent 0.55
+  frontStart 43 lobe 59 n 72 zEnd 42.9
+   0 z  134.3 th  112.0 edge   89.9 strip   27.4 | x  63.7 y  -49.3
+   3 z  137.5 th  110.1 edge   89.7 strip   24.4 | x  58.6 y  -49.4
+   6 z  141.1 th  107.6 edge   89.5 strip   20.3 | x  53.6 y  -49.6
+   9 z  145.1 th  104.6 edge   89.2 strip   14.9 | x  49.5 y  -49.5
+  12 z  149.7 th  101.1 edge   88.9 strip   10.3 | x  45.8 y  -49.3
+  15 z  154.8 th   97.7 edge   88.6 strip    7.0 | x  43.0 y  -49.2
+  18 z  160.4 th   95.5 edge   88.3 strip    5.4 | x  41.9 y  -49.1
+  21 z  166.1 th   95.4 edge   87.9 strip    5.5 | x  41.4 y  -49.0
+  24 z  171.7 th   95.8 edge   87.6 strip    6.1 | x  41.1 y  -48.9
+  27 z  177.4 th   96.3 edge   87.3 strip    6.7 | x  40.9 y  -48.9
+  30 z  183.1 th   96.8 edge   87.0 strip    7.4 | x  40.8 y  -48.9
+  33 z  188.8 th   97.4 edge   86.7 strip    7.9 | x  40.6 y  -48.9
+  36 z  194.5 th   98.1 edge   86.4 strip    8.5 | x  40.1 y  -48.9
+  39 z  200.2 th   98.9 edge   86.1 strip    9.1 | x  39.3 y  -49.0
+  42 z  205.8 th  100.0 edge   85.9 strip    9.8 | x  37.7 y  -49.3
+  45 z  211.3 th  102.1 edge   85.6 strip   10.8 | x  35.5 y  -49.8
+  48 z  216.6 th  105.5 edge   85.5 strip   12.3 | x  32.5 y  -50.5
+  51 z  221.6 th  110.4 edge   85.3 strip   14.3 | x  29.0 y  -51.4
+  54 z  226.2 th  117.0 edge   85.2 strip   16.7 | x  25.0 y  -52.4
+  57 z  230.4 th  125.2 edge   85.1 strip   19.3 | x  20.7 y  -53.4
+  60 z  234.2 th  134.6 edge   85.0 strip   21.9 | x  16.3 y  -53.7
+  63 z  237.3 th  145.7 edge   85.0 strip   24.2 | x  11.6 y  -53.4
+  66 z  239.6 th  157.7 edge   84.9 strip   25.2 | x   7.0 y  -51.4
+  69 z  241.7 th  169.1 edge   84.9 strip   24.8 | x   3.1 y  -47.9
+realistic:fox: zFront 279.0 zMouthCorner 155.3 zSeamCorner 131.3 marking White cheeks size 0.74 extent 0.55
+  frontStart 47 lobe 61 n 72 zEnd 49.1
+   0 z  155.3 th  112.0 edge   89.6 strip   21.4 | x  60.6 y  -60.8
+   3 z  157.8 th  110.1 edge   89.5 strip   18.4 | x  54.9 y  -59.9
+   6 z  161.0 th  107.5 edge   89.3 strip   14.6 | x  49.4 y  -59.1
+   9 z  165.2 th  104.6 edge   89.1 strip   11.7 | x  45.4 y  -57.8
+  12 z  170.5 th  102.7 edge   88.8 strip   10.3 | x  42.8 y  -56.3
+  15 z  176.2 th  101.3 edge   88.5 strip    9.4 | x  41.0 y  -54.9
+  18 z  182.0 th  100.1 edge   88.1 strip    8.7 | x  40.1 y  -53.6
+  21 z  188.0 th   99.1 edge   87.8 strip    8.2 | x  39.8 y  -52.4
+  24 z  194.0 th   98.2 edge   87.5 strip    7.8 | x  39.6 y  -51.3
+  27 z  200.1 th   97.5 edge   87.2 strip    7.6 | x  39.5 y  -50.3
+  30 z  206.1 th   97.0 edge   86.9 strip    7.4 | x  39.1 y  -49.4
+  33 z  212.2 th   96.7 edge   86.6 strip    7.4 | x  38.6 y  -48.7
+  36 z  218.3 th   96.6 edge   86.3 strip    7.4 | x  37.9 y  -48.1
+  39 z  224.4 th   96.9 edge   86.1 strip    7.6 | x  36.8 y  -47.7
+  42 z  230.5 th   97.5 edge   85.9 strip    7.9 | x  35.5 y  -47.5
+  45 z  236.6 th   98.5 edge   85.6 strip    8.4 | x  34.0 y  -47.5
+  48 z  242.7 th   99.9 edge   85.4 strip    9.1 | x  32.2 y  -47.7
+  51 z  248.6 th  102.8 edge   85.3 strip   10.3 | x  29.6 y  -48.4
+  54 z  254.1 th  108.0 edge   85.2 strip   12.3 | x  26.3 y  -49.4
+  57 z  259.0 th  115.9 edge   85.1 strip   15.1 | x  22.3 y  -50.8
+  60 z  263.1 th  126.6 edge   85.0 strip   18.5 | x  17.8 y  -51.9
+  63 z  266.2 th  140.4 edge   85.0 strip   21.8 | x  12.6 y  -52.0
+  66 z  268.6 th  155.7 edge   84.9 strip   23.9 | x   7.4 y  -50.3
+  69 z  270.7 th  168.5 edge   84.9 strip   23.9 | x   3.2 y  -46.5
