@@ -868,7 +868,6 @@ export class HeadModel {
           const halfH = 0.5 * (bUp + bDown)
           this.nose = { oy, oz, ny, nz, ty, tz, ka, kb, bc, tri, halfW: aW, halfH, rise: rise + toe / 2, toe, cNear, cFar: cNear - Math.max(8, 0.5 * halfH), aMax: aW * 1.001, bLo: -bDown - 0.001 * halfH, bHi: bUp + 0.001 * halfH, far }
           this.noseRim = rim
-          ;(this as unknown as Record<string, unknown>).dbgNose = { attempt, ok, W, H, bUp, bDown, aW, rise, asked, most }
           this.noseY = oy
           this.noseFrame = { origin: [0, oy, oz], normal: [0, ny, nz], up: [0, ty, tz], halfWidth: aW, halfHeight: halfH }
           break
