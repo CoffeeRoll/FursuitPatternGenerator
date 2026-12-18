@@ -298,6 +298,15 @@ const PAD_SIDE = 0.45
 const PAD_CLEAR = 1.6
 /** The pads are no higher than this fraction of the room left behind the tip of the nose. */
 const PAD_ROOM = 0.8
+/**
+ * A raised feature goes up along the surface's normal as seen at the feature's own scale: the
+ * normal is taken across a span of this many times its height each way (less RAISE_FINE mm).
+ * Twice the height is what keeps a feature whole in a tight hollow, such as where a short snout
+ * runs into the face: taken at a point, the normals on the two sides of the hollow cross within
+ * the height of the feature and the raised surface folds over itself.
+ */
+const RAISE_SPAN = 2
+const RAISE_FINE = 1
 /** Between the two pads, under the nose, their height dips to this fraction (the philtrum). */
 const PHILTRUM = 0.25
 /**
@@ -1323,6 +1332,38 @@ export class HeadModel {
       for (let i = rawPts.length - 1; i >= iJoin; i--) if (rawPts[i][1] < rawPts[iLow][1]) iLow = i
       sLow = arc[iLow]
     }
+    // A point between two traced ones is put back onto the line itself (the shortest way along
+    // the surface, a step only counting when it brings the point closer): where the surface is
+    // steep from one slice to the next, half-way between two points of the line is not on it.
+    const onLine = (z0: number, t0: number): SurfaceParam => {
+      let zq = z0
+      let tq = t0
+      let g = frame(zq, tq)
+      const off0 = Math.abs(g.l0)
+      for (let it = 0; it < 8 && Math.abs(g.l0) > 1e-3; it++) {
+        const E = dot(g.Fz, g.Fz)
+        const F = dot(g.Fz, g.Ft)
+        const G = dot(g.Ft, g.Ft)
+        const den = G * g.lz * g.lz - 2 * F * g.lz * g.lt + E * g.lt * g.lt
+        if (den < 1e-12) break
+        let dzq = -(g.l0 * (G * g.lz - F * g.lt)) / den
+        let dtq = -(g.l0 * (E * g.lt - F * g.lz)) / den
+        let better = false
+        for (let k = 0; k < 5 && !better; k++, dzq /= 2, dtq /= 2) {
+          const zn = clamp(zq + dzq, this.zBack + 1, this.zFront - 1e-3)
+          const tn = clamp(tq + dtq, 0.02, Math.PI)
+          const gn = frame(zn, tn)
+          if (Math.abs(gn.l0) < Math.abs(g.l0)) {
+            zq = zn
+            tq = tn
+            g = gn
+            better = true
+          }
+        }
+        if (!better) break
+      }
+      return Math.abs(g.l0) < off0 ? { z: zq, theta: tq } : { z: z0, theta: t0 }
+    }
     const params: SurfaceParam[] = []
     let frontStart = 0
     let lobe = 0
@@ -1332,7 +1373,7 @@ export class HeadModel {
       const t = clamp((sk - arc[i - 1]) / Math.max(1e-9, arc[i] - arc[i - 1]), 0, 1)
       const a = raw[i - 1]
       const b = raw[i]
-      params.push({ z: lerp(a.z, b.z, t), theta: lerp(a.theta, b.theta, t) })
+      params.push(onLine(lerp(a.z, b.z, t), lerp(a.theta, b.theta, t)))
       if (sk <= sFront + 1e-9) frontStart = k
       if (sk <= sLow + 1e-9) lobe = k
     }
@@ -1952,13 +1993,44 @@ export class HeadModel {
   }
 
   /**
+   * The direction a feature of height d (negative: sunk in) is raised along at hull(z, theta) = b:
+   * the normal of the sculpted volume as seen at the scale of the feature (see RAISE_SPAN). On an
+   * even surface that is the normal at the point; across a tight hollow or a sharp corner it
+   * turns gradually from one side to the other, so what is raised there keeps its order.
+   */
+  private raiseNormal(z: number, theta: number, b: Vec3, d: number): Vec3 {
+    const pole: Vec3 = z > 0 ? [0, 0, 1] : [0, 0, -1]
+    const dz = z - this.zBack > 1 ? -0.4 : 0.4
+    const pz = this.hull(z + dz, theta)
+    const pt = this.hull(z, theta + 0.01)
+    const Fz = scale(sub(pz, b), 1 / dz)
+    const Ft = scale(sub(pt, b), 100)
+    const lt = h3(Ft[0], Ft[1], Ft[2])
+    if (lt < 1e-6) return pole
+    const fine = normalize(cross(Fz, Ft), pole)
+    const span = RAISE_SPAN * Math.abs(d) - RAISE_FINE
+    if (span <= 0.5) return fine
+    // The same span along the surface both ways, in each direction: the steps in z and theta
+    // that cover it where the surface is as steep as it is here.
+    const sz = span / Math.max(1, h3(Fz[0], Fz[1], Fz[2]))
+    const st = Math.min(0.5, span / lt)
+    const z0 = Math.max(z - sz, this.zBack + 1e-3)
+    const z1 = Math.min(z + sz, this.zFront - 1e-3)
+    const Tz = sub(this.hull(z1, theta), this.hull(z0, theta))
+    const Tt = sub(this.hull(z, theta + st), this.hull(z, theta - st))
+    const wide = normalize(cross(Tz, Tt), fine)
+    const w = smoothstep(0.5, 1.5, span)
+    return normalize([fine[0] + (wide[0] - fine[0]) * w, fine[1] + (wide[1] - fine[1]) * w, fine[2] + (wide[2] - fine[2]) * w], fine)
+  }
+
+  /**
    * The sculpted volume at b = hull(z, theta) plus the small features (brow, sockets, pads)
    * along its normal. `lift` is the height of the nose pad there, which goes on afterwards.
    */
   private featured(z: number, theta: number, b: Vec3, lift: number): Vec3 {
     let d = this.bumpAt(b[0], b[1], b[2]) + this.lipDisp(b)
     if (d === 0) return b
-    const n = this.hullNormal(z, theta, b)
+    const n = this.raiseNormal(z, theta, b, d)
     if (d > 0 && n[2] > 0) {
       // Nothing raised from the surface stands out in front of the nose: close to its tip the
       // height is held back, smoothly, to the room left behind it.
