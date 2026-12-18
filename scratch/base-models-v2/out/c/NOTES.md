@@ -1,7 +1,5 @@
 # Attempt C (character first): relay notes
 
-> **Coordinator's note, Dec 18 17:25 UTC (delete this block once you have dealt with it).** The leg after c25be35 was cut off by the usage limit after 15 steps. The foam patch (`out/c/work/l8_foam_wip.patch`) is applied in the working tree, UNCOMMITTED: headModel.ts (underNose), buildPattern.ts, tests/noseLip.test.ts, README.md; it type-checks. That leg was measuring the realistic raccoon's 'Muzzle side' foam piece in draft quality (scratch test `out/c/work/_foamq.test.ts`) to decide whether the failing draft-quality test comes from the patch or from draft quality itself; no result was recorded. Finish that decision, commit or drop the patch, then run check.sh, the full eval.sh (into out/c/final2) and `eval.sh ... sweepall`, and write the report. This should be the last build leg: the reviewers come next.
-
 Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/c` (branch wip/v2-c, started at 2dead80). All code in `client/`.
 Almost everything is in `src/model/headModel.ts` (+ the `noseTilt` slider in params.ts, baseStyle.ts, `buildNose` in
 regions.ts, the mesh rows in `src/render/headGeometry.ts`).
@@ -287,6 +285,11 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   the patch's own test fails on the realistic raccoon: "Muzzle side" foam 0.193 (cat and rabbit pass under 0.13). Not
   yet known what draft gives without the patch: measure that first.
 
+
+**Leg 10** (after a leg that was cut off with the foam patch in the tree; no change of the head's shape):
+- 02f6732 **Foam pieces are cut for the snout under the nose** (`HeadModel.underNose`, `foamMidSurface` in buildPattern.ts, README,
+  two tests in noseLip.test.ts). check.sh on 02f6732 (`work/check_leg10.log`): tsc clean, lint 15 / 0, build OK, **26 files, 566 tests passed**.
+  (Details under "Foam under the nose" below once the evaluation is in.)
 
 ## Left to do, in order
 1. **Foam under the nose** (the only real defect left at a default: two new foam warnings). `git apply

@@ -1,15 +1,52 @@
 # Attempt B notes (the relay's memory; edit in place, keep it short and true)
 
-> **Coordinator's note, Dec 18 17:25 UTC (delete this block once you have dealt with it).** Refine leg 2 was cut off by the usage limit after 21 steps. The working tree holds its uncommitted work on L3 (lowering the front of the lip line, see "Plan for the lip line"): headModel.ts +111 / -21, applied by `out/b/v2/patch_l3.py` plus two small edits after it (among them the step of the side search `zm + 3` -> `zm + 1`). It does NOT type-check yet (headModel.ts:1129: `ySplit` and `yJoin` declared but unused: the edit was in mid-flight) and nothing about it has been measured or looked at. Finish it (type-check, quick eval, front views of the bases with the frown) or `git stash` it if it turns out wrong.
-> Two legs are left in this round, this one included. Suggested order: L3 (finish or drop), then the Nose height sawtooth (C0/F1) and the stop search (C1/F6), which have prototypes; the last leg must keep about fifteen steps for the full eval.sh (into out/b/final2), `eval.sh ... sweepall`, check.sh, the app with the jaw open, and the report. Record everything else as "left".
-
 Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. All paths below are under `/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/` unless they start with `client/`.
-STATE: REVIEW ROUND in progress, review leg 1 of at most 3 done. Last commit 0683945. Tree clean, tsc clean, dev server not running.
+STATE: REVIEW ROUND in progress, review leg 2 of at most 3 done (see the line "Leg 2 ended at" below for the last commit). Dev server not running.
 Two reviewers found faults in the build that was "finished" at 103e36d; "Review findings" right below says what is fixed and what is next, in order.
 Everything from "Design" down describes the build at 103e36d and is still true unless "Review findings" says otherwise.
-The default shape of all 24 bases is still that of beeafe5 (review leg 1 changed the moving-jaw mesh, marking clipping, and the lip pads above Lip puff 0.5 only).
-(Checked at the end of review leg 1: nothing listens on port 5202.)
-NOT yet re-run in this round: full eval (`final2/`), check.sh, the all-base sweep (`eval.sh <checkout> <out> sweepall`), app screenshots.
+THE DEFAULT SHAPE CHANGED IN REVIEW LEG 2 (L3, commits f69c2b3 + aa158a3): on 14 bases the mouth is set lower under the nose (longer philtrum,
+deeper chin). Everything recorded below about lip heights, the lower jaw's patterns and the clay / app pictures of those bases is older than that:
+the clay sheets of all 24 and the app shots must be retaken and looked at in the last leg.
+NOT yet re-run in this round: full eval (`final2/`), check.sh (full suite), the all-base sweep (`eval.sh <checkout> <out> sweepall`), app screenshots.
+
+### Review leg 2 (outputs in `v2/`)
+- L3 major, the frown: FIXED (f69c2b3, aa158a3). `client/src/model/headModel.ts`: new `mouthDrop` (called in the constructor after the first
+  `seatNosePad`, before the tables): finds the mouth corner on the volume itself (same walk as `zMouthCorner`: forward along the mouth line from
+  the eye until the line is no further out than the eye) and returns how far the mouth must come down for the line to fall at most
+  LIP_FALL = 4 mm from the front curve to the corner (softplus; judged at the usual philtrum LIP_PHILTRUM = 7 so the philtrum slider still moves
+  the mouth one for one; never more than LIP_DROP_PAST = 5 mm below where a nose on the front of the snout would have put it). `this.lipDrop` is
+  then used by `placeNose` (lipLow, so chin depth, yRecede and the lean of the snout's front are set out for the lower mouth: second
+  `seatNosePad`) and by `buildLip` (`layOut(more)`: ySplit = yNose - P - more, re-checked there against the exact corner; `lipShape.philtrum` =
+  more, and `lipDisp` lets the pads part at the middle as under a short philtrum).
+  LESSON that cost the previous leg its estimate: the table's angle theta is NOT the geometric angle: ray j points along (gw sin th, gh cos th)
+  with gw, gh the slice's half width and height. `mouthDrop.side()` now measures it the same way; the estimate then equals what `buildLip` needs
+  on all 24 (v2/md2.txt: guess, used, guess on the finished head, fall) and the chin is no longer carved 3-7 mm too deep on five realistic bases.
+  Numbers (v2/md2.txt, v2/lipnum_d.txt is one step older): drop toony base 7.8, bear 9.1, dragon 12.9, husky 3.9, otter 1.8, others < 1;
+  realistic base 22.1, bear 19.0, cat 6.5, dragon 25.3, fox 10.8, husky 19.3, otter 17.9, rabbit 13.0, raccoon 11.9, wolf 13.1, deer / ferret < 1.
+  Fall now: <= 4.9 except realistic bear 6.2, rabbit 5.9, otter 6.8, toony dragon 7.6, realistic dragon 7.7 (was up to 33; baseline up to 7).
+  Looked at (before the angle fix, drop 3-7 mm larger on five realistic bases): v2/fr_ab.png (front + side of toony base, bear, dragon, husky,
+  realistic base, dragon, wolf, otter, husky, fox), v2/cmp_before_after.png (realistic fox, otter, rabbit before | after): the lip line is
+  level across the front with the small peak under the nose, no down-hooks; lobes fuller on the realistic bases (pad 3.2 mm where there is room).
+  NOT yet looked at after the angle fix and at all 24: do it on the final clay sheets (realistic fox had a chin lump below the lip in the side
+  view with the 7 mm over-carve; check that it is gone or mild).
+  Quick eval at f69c2b3-before-angle-fix (v2/q1.log): tilt 32.9-37.8, tri 0.20-0.56, lead 2.1-7.1 (realistic rabbit 2.1, was 2.3), offP99
+  7.5-13.7, offMax 16.4-33.5, nose frontmost on all 8. Standard sweep at f69c2b3 (v2/sw1/sweep.txt): 440 builds, 0 FAIL, 56 WARN (was 1 FAIL,
+  51 WARN; the realistic bear muzzleWidth=60 ratio FAIL is gone). Patterns of all 24, with and without jaw, at f69c2b3 (v2/pat1.json,
+  v2/patdiff1.txt): auto-split pieces 78 -> 24 as before, "2 new warnings" = the realistic dragon Brow as before; worse by more than 0.03: toony
+  ferret foam Cheek (known) and NEW realistic otter fur 'Muzzle side - Pale muzzle' 0.088 -> 0.124 (no warning; the mouth is 18 mm lower on a
+  very short snout and the piece takes in more of the rounded front).
+  Build time: `mouthDrop` adds about 100 marches and a second `seatNosePad`; quick eval medians 137.5 vs 110 ms were taken on a loaded machine
+  and are NOT a fair comparison: time it in the full eval (budget +15 %; if over, take 2 mm steps in `mouthDrop`'s walk and refine the last one).
+- Side effects of L3, fixed in aa158a3: (1) `buildLip`: `frontStart >= 1` (on the toony bear the corner is now within one sample of the front
+  curve's end; `edgeClearOfLip` and the tests need a side part of at least one step). (2) Lower-face markings: with the mouth back down, the
+  pale underside of realistic wolf and realistic base ran 5.5 mm below the mouth on average, inside the old easing zone [8, 4] of
+  `edgeClearOfLip`, which left a 2-4 mm sliver above the line (the baseline had a 337 mm2 sliver 'Lower jaw' there too). LIP_STRIP_BELOW is now
+  [6.6, 5.9]: those two are lifted to an even 6.2-7.5 mm strip above the lip like fox and husky; everything 6.6 mm or more below is untouched
+  (v2/strip2.txt: realistic dragon -6.9 and realistic rabbit -7.2 are the nearest, 0.3 mm from the zone: if the mouth moves again, re-run the
+  probe idea in v2/strip2.txt). TEST CHANGED (ours, mouthLip.test.ts): realistic wolf moved from "stays below the mouth" to "leaves a strip wide
+  enough to sew", realistic base added there, realistic ferret added to "stays below".
+- Tests at aa158a3: mouthLip, nosePad, markingClip, seams, fur, picking: 172 passed (v2/t2.log); features and splitHead passed at f69c2b3.
+  The full suite has NOT been run since L3.
 
 ## Review findings (reviews: REVIEW_look.json = L0..L15, REVIEW_code.json = C0..C11 with details in critic_code/NOTES.md F1..F16)
 Done in review leg 1 (commits 10358a6, 7c1a2c3, dafc50a, 0683945; outputs in `v1/`):

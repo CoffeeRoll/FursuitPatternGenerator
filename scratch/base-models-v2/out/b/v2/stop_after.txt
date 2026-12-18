@@ -1,0 +1,5 @@
+t:base 158.1 | t:bear 151.7 | t:cat 138.0 | t:deer 148.1 | t:dragon 151.5 | t:ferret 148.9 | t:fox 162.3 | t:husky 152.3 | t:otter 137.8 | t:rabbit 138.2 | t:raccoon 148.8 | t:wolf 154.4 | r:base 161.6 | r:bear 156.1 | r:cat 139.1 | r:deer 147.4 | r:dragon 135.7 | r:ferret 155.0 | r:fox 150.9 | r:husky 164.3 | r:otter 139.8 | r:rabbit 144.9 | r:raccoon 147.8 | r:wolf 154.8
+toony:bear noseProtrusion 12:151.7(front 208.2) 16:152.1(front 208.9) 18:152.3(front 209.2) 19:149.4(front 209.4) 22:151.7(front 210.0) 28:151.9(front 210.4) 35:151.9(front 210.4)
+toony:base nosePosition 0.5:158.1(front 227.3) 0.7:156.3(front 226.1) 0.75:156.3(front 226.0) 0.8:156.2(front 225.9) 0.9:156.2(front 225.9) 1:156.2(front 225.8)
+toony:cat noseProtrusion 0:138.4(front 177.5) 10:138.0(front 176.8) 20:138.4(front 177.6) 35:138.4(front 177.6)
+realistic:wolf nosePosition 0:154.2(front 286.7) 0.5:154.8(front 288.3) 0.8:152.5(front 285.9) 1:152.5(front 285.8)
