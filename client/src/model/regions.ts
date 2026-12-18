@@ -562,9 +562,23 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
         next.push(r)
         continue
       }
-      const rest = clean(polygonClipping.difference(r.geom, big), model)
-      // Fold slivers of the remaining base colour into the marking.
-      const markGeom = rest.small.length ? polygonClipping.union(big, rest.small) : big
+      let rest: ReturnType<typeof clean>
+      try {
+        rest = clean(polygonClipping.difference(r.geom, big), model)
+      } catch {
+        next.push(r)
+        continue
+      }
+      // Fold slivers of the remaining base colour into the marking. (The clipping can give up
+      // on slivers that only just touch the marking; it then goes without them.)
+      let markGeom = big
+      if (rest.small.length) {
+        try {
+          markGeom = polygonClipping.union(big, rest.small)
+        } catch {
+          markGeom = big
+        }
+      }
       if (rest.big.length) next.push({ ...r, geom: rest.big })
       next.push({
         id: `${r.panelId}-${r.side}-${mk.id}`,
