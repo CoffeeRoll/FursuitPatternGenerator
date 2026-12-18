@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { HeadModel, THETA_MOUTH } from '../src/model/headModel'
 import { designHead } from '../src/model/designHead'
-import { buildRegions, evaluateFurSeams } from '../src/model/regions'
+import { buildMarkingGeom, buildRegions, evaluateFurSeams } from '../src/model/regions'
+import { lerp } from '../src/geometry/vec'
 import type { Design } from '../src/model/design'
 import { loadStyledPresets } from './presetLoader'
 
@@ -101,5 +102,49 @@ describe('mouth lip line (the :3)', () => {
     const lj = evaluateFurSeams(mj, dj)
     expect(lj.byId.get('lip')).toBeDefined()
     expect(lj.byId.get('mouth')).toBeUndefined()
+  })
+})
+
+describe('a lower-face marking along the mouth', () => {
+  // The width of marked fur between the marking's edge and the lip line, at each sample of the line
+  // along the snout's side (mm; negative where the edge runs below the line).
+  const strips = (design: Design): number[] => {
+    const model = designHead(design)
+    const marking = design.markings.find((m) => m.type === 'lowerFace')!
+    // The outline starts along the marking's edge, from the front of the snout back.
+    const ring = buildMarkingGeom(model, marking)[0][0]
+    const out: number[] = []
+    for (let i = 0; i <= model.lip.frontStart; i++) {
+      const q = model.lip.params[i]
+      const v = model.vOfZ(q.z)
+      let j = 0
+      while (j + 2 < ring.length && ring[j + 1][1] < v) j++
+      const theta = Math.abs(lerp(ring[j][0], ring[j + 1][0], (v - ring[j][1]) / (ring[j + 1][1] - ring[j][1])))
+      const a = model.point(q.z, q.theta)
+      const b = model.point(q.z, theta)
+      out.push(Math.sign(q.theta - theta) * Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]))
+    }
+    return out
+  }
+
+  it.each([
+    ['toony', 'fox'],
+    ['realistic', 'fox'],
+    ['toony', 'husky'],
+    ['realistic', 'husky'],
+  ] as const)('%s %s: white that comes up to the mouth leaves a strip of upper lip wide enough to sew', (style, id) => {
+    // (Not slivers a few millimetres wide where the edge and the lip line cross and re-cross.)
+    const s = strips(find(style, id))
+    expect(Math.min(...s)).toBeGreaterThan(5.5)
+  })
+
+  it.each([
+    ['toony', 'wolf'],
+    ['realistic', 'wolf'],
+    ['toony', 'cat'],
+    ['realistic', 'deer'],
+  ] as const)('%s %s: a marking of the underside stays below the mouth', (style, id) => {
+    const s = strips(find(style, id)).sort((a, b) => a - b)
+    expect(s[Math.floor(s.length / 2)]).toBeLessThan(-5)
   })
 })
