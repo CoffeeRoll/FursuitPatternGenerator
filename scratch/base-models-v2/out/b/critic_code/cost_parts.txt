@@ -1,0 +1,7 @@
+base | which | 22.5k point | buildLip | 200 frontLocate | 200k field | 200k muz | seatNosePad | mesh 200x170 (ms)
+toony:cat | new | 11.62 | 2.49 | 1.22 | 89.41 | 48.75 | 0.65 | 25.94
+toony:cat | start | 12.15 | 4.99 | 1.15 | 80.04 | 24.8 | NaN | 28.03
+realistic:wolf | new | 12.49 | 3.98 | 1.45 | 79.57 | 46.03 | 0.18 | 24.01
+realistic:wolf | start | 11.63 | 4.97 | 1.28 | 72.23 | 22.25 | NaN | 21.78
+toony:ferret | new | 13.42 | 3.34 | 1.25 | 92.18 | 56.36 | 0.65 | 27.41
+toony:ferret | start | 14.09 | 4.44 | 1.11 | 76.04 | 24.91 | NaN | 28.08

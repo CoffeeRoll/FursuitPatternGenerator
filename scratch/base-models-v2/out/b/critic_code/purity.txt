@@ -1,0 +1,3 @@
+toony:cat rimDiff 0 lipDiff 0 pointDiff 0 zNoseDiff 0 lipLen 72/72
+realistic:wolf rimDiff 0 lipDiff 0 pointDiff 0 zNoseDiff 0 lipLen 72/72
+toony:dragon rimDiff 0 lipDiff 0 pointDiff 0 zNoseDiff 0 lipLen 72/72

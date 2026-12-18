@@ -1,0 +1,6 @@
+realistic:otter: off-line pairs 14931 p99 10.1 max 66.3
+  top 1%: 150; by kind diag 21 col 61 row 68; by distance to line <5: 0 5-8: 3 8-14: 22 14+: 125; front (z>zFront-25) 123
+  lip points 72; spacing min 1.1 max 1.5; first gaps 1.3,1.3,1.4,1.4,1.4,1.4 last 1.1,1.1,1.1,1.1
+  66.3 col j=39 i=141 pos=42.6,-38.1,174.7 dLine=23.6 dSeg=23.6 above=true bump=2.12 lip=0.57
+  45.7 diag j=39 i=141 pos=42.6,-38.1,174.7 dLine=23.6 dSeg=23.6 above=true bump=2.12 lip=0.57
+  41.7 col j=39 i=57 pos=-44.5,-40.4,175.9 dLine=20.5 dSeg=20.5 above=true bump=3.04 lip=1.34

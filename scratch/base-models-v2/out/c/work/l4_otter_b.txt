@@ -1,0 +1,30 @@
+realistic:otter: off-line pairs 14861 p99 8.3 max 21.7
+  top 1%: 149; by kind diag 8 col 65 row 76; by distance to line <5: 1 5-8: 17 8-14: 65 14+: 66; front (z>zFront-25) 100
+  lip points 72; spacing min 1.1 max 1.5; first gaps 1.3,1.3,1.4,1.4,1.4,1.4 last 1.1,1.1,1.1,1.1
+  21.7 row j=52 i=62 pos=-56.2,-36.6,165.8 dLine=22.3 dSeg=22.3 above=true bump=2.35 lip=0.65
+  20.0 row j=52 i=61 pos=-57.0,-37.6,166.6 dLine=20.9 dSeg=20.9 above=true bump=2.82 lip=0.93
+toony:otter: off-line pairs 14649 p99 9.5 max 17.9
+  top 1%: 147; by kind diag 3 col 83 row 61; by distance to line <5: 6 5-8: 17 8-14: 74 14+: 50; front (z>zFront-25) 65
+  lip points 72; spacing min 1.2 max 1.6; first gaps 1.2,1.3,1.4,1.3,1.4,1.4 last 1.2,1.2,1.2,1.2
+  17.9 row j=71 i=53 pos=-66.5,-43.3,140.2 dLine=19.5 dSeg=19.5 above=true bump=0.87 lip=0.01
+  17.8 row j=71 i=54 pos=-65.9,-41.9,140.0 dLine=20.9 dSeg=20.9 above=true bump=0.64 lip=0.00
+realistic:dragon: off-line pairs 17760 p99 8.9 max 17.8
+  top 1%: 178; by kind diag 5 col 87 row 86; by distance to line <5: 7 5-8: 81 8-14: 45 14+: 45; front (z>zFront-25) 92
+  lip points 72; spacing min 2.9 max 3.4; first gaps 3.4,3.2,3.1,2.9,3.0,3.1 last 3.1,3.1,3.1,3.1
+  17.8 diag j=21 i=127 pos=19.3,-23.8,317.9 dLine=16.1 dSeg=16.1 above=true bump=0.00 lip=0.00
+  17.3 diag j=18 i=132 pos=18.2,-25.0,318.7 dLine=15.0 dSeg=15.0 above=true bump=0.00 lip=0.00
+realistic:bear: off-line pairs 12043 p99 11.7 max 25.7
+  top 1%: 121; by kind diag 0 col 80 row 41; by distance to line <5: 1 5-8: 5 8-14: 85 14+: 30; front (z>zFront-25) 74
+  lip points 72; spacing min 1.1 max 1.2; first gaps 1.1,1.1,1.2,1.2,1.2,1.2 last 1.1,1.1,1.1,1.1
+  25.7 row j=53 i=142 pos=54.1,-27.8,192.2 dLine=17.6 dSeg=17.6 above=true bump=1.30 lip=1.85
+  25.5 row j=53 i=141 pos=53.5,-26.5,191.8 dLine=18.9 dSeg=18.9 above=true bump=1.13 lip=1.47
+toony:bear: off-line pairs 12792 p99 12.3 max 26.9
+  top 1%: 128; by kind diag 0 col 60 row 68; by distance to line <5: 0 5-8: 1 8-14: 80 14+: 47; front (z>zFront-25) 53
+  lip points 72; spacing min 1.4 max 1.5; first gaps 1.4,1.4,1.4,1.4,1.4,1.4 last 1.4,1.4,1.4,1.4
+  26.9 row j=71 i=58 pos=-59.6,-31.1,150.6 dLine=20.0 dSeg=20.0 above=true bump=0.14 lip=0.28
+  26.0 row j=72 i=55 pos=-60.8,-35.3,148.8 dLine=17.2 dSeg=17.2 above=true bump=0.14 lip=0.33
+realistic:husky: off-line pairs 14722 p99 11.8 max 15.7
+  top 1%: 148; by kind diag 11 col 96 row 41; by distance to line <5: 4 5-8: 14 8-14: 126 14+: 4; front (z>zFront-25) 127
+  lip points 72; spacing min 1.7 max 2.2; first gaps 2.2,2.0,1.7,1.9,1.9,1.9 last 1.9,1.9,1.9,1.9
+  15.7 col j=39 i=153 pos=39.9,-37.7,240.1 dLine=10.1 dSeg=10.1 above=true bump=0.26 lip=2.66
+  15.6 col j=39 i=154 pos=39.9,-38.7,240.1 dLine=9.2 dSeg=9.2 above=true bump=0.30 lip=2.45

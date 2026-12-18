@@ -1,0 +1,7 @@
+base flatEyes | fromTables new, start | full new, start
+toony:cat flat=true | 34.91/38.29, 30.19/31.9 | 122.08/124.59, 112.74/114.29
+toony:ferret flat=true | 41.51/42.39, 32.1/33.03 | 115.25/116.94, 100.38/101.72
+realistic:wolf flat=true | 39.19/40.75, 30.99/32.68 | 114.39/116.04, 102.4/104.41
+realistic:otter flat=true | 40.54/41.43, 31.31/32.27 | 114.78/116.62, 102.51/104.39
+toony:dragon flat=true | 39.53/41.01, 32.42/33.7 | 116.69/120.24, 106.98/109.22
+realistic:rabbit flat=true | 40.65/41.91, 32.01/33.17 | 112.18/113.22, 102.93/103.66

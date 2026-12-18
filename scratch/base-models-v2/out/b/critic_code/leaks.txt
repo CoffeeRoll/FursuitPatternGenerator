@@ -1,0 +1,25 @@
+base | lip: max|d| overall, max|d| >30mm from line (where x,y,z; dist) | nose: max lift outside rim (overlay, core) where
+toony:base | lip 2.81, far 0 () | nose out 0, 0 
+toony:bear | lip 2.55, far 0 () | nose out 0, 0 
+toony:cat | lip 2.37, far 0 () | nose out 0, 0 
+toony:deer | lip 1.99, far 0 () | nose out 0, 0 
+toony:dragon | lip 0.52, far 0 () | nose out 0, 0 
+toony:ferret | lip 2.1, far 0 () | nose out 0, 0 
+toony:fox | lip 2.56, far 0 () | nose out 0, 0 
+toony:husky | lip 2.97, far 0 () | nose out 0, 0 
+toony:otter | lip 2.29, far 0 () | nose out 0, 0 
+toony:rabbit | lip 2.19, far 0 () | nose out 0, 0 
+toony:raccoon | lip 2.43, far 0 () | nose out 0, 0 
+toony:wolf | lip 3.1, far 0 () | nose out 0, 0 
+realistic:base | lip 2.8, far 0 () | nose out 0, 0 
+realistic:bear | lip 2.88, far 0 () | nose out 0, 0 
+realistic:cat | lip 2.26, far 0 () | nose out 0, 0 
+realistic:deer | lip 1.88, far 0 () | nose out 0, 0 
+realistic:dragon | lip 0.52, far 0 () | nose out 0, 0 
+realistic:ferret | lip 2.08, far 0 () | nose out 0, 0 
+realistic:fox | lip 2.41, far 0 () | nose out 0, 0 
+realistic:husky | lip 3, far 0 () | nose out 0, 0 
+realistic:otter | lip 2.19, far 0 () | nose out 0, 0 
+realistic:rabbit | lip 1.83, far 0 () | nose out 0, 0 
+realistic:raccoon | lip 2.48, far 0 () | nose out 0, 0 
+realistic:wolf | lip 3.16, far 0 () | nose out 0, 0 

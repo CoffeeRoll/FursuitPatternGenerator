@@ -1,0 +1,7 @@
+base  new: full / fromTables / rim / lip   start: full / fromTables   (ms, best of 5)
+toony:cat  new 121.55 / 41.91 / 2.05 / 2.58   start 110.54 / 29.29
+toony:ferret  new 115.27 / 39.5 / 2.28 / 3.17   start 98.79 / 27.67
+realistic:wolf  new 111.24 / 39.69 / 2.26 / 3.65   start 101.29 / 28.32
+toony:wolf  new 118.26 / 42.19 / 2.34 / 4.13   start 104.48 / 29.56
+realistic:otter  new 116.38 / 38.64 / 2.11 / 4.86   start 99.12 / 26.54
+toony:dragon  new 117.5 / 38.23 / 1.95 / 3.82   start 102.54 / 27.45
