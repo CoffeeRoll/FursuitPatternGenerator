@@ -311,6 +311,65 @@ function both(ring: Ring): MultiPolygon {
   return [[ring], [mirrorRing(ring)]]
 }
 
+/** The narrowest strip of marked fur worth cutting between a marking's edge and the mouth (mm). */
+const LIP_STRIP = 7
+/**
+ * A lower-face marking counts as the underside only, and is left alone, when its edge runs on
+ * average more than the first value (mm) below the mouth line along the snout's side; from the
+ * second value up it comes up to the mouth. In between the two it is eased over.
+ */
+const LIP_STRIP_BELOW: [number, number] = [9, 5]
+/** The lift sets in over about a degree, so the edge has no corner where it leaves its own course. */
+const LIP_STRIP_SOFT = 0.02
+
+/**
+ * A lower-face marking's edge along the snout, kept off the mouth line.
+ *
+ * An edge that wanders within a few millimetres of the lip line leaves slivers of marked fur along
+ * the mouth: too narrow to sew, and the bit over the rolled lip will not lie flat on its own. So
+ * where the marking comes up to the mouth (its edge is at the line, or above it, along most of the
+ * snout), the edge is lifted to leave a strip of at least LIP_STRIP above the line: the white upper
+ * lip of a fox or a husky. A marking that stays well below the mouth is not touched.
+ */
+function edgeClearOfLip(model: HeadModel, edge: (z: number) => number): (z: number) => number {
+  const lip = model.lip
+  // The lip line along the snout's side, from the mouth corner forward to where the front curve
+  // starts, with the highest the edge may run at each sample.
+  const side: { z: number; limit: number }[] = []
+  let above = 0
+  for (let i = 0; i <= lip.frontStart && i < lip.params.length; i++) {
+    const q = lip.params[i]
+    if (side.length && q.z <= side[side.length - 1].z + 1e-6) continue
+    // Millimetres of surface per radian around the snout here.
+    const perRad = Math.max(1, len(sub(model.point(q.z, q.theta), model.point(q.z, q.theta - 0.04))) / 0.04)
+    above += (q.theta - edge(q.z)) * perRad
+    side.push({ z: q.z, limit: q.theta - LIP_STRIP / perRad })
+  }
+  const n = side.length
+  if (n < 2) return edge
+  const k = smoothstep(-LIP_STRIP_BELOW[0], -LIP_STRIP_BELOW[1], above / n)
+  if (k <= 0) return edge
+  const z0 = side[0].z
+  const z1 = side[n - 1].z
+  // In front of the side part the lip line dives into its curve and the strip widens by itself.
+  const zFree = lerp(z1, model.zFront, 0.7)
+  const lift = (z: number, limit: number) => {
+    const over = edge(z) - limit
+    return 0.5 * (over + Math.sqrt(over * over + LIP_STRIP_SOFT * LIP_STRIP_SOFT))
+  }
+  return (z: number) => {
+    let up: number
+    if (z <= z0) up = lift(z0, side[0].limit) * (1 - smoothstep(0, 25, z0 - z))
+    else if (z >= z1) up = lift(z1, side[n - 1].limit) * (1 - smoothstep(z1, zFree, z))
+    else {
+      let i = 0
+      while (i < n - 2 && side[i + 1].z < z) i++
+      up = lift(z, lerp(side[i].limit, side[i + 1].limit, (z - side[i].z) / (side[i + 1].z - side[i].z)))
+    }
+    return edge(z) - k * up
+  }
+}
+
 export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
   const zT = model.zFront
   const zB = model.zBack
@@ -336,7 +395,7 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
       const tb = lerp(160, 70, m.size) * DEG
       const zEnd = lerp(model.zSeamCorner - 0.05 * C, zB + 0.3 * span, m.extent)
       const tail = 0.14 * C
-      const f = (z: number) => lerp(ta, tb, smoothstep(zT, zEnd, z))
+      const f = edgeClearOfLip(model, (z: number) => lerp(ta, tb, smoothstep(zT, zEnd, z)))
       const ring = P()
         .alongZ(f, zT, zEnd)
         .curve((t) => [lerp(tb, Math.PI, Math.sin((t * Math.PI) / 2)), zEnd - tail * (1 - Math.cos((t * Math.PI) / 2))], 24)
