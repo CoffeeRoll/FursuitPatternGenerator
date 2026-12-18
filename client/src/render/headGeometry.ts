@@ -24,10 +24,10 @@ export function headRowV(j: number, nv: number): number {
   return ROW_FINE * t + (ROW_COARSE - ROW_FINE) * ramp
 }
 /** Row spacing at the front, as a share of an even spacing, and up to which share of the rows. */
-const ROW_FINE = 0.45
-const ROW_FINE_TO = 0.2
+const ROW_FINE = 0.42
+const ROW_FINE_TO = 0.3
 /** From this share of the rows on, the spacing is the coarse one (set so the rows end at v = 1). */
-const ROW_EVEN_FROM = 0.45
+const ROW_EVEN_FROM = 0.6
 const ROW_COARSE = ROW_FINE + (1 - ROW_FINE) / (1 - (ROW_FINE_TO + ROW_EVEN_FROM) / 2)
 
 /**

@@ -183,10 +183,10 @@ function lipLineAt(L: LipShape, ax: number, z: number, out: Float64Array): void 
 
 const LIP_TMP = new Float64Array(3)
 /** The pads start within this distance of the line (mm) and round out over LIP_RISE above it. */
-const LIP_SOFT = 1.5
+const LIP_SOFT = 2
 const LIP_RISE = 6
 /** The crease: how far its groove reaches above the line, and the lower lip's tuck below it (mm). */
-const LIP_CREASE = 3.5
+const LIP_CREASE = 4
 const LIP_TUCK = 10
 /** Share of the pads' height the philtrum's groove takes out on the centre line. */
 const LIP_PHILTRUM = 0.75
@@ -812,7 +812,7 @@ export class HeadModel {
     // lies over that without darts; puffier pads need stretchy fur. Narrow lips (short curves on
     // a slim snout) get lower pads, which would otherwise be too curved across for the fur.
     let amp = p.lipPuff * 12 * Math.min(1, xEnd / 25)
-    L.crease = 0.5 + 0.125 * amp
+    L.crease = 0.7 + 0.07 * amp
     // The nose stays in front: the pads come no closer than 2 mm behind its frontmost point.
     let zPad = -Infinity
     for (const f of [0.35, 0.7, 1, 1.4, 1.8]) {
