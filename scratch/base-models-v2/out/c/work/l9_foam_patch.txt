@@ -1,0 +1,6 @@
+realistic raccoon draft (1115 ms) worst foam 0.119: Muzzle top 0.039 | Muzzle side · front 0.119 | Muzzle side · back front 0.064 | Muzzle side · back back 0.052
+realistic raccoon normal (1797 ms) worst foam 0.097: Muzzle top 0.058 | Muzzle side · upper 0.072 | Muzzle side · lower 0.092
+realistic cat draft (672 ms) worst foam 0.094: Muzzle top 0.000 | Muzzle side 0.058
+realistic cat normal (1292 ms) worst foam 0.087: Muzzle top 0.010 | Muzzle side 0.078
+realistic rabbit draft (591 ms) worst foam 0.090: Muzzle top 0.000 | Muzzle side 0.036
+realistic rabbit normal (1255 ms) worst foam 0.092: Muzzle top 0.022 | Muzzle side 0.040

@@ -110,9 +110,9 @@ the head). The uv attribute is the true (u, v); every consumer only reads that a
   it, are guarded: the clipping library threw "Infinite loop when passing sweep line over endpoints" on toony bear after
   0c90c99. All slivers at once as before; if that throws, one at a time, leaving out the one that cannot be merged.
 
-## State (end of leg 7)
+## State (end of leg 8; the harness counts it as its 7th)
 Commits on wip/v2-c: legs 1-5 up to 2dc4010; leg 6: f2033b6 (Lip puff alive on short snouts, lower outer arm of the lip
-curves), 37efd86 (`frontStart >= 1`); leg 7: 45b4eca (markings: the toony bear), 3ba7e78 (`tests/noseLip.test.ts`). Tree clean, dev server stopped (port 5203 closed), no debug files in the checkout
+curves), 37efd86 (`frontStart >= 1`); leg 7: 45b4eca (markings: the toony bear), 3ba7e78 (`tests/noseLip.test.ts`); leg 8: c25be35 (lip line with a very narrow / wide nose, README). **c25be35 is the head and is fully checked** (check.sh and the full eval.sh, see Leg 8). Tree clean, dev server stopped (port 5203 closed), no debug files in the checkout
 (`client/tests/_clay.test.ts` and `_patstat.test.ts` are the tools' own copies, ignored by git).
 
 **Presets as they are** (realistic values; toony = toonify): bear 64x40 shape 0.42 lipCurve 6 lipPuff 0.42; cat
@@ -221,7 +221,7 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   one mirrored pair. The measures are the clay tool's (the outline's vector area gives the same mean normal as the
   mesh). No existing test was changed in leg 7.
 - Lint after the new test file: 15 warnings, 0 errors (`work/l7_lint.log`; must be exactly 15 and 0). tsc clean.
-  **Not run since 37efd86: the whole suite (check.sh) and the full eval.sh.**
+  (check.sh and the full eval.sh were run in leg 8 on c25be35: see Leg 8.)
 
 **Leg 8** (the harness counts this leg as its 7th: the leg numbers in these notes run one ahead):
 - c25be35 **Lip line clean with a very narrow / very wide nose** (`buildLip` in headModel.ts, two small changes):
@@ -244,27 +244,73 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   pads held back only in front of the nose), "How it works" (the nose is a pad, not an ellipsoid; the lips depend only
   on the height above one smooth curve; mesh rows closer at the front).
 - The starting code's toony cat, for comparison with our 14.7 / 40.4: off-line p99 39.8, max 85.8 (`base/clay/metrics.json`).
+- **check.sh on c25be35** (`work/check_leg8.log`): tsc clean, lint 15 warnings 0 errors, build OK, **26 files, 563 tests passed**.
+- **Full eval.sh on c25be35 -> `out/c/final`** (log `work/final_eval.log`). The numbers repeat `full9` (the default shapes
+  did not change): tilt 32.7 / 39.95 / 46, triangularity 0.33 / 0.44 / 0.56, nose seen 26-67 x 17-43, lead 2.8 / 6.25 /
+  9.7 (the nose is frontmost on all 24), lips off the line p99 6.97 / 9.4 / 14.71 and max 11.2 / 17.5 / 40.4 (toony cat,
+  the old crease), build 95 / 107 / 147 ms (baseline 99 / 107 / 147), mesh 23 / 26 / 47 (23 / 26.5 / 37; the 47 is one
+  noisy run of toony base). Sweep, 8 key bases: 439 builds, **22 FAIL**, 63 WARN (24 before: the two noseWidth ones are
+  gone): nose area ratio 1.41-1.72 x15 (muzzleSlope=25 x6, muzzleWidth=60 x4, muzzleTaper=0.3 x2, muzzleHeight=180 x2,
+  toony ferret muzzleVertical=30), the lip line crosses itself x6 (muzzleVertical=-110 on toony ferret / cat / base and
+  realistic rabbit; realistic rabbit muzzleVertical=30 and muzzleLength=0), toony cat muzzleLength=0 (frontmost point
+  not on the nose, -1 mm). The "lip off-line dihedral max 179" printed on some FAIL lines is a WARN-level remark that
+  was there before too. Patterns (`final/patdiff.txt`): auto-split pieces over all bases 78 -> 70; **"20 new warnings"** =
+  seven bases with more auto-split pieces than the starting code, each counted with and without the jaw (toony base
+  1->2, **toony bear 2->4** (Cheek, Muzzle side and Muzzle side - Tan muzzle each split: the markings fix of leg 7 made
+  them a mirrored pair but did not bring the count down), toony ferret 2->3, toony fox 1->2, realistic base 0->1,
+  realistic ferret 0->3, realistic rabbit 0->1) plus three warnings: **realistic cat "Muzzle top (foam)" 41%** (its
+  starting-code warning "Muzzle side - lower front (foam)" 28% is gone), **realistic rabbit "Muzzle top (foam)" 36%**
+  (was 0.7%), realistic dragon "Brow (fur)" 17% (16% before: the same warning).
+- **Looked at in leg 8** (`out/c/final`, made from c25be35): `clay/sheet_3.png` (realistic base, bear, cat, deer, dragon,
+  ferret: all as described under "Looked at after the last change of shape"), `puff1/sheet_1.png` (lipPuff 1, 8 key
+  bases, front and three-quarter: plump smooth lobes, the nose in front, a clean line; realistic wolf: two knuckles
+  under the nose beside the philtrum; realistic bear: the pads end squarely at the sides of its boxy snout) and
+  `curv/sheet_1.png` (true surface, defaults: two smooth convex lobes, one clean concave line, a shallow philtrum, no
+  W of spikes; a fine comb along the lower rim of the nose pad (the table's slices crossing the pad's wall; not visible
+  in clay or in the app, the nose's outline is drawn there); the old radial strokes where the muzzle meets the face on
+  toony ferret and cat; realistic rabbit: a thin concave line down the centre from the nose through the split of the
+  lip into the chin). Clay sheets 1, 2 and 4 of `final` were not looked at again (same shapes as `full9`).
+- **Foam pieces under the nose: started, NOT committed** (patch `work/l8_foam_wip.patch`, 127 lines, applies on
+  c25be35). Cause of the two foam warnings: `regions.ts` cuts the nose out of the fur (`furHoles`) but not out of the
+  foam (`foamHoles` = eyes + neck), and `foamMidSurface` (buildPattern.ts) flattens the foam from the finished surface,
+  pad included. The pad now lies in the "Muzzle top" panel instead of spread over the panels that meet at the pole.
+  The patch: `HeadModel.underNose(z, theta)` -> `{ shift, normal, weight } | null`: projects the hull point onto the
+  head without its nose (`bare`, a few gradient steps), `foamMidSurface` moves the point by `shift` and uses the bare
+  head's normal blended in by `weight = smoothstep(0.02, 0.6, thickness of the nose there)`; README sentence; two
+  tests in noseLip.test.ts. Measured with the pattern tool (standard quality, `work/l8_patdiff_foam2.txt`, 10 bases):
+  **no foam warning left**, worst foam stretch realistic cat 0.276 -> 0.087, realistic raccoon 0.114 -> 0.097, realistic
+  dragon 0.165 -> 0.097, toony wolf 0.115 -> 0.088, toony cat 0.143 -> 0.102 (starting code -> patch; the starting
+  code's two foam warnings go too). Without the blend (normal switched at the nose's edge) the realistic raccoon's
+  "Muzzle side (foam)" tears there: 0.189. **Still open:** in draft quality (`buildPattern(design, { quality: 'draft' })`)
+  the patch's own test fails on the realistic raccoon: "Muzzle side" foam 0.193 (cat and rabbit pass under 0.13). Not
+  yet known what draft gives without the patch: measure that first.
+
 
 ## Left to do, in order
-1. **README** (not started): the Tilt slider, the nose on the top-front edge, Round <-> triangle, Protrusion levels off
-   on a small nose, the philtrum lengthens by itself so the mouth runs level to its corner, Lip puff is held back only
-   right behind the nose. `grep -n -i "nose\|philtrum\|lip" README.md` first; keep it short and in the README's voice.
-2. **check.sh on the last commit** (2.7 minutes): at 37efd86 it was 427 of 428, the one failure being the toony bear's
-   5 s timeout in tests/baseStyle (fixed in 45b4eca: confirm). Lint must read exactly 15 warnings, 0 errors.
-3. **Final eval.sh (full, 3.6 minutes) on the last commit** into `out/c/final`. The shape has not changed since `full9`,
-   so the numbers should repeat; in `patdiff.txt` the toony bear should be back to 2 auto-splits. Look at the four clay
-   sheets once more and at `final/puff1` and `final/curv` (never looked at so far).
-4. If there are calls left, in this order: (a) `noseWidth=20` makes the lip line cross itself on toony bear, realistic
-   base / husky / wolf, and `noseWidth=120` on the realistic rabbit (see "Sweep on all 24 bases"); (b) the toony cat's
-   crease (40.4 at the default, 57.5 at lipPuff 1): keep the lip pad off the place where a short muzzle meets the face,
-   e.g. an extra factor on the pad only, `smoothstep(zCorner, zCorner + 25, z)` in `lipDisp`; (c) patterns: the bases
-   with more auto-split pieces than the starting code (the fur "Muzzle side" piece over the lobe, 12-13% against a
-   threshold of 12%). Any of these changes the shape: then the clay sheets and the app have to be looked at again and
-   `tests/noseLip.test.ts` rerun.
-5. The report (dev server stopped, no `tests/_*` committed, tree clean: all true at the end of leg 7).
+1. **Foam under the nose** (the only real defect left at a default: two new foam warnings). `git apply
+   ../../out/c/work/l8_foam_wip.patch` in the checkout. First measure the realistic raccoon's "Muzzle side" foam piece
+   in draft quality on c25be35 (if it is already about 0.19 there, the patch is not the cause and the test should
+   simply use standard quality). Otherwise make the normal robust: the blend band is only about 1 mm wide (the
+   first 0.6 mm of the pad's thickness is its wall), so on a coarse mesh the triangles across it carry the whole
+   swing. Ideas: `normal = normalize(bare gradient + (model.normal - hull normal))` with the hull normal taken by the
+   same finite differences as `normal()` (keeps the tilt of the lip and whisker pads, drops the pad's own), or a band
+   several millimetres wide measured in the nose's own gauge (the one `lipDisp` uses for its nose mask). Then the
+   pattern tool on all 24 (`OUT=... JAW=both npx vitest run tests/_patstat.test.ts`, `tools/patdiff.py`): no foam
+   warning, no foam piece worse than the starting code. This does not change the head's shape: the clay sheets and
+   the app looks stay valid. Look once at the app's pattern page / foam view if there are calls left.
+2. **check.sh and the full eval.sh on the new last commit** (2.9 and 3.6 minutes; into a fresh directory such as
+   `out/c/final2`, the harness refuses removals with a variable in the path).
+3. **The report.** Everything else for it is in these notes; the six points of "finished" held on c25be35 except that
+   the two foam warnings were known and fixable.
+4. Only if there are calls left (each changes the shape, so the clay sheets and the app have to be looked at again and
+   `tests/noseLip.test.ts` rerun): the toony cat's old crease (40.4; keep the lip pad off the place where a short
+   muzzle meets the face); the seven bases with more auto-split fur pieces than the starting code (the fur "Muzzle
+   side" piece over the lobe needs 12-13% against a threshold of 12%; the total is lower, 78 -> 70); the lip line at
+   muzzleVertical=-110 / 30 and muzzleLength=0.
 
 ## Sweep on all 24 bases (leg 7, `out/c/l7/sweep24/sweep.txt`; starting code `v2/base/sweep24/sweep.txt`)
 1316 builds, nothing throws. 75 FAIL (starting code 35), 119 WARN (893). By kind:
+(Leg 8, c25be35: the five noseWidth FAILs listed below are fixed; the sweep on all 24 was not run again: expect 70.)
 - **Nose area ratio 1.41-1.77 (limit 1.4), 49** (starting code 10, all on nose sliders; ours: none on a nose slider):
   muzzleSlope=25 x17, muzzleWidth=60 x14, muzzleTaper=0.3 x9, muzzleHeight=180 x4, muzzleTipRound=0 x3,
   muzzleVertical=30 / -110 x1 each. Far extremes of the muzzle sliders: a tip much narrower than the nose, or upturned.
@@ -361,3 +407,12 @@ grids `work/app1_a.png`, `app1_b.png`, `app1_c.png`; no console errors, `errors.
   the outline. The preset ids are base, bear, cat, deer, dragon, ferret, fox, husky, otter, rabbit, raccoon, wolf.
 - `npm run lint` (in `client/`) prints one line per warning; `npx eslint <file>` does not work there.
 - `_dbg7` ignores WHO (it always lists all 24).
+- `model.lip.frontStart` is only read by mouth.ts (where the canine teeth sit); `regions.foam` = panels minus eyes and
+  neck (the nose is not cut out), `regions` fur pieces = minus eyes, nose and neck.
+- The pattern tool (`tests/_patstat.test.ts`) builds in standard quality; `quality: 'draft'` in a test gives coarser
+  flattening meshes and can read a narrow feature much higher (the 97th percentile by area).
+- To compare the traced lip line of all 24 bases between two versions: `work/_liphash.test.ts` (one line per base);
+  `work/_lipdump.test.ts` prints one base's line point by point (`WHO=realistic:rabbit PARAMSETS='[{"noseWidth":120}]'`).
+- A FAIL line of the sweep lists WARN-level remarks too (the 179 degree "lip off-line dihedral max" at
+  muzzleVertical=-110 is one): count FAILs by their first reason.
+

@@ -1,0 +1,9 @@
+realistic raccoon draft (1033 ms) worst foam 0.111: Muzzle top 0.046 | Muzzle side · upper 0.111 | Muzzle side · lower 0.043
+realistic raccoon normal (1777 ms) worst foam 0.147: Muzzle top 0.041 | Muzzle side 0.147
+realistic cat draft (684 ms) worst foam 0.156: Muzzle top 0.156 | Muzzle side 0.040
+   WARN Muzzle top (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+realistic cat normal (1215 ms) worst foam 0.409: Muzzle top 0.409 | Muzzle side 0.112
+   WARN Muzzle top (foam) needs up to 41% stretch to fit; consider adding a dart or a marking seam.
+realistic rabbit draft (633 ms) worst foam 0.090: Muzzle top 0.000 | Muzzle side 0.050
+realistic rabbit normal (1339 ms) worst foam 0.364: Muzzle top 0.364 | Muzzle side · upper 0.079 | Muzzle side · lower 0.096
+   WARN Muzzle top (foam) needs up to 36% stretch to fit; consider adding a dart or a marking seam.
