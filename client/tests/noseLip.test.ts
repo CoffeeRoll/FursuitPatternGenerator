@@ -381,6 +381,29 @@ describe('lips: two smooth lobes over one clean line', () => {
     expect(y(frontStart) - y(0)).toBeLessThan(5.5)
   }, 30000)
 
+  // A narrow nose on a wide snout ends the two curves in the middle of the snout's front, with the
+  // bottoms of the lobes further back than the ends of the curves; a very wide lip on a short snout
+  // would carry the curves past the mouth corner. Both used to tangle the line.
+  it.each([['realistic wolf'], ['toony bear'], ['realistic rabbit']] as const)('%s: the line stays clean at the extremes of the nose and mouth sliders', (name) => {
+    const [style, id] = name.split(' ')
+    const extremes: Partial<HeadParams>[] = [
+      { noseWidth: 20 },
+      { noseWidth: 120 },
+      { noseHeight: 15 },
+      { noseHeight: 90 },
+      { philtrumLength: 0 },
+      { philtrumLength: 40 },
+      { lipCurve: 0 },
+      { lipCurve: 30 },
+      { lipWidth: 0.5 },
+      { lipWidth: 1.6 },
+    ]
+    for (const overrides of extremes) {
+      const model = designHead(designOf(style as Style, id, overrides))
+      expect(lipCrossesItself(model), JSON.stringify(overrides)).toBe(false)
+    }
+  }, 120000)
+
   it.each(names)('%s: smooth off the line on the viewport mesh', (name) => {
     const a = lipAngles(base(name))
     // The starting point had ridges and folds here: 99th percentile 10 to 40 degrees, worst 17 to 177.

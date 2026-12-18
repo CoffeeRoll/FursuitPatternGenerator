@@ -764,9 +764,9 @@ export class HeadModel {
       const q: SurfaceParam = { z: loc.z, theta: k === 0 ? Math.PI : Math.abs(loc.theta) }
       if (k > 2) {
         const prev = front[front.length - 1]
-        // ... or where it has come as far back as the mouth corner (a very wide lip on a short
-        // snout): the side part takes over there, and the line must not pass the corner.
-        if (q.z < prev.z - 6 || q.z < zMC + 0.5 || this.normal(q.z, q.theta)[2] < 0.25) break
+        // ... or where it would pass behind the mouth corner (a very wide lip on a short
+        // snout): the line ends at the corner.
+        if (q.z < prev.z - 6 || q.z < zMC || this.normal(q.z, q.theta)[2] < 0.25) break
       }
       front.push(q)
       xEnd = x
