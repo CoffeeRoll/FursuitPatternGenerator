@@ -1,0 +1,49 @@
+bear: model 127 regions 199 fit 51 pattern 4516 pieces 23 warnings 2
+   Cheek (fur) needs up to 15% stretch to fit; consider adding a dart or a marking seam.
+   Cheek (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam.
+   fur/Muzzle side · Tan muzzle (right) mean 0.052 max 0.126
+   fur/Muzzle top · Tan muzzle mean 0.000 max 0.000
+   fur/Muzzle side · Tan muzzle (left) mean 0.049 max 0.122
+   fur/Lower jaw · Tan muzzle mean 0.010 max 0.025
+   fur/Cheek mean 0.081 max 0.153
+   fur/Cheek · Tan muzzle (1) mean 0.000 max 0.000
+   fur/Cheek · Tan muzzle (2) mean 0.000 max 0.000
+   fur/Back of head mean 0.046 max 0.121
+   fur/Head top strip mean 0.014 max 0.042
+   fur/Head top strip · Tan muzzle mean 0.000 max 0.000
+   fur/Brow mean 0.004 max 0.012
+   fur/Brow · Tan muzzle mean 0.000 max 0.000
+   foam/Muzzle top mean 0.007 max 0.016
+   foam/Head top strip mean 0.014 max 0.042
+   foam/Muzzle side mean 0.044 max 0.124
+   foam/Lower jaw mean 0.010 max 0.020
+   foam/Brow mean 0.004 max 0.012
+   foam/Cheek mean 0.080 max 0.160
+   foam/Back of head mean 0.046 max 0.123
+   fur/Ear back mean 0.017 max 0.047
+   fur/Inner ear mean 0.002 max 0.004
+   template/Eye opening mean 0.000 max 0.000
+   template/Ear insert mean 0.002 max 0.005
+wolf: model 164 regions 169 fit 63 pattern 838 pieces 21 warnings 1
+   Cheek (foam) needs up to 15% stretch to fit; consider adding a dart or a marking seam.
+   fur/Muzzle top mean 0.001 max 0.002
+   fur/Muzzle side mean 0.025 max 0.066
+   fur/Muzzle side · Pale underside mean 0.030 max 0.093
+   fur/Lower jaw mean 0.000 max 0.000
+   fur/Lower jaw · Pale underside mean 0.016 max 0.051
+   fur/Cheek mean 0.035 max 0.094
+   fur/Cheek · Pale underside mean 0.007 max 0.019
+   fur/Back of head mean 0.036 max 0.092
+   fur/Head top strip mean 0.012 max 0.036
+   fur/Brow mean 0.008 max 0.024
+   foam/Muzzle top mean 0.003 max 0.013
+   foam/Head top strip mean 0.012 max 0.041
+   foam/Muzzle side mean 0.038 max 0.132
+   foam/Lower jaw mean 0.021 max 0.067
+   foam/Brow mean 0.008 max 0.022
+   foam/Cheek mean 0.062 max 0.153
+   foam/Back of head mean 0.036 max 0.092
+   fur/Ear back mean 0.010 max 0.054
+   fur/Inner ear mean 0.001 max 0.003
+   template/Eye opening mean 0.000 max 0.000
+   template/Ear insert mean 0.001 max 0.003
