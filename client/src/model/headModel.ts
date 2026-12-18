@@ -850,6 +850,9 @@ export class HeadModel {
       if (s <= sLobe + 1e-9) lobe = k
     }
     params[0] = { z: zMC, theta: tMo }
+    // Where the mouth corner lies right behind the front of the snout (a wide flat muzzle) the
+    // line has no side of its own: the front curve then starts at the first point after the corner.
+    frontStart = Math.max(1, frontStart)
     params[N - 1] = { z: params[N - 1].z, theta: Math.PI }
 
     // Pads and crease.
