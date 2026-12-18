@@ -7,7 +7,7 @@ import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
 import { buildMouth } from '../model/mouth'
-import { type Vec3, cross, dist, dot, normalize, sub } from '../geometry/vec'
+import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { buildSkirt, skirtPanels } from '../model/neckSkirt'
 import { HairModel } from '../model/hair'
@@ -184,38 +184,14 @@ function headSurface(model: HeadModel): ParamSurface {
  * this lies half the foam thickness inside it. Bent foam keeps its length along
  * the middle (the outside stretches, the inside squashes), so foam pieces are
  * flattened from here.
- *
- * "Inside" is along the normal as the wall sees it: taken across the wall's own
- * thickness, not at a point. Foam follows what is broader than itself (a lip pad,
- * a brow) and bridges what is narrower (the groove along the lip line, which is
- * cut or pinched in, not bent). Offsetting along the normal at a point would fan
- * such a groove out into a wide, doubly curved band on the middle surface, and
- * the pieces beside it would ask for stretch that no foam needs.
  */
 function foamMidSurface(model: HeadModel, thickness: number): ParamSurface {
   const h = thickness / 2
-  const zLo = model.zBack + 1e-3
-  const zHi = model.zFront - 1e-3
   return {
     eval: (u, v) => {
       const z = model.zOfV(v)
       const p = model.point(z, u)
-      const fine = model.normal(z, u)
-      // How far h mm along the surface is in z and in theta here.
-      const ez = z - model.zBack > 1.5 ? -0.6 : 0.6
-      const lz = dist(model.point(z + ez, u), p) / 0.6
-      const lt = dist(model.point(z, u + 0.012), p) / 0.012
-      if (lt < 1e-6 || lz < 1e-6) return [p[0] - fine[0] * h, p[1] - fine[1] * h, p[2] - fine[2] * h]
-      const dz = h / lz
-      const dt = Math.min(0.5, h / lt)
-      const z0 = Math.max(z - dz, zLo)
-      const z1 = Math.min(z + dz, zHi)
-      const Tz = sub(model.point(z1, u), model.point(z0, u))
-      const Tt = sub(model.point(z, u + dt), model.point(z, u - dt))
-      const c = cross(Tz, Tt)
-      const len = Math.hypot(c[0], c[1], c[2])
-      // Next to a pole the span wraps round it and says nothing: keep the normal at the point.
-      const n: Vec3 = len > 1e-9 && dot(c, fine) > 0.5 * len ? [c[0] / len, c[1] / len, c[2] / len] : fine
+      const n = model.normal(z, u)
       return [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h]
     },
     orientation: 1,
