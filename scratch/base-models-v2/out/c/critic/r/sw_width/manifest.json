@@ -1,0 +1,23 @@
+{
+ "views": [
+  "q34",
+  "front"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "q34",
+   "file": "toony_base_q34.png"
+  },
+  {
+   "style": "toony",
+   "id": "base",
+   "view": "front",
+   "file": "toony_base_front.png"
+  }
+ ]
+}

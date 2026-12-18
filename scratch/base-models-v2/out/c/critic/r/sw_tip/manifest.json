@@ -1,0 +1,23 @@
+{
+ "views": [
+  "q34",
+  "side"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "realistic",
+   "id": "fox",
+   "view": "q34",
+   "file": "realistic_fox_q34.png"
+  },
+  {
+   "style": "realistic",
+   "id": "fox",
+   "view": "side",
+   "file": "realistic_fox_side.png"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "views": [
+  "nose"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "toony",
+   "id": "wolf",
+   "view": "nose",
+   "file": "toony_wolf_nose.png"
+  },
+  {
+   "style": "realistic",
+   "id": "bear",
+   "view": "nose",
+   "file": "realistic_bear_nose.png"
+  }
+ ]
+}

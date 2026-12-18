@@ -43,3 +43,33 @@ The user's words: "Yes, keep scheduling it after each reset until the work is co
   send_later at T0 + 5 h + about 8 min, and a backup 30 min after that; cancel a backup once the main one has worked.
 - Scheduled now: 22:30 UTC Dec 18 (trig_018HSZNbhbfK4bpokXDhJysN), backup 23:00 UTC (trig_01S4zAyxihot1RaZDP1EWvbu). (The 17:30 / 18:00 pair was deleted: the user came back at 17:22 UTC, which started that window.)
 - Stop scheduling when the work is complete (winner merged, verified, pushed, comparison sent to the user).
+
+## Restoring everything on a fresh machine (after a long pause the container and the scratch folder are gone)
+
+Everything needed is on GitHub, repository CoffeeRoll/FursuitPatternGenerator:
+- `claude/base-models-v2-wip-tools`: the tooling, the brief, the notes, reviews and reports of all three attempts, the workflow
+  scripts and journals, and STATE.json, all under `scratch/base-models-v2/` (this file is its README.md).
+- `claude/base-models-v2-wip-a`, `-b`, `-c`: each attempt's working tree. The tip is a snapshot commit whose SECOND parent is the
+  attempt's own last commit, so the real history (the hashes the notes mention) comes along.
+- `claude/base-models-v2`: the deliverable branch, still at 2dead80 until the winner is merged.
+
+Steps
+1. Run the restore script (it recreates the scratch folder at its old absolute path, the three worktrees on local branches
+   wip/v2-a|b|c, the hard-linked node_modules and the snapshot refs):
+   `cd /home/user/FursuitPatternGenerator && git fetch origin claude/base-models-v2-wip-tools && git show origin/claude/base-models-v2-wip-tools:scratch/base-models-v2/tools/restore.sh > /tmp/restore.sh && bash /tmp/restore.sh`
+   If `client/node_modules` is missing in the main checkout: `cd client && npm ci` first (never npm install inside a worktree).
+2. Recreate `$S/snap.trailer` (it is kept out of the repository on purpose): two blank lines followed by the two commit-trailer
+   lines this session uses (Co-Authored-By and Claude-Session). Then start the backup loop:
+   `rm -f $S/snap.stop; (setsid nohup $S/tools/snap.sh loop 300 >> $S/snap.err 2>&1 &)`.
+3. Baseline material. Only the numbers are stored (base/clay/metrics.json, base/patstat.json, base/sweep, base/sweep24); the
+   renders and app screenshots are regenerated from commit 2dead80, about 40 minutes of machine time and no agent time:
+   with a checkout of 2dead80 (the main checkout while it is on claude/base-models-v2 before the merge, otherwise
+   `git worktree add $S/wt/base 2dead80` plus `cp -al` of node_modules):
+   `tools/eval.sh <checkout> $S/base` (full), `tools/eval.sh <checkout> $S/base sweepall`, then
+   `tools/wt.sh serve <checkout> 5199 && tools/appshots.sh 5199 $S/base/app; tools/wt.sh stop <checkout> 5199`.
+   Needed only for the blind judging (the baseline is one of the four candidates), not for the relay.
+4. Where things stand: `python3 $S/tools/state.py` (it starts from STATE.json, because the old journals are not on the new
+   machine; the saved copies are in `$S/workflow/`). Launch `tools/workflow_relay3.js` as a new run with the args it prints
+   (Workflow tool, scriptPath; the script has no dependency on its location).
+5. After the relay: blind judging (tools/judgeprep.sh for a, b, c; tools/blind.py twice with different label keys;
+   tools/workflow_judges.js), then the merge onto claude/base-models-v2, review and verification, as planned.

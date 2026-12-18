@@ -1,0 +1,16 @@
+{
+ "views": [
+  "q34"
+ ],
+ "frame": "muzzle",
+ "mesh": "app",
+ "mode": "clay",
+ "items": [
+  {
+   "style": "realistic",
+   "id": "wolf",
+   "view": "q34",
+   "file": "realistic_wolf_q34.png"
+  }
+ ]
+}
