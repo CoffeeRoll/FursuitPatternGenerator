@@ -223,6 +223,24 @@ describe('nose on the top front edge of the snout', () => {
     }
   })
 
+  it('Nose height: the built nose grows with the slider, then stays at the tallest that fits', { timeout: 60000 }, () => {
+    for (const [style, id] of [['toony', 'cat'], ['realistic', 'wolf'], ['toony', 'rabbit']] as const) {
+      const built: number[] = []
+      for (let h = 15; h <= 90; h += 3) built.push(withParams(style, id, { noseHeight: h }).noseFrame.halfHeight)
+      // Never shorter for a higher setting (it used to step down by an eighth at a time above the fit).
+      for (let i = 1; i < built.length; i++) expect(built[i]).toBeGreaterThan(built[i - 1] - 0.05)
+      expect(built[built.length - 1]).toBeGreaterThan(built[0] + 5)
+    }
+  })
+
+  it('the stop behind the snout stays where it is when the nose is pushed out or moved on top', { timeout: 60000 }, () => {
+    // (The stop is looked for on the carved snout: with the nose pad on the top line it used to jump 30-40 mm forward onto the pad's back edge.)
+    const stops = (style: Style, id: string, key: 'noseProtrusion' | 'nosePosition', values: number[]) => values.map((v) => withParams(style, id, { [key]: v }).zStop)
+    for (const s of [stops('toony', 'bear', 'noseProtrusion', [12, 18, 19, 22, 35]), stops('toony', 'base', 'nosePosition', [0.5, 0.75, 0.8, 1])]) {
+      expect(Math.max(...s) - Math.min(...s)).toBeLessThan(5)
+    }
+  })
+
   it('stays one outline round the front pole at every extreme of the nose sliders', () => {
     const extremes: Partial<Design['params']>[] = [
       { noseWidth: 20 }, { noseWidth: 120 }, { noseHeight: 15 }, { noseHeight: 90 }, { noseProtrusion: 0 }, { noseProtrusion: 35 },

@@ -1265,6 +1265,10 @@ export class HeadModel {
     }
     params[0] = { z: zMC, theta: tMo }
     params[N - 1] = { z: params[N - 1].z, theta: Math.PI }
+    // (Where the corner is all but on the front of the snout, the side part is still one step long:
+    // everything that follows the line along the snout's side needs a start and an end.)
+    frontStart = Math.max(1, frontStart)
+    lobe = Math.max(lobe, frontStart + 1)
     const lipLine = { params, frontStart, lobe }
 
     // Pads and tuck.
@@ -2379,7 +2383,8 @@ export class HeadModel {
     for (let i = 0; i <= n; i++) {
       const z = lerp(z0, z1, i / n)
       zs.push(z)
-      ys.push(this.point(z, 0)[1])
+      // (Read on the carved snout: with the nose pad on the line, the search could take the pad's back edge for the stop.)
+      ys.push(this.foamPoint(z, 0)[1])
     }
     // Largest upward bend (second difference) along the top line.
     let best = -Infinity

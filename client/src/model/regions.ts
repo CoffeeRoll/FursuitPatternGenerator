@@ -318,7 +318,7 @@ const LIP_STRIP = 7
  * average more than the first value (mm) below the mouth line along the snout's side; from the
  * second value up it comes up to the mouth. In between the two it is eased over.
  */
-const LIP_STRIP_BELOW: [number, number] = [8, 4]
+const LIP_STRIP_BELOW: [number, number] = [6.6, 5.9]
 /** The lift sets in over about a degree, so the edge has no corner where it leaves its own course. */
 const LIP_STRIP_SOFT = 0.02
 
