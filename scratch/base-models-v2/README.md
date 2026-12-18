@@ -36,3 +36,10 @@ The attempts themselves are on the sibling branches `claude/base-models-v2-wip-a
    (REPORT.json, REVIEW_look.json, REVIEW_code.json, FINAL_REPORT.json) and prints the args for the next launch.
 3. Launch tools/workflow_relay3.js (the copy under the session's workflows/scripts) as a NEW run with those args
    (no resumeFromRunId: finished stages are skipped through the args, unfinished legs carry on from NOTES.md).
+
+## Automatic pick-up after each usage reset (the user approved this on Dec 18, about 13:30 UTC)
+The user's words: "Yes, keep scheduling it after each reset until the work is complete."
+- At the start of every new usage window (the first turn after a reset, time T0), schedule the next pick-up with
+  send_later at T0 + 5 h + about 8 min, and a backup 30 min after that; cancel a backup once the main one has worked.
+- Scheduled so far: 17:30 UTC Dec 18 (trig_015oMJpbcWYUwRfeCjhQu1Er), backup 18:00 UTC (trig_01MLJqPjkuSPq74LU8W2Vm6L).
+- Stop scheduling when the work is complete (winner merged, verified, pushed, comparison sent to the user).

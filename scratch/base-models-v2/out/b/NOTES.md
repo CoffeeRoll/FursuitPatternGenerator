@@ -1,10 +1,46 @@
 # Attempt B notes (the relay's memory; edit in place, keep it short and true)
 
-Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. Last commit: 103e36d (leg 4). Tree clean, tsc clean, dev server stopped.
-All paths below are under `/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/` unless they start with `client/`.
-STATE: FINISHED at 103e36d. Full eval (`final/`, log final.log) and check.sh (final_check.log) were run on 103e36d and are clean (details under "Done and verified", leg 4).
-The last change of SHAPE is still beeafe5: legs 3 and 4 changed a marking's outline, the moving-jaw render mesh, tests, README and guide text only
-(the four clay sheets of `final/clay` are byte-identical to `r2full/clay`, the ones looked at in leg 2; all nose metrics identical).
+Checkout `/tmp/claude-0/s/720324897355/scratchpad/v2/wt/b`, branch `wip/v2-b`. All paths below are under `/tmp/claude-0/s/720324897355/scratchpad/v2/out/b/` unless they start with `client/`.
+STATE: REVIEW ROUND in progress (two reviewers found faults in the build that was "finished" at 103e36d; this round fixes them in at most 3 legs).
+See "Review findings" right below for what is fixed and what is next. Everything from "Design" down describes the build at 103e36d and is still true unless
+"Review findings" says otherwise. The last change of SHAPE is still beeafe5 (review leg 1 changed the moving-jaw mesh and marking clipping only).
+
+## Review findings (reviews: REVIEW_look.json = L0..L15, REVIEW_code.json = C0..C11 with details in critic_code/NOTES.md F1..F16)
+Review leg 1 (commits 10358a6, 7c1a2c3, dafc50a; tree clean, tsc clean; outputs in `v1/`):
+- L0 blocker, moving jaw: 37-71 mm triangles across the lip line. FIXED (10358a6). Verified cause as the reviewer said: `meshPolygon` kept triangles by
+  the middle of their (u, v) while they were chosen on the flat map `plane`. Now with `plane` the keep-test is done on the flat map against the mapped
+  boundary rings (`client/src/pattern/meshPiece.ts`; without `plane` nothing changes: patterns bit-for-bit as before). Measured with the reviewer's probe
+  (v1/jawmesh_fix.json): jaw above the lip line 0 mm2 on all 24 (was up to 1451), longest edge at the front 3.2-10.5 mm jaw / 3.8-12.7 head
+  (baseline 4-11.5 / 14-21). Test added: splitHead.test.ts "the meshes keep to their side of the lip line (all 24 bases)" (fine-front edges <= 8 mm,
+  < 20 mm2 on the wrong side). Not yet looked at in the app with the jaw open (do it with the other app shots at the end).
+- L1 blocker, part 1, the throw on toony bear at Chin recede 0.98 / 1: FIXED (7c1a2c3). It was `polygonClipping.union(big, rest.small)` in the marking
+  loop of `buildRegions` (slivers a hair wide along a panel edge). New helper `clipSteady` in `client/src/model/regions.ts`: on a throw the operation is
+  retried with both shapes rounded onto a grid (1e-9, 1e-7, 1e-5), null if all fail and the caller keeps what it had; used for the four clip calls of
+  the marking loop. Verified: chinRecede 0.9..1 in 13 steps, with and without jaw, all build; the marked area runs smoothly through 0.98 and 1
+  (v1/throw_bear_fix.txt). Test: `client/tests/markingClip.test.ts`.
+- L1 blocker, part 2, the "nose area does not fit its outline" FAILs (1 on the key bases: realistic bear muzzleWidth=60; 17 more over the other 16 bases):
+  NOT A DEFECT OF SHAPE, EXPLAINED (see "Known problem cases": the sweep's ratio check is a heuristic for an outline that has left the front pole; here the
+  outline is one ring round the pole and the pad is a thick thimble on a narrow tip; the reviewer's own renders are "clean domes"). Left as explained
+  unless a later leg has time: the reviewer's idea (scale the whole plan when its half-width passes 45 % of the snout's half-girth) was already judged
+  on paper to shrink default noses (wolf, fox, deer, ferret). Toony rabbit muzzleVertical=-110 "nose region empty": fails in the baseline too.
+  STILL TO DO for L1: run `tools/eval.sh <checkout> <out> sweepall` once at the end and list every FAIL in these notes.
+- L3 major, frown (lip line 10-20 mm higher at the front than the mouth corner): VERIFIED BY EYE (critic/cmp/front_hooks.png: down-hooks on toony
+  base, realistic wolf, a 30 mm drop on the realistic dragon). NOT FIXED YET; see "Plan for the lip line" below. Numbers: v1/lipnum_before.txt
+  (fall = yJoin - yCorner: toony base 11.0, bear 12.3, dragon 20.7, husky 6.9; realistic base 25.6, bear 21.4, cat 9.2, dragon 33.0, fox 14.1, husky 22.3,
+  otter 20.9, rabbit 16.6, raccoon 15.0, wolf 16.2; the other ten are -12.7..4.2).
+- L2 major (see-through slot with the jaw open), L11 minor (lower-jaw pieces stretch more), C2/F7 major (chin underside +8..9.6 mm): all three are
+  knock-on effects of the lifted lip line; re-measure after L3 is fixed before doing anything else about them.
+- L4 major, Lip puff dead above 0.5: VERIFIED (v1/lipnum_before.txt: largest pad 1.8-3.2 mm at 0.5 and 1.5-3.6 at 1). NOT FIXED YET. Plan: in `lipDisp`
+  take the footprint (`size`, roll width `w`) from the amplitude capped at its lipPuff = 0.5 value, so below 0.5 nothing changes and above it the height
+  grows in proportion (steeper roll, as the slider's hint says). Do it after the lip line is lowered (the pads get room from that), then check the
+  folds at lipPuff 1 (eval's puff1) and add the test "pad at 1 >= 1.5 x pad at 0.5 on every base".
+- Not started (in the reviewers' order): C0/F1 major nose height sawtooth (noseShape.ts:262-265, bisect for the largest height that fits);
+  C1/F6 major stop seam jumps onto the nose pad (findStop should search on the carved snout `foamPoint(z, 0)` / `featured(z, th, true)` and start
+  behind the rim); C3/F2 major dead ranges of nose width and protrusion; L5 minor hairpin at the realistic bear's mouth corner (steadyLip from
+  frontStart = 1); L6, L8, L9, L10 minor; L7 / C7 minor moving-jaw mesh 1.7 x slower (re-time now that the flaps are gone); C4/F8, C5/F11, C6/F12,
+  C8/F14, C9/F16 minor; L13, L14 polish; L15 polish (label 'Round <-> triangle', Lip puff hint: 2 minutes, do with the L4 fix); C10/F4, C11/F5 polish
+  (unused getter, headMeshRows comment 60/85 -> 85/110: 2 minutes).
+- L12 minor (tests): the split-head test and the clip test are in; still wanted: pad height rises with lipPuff, largest turn of model.lip <= 45 deg.
 
 ## Design (maker-built nose piece)
 - Nose = a pad with its own outline, seated on the snout's top front corner.
