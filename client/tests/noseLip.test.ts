@@ -449,4 +449,28 @@ describe('what carries the new nose and lips', () => {
     const sides = result.pieces.filter((p) => p.group === 'fur' && p.name.startsWith('Muzzle side'))
     expect(sides.map((p) => p.name)).toEqual(['Muzzle side · Tan muzzle'])
   }, 60000)
+
+  // The foam base is the snout alone: the nose is made separately and glued on. With the pad in
+  // them the foam pieces over the top-front corner needed 36 to 41% of stretch on the short snouts.
+  it('the snout under the nose: found under the pad, nothing to find away from it', () => {
+    const { model } = base('toony wolf')
+    const onNose = model.underNose(model.zFront - 0.5, 0.4)!
+    expect(onNose).not.toBeNull()
+    expect(Math.hypot(...onNose.shift)).toBeGreaterThan(1.5)
+    expect(onNose.weight).toBeCloseTo(1, 6)
+    // the bare snout's normal there faces forward and outward like the snout does, and is a unit vector
+    expect(Math.hypot(...onNose.normal)).toBeCloseTo(1, 6)
+    expect(onNose.normal[2]).toBeGreaterThan(0.3)
+    expect(model.underNose(model.zFront - 90, 0.4)).toBeNull()
+    expect(model.underNose(model.zFront - 45, Math.PI / 2)).toBeNull()
+  }, 30000)
+
+  it.each([['realistic cat'], ['realistic rabbit'], ['realistic raccoon']] as const)('%s: the foam pieces are cut for the snout under the nose and lie flat', (name) => {
+    const [style, id] = name.split(' ')
+    const result = buildPattern(designOf(style as Style, id), { seamAllowance: 6.35, quality: 'draft' })
+    const muzzle = result.pieces.filter((p) => p.group === 'foam' && p.name.startsWith('Muzzle'))
+    expect(muzzle.length).toBeGreaterThan(1)
+    for (const p of muzzle) expect(p.stats.maxStretch, p.name).toBeLessThan(0.13)
+    expect(result.warnings.filter((w) => w.includes('(foam)'))).toEqual([])
+  }, 120000)
 })

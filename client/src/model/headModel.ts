@@ -1272,6 +1272,66 @@ export class HeadModel {
     return this.volume(x, y, z)
   }
 
+  /**
+   * The head as the foam base has it, without the nose, under the surface point (z, theta): the
+   * point of the snout there and the normal of the foam's outside. Null away from the nose. The
+   * nose is made separately and glued on, so the foam pieces are cut for the snout under it and
+   * not for its pad. Everything here runs smoothly into the finished surface round the nose: the
+   * snout point is the surface point itself wherever no nose lies over it, the lip and whisker
+   * pads lift and tilt the foam as they do the finished surface, and the whole correction fades
+   * out a little way outside the nose, on plain snout where it has nothing left to do. (Switching
+   * to the snout's normal at the nose's edge, or blending by how thick the nose is, leaves a pleat
+   * in the foam's middle surface along the pad's wall: the finished surface's normal swings
+   * through a right angle within a millimetre there.)
+   */
+  underNose(z: number, theta: number): { point: Vec3; normal: Vec3 } | null {
+    const n = this.nose
+    if (!n || z < n.ez - n.rb - 8) return null
+    const b = this.hull(z, theta)
+    const w = 1 - smoothstep(n.rb + 2, n.rb + 8, h3(b[0], b[1] - n.ey, b[2] - n.ez))
+    if (w <= 0) return null
+    let x = b[0]
+    let y = b[1]
+    let zz = b[2]
+    let d = this.bare(x, y, zz)
+    const e = 0.25
+    let gx = 0
+    let gy = 0
+    let gz = 1
+    /** Sets the unit gradient of the bare head at (x, y, zz); returns its length (1 for a true distance). */
+    const grad = (): number => {
+      const ax = this.bare(x + e, y, zz) - this.bare(x - e, y, zz)
+      const ay = this.bare(x, y + e, zz) - this.bare(x, y - e, zz)
+      const az = this.bare(x, y, zz + e) - this.bare(x, y, zz - e)
+      const g = Math.hypot(ax, ay, az)
+      if (g < 1e-9) return 1
+      gx = ax / g
+      gy = ay / g
+      gz = az / g
+      return g / (2 * e)
+    }
+    // down the gradient onto the head without its nose (nothing to do on plain snout)
+    for (let it = 0; it < 8 && Math.abs(d) > 0.005; it++) {
+      const step = d / Math.max(0.5, grad())
+      x -= gx * step
+      y -= gy * step
+      zz -= gz * step
+      d = this.bare(x, y, zz)
+    }
+    grad()
+    const p = this.point(z, theta)
+    const nm = this.normal(z, theta)
+    const nh = this.hullNormal(z, theta)
+    // what the small features add on top of the sculpted volume: a lift along its normal and a
+    // tilt of the normal; the foam gets both on top of the snout
+    const lift = (p[0] - b[0]) * nh[0] + (p[1] - b[1]) * nh[1] + (p[2] - b[2]) * nh[2]
+    const normal = normalize([nm[0] + w * (gx - nh[0]), nm[1] + w * (gy - nh[1]), nm[2] + w * (gz - nh[2])], nm)
+    return {
+      point: [p[0] + w * (x + gx * lift - p[0]), p[1] + w * (y + gy * lift - p[1]), p[2] + w * (zz + gz * lift - p[2])],
+      normal,
+    }
+  }
+
   private bumpAt(x: number, y: number, z: number): number {
     let disp = 0
     for (const b of this.bumps) {
@@ -1832,6 +1892,18 @@ export class HeadModel {
   }
 
   /** Outward normal of the final surface. */
+  /** The normal of the sculpted volume alone, without the small features: taken exactly as `normal` takes the finished one. */
+  private hullNormal(z: number, theta: number): Vec3 {
+    const p0 = this.hull(z, theta)
+    const dz = z - this.zBack > 1.5 ? -0.6 : 0.6
+    const pz = this.hull(z + dz, theta)
+    const pt = this.hull(z, theta + 0.012)
+    const Fz = scale(sub(pz, p0), 1 / dz)
+    const Ft = sub(pt, p0)
+    if (h3(Ft[0], Ft[1], Ft[2]) < 1e-7) return z > 0 ? [0, 0, 1] : [0, 0, -1]
+    return normalize(cross(Fz, Ft), z > 0 ? [0, 0, 1] : [0, 0, -1])
+  }
+
   normal(z: number, theta: number): Vec3 {
     const p0 = this.point(z, theta)
     const dz = z - this.zBack > 1.5 ? -0.6 : 0.6
