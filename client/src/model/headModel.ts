@@ -1382,9 +1382,10 @@ export class HeadModel {
     lobe = clamp(lobe, frontStart + 1, N - 2)
 
     // Pads and tuck.
-    // 5 mm at the default 0.5: fur lies over that without darts; puffier pads need stretchy fur.
-    // Narrow lips (short curves on a slim snout) get lower pads, which would otherwise be too
-    // curved across for the fur.
+    // 5 mm at the default 0.5. A pad is a broad dome: a fur or foam piece that holds a whole
+    // lobe needs about 13-19% stretch at that height, so the pattern cuts such a piece in two;
+    // puffier pads need more. Narrow lips (short curves on a slim snout) get lower pads, which
+    // would otherwise be too curved across for the fur.
     let amp = p.lipPuff * 10 * Math.min(1, xEnd / 25)
     let x1 = 0
     let y0 = Infinity

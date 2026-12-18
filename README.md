@@ -187,7 +187,10 @@ Features (in the tabs of the part they belong to):
   nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
   ω, or :3) that dip by *Lip curve* and sweep back to the mouth corners. *Lip width* sets how far
   the curves reach out next to the nose, and *Lip puff* how much the two upper lip pads bulge
-  over the lower lip: two broad, smooth lobes with a soft crease along the line. The snout keeps
+  over the lower lip: two broad, smooth lobes with a soft crease along the line. A lobe is a
+  dome: a fur or foam piece that would have to stretch too much to cover one is cut in two by
+  the pattern (lower the puff for flatter pads and fewer pieces), and the pads never stand out
+  past the tip of the nose, so on a short snout they stay lower. The snout keeps
   room for this below the nose and a small chin under it, on every base; the dragon presets use
   a flatter lip. The Toony bases deepen the lip curve under a wide nose, so a broad muzzle gets
   lobes as full for its width as a small one.
