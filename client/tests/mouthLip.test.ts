@@ -60,13 +60,18 @@ describe('mouth lip line (the :3)', () => {
       const p = m.point(z, t)
       return Math.hypot(p[0], p[1], p[2])
     }
-    // Above the lobe (toward the nose, smaller θ) the pad stands out.
+    // Above the lobe (toward the nose, smaller θ) the pad stands out. It is a broad dome: level
+    // with the lower lip in the crease, at its full height well above the line.
     let lift = 0
-    for (let k = 1; k <= 12; k++) {
+    let atCrease = 0
+    for (let k = 1; k <= 36; k++) {
       const t = q.theta - 0.02 * k
-      lift = Math.max(lift, r(puffy, q.z, t) - r(flat, q.z, t))
+      const up = r(puffy, q.z, t) - r(flat, q.z, t)
+      lift = Math.max(lift, up)
+      if (k <= 4) atCrease = Math.max(atCrease, up)
     }
-    expect(lift).toBeGreaterThan(2)
+    expect(lift).toBeGreaterThan(4)
+    expect(atCrease).toBeLessThan(1)
     // far from the mouth nothing moves
     expect(r(puffy, flat.zMouthCorner - 80, 0.3)).toBeCloseTo(r(flat, flat.zMouthCorner - 80, 0.3), 6)
   })
