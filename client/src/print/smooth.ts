@@ -217,19 +217,31 @@ function tryFlip(H: Half, h: number, maxDihedral: number): boolean {
   return true
 }
 
-function flipAll(H: Half, maxDihedral = (20 * Math.PI) / 180, maxPasses = 30): number {
-  let total = 0
-  for (let pass = 0; pass < maxPasses; pass++) {
-    let flips = 0
-    for (let h = 0; h < H.tri.length; h++) {
-      const t = H.twin[h]
-      if (t > h && tryFlip(H, h, maxDihedral)) flips++
+/**
+ * Lawson flips from a work list: every edge of the given faces is tried, and each flip queues the four
+ * outer edges of its two new faces. After a flip the new diagonal is Delaunay (the angles opposite it sum
+ * to less than pi), so this converges like the planar algorithm; a cap guards against cycles anyway.
+ */
+function flipFaces(H: Half, faces: Iterable<number>, maxDihedral = (20 * Math.PI) / 180): number {
+  const stack: number[] = []
+  for (const f of faces) stack.push(3 * f, 3 * f + 1, 3 * f + 2)
+  const cap = 20 * stack.length + 1000
+  let flips = 0
+  while (stack.length && flips < cap) {
+    const h = stack.pop()!
+    const t = H.twin[h]
+    if (t < 0) continue
+    if (tryFlip(H, h, maxDihedral)) {
+      flips++
+      const f = (h / 3) | 0
+      const g = (t / 3) | 0
+      stack.push(3 * f, 3 * f + 2, 3 * g, 3 * g + 1)
     }
-    total += flips
-    if (!flips) break
   }
-  return total
+  return flips
 }
+
+const allFaces = (H: Half) => Array.from({ length: H.tri.length / 3 }, (_, f) => f)
 
 /** A new vertex for the middle of edge a-b. */
 function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean, tol: number): number {
@@ -356,7 +368,7 @@ function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean, tol: numb
       for (const f of split(H, surf, h, tol)) touched.add(f)
       splits++
     }
-    if (!noFlips) flips += flipAll(H)
+    if (!noFlips) flips += flipFaces(H, touched)
   }
   return { splits, flips }
 }
@@ -721,7 +733,7 @@ function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>
       wgt.push(wm)
       splits++
     }
-    flipAll(H, (20 * Math.PI) / 180, 4)
+    flipFaces(H, touched)
   }
   return { moved, splits }
 }
@@ -732,7 +744,7 @@ export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: 
   const H = meshLeft(surf, geomL, res)
   linkTwins(H)
   const t1 = performance.now()
-  const flips0 = p.noFlips ? 0 : flipAll(H)
+  const flips0 = p.noFlips ? 0 : flipFaces(H, allFaces(H))
   const t2 = performance.now()
   const r = refine(H, surf, p.edge, !!p.noFlips, p.chartTol ?? 0.35, p.adapt)
   if (p.round) roundCreases(H, surf, p.round, p.fade, p.chartTol ?? 0.35)
