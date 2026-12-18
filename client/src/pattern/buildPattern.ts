@@ -585,6 +585,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     if (!res) return []
     const st = stretchOf(res.pm, res.flat)
     const area = meshArea(res.pm)
+    ;(globalThis as { __foamDbg?: number[][] }).__foamDbg?.push([depth, st, area, ...stretchHotspot(res.pm, res.flat)]) // DEBUG-FOAM
     if (!autoSplit || st <= autoSplit || depth >= 2 || area < 1500) return [{ poly, res, tags: [] }]
     // Hot spot: where the stretch is worst, in parameter space.
     const [hu, hv] = stretchHotspot(res.pm, res.flat)
