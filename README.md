@@ -345,7 +345,9 @@ says what the lines are:
   at the back of the neck) the line is grey. The edge of the fur round the nose is drawn the same
   way: the fur is cut there and glued to the nose (its card opens the nose settings).
 * **Dashed lines** show where the pattern splits a piece by itself because it is too curved to lie
-  flat (with automatic splitting on, once the seam check has run). Add a seam to choose where.
+  flat (with automatic splitting on, once the seam check has run). They come a moment after the
+  stretch tint: the check measures every piece first, then looks for these cuts piece by piece.
+  Add a seam to choose where.
 * A **thin pale dashed** line is a hidden seam: it is not sewn and divides nothing until you turn
   *Seam in use* back on. A **red** seam has a loose end that meets no other seam, so it divides
   nothing there yet. The key lists only the kinds of line that are on the head.
