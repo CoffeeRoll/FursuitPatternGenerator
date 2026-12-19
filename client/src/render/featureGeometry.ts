@@ -1,6 +1,6 @@
 import type { HeadModel } from '../model/headModel'
 import { EarModel } from '../model/earModel'
-import { earWrap, fluffSpan, fluffTop, frontStrips, type FrontStrip } from '../model/earWrap'
+import { earWrap, fluffSpan, fluffTop, frontStrips, innerTipSplits, type FrontStrip } from '../model/earWrap'
 import { PATCH_BASE_OFFSET } from '../model/furPatch'
 import { earParamsFor, type Design, type EyeStyle } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
@@ -309,9 +309,10 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
     // the tip marking's start the border takes the tip colour (and so does the inner ear with Inner too).
     const below = frontStrips(wrap, base, tipStart)
     const above = frontStrips(wrap, tipStart, 1)
+    const innerTips = innerTip && innerTipSplits(wrap, tipStart)
     addFront(below.filter((st) => st.zone === 'rim'), 'rim', design.colors.earOuter, backPile)
-    addFront([...below, ...(innerTip ? [] : above)].filter((st) => st.zone === 'inner'), 'inner', design.colors.innerEar, innerPile)
-    if (tip) addFront(innerTip ? above : above.filter((st) => st.zone === 'rim'), 'tip', tip.color, tipPile)
+    addFront([...below, ...(innerTips ? [] : above)].filter((st) => st.zone === 'inner'), 'inner', design.colors.innerEar, innerPile)
+    if (tip) addFront(innerTips ? above : above.filter((st) => st.zone === 'rim'), 'tip', tip.color, tipPile)
   }
   // The ear fluff tuft: a mound of long fur on the lower inner ear (see fluffSpan), standing out of
   // the ear and fanning up and out over the inner ear and the border.

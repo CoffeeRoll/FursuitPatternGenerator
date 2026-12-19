@@ -5,6 +5,7 @@ import { earTipFor } from '../render/featureGeometry'
 import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
+import { earWrap, fluffRing, innerTipSplits, insetRing } from '../model/earWrap'
 import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
@@ -728,8 +729,56 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const backPile = design.earFur.back ?? design.fur.pile
     const innerPile = design.earFur.inner ?? design.fur.pile
     const tipPile = tip?.pile ?? backPile
-    const earPieces: { surface: ParamSurface; id: string; name: string; color: string; poly: Polygon; pile?: number }[] = []
-    if (tip && tipStart < 0.98) {
+    const earPieces: {
+      surface: ParamSurface
+      id: string
+      name: string
+      color: string
+      poly: Polygon
+      pile?: number
+      /** A patch laid on the front rather than sewn edge to edge: the inner ear or the ear fluff. */
+      patch?: 'earPatch' | 'earFluff'
+      guides?: { line: [number, number][]; name: string }[]
+      info?: string[]
+    }[] = []
+    // The front's zones in this ear's own (w, s) frame; a right ear's pieces are cut from the
+    // mirrored surface, where u = −w.
+    const wrap = earWrap(earParamsFor(design, right ? 'right' : 'left'))
+    const toU = (ring: [number, number][]): [number, number][] => (right ? ring.map(([w, s]) => [-w, s]) : ring)
+    const ccw = (ring: [number, number][]): [number, number][] => (right ? toU(ring).reverse() : ring)
+    const fluff = design.earFluff
+    const fluffOutline = fluff.enabled ? fluffRing(wrap, fluff, 0) : null
+    const fluffLine = fluffOutline && { line: toU(fluffOutline.slice(1)), name: 'Ear fluff line' }
+    const fluffInfo = fluffOutline ? ['Sew the Ear fluff onto this piece along the ear fluff line'] : []
+    if (wrap.wrapped) {
+      // The front is cut from the back fur, with the inner ear line drawn on it; the smaller inner ear
+      // is glued or zigzagged inside that line. Above a tip marking's start the front takes the tip
+      // colour (the border there is tip fur), and with Inner too so does the inner ear.
+      const hasTip = !!tip && tipStart < 0.98
+      const inset = insetRing(wrap, 0, 1)
+      const innerLine = inset ? [{ line: toU(inset.slice(1)), name: 'Inner ear line' }] : []
+      const frontInfo = inset ? ['Shave the fur inside the inner ear line, glue or zigzag the Inner ear inside it and pull this fur over its edge'] : []
+      const innerInfo = [
+        'Cut on the line (no seam allowance): glue or zigzag it inside the inner ear line on the Ear front; its base is caught in the seam when the ear is sewn on',
+        ...fluffInfo,
+      ]
+      if (hasTip) {
+        earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, tipStart), pile: backPile })
+        earPieces.push({ surface: earOuter, id: 'earOuterTip', name: `Ear back · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
+        earPieces.push({ surface: earInner, id: 'earFront', name: 'Ear front', color: design.colors.earOuter, poly: rect(0, tipStart), pile: backPile, guides: innerLine, info: frontInfo })
+        earPieces.push({ surface: earInner, id: 'earFrontTip', name: `Ear front · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile, guides: innerLine, info: frontInfo })
+      } else {
+        earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, 1), pile: backPile })
+        earPieces.push({ surface: earInner, id: 'earFront', name: 'Ear front', color: design.colors.earOuter, poly: rect(0, 1), pile: backPile, guides: innerLine, info: frontInfo })
+      }
+      const splitInner = hasTip && innerTips && innerTipSplits(wrap, tipStart)
+      const lower = insetRing(wrap, 0, splitInner ? tipStart : 1)
+      const upper = splitInner ? insetRing(wrap, tipStart, 1) : null
+      const guides = fluffLine ? [fluffLine] : []
+      if (lower) earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: [ccw(lower)], pile: innerPile, patch: 'earPatch', guides, info: innerInfo })
+      if (upper && tip)
+        earPieces.push({ surface: earInner, id: 'earInnerTip', name: `Inner ear · ${tip.name}`, color: tip.color, poly: [ccw(upper)], pile: tipPile, patch: 'earPatch', guides, info: innerInfo })
+    } else if (tip && tipStart < 0.98) {
       earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, tipStart), pile: backPile })
       earPieces.push({ surface: earOuter, id: 'earOuterTip', name: `Ear back · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
       if (innerTips) {
@@ -742,27 +791,36 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, 1), pile: backPile })
       earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: rect(0, 1), pile: innerPile })
     }
+    if (!wrap.wrapped && fluffLine)
+      for (const ep of earPieces) if (ep.surface === earInner) Object.assign(ep, { guides: [fluffLine], info: fluffInfo })
+    if (fluffOutline)
+      earPieces.push({ surface: earInner, id: 'earFluff', name: 'Ear fluff', color: fluff.color, poly: [ccw(fluffOutline)], pile: fluff.pile, patch: 'earFluff' })
     const both = es.side === 'both'
     const sideKey = both ? '' : right ? 'R' : 'L'
     for (const ep of earPieces) {
       const res = flatten(ep.surface, ep.poly)
       if (!res) continue
+      // Patches lie on the front: their own surface, so their edges are not matched to the front's as
+      // seams. The inner ear is cut on the line and glued or zigzagged on; the fluff is sewn on.
+      const edge = ep.patch === 'earPatch' ? 'Glue or zigzag inside the inner ear line' : ep.patch === 'earFluff' ? 'Sew to the inner ear · ear fluff line' : null
       works.push({
         key: `fur:${ep.id}${sideKey}`,
         baseKey: `fur:${ep.id}${sideKey}`,
         group: 'fur',
-        surfaceId: `ear${sideKey}`,
+        surfaceId: `${ep.patch ?? 'ear'}${sideKey}`,
         name: ep.name + (both ? '' : right ? ' (right)' : ' (left)'),
         material: 'Fur',
         color: ep.color,
         quantity: both ? 2 : 1,
         mirrored: both,
-        seamAllowance: options.seamAllowance,
+        seamAllowance: ep.patch === 'earPatch' ? 0 : options.seamAllowance,
         ...res,
         furDir: () => [0, 1, 0],
         pile: ep.pile ?? design.fur.pile,
-        opening: (_u, v) => (v < 0.02 ? 'Ear base · sew to head' : ''),
+        opening: edge === null ? (_u, v) => (v < 0.02 ? 'Ear base · sew to head' : '') : () => edge,
         side: right ? 'R' : 'L',
+        ...(ep.guides?.length ? { guidesParam: ep.guides.map((g) => g.line), guideNames: ep.guides.map((g) => g.name) } : {}),
+        ...(ep.info?.length ? { extraInfo: ep.info } : {}),
       })
     }
   }

@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import { buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
+import { defaultDesign, earSideShape, type Design } from '../src/model/design'
+import { loadStyledPresets } from './presetLoader'
+
+const opts = { seamAllowance: 6.35, quality: 'draft' as const, autoSplit: 0.12 }
+const fox = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
+const tip = fox.markings.find((m) => m.type === 'earTips')!
+const withFluff = (d: Design): Design => ({ ...d, earFluff: { enabled: true, color: '#fafafa', pile: 60, size: 0.55 } })
+const ears = (r: PatternResult) => r.pieces.filter((p) => p.id.startsWith('fur:ear'))
+const piece = (r: PatternResult, id: string) => r.pieces.find((p) => p.id === id)!
+const labelled = (p: PatternPiece, text: string) => p.labels.some((l) => l.text === text)
+const hasPile = (p: PatternPiece, mm: number) => p.info.some((i) => /^Fur:/.test(i) && i.includes(`· ${Math.round(mm)} mm`))
+
+describe('ear pieces with the wrap band', () => {
+  it('cut the front from the back fur with the inner ear line drawn on it, and a smaller inner ear', () => {
+    const r = buildPattern(fox, opts)
+    expect(ears(r).map((p) => p.name)).toEqual(['Ear back', `Ear back · ${tip.name}`, 'Ear front', `Ear front · ${tip.name}`, 'Inner ear'])
+    const back = fox.earFur.back ?? fox.fur.pile
+    const front = piece(r, 'fur:earFront')
+    expect(front.color).toBe(fox.colors.earOuter)
+    expect(hasPile(front, back)).toBe(true)
+    expect(labelled(front, 'Inner ear line')).toBe(true)
+    expect(front.seamAllowance).toBe(6.35)
+    // Above the tip marking's start the border is tip fur.
+    const frontTip = piece(r, 'fur:earFrontTip')
+    expect(frontTip.color).toBe(tip.color)
+    expect(frontTip.guides.length).toBeGreaterThan(0)
+    const inner = piece(r, 'fur:earInner')
+    expect(inner.color).toBe(fox.colors.innerEar)
+    expect(hasPile(inner, fox.earFur.inner ?? fox.fur.pile)).toBe(true)
+    // Cut on the line and glued or zigzagged on, so no seam allowance; smaller than the front it lies on.
+    expect(inner.seamAllowance).toBe(0)
+    expect(inner.stats.area).toBeLessThan(0.75 * front.stats.area)
+    expect(inner.stats.area).toBeGreaterThan(0.3 * front.stats.area)
+    for (const p of ears(r)) {
+      expect(p.quantity, p.name).toBe(2)
+      expect(p.mirrored, p.name).toBe(true)
+      expect(p.stats.maxStretch, p.name).toBeLessThan(0.08)
+    }
+    expect(r.warnings.filter((w) => /ear/i.test(w))).toEqual([])
+  }, 60000)
+
+  it('add the ear fluff with its line on the inner ear, and nothing when it is off', () => {
+    const r = buildPattern(withFluff(fox), opts)
+    const fluff = piece(r, 'fur:earFluff')
+    expect(fluff.name).toBe('Ear fluff')
+    expect(fluff.color).toBe('#fafafa')
+    expect(hasPile(fluff, 60)).toBe(true)
+    expect(fluff.quantity).toBe(2)
+    const inner = piece(r, 'fur:earInner')
+    expect(labelled(inner, 'Ear fluff line')).toBe(true)
+    expect(fluff.stats.area).toBeLessThan(inner.stats.area)
+    const off = buildPattern(fox, opts)
+    expect(off.pieces.some((p) => p.id.startsWith('fur:earFluff'))).toBe(false)
+    expect(off.pieces.some((p) => labelled(p, 'Ear fluff line'))).toBe(false)
+  }, 60000)
+
+  it('give left and right pieces when the ears differ, each inner ear from its own ear', () => {
+    const d = defaultDesign()
+    const small: Design = { ...d, earRight: { ...earSideShape(d.params), earHeight: d.params.earHeight - 35, earWidth: d.params.earWidth - 25 } }
+    const r = buildPattern(withFluff(small), opts)
+    expect(ears(r).map((p) => p.name)).toEqual([
+      'Ear back (left)',
+      'Ear front (left)',
+      'Inner ear (left)',
+      'Ear fluff (left)',
+      'Ear back (right)',
+      'Ear front (right)',
+      'Inner ear (right)',
+      'Ear fluff (right)',
+    ])
+    for (const p of ears(r)) expect(p.quantity).toBe(1)
+    expect(piece(r, 'fur:earInnerR').stats.area).toBeLessThan(0.8 * piece(r, 'fur:earInnerL').stats.area)
+    // A right ear like the left one gives the same pieces, mirrored.
+    const left = { ...fox, markings: fox.markings.map((m) => (m.type === 'earTips' ? { ...m, side: 'left' as const } : m)) }
+    const r2 = buildPattern(withFluff(left), opts)
+    const L = piece(r2, 'fur:earInnerL').stats.area + (r2.pieces.find((p) => p.id === 'fur:earInnerTipL')?.stats.area ?? 0)
+    expect(piece(r2, 'fur:earInnerR').stats.area).toBeCloseTo(L, -1)
+    expect(piece(r2, 'fur:earFluffR').stats.area).toBeCloseTo(piece(r2, 'fur:earFluffL').stats.area, -1)
+  }, 60000)
+
+  it('keep the old pieces with no wrap, with the fluff line on the whole inner ear', () => {
+    const d = { ...withFluff(defaultDesign()), params: { ...defaultDesign().params, earWrap: 0, earWrapTip: 0 } }
+    const r = buildPattern(d, opts)
+    expect(ears(r).map((p) => p.name)).toEqual(['Ear back', 'Inner ear', 'Ear fluff'])
+    expect(piece(r, 'fur:earInner').seamAllowance).toBe(6.35)
+    expect(labelled(piece(r, 'fur:earInner'), 'Ear fluff line')).toBe(true)
+  }, 60000)
+})

@@ -148,6 +148,18 @@ export function frontZone(wrap: EarWrap, w: number, s: number): 'rim' | 'inner' 
   return w >= l && w <= r ? 'inner' : 'rim'
 }
 
+/** The least height (fraction of the ear's) of inner ear above a tip marking's start for it to take the tip colour there. */
+const INNER_TIP_MIN = 0.03
+
+/**
+ * With a wrap band and a tip marking that covers the inner ear too ("Inner too"), whether the inner
+ * ear reaches far enough above the marking's start to take the tip colour there; a sliver below
+ * INNER_TIP_MIN stays the inner ear's colour (no tiny extra piece).
+ */
+export function innerTipSplits(wrap: EarWrap, tipStart: number): boolean {
+  return wrap.top > tipStart + INNER_TIP_MIN
+}
+
 /** Heights from s0 to s1, closer together toward s1 (where the inner ear's edges turn in to meet). */
 function heights(s0: number, s1: number, n: number): number[] {
   const out: number[] = []
