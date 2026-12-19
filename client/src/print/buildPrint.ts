@@ -18,6 +18,7 @@ import {
   capLoops,
   fitsBed,
   isWatertight,
+  shellFaults,
   merge,
   mirrorSolidX,
   orientOutward,
@@ -141,10 +142,17 @@ function headSurface(
 /**
  * The head (or jaw) shell, thickened. Smoothed, it is checked against the shell built without smoothing, and that
  * one is used instead, with a warning, if the smoothed one is not closed, if its wall is anywhere more than .05 mm
- * thinner than that one's at the same spot, if its triangles cross
+ * thinner than that one's at the same spot, if more of its inner triangles are turned over (inside out against their
+ * outer twins, beside the openings or away from them) or have next to no area, beyond TURNED_MARGIN and
+ * DEGENERATE_MARGIN (two mirrored pairs; the store-default sweep never needs more than one), if its triangles cross
  * each other more often (beyond a few pairs where the finer mesh meets the same crossing beside an opening), or if
  * the smoother gives up (a folded model surface): smoothing never exports a worse part.
  */
+/** How many more inner triangles turned over (beside the openings, and away from them) and how many more flattened
+ * triangles than the unsmoothed shell's a smoothed shell may have (see shellOf). */
+const TURNED_MARGIN = 4
+const DEGENERATE_MARGIN = 4
+
 function shellOf(
   model: HeadModel,
   geomL: MultiPolygon,
@@ -162,8 +170,12 @@ function shellOf(
   try {
     const s = headSurface(model, geomL, res, smooth)
     const sm = thicken(s.solid, wall, inset, s.offset, s.wallFloor?.(wall, inset))
+    const f = shellFaults(s.solid, sm)
+    const fOff = shellFaults(plain.solid, off)
     if (!isWatertight(sm)) why = 'the smoothed shell did not close'
     else if (sm.thinner) why = 'the smoothed wall came out thinner'
+    else if (f.away > fOff.away + TURNED_MARGIN || f.beside > fOff.beside + TURNED_MARGIN) why = 'parts of the smoothed inner wall turned inside out'
+    else if (f.degenerate > fOff.degenerate + DEGENERATE_MARGIN) why = 'the smoothed shell had flattened triangles'
     else if (selfIntersections(sm.positions, sm.indices) > selfIntersections(off.positions, off.indices) + 8) why = 'the smoothed shell crossed itself'
     else return { solid: sm, plain: off }
   } catch {
