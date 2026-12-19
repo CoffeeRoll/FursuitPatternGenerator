@@ -23,6 +23,7 @@ import {
   orientOutward,
   signedVolume,
   splitByPlane,
+  dropSlivers,
   thicken,
   transform,
   weld,
@@ -183,8 +184,9 @@ function cutParts(
   what: string,
   warnings: string[],
 ): { solid: Solid; parts: { solid: Solid; name: string }[] } {
-  const parts = cut(shell.solid)
-  if (!shell.plain) return { solid: shell.solid, parts }
+  if (!shell.plain) return { solid: shell.solid, parts: cut(shell.solid) }
+  // (the smoothed shell's cuts can leave zero-area triangles where the plane passes a fine mesh's vertices)
+  const parts = cut(shell.solid).map((p) => ({ ...p, solid: dropSlivers(p.solid) }))
   const open = (ps: { solid: Solid }[]) => ps.filter((p) => !isWatertight(p.solid)).length
   const n = open(parts)
   if (n === 0) return { solid: shell.solid, parts }

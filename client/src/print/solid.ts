@@ -691,6 +691,53 @@ function closestOnTriangle(P: ArrayLike<number>, a: number, b: number, c: number
  * Cut a closed solid with the plane n.x = d. Returns the part on the positive
  * side and the part on the negative side, each closed with a flat cap.
  */
+/**
+ * Remove zero-area triangles (three points on a line, as a plane cut through a fine mesh can leave): each one's
+ * longest edge is flipped with the triangle across it, so the mesh stays closed and nothing moves. A few rounds;
+ * a sliver whose flip would make another one, or an edge the mesh already has, is left as it is.
+ */
+export function dropSlivers(s: Solid, minArea = 1e-4): Solid {
+  const P = s.positions
+  const I = s.indices.slice()
+  const twice = (a: number, b: number, c: number) => {
+    const ux = P[3 * b] - P[3 * a],
+      uy = P[3 * b + 1] - P[3 * a + 1],
+      uz = P[3 * b + 2] - P[3 * a + 2]
+    const vx = P[3 * c] - P[3 * a],
+      vy = P[3 * c + 1] - P[3 * a + 1],
+      vz = P[3 * c + 2] - P[3 * a + 2]
+    return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+  }
+  const d2 = (a: number, b: number) => (P[3 * a] - P[3 * b]) ** 2 + (P[3 * a + 1] - P[3 * b + 1]) ** 2 + (P[3 * a + 2] - P[3 * b + 2]) ** 2
+  const edges = new Map<number, number>()
+  for (let t = 0; t < I.length / 3; t++) for (let k = 0; k < 3; k++) edges.set(edgeKey(I[3 * t + k], I[3 * t + ((k + 1) % 3)]), t)
+  for (let round = 0; round < 4; round++) {
+    let flips = 0
+    for (let t = 0; t < I.length / 3; t++) {
+      if (twice(I[3 * t], I[3 * t + 1], I[3 * t + 2]) >= 2 * minArea) continue
+      // the longest edge x -> y and the vertex m on it; the triangle across is (y, x, d)
+      let k = 0
+      for (let j = 1; j < 3; j++) if (d2(I[3 * t + j], I[3 * t + ((j + 1) % 3)]) > d2(I[3 * t + k], I[3 * t + ((k + 1) % 3)])) k = j
+      const x = I[3 * t + k],
+        y = I[3 * t + ((k + 1) % 3)],
+        m = I[3 * t + ((k + 2) % 3)]
+      const u = edges.get(edgeKey(y, x))
+      if (u === undefined) continue
+      let d = -1
+      for (let j = 0; j < 3; j++) if (I[3 * u + j] !== x && I[3 * u + j] !== y) d = I[3 * u + j]
+      if (d < 0 || d === m || edges.has(edgeKey(m, d)) || edges.has(edgeKey(d, m))) continue
+      if (twice(x, d, m) < 2 * minArea || twice(d, y, m) < 2 * minArea) continue
+      for (const [a, b] of [[x, y], [y, m], [m, x], [y, x], [x, d], [d, y]]) edges.delete(edgeKey(a, b))
+      I.splice(3 * t, 3, x, d, m)
+      I.splice(3 * u, 3, d, y, m)
+      for (const [a, b, f] of [[x, d, t], [d, m, t], [m, x, t], [d, y, u], [y, m, u], [m, d, u]]) edges.set(edgeKey(a, b), f)
+      flips++
+    }
+    if (!flips) break
+  }
+  return { positions: s.positions, indices: I }
+}
+
 export function splitByPlane(s: Solid, normal: Vec3, d: number): [Solid, Solid] {
   const n = normalize(normal)
   const nv = s.positions.length / 3

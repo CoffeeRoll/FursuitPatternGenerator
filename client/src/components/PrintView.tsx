@@ -153,7 +153,7 @@ export default function PrintView() {
                 <option value="extra">Extra smooth</option>
               </select>
             </label>
-            <p className="muted small">Smoothing remeshes the head and jaw finely and rounds off facets and sharp creases, so prints come out smooth; openings and flat eye beds keep their shape. Files get about 10–15× larger and the build takes a few seconds (Extra smooth more).</p>
+            <p className="muted small">Smoothing remeshes the head and jaw finely and rounds off facets and sharp creases (the ears get a finer mesh too), so prints come out smooth; openings and flat eye beds keep their shape and walls are never thinner. Files get about 10–15× larger and the build takes a few seconds (Extra smooth more).</p>
           </Section>
           <Section title="Printer">
             <label className="field">

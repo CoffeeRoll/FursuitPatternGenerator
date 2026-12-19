@@ -179,8 +179,8 @@ Features (in the tabs of the part they belong to):
   hinge parts fit as before; Off gives the shell exactly as meshed at the chosen detail. Where
   smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum),
   that part is printed without smoothing and a warning says so. Smoothed parts have about ten times
-  as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are not
-  smoothed. Everything downloads as binary STL files in a compressed ZIP.
+  as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are meshed
+  three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
@@ -453,7 +453,13 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    unsmoothed mesh's averaged normals, carried to the new points), so the inner outlines of the
    openings stay where they were, also with an inset; where that offset would fold a layer over
    itself (where the fine mesh follows a tight spot more closely), the layer is relaxed sideways
-   until its triangles face the same way as the surface's. As a safety net the shell is also built
+   until its triangles face the same way as the surface's. Where the finer outer surface then comes
+   nearer the inside than the unsmoothed wall at the same spot (between the unsmoothed mesh's points,
+   at grooves and mouth corners), those inner points are pushed deeper along the same directions, so
+   the wall is nowhere thinner than without smoothing (the rim faces of the openings get a little
+   deeper there; the outlines stay; this adds about half a second to the build). Zero-area triangles
+   the cuts leave in a smoothed part are flipped away where a flip makes none. The ears are meshed on
+   a grid three times finer, with the base fitted to the head at every base vertex. As a safety net the shell is also built
    without smoothing, and used instead (with a warning) if the smoothed shell does not close,
    crosses itself in more places than the plain one (beyond a few), or leaves a cut part open where
    the plain one does not.
