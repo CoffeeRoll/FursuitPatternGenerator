@@ -618,6 +618,10 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
       nb[fill[a]++] = b
       nb[fill[b]++] = a
     }
+  // (an opening's rim vertices keep their own push: following their neighbours down would move the opening's inner
+  // edge deeper, toward the part that fits it, such as the jaw in the head's jaw opening)
+  const rim = new Uint8Array(n)
+  for (const loop of boundaryLoops(surface)) for (const v of loop) rim[v] = 1
   // (a work list from the pushed vertices: the pushes are under a wall, so they reach a few edges at most)
   const need = push.slice()
   const queued = new Uint8Array(n)
@@ -628,7 +632,7 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
     for (let k = deg[a]; k < deg[a + 1]; k++) {
       const b = nb[k]
       const v = need[a] - FEATHER * Math.hypot(before[3 * a] - before[3 * b], before[3 * a + 1] - before[3 * b + 1], before[3 * a + 2] - before[3 * b + 2])
-      if (v > need[b] + 1e-9) {
+      if (v > need[b] + 1e-9 && !rim[b]) {
         need[b] = v
         if (!queued[b]) {
           queued[b] = 1

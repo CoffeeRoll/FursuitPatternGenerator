@@ -735,13 +735,47 @@ function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>
   const wgt: number[] = []
   for (let i = 0; i < nv; i++) wgt.push(dCrease[i] < p.width ? smooth01(1 - dCrease[i] / p.width) * smooth01(dOpen[i] / fade) : 0)
   let moved = 0
+  const P0 = H.pos.slice()
+  const movedV = new Uint8Array(nv)
   for (let i = 0; i < nv; i++) {
     if (!wgt[i]) continue
     const q = smoothedAt(surf, H.uv[2 * i], H.uv[2 * i + 1], p.sigma)
     if (!Number.isFinite(q[0] + q[1] + q[2])) continue // never move a vertex onto a non-finite point
     for (let k = 0; k < 3; k++) H.pos[3 * i + k] += wgt[i] * (q[k] - H.pos[3 * i + k])
     if (H.centre[i]) H.pos[3 * i] = 0
+    movedV[i] = 1
     moved++
+  }
+  // (a move that folds the mesh is undone: under a tight crease, such as the lip pads', the rounded points of
+  // neighbouring vertices can land past each other, so that a triangle turns over or folds against its neighbour;
+  // the vertices of such triangles keep their place on the true surface)
+  const fn = (P: ArrayLike<number>, f: number): Vec3 => {
+    const a = 3 * H.tri[3 * f],
+      b = 3 * H.tri[3 * f + 1],
+      c = 3 * H.tri[3 * f + 2]
+    return cross([P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]])
+  }
+  const movedIn = (f: number) => movedV[H.tri[3 * f]] || movedV[H.tri[3 * f + 1]] || movedV[H.tri[3 * f + 2]]
+  for (let pass = 0; pass < 10 && moved; pass++) {
+    const undo: number[] = []
+    for (let h = 0; h < H.tri.length; h++) {
+      const f = (h / 3) | 0
+      const t = H.twin[h]
+      const g = t > h ? (t / 3) | 0 : -1
+      if (!movedIn(f) && !(g >= 0 && movedIn(g))) continue
+      // (turned more than a right angle, or folded sharper than a right angle and than before)
+      let bad = h % 3 === 0 && angle(fn(P0, f), fn(H.pos, f)) > Math.PI / 2
+      if (!bad && g >= 0) bad = angle(fn(H.pos, f), fn(H.pos, g)) > Math.max(Math.PI / 2, angle(fn(P0, f), fn(P0, g)) + 1e-9)
+      if (!bad) continue
+      for (const x of g >= 0 ? [f, g] : [f]) for (let k = 0; k < 3; k++) if (movedV[H.tri[3 * x + k]]) undo.push(H.tri[3 * x + k])
+    }
+    if (!undo.length) break
+    for (const v of undo) {
+      if (!movedV[v]) continue
+      movedV[v] = 0
+      moved--
+      for (let k = 0; k < 3; k++) H.pos[3 * v + k] = P0[3 * v + k]
+    }
   }
   // split band edges, new points on the same blend of the rounded and the true surface
   let wm = 0
