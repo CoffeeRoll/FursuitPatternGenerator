@@ -172,8 +172,18 @@ Features (in the tabs of the part they belong to):
 * **Base construction** (Head › Base). A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
   the 3D print page builds the shell with the chosen wall thickness and splits it into parts that
   fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a socket and a
-  flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
-  binary STL files in a ZIP.
+  flat eye plate per eye (sockets can be printed for a foam base too). *Smoothing* (next to
+  *Detail*: Off, Smooth (the default) or Extra smooth) remeshes the head and jaw shells into small,
+  even triangles (about 3 mm, about 2.5 mm for Extra smooth; a little larger at Draft and smaller at
+  Fine detail) and rounds off facets and the model's sharp creases before the wall is added, so
+  printed heads come out smooth instead of faceted or bumpy. The outlines of the openings (as seen
+  from outside), the flat eye beds and the centre line stay as they are and the wall is nowhere
+  thinner, so lenses, sockets, ears and hinge parts fit as before (the inner edge of an opening can
+  sit up to about 0.8 mm deeper); Off gives the shell exactly as meshed at the chosen detail. Where
+  smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum),
+  that part is printed without smoothing and a warning says so. Smoothed parts have about ten times
+  as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are meshed
+  three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
   nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
@@ -452,6 +462,34 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
    (in any axis-aligned orientation). Every part is checked to be watertight.
+   With **Smoothing** on, the head and jaw surfaces are remeshed for print before the offset: the
+   left half's triangles are flipped to the 3D Delaunay condition (this removes the fan of long
+   slivers at the snout's front pole, where the whole bottom edge of the parameter domain meets in
+   one point), edges longer than 3 mm (2.5 mm for Extra smooth; x1.25 at Draft, x0.8 at Fine
+   detail) are split with the new points on the model's surface, the model's sharp creases are
+   rounded over about 4 mm (new points on a Gaussian-blurred copy of the surface), and a
+   non-shrinking Taubin filter (lambda 0.5, mu -0.53, uniform weights; 20 or 30 rounds) evens out
+   the rest. Opening outlines and flat eye beds are locked and the smoothing fades in over 4 mm from
+   them; centre-line vertices stay on x = 0 and the right half is an exact mirror of the left (with an
+   inset or a thick wall, the relaxing and deepening steps below can leave the layers a few hundredths
+   of a millimetre off that mirror; both halves come from one shell, so the split faces still match). The
+   wall is offset by the same thickness and along the same directions as without smoothing (the
+   unsmoothed mesh's averaged normals, carried to the new points), so the outer outlines of the
+   openings stay where they were, also with an inset; where that offset would fold a layer over
+   itself (where the fine mesh follows a tight spot more closely), the layer is relaxed sideways
+   until its triangles face the same way as the surface's. Where the finer outer surface then comes
+   nearer the inside than the unsmoothed wall at the same spot (between the unsmoothed mesh's points,
+   at grooves and mouth corners), those inner points are pushed deeper along the same directions, so
+   the wall is nowhere thinner than without smoothing, at every Detail and wall thickness (the rim
+   faces of the openings can get up to about 0.8 mm deeper there, so their inner edge moves that far
+   along the wall while the outline seen from outside stays; this adds about half a second to the
+   build). Zero-area triangles
+   the cuts leave in a smoothed part are flipped away where a flip makes none. The ears are meshed on
+   a grid three times finer, with the base fitted to the head at every base vertex. As a safety net the shell is also built
+   without smoothing, and used instead (with a warning) if the smoothed shell does not close, has
+   a wall more than 0.05 mm thinner than the plain one's anywhere, crosses itself in more places
+   than the plain one (beyond a few), or leaves a cut part open where
+   the plain one does not.
    For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat
    eye lies in the eye's own plane, *Follow-me depth* below the shallowest point of the socket's
    rim (on a curved face the rim is 4-15 mm higher at the inner corner than at the outer corner,
@@ -529,4 +567,5 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   about this, and the joints are worth bracing. Print the jaw and the head parts that carry the
   bosses with 4 or more perimeters and 30%+ infill: they take the load (PLA is fine).
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
-  your slicer. The README in the ZIP lists the parts, their sizes and a rough PLA weight.
+  your slicer. The README in the ZIP lists the parts, their sizes, a rough PLA weight
+  and the smoothing level they were built with.

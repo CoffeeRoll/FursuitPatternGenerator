@@ -15,10 +15,24 @@ const P = (s: Solid, i: number): Vec3 => [s.positions[3 * i], s.positions[3 * i 
 /** Merge vertices closer than tol and drop triangles that collapse. */
 export function weld(s: Solid, tol = 1e-3): Solid {
   const cell = tol * 4
-  const grid = new Map<string, number[]>()
   const out: number[] = []
   const remap = new Int32Array(s.positions.length / 3)
   const n = s.positions.length / 3
+  // Cells are keyed by an exact integer when the mesh spans fewer than 2^17 cells per axis (much faster
+  // than string keys; the same cells, buckets and search order, so the same result), else by string.
+  const lo = [Infinity, Infinity, Infinity]
+  const hi = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < 3 * n; i++) {
+    const c = Math.floor(s.positions[i] / cell)
+    if (c < lo[i % 3]) lo[i % 3] = c
+    if (c > hi[i % 3]) hi[i % 3] = c
+  }
+  const span = 131072
+  const numeric = [0, 1, 2].every((k) => hi[k] - lo[k] + 3 < span)
+  const key = numeric
+    ? (cx: number, cy: number, cz: number) => ((cx - lo[0] + 1) * span + (cy - lo[1] + 1)) * span + (cz - lo[2] + 1)
+    : (cx: number, cy: number, cz: number) => `${cx},${cy},${cz}`
+  const grid = new Map<number | string, number[]>()
   for (let i = 0; i < n; i++) {
     const x = s.positions[3 * i]
     const y = s.positions[3 * i + 1]
@@ -30,7 +44,7 @@ export function weld(s: Solid, tol = 1e-3): Solid {
     search: for (let dx = -1; dx <= 1; dx++)
       for (let dy = -1; dy <= 1; dy++)
         for (let dz = -1; dz <= 1; dz++) {
-          const bucket = grid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+          const bucket = grid.get(key(cx + dx, cy + dy, cz + dz))
           if (!bucket) continue
           for (const j of bucket) {
             if (Math.abs(out[3 * j] - x) <= tol && Math.abs(out[3 * j + 1] - y) <= tol && Math.abs(out[3 * j + 2] - z) <= tol) {
@@ -42,7 +56,7 @@ export function weld(s: Solid, tol = 1e-3): Solid {
     if (found < 0) {
       found = out.length / 3
       out.push(x, y, z)
-      const k = `${cx},${cy},${cz}`
+      const k = key(cx, cy, cz)
       const b = grid.get(k)
       if (b) b.push(found)
       else grid.set(k, [found])
@@ -62,13 +76,13 @@ export function weld(s: Solid, tol = 1e-3): Solid {
 
 /** Remove unused vertices. */
 export function compact(s: Solid): Solid {
-  const map = new Map<number, number>()
+  const map = new Int32Array(s.positions.length / 3).fill(-1)
   const positions: number[] = []
   const indices = s.indices.map((i) => {
-    let j = map.get(i)
-    if (j === undefined) {
+    let j = map[i]
+    if (j < 0) {
       j = positions.length / 3
-      map.set(i, j)
+      map[i] = j
       positions.push(s.positions[3 * i], s.positions[3 * i + 1], s.positions[3 * i + 2])
     }
     return j
@@ -81,7 +95,8 @@ export function merge(...parts: Solid[]): Solid {
   const indices: number[] = []
   for (const p of parts) {
     const base = positions.length / 3
-    positions.push(...p.positions)
+    // one at a time: spreading a large mesh into push overflows the call stack
+    for (const v of p.positions) positions.push(v)
     for (const i of p.indices) indices.push(i + base)
   }
   return { positions, indices }
@@ -140,36 +155,62 @@ export function smoothNormals(s: Solid, normals: Vec3[], iterations: number): Ve
 
 const edgeKey = (a: number, b: number) => a * 4294967296 + b
 
+/** Outgoing directed edges per vertex (a -> b for every triangle corner a), in triangle order. */
+function outEdges(indices: number[]): { nv: number; start: Int32Array; to: Int32Array } {
+  let nv = 0
+  for (const i of indices) if (i + 1 > nv) nv = i + 1
+  const start = new Int32Array(nv + 1)
+  for (const i of indices) start[i + 1]++
+  for (let i = 0; i < nv; i++) start[i + 1] += start[i]
+  const fill = start.slice(0, nv)
+  const to = new Int32Array(indices.length)
+  for (let t = 0; t < indices.length; t++) to[fill[indices[t]]++] = indices[t - (t % 3) + ((t % 3) + 1) % 3]
+  return { nv, start, to }
+}
+
 /** Closed loops of boundary edges, each following the triangles' winding. */
 export function boundaryLoops(s: Solid): number[][] {
-  const directed = new Set<number>()
-  for (let t = 0; t < s.indices.length; t += 3) {
-    for (let k = 0; k < 3; k++) directed.add(edgeKey(s.indices[t + k], s.indices[t + ((k + 1) % 3)]))
+  const idx = s.indices
+  const { nv, start, to } = outEdges(idx)
+  const has = (a: number, b: number) => {
+    for (let f = start[a]; f < start[a + 1]; f++) if (to[f] === b) return true
+    return false
   }
-  const next = new Map<number, number[]>()
-  for (let t = 0; t < s.indices.length; t += 3) {
-    for (let k = 0; k < 3; k++) {
-      const a = s.indices[t + k]
-      const b = s.indices[t + ((k + 1) % 3)]
-      if (directed.has(edgeKey(b, a))) continue
-      const l = next.get(a)
-      if (l) l.push(b)
-      else next.set(a, [b])
+  // Boundary edges (no reverse edge) as lists per start vertex, in triangle order; starts in order of appearance.
+  const from: number[] = []
+  const dest: number[] = []
+  const nstart = new Int32Array(nv + 1)
+  const order: number[] = []
+  const seen = new Uint8Array(nv)
+  for (let t = 0; t < idx.length; t++) {
+    const a = idx[t]
+    const b = idx[t - (t % 3) + ((t % 3) + 1) % 3]
+    if (has(b, a)) continue
+    from.push(a)
+    dest.push(b)
+    nstart[a + 1]++
+    if (!seen[a]) {
+      seen[a] = 1
+      order.push(a)
     }
   }
+  for (let i = 0; i < nv; i++) nstart[i + 1] += nstart[i]
+  const count = new Int32Array(nv)
+  const next = new Int32Array(from.length)
+  for (let k = 0; k < from.length; k++) next[nstart[from[k]] + count[from[k]]++] = dest[k]
+  const pop = (v: number) => next[nstart[v] + --count[v]]
   const loops: number[][] = []
-  for (const start of [...next.keys()]) {
-    while ((next.get(start)?.length ?? 0) > 0) {
-      const loop = [start]
-      let cur = next.get(start)!.pop()!
+  for (const first of order) {
+    while (count[first] > 0) {
+      const loop = [first]
+      let cur = pop(first)
       let guard = 0
-      while (cur !== start && guard++ < 1e6) {
+      while (cur !== first && guard++ < 1e6) {
         loop.push(cur)
-        const l = next.get(cur)
-        if (!l || !l.length) break
-        cur = l.pop()!
+        if (!count[cur]) break
+        cur = pop(cur)
       }
-      if (cur === start && loop.length >= 3) loops.push(loop)
+      if (cur === first && loop.length >= 3) loops.push(loop)
     }
   }
   return loops
@@ -177,19 +218,15 @@ export function boundaryLoops(s: Solid): number[][] {
 
 /** True when every edge is shared by exactly two triangles with opposite directions. */
 export function isWatertight(s: Solid): boolean {
-  const count = new Map<number, number>()
-  for (let t = 0; t < s.indices.length; t += 3) {
-    for (let k = 0; k < 3; k++) {
-      const key = edgeKey(s.indices[t + k], s.indices[t + ((k + 1) % 3)])
-      count.set(key, (count.get(key) ?? 0) + 1)
+  const { nv, start, to } = outEdges(s.indices)
+  for (let a = 0; a < nv; a++)
+    for (let e = start[a]; e < start[a + 1]; e++) {
+      const b = to[e]
+      for (let f = e + 1; f < start[a + 1]; f++) if (to[f] === b) return false
+      let back = 0
+      for (let f = start[b]; f < start[b + 1]; f++) if (to[f] === a) back++
+      if (back !== 1) return false
     }
-  }
-  for (const [key, c] of count) {
-    if (c !== 1) return false
-    const a = Math.floor(key / 4294967296)
-    const b = key - a * 4294967296
-    if (count.get(edgeKey(b, a)) !== 1) return false
-  }
   return true
 }
 
@@ -334,19 +371,37 @@ export function capLoops(s: Solid, loops: number[][], outward: Vec3): Solid {
 /**
  * Turn an open surface into a solid shell of the given wall thickness:
  * the surface is moved `inset` mm inward, an inner copy `wall` mm further in,
- * and every opening gets a rim joining the two.
+ * and every opening gets a rim joining the two. `floor` (with given directions): the least wall at a spot, given the outer
+ * layer's point there; the result then also says how many inner vertices stay more than .05 mm `thinner` than that.
  */
-export function thicken(surface: Solid, wall: number, inset = 0): Solid {
-  const normals = smoothNormals(surface, vertexNormals(surface), 4)
+export function thicken(surface: Solid, wall: number, inset = 0, normals: number | ArrayLike<number> = 4, floor?: (x: number, y: number, z: number) => number): Solid & { thinner?: number } {
   const n = surface.positions.length / 3
+  // the offset direction per vertex: given, or the vertex normals averaged with their neighbours' `normals` times
+  let dir: ArrayLike<number>
+  if (typeof normals === 'number') {
+    const sm = smoothNormals(surface, vertexNormals(surface), normals)
+    const d = new Float64Array(3 * n)
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) d[3 * i + k] = sm[i][k]
+    dir = d
+  } else dir = normals
+  let thinner: number | undefined
   const positions: number[] = new Array(n * 6)
   for (let i = 0; i < n; i++) {
-    const nn = normals[i]
     for (let k = 0; k < 3; k++) {
       const p = surface.positions[3 * i + k]
-      positions[3 * i + k] = p - nn[k] * inset
-      positions[3 * (n + i) + k] = p - nn[k] * (inset + wall)
+      const nn = dir[3 * i + k]
+      positions[3 * i + k] = p - nn * inset
+      positions[3 * (n + i) + k] = p - nn * (inset + wall)
     }
+  }
+  // with given directions (a finely meshed, smoothed surface): undo the folds the offset makes where it is
+  // deeper than a crease is round, as the unsmoothed shell's coarse triangles do not show them
+  if (typeof normals !== 'number') {
+    // (the inner layer against the outer one, so that the wall does not turn inside out between them)
+    if (inset > 0) untangle(positions, surface, 0, dir)
+    untangle(positions, surface, n, dir, inset > 0 ? positions : surface.positions)
+    // (and no thinner than the unsmoothed shell's wall at the same spot)
+    if (floor) thinner = keepWall(positions, surface, dir, wall, floor)
   }
   const indices: number[] = surface.indices.slice()
   for (let t = 0; t < surface.indices.length; t += 3) {
@@ -360,13 +415,350 @@ export function thicken(surface: Solid, wall: number, inset = 0): Solid {
       indices.push(b, a, a + n, b, a + n, b + n)
     }
   }
-  return { positions, indices }
+  return thinner === undefined ? { positions, indices } : { positions, indices, thinner }
+}
+
+/**
+ * Relax an offset copy of a surface (positions from vertex `base` on) where its triangles tilt far from the
+ * surface's own (turned over, or pleated): those triangles and two rings around them move toward their
+ * neighbours' mean, only across their offset direction `dir` (so the wall keeps its depth), a few rounds, until
+ * none is left. Vertices on the surface's openings stay put. `S`: the positions the triangles are compared with
+ * (the surface's, or another layer's at the start of `positions`).
+ */
+function untangle(positions: number[], surface: Solid, base: number, dir: ArrayLike<number>, S: ArrayLike<number> = surface.positions) {
+  const I = surface.indices
+  const n = surface.positions.length / 3
+  const nt = I.length / 3
+  const turned = (t: number): boolean => {
+    const a = I[3 * t],
+      b = I[3 * t + 1],
+      c = I[3 * t + 2]
+    const f = (P: ArrayLike<number>, o: number) => {
+      const ux = P[3 * (b + o)] - P[3 * (a + o)],
+        uy = P[3 * (b + o) + 1] - P[3 * (a + o) + 1],
+        uz = P[3 * (b + o) + 2] - P[3 * (a + o) + 2]
+      const vx = P[3 * (c + o)] - P[3 * (a + o)],
+        vy = P[3 * (c + o) + 1] - P[3 * (a + o) + 1],
+        vz = P[3 * (c + o) + 2] - P[3 * (a + o) + 2]
+      return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+    }
+    const p = f(S, 0)
+    const q = f(positions, base)
+    // more than about 66 deg from the surface triangle's normal (or turned over)
+    return p[0] * q[0] + p[1] * q[1] + p[2] * q[2] <= 0.4 * Math.hypot(p[0], p[1], p[2]) * Math.hypot(q[0], q[1], q[2])
+  }
+  let first = -1
+  for (let t = 0; t < nt && first < 0; t++) if (turned(t)) first = t
+  if (first < 0) return
+  // neighbours (CSR) and the vertices on openings (edges used once)
+  const deg = new Int32Array(n + 1)
+  for (let k = 0; k < I.length; k++) deg[I[k] + 1] += 2
+  for (let i = 0; i < n; i++) deg[i + 1] += deg[i]
+  const nb = new Int32Array(deg[n])
+  const fill = deg.slice(0, n)
+  for (let t = 0; t < nt; t++)
+    for (let e = 0; e < 3; e++) {
+      const a = I[3 * t + e],
+        b = I[3 * t + ((e + 1) % 3)]
+      nb[fill[a]++] = b
+      nb[fill[b]++] = a
+    }
+  const fixed = new Uint8Array(n)
+  for (const loop of boundaryLoops(surface)) for (const v of loop) fixed[v] = 1
+  const mark = new Uint8Array(n)
+  for (let round = 0; round < 30; round++) {
+    mark.fill(0)
+    let any = false
+    for (let t = first; t < nt; t++)
+      if (turned(t)) {
+        any = true
+        mark[I[3 * t]] = mark[I[3 * t + 1]] = mark[I[3 * t + 2]] = 1
+      }
+    if (!any) return
+    for (let ring = 0; ring < 2; ring++) {
+      const grow: number[] = []
+      for (let i = 0; i < n; i++) if (mark[i]) for (let k = deg[i]; k < deg[i + 1]; k++) if (!mark[nb[k]]) grow.push(nb[k])
+      for (const j of grow) mark[j] = 1
+    }
+    for (let it = 0; it < 5; it++)
+      for (let i = 0; i < n; i++) {
+        if (!mark[i] || fixed[i]) continue
+        let x = 0,
+          y = 0,
+          z = 0
+        for (let k = deg[i]; k < deg[i + 1]; k++) {
+          const j = 3 * (nb[k] + base)
+          x += positions[j]
+          y += positions[j + 1]
+          z += positions[j + 2]
+        }
+        const m = deg[i + 1] - deg[i]
+        const o = 3 * (i + base)
+        let dx = x / m - positions[o],
+          dy = y / m - positions[o + 1],
+          dz = z / m - positions[o + 2]
+        // drop the part of the move along the offset direction
+        const ux = dir[3 * i],
+          uy = dir[3 * i + 1],
+          uz = dir[3 * i + 2]
+        const uu = ux * ux + uy * uy + uz * uz
+        if (uu > 1e-12) {
+          const a = (dx * ux + dy * uy + dz * uz) / uu
+          dx -= a * ux
+          dy -= a * uy
+          dz -= a * uz
+        }
+        positions[o] += dx
+        positions[o + 1] += dy
+        positions[o + 2] += dz
+      }
+    first = 0
+  }
+}
+
+/**
+ * Keep the wall of a thickened, finely meshed surface (outer layer = vertices 0..n-1 of `positions`, inner layer
+ * n..2n-1) at least as thick as `floor` (outer point) says, the wall of the unsmoothed shell at the same spot: where the
+ * fine outer layer bends toward an inner vertex between the coarse offset directions (a groove beside an opening, a
+ * mouth corner), or `untangle` moved it, the vertex is pushed deeper along its own direction while that helps.
+ * Rim vertices too: the rim face gets deeper along the direction,
+ * the opening's outline and its footprint stay. Returns how many vertices are still more than .05 mm short of it.
+ */
+function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, wall: number, floor: (x: number, y: number, z: number) => number): number {
+  const n = surface.positions.length / 3
+  const outer = triangleDistance(positions, surface.indices, wall)
+  const q = outer.q
+  const dist = outer.near
+  let short = 0
+  for (let i = 0; i < n; i++) {
+    const o = 3 * (n + i)
+    let x = positions[o],
+      y = positions[o + 1],
+      z = positions[o + 2]
+    let w = dist(x, y, z)
+    const ux = dir[3 * i],
+      uy = dir[3 * i + 1],
+      uz = dir[3 * i + 2]
+    const l = Math.hypot(ux, uy, uz)
+    if (!(l > 1e-9) || w >= wall - 0.01) continue
+    const target = Math.min(floor(positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]), wall) - 0.01
+    if (!(target > 0) || w >= target) continue
+    let moved = 0
+    for (let it = 0; it < 8 && w < target && moved < wall; it++) {
+      // the distance grows along -dir at the rate cos(angle between -dir and the way from the nearest point)
+      const rate = w > 1e-9 ? -((x - q[0]) * ux + (y - q[1]) * uy + (z - q[2]) * uz) / (w * l) : 1
+      let s = Math.min((target + 0.005 - w) / Math.max(0.3, rate), wall - moved)
+      let nx = x - (s * ux) / l,
+        ny = y - (s * uy) / l,
+        nz = z - (s * uz) / l
+      let nw = dist(nx, ny, nz)
+      if (rate < 0.1) {
+        // (the nearest point is to one side, so the wall grows only further in, if at all: look twice as deep, and
+        // twice again, for the first depth that reaches the target, else take the one that gains most)
+        let gain = -Infinity
+        for (let t = s; ; t = Math.min(2 * t, wall - moved)) {
+          const v = dist(x - (t * ux) / l, y - (t * uy) / l, z - (t * uz) / l)
+          if (v > gain) {
+            gain = v
+            s = t
+          }
+          if (v >= target || t >= wall - moved) break
+        }
+        nx = x - (s * ux) / l
+        ny = y - (s * uy) / l
+        nz = z - (s * uz) / l
+        nw = gain
+      }
+      // only while the wall grows (deeper can bring another part of the outer layer nearer)
+      if (!(nw > w)) break
+      moved += s
+      x = nx
+      y = ny
+      z = nz
+      w = nw
+    }
+    positions[o] = x
+    positions[o + 1] = y
+    positions[o + 2] = z
+    if (w < target - 0.04) short++
+  }
+  return short
+}
+
+/**
+ * Distances to the triangles `I` of the positions `P` from points closer than `reach` to them: a uniform grid of
+ * cells 2 x reach wide, so that a query looks at 8 cells. `near(x, y, z)` returns the distance (Infinity when no
+ * triangle is within reach) and leaves the nearest point in `q`, its triangle in `hit[0]`.
+ */
+export function triangleDistance(P: ArrayLike<number>, I: ArrayLike<number>, reach: number): { near: (x: number, y: number, z: number) => number; q: Float64Array; hit: Int32Array } {
+  const h = 2 * reach
+  const nt = I.length / 3
+  const box = new Float64Array(6 * nt)
+  const cells = new Map<number, number[]>()
+  // (small integer keys: 1024 cells a side, +-2.4 m at the 2.4 mm wall)
+  const key = (x: number, y: number, z: number) => ((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512)
+  for (let t = 0; t < nt; t++) {
+    for (let k = 0; k < 3; k++) {
+      box[6 * t + k] = Infinity
+      box[6 * t + 3 + k] = -Infinity
+    }
+    for (let c = 0; c < 3; c++)
+      for (let k = 0; k < 3; k++) {
+        const v = P[3 * I[3 * t + c] + k]
+        if (v < box[6 * t + k]) box[6 * t + k] = v
+        if (v > box[6 * t + 3 + k]) box[6 * t + 3 + k] = v
+      }
+    for (let x = Math.floor(box[6 * t] / h); x <= Math.floor(box[6 * t + 3] / h); x++)
+      for (let y = Math.floor(box[6 * t + 1] / h); y <= Math.floor(box[6 * t + 4] / h); y++)
+        for (let z = Math.floor(box[6 * t + 2] / h); z <= Math.floor(box[6 * t + 5] / h); z++) {
+          const list = cells.get(key(x, y, z))
+          if (list) list.push(t)
+          else cells.set(key(x, y, z), [t])
+        }
+  }
+  const stamp = new Int32Array(nt).fill(-1)
+  let query = 0
+  const q = new Float64Array(3)
+  const c = new Float64Array(3)
+  const hit = new Int32Array(1)
+  const near = (x: number, y: number, z: number): number => {
+    query++
+    let best = reach * reach
+    let found = false
+    const fx = x / h,
+      fy = y / h,
+      fz = z / h
+    const cx = Math.floor(fx),
+      cy = Math.floor(fy),
+      cz = Math.floor(fz)
+    // the ball of radius `reach` reaches one neighbour cell per axis: the one on the point's side
+    const sx = fx - cx < 0.5 ? -1 : 1,
+      sy = fy - cy < 0.5 ? -1 : 1,
+      sz = fz - cz < 0.5 ? -1 : 1
+    for (let gx = 0; gx < 2; gx++)
+      for (let gy = 0; gy < 2; gy++)
+        for (let gz = 0; gz < 2; gz++) {
+          const list = cells.get(key(cx + gx * sx, cy + gy * sy, cz + gz * sz))
+          if (!list) continue
+          for (const t of list) {
+            if (stamp[t] === query) continue
+            stamp[t] = query
+            const dx = Math.max(box[6 * t] - x, 0, x - box[6 * t + 3]),
+              dy = Math.max(box[6 * t + 1] - y, 0, y - box[6 * t + 4]),
+              dz = Math.max(box[6 * t + 2] - z, 0, z - box[6 * t + 5])
+            if (dx * dx + dy * dy + dz * dz >= best) continue
+            const d2 = closestOnTriangle(P, I[3 * t], I[3 * t + 1], I[3 * t + 2], x, y, z, c)
+            if (d2 < best) {
+              best = d2
+              q[0] = c[0]
+              q[1] = c[1]
+              q[2] = c[2]
+              hit[0] = t
+              found = true
+            }
+          }
+        }
+    return found ? Math.sqrt(best) : Infinity
+  }
+  return { near, q, hit }
+}
+
+/** The point of triangle (a, b, c) of P nearest to (x, y, z), written to `out`; returns its squared distance. */
+function closestOnTriangle(P: ArrayLike<number>, a: number, b: number, c: number, x: number, y: number, z: number, out: Float64Array): number {
+  const ax = P[3 * a],
+    ay = P[3 * a + 1],
+    az = P[3 * a + 2]
+  const abx = P[3 * b] - ax,
+    aby = P[3 * b + 1] - ay,
+    abz = P[3 * b + 2] - az
+  const acx = P[3 * c] - ax,
+    acy = P[3 * c + 1] - ay,
+    acz = P[3 * c + 2] - az
+  const apx = x - ax,
+    apy = y - ay,
+    apz = z - az
+  // barycentric weights of b and c (Ericson, Real-Time Collision Detection 5.1.5)
+  let v = 0,
+    w = 0
+  const d1 = abx * apx + aby * apy + abz * apz
+  const d2 = acx * apx + acy * apy + acz * apz
+  const d3 = d1 - (abx * abx + aby * aby + abz * abz)
+  const d4 = d2 - (abx * acx + aby * acy + abz * acz)
+  const d5 = d1 - (abx * acx + aby * acy + abz * acz)
+  const d6 = d2 - (acx * acx + acy * acy + acz * acz)
+  const vc = d1 * d4 - d3 * d2
+  const vb = d5 * d2 - d1 * d6
+  const va = d3 * d6 - d5 * d4
+  if (d1 <= 0 && d2 <= 0) {
+    // a
+  } else if (d3 >= 0 && d4 <= d3) v = 1
+  else if (vc <= 0 && d1 >= 0 && d3 <= 0) v = d1 / (d1 - d3)
+  else if (d6 >= 0 && d5 <= d6) w = 1
+  else if (vb <= 0 && d2 >= 0 && d6 <= 0) w = d2 / (d2 - d6)
+  else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    w = (d4 - d3) / (d4 - d3 + (d5 - d6))
+    v = 1 - w
+  } else if (va + vb + vc > 0) {
+    v = vb / (va + vb + vc)
+    w = vc / (va + vb + vc)
+  }
+  out[0] = ax + abx * v + acx * w
+  out[1] = ay + aby * v + acy * w
+  out[2] = az + abz * v + acz * w
+  return (x - out[0]) ** 2 + (y - out[1]) ** 2 + (z - out[2]) ** 2
 }
 
 /**
  * Cut a closed solid with the plane n.x = d. Returns the part on the positive
  * side and the part on the negative side, each closed with a flat cap.
  */
+/**
+ * Remove zero-area triangles (three points on a line, as a plane cut through a fine mesh can leave): each one's
+ * longest edge is flipped with the triangle across it, so the mesh stays closed and nothing moves. A few rounds;
+ * a sliver whose flip would make another one, or an edge the mesh already has, is left as it is.
+ */
+export function dropSlivers(s: Solid, minArea = 1e-4): Solid {
+  const P = s.positions
+  const I = s.indices.slice()
+  const twice = (a: number, b: number, c: number) => {
+    const ux = P[3 * b] - P[3 * a],
+      uy = P[3 * b + 1] - P[3 * a + 1],
+      uz = P[3 * b + 2] - P[3 * a + 2]
+    const vx = P[3 * c] - P[3 * a],
+      vy = P[3 * c + 1] - P[3 * a + 1],
+      vz = P[3 * c + 2] - P[3 * a + 2]
+    return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+  }
+  const d2 = (a: number, b: number) => (P[3 * a] - P[3 * b]) ** 2 + (P[3 * a + 1] - P[3 * b + 1]) ** 2 + (P[3 * a + 2] - P[3 * b + 2]) ** 2
+  const edges = new Map<number, number>()
+  for (let t = 0; t < I.length / 3; t++) for (let k = 0; k < 3; k++) edges.set(edgeKey(I[3 * t + k], I[3 * t + ((k + 1) % 3)]), t)
+  for (let round = 0; round < 4; round++) {
+    let flips = 0
+    for (let t = 0; t < I.length / 3; t++) {
+      if (twice(I[3 * t], I[3 * t + 1], I[3 * t + 2]) >= 2 * minArea) continue
+      // the longest edge x -> y and the vertex m on it; the triangle across is (y, x, d)
+      let k = 0
+      for (let j = 1; j < 3; j++) if (d2(I[3 * t + j], I[3 * t + ((j + 1) % 3)]) > d2(I[3 * t + k], I[3 * t + ((k + 1) % 3)])) k = j
+      const x = I[3 * t + k],
+        y = I[3 * t + ((k + 1) % 3)],
+        m = I[3 * t + ((k + 2) % 3)]
+      const u = edges.get(edgeKey(y, x))
+      if (u === undefined) continue
+      let d = -1
+      for (let j = 0; j < 3; j++) if (I[3 * u + j] !== x && I[3 * u + j] !== y) d = I[3 * u + j]
+      if (d < 0 || d === m || edges.has(edgeKey(m, d)) || edges.has(edgeKey(d, m))) continue
+      if (twice(x, d, m) < 2 * minArea || twice(d, y, m) < 2 * minArea) continue
+      for (const [a, b] of [[x, y], [y, m], [m, x], [y, x], [x, d], [d, y]]) edges.delete(edgeKey(a, b))
+      I.splice(3 * t, 3, x, d, m)
+      I.splice(3 * u, 3, d, y, m)
+      for (const [a, b, f] of [[x, d, t], [d, m, t], [m, x, t], [d, y, u], [y, m, u], [m, d, u]]) edges.set(edgeKey(a, b), f)
+      flips++
+    }
+    if (!flips) break
+  }
+  return { positions: s.positions, indices: I }
+}
+
 export function splitByPlane(s: Solid, normal: Vec3, d: number): [Solid, Solid] {
   const n = normalize(normal)
   const nv = s.positions.length / 3

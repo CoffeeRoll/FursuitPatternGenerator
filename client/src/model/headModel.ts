@@ -1113,6 +1113,19 @@ export class HeadModel {
     return W > 0 ? { s, h, W } : null
   }
 
+  /**
+   * For a point over the fully flat part of a flat eye bed (either side: no further from the eye opening
+   * than the bed's flat margin): its height above the bed's plane (mm) and the plane's outward normal on
+   * that side. Null elsewhere and without flat eye beds. Print smoothing keeps the surface there flat.
+   */
+  flatBedAt(q: Vec3): { h: number; n: Vec3 } | null {
+    if (!this.bed) return null
+    const b = this.bedAt(q, this.bed)
+    if (!b || b.W < 0.9995 - 1e-9) return null
+    const n = this.bed.n
+    return { h: b.h, n: [b.s * n[0], n[1], n[2]] }
+  }
+
   /** Height above the bed plane after flattening, for height h before (monotonic in h). */
   private bedHeight(bd: EyeBed, h: number, W: number): number {
     return h * (1 - W * (1 - smoothstep(bd.depth, bd.depth + EYE_BED_DEPTH_FADE, Math.abs(h))))
