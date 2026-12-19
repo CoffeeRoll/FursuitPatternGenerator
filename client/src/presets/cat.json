@@ -71,8 +71,8 @@
     "earFluff": {
       "enabled": true,
       "color": "#fbf8f2",
-      "pile": 60,
-      "size": 0.55
+      "pile": 40,
+      "size": 0.3
     }
   },
   "variants": {

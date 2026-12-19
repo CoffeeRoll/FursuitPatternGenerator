@@ -228,7 +228,7 @@ describe('saved designs and the ear wrap', () => {
     for (const style of ['toony', 'realistic'] as const) {
       for (const { id, design } of loadStyledPresets(style)) {
         expect(design.earFluff.enabled, `${style} ${id}`).toBe(id === 'cat')
-        if (id === 'cat') expect(design.earFluff).toEqual({ enabled: true, color: '#fbf8f2', pile: 60, size: 0.55 })
+        if (id === 'cat') expect(design.earFluff).toEqual({ enabled: true, color: '#fbf8f2', pile: 40, size: 0.3 })
       }
     }
     // Picking an ear style leaves the ear fluff as it was.

@@ -265,7 +265,8 @@ Features (in the tabs of the part they belong to):
   note says so, and which ear when the ears differ), and Scale to fit scales them. *Ear fur* sets the pile of the backs and the border,
   *Inner ear pile* that of the inner ear. **Ear fluff** adds a tuft of long fur with its own colour
   and pile, growing from the lower inner ear and spilling forward over it and the border (white
-  fluff on a pink inner ear, say); *Size* sets how far up the inner ear it reaches. It is off on
+  fluff on a pink inner ear, say); *Size* sets how far up the inner ear it reaches (a third of the
+  way when turned on, so the upper inner ear stays clear, like real ear fluff). It is off on
   new designs and the presets except the cat (white over its pink inner ear), and picking an ear
   style leaves it as it is. Click the
   border for its card (*Ear front border*: the same fur as the ear backs) or the tuft for *Ear
