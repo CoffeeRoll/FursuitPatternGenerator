@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { memo, useMemo, useState, type ReactNode } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { earParamsFor, earsDiffer, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
@@ -238,7 +238,7 @@ export function ClickTip({ children }: { children: ReactNode }) {
  * Long fur draws as a fringe of hairs around the edge, a long inner ear pile as
  * hairs rising out of the inner ear, and the tuft's long fur as hairs spilling up.
  */
-function EarPreview({ style, look, wrap }: { style: EarStyle; look: FrontLook; wrap: Pick<HeadParams, 'earWrap' | 'earWrapTip'> }) {
+function EarPreviewDrawing({ style, look, wrap }: EarPreviewProps) {
   const params = { ...defaultParams(), ...style.shape, ...wrap }
   const ear = new EarModel(params)
   const zones = earWrap(params)
@@ -283,6 +283,18 @@ function EarPreview({ style, look, wrap }: { style: EarStyle; look: FrontLook; w
     </svg>
   )
 }
+
+type EarPreviewProps = { style: EarStyle; look: FrontLook; wrap: Pick<HeadParams, 'earWrap' | 'earWrapTip'> }
+
+/** The picture only changes with the style, the band widths and the colours, not while other sliders move. */
+const EarPreview = memo(
+  EarPreviewDrawing,
+  (a: EarPreviewProps, b: EarPreviewProps) =>
+    a.style === b.style &&
+    a.wrap.earWrap === b.wrap.earWrap &&
+    a.wrap.earWrapTip === b.wrap.earWrapTip &&
+    JSON.stringify(a.look) === JSON.stringify(b.look),
+)
 
 /** A hex colour blended toward white, as a CSS colour. */
 function lighter(hex: string, amount: number): string {

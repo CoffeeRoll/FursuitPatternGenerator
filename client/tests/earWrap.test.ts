@@ -16,7 +16,7 @@ import {
   sanitizeEarFluff,
   type EarFluff,
 } from '../src/model/earWrap'
-import { PARAM_DEF_MAP, type HeadParams } from '../src/model/params'
+import { PARAM_DEF_MAP, defaultParams, type HeadParams } from '../src/model/params'
 import { scaleSizes } from '../src/model/scaleToFit'
 import { designHead } from '../src/model/designHead'
 import { buildEarParts, type EarPart } from '../src/render/featureGeometry'
@@ -113,6 +113,21 @@ describe('ear wrap band', () => {
     const right = earWrap(earParamsFor(a, 'right'))
     expect(right.base).toBe(left.base)
     expect(Math.abs(right.top - left.top)).toBeGreaterThan(0.02)
+  })
+
+  it('is worked out once per ear shape and band, so the editor, the thumbnails, both 3D ears and the pattern share it', () => {
+    const p = { ...defaultParams(), earWrap: 10, earWrapTip: 20 }
+    const w = earWrap(p)
+    expect(earWrap({ ...p })).toBe(w)
+    // Settings that do not change the ear's shape or the band find the same zones.
+    expect(earWrap({ ...p, headWidth: p.headWidth + 10, earSpread: p.earSpread + 5 })).toBe(w)
+    for (const change of [{ earHeight: p.earHeight + 1 }, { earNotch: 0.3 }, { earWrap: 11 }, { earWrapTip: 19 }]) {
+      const other = earWrap({ ...p, ...change })
+      expect(other, JSON.stringify(change)).not.toBe(w)
+      expect(earWrap({ ...p, ...change })).toBe(other)
+    }
+    expect(earWrap({ ...p, earWrapTip: 19 }).top).toBeGreaterThan(w.top)
+    expect(earWrap(p)).toBe(w)
   })
 
   it('scales with Scale to fit', () => {

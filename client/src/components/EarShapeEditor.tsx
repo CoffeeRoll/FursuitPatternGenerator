@@ -3,11 +3,11 @@
  * lean and the ear's height), where and how much each edge curves, and a notch. While the ears
  * match, dragging either one changes both; once they differ, each ear has its own handles.
  */
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { clamp } from '../geometry/vec'
 import { earParamsFor, type EarSide, type EarSideShape } from '../model/design'
 import { EarModel } from '../model/earModel'
-import { earWrap, flatFrontLayers } from '../model/earWrap'
+import { earWrap, flatFrontLayers, type FrontLook } from '../model/earWrap'
 import { PARAM_DEF_MAP, type HeadParams } from '../model/params'
 import { earTipLook } from '../render/featureGeometry'
 import { useStore } from '../state/store'
@@ -126,6 +126,16 @@ export function EarShapeEditor() {
   const differ = !!design.earRight
   const params = SIDES.map((side) => earParamsFor(design, side))
   const ears = params.map((p) => new EarModel(p))
+  // The fronts (border, inner ear, tip, tuft) change only with the ears' shape, the band and the colours.
+  const looks: FrontLook[] = SIDES.map((side) => ({
+    back: design.colors.earOuter,
+    inner: design.colors.innerEar,
+    tip: earTipLook(design, side),
+    fluff: design.earFluff,
+  }))
+  const frontsKey = JSON.stringify([params, looks])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const fronts = useMemo(() => ears.map((ear, slot) => flatFrontLayers(ear, earWrap(params[slot]), looks[slot])), [frontsKey])
   // Hold the scale still while dragging (the tip changes the ear's height).
   const k = drag?.k ?? scaleFor(ears)
 
@@ -174,12 +184,7 @@ export function EarShapeEditor() {
           const editing = differ && earEdit === side
           return (
             <g key={side} className={`ear-edit ${editing ? 'editing' : ''}`} onPointerDown={() => differ && setEarEdit(side)}>
-              {flatFrontLayers(ear, earWrap(params[slot]), {
-                back: design.colors.earOuter,
-                inner: design.colors.innerEar,
-                tip: earTipLook(design, side),
-                fluff: design.earFluff,
-              }).map((l, i) => (
+              {fronts[slot].map((l, i) => (
                 <path
                   key={i}
                   d={ringPath(l.ring, map)}

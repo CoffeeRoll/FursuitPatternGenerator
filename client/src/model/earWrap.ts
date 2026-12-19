@@ -1,4 +1,4 @@
-import { EarModel } from './earModel'
+import { EAR_MODEL_KEYS, EarModel } from './earModel'
 import type { HeadParams } from './params'
 
 /**
@@ -50,11 +50,31 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 const FULL: [number, number] = [-1, 1]
 
+const NO_BAND: EarWrap = { wrapped: false, base: 0, tip: 0, narrowed: false, top: 1, span: () => FULL }
+
+/**
+ * The last few results, by the ear's shape and the two widths: the ear editor, the style
+ * thumbnails, the 3D ears (both of them when they match) and the pattern ask for the same zones
+ * over and over, and edits that do not touch the ears' shape or the band find them here.
+ */
+const recent = new Map<string, EarWrap>()
+const RECENT_MAX = 16
+
 /** The wrap band and inner ear of an ear with these (one side's) parameters. */
 export function earWrap(p: HeadParams): EarWrap {
   const askBase = Math.max(0, p.earWrap ?? 0)
   const askTip = Math.max(0, p.earWrapTip ?? 0)
-  if (askBase <= 0 && askTip <= 0) return { wrapped: false, base: 0, tip: 0, narrowed: false, top: 1, span: () => FULL }
+  if (askBase <= 0 && askTip <= 0) return NO_BAND
+  const key = JSON.stringify([askBase, askTip, ...EAR_MODEL_KEYS.map((k) => p[k])])
+  let wrap = recent.get(key)
+  if (wrap) recent.delete(key)
+  else wrap = bandZones(p, askBase, askTip)
+  recent.set(key, wrap)
+  if (recent.size > RECENT_MAX) recent.delete(recent.keys().next().value!)
+  return wrap
+}
+
+function bandZones(p: HeadParams, askBase: number, askTip: number): EarWrap {
   // The unfitted ear: the zones must not depend on where the ear sits on the head, so the 3D ear,
   // the pattern and the flat drawings agree.
   const ear = new EarModel(p)

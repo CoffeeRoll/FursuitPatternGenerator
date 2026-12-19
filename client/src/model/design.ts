@@ -3,6 +3,7 @@ import { toonify } from './baseStyle'
 import { defaultHair, sanitizeHair, type Hair } from './hair'
 import { defaultCheekFluff, sanitizeCheekFluff, type CheekFluff } from './cheekFluff'
 import { defaultEarFluff, sanitizeEarFluff, type EarFluff } from './earWrap'
+import { EAR_MODEL_KEYS } from './earModel'
 
 export type { Hair } from './hair'
 export type { CheekFluff } from './cheekFluff'
@@ -90,24 +91,10 @@ export interface EarFur {
 
 /**
  * What can differ between the two ears: the shape and the angles. Where the ears sit on the
- * head (spread, front/back) is always the same on both sides.
+ * head (spread, front/back) is always the same on both sides. These are all the parameters an
+ * EarModel reads, so each ear is built from its own side's values.
  */
-export const EAR_SIDE_KEYS = [
-  'earHeight',
-  'earWidth',
-  'earPointiness',
-  'earCup',
-  'earTipLean',
-  'earInnerCurve',
-  'earOuterCurve',
-  'earInnerPeak',
-  'earOuterPeak',
-  'earNotch',
-  'earNotchAt',
-  'earTiltOut',
-  'earTiltBack',
-  'earRotation',
-] as const satisfies readonly (keyof HeadParams)[]
+export const EAR_SIDE_KEYS = EAR_MODEL_KEYS
 
 export type EarSideKey = (typeof EAR_SIDE_KEYS)[number]
 export type EarSideShape = Pick<HeadParams, EarSideKey>

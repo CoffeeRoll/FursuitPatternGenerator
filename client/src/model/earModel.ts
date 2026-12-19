@@ -13,6 +13,24 @@ import { type Vec3, DEG, add, clamp, lerp, normalize, rotateAround, scale } from
 const FIT_N = 48
 const FIT_FADE = 0.45
 
+/** Every parameter an EarModel reads: an ear's whole shape and angles (each ear has its own set). */
+export const EAR_MODEL_KEYS = [
+  'earHeight',
+  'earWidth',
+  'earPointiness',
+  'earCup',
+  'earTipLean',
+  'earInnerCurve',
+  'earOuterCurve',
+  'earInnerPeak',
+  'earOuterPeak',
+  'earNotch',
+  'earNotchAt',
+  'earTiltOut',
+  'earTiltBack',
+  'earRotation',
+] as const satisfies readonly (keyof HeadParams)[]
+
 /** Outline values the ear editor's handles set (with the height), listed under its "Exact values". */
 export const EAR_HANDLE_KEYS = ['earTipLean', 'earInnerCurve', 'earOuterCurve', 'earInnerPeak', 'earOuterPeak', 'earNotch', 'earNotchAt'] as const
 

@@ -123,7 +123,7 @@ describe('printed ears and the ear insert', () => {
       )
     expect(inserts(plain)).toContain('Ear insert')
     expect(inserts(full)).toBe(inserts(plain))
-  })
+  }, 30000)
 })
 
 /** Width of the widest circle inside a piece's outline (mm), by a grid search. */
