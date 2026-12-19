@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Design } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { buildRegions, pointInPoly } from '../src/model/regions'
-import { ON_SEAM, SeamLineIndex, colourSeams, headFurPieces, layoutSeamLines } from '../src/model/colourSeams'
+import { ACROSS, ON_SEAM, SeamLineIndex, colourSeams, headFurPieces, layoutSeamLines, runsAlong } from '../src/model/colourSeams'
 import type { UV } from '../src/model/furSeams'
 import { loadStyledPresets } from './presetLoader'
 
@@ -16,8 +16,6 @@ const presets: [string, Design][] = (['toony', 'realistic'] as const).flatMap((s
   loadStyledPresets(style).map((p) => [`${style}/${p.id}`, p.design] as [string, Design]),
 )
 
-const STEP = 2.5e-3
-
 function pieceKeyAt(pieces: ReturnType<typeof headFurPieces>, u: number, v: number): string | null {
   if (u > Math.PI) u -= 2 * Math.PI
   else if (u < -Math.PI) u += 2 * Math.PI
@@ -25,23 +23,22 @@ function pieceKeyAt(pieces: ReturnType<typeof headFurPieces>, u: number, v: numb
   return null
 }
 
-/** The pieces on the two sides of a short stretch of line from a to b, at its middle. */
+/** The nearest piece on each side of a short stretch of line from a to b, at its middle. */
 function sides(pieces: ReturnType<typeof headFurPieces>, a: UV, b: UV): [string | null, string | null] {
   const mu = (a[0] + b[0]) / 2
   const mv = (a[1] + b[1]) / 2
   const l = Math.hypot(b[0] - a[0], b[1] - a[1])
-  const nu = (-(b[1] - a[1]) / l) * STEP
-  const nv = ((b[0] - a[0]) / l) * STEP
-  return [pieceKeyAt(pieces, mu + nu, mv + nv), pieceKeyAt(pieces, mu - nu, mv - nv)]
+  const nu = -(b[1] - a[1]) / l
+  const nv = (b[0] - a[0]) / l
+  const look = (sign: number) => {
+    for (const d of ACROSS) {
+      const key = pieceKeyAt(pieces, mu + sign * nu * d, mv + sign * nv * d)
+      if (key) return key
+    }
+    return null
+  }
+  return [look(1), look(-1)]
 }
-
-/** On a line of the index, counting u = pi and u = -pi as the same line (the bottom centre). */
-const near = (index: SeamLineIndex, u: number, v: number) =>
-  [u, u + 2 * Math.PI, u - 2 * Math.PI].some((x) => index.distance(x, v) < Infinity)
-
-/** The edge from a to b runs along a line of the index (not just touching it at a junction). */
-const along = (index: SeamLineIndex, a: UV, b: UV) =>
-  [0.25, 0.5, 0.75].every((t) => near(index, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
 
 describe('the Seams view draws exactly the fur pieces of the pattern', () => {
   it.each(presets)('%s: every boundary between two fur pieces is drawn once, and every drawn line is one', (_name, design) => {
@@ -49,9 +46,15 @@ describe('the Seams view draws exactly the fur pieces of the pattern', () => {
     const pieces = headFurPieces(regions)
     const seams = colourSeams(regions)
     const layout = new SeamLineIndex(layoutSeamLines(regions.furSeams))
-    const colour = new SeamLineIndex(seams.map((s) => s.pts))
+    // The colour seams between each pair of pieces.
+    const pairKey = (a: string, b: string) => [a, b].sort().join(' | ')
+    const colour = new Map<string, SeamLineIndex>()
+    for (const key of new Set(seams.map((s) => pairKey(...s.pieces))))
+      colour.set(key, new SeamLineIndex(seams.filter((s) => pairKey(...s.pieces) === key).map((s) => s.pts)))
 
-    // 1. Every stretch of a piece's outline with another piece across it is on exactly one drawn line.
+    // 1. Every stretch of a piece's outline with another piece across it is on exactly one drawn
+    //    line: a layout seam, or a colour seam between the same two pieces. (A colour seam of a
+    //    third piece may run close by where it meets a layout seam at a shallow angle.)
     const missed: string[] = []
     const twice: string[] = []
     for (const p of pieces)
@@ -65,9 +68,13 @@ describe('the Seams view draws exactly the fur pieces of the pattern', () => {
           if (!other || other === p.key) continue
           const mu = (a[0] + b[0]) / 2
           const mv = (a[1] + b[1]) / 2
-          const n = (along(layout, a, b) ? 1 : 0) + (along(colour, a, b) ? 1 : 0)
-          if (n === 0) missed.push(`${p.key} | ${other} at ${mu.toFixed(3)},${mv.toFixed(3)}`)
-          if (n > 1) twice.push(`${p.key} | ${other} at ${mu.toFixed(3)},${mv.toFixed(3)}`)
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+          const own = colour.get(pairKey(p.key, other))
+          const n = (runsAlong(layout, a, b) ? 1 : 0) + (own && runsAlong(own, a, b) ? 1 : 0)
+          const where = `${p.key} | ${other} at ${mu.toFixed(3)},${mv.toFixed(3)} (length ${len.toFixed(4)})`
+          if (n === 0) missed.push(where)
+          // A very short edge where a colour seam ends on a layout seam is near both lines.
+          if (n > 1 && len > 4 * ON_SEAM) twice.push(where)
         }
     expect(missed).toEqual([])
     expect(twice).toEqual([])

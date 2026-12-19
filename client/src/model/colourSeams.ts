@@ -30,8 +30,11 @@ export interface ColourSeam {
 
 /** A point this close (in u, v) to a seam line lies on it. */
 export const ON_SEAM = 1.5e-3
-/** How far across an outline edge to look for the piece on the other side (u, v). */
-const ACROSS = 2.5e-3
+/**
+ * How far across an outline edge to look for the piece on the other side (u, v), nearest first: a
+ * marking edge that meets a layout seam at a shallow angle leaves a thin sliver of piece between them.
+ */
+export const ACROSS = [3e-4, 8e-4, 1.5e-3, 2.5e-3]
 
 interface PieceRef {
   region: Region
@@ -99,14 +102,25 @@ export class SeamLineIndex {
       }
   }
 
-  /** Distance (u, v) from the point to the nearest line, up to `max` (Infinity when none is that near). */
-  distance(u: number, v: number, max = ON_SEAM): number {
+  /**
+   * Distance (u, v) from the point to the nearest line when it is within ON_SEAM, else Infinity.
+   * u wraps round at ±pi (the bottom centre line is one line).
+   */
+  distance(u: number, v: number): number {
+    let best = this.nearest(u, v)
+    if (u > Math.PI - 2 * ON_SEAM) best = Math.min(best, this.nearest(u - 2 * Math.PI, v))
+    else if (u < -Math.PI + 2 * ON_SEAM) best = Math.min(best, this.nearest(u + 2 * Math.PI, v))
+    return best <= ON_SEAM ? best : Infinity
+  }
+
+  private nearest(u: number, v: number): number {
     const C = SeamLineIndex.CELL
     const list = this.cells.get(`${Math.floor(u / C)},${Math.floor(v / C)}`)
     let best = Infinity
     if (!list) return best
     for (const id of list) {
-      const [ax, ay, bx, by] = this.segs.slice(id * 4, id * 4 + 4)
+      const s = this.segs
+      const [ax, ay, bx, by] = [s[id * 4], s[id * 4 + 1], s[id * 4 + 2], s[id * 4 + 3]]
       const dx = bx - ax
       const dy = by - ay
       const l2 = dx * dx + dy * dy
@@ -114,8 +128,13 @@ export class SeamLineIndex {
       const d = Math.hypot(u - (ax + t * dx), v - (ay + t * dy))
       if (d < best) best = d
     }
-    return best <= max ? best : Infinity
+    return best
   }
+}
+
+/** The edge from a to b runs along a line of the index: its quarter points all lie on it. */
+export function runsAlong(index: SeamLineIndex, a: UV, b: UV): boolean {
+  return [0.25, 0.5, 0.75].every((t) => index.distance(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) < Infinity)
 }
 
 /** The lines of every layout seam that divides the fur (hidden seams do not). */
@@ -127,83 +146,96 @@ const onCentre = (a: UV, b: UV) =>
   (Math.abs(a[0]) < ON_SEAM && Math.abs(b[0]) < ON_SEAM) ||
   (Math.abs(Math.abs(a[0]) - Math.PI) < ON_SEAM && Math.abs(Math.abs(b[0]) - Math.PI) < ON_SEAM)
 
+type Across = { other: PieceRef; kind: ColourSeamKind } | null
+
+/** The piece across the outline edge a-b of piece p, when no layout seam runs along the edge. */
+function acrossEdge(pieces: PieceRef[], layout: SeamLineIndex, p: PieceRef, a: UV, b: UV): Across {
+  const du = b[0] - a[0]
+  const dv = b[1] - a[1]
+  const l = Math.hypot(du, dv)
+  if (l < 1e-9 || runsAlong(layout, a, b)) return null
+  const mu = (a[0] + b[0]) / 2
+  const mv = (a[1] + b[1]) / 2
+  for (const d of ACROSS) {
+    const nu = (-dv / l) * d
+    const nv = (du / l) * d
+    const inside1 = pointInPoly(mu + nu, mv + nv, p.poly)
+    if (inside1 === pointInPoly(mu - nu, mv - nv, p.poly)) continue
+    const other = inside1 ? pieceAt(pieces, mu - nu, mv - nv, p) : pieceAt(pieces, mu + nu, mv + nv, p)
+    if (other) return { other, kind: onCentre(a, b) ? 'centre' : 'colour' }
+  }
+  return null
+}
+
+/** A ring's points without the closing repeat of the first. */
+function openRing(ring: Polygon[number]): UV[] {
+  const n = ring.length
+  const closed = n > 1 && ring[0][0] === ring[n - 1][0] && ring[0][1] === ring[n - 1][1]
+  return (closed ? ring.slice(0, n - 1) : ring) as UV[]
+}
+
 /**
- * The seams between fur pieces that are not layout seams, each drawn once (from the piece listed
- * first in `regions.fur`).
+ * The seams between fur pieces that are not layout seams, each drawn once: from the piece listed
+ * first in `regions.fur`, plus any stretch that only the other piece's outline has (the two outlines
+ * need not share their vertices).
  */
 export function colourSeams(regions: Pick<HeadRegions, 'fur' | 'furSeams'>): ColourSeam[] {
   const pieces = headFurPieces(regions)
   const order = new Map(pieces.map((p, i) => [p, i]))
   const layout = new SeamLineIndex(layoutSeamLines(regions.furSeams))
+  const rings: { p: PieceRef; pts: UV[]; across: Across[] }[] = []
+  for (const p of pieces)
+    for (const ring of p.poly) {
+      const pts = openRing(ring)
+      if (pts.length < 3) continue
+      rings.push({ p, pts, across: pts.map((a, i) => acrossEdge(pieces, layout, p, a, pts[(i + 1) % pts.length])) })
+    }
+  const first = (p: PieceRef, x: NonNullable<Across>) => order.get(p)! < order.get(x.other)!
+  // The edges drawn from the piece listed first, per pair of pieces.
+  const firstLines = new Map<string, UV[][]>()
+  for (const { p, pts, across } of rings)
+    across.forEach((x, i) => {
+      if (!x || !first(p, x)) return
+      const k = `${p.key}|${x.other.key}`
+      const lines = firstLines.get(k) ?? []
+      lines.push([pts[i], pts[(i + 1) % pts.length]])
+      firstLines.set(k, lines)
+    })
+  const firstIndex = new Map([...firstLines].map(([k, lines]) => [k, new SeamLineIndex(lines)]))
+  for (const { p, pts, across } of rings)
+    across.forEach((x, i) => {
+      if (!x || first(p, x)) return
+      const index = firstIndex.get(`${x.other.key}|${p.key}`)
+      if (index && runsAlong(index, pts[i], pts[(i + 1) % pts.length])) across[i] = null
+    })
+
+  // Runs of edges with the same piece across them become one seam.
   const out: ColourSeam[] = []
   const count = new Map<string, number>()
-  for (const p of pieces) {
-    for (const ring of p.poly) {
-      const n = ring.length - (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? 1 : 0)
-      if (n < 3) continue
-      // What is across each edge: the piece there and the kind of seam, or null when nothing is drawn.
-      const across: ({ other: PieceRef; kind: ColourSeamKind } | null)[] = []
-      for (let i = 0; i < n; i++) {
-        const a = ring[i] as UV
-        const b = ring[(i + 1) % n] as UV
-        const mu = (a[0] + b[0]) / 2
-        const mv = (a[1] + b[1]) / 2
-        const du = b[0] - a[0]
-        const dv = b[1] - a[1]
-        const l = Math.hypot(du, dv)
-        const onLayout = [0.25, 0.5, 0.75].every((t) => layout.distance(a[0] + du * t, a[1] + dv * t) < Infinity)
-        if (l < 1e-9 || onLayout) {
-          across.push(null)
-          continue
-        }
-        const nu = (-dv / l) * ACROSS
-        const nv = (du / l) * ACROSS
-        const inside1 = pointInPoly(mu + nu, mv + nv, p.poly)
-        const inside2 = pointInPoly(mu - nu, mv - nv, p.poly)
-        if (inside1 === inside2) {
-          across.push(null)
-          continue
-        }
-        const other = inside1 ? pieceAt(pieces, mu - nu, mv - nv, p) : pieceAt(pieces, mu + nu, mv + nv, p)
-        // Drawn once, from the piece listed first.
-        if (!other || order.get(other)! < order.get(p)!) {
-          across.push(null)
-          continue
-        }
-        across.push({ other, kind: onCentre(a, b) ? 'centre' : 'colour' })
+  const same = (x: Across, y: Across) => !!x && !!y && x.other === y.other && x.kind === y.kind
+  for (const { p, pts, across } of rings) {
+    const n = pts.length
+    let start = 0
+    if (!across.every((x) => same(x, across[0])))
+      while (same(across[start], across[(start + n - 1) % n])) start = (start + 1) % n
+    let i = 0
+    while (i < n) {
+      const x = across[(start + i) % n]
+      if (!x) {
+        i++
+        continue
       }
-      // Runs of edges with the same piece across them become one seam.
-      const same = (x: (typeof across)[number], y: (typeof across)[number]) =>
-        !!x && !!y && x.other === y.other && x.kind === y.kind
-      let start = 0
-      if (across.every((x) => same(x, across[0]))) start = 0
-      else while (same(across[start], across[(start + n - 1) % n])) start = (start + 1) % n
-      let i = 0
-      while (i < n) {
-        const k = (start + i) % n
-        const x = across[k]
-        if (!x) {
-          i++
-          continue
-        }
-        const pts: UV[] = [ring[k] as UV]
-        let j = i
-        while (j < n && same(across[(start + j) % n], x)) {
-          pts.push(ring[(start + j + 1) % n] as UV)
-          j++
-        }
-        i = j
-        const pair = `${p.key}|${x.other.key}`
-        const c = count.get(pair) ?? 0
-        count.set(pair, c + 1)
-        out.push({
-          id: `${x.kind}:${pair}:${c}`,
-          kind: x.kind,
-          pieces: [p.key, x.other.key],
-          regions: [p.region, x.other.region],
-          pts,
-        })
+      const line: UV[] = [pts[(start + i) % n]]
+      let j = i
+      while (j < n && same(across[(start + j) % n], x)) {
+        line.push(pts[(start + j + 1) % n])
+        j++
       }
+      i = j
+      const pair = `${p.key}|${x.other.key}`
+      const c = count.get(pair) ?? 0
+      count.set(pair, c + 1)
+      out.push({ id: `${x.kind}:${pair}:${c}`, kind: x.kind, pieces: [p.key, x.other.key], regions: [p.region, x.other.region], pts: line })
     }
   }
   return out
