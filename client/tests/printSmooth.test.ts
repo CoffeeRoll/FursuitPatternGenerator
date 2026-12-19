@@ -202,6 +202,50 @@ describe('print smoothing keeps the wall', () => {
       expect(isWatertight(sm), `${name} inset ${inset}`).toBe(true)
     }
   }, 120000)
+
+  // at Draft detail (10 mm chords) and with a thin wall, the smoothed surface lies up to ~4 mm from the unsmoothed
+  // one's chords on tight curves (the dragons' brows, the rabbit's mouth corners): further than a wall
+  it.each([
+    ['realistic dragon', 'head', 'draft', 'extra', 2.4],
+    ['toony dragon', 'head', 'draft', 'smooth', 2.4],
+    ['realistic dragon', 'head', 'normal', 'smooth', 1.2],
+    ['toony rabbit', 'jaw', 'normal', 'smooth', 1.2],
+  ] as const)('%s %s at %s detail, %s, a %s mm wall: nowhere thinner either', (name, part, resn, level, wall) => {
+    const R = printRegions(design(name, { movingJaw: true, eyeStyle: 'flat' }), wall, 0)
+    const geom = part === 'jaw' ? R.jawL! : R.headL
+    const res = { draft: { boundary: 6, interior: 10 }, normal: NORMAL }[resn]
+    const off = plainSurface(R.model, geom, res)
+    const S = smoothSurface(R.model, geom, res, smoothingParams(level, resn)!)
+    const sm = thicken(S.solid, wall, 0, S.offset, S.wallFloor(wall, 0))
+    const w = wallVsOff(off, thicken(off, wall, 0), S.solid, sm)
+    expect(w.worst).toBeLessThan(0.05)
+    expect(w.short).toBe(0)
+    expect(sm.thinner).toBe(0)
+    expect(w.min).toBeGreaterThan(w.minOff - 0.05)
+    expect(isWatertight(sm)).toBe(true)
+  }, 120000)
+
+  it('says how many inner vertices it could not bring to the floor (the safety net then prints the part unsmoothed)', () => {
+    // a flat 20 mm square offset along given directions: straight in, or almost sideways (no depth along them gets
+    // the wall to the floor)
+    const N = 11
+    const P: number[] = []
+    const I: number[] = []
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) P.push(2 * i, 2 * j, 0)
+    for (let j = 0; j < N - 1; j++)
+      for (let i = 0; i < N - 1; i++) {
+        const a = j * N + i
+        I.push(a, a + 1, a + N + 1, a, a + N + 1, a + N)
+      }
+    const thinner = (d: number[]) => {
+      const D = new Float64Array(3 * N * N)
+      for (let i = 0; i < N * N; i++) D.set(d.map((x) => x / Math.hypot(...d)), 3 * i)
+      return thicken({ positions: P, indices: I }, 2.4, 0, D, () => 2.4).thinner
+    }
+    expect(thinner([0, 0, 1])).toBe(0)
+    expect(thinner([1, 0, 0.05])).toBeGreaterThan(50)
+    expect(thicken({ positions: P, indices: I }, 2.4).thinner).toBeUndefined()
+  })
 })
 
 /** One layer of a thickened surface (0 = outer, 1 = inner) as an open surface with the surface's triangles. */

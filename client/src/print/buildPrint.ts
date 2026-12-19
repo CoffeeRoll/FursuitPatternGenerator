@@ -140,7 +140,8 @@ function headSurface(
 
 /**
  * The head (or jaw) shell, thickened. Smoothed, it is checked against the shell built without smoothing, and that
- * one is used instead, with a warning, if the smoothed one is not closed, if its triangles cross
+ * one is used instead, with a warning, if the smoothed one is not closed, if its wall is anywhere more than .05 mm
+ * thinner than that one's at the same spot, if its triangles cross
  * each other more often (beyond a few pairs where the finer mesh meets the same crossing beside an opening), or if
  * the smoother gives up (a folded model surface): smoothing never exports a worse part.
  */
@@ -162,6 +163,7 @@ function shellOf(
     const s = headSurface(model, geomL, res, smooth)
     const sm = thicken(s.solid, wall, inset, s.offset, s.wallFloor?.(wall, inset))
     if (!isWatertight(sm)) why = 'the smoothed shell did not close'
+    else if (sm.thinner) why = 'the smoothed wall came out thinner'
     else if (selfIntersections(sm.positions, sm.indices) > selfIntersections(off.positions, off.indices) + 8) why = 'the smoothed shell crossed itself'
     else return { solid: sm, plain: off }
   } catch {
