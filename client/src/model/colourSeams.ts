@@ -300,7 +300,7 @@ export function colourSeamCause(seam: ColourSeam): { marking: Marking | null; fi
 /** The card for a selected colour or centre seam: what it is, and what shapes it. */
 export function describeColourSeam(seam: ColourSeam): { title: string; text: string; marking: Marking | null } {
   const [a, b] = seam.regions
-  const between = a.name === b.name ? `Between the two ${a.name} pieces.` : `Between ${a.name} and ${b.name}.`
+  const between = a.name === b.name ? `Pattern pieces: the two ${a.name} pieces.` : `Pattern pieces: ${a.name} and ${b.name}.`
   if (seam.kind === 'centre')
     return { title: 'Centre seam', text: `The left and right pieces are sewn together here. ${between}`, marking: null }
   const { marking, fill } = colourSeamCause(seam)
