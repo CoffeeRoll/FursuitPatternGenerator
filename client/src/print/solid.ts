@@ -155,7 +155,6 @@ export function smoothNormals(s: Solid, normals: Vec3[], iterations: number): Ve
 
 const edgeKey = (a: number, b: number) => a * 4294967296 + b
 
-/** Closed loops of boundary edges, each following the triangles' winding. */
 /** Outgoing directed edges per vertex (a -> b for every triangle corner a), in triangle order. */
 function outEdges(indices: number[]): { nv: number; start: Int32Array; to: Int32Array } {
   let nv = 0
@@ -169,6 +168,7 @@ function outEdges(indices: number[]): { nv: number; start: Int32Array; to: Int32
   return { nv, start, to }
 }
 
+/** Closed loops of boundary edges, each following the triangles' winding. */
 export function boundaryLoops(s: Solid): number[][] {
   const idx = s.indices
   const { nv, start, to } = outEdges(idx)
