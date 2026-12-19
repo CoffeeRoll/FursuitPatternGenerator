@@ -216,8 +216,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       toNdc(e)
       ray.setFromCamera(ndc, camera)
       const targets: Object3D[] = []
+      // The hair puff and cheek fluff let the seam tools through to the head underneath.
       scene.traverse((o) => {
-        if (o.userData.skin) targets.push(o)
+        if (o.userData.skin && !o.userData.passThrough) targets.push(o)
       })
       const hit = ray.intersectObjects(targets, false)[0]
       if (!hit || !hit.object.userData.headSurface || !hit.uv) return null
@@ -492,9 +493,10 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     const clickFill = (e: PointerEvent) => {
       const { regions: rg, editor: ed, design: des } = live.current
       const st = useStore.getState()
-      // An ear takes the paint too (both ears share their colours).
+      // The parts sewn on as their own pieces take the paint too: the ears (both share their colours),
+      // the fur neck and throat, the hair puff and the cheek fluff.
       const part = hitPart(e)
-      if (part && part.kind === 'ear') {
+      if (part && (part.kind === 'ear' || part.kind === 'skirt' || part.kind === 'throat' || part.kind === 'hair' || part.kind === 'cheekFluff')) {
         if (ed.erase) return
         st.checkpoint()
         st.editDesign((d) => applyPick(d, rg, part, null, { color: ed.fillColor, ...(ed.fillPile !== null ? { pile: ed.fillPile } : {}) }))

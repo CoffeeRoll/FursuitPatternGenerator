@@ -15,6 +15,8 @@ import {
 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { MeshArrays } from '../render/headGeometry'
+import { meshOutline } from '../render/meshOutline'
+import { SEAM_COLORS } from '../state/seamActions'
 import { useStore, type CameraView } from '../state/store'
 import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
 import { poseMesh } from '../render/splitHead'
@@ -224,6 +226,7 @@ function Part({
   lift,
   pick,
   eyeArt,
+  passThrough = false,
 }: {
   mesh: MeshArrays
   color?: string
@@ -246,13 +249,15 @@ function Part({
   pick?: PickTarget
   /** Eye artwork (texture half-extent and iris radius, mm): a click finds the iris or pupil. */
   eyeArt?: { R: number; iris: number }
+  /** Move seam and Draw seam reach the head through this part (the hair and cheek fluff in the Seams tab). */
+  passThrough?: boolean
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
   return (
     <>
       {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} />}
-      <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt }}>
+      <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt, passThrough }}>
         <meshStandardMaterial
           key={ghost ? 'ghost' : 'solid'}
           color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
@@ -266,6 +271,33 @@ function Part({
         />
       </mesh>
     </>
+  )
+}
+
+/** Opacity of the hair puff and cheek fluff in the Seams tab: faint, so the head's seams show through. */
+const SEAMS_FAINT = 0.5
+
+/** The open edges of parts that are their own pieces of fur, drawn like the colour seams: dark with a light edge. */
+function PartOutlines({ meshes }: { meshes: MeshArrays[] }) {
+  const lines = useMemo(
+    () =>
+      meshes.flatMap((m) => {
+        const pts = meshOutline(m, 0.7)
+        return meshOutline(m, 0.4)
+          .map((edge, i) => ({ edge, pts: pts[i] }))
+          .filter((l) => l.pts.length > 1)
+      }),
+    [meshes],
+  )
+  return (
+    <group>
+      {lines.map((l, i) => (
+        <group key={i}>
+          <Line points={l.edge} color={SEAM_COLORS.colourEdge} lineWidth={4.6} renderOrder={1} depthWrite={false} />
+          <Line points={l.pts} color={SEAM_COLORS.colour} lineWidth={2} renderOrder={2} />
+        </group>
+      ))}
+    </group>
   )
 }
 
@@ -535,7 +567,7 @@ export default function Viewport({
   const skirtKey = JSON.stringify(design.skirt)
   const editingSeams = !!seamEditor
   const skirt = useMemo(() => {
-    if (!design.skirt.enabled || editingSeams) return null
+    if (!design.skirt.enabled) return null
     const surface = buildSkirt(scene.model, design.skirt)
     if (!surface) return null
     // With a throat colour the front is its own mesh.
@@ -547,23 +579,25 @@ export default function Viewport({
       hemY: surface.hemY,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene.model, skirtKey, editingSeams])
+  }, [scene.model, skirtKey])
   const skirtColor = design.skirt.color ?? design.colors.base
   const throatColor = design.skirt.throat ?? skirtColor
   const hairKey = JSON.stringify(design.hair)
   const hair = useMemo(
-    () => (design.hair.enabled && !editingSeams ? buildHairMesh(scene.model, design.hair) : null),
+    () => (design.hair.enabled ? buildHairMesh(scene.model, design.hair) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, hairKey, editingSeams],
+    [scene.model, hairKey],
   )
   const hairColor = design.hair.color ?? design.colors.base
   const cheekKey = JSON.stringify(design.cheekFluff)
   const cheekFluff = useMemo(
-    () => (design.cheekFluff.enabled && !editingSeams ? buildCheekFluffMesh(scene.model, design.cheekFluff) : null),
+    () => (design.cheekFluff.enabled ? buildCheekFluffMesh(scene.model, design.cheekFluff) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, cheekKey, editingSeams],
+    [scene.model, cheekKey],
   )
   const cheekColor = design.cheekFluff.color ?? design.colors.base
+  const earMeshes = useMemo(() => [...scene.earsL, ...scene.earsR].map((e) => e.mesh), [scene.earsL, scene.earsR])
+  const sewnOn = useMemo(() => [...(hair ? [hair.mesh] : []), ...(cheekFluff ? [cheekFluff.left, cheekFluff.right] : [])], [hair, cheekFluff])
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -706,7 +740,9 @@ export default function Viewport({
             strands={realistic}
             flow={HAIR_FLOW}
             lift={design.hair.lift}
-            ghost={ghost}
+            ghost={ghost || editingSeams}
+            ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
+            passThrough={editingSeams}
             pick={{ kind: 'hair' }}
           />
         )}
@@ -722,13 +758,18 @@ export default function Viewport({
               strands={realistic}
               flow={CHEEK_FLOW}
               lift={design.cheekFluff.lift}
-              ghost={ghost}
+              ghost={ghost || editingSeams}
+              ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
+              passThrough={editingSeams}
               pick={{ kind: 'cheekFluff' }}
             />
           ))}
-        {skirt && view.mode === 'fur' && view.showSeams && !fur && !realistic && !ghost && (
+        {skirt && view.mode === 'fur' && (view.showSeams || editingSeams) && !fur && !realistic && !ghost && (
           <SkirtSeams surface={skirt.surface} skirt={design.skirt} />
         )}
+        {/* In the Seams tab: the outline of each ear zone, and the hair's and cheek fluff's sew lines, drawn as colour seams. */}
+        {editingSeams && <PartOutlines meshes={earMeshes} />}
+        {editingSeams && sewnOn.length > 0 && <PartOutlines meshes={sewnOn} />}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {ghost && vision && <SightLines vision={vision} />}
         {picking && <PiecePicker regions={regions ?? null} />}
