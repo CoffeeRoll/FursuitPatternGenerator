@@ -212,6 +212,20 @@ describe('print smoothing: printed parts', () => {
   }, 60000)
 })
 
+describe('print smoothing: the safety net', () => {
+  it('prints the head unsmoothed, with a warning, where smoothing would make it cross itself (cheeks at the maximum)', () => {
+    const d = design('toony fox', { movingJaw: true })
+    d.params = { ...d.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
+    const t = performance.now()
+    const sm = buildPrint(d, { ...STORE, smoothing: 'smooth' })
+    expect(performance.now() - t).toBeLessThan(20000)
+    const off = buildPrint(d, STORE)
+    expect(sm.warnings.filter((w) => w.startsWith('Smoothing was skipped for the head'))).toHaveLength(1)
+    const heads = (r: typeof sm) => r.parts.filter((p) => p.kind === 'head').map((p) => [p.name, p.positions.length, p.indices.length, p.watertight])
+    expect(heads(sm)).toEqual(heads(off))
+  }, 60000)
+})
+
 describe('print ZIP', () => {
   it('deflates the files where that makes them smaller, and they inflate back to the same bytes', async () => {
     const data = new Uint8Array(200000).map((_, i) => (i * 7) % 256 ^ (i >> 9))

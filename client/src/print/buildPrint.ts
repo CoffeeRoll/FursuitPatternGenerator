@@ -10,6 +10,7 @@ import { RHO_HOLE, RHO_PLATE, RHO_TUBE, RHO_WALL, SOCKET, SOCKET_SEGMENTS, eyeOu
 import type { Vec3 } from '../geometry/vec'
 import { buildJawHinge, type JawHingeKind } from './jawHinge'
 import { smoothSurface, smoothingParams, type SmoothParams, type SmoothingLevel } from './smooth'
+import { selfIntersections } from './intersect'
 import {
   type Solid,
   boundaryLoops,
@@ -131,6 +132,39 @@ function headSurface(
   if (smooth) return smoothSurface(model, geomL, res, smooth)
   const m = meshMirrored(model, geomL, res)
   return { solid: weld({ positions: m.positions, indices: m.indices }, 1e-3), offset: 4 }
+}
+
+/**
+ * The head (or jaw) shell, thickened. Smoothed, it is checked against the shell built without smoothing, and that
+ * one is used instead, with a warning, if the smoothed one is not closed, if its triangles cross
+ * each other more often (beyond a few pairs where the finer mesh meets the same crossing beside an opening), or if
+ * the smoother gives up (a folded model surface): smoothing never exports a worse part.
+ */
+function shellOf(
+  model: HeadModel,
+  geomL: MultiPolygon,
+  res: { boundary: number; interior: number },
+  smooth: SmoothParams | null,
+  wall: number,
+  inset: number,
+  what: string,
+  warnings: string[],
+): Solid {
+  const plain = headSurface(model, geomL, res, null)
+  const off = thicken(plain.solid, wall, inset, plain.offset)
+  if (!smooth) return off
+  let why: string
+  try {
+    const s = headSurface(model, geomL, res, smooth)
+    const sm = thicken(s.solid, wall, inset, s.offset)
+    if (!isWatertight(sm)) why = 'the smoothed shell did not close'
+    else if (selfIntersections(sm.positions, sm.indices) > selfIntersections(off.positions, off.indices) + 8) why = 'the smoothed shell crossed itself'
+    else return sm
+  } catch {
+    why = 'the shape folds too tightly there to smooth'
+  }
+  warnings.push(`Smoothing was skipped for the ${what} (${why}), so it is printed as without smoothing.`)
+  return off
 }
 
 /** Solid ear in its own frame (base on y = 0). */
@@ -347,8 +381,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
     ...(hinge ? [[[hinge.shellHole]] as MultiPolygon] : []),
   )
   const geomL = polygonClipping.difference(HALF_DOMAIN, holes)
-  const head = headSurface(model, geomL, res, smooth)
-  const shell = thicken(head.solid, wall, settings.inset, head.offset)
+  const shell = shellOf(model, geomL, res, smooth, wall, settings.inset, 'head', warnings)
   if (!isWatertight(shell)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
 
   const halves: { solid: Solid; name: string }[] = settings.split
@@ -376,8 +409,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
 
   // ---- moving jaw, with its hinge arms
   if (regions.jaw && hinge) {
-    const jawSurface = headSurface(model, [regions.jaw.L], res, smooth)
-    const jaw = thicken(jawSurface.solid, wall, settings.inset, jawSurface.offset)
+    const jaw = shellOf(model, [regions.jaw.L], res, smooth, wall, settings.inset, 'lower jaw', warnings)
     const hingeNote =
       hingeKind === 'bolt'
         ? `Hinge: an M5 × ${hinge.boltLength} mm bolt each side (button head), from outside through the head, the boss, a washer and the jaw arm, then a washer and a nyloc nut. Snug, so the jaw still swings.`

@@ -112,6 +112,8 @@ interface Half {
   fallbacks?: number
   /** Offset direction per vertex (3 per vertex): the unsmoothed shell's normals, carried along by splits. */
   on?: number[]
+  /** Triangle budget of refine and roundCreases. */
+  maxFaces?: number
 }
 
 /** A split point's offset direction: the mean of its edge's two ends (not normalised, as across a triangle). */
@@ -409,7 +411,7 @@ function refine(H: Half, surf: Surf, maxLen: number, noFlips: boolean, tol: numb
         lens.push(l)
       }
     }
-    if (!cand.length || H.tri.length > 3 * 4_000_000) break
+    if (!cand.length || H.tri.length > 3 * (H.maxFaces ?? 4_000_000)) break
     const order = cand.map((_, i) => i).sort((x, y) => lens[y] - lens[x])
     const touched = new Set<number>()
     for (const o of order) {
@@ -782,7 +784,7 @@ function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>
         lens.push(l)
       }
     }
-    if (!cand.length) break
+    if (!cand.length || H.tri.length > 3 * (H.maxFaces ?? 4_000_000)) break
     const order = cand.map((_, i) => i).sort((x, y) => lens[y] - lens[x])
     const touched = new Set<number>()
     for (const o of order) {
@@ -819,11 +821,9 @@ export function smoothingParams(level: SmoothingLevel | undefined, resolution: '
 }
 
 /**
- * Smoothing passes over the vertex normals the wall is offset along (see `thicken`): 4 on the plain mesh; on the
- * finer smoothed mesh as many as reach as far in mm (an average spreads with the square root of the passes), so
- * the inside of the shell does not fold over at the model's tight convex creases.
+ * The smoothed open head (or jaw) surface for a left-half parameter region. Throws if the remesh runs past its
+ * triangle budget (about twice what the region's size calls for), as it can on a folded model surface.
  */
-/** The smoothed open head (or jaw) surface for a left-half parameter region. */
 export function smoothSurface(
   surf: Surf,
   geomL: MultiPolygon,
@@ -832,6 +832,8 @@ export function smoothSurface(
 ): { solid: Solid; offset: Float64Array; stats: SmoothStats } {
   const t0 = performance.now()
   const H = meshLeft(surf, geomL, res)
+  // triangle budget: the refined mesh has about 2.75 x (interior spacing / edge)^2 times the plain mesh's triangles
+  H.maxFaces = Math.ceil(6 * (H.tri.length / 3) * (res.interior / p.edge) ** 2) + 5000
   linkTwins(H)
   // thicken's normals on the unsmoothed mesh (the same mesh as without smoothing, mirrored)
   {
@@ -847,6 +849,7 @@ export function smoothSurface(
   const r = refine(H, surf, p.edge, !!p.noFlips, p.chartTol ?? 0.35, p.adapt)
   const bed = bedVertices(H, surf)
   if (p.round) roundCreases(H, surf, p.round, p.fade, p.chartTol ?? 0.35, bed)
+  if (H.tri.length > 3 * H.maxFaces) throw new Error('smoothSurface: past the triangle budget')
   const t3 = performance.now()
   const J = mirrorJoin(H)
   const centre = (i: number) => H.centre[i] === 1
