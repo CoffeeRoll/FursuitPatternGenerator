@@ -405,13 +405,16 @@ describe('print smoothing: printed parts', () => {
 })
 
 describe('print smoothing: the safety net', () => {
-  it('prints the head unsmoothed, with a warning, where smoothing would make it cross itself (cheeks at the maximum)', () => {
+  // (inset 6 mm: without an inset this head no longer crosses itself once smoothed, since the crease rounding undoes
+  // the moves that fold the surface; with cheeks at the maximum at inset 6 the toony dragon's head and the toony
+  // cat's jaw cross themselves too, and the realistic dragon's wall comes out thinner)
+  it('prints the head unsmoothed, with a warning, where smoothing would make it cross itself (cheeks at the maximum, inset 6 mm)', () => {
     const d = design('toony fox', { movingJaw: true })
     d.params = { ...d.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
     const t = performance.now()
-    const sm = buildPrint(d, { ...STORE, smoothing: 'smooth' })
+    const sm = buildPrint(d, { ...STORE, inset: 6, smoothing: 'smooth' })
     expect(performance.now() - t).toBeLessThan(20000)
-    const off = buildPrint(d, STORE)
+    const off = buildPrint(d, { ...STORE, inset: 6 })
     expect(sm.warnings.filter((w) => w.startsWith('Smoothing was skipped for the head'))).toHaveLength(1)
     const heads = (r: typeof sm) => r.parts.filter((p) => p.kind === 'head').map((p) => [p.name, p.positions.length, p.indices.length, p.watertight])
     expect(heads(sm)).toEqual(heads(off))
