@@ -530,6 +530,8 @@ function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, w
   const q = outer.q
   const dist = outer.near
   let short = 0
+  const push = new Float64Array(n)
+  const before = positions.slice(3 * n)
   for (let i = 0; i < n; i++) {
     const o = 3 * (n + i)
     let x = positions[o],
@@ -580,9 +582,62 @@ function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, w
     positions[o] = x
     positions[o + 1] = y
     positions[o + 2] = z
+    push[i] = moved
     if (w < target - 0.04) short++
   }
+  feather(positions, surface, dir, push, before, dist)
   return short
+}
+
+/** How much deeper an inner vertex may stay than its neighbour, per mm between them on the inner layer. */
+const FEATHER = 0.15
+
+/**
+ * Let the neighbours of a vertex `keepWall` pushed deeper follow it down, so that the pushes change at most `FEATHER`
+ * mm per mm along the inner layer (as it was before the pushes, `before`): a vertex pushed deeper than the ones beside
+ * it tilts the inner triangles around it, and where they already lean far from their outer twins (the inset layers of
+ * a tight curve, such as the lip pads') they turn over. Deeper only, along each vertex's own direction, and only where
+ * that does not bring the inner layer nearer the outer one.
+ */
+function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, push: Float64Array, before: number[], dist: (x: number, y: number, z: number) => number) {
+  const n = push.length
+  const I = surface.indices
+  const need = push.slice()
+  let any = false
+  for (let i = 0; i < n && !any; i++) any = push[i] > 1e-6
+  if (!any) return
+  // (Bellman-Ford sweeps over the edges: the pushes are under a wall, so they reach a few edges at most)
+  for (let sweep = 0, changed = true; sweep < 100 && changed; sweep++) {
+    changed = false
+    for (let t = 0; t < I.length; t += 3)
+      for (let e = 0; e < 3; e++) {
+        const a = I[t + e],
+          b = I[t + ((e + 1) % 3)]
+        if (need[a] === need[b]) continue
+        const hi = need[a] > need[b] ? a : b
+        const lo = hi === a ? b : a
+        const len = Math.hypot(before[3 * a] - before[3 * b], before[3 * a + 1] - before[3 * b + 1], before[3 * a + 2] - before[3 * b + 2])
+        const v = need[hi] - FEATHER * len
+        if (v > need[lo] + 1e-9) {
+          need[lo] = v
+          changed = true
+        }
+      }
+  }
+  for (let i = 0; i < n; i++) {
+    const extra = need[i] - push[i]
+    const l = Math.hypot(dir[3 * i], dir[3 * i + 1], dir[3 * i + 2])
+    if (!(extra > 1e-9) || !(l > 1e-9)) continue
+    const o = 3 * (n + i)
+    const x = positions[o] - (extra * dir[3 * i]) / l,
+      y = positions[o + 1] - (extra * dir[3 * i + 1]) / l,
+      z = positions[o + 2] - (extra * dir[3 * i + 2]) / l
+    // (deeper can bring another part of the outer layer nearer, on a thin part: keep the wall there)
+    if (dist(x, y, z) < dist(positions[o], positions[o + 1], positions[o + 2]) - 1e-9) continue
+    positions[o] = x
+    positions[o + 1] = y
+    positions[o + 2] = z
+  }
 }
 
 /**
