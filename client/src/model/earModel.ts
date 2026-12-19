@@ -142,8 +142,9 @@ export class EarModel {
     if (!table) return 0
     const f = s <= 0 ? 1 : s >= FIT_FADE ? 0 : (1 - s / FIT_FADE) ** 2
     if (f === 0) return 0
-    const x = ((clamp(w, -1, 1) + 1) / 2) * FIT_N
-    const i = Math.min(FIT_N - 1, Math.floor(x))
+    const n = table.length - 1
+    const x = ((clamp(w, -1, 1) + 1) / 2) * n
+    const i = Math.min(n - 1, Math.floor(x))
     return lerp(table[i], table[i + 1], x - i) * f
   }
 
@@ -151,9 +152,11 @@ export class EarModel {
    * Shape the bottom of the ear to the head: each point of the base moves along the ear's
    * up axis until it is `inset` mm inside the head's surface (0 = exactly on it). The change
    * fades out over the lower part of the ear, so the base follows the head's curve with no
-   * gap and no part of the ear above it sinking in.
+   * gap and no part of the ear above it sinking in. `finer`: that many times more positions
+   * across the base (for an ear meshed on a finer grid, so that each base vertex is one).
    */
-  fitTo(head: HeadModel, inset = 0): this {
+  fitTo(head: HeadModel, inset = 0, finer = 1): this {
+    const N = FIT_N * finer
     const T = this.transform(head)
     const o = T([0, 0, 0])
     const u = T([0, 1, 0])
@@ -172,14 +175,14 @@ export class EarModel {
       return (lo + hi) / 2
     }
     const fit = (raw: (w: number, s: number) => Vec3) => {
-      const t = new Float64Array(FIT_N + 1)
-      for (let i = 0; i <= FIT_N; i++) t[i] = solve(T(raw(-1 + (2 * i) / FIT_N, 0)))
+      const t = new Float64Array(N + 1)
+      for (let i = 0; i <= N; i++) t[i] = solve(T(raw(-1 + (2 * i) / N, 0)))
       return t
     }
     this.fitInner = fit((w, s) => this.rawInner(w, s))
     this.fitOuter = fit((w, s) => this.rawOuter(w, s))
     // Inner and outer meet at the rim; keep them meeting.
-    for (const i of [0, FIT_N]) {
+    for (const i of [0, N]) {
       const m = (this.fitInner[i] + this.fitOuter[i]) / 2
       this.fitInner[i] = m
       this.fitOuter[i] = m

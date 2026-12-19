@@ -4,7 +4,7 @@ import polygonClipping, { type Polygon } from 'polygon-clipping'
 import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
 import { smoothSurface, smoothingParams, taubin } from '../src/print/smooth'
 import { deflateEntries, zip } from '../src/print/files'
-import { isWatertight, thicken, type Solid } from '../src/print/solid'
+import { isWatertight, thicken, triangleDistance, type Solid } from '../src/print/solid'
 import { HALF_DOMAIN } from '../src/render/splitHead'
 import type { Design } from '../src/model/design'
 import { loadStyledPresets } from './presetLoader'
@@ -228,8 +228,20 @@ describe('print smoothing: printed parts', () => {
     expect(sm.warnings).toEqual(off.warnings)
     for (const [i, p] of sm.parts.entries()) {
       const o = off.parts[i]
+      if (p.kind === 'ear') {
+        // the same exact surfaces on a finer grid: closed, outward, the same size on the bed, a little fuller
+        expect(p.watertight, p.name).toBe(true)
+        expect(p.fits, p.name).toBe(o.fits)
+        expect(volumeOf(p.positions, p.indices) / volumeOf(o.positions, o.indices), p.name).toBeGreaterThan(1)
+        expect(volumeOf(p.positions, p.indices) / volumeOf(o.positions, o.indices), p.name).toBeLessThan(1.02)
+        const a = boxOf(p.printPositions)
+        const b = boxOf(o.printPositions)
+        for (let k = 0; k < 3; k++) expect(Math.abs(a[k] - b[k]), p.name).toBeLessThan(0.05)
+        expect(p.indices.length, p.name).toBeGreaterThan(8 * o.indices.length)
+        continue
+      }
       if (p.kind !== 'head' && p.kind !== 'jaw') {
-        // ears, eyes, sockets, plates and pins: the very same parts (they fit the model's surface as before)
+        // eyes, sockets, plates and pins: the very same parts (they fit the model's surface as before)
         expect(Buffer.from(p.printPositions.buffer).equals(Buffer.from(o.printPositions.buffer)), p.name).toBe(true)
         expect(Buffer.from(p.indices.buffer).equals(Buffer.from(o.indices.buffer)), p.name).toBe(true)
         continue
@@ -246,6 +258,48 @@ describe('print smoothing: printed parts', () => {
     }
   }, 120000)
 
+  it('prints the ears on a finer grid: no facet bands, and the base still sits on the head', () => {
+    for (const name of ['toony cat', 'toony rabbit']) {
+      const d = design(name, {})
+      const off = buildPrint(d, STORE)
+      const sm = buildPrint(d, { ...STORE, smoothing: 'smooth' })
+      const seat = (r: typeof off) => {
+        // the head's parts, and the ear vertices within .5 mm of them (the base)
+        const P: number[] = []
+        const I: number[] = []
+        for (const h of r.parts.filter((p) => p.kind === 'head')) {
+          const b = P.length / 3
+          P.push(...h.positions)
+          for (const i of h.indices) I.push(i + b)
+        }
+        const near = triangleDistance(P, I, 1).near
+        return (p: (typeof r.parts)[number]) => {
+          const g: number[] = []
+          for (let v = 0; v < p.positions.length; v += 3) {
+            const x = near(p.positions[v], p.positions[v + 1], p.positions[v + 2])
+            if (x < 0.5) g.push(x)
+          }
+          return g
+        }
+      }
+      const so = seat(off)
+      const ss = seat(sm)
+      const ears = sm.parts.filter((p) => p.kind === 'ear')
+      expect(ears.length).toBeGreaterThan(1)
+      for (const p of ears) {
+        const o = off.parts.find((q) => q.name === p.name)!
+        // facets: the 90th percentile of the angles between neighbouring triangles (the ear's rim left out)
+        const f = dihedral90(p.positions, p.indices)
+        expect(f, p.name).toBeLessThan(0.45 * dihedral90(o.positions, o.indices))
+        expect(f, p.name).toBeLessThan(2)
+        // the base: three times the vertices, each as close to the head as without smoothing (Off: .04-.08 mm)
+        const go = so(o)
+        const gs = ss(p)
+        expect(gs.length, p.name).toBe(3 * go.length)
+        if (go.length) expect(Math.max(...gs), p.name).toBeLessThanOrEqual(Math.max(0.02, ...go))
+      }
+    }
+  }, 60000)
   it('without the setting, or set to off, builds the parts exactly as before', () => {
     const d = design('toony cat', { movingJaw: true })
     const a = buildPrint(d, STORE)
@@ -311,3 +365,46 @@ describe('print ZIP', () => {
     expect(dv.getUint16(o2 + 8, true)).toBe(0)
   })
 })
+
+function boxOf(P: ArrayLike<number>): number[] {
+  return [0, 1, 2].map((k) => {
+    let lo = Infinity
+    let hi = -Infinity
+    for (let v = k; v < P.length; v += 3) {
+      lo = Math.min(lo, P[v])
+      hi = Math.max(hi, P[v])
+    }
+    return hi - lo
+  })
+}
+
+/** 90th percentile of the angles (deg) between neighbouring triangles, of those below 40 deg (rims left out). */
+function dihedral90(P: ArrayLike<number>, I: ArrayLike<number>): number {
+  const nrm = (t: number) => {
+    const [a, b, c] = [I[3 * t], I[3 * t + 1], I[3 * t + 2]]
+    const u = [0, 1, 2].map((k) => P[3 * b + k] - P[3 * a + k])
+    const v = [0, 1, 2].map((k) => P[3 * c + k] - P[3 * a + k])
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const l = Math.hypot(n[0], n[1], n[2]) || 1
+    return n.map((x) => x / l)
+  }
+  const edges = new Map<number, number[]>()
+  for (let t = 0; t < I.length / 3; t++) {
+    for (let k = 0; k < 3; k++) {
+      const a = I[3 * t + k]
+      const b = I[3 * t + ((k + 1) % 3)]
+      const key = Math.min(a, b) * 4294967296 + Math.max(a, b)
+      edges.set(key, [...(edges.get(key) ?? []), t])
+    }
+  }
+  const d: number[] = []
+  for (const l of edges.values()) {
+    if (l.length !== 2) continue
+    const p = nrm(l[0])
+    const q = nrm(l[1])
+    const x = (Math.acos(Math.max(-1, Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2]))) * 180) / Math.PI
+    if (x < 40) d.push(x)
+  }
+  d.sort((a, b) => a - b)
+  return d[Math.floor(0.9 * d.length)]
+}

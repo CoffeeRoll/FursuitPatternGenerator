@@ -194,6 +194,9 @@ function cutParts(
   return { solid: shell.plain, parts: plain }
 }
 
+/** How many times finer the ears' grid is when smoothing is on. */
+const EAR_FINER = 3
+
 /** Solid ear in its own frame (base on y = 0). */
 function earSolid(ear: EarModel, nw = 24, ns = 30): Solid {
   const positions: number[] = []
@@ -466,8 +469,11 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
     const upright = ([x, y, z]: Vec3): Vec3 => [x, -z, y]
     const fromUpright = ([x, y, z]: Vec3): Vec3 => [x, z, -y]
     for (const side of ['left', 'right'] as const) {
-      const ear = new EarModel(earParamsFor(design, side)).fitTo(model)
-      const local = earSolid(ear, 24, ear.p.earNotch ? 60 : 30)
+      // with smoothing, a grid EAR_FINER times finer: the ear's surfaces are exact, so this is all it takes to
+      // print them without facet bands (the base, fitted at as many more positions, still sits on the head)
+      const k = smooth ? EAR_FINER : 1
+      const ear = new EarModel(earParamsFor(design, side)).fitTo(model, 0, k)
+      const local = earSolid(ear, 24 * k, (ear.p.earNotch ? 60 : 30) * k)
       const T = ear.transform(model)
       const sideLocal = side === 'left' ? local : mirrorSolidX(local)
       const toWorld = (p: Vec3): Vec3 => {
