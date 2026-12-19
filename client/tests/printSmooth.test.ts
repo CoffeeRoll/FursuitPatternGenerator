@@ -160,6 +160,8 @@ function rimDepth(name: string, off: Solid, o: Solid, surface: Solid, sh: Solid)
 
 function innerAsGood(name: string, s: ReturnType<typeof shell>, o: ReturnType<typeof shell>, turned = 0) {
   expect(s.turnedAway, name).toBeLessThanOrEqual(o.turnedAway + turned)
+  // (and beside the openings: the rim keeps its own depth, its neighbours do not step down from it)
+  expect(s.turned - s.turnedAway, name).toBeLessThanOrEqual(o.turned - o.turnedAway)
   expect(s.selfIntersections, name).toBeLessThanOrEqual(o.selfIntersections + 4)
   expect(s.wall.min, name).toBeGreaterThan(Math.min(o.wall.min, 0.9 * 2.4) - 0.1)
 }

@@ -591,6 +591,8 @@ function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, w
 
 /** How much deeper an inner vertex may stay than its neighbour, per mm between them on the inner layer. */
 const FEATHER = 0.15
+/** How much deeper than an opening's rim vertex the feathering beside it may go, per mm from the rim. */
+const RIM_SLOPE = 0.5
 
 /**
  * Let the neighbours of a vertex `keepWall` pushed deeper follow it down, so that the pushes change at most `FEATHER`
@@ -618,10 +620,6 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
       nb[fill[a]++] = b
       nb[fill[b]++] = a
     }
-  // (an opening's rim vertices keep their own push: following their neighbours down would move the opening's inner
-  // edge deeper, toward the part that fits it, such as the jaw in the head's jaw opening)
-  const rim = new Uint8Array(n)
-  for (const loop of boundaryLoops(surface)) for (const v of loop) rim[v] = 1
   // (a work list from the pushed vertices: the pushes are under a wall, so they reach a few edges at most)
   const need = push.slice()
   const queued = new Uint8Array(n)
@@ -632,7 +630,7 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
     for (let k = deg[a]; k < deg[a + 1]; k++) {
       const b = nb[k]
       const v = need[a] - FEATHER * Math.hypot(before[3 * a] - before[3 * b], before[3 * a + 1] - before[3 * b + 1], before[3 * a + 2] - before[3 * b + 2])
-      if (v > need[b] + 1e-9 && !rim[b]) {
+      if (v > need[b] + 1e-9) {
         need[b] = v
         if (!queued[b]) {
           queued[b] = 1
@@ -641,6 +639,38 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
       }
     }
   }
+  // An opening's rim vertices keep their own push (deeper, the opening's inner edge would come nearer the part that
+  // fits it, such as the jaw in the head's jaw opening), and the feathering beside them rises from there by at most
+  // RIM_SLOPE mm per mm: a step from the rim to its feathered neighbours turns the triangles beside the rim, where the
+  // inset inner layer leans far from its outer twin (a ceiling as gentle as FEATHER turns some a few edges further in
+  // instead, where `keepWall`'s own pushes then stand out from it).
+  let top = 0
+  for (let i = 0; i < n; i++) if (need[i] - push[i] > top) top = need[i]
+  if (!(top > 0)) return
+  const cap = new Float64Array(n).fill(Infinity)
+  const ring: number[] = []
+  for (const loop of boundaryLoops(surface))
+    for (const v of loop) {
+      cap[v] = push[v]
+      ring.push(v)
+      queued[v] = 1
+    }
+  for (let h = 0; h < ring.length; h++) {
+    const a = ring[h]
+    queued[a] = 0
+    for (let k = deg[a]; k < deg[a + 1]; k++) {
+      const b = nb[k]
+      const v = cap[a] + RIM_SLOPE * Math.hypot(before[3 * a] - before[3 * b], before[3 * a + 1] - before[3 * b + 1], before[3 * a + 2] - before[3 * b + 2])
+      if (v < cap[b] - 1e-9 && v < top) {
+        cap[b] = v
+        if (!queued[b]) {
+          queued[b] = 1
+          ring.push(b)
+        }
+      }
+    }
+  }
+  for (let i = 0; i < n; i++) need[i] = Math.max(push[i], Math.min(need[i], cap[i]))
   for (let i = 0; i < n; i++) {
     const extra = need[i] - push[i]
     const l = Math.hypot(dir[3 * i], dir[3 * i + 1], dir[3 * i + 2])
