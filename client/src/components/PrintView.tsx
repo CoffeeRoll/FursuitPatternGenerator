@@ -139,7 +139,7 @@ export default function PrintView() {
             <p className="muted small">Inset leaves room for foam padding or thick fur on top of the shell.</p>
             <label className="field">
               <span>Detail</span>
-              <select value={settings.resolution} onChange={(e) => setSettings({ resolution: e.target.value as typeof settings.resolution })}>
+              <select className="aligned" value={settings.resolution} onChange={(e) => setSettings({ resolution: e.target.value as typeof settings.resolution })}>
                 <option value="draft">Draft (fast, faceted)</option>
                 <option value="normal">Normal</option>
                 <option value="fine">Fine (large files)</option>
@@ -147,7 +147,7 @@ export default function PrintView() {
             </label>
             <label className="field">
               <span>Smoothing</span>
-              <select value={settings.smoothing} onChange={(e) => setSettings({ smoothing: e.target.value as typeof settings.smoothing })}>
+              <select className="aligned" value={settings.smoothing} onChange={(e) => setSettings({ smoothing: e.target.value as typeof settings.smoothing })}>
                 <option value="off">Off (as meshed)</option>
                 <option value="smooth">Smooth</option>
                 <option value="extra">Extra smooth</option>

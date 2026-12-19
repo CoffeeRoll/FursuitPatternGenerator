@@ -300,6 +300,10 @@
 .field select {
   min-width: 150px;
 }
+/* selects one under the other that should line up */
+.field select.aligned {
+  width: 13em;
+}
 select {
   border: 1px solid var(--line);
   border-radius: 7px;
