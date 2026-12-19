@@ -395,8 +395,9 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
   // with given directions (a finely meshed, smoothed surface): undo the folds the offset makes where it is
   // deeper than a crease is round, as the unsmoothed shell's coarse triangles do not show them
   if (typeof normals !== 'number') {
-    if (inset > 0) untangle(positions, surface, 0)
-    untangle(positions, surface, n)
+    // (the inner layer against the outer one, so that the wall does not turn inside out between them)
+    if (inset > 0) untangle(positions, surface, 0, dir)
+    untangle(positions, surface, n, dir, inset > 0 ? positions : surface.positions)
   }
   const indices: number[] = surface.indices.slice()
   for (let t = 0; t < surface.indices.length; t += 3) {
@@ -414,14 +415,15 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
 }
 
 /**
- * Relax an offset copy of a surface (positions from vertex `base` on) where its triangles turn over against
- * the surface's own: the turned triangles and two rings around them move to their neighbours' mean, a few
- * rounds, until none is turned. Vertices on the surface's openings stay put.
+ * Relax an offset copy of a surface (positions from vertex `base` on) where its triangles tilt far from the
+ * surface's own (turned over, or pleated): those triangles and two rings around them move toward their
+ * neighbours' mean, only across their offset direction `dir` (so the wall keeps its depth), a few rounds, until
+ * none is left. Vertices on the surface's openings stay put. `S`: the positions the triangles are compared with
+ * (the surface's, or another layer's at the start of `positions`).
  */
-function untangle(positions: number[], surface: Solid, base: number) {
+function untangle(positions: number[], surface: Solid, base: number, dir: ArrayLike<number>, S: ArrayLike<number> = surface.positions) {
   const I = surface.indices
-  const S = surface.positions
-  const n = S.length / 3
+  const n = surface.positions.length / 3
   const nt = I.length / 3
   const turned = (t: number): boolean => {
     const a = I[3 * t],
@@ -438,7 +440,8 @@ function untangle(positions: number[], surface: Solid, base: number) {
     }
     const p = f(S, 0)
     const q = f(positions, base)
-    return p[0] * q[0] + p[1] * q[1] + p[2] * q[2] <= 0
+    // more than about 66 deg from the surface triangle's normal (or turned over)
+    return p[0] * q[0] + p[1] * q[1] + p[2] * q[2] <= 0.4 * Math.hypot(p[0], p[1], p[2]) * Math.hypot(q[0], q[1], q[2])
   }
   let first = -1
   for (let t = 0; t < nt && first < 0; t++) if (turned(t)) first = t
@@ -486,9 +489,24 @@ function untangle(positions: number[], surface: Solid, base: number) {
           z += positions[j + 2]
         }
         const m = deg[i + 1] - deg[i]
-        positions[3 * (i + base)] = x / m
-        positions[3 * (i + base) + 1] = y / m
-        positions[3 * (i + base) + 2] = z / m
+        const o = 3 * (i + base)
+        let dx = x / m - positions[o],
+          dy = y / m - positions[o + 1],
+          dz = z / m - positions[o + 2]
+        // drop the part of the move along the offset direction
+        const ux = dir[3 * i],
+          uy = dir[3 * i + 1],
+          uz = dir[3 * i + 2]
+        const uu = ux * ux + uy * uy + uz * uz
+        if (uu > 1e-12) {
+          const a = (dx * ux + dy * uy + dz * uz) / uu
+          dx -= a * ux
+          dy -= a * uy
+          dz -= a * uz
+        }
+        positions[o] += dx
+        positions[o + 1] += dy
+        positions[o + 2] += dz
       }
     first = 0
   }

@@ -4,6 +4,7 @@ import polygonClipping, { type Polygon } from 'polygon-clipping'
 import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
 import { smoothSurface, smoothingParams } from '../src/print/smooth'
 import { deflateEntries, zip } from '../src/print/files'
+import { thicken, type Solid } from '../src/print/solid'
 import { HALF_DOMAIN } from '../src/render/splitHead'
 import type { Design } from '../src/model/design'
 import { loadStyledPresets } from './presetLoader'
@@ -103,8 +104,8 @@ describe('print smoothing on every base (head and jaw surfaces at the default le
       expect(dv.mean, name).toBeLessThan(0.05)
       expect(dv.max, name).toBeLessThan(1.5)
       expect(dv.maxMasked, name).toBeLessThan(0.5)
-      // the shell: closed, outward, no degenerate triangles, no smaller; no sharper facets or folds than without
-      // smoothing (that mesh's worst are folded slivers), the wall at most a little thinner at the tightest creases
+      // the shell: closed, outward, no degenerate triangles, no smaller, no sharper facets than without smoothing
+      // (that mesh's worst are folded slivers)
       const s = shell(sm, 2.4, 0, S.offset)
       const o = shell(off, 2.4)
       expect(s.watertight, name).toBe(o.watertight)
@@ -112,11 +113,49 @@ describe('print smoothing on every base (head and jaw surfaces at the default le
       expect(s.volume, name).toBeLessThan(1.03 * o.volume)
       expect(s.degenerate, name).toBe(0)
       expect(s.outer.maxDihedral, name).toBeLessThan(Math.max(60, o.outer.maxDihedral + 20))
-      expect(s.inner.maxDihedral, name).toBeLessThan(Math.max(90, o.inner.maxDihedral))
-      expect(s.thinnest, name).toBeGreaterThan(0.75 * 2.4)
+      // the inside: no triangle turned over away from the openings, no more self-intersections than without
+      // smoothing (give or take the finer mesh at the same crossings beside an opening), the wall as thick
+      innerAsGood(name, s, o)
     }
   }, 60000)
 })
+
+function innerAsGood(name: string, s: ReturnType<typeof shell>, o: ReturnType<typeof shell>) {
+  expect(s.turnedAway, name).toBeLessThanOrEqual(o.turnedAway)
+  expect(s.selfIntersections, name).toBeLessThanOrEqual(o.selfIntersections + 4)
+  expect(s.wall.min, name).toBeGreaterThan(Math.min(o.wall.min, 0.9 * 2.4) - 0.1)
+}
+
+describe('print smoothing with an inset (the wall offset along the unsmoothed shell\'s directions, then untangled)', () => {
+  it.each(['toony wolf', 'toony fox', 'realistic wolf', 'realistic dragon'].map((n) => [n] as const))('%s at inset 3 and 6', (name) => {
+    const R = printRegions(design(name, { movingJaw: true, eyeStyle: 'flat' }))
+    for (const geomL of [R.headL, R.jawL]) {
+      if (!geomL) continue
+      const off = plainSurface(R.model, geomL, NORMAL)
+      const S = smoothSurface(R.model, geomL, NORMAL, SMOOTH)
+      for (const inset of [3, 6]) {
+        // both layers' outlines stay where they are without smoothing (the lens, sockets, jaw lip and bosses fit them)
+        const o = thicken(off, 2.4, inset)
+        const sm = thicken(S.solid, 2.4, inset, S.offset)
+        for (const layer of [0, 1]) {
+          const op = openings(layerOf(off, o, layer), layerOf(S.solid, sm, layer))
+          expect(op.loops, `${name} inset ${inset}`).toBe(op.loopsRef)
+          expect(op.off, `${name} inset ${inset}`).toBeLessThan(0.05)
+          expect(op.missing, `${name} inset ${inset}`).toBeLessThan(0.05)
+        }
+        const s = shell(S.solid, 2.4, inset, S.offset)
+        expect(s.watertight, name).toBe(true)
+        innerAsGood(`${name} inset ${inset}`, s, shell(off, 2.4, inset))
+      }
+    }
+  }, 60000)
+})
+
+/** One layer of a thickened surface (0 = outer, 1 = inner) as an open surface with the surface's triangles. */
+function layerOf(surface: Solid, sh: Solid, layer: number): Solid {
+  const n = surface.positions.length / 3
+  return { positions: sh.positions.slice(3 * n * layer, 3 * n * (layer + 1)), indices: surface.indices }
+}
 
 describe('print smoothing: printed parts', () => {
   const VARIANTS: [string, string, Partial<Design['features']>, Partial<PrintSettingsLike>][] = [

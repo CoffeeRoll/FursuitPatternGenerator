@@ -3,6 +3,7 @@
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping'
 import { HALF_DOMAIN, meshMirrored } from '../src/render/splitHead'
 import { boundaryLoops, isWatertight, signedVolume, thicken, weld, type Solid } from '../src/print/solid'
+import { selfIntersections } from '../src/print/intersect'
 import { buildJawHinge } from '../src/print/jawHinge'
 import { buildRegions } from '../src/model/regions'
 import { designHead } from '../src/model/designHead'
@@ -241,7 +242,8 @@ export function facets(P: ArrayLike<number>, idx: ArrayLike<number>, keep: (t: n
 
 /**
  * The shell made from an open surface (outer vertices first, then the inner copy): watertight, outward volume,
- * the facets of the outer and inner surfaces, and the thinnest wall (inner vertex to the nearest outer vertex).
+ * the facets of the outer and inner surfaces, the thinnest wall (inner vertex to the nearest outer vertex; and exact:
+ * `wall`), inner triangles turned over against the outer ones, and the shell's self-intersecting triangle pairs.
  */
 export function shell(surface: Solid, wall: number, inset = 0, normalPasses: number | ArrayLike<number> = 4) {
   const sh = thicken(surface, wall, inset, normalPasses)
@@ -267,7 +269,109 @@ export function shell(surface: Solid, wall: number, inset = 0, normalPasses: num
           for (const j of grid.get(ck(p[0] + dx * cell, p[1] + dy * cell, p[2] + dz * cell)) ?? [])
             thinnest = Math.min(thinnest, Math.hypot(p[0] - sh.positions[3 * j], p[1] - sh.positions[3 * j + 1], p[2] - sh.positions[3 * j + 2]))
   }
-  return { watertight: isWatertight(sh), volume: signedVolume(sh), outer, inner, thinnest, degenerate: facets(sh.positions, I).degenerate }
+  // inner triangles turned over against their outer twins: all, and those with no vertex on an opening
+  const onOpening = new Uint8Array(n)
+  for (const loop of boundaryLoops(surface)) for (const v of loop) onOpening[v] = 1
+  let turned = 0
+  let turnedAway = 0
+  const S = surface.indices
+  for (let t = 0; t < S.length; t += 3) {
+    const p = normalOf(sh.positions, S[t], S[t + 1], S[t + 2])
+    const q = normalOf(sh.positions, S[t] + n, S[t + 1] + n, S[t + 2] + n)
+    if (p[0] * q[0] + p[1] * q[1] + p[2] * q[2] > 0) continue
+    turned++
+    if (!onOpening[S[t]] && !onOpening[S[t + 1]] && !onOpening[S[t + 2]]) turnedAway++
+  }
+  return {
+    watertight: isWatertight(sh),
+    volume: signedVolume(sh),
+    outer,
+    inner,
+    thinnest,
+    wall: wallThickness(sh.positions, S, n),
+    turned,
+    turnedAway,
+    selfIntersections: selfIntersections(sh.positions, I),
+    degenerate: facets(sh.positions, I).degenerate,
+  }
+}
+
+function normalOf(P: ArrayLike<number>, a: number, b: number, c: number): V3 {
+  const u = [P[3 * b] - P[3 * a], P[3 * b + 1] - P[3 * a + 1], P[3 * b + 2] - P[3 * a + 2]]
+  const v = [P[3 * c] - P[3 * a], P[3 * c + 1] - P[3 * a + 1], P[3 * c + 2] - P[3 * a + 2]]
+  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+}
+
+/** Squared distance from p to the triangle abc (closest point by Voronoi regions). */
+function triDist2(p: V3, a: V3, b: V3, c: V3): number {
+  const sub = (x: V3, y: V3): V3 => [x[0] - y[0], x[1] - y[1], x[2] - y[2]]
+  const dot = (x: V3, y: V3) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2]
+  const len2 = (x: V3) => dot(x, x)
+  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a)
+  const d1 = dot(ab, ap), d2 = dot(ac, ap)
+  if (d1 <= 0 && d2 <= 0) return len2(ap)
+  const bp = sub(p, b)
+  const d3 = dot(ab, bp), d4 = dot(ac, bp)
+  if (d3 >= 0 && d4 <= d3) return len2(bp)
+  const vc = d1 * d4 - d3 * d2
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+    const v = d1 / (d1 - d3)
+    return len2([ap[0] - v * ab[0], ap[1] - v * ab[1], ap[2] - v * ab[2]])
+  }
+  const cp = sub(p, c)
+  const d5 = dot(ab, cp), d6 = dot(ac, cp)
+  if (d6 >= 0 && d5 <= d6) return len2(cp)
+  const vb = d5 * d2 - d1 * d6
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+    const w = d2 / (d2 - d6)
+    return len2([ap[0] - w * ac[0], ap[1] - w * ac[1], ap[2] - w * ac[2]])
+  }
+  const va = d3 * d6 - d5 * d4
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    const w = (d4 - d3) / (d4 - d3 + (d5 - d6))
+    return len2([bp[0] - w * (c[0] - b[0]), bp[1] - w * (c[1] - b[1]), bp[2] - w * (c[2] - b[2])])
+  }
+  const den = 1 / (va + vb + vc)
+  const v = vb * den, w = vc * den
+  return len2([ap[0] - ab[0] * v - ac[0] * w, ap[1] - ab[1] * v - ac[1] * w, ap[2] - ab[2] * v - ac[2] * w])
+}
+
+/**
+ * The wall of a thickened surface (outer vertices 0..n-1, inner copy n..2n-1, `tris` = the surface's triangles):
+ * the exact distance of every inner vertex to the outer surface (capped at 4 mm); its minimum and 0.1th percentile.
+ */
+export function wallThickness(P: ArrayLike<number>, tris: ArrayLike<number>, n: number): { min: number; p001: number } {
+  const cell = 4
+  const key = (x: number, y: number, z: number) => (x + 1000) * 4e6 + (y + 1000) * 2000 + (z + 1000)
+  const grid = new Map<number, number[]>()
+  for (let t = 0; t < tris.length; t += 3) {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
+    for (let k = 0; k < 3; k++)
+      for (let a = 0; a < 3; a++) {
+        lo[a] = Math.min(lo[a], P[3 * tris[t + k] + a])
+        hi[a] = Math.max(hi[a], P[3 * tris[t + k] + a])
+      }
+    for (let x = Math.floor(lo[0] / cell); x <= Math.floor(hi[0] / cell); x++)
+      for (let y = Math.floor(lo[1] / cell); y <= Math.floor(hi[1] / cell); y++)
+        for (let z = Math.floor(lo[2] / cell); z <= Math.floor(hi[2] / cell); z++) {
+          const g = grid.get(key(x, y, z))
+          if (g) g.push(t)
+          else grid.set(key(x, y, z), [t])
+        }
+  }
+  const d = new Float64Array(n)
+  for (let i = 0; i < n; i++) {
+    const p = at(P, n + i)
+    const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell), cz = Math.floor(p[2] / cell)
+    let best = cell * cell
+    for (let x = cx - 1; x <= cx + 1; x++)
+      for (let y = cy - 1; y <= cy + 1; y++)
+        for (let z = cz - 1; z <= cz + 1; z++)
+          for (const t of grid.get(key(x, y, z)) ?? []) best = Math.min(best, triDist2(p, at(P, tris[t]), at(P, tris[t + 1]), at(P, tris[t + 2])))
+    d[i] = Math.sqrt(best)
+  }
+  d.sort()
+  return { min: d[0], p001: d[Math.floor(0.001 * n)] }
 }
 
 /** Signed volume enclosed by a triangle mesh (mm³, positive when its triangles face outward). */
