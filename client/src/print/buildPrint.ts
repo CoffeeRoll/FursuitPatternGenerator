@@ -149,22 +149,46 @@ function shellOf(
   inset: number,
   what: string,
   warnings: string[],
-): Solid {
+): { solid: Solid; plain: Solid | null } {
   const plain = headSurface(model, geomL, res, null)
   const off = thicken(plain.solid, wall, inset, plain.offset)
-  if (!smooth) return off
+  if (!smooth) return { solid: off, plain: null }
   let why: string
   try {
     const s = headSurface(model, geomL, res, smooth)
     const sm = thicken(s.solid, wall, inset, s.offset)
     if (!isWatertight(sm)) why = 'the smoothed shell did not close'
     else if (selfIntersections(sm.positions, sm.indices) > selfIntersections(off.positions, off.indices) + 8) why = 'the smoothed shell crossed itself'
-    else return sm
+    else return { solid: sm, plain: off }
   } catch {
     why = 'the shape folds too tightly there to smooth'
   }
-  warnings.push(`Smoothing was skipped for the ${what} (${why}), so it is printed as without smoothing.`)
-  return off
+  warnings.push(skipped(what, why))
+  return { solid: off, plain: null }
+}
+
+const skipped = (what: string, why: string): string => `Smoothing was skipped for the ${what} (${why}), so it is printed as without smoothing.`
+
+/**
+ * The parts cut from a shell. When the shell is the smoothed one and a cut leaves more parts open than the same cuts
+ * of the shell built without smoothing, those parts are used instead, with a warning (the second half of the safety
+ * net in shellOf). The plain shell is only cut when a smoothed part is open.
+ */
+function cutParts(
+  shell: { solid: Solid; plain: Solid | null },
+  cut: (s: Solid) => { solid: Solid; name: string }[],
+  what: string,
+  warnings: string[],
+): { solid: Solid; parts: { solid: Solid; name: string }[] } {
+  const parts = cut(shell.solid)
+  if (!shell.plain) return { solid: shell.solid, parts }
+  const open = (ps: { solid: Solid }[]) => ps.filter((p) => !isWatertight(p.solid)).length
+  const n = open(parts)
+  if (n === 0) return { solid: shell.solid, parts }
+  const plain = cut(shell.plain)
+  if (n <= open(plain)) return { solid: shell.solid, parts }
+  warnings.push(skipped(what, 'a cut part did not close'))
+  return { solid: shell.plain, parts: plain }
 }
 
 /** Solid ear in its own frame (base on y = 0). */
@@ -381,30 +405,33 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
     ...(hinge ? [[[hinge.shellHole]] as MultiPolygon] : []),
   )
   const geomL = polygonClipping.difference(HALF_DOMAIN, holes)
-  const shell = shellOf(model, geomL, res, smooth, wall, settings.inset, 'head', warnings)
-  if (!isWatertight(shell)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
-
-  const halves: { solid: Solid; name: string }[] = settings.split
-    ? (() => {
-        const [l, r] = splitByPlane(shell, [1, 0, 0], 0)
-        return [
-          { solid: l, name: 'Head left' },
-          { solid: r, name: 'Head right' },
-        ]
-      })()
-    : [{ solid: shell, name: 'Head' }]
   const bosses = hinge ? [hinge.boss, mirrorSolidX(hinge.boss)] : []
-  for (const h of halves) {
-    // Each half takes the boss on its side.
-    const mine = bosses.filter((b) => {
-      const bb = bounds(b)
-      const hb = bounds(h.solid)
-      const cx = (bb.min[0] + bb.max[0]) / 2
-      return cx >= hb.min[0] && cx <= hb.max[0]
+  const cutHead = (shell: Solid): { solid: Solid; name: string }[] => {
+    const halves: { solid: Solid; name: string }[] = settings.split
+      ? (() => {
+          const [l, r] = splitByPlane(shell, [1, 0, 0], 0)
+          return [
+            { solid: l, name: 'Head left' },
+            { solid: r, name: 'Head right' },
+          ]
+        })()
+      : [{ solid: shell, name: 'Head' }]
+    return halves.flatMap((h) => {
+      // Each half takes the boss on its side.
+      const mine = bosses.filter((b) => {
+        const bb = bounds(b)
+        const hb = bounds(h.solid)
+        const cx = (bb.min[0] + bb.max[0]) / 2
+        return cx >= hb.min[0] && cx <= hb.max[0]
+      })
+      return fitToBed(h.solid, h.name, settings.bed, mine)
     })
-    for (const p of fitToBed(h.solid, h.name, settings.bed, mine)) {
-      parts.push(toPart(slug(p.name), p.name, 'head', p.solid, p.solid, settings.bed, 'Glue neighbouring parts edge to edge; reinforce seams inside.'))
-    }
+  }
+  const shell = shellOf(model, geomL, res, smooth, wall, settings.inset, 'head', warnings)
+  const head = cutParts(shell, cutHead, 'head', warnings)
+  if (!isWatertight(head.solid)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
+  for (const p of head.parts) {
+    parts.push(toPart(slug(p.name), p.name, 'head', p.solid, p.solid, settings.bed, 'Glue neighbouring parts edge to edge; reinforce seams inside.'))
   }
 
   // ---- moving jaw, with its hinge arms
@@ -414,7 +441,9 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
       hingeKind === 'bolt'
         ? `Hinge: an M5 × ${hinge.boltLength} mm bolt each side (button head), from outside through the head, the boss, a washer and the jaw arm, then a washer and a nyloc nut. Snug, so the jaw still swings.`
         : 'Hinge: printed pins. Push a pin in from outside through the head and the jaw arm on each side, then press a pin cap onto its end.'
-    for (const p of fitToBed(jaw, 'Lower jaw', settings.bed, [hinge.arm, mirrorSolidX(hinge.arm)])) {
+    const arms = [hinge.arm, mirrorSolidX(hinge.arm)]
+    const cutJaw = (s: Solid) => fitToBed(s, 'Lower jaw', settings.bed, arms)
+    for (const p of cutParts(jaw, cutJaw, 'lower jaw', warnings).parts) {
       parts.push(toPart(slug(p.name), p.name, 'jaw', p.solid, p.solid, settings.bed, `The arms print with the jaw. ${hingeNote}`))
     }
     if (hingeKind === 'pins') {

@@ -224,6 +224,16 @@ describe('print smoothing: the safety net', () => {
     const heads = (r: typeof sm) => r.parts.filter((p) => p.kind === 'head').map((p) => [p.name, p.positions.length, p.indices.length, p.watertight])
     expect(heads(sm)).toEqual(heads(off))
   }, 60000)
+
+  it('prints the jaw unsmoothed too when a cut of the smoothed jaw would leave a part open (no muzzle)', () => {
+    const d = design('toony cat', { movingJaw: true })
+    d.params = { ...d.params, muzzleLength: 0 }
+    const sm = buildPrint(d, { ...STORE, smoothing: 'smooth' })
+    const off = buildPrint(d, STORE)
+    expect(sm.warnings.filter((w) => w.startsWith('Smoothing was skipped for the lower jaw'))).toHaveLength(1)
+    const parts = (r: typeof sm) => r.parts.filter((p) => p.kind === 'head' || p.kind === 'jaw').map((p) => [p.name, p.positions.length, p.indices.length, p.watertight])
+    expect(parts(sm)).toEqual(parts(off))
+  }, 60000)
 })
 
 describe('print ZIP', () => {
