@@ -279,7 +279,8 @@ Features (in the tabs of the part they belong to):
   Inner ear inside the line (with *Inner too* its tip part as well, edges butted; these patches are
   cut on the line, so the Inner ear's base is glued down along the base seam line) and pull the
   front's fur over its edge, sew each Ear front to its Ear back, and add the ear
-  fluff last.
+  fluff last. Its picture shows the ears from the front three-quarter, and its list of pieces starts
+  with the Ear front, Inner ear and Ear fluff.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
   onto the shoulders, chest and back. It is shaped to the wearer from Fit › Wearer: from the edge of
   the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to

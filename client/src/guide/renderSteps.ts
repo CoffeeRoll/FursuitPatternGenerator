@@ -367,12 +367,12 @@ class GuideWorld {
     this.freshMat.resolution.set(W, H)
     this.edgeMat.resolution.set(W, H)
 
-    this.frame(shown, fresh, W / H, hero, !!s.freshJaw)
+    this.frame(shown, fresh, W / H, hero || !!s.frontView, !!s.freshJaw)
     renderer.render(this.scene, this.camera)
     return jpeg(renderer.domElement)
   }
 
-  /** Aim the camera: a three-quarter view, turned toward what this step adds. */
+  /** Aim the camera: a three-quarter view, turned toward what this step adds (not for the cover or a step seen from the front). */
   private frame(shown: Part[], fresh: Part[], aspect: number, hero: boolean, sideOn = false) {
     const box = new Box3()
     for (const p of shown) box.union(posedBox(p))

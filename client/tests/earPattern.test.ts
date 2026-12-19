@@ -108,6 +108,21 @@ describe('ear pieces with the wrap band', () => {
     expect(plain.text.some((t) => /ear fluff/i.test(t))).toBe(false)
   }, 60000)
 
+  it('list the Ear front, Inner ear and Ear fluff first in the ear step and show the ears from the front', () => {
+    const d = withFluff(fox)
+    const step = buildGuide(d, buildPattern(d, opts), 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
+    // The guide shows only the first few pieces beside the picture ("and N more"): one of each kind first.
+    expect(step.parts.slice(0, 4)).toEqual(['fur:earFront', 'fur:earInner', 'fur:earFluff', 'fur:earOuter'])
+    expect([...step.parts].sort()).toEqual([...ears(buildPattern(d, opts)).map((p) => p.id), 'template:earInsert'].sort())
+    expect(step.scene.frontView).toBe(true)
+    // Unwrapped ears without fluff (saved designs): the pieces in pattern order and the picture as before.
+    const plain: Design = { ...fox, params: { ...fox.params, earWrap: 0, earWrapTip: 0 }, earFluff: { ...fox.earFluff, enabled: false } }
+    const r = buildPattern(plain, opts)
+    const plainStep = buildGuide(plain, r, 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
+    expect(plainStep.parts).toEqual([...ears(r).map((p) => p.id), 'template:earInsert'])
+    expect(plainStep.scene.frontView).toBeUndefined()
+  }, 60000)
+
   it('glue both inner ear patches inside the line with Inner too, sewing only the fur pieces as tip pieces', () => {
     // A big tip marking with Inner too: the inner ear reaches above the marking's start, so it is split.
     const d: Design = { ...fox, markings: fox.markings.map((m) => (m.type === 'earTips' ? { ...m, size: 0.6, extent: 1 } : m)) }

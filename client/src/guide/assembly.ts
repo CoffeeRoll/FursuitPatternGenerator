@@ -29,6 +29,8 @@ export interface StepScene {
   eyes: boolean
   freshEyes?: boolean
   nose: boolean
+  /** Seen from the front three-quarter, not turned toward what the step adds (to show the ears' fronts). */
+  frontView?: boolean
 }
 
 export type GuideStage = 'base' | 'coat' | 'finish'
@@ -488,6 +490,12 @@ export function buildGuide(
           `Sew each Ear front to its Ear back${sides.length ? ` along ${letters(sides)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`,
         ]
       : [`Sew each Ear back to its Inner ear${ss.length ? ` along ${letters(ss)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`]
+    // With an Ear front or Ear fluff the work is on the ears' fronts: the picture shows them from the front, and the
+    // list beside it (which shows only the first few pieces) starts with one Ear front, Inner ear and Ear fluff.
+    const onFront = fronts.length > 0 || fluffs.length > 0
+    const kindOf = (id: string) => (/^fur:ear[A-Za-z]+Tip/.test(id) ? -1 : ['fur:earFront', 'fur:earInner', 'fur:earFluff', 'fur:earOuter'].findIndex((k) => id.startsWith(k)))
+    const firsts = onFront ? [0, 1, 2, 3].map((k) => ears.find((p) => kindOf(p.id) === k)).filter((p): p is PatternPiece => !!p) : []
+    const earParts = [...ids(firsts), ...ids(ears.filter((p) => !firsts.includes(p)))]
     steps.push({
       stage: 'finish',
       title: 'Make and attach the ears',
@@ -508,8 +516,8 @@ export function buildGuide(
           ? ['Add the ear fluff last: sew or glue each Ear fluff onto its Inner ear along the ear fluff line, its base at the base of the ear, and brush it up and forward over the inner ear.']
           : []),
       ],
-      parts: [...ids(ears), ...ids(earInsert)],
-      scene: { done: [...shown], fresh: ids(ears), base: baseScene.base, eyes: true, nose: false },
+      parts: [...earParts, ...ids(earInsert)],
+      scene: { done: [...shown], fresh: ids(ears), base: baseScene.base, eyes: true, nose: false, ...(onFront ? { frontView: true } : {}) },
     })
     shown.push(...ids(ears))
   }
