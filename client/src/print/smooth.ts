@@ -557,6 +557,13 @@ export function taubin(
           sy += pos[3 * j + 1]
           sz += pos[3 * j + 2]
         }
+        if (!Number.isFinite(sx + sy + sz)) {
+          // a non-finite neighbour (should not happen) stays where it is instead of spreading
+          tmp[3 * i] = pos[3 * i]
+          tmp[3 * i + 1] = pos[3 * i + 1]
+          tmp[3 * i + 2] = pos[3 * i + 2]
+          continue
+        }
         tmp[3 * i] = pos[3 * i] + w * (sx / n - pos[3 * i])
         tmp[3 * i + 1] = pos[3 * i + 1] + w * (sy / n - pos[3 * i + 1])
         tmp[3 * i + 2] = pos[3 * i + 2] + w * (sz / n - pos[3 * i + 2])
@@ -755,6 +762,7 @@ function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>
   for (let i = 0; i < nv; i++) {
     if (!wgt[i]) continue
     const q = smoothedAt(surf, H.uv[2 * i], H.uv[2 * i + 1], p.sigma)
+    if (!Number.isFinite(q[0] + q[1] + q[2])) continue // never move a vertex onto a non-finite point
     for (let k = 0; k < 3; k++) H.pos[3 * i + k] += wgt[i] * (q[k] - H.pos[3 * i + k])
     if (H.centre[i]) H.pos[3 * i] = 0
     moved++

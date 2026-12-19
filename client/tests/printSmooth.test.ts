@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { inflateRawSync } from 'node:zlib'
 import polygonClipping, { type Polygon } from 'polygon-clipping'
 import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
-import { smoothSurface, smoothingParams } from '../src/print/smooth'
+import { smoothSurface, smoothingParams, taubin } from '../src/print/smooth'
 import { deflateEntries, zip } from '../src/print/files'
 import { thicken, type Solid } from '../src/print/solid'
 import { HALF_DOMAIN } from '../src/render/splitHead'
@@ -22,6 +22,23 @@ function design(name: string, feat: Partial<Design['features']>): Design {
 }
 
 describe('print smoothing: the smoother', () => {
+  it('does not spread a non-finite vertex to its neighbours', () => {
+    const N = 21
+    const pos = new Float64Array(3 * N * N)
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) pos.set([c, r, Math.sin(c) * 0.2], 3 * (r * N + c))
+    pos[3 * (10 * N + 10) + 2] = NaN
+    const idx: number[] = []
+    for (let r = 0; r < N - 1; r++)
+      for (let c = 0; c < N - 1; c++) {
+        const a = r * N + c
+        idx.push(a, a + 1, a + N + 1, a, a + N + 1, a + N)
+      }
+    taubin(pos, Uint32Array.from(idx), N * N, Int32Array.from({ length: N * N }, (_, i) => i), () => false, { iterations: 20, fade: 1, lambda: 0.5, mu: -0.53 })
+    let bad = 0
+    for (let i = 0; i < N * N; i++) if (!Number.isFinite(pos[3 * i] + pos[3 * i + 1] + pos[3 * i + 2])) bad++
+    expect(bad).toBe(1)
+  })
+
   // an ellipsoid with the head's parameterisation: u = 0..pi around the left half (x = 0 at both ends), v = 0..1 pole to pole
   const A = 80,
     B = 100,

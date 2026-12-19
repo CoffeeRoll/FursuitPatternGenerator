@@ -71,14 +71,22 @@ export default function PrintView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const [saving, setSaving] = useState(false)
   const download = async () => {
-    if (!job.result) return
-    const blob = await printZip(job.result, design.name, settings)
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'head'}-printable-base.zip`
-    a.click()
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    if (!job.result || saving) return
+    setSaving(true)
+    try {
+      const blob = await printZip(job.result, design.name, settings)
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'head'}-printable-base.zip`
+      a.click()
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    } catch (e) {
+      setJob({ error: `The download failed: ${(e as Error).message}` })
+    } finally {
+      setSaving(false)
+    }
   }
 
   const parts = job.result?.parts ?? []
@@ -142,10 +150,10 @@ export default function PrintView() {
               <select value={settings.smoothing} onChange={(e) => setSettings({ smoothing: e.target.value as typeof settings.smoothing })}>
                 <option value="off">Off (as meshed)</option>
                 <option value="smooth">Smooth</option>
-                <option value="extra">Extra smooth (larger files)</option>
+                <option value="extra">Extra smooth</option>
               </select>
             </label>
-            <p className="muted small">Smoothing remeshes the head and jaw finely and rounds off facets and sharp creases, so prints come out smooth; openings and flat eye beds keep their shape.</p>
+            <p className="muted small">Smoothing remeshes the head and jaw finely and rounds off facets and sharp creases, so prints come out smooth; openings and flat eye beds keep their shape. Files get about 10–15× larger and the build takes a few seconds (Extra smooth more).</p>
           </Section>
           <Section title="Printer">
             <label className="field">
@@ -214,8 +222,8 @@ export default function PrintView() {
             </Section>
           )}
           <Section title="Download">
-            <button type="button" className="btn primary wide" disabled={!job.result || job.busy} onClick={() => void download()}>
-              STL files (.zip)
+            <button type="button" className="btn primary wide" disabled={!job.result || job.busy || saving} onClick={() => void download()}>
+              {saving ? 'Packing the ZIP…' : 'STL files (.zip)'}
             </button>
             {job.result && (
               <p className="muted small">

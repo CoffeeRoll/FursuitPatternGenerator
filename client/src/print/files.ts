@@ -74,11 +74,11 @@ export async function deflateRaw(data: Uint8Array): Promise<Uint8Array | null> {
   return z.length > 6 ? z.subarray(2, z.length - 4) : null
 }
 
-/** The entries with their data deflated where that makes them smaller (stored otherwise). */
+/** The entries with their data deflated where that makes them smaller (stored otherwise, also if compressing fails). */
 export async function deflateEntries(files: ZipEntry[]): Promise<ZipEntry[]> {
   return Promise.all(
     files.map(async (f) => {
-      const d = await deflateRaw(f.data)
+      const d = await deflateRaw(f.data).catch(() => null)
       return d && d.length < f.data.length ? { ...f, deflated: d } : f
     }),
   )

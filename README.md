@@ -172,12 +172,15 @@ Features (in the tabs of the part they belong to):
   fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a socket and a
   flat eye plate per eye (sockets can be printed for a foam base too). *Smoothing* (next to
   *Detail*: Off, Smooth (the default) or Extra smooth) remeshes the head and jaw shells into small,
-  even triangles (3 mm or less; 2.5 mm for Extra smooth) and rounds off facets and the model's sharp
-  creases before the wall is added, so printed heads come out smooth instead of faceted or bumpy.
-  The outlines of the openings, the flat eye beds, the centre line and the wall thickness stay as
-  they are, so lenses, sockets, ears and hinge parts fit as before; Off gives the shell exactly as
-  meshed at the chosen detail. Smoothed parts have about ten times as many triangles (larger files,
-  a few seconds to build). Everything downloads as binary STL files in a compressed ZIP.
+  even triangles (about 3 mm, about 2.5 mm for Extra smooth; a little larger at Draft and smaller at
+  Fine detail) and rounds off facets and the model's sharp creases before the wall is added, so
+  printed heads come out smooth instead of faceted or bumpy. The outlines of the openings, the flat
+  eye beds, the centre line and the wall thickness stay as they are, so lenses, sockets, ears and
+  hinge parts fit as before; Off gives the shell exactly as meshed at the chosen detail. Where
+  smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum),
+  that part is printed without smoothing and a warning says so. Smoothed parts have about ten times
+  as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are not
+  smoothed. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
@@ -446,9 +449,14 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    non-shrinking Taubin filter (lambda 0.5, mu -0.53, uniform weights; 20 or 30 rounds) evens out
    the rest. Opening outlines and flat eye beds are locked and the smoothing fades in over 4 mm from
    them; centre-line vertices stay on x = 0 and the right half is an exact mirror of the left. The
-   normals for the inward offset are averaged over the same distance in mm as on the coarse mesh,
-   so the inside of the shell does not fold over at tight creases (the wall is offset by the same
-   thickness as without smoothing).
+   wall is offset by the same thickness and along the same directions as without smoothing (the
+   unsmoothed mesh's averaged normals, carried to the new points), so the inner outlines of the
+   openings stay where they were, also with an inset; where that offset would fold a layer over
+   itself (where the fine mesh follows a tight spot more closely), the layer is relaxed sideways
+   until its triangles face the same way as the surface's. As a safety net the shell is also built
+   without smoothing, and used instead (with a warning) if the smoothed shell does not close,
+   crosses itself in more places than the plain one (beyond a few), or leaves a cut part open where
+   the plain one does not.
    For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat
    eye lies in the eye's own plane, *Follow-me depth* below the shallowest point of the socket's
    rim (on a curved face the rim is 4-15 mm higher at the inner corner than at the outer corner,
