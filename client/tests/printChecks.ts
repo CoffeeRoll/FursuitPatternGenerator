@@ -283,6 +283,7 @@ export function shell(surface: Solid, wall: number, inset = 0, normalPasses: num
     if (!onOpening[S[t]] && !onOpening[S[t + 1]] && !onOpening[S[t + 2]]) turnedAway++
   }
   return {
+    solid: sh,
     watertight: isWatertight(sh),
     volume: signedVolume(sh),
     outer,
