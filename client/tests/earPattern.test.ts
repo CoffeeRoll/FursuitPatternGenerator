@@ -171,7 +171,9 @@ function widest(o: [number, number][]): number {
 
 describe('ear pieces on every preset with the band and the ear fluff', () => {
   it('are wide enough to sew, need no more stretch than before and bring no warnings', () => {
-    for (const { id, design } of loadStyledPresets('toony')) {
+    for (const { id, design: preset } of loadStyledPresets('toony')) {
+      // The presets' band (the raccoon has none by default, so it is put on here).
+      const design = { ...preset, params: { ...preset.params, earWrap: 10, earWrapTip: 20 } }
       const r = buildPattern(withFluff(design), opts)
       const before = buildPattern({ ...design, params: { ...design.params, earWrap: 0, earWrapTip: 0 } }, opts)
       expect(r.warnings.filter((w) => /ear/i.test(w)), id).toEqual([])

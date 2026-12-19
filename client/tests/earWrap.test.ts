@@ -92,7 +92,8 @@ describe('ear wrap band', () => {
 
   it('ends the inner ear where the bands from the sides and over the top meet', () => {
     for (const { id, design } of loadStyledPresets('toony')) {
-      const p = earParamsFor(design, 'left')
+      // The presets' band (the raccoon has none by default, so it is put on here).
+      const p = { ...earParamsFor(design, 'left'), earWrap: 10, earWrapTip: 20 }
       const w = earWrap(p)
       expect(w.top, id).toBeGreaterThan(0.5)
       expect(w.top, id).toBeLessThan(1)
