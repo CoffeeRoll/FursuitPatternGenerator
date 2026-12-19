@@ -298,7 +298,13 @@ function PaintBar() {
 
 type ViewChoice = 'flat' | 'fluffy' | 'realistic' | 'base' | 'baseColors'
 
-function ViewMenu({ locked, printed }: { locked: boolean; printed: boolean }) {
+/** Why the view menu is locked: the Seams tab edits the fur pattern, the seam and paint tools work on flat fur colours. */
+const VIEW_LOCK_WHY = {
+  seams: 'The Seams tab edits the fur pattern, so it shows the fur colours; open another tab to change the view',
+  tool: 'The seam and paint tools show flat fur colours; pick Orbit to change the view',
+}
+
+function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | null; printed: boolean }) {
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
   const [open, setOpen] = useState(false)
@@ -321,8 +327,8 @@ function ViewMenu({ locked, printed }: { locked: boolean; printed: boolean }) {
         className="view-menu-btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        disabled={locked}
-        title={locked ? 'The seam and paint tools show flat fur colours; pick Orbit to change the view' : 'How the head is drawn'}
+        disabled={!!locked}
+        title={locked ? VIEW_LOCK_WHY[locked] : 'How the head is drawn'}
         onClick={() => setOpen(!open)}
       >
         <Icon name="eye" size={16} />
@@ -489,7 +495,7 @@ function DesignPage() {
           regions={regions}
         />
         <div className="view-toolbar">
-          <ViewMenu locked={seamMode} printed={printed} />
+          <ViewMenu locked={category === 'seams' ? 'seams' : seamMode ? 'tool' : null} printed={printed} />
           <div className="seg" role="group" aria-label="Show">
             <span className="seg-label">Show</span>
             <button

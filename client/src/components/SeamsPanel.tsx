@@ -56,9 +56,10 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
     <div className="seams-panel">
       <Group>
         <p className="muted small">
-          These are the seams of the <b>fur</b> only; the foam or printed base keeps its own panels. Move or remove seams, or draw new ones
-          to split pieces for more colours. Pick a tool on the left of the 3D view.
+          Each outlined area is one piece of <b>fur</b> in one colour, and every line is a seam where two pieces are sewn together. The foam
+          or printed base is separate: see it with Foam base in the view menu, from another tab.
         </p>
+        <p className="muted small">Move or remove seams, or draw new ones to split pieces for more colours. Pick a tool on the left of the 3D view.</p>
         <div className="seg tool-seg">
           <button type="button" className={tool === 'move' ? 'active' : ''} onClick={() => setTool('move')}>
             Move seams
