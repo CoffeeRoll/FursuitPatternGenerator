@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
 import { defaultDesign, earSideShape, type Design } from '../src/model/design'
 import { buildGuide } from '../src/guide/assembly'
+import { buildPrint } from '../src/print/buildPrint'
 import { loadStyledPresets } from './presetLoader'
 
 const opts = { seamAllowance: 6.35, quality: 'draft' as const, autoSplit: 0.12 }
@@ -103,4 +104,24 @@ describe('ear pieces with the wrap band', () => {
     const plain = buildGuide(fox, buildPattern(fox, opts), 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
     expect(plain.text.some((t) => /ear fluff/i.test(t))).toBe(false)
   }, 60000)
+})
+
+describe('printed ears and the ear insert', () => {
+  it('stay the same with the wrap band and the ear fluff', () => {
+    const plain: Design = { ...fox, params: { ...fox.params, earWrap: 0, earWrapTip: 0 }, earFluff: { ...fox.earFluff, enabled: false } }
+    const full = withFluff({ ...fox, params: { ...fox.params, earWrap: 14, earWrapTip: 30 } })
+    const settings = { wall: 2.4, bed: [220, 220, 250] as [number, number, number], split: true, resolution: 'draft' as const, inset: 0, includeEars: true, includeEyes: false }
+    const printed = (d: Design) => buildPrint({ ...d, features: { ...d.features, baseType: 'printed' } }, settings).parts.filter((p) => p.kind === 'ear')
+    const a = printed(plain)
+    expect(a.length).toBe(2)
+    expect(JSON.stringify(printed(full))).toBe(JSON.stringify(a))
+    const inserts = (d: Design) =>
+      JSON.stringify(
+        buildPattern({ ...d, features: { ...d.features, baseType: 'printed' } }, opts)
+          .pieces.filter((p) => p.name.startsWith('Ear insert'))
+          .map((p) => [p.name, p.quantity, p.outline]),
+      )
+    expect(inserts(plain)).toContain('Ear insert')
+    expect(inserts(full)).toBe(inserts(plain))
+  })
 })
