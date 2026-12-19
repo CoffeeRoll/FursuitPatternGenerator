@@ -1,0 +1,5427 @@
+{
+ "toony/base": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "80f10a13ef915a13"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "28c3ef467b702af6"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "80f10a13ef915a13"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "28c3ef467b702af6"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "7669ff7faa055f3b",
+    "holes": "741638a53636e3b6",
+    "notches": "41d5b5ad81a9d0af",
+    "labels": "230015148e7c53ce",
+    "arrow": "e9a47c63c9aa968d",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 11198.88,
+     "meanStretch": 0.01,
+     "maxStretch": 0.03
+    },
+    "shape": "d8071285a870d288"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "d76d458ea7107290",
+    "holes": "741638a53636e3b6",
+    "notches": "e5a14dd22edc8727",
+    "labels": "5490132487de6604",
+    "arrow": "78094257c71ceaac",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9079.04,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "d614472f00305ff8"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "05c9627e2e4a0b25",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9059.92,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "74605d5c4ef3500b"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/bear": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "4f1241ae41eddf7c"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "f3e4390f7f89e1ec"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "4f1241ae41eddf7c"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "f3e4390f7f89e1ec"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5f412b",
+    "colorName": "Chocolate #5f412b",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "6ca6711107513565",
+    "holes": "741638a53636e3b6",
+    "notches": "6c9120b343c3757f",
+    "labels": "516226dc35406eed",
+    "arrow": "782fa12b1859e7ae",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Chocolate #5f412b · 28 mm (1 1/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6118.77,
+     "meanStretch": 0.02,
+     "maxStretch": 0.05
+    },
+    "shape": "41a618c32ad9eb50"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a6a50",
+    "colorName": "Light brown #8a6a50",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "9eae5680d9be801f",
+    "holes": "741638a53636e3b6",
+    "notches": "3b9f804bd252f6b1",
+    "labels": "68dbc53e8d77743c",
+    "arrow": "fa498ea5e0515199",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Light brown #8a6a50 · 28 mm (1 1/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5109.88,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "72a532e2ce58bfb8"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "0f5df5527b6b33ef",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 5096.46,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "ca84e915e89732ae"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/cat": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#d9862f",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "82ceda03f555cc55"
+    },
+    {
+     "role": "inner",
+     "color": "#f2c4c4",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "7ba69530bf3c3592"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#d9862f",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "82ceda03f555cc55"
+    },
+    {
+     "role": "inner",
+     "color": "#f2c4c4",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "7ba69530bf3c3592"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#d9862f",
+    "colorName": "Ginger #d9862f",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "83c305cfe5cdfe4c",
+    "holes": "741638a53636e3b6",
+    "notches": "d3362ccc4a08b6ba",
+    "labels": "3527a5a73d7c07e5",
+    "arrow": "0b9d15e011f3b3d9",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Ginger #d9862f · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9350.07,
+     "meanStretch": 0.01,
+     "maxStretch": 0.07
+    },
+    "shape": "9062bd414ba3725d"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f2c4c4",
+    "colorName": "Blush #f2c4c4",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "987e28c1c06ed9a2",
+    "holes": "741638a53636e3b6",
+    "notches": "baf9d8f80cd0104e",
+    "labels": "80805db462ebcd42",
+    "arrow": "d443e309454bee6f",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #f2c4c4 · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 7315.81,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "93d11075796fba2a"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "a87c1314b734f43e",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 7306.03,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "e0a913ed448fd51f"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/deer": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a5a35",
+     "pile": 14,
+     "vertices": 928,
+     "mesh": "b5cdb5c9edd4d9f2"
+    },
+    {
+     "role": "tip",
+     "color": "#3b2b23",
+     "pile": 14,
+     "vertices": 232,
+     "mesh": "095055a48ac66b00"
+    },
+    {
+     "role": "inner",
+     "color": "#efe6d2",
+     "pile": 14,
+     "vertices": 1131,
+     "mesh": "af73214120276167"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a5a35",
+     "pile": 14,
+     "vertices": 928,
+     "mesh": "b5cdb5c9edd4d9f2"
+    },
+    {
+     "role": "tip",
+     "color": "#3b2b23",
+     "pile": 14,
+     "vertices": 232,
+     "mesh": "095055a48ac66b00"
+    },
+    {
+     "role": "inner",
+     "color": "#efe6d2",
+     "pile": 14,
+     "vertices": 1131,
+     "mesh": "af73214120276167"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a5a35",
+    "colorName": "Brown #8a5a35",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "92da0bbe60146c82",
+    "holes": "741638a53636e3b6",
+    "notches": "73b3a58b7730da42",
+    "labels": "3df580c0db32cac1",
+    "arrow": "6c836c9b0c85e493",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Brown #8a5a35 · 14 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 11405.68,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "67128067ed4a2caf"
+   },
+   {
+    "name": "Ear back · Dark ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#3b2b23",
+    "colorName": "Charcoal #3b2b23",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4eef2c64820593e0",
+    "holes": "741638a53636e3b6",
+    "notches": "8f3ce2f83c0c02b7",
+    "labels": "3b812ac6dfb193eb",
+    "arrow": "54efe26f9089e9d7",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Charcoal #3b2b23 · 14 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 649.49,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "b1b62e5ce4092c9f"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#efe6d2",
+    "colorName": "Cream #efe6d2",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "f107873f0d339c19",
+    "holes": "741638a53636e3b6",
+    "notches": "dc17439e13f3c04a",
+    "labels": "d00d333a69190b94",
+    "arrow": "123e4c426fbd4404",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #efe6d2 · 14 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9338.5,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "d08d3375a33a70e8"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "28510a79a7b8da05",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9323.14,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "8871250425410c29"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1 and #2, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Ear back · Dark ear tips",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/dragon": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#2f7333",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "443515b787ade9b0"
+    },
+    {
+     "role": "inner",
+     "color": "#d4a72c",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "2cb5f79d3b182a36"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#2f7333",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "443515b787ade9b0"
+    },
+    {
+     "role": "inner",
+     "color": "#d4a72c",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "2cb5f79d3b182a36"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#2f7333",
+    "colorName": "Green #2f7333",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "c17cee9add17d0ae",
+    "holes": "741638a53636e3b6",
+    "notches": "44f0b5822c643a59",
+    "labels": "bcc452e0d3e96db4",
+    "arrow": "0a40c968f96042a0",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Green #2f7333 · 6 mm (1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6905.52,
+     "meanStretch": 0.01,
+     "maxStretch": 0.02
+    },
+    "shape": "57ef57c3e67a3d76"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#d4a72c",
+    "colorName": "Gold #d4a72c",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "6dbe829f3aa9e40d",
+    "holes": "741638a53636e3b6",
+    "notches": "1d6e248d40f682e6",
+    "labels": "8833fb597cfee606",
+    "arrow": "8736b4ca5511447d",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Gold #d4a72c · 6 mm (1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5535.86,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "97ce6d4c419ef945"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "cf9d973438322ef5",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 5530.97,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "13769052863e1a3a"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/ferret": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#efe4cf",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "a522a681a3330879"
+    },
+    {
+     "role": "inner",
+     "color": "#e7a8a3",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "fb56e680e7c669c2"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#efe4cf",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "a522a681a3330879"
+    },
+    {
+     "role": "inner",
+     "color": "#e7a8a3",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "fb56e680e7c669c2"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#efe4cf",
+    "colorName": "Cream #efe4cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "2aef40e721714d13",
+    "holes": "741638a53636e3b6",
+    "notches": "576647b5e1b6f798",
+    "labels": "6ce0da09025ca47e",
+    "arrow": "9d6175d3ea5f1601",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #efe4cf · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5796.48,
+     "meanStretch": 0.02,
+     "maxStretch": 0.07
+    },
+    "shape": "fb42687b0b7c8a05"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e7a8a3",
+    "colorName": "Pink #e7a8a3",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "e53e5a3d92af2403",
+    "holes": "741638a53636e3b6",
+    "notches": "f54581621000c46f",
+    "labels": "c8469bde3d25bd4f",
+    "arrow": "7158aafb7539d993",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Pink #e7a8a3 · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 4608.79,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "b4ee4bf906fd3d49"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "0ff67f0313fcc067",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 4596.12,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "c502d1219b9ac7a3"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/fox": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "564b98197020fc4f"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "113c55f27d64096e"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "843534b9757dc5fa"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "58882c8f7399cdb2"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "564b98197020fc4f"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "113c55f27d64096e"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "843534b9757dc5fa"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "58882c8f7399cdb2"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#3b2b23",
+    "colorName": "Charcoal #3b2b23",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "183175c39f24bd48",
+    "holes": "741638a53636e3b6",
+    "notches": "6f1b377523395c17",
+    "labels": "9253019202e58323",
+    "arrow": "685f79aaf2160318",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Charcoal #3b2b23 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 10914.1,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "1355978a453e83bb"
+   },
+   {
+    "name": "Ear back · Black ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "d7e5c907fdede423",
+    "holes": "741638a53636e3b6",
+    "notches": "69b212f4eac462db",
+    "labels": "c075a27be748f7ee",
+    "arrow": "8a2d6ff7349a1e51",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 1081.22,
+     "meanStretch": 0.02,
+     "maxStretch": 0.04
+    },
+    "shape": "791f7759bfce51a9"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f4efe6",
+    "colorName": "Ivory #f4efe6",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "3c68cbd64f935eba",
+    "holes": "741638a53636e3b6",
+    "notches": "b4f5503e3306b817",
+    "labels": "1f0cde552e478ee6",
+    "arrow": "9835505a1af98552",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Ivory #f4efe6 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8477.02,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "66d2ba870a575f7b"
+   },
+   {
+    "name": "Inner ear · Black ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "875129d7881480e2",
+    "holes": "741638a53636e3b6",
+    "notches": "6003989476aa86a3",
+    "labels": "7abdc82b24f6f3e3",
+    "arrow": "aed1a1da44692f00",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 739.13,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "76ba8ec75f337c1e"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4da176b8008a9e86",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9227.6,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "564fa861b090a73b"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1, #2 and #3, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Ear back · Black ear tips",
+     "Inner ear",
+     "Inner ear · Black ear tips",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/husky": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#4d5056",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "f472b4246410d241"
+    },
+    {
+     "role": "inner",
+     "color": "#f0ece6",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "0924c30d4dfcbbe3"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#4d5056",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "f472b4246410d241"
+    },
+    {
+     "role": "inner",
+     "color": "#f0ece6",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "0924c30d4dfcbbe3"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#4d5056",
+    "colorName": "Dark grey #4d5056",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "1bc2e8f6cb2a8c1e",
+    "holes": "741638a53636e3b6",
+    "notches": "4892a9184d5f2f11",
+    "labels": "74f07d1a959acce9",
+    "arrow": "6fe1978bcc604c06",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Dark grey #4d5056 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8421.67,
+     "meanStretch": 0.01,
+     "maxStretch": 0.04
+    },
+    "shape": "2d8f18b8d28a977e"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f0ece6",
+    "colorName": "Ivory #f0ece6",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "77507376c5aa1900",
+    "holes": "741638a53636e3b6",
+    "notches": "020b4adb1e232e1c",
+    "labels": "1a25295873720937",
+    "arrow": "ee0b665d4abb005d",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Ivory #f0ece6 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6610,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "60d6fea49710c01d"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "05613cf3582b415a",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 6603.72,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "239a37f90b00d1d7"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/otter": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "9a4183e1a97e45d4"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "3b7cdc966b828050"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "9a4183e1a97e45d4"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "3b7cdc966b828050"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5f412b",
+    "colorName": "Chocolate #5f412b",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "ffef74a84677035f",
+    "holes": "741638a53636e3b6",
+    "notches": "f4790eec6ca2c7ee",
+    "labels": "d4f1d126b59974ca",
+    "arrow": "9cb46eb996be7ddd",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Chocolate #5f412b · 12 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 2977.33,
+     "meanStretch": 0.03,
+     "maxStretch": 0.06
+    },
+    "shape": "1e881ad14dd31e1e"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a6a50",
+    "colorName": "Light brown #8a6a50",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "e5886eb2e972d07a",
+    "holes": "741638a53636e3b6",
+    "notches": "166277b1bfc8307d",
+    "labels": "8dd5f6ceddc87bbb",
+    "arrow": "3602416a2caf5d72",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Light brown #8a6a50 · 12 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 2190.93,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "2ee30ccc9e9245bb"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "2a44df4a80beab3f",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 2192.84,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "f3f1c962837efb21"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/rabbit": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#c2aa8b",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "7235bc38459510fb"
+    },
+    {
+     "role": "inner",
+     "color": "#f2a2b8",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "49b42bfc616a7519"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#c2aa8b",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "7235bc38459510fb"
+    },
+    {
+     "role": "inner",
+     "color": "#f2a2b8",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "49b42bfc616a7519"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#c2aa8b",
+    "colorName": "Tan #c2aa8b",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "2a18c2063bf40f13",
+    "holes": "741638a53636e3b6",
+    "notches": "dfed6b7641e43c10",
+    "labels": "15c2e3cee5fafdc5",
+    "arrow": "b11a7e6660efce89",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Tan #c2aa8b · 20 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 18379.98,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "be0517408a25e085"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f2a2b8",
+    "colorName": "Pink #f2a2b8",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "22ec1ca39deb2832",
+    "holes": "741638a53636e3b6",
+    "notches": "373052bde4667e0d",
+    "labels": "e763651cc7dddacf",
+    "arrow": "30209ed033f313a8",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Pink #f2a2b8 · 20 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 15407.75,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "e4a778699795582b"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "85fb958fd04113cf",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 15344.42,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "ec7be3376785f8c8"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/raccoon": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5e5955",
+     "pile": 26,
+     "vertices": 928,
+     "mesh": "b7fa3fa0240bf24c"
+    },
+    {
+     "role": "tip",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 232,
+     "mesh": "aad59367fc3499f0"
+    },
+    {
+     "role": "inner",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 1131,
+     "mesh": "3da898e83a6ebd5e"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5e5955",
+     "pile": 26,
+     "vertices": 928,
+     "mesh": "b7fa3fa0240bf24c"
+    },
+    {
+     "role": "tip",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 232,
+     "mesh": "aad59367fc3499f0"
+    },
+    {
+     "role": "inner",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 1131,
+     "mesh": "3da898e83a6ebd5e"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5e5955",
+    "colorName": "Dark grey #5e5955",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "0b79a94a56ea8b43",
+    "holes": "741638a53636e3b6",
+    "notches": "776bf2fb0a9794e9",
+    "labels": "ca96de16227a86a6",
+    "arrow": "b40e28b04df2d226",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Dark grey #5e5955 · 26 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5796.29,
+     "meanStretch": 0.01,
+     "maxStretch": 0.02
+    },
+    "shape": "5f0dc6901a4c1cd6"
+   },
+   {
+    "name": "Ear back · White ear rims",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#ece7df",
+    "colorName": "Cream #ece7df",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "b50d4a2faa73fbb4",
+    "holes": "741638a53636e3b6",
+    "notches": "0ba220b9a1bd9991",
+    "labels": "8361c873782b12cd",
+    "arrow": "0712295aebae62f0",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #ece7df · 26 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 625.59,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "b11acb28e59afdf8"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#ece7df",
+    "colorName": "Cream #ece7df",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "113cec3d2966650c",
+    "holes": "741638a53636e3b6",
+    "notches": "8b3c61b092b3a534",
+    "labels": "e06641a529c53dd6",
+    "arrow": "c056df8e240c0495",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #ece7df · 26 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5241.59,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "ea218e6ea670c721"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "a176434c1473b22e",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 5230.55,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "550ae7d7fd42c852"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1 and #2, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Ear back · White ear rims",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "toony/wolf": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5d5853",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "00d542a50382e262"
+    },
+    {
+     "role": "inner",
+     "color": "#d8cbc2",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "7f52af9bb73cd773"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5d5853",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "00d542a50382e262"
+    },
+    {
+     "role": "inner",
+     "color": "#d8cbc2",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "7f52af9bb73cd773"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5d5853",
+    "colorName": "Dark grey #5d5853",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "62661551aa56e228",
+    "holes": "741638a53636e3b6",
+    "notches": "d4e3203c853d810a",
+    "labels": "ba363a70188f2a10",
+    "arrow": "8151caa82455064c",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Dark grey #5d5853 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8560.89,
+     "meanStretch": 0.01,
+     "maxStretch": 0.05
+    },
+    "shape": "3bae286e00fc01f0"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#d8cbc2",
+    "colorName": "Blush #d8cbc2",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "546e9889091a1468",
+    "holes": "741638a53636e3b6",
+    "notches": "4f601b4e4b78f4b5",
+    "labels": "05e60f5d1da3b0dd",
+    "arrow": "8134a48c00734697",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #d8cbc2 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6575.03,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "8bdaaffd5e3c54f6"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "ac037ca4283fe043",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 6564.53,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "aa239ee14af2fbc4"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/base": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "d6c67845d87f4ea6"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "6d596899a728f641"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "d6c67845d87f4ea6"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "6d596899a728f641"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "3fc21d08e49eda39",
+    "holes": "741638a53636e3b6",
+    "notches": "afb5d21c9653a43f",
+    "labels": "bd6896952d52df11",
+    "arrow": "a436c1fc4476e7d6",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 11119.06,
+     "meanStretch": 0.01,
+     "maxStretch": 0.03
+    },
+    "shape": "e2e7130b4308108b"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "1c096d43fea35f56",
+    "holes": "741638a53636e3b6",
+    "notches": "511b9dd769ccf03a",
+    "labels": "c3872a5cdaa3d9f7",
+    "arrow": "612ac6012ffb5c44",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9051.12,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "955e4de0b57510b2"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "a06272cfacd57fa9",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9031.99,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "65e619f6e7765289"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/bear": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "d86cf21a301a018f"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "5dbafba28ab19625"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "d86cf21a301a018f"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 28,
+     "vertices": 1131,
+     "mesh": "5dbafba28ab19625"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5f412b",
+    "colorName": "Chocolate #5f412b",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "a5e3e3f695d810c2",
+    "holes": "741638a53636e3b6",
+    "notches": "f0846f444b464755",
+    "labels": "198f4e42e0539133",
+    "arrow": "d34f2440a5e3ffdb",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Chocolate #5f412b · 28 mm (1 1/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included",
+     "Fit: stretch up to 10%"
+    ],
+    "stats": {
+     "area": 6083.33,
+     "meanStretch": 0.02,
+     "maxStretch": 0.1
+    },
+    "shape": "dba3b24d49eeb472"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a6a50",
+    "colorName": "Light brown #8a6a50",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "c6c017296e0fb109",
+    "holes": "741638a53636e3b6",
+    "notches": "167b3ad71bfbf969",
+    "labels": "a37c0e5c96d2714a",
+    "arrow": "00f2b20adff2aede",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Light brown #8a6a50 · 28 mm (1 1/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5084.54,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "27c2d8b8b8602c73"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "fc39b8d1fd7f597f",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 5071.89,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "f3bcd1f5bca3e827"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/cat": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#d9862f",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "f63dd9f3ea991f43"
+    },
+    {
+     "role": "inner",
+     "color": "#f2c4c4",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "4f31261e7922f903"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#d9862f",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "f63dd9f3ea991f43"
+    },
+    {
+     "role": "inner",
+     "color": "#f2c4c4",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "4f31261e7922f903"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#d9862f",
+    "colorName": "Ginger #d9862f",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "0a67a27e3e28a6b8",
+    "holes": "741638a53636e3b6",
+    "notches": "dfd50ea5a0c35616",
+    "labels": "2918c170a6b56edc",
+    "arrow": "40d625cb1c5ecd88",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Ginger #d9862f · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9282.76,
+     "meanStretch": 0.01,
+     "maxStretch": 0.07
+    },
+    "shape": "d6233eaacdba800f"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f2c4c4",
+    "colorName": "Blush #f2c4c4",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "021c004395e8adc5",
+    "holes": "741638a53636e3b6",
+    "notches": "145431999af2b3ec",
+    "labels": "42b0d2cbeb4b3662",
+    "arrow": "4bb862fd579589c9",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #f2c4c4 · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 7279.02,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "3012cd16584cd5a6"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "d486c2897595e824",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 7269.26,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "4c605ba4b3d66ad6"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/deer": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a5a35",
+     "pile": 14,
+     "vertices": 928,
+     "mesh": "4ae8568a29d22c0b"
+    },
+    {
+     "role": "tip",
+     "color": "#3b2b23",
+     "pile": 14,
+     "vertices": 232,
+     "mesh": "a61f007615d63305"
+    },
+    {
+     "role": "inner",
+     "color": "#efe6d2",
+     "pile": 14,
+     "vertices": 1131,
+     "mesh": "5b273f114cfe4001"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a5a35",
+     "pile": 14,
+     "vertices": 928,
+     "mesh": "4ae8568a29d22c0b"
+    },
+    {
+     "role": "tip",
+     "color": "#3b2b23",
+     "pile": 14,
+     "vertices": 232,
+     "mesh": "a61f007615d63305"
+    },
+    {
+     "role": "inner",
+     "color": "#efe6d2",
+     "pile": 14,
+     "vertices": 1131,
+     "mesh": "5b273f114cfe4001"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a5a35",
+    "colorName": "Brown #8a5a35",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "ed3c669844e9bb1a",
+    "holes": "741638a53636e3b6",
+    "notches": "2db4ec1debf3b6a2",
+    "labels": "1e27ed1fad955ac9",
+    "arrow": "41ebcd85d7d559ed",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Brown #8a5a35 · 14 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 11340.88,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "decfb91d401b9b8b"
+   },
+   {
+    "name": "Ear back · Dark ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#3b2b23",
+    "colorName": "Charcoal #3b2b23",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4eef2c64820593e0",
+    "holes": "741638a53636e3b6",
+    "notches": "8f3ce2f83c0c02b7",
+    "labels": "3b812ac6dfb193eb",
+    "arrow": "54efe26f9089e9d7",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Charcoal #3b2b23 · 14 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 649.49,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "4222a61a8ee33575"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#efe6d2",
+    "colorName": "Cream #efe6d2",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "04bdd74db910e87e",
+    "holes": "741638a53636e3b6",
+    "notches": "348fe2e6180004a9",
+    "labels": "109da89e3d0b6a08",
+    "arrow": "34f4bd757e3a3db8",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #efe6d2 · 14 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9311,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "777ff7427fc59343"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "271cb1860dd9c6e1",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9295.83,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "251cb212000ddbde"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1 and #2, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Ear back · Dark ear tips",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/dragon": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#2f7333",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "46a567c74c2660ec"
+    },
+    {
+     "role": "inner",
+     "color": "#d4a72c",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "1824f2f6c7ba1bbc"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#2f7333",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "46a567c74c2660ec"
+    },
+    {
+     "role": "inner",
+     "color": "#d4a72c",
+     "pile": 6,
+     "vertices": 1131,
+     "mesh": "1824f2f6c7ba1bbc"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#2f7333",
+    "colorName": "Green #2f7333",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "038d75993ceeb777",
+    "holes": "741638a53636e3b6",
+    "notches": "09e258f10aac5e05",
+    "labels": "9858b52d0e599f58",
+    "arrow": "45ae1856c808c9c5",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Green #2f7333 · 6 mm (1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6888.46,
+     "meanStretch": 0,
+     "maxStretch": 0.02
+    },
+    "shape": "9713fd2a352f53ea"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#d4a72c",
+    "colorName": "Gold #d4a72c",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "25e2d6bec6501d15",
+    "holes": "741638a53636e3b6",
+    "notches": "f8e9a2c398b2493f",
+    "labels": "bbc348d5eef8d982",
+    "arrow": "637704fc420fd8b4",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Gold #d4a72c · 6 mm (1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5526.71,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "b77e37cf1e87207e"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "74d3d3f83c56254f",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 5522.24,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "a667cc27e38293f0"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/ferret": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#efe4cf",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "e82e9abed1e9dba3"
+    },
+    {
+     "role": "inner",
+     "color": "#e7a8a3",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "297846f4e46ea4d7"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#efe4cf",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "e82e9abed1e9dba3"
+    },
+    {
+     "role": "inner",
+     "color": "#e7a8a3",
+     "pile": 18,
+     "vertices": 1131,
+     "mesh": "297846f4e46ea4d7"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#efe4cf",
+    "colorName": "Cream #efe4cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "3c40a6571f2f8649",
+    "holes": "741638a53636e3b6",
+    "notches": "1b0a2e13ebeabe04",
+    "labels": "b7a29d94ab471b8f",
+    "arrow": "910b15b8e1dc267b",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #efe4cf · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5728.9,
+     "meanStretch": 0.02,
+     "maxStretch": 0.06
+    },
+    "shape": "a3fe4deb02156612"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e7a8a3",
+    "colorName": "Pink #e7a8a3",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4c431e61f7ad6d06",
+    "holes": "741638a53636e3b6",
+    "notches": "d95361d9136eeb5b",
+    "labels": "89676adba6191890",
+    "arrow": "7a8c032ad0e0ecd3",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Pink #e7a8a3 · 18 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 4574.18,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "bfee6b1c6f79a19d"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "83585309ecf54e61",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 4561.7,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "9897a838e2685408"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/fox": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "fd098d95cacfe222"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "93ecbe791e99c245"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "ae4b7c50f085b76a"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "86607226c5634a21"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "fd098d95cacfe222"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "93ecbe791e99c245"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "ae4b7c50f085b76a"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "86607226c5634a21"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#3b2b23",
+    "colorName": "Charcoal #3b2b23",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "7b7da0375b996784",
+    "holes": "741638a53636e3b6",
+    "notches": "83e77caefc0c96e5",
+    "labels": "f9de5c7018054e71",
+    "arrow": "c06814fc84f6e9e0",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Charcoal #3b2b23 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 10857.01,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "81e126ea187f577c"
+   },
+   {
+    "name": "Ear back · Black ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "d7e5c907fdede423",
+    "holes": "741638a53636e3b6",
+    "notches": "69b212f4eac462db",
+    "labels": "c075a27be748f7ee",
+    "arrow": "8a2d6ff7349a1e51",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 1081.22,
+     "meanStretch": 0.02,
+     "maxStretch": 0.04
+    },
+    "shape": "3ecaffb1533d1d74"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f4efe6",
+    "colorName": "Ivory #f4efe6",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "c897bece070bf4a4",
+    "holes": "741638a53636e3b6",
+    "notches": "b2b45877e343354b",
+    "labels": "09882b6965e6447e",
+    "arrow": "75c6799669a763b1",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Ivory #f4efe6 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8460.54,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "db6d3e893aed1d75"
+   },
+   {
+    "name": "Inner ear · Black ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "875129d7881480e2",
+    "holes": "741638a53636e3b6",
+    "notches": "6003989476aa86a3",
+    "labels": "7abdc82b24f6f3e3",
+    "arrow": "aed1a1da44692f00",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 739.13,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "2932be1dbb249d68"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "0e7b082a4345f9f9",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9211.12,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "52acdabd4e6c39b0"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1, #2 and #3, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Ear back · Black ear tips",
+     "Inner ear",
+     "Inner ear · Black ear tips",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/husky": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#4d5056",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "447a19d4727edec8"
+    },
+    {
+     "role": "inner",
+     "color": "#f0ece6",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "2017218a99129e56"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#4d5056",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "447a19d4727edec8"
+    },
+    {
+     "role": "inner",
+     "color": "#f0ece6",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "2017218a99129e56"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#4d5056",
+    "colorName": "Dark grey #4d5056",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "84a8d35f43024bd7",
+    "holes": "741638a53636e3b6",
+    "notches": "f862f9c09a8f91d0",
+    "labels": "db58902520f2a5ba",
+    "arrow": "0c40093885b40bba",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Dark grey #4d5056 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8374.36,
+     "meanStretch": 0.01,
+     "maxStretch": 0.04
+    },
+    "shape": "cf54b64360dafc62"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f0ece6",
+    "colorName": "Ivory #f0ece6",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "edd9626b9e5d6013",
+    "holes": "741638a53636e3b6",
+    "notches": "c10188bc81a6a742",
+    "labels": "d787f6a31a93f172",
+    "arrow": "ae05a183f57db635",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Ivory #f0ece6 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6594.66,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "f43ed2826724355b"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "6535d0ec33f030d2",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 6588.38,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "d192fc0ff59c406c"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/otter": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "e4b91c0fff647f67"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "d2fbf02874cfa6a6"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5f412b",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "e4b91c0fff647f67"
+    },
+    {
+     "role": "inner",
+     "color": "#8a6a50",
+     "pile": 12,
+     "vertices": 1131,
+     "mesh": "d2fbf02874cfa6a6"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5f412b",
+    "colorName": "Chocolate #5f412b",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "6bb83b43693030c0",
+    "holes": "741638a53636e3b6",
+    "notches": "f6e20dfbb9f917ec",
+    "labels": "c766175d33555dcd",
+    "arrow": "bd864e1a8cb0cf40",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Chocolate #5f412b · 12 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 2932.67,
+     "meanStretch": 0.03,
+     "maxStretch": 0.06
+    },
+    "shape": "ee34619bf7245eac"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a6a50",
+    "colorName": "Light brown #8a6a50",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "3c1d5da18d406bf3",
+    "holes": "741638a53636e3b6",
+    "notches": "334a566efc8f67b4",
+    "labels": "37d9a1fcdb3b55bc",
+    "arrow": "88575b3eb4091786",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Light brown #8a6a50 · 12 mm (1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 2175.56,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "097d8ef6c951bc8c"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "344cfc2bd40d3089",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 2176.39,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "f29c85935962e615"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/rabbit": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#c2aa8b",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "ddf0ca5defd36989"
+    },
+    {
+     "role": "inner",
+     "color": "#f2a2b8",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "3e12ef194afca1f7"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#c2aa8b",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "ddf0ca5defd36989"
+    },
+    {
+     "role": "inner",
+     "color": "#f2a2b8",
+     "pile": 20,
+     "vertices": 1131,
+     "mesh": "3e12ef194afca1f7"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#c2aa8b",
+    "colorName": "Tan #c2aa8b",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "ef5c2e6fce4a40e6",
+    "holes": "741638a53636e3b6",
+    "notches": "c2fab1c4b9e8fe0d",
+    "labels": "d0ab3bc084eae5a2",
+    "arrow": "d3022bb8236f7536",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Tan #c2aa8b · 20 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 18386.91,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "77925ee44863f1bf"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f2a2b8",
+    "colorName": "Pink #f2a2b8",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "b41044896bf4f329",
+    "holes": "741638a53636e3b6",
+    "notches": "70f7c8991745cbd5",
+    "labels": "b384c1c19cbcec6a",
+    "arrow": "04e8dde9ba530eb8",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Pink #f2a2b8 · 20 mm (3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 15414.97,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "dd6d0f2208ed8907"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "9697a317624ceaf8",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 15351.63,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "94f39fba6ae4647c"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/raccoon": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5e5955",
+     "pile": 26,
+     "vertices": 928,
+     "mesh": "599f6cd64091b7e9"
+    },
+    {
+     "role": "tip",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 232,
+     "mesh": "dd2293ad6be22bce"
+    },
+    {
+     "role": "inner",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 1131,
+     "mesh": "6bfb8f0a58f3347e"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5e5955",
+     "pile": 26,
+     "vertices": 928,
+     "mesh": "599f6cd64091b7e9"
+    },
+    {
+     "role": "tip",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 232,
+     "mesh": "dd2293ad6be22bce"
+    },
+    {
+     "role": "inner",
+     "color": "#ece7df",
+     "pile": 26,
+     "vertices": 1131,
+     "mesh": "6bfb8f0a58f3347e"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5e5955",
+    "colorName": "Dark grey #5e5955",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "6b511a7d6dff5643",
+    "holes": "741638a53636e3b6",
+    "notches": "d1b1f977dfeb6c1b",
+    "labels": "a91c75c208026416",
+    "arrow": "10b33a27d7b25bad",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Dark grey #5e5955 · 26 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5740.98,
+     "meanStretch": 0.01,
+     "maxStretch": 0.02
+    },
+    "shape": "8651c36aacb82ada"
+   },
+   {
+    "name": "Ear back · White ear rims",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#ece7df",
+    "colorName": "Cream #ece7df",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "b50d4a2faa73fbb4",
+    "holes": "741638a53636e3b6",
+    "notches": "0ba220b9a1bd9991",
+    "labels": "8361c873782b12cd",
+    "arrow": "0712295aebae62f0",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #ece7df · 26 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 625.59,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "d15895f2a0e17b7d"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#ece7df",
+    "colorName": "Cream #ece7df",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "c5b1c744cd590318",
+    "holes": "741638a53636e3b6",
+    "notches": "d692fc851868dff9",
+    "labels": "b7bff73b45d7baa2",
+    "arrow": "21451dc1a0db550b",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Cream #ece7df · 26 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5222.47,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "e5582e8da10cf7fb"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "c97636ea115fb552",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 5211.48,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "510f1ba2ef59b64e"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1 and #2, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Ear back · White ear rims",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "realistic/wolf": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#5d5853",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "6fd80c7b631ad965"
+    },
+    {
+     "role": "inner",
+     "color": "#d8cbc2",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "a3228bc49dda8df2"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#5d5853",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "6fd80c7b631ad965"
+    },
+    {
+     "role": "inner",
+     "color": "#d8cbc2",
+     "pile": 32,
+     "vertices": 1131,
+     "mesh": "a3228bc49dda8df2"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#5d5853",
+    "colorName": "Dark grey #5d5853",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "6637423f4b8848f6",
+    "holes": "741638a53636e3b6",
+    "notches": "7ea2d3c993e5e1b8",
+    "labels": "b4a03b115c573376",
+    "arrow": "19c67bd1bd621424",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Dark grey #5d5853 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8498.73,
+     "meanStretch": 0.01,
+     "maxStretch": 0.03
+    },
+    "shape": "8de45fc6bd3e389a"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#d8cbc2",
+    "colorName": "Blush #d8cbc2",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "29e9a481744631c5",
+    "holes": "741638a53636e3b6",
+    "notches": "036251e515f274e0",
+    "labels": "59afb34c6adfe1bf",
+    "arrow": "04822e4ccbf0cb78",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #d8cbc2 · 32 mm (1 1/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6558.66,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "00fd5bd3ea06cc4e"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "bca4d4a11af06565",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 6548.16,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "b57f34d57944c6df"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/nub": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "6ce18c97b1adaf45"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "1e5b4c1c3396e3a9"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "6ce18c97b1adaf45"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "1e5b4c1c3396e3a9"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "b5d15e794654603a",
+    "holes": "741638a53636e3b6",
+    "notches": "2062ea30d9a77e22",
+    "labels": "e11f1b725e7ce6ae",
+    "arrow": "3ebfac9ac46cbf9a",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 2856.06,
+     "meanStretch": 0.02,
+     "maxStretch": 0.05
+    },
+    "shape": "62b578ac5dc4db5c"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "215e6c89fa790d0a",
+    "holes": "741638a53636e3b6",
+    "notches": "8bebe1b282bc6147",
+    "labels": "814487a195a8011f",
+    "arrow": "fd47393a84521c39",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 2313.91,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "1b2560cc0aa91ac7"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "229c7a65f492f419",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 2314.01,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "2a51641d08244e72"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/round": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "7897354a5f4b51c7"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "f1154b76903826f4"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "7897354a5f4b51c7"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "f1154b76903826f4"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "a7b4af891675626f",
+    "holes": "741638a53636e3b6",
+    "notches": "9fa0f752a797078f",
+    "labels": "8700fb169451df94",
+    "arrow": "132c6961ce4079b1",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6803.5,
+     "meanStretch": 0.02,
+     "maxStretch": 0.05
+    },
+    "shape": "752304be2bbcac8f"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "ccdb253869e542f8",
+    "holes": "741638a53636e3b6",
+    "notches": "57d2ea0f655284b8",
+    "labels": "b156885a5930d11d",
+    "arrow": "e02a6943d77714c0",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 5554.87,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "b3c62e3aa66d2f16"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "9ffd39110c02852c",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 5541.37,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "73ef0e5f42cb7e6c"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/soft": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "d3e76d90badc33a2"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "3ba3ab400f128ffc"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "d3e76d90badc33a2"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "3ba3ab400f128ffc"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "dd71a51091dbb02d",
+    "holes": "741638a53636e3b6",
+    "notches": "24d540b42cea1701",
+    "labels": "9b689dced8bec34e",
+    "arrow": "043b241bb346f8ad",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8504.18,
+     "meanStretch": 0.02,
+     "maxStretch": 0.05
+    },
+    "shape": "5a357767db2782f0"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4980baa364ab2d61",
+    "holes": "741638a53636e3b6",
+    "notches": "9f4614e08e54f3de",
+    "labels": "4626f259253d93de",
+    "arrow": "d865b71681d2be2e",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6873.73,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "218a10cd78df81b6"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "7b0a9d6138dc5e10",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 6857.84,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "57bf129ac45e557b"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/feline": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "4ded4f0a22fe3ea5"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "65eec1867f220cde"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "4ded4f0a22fe3ea5"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "65eec1867f220cde"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "12aa4d2e241b3bd5",
+    "holes": "741638a53636e3b6",
+    "notches": "a6ead8527dac495b",
+    "labels": "328970b244aa7517",
+    "arrow": "b9809e97f01ed313",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9980.56,
+     "meanStretch": 0.02,
+     "maxStretch": 0.06
+    },
+    "shape": "500f91ddc2408dad"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "5fab012ac70bfb21",
+    "holes": "741638a53636e3b6",
+    "notches": "9971230b04d5c93e",
+    "labels": "935c3c057bc1113d",
+    "arrow": "422a26ec9fb2f370",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 7770.45,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "56c597995888da9a"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4c20c2878db4c2ba",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 7757.93,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "5386c02874f4c4c2"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/canine": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "c7ddc7ac79fad6cf"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "59ec2f69cd6746bd"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "c7ddc7ac79fad6cf"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "59ec2f69cd6746bd"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "61a28f774482fefe",
+    "holes": "741638a53636e3b6",
+    "notches": "da46520fb71d61f0",
+    "labels": "14a5af1bf4a1c5b3",
+    "arrow": "171899f373fa976f",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9652.78,
+     "meanStretch": 0.01,
+     "maxStretch": 0.05
+    },
+    "shape": "c5fbef9d877e8d43"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "86e1978ab8012d43",
+    "holes": "741638a53636e3b6",
+    "notches": "161de1e40d118e26",
+    "labels": "3b8060604be221e8",
+    "arrow": "bf7a85f718d50e7c",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 7502.79,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "e80f4ed611e2ffbd"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "68aa5f2b092eae43",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 7496.07,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "05ad100ad34fb602"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/tall": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "180b781ef9c3e62b"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "1ad6f221954fc833"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "180b781ef9c3e62b"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "1ad6f221954fc833"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "3094732135b68d9d",
+    "holes": "741638a53636e3b6",
+    "notches": "1a18bc75b63058fd",
+    "labels": "5cbfe8a68f3db8d8",
+    "arrow": "6ba360aa15f13c3b",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 13151.95,
+     "meanStretch": 0.01,
+     "maxStretch": 0.03
+    },
+    "shape": "e761dfeeaba82eaf"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "9c0bd32a713eee2e",
+    "holes": "741638a53636e3b6",
+    "notches": "8769402f312285e6",
+    "labels": "96fb71bb9d8f3166",
+    "arrow": "fc9a89e3f7261fce",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 10269.38,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "ec5232626e7e79b4"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "45d48d0c43f3d4e8",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 10253.34,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "206b0da5274a6475"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/bat": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "f6821a5ab556346f"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "b556755db0587ee2"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "f6821a5ab556346f"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "b556755db0587ee2"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "70a818e88a7d0cd3",
+    "holes": "741638a53636e3b6",
+    "notches": "c39e9cdc90a5ab82",
+    "labels": "937074e36a737326",
+    "arrow": "6d5abe4b2697bc6c",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 27999.05,
+     "meanStretch": 0.01,
+     "maxStretch": 0.05
+    },
+    "shape": "e5ce8ebebbe2e488"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "0f12942aeb6dc974",
+    "holes": "741638a53636e3b6",
+    "notches": "c6aaaa1843cc2513",
+    "labels": "a195d78e09b3400e",
+    "arrow": "6ce2102489dc10a0",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 22129.47,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "b8af5c67237028cb"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "1000fd66f171f065",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 22088.49,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "996f22e3a947b47b"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/long": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "2884d5b9a88600a7"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "e4f33f079dbca848"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "2884d5b9a88600a7"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "e4f33f079dbca848"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "dad96581e5306c20",
+    "holes": "741638a53636e3b6",
+    "notches": "0637b1d17d26db3f",
+    "labels": "8adba24c943c8d27",
+    "arrow": "7daa200a4a6d41e5",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 19145.87,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "63f368da509b6744"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "ecaa49e1acb2ddac",
+    "holes": "741638a53636e3b6",
+    "notches": "51bdb1c4b2400653",
+    "labels": "8e6ab0f649de31a5",
+    "arrow": "ad8e9cd43b36d5c2",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 16114.55,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "c652030aa6bd9751"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "7f697b85fef23b33",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 16049.24,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "6ce32ee681bca09f"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/fluffyRound": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 40,
+     "vertices": 1131,
+     "mesh": "b39d8815a79ea4d1"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 55,
+     "vertices": 1131,
+     "mesh": "aee4165d6348dcbd"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 40,
+     "vertices": 1131,
+     "mesh": "b39d8815a79ea4d1"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 55,
+     "vertices": 1131,
+     "mesh": "aee4165d6348dcbd"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "aa399389c5b09856",
+    "holes": "741638a53636e3b6",
+    "notches": "5d576ce1ec63fda0",
+    "labels": "b37b6ccaf9b62fcb",
+    "arrow": "07fb78af7d1502c8",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 40 mm (1 5/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 18080.18,
+     "meanStretch": 0.01,
+     "maxStretch": 0.04
+    },
+    "shape": "b0a242b82b1e2167"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "a833d8e3ff099404",
+    "holes": "741638a53636e3b6",
+    "notches": "67c32edd67dd334f",
+    "labels": "22fe8bdf9cdfd478",
+    "arrow": "14f7bb443f937ee5",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 55 mm (2 1/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 15013.45,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "c4c8e5cf11425af1"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "e20b628c2619cc91",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 14956.46,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "7c62c00e0d323691"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "style/fluffy": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 45,
+     "vertices": 1131,
+     "mesh": "30de0e109163ace5"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 65,
+     "vertices": 1131,
+     "mesh": "a9029c24e12f97fe"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 45,
+     "vertices": 1131,
+     "mesh": "30de0e109163ace5"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 65,
+     "vertices": 1131,
+     "mesh": "a9029c24e12f97fe"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "6555b40d4a59e74c",
+    "holes": "741638a53636e3b6",
+    "notches": "1201d38f780add2f",
+    "labels": "1adb526aba44f106",
+    "arrow": "aa1b200ef2e4bc7a",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Grey #8a8f99 · 45 mm (1 3/4\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 21553.6,
+     "meanStretch": 0.01,
+     "maxStretch": 0.04
+    },
+    "shape": "545a1505ba3d5a3d"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "2a6486dbbdb06057",
+    "holes": "741638a53636e3b6",
+    "notches": "512b21b2a7ca82b4",
+    "labels": "32bc7abcd84617fe",
+    "arrow": "e25e54d9992822db",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Blush #e9d9cf · 65 mm (2 1/2\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 17377.57,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "33a03b804c4b2c4a"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "d41be6b811a73ebd",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 17338.12,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "8d8368e638ce196d"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seam #0, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Inner ear",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "extra/fox-inner-tips": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "564b98197020fc4f"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "113c55f27d64096e"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "843534b9757dc5fa"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "58882c8f7399cdb2"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "564b98197020fc4f"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "113c55f27d64096e"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "843534b9757dc5fa"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "58882c8f7399cdb2"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#3b2b23",
+    "colorName": "Charcoal #3b2b23",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "183175c39f24bd48",
+    "holes": "741638a53636e3b6",
+    "notches": "6f1b377523395c17",
+    "labels": "9253019202e58323",
+    "arrow": "685f79aaf2160318",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Charcoal #3b2b23 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 10914.1,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "1355978a453e83bb"
+   },
+   {
+    "name": "Ear back · Black ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "d7e5c907fdede423",
+    "holes": "741638a53636e3b6",
+    "notches": "69b212f4eac462db",
+    "labels": "c075a27be748f7ee",
+    "arrow": "8a2d6ff7349a1e51",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 1081.22,
+     "meanStretch": 0.02,
+     "maxStretch": 0.04
+    },
+    "shape": "791f7759bfce51a9"
+   },
+   {
+    "name": "Inner ear",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f4efe6",
+    "colorName": "Ivory #f4efe6",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "3c68cbd64f935eba",
+    "holes": "741638a53636e3b6",
+    "notches": "b4f5503e3306b817",
+    "labels": "1f0cde552e478ee6",
+    "arrow": "9835505a1af98552",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Ivory #f4efe6 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8477.02,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "66d2ba870a575f7b"
+   },
+   {
+    "name": "Inner ear · Black ear tips",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "875129d7881480e2",
+    "holes": "741638a53636e3b6",
+    "notches": "6003989476aa86a3",
+    "labels": "7abdc82b24f6f3e3",
+    "arrow": "aed1a1da44692f00",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 739.13,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "76ba8ec75f337c1e"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4da176b8008a9e86",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9227.6,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "564fa861b090a73b"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1, #2 and #3, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back",
+     "Ear back · Black ear tips",
+     "Inner ear",
+     "Inner ear · Black ear tips",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "extra/fox-left-tip": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "564b98197020fc4f"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "113c55f27d64096e"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 841,
+     "mesh": "843534b9757dc5fa"
+    },
+    {
+     "role": "tip",
+     "color": "#241c19",
+     "pile": 25,
+     "vertices": 319,
+     "mesh": "58882c8f7399cdb2"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#3b2b23",
+     "pile": 25,
+     "vertices": 1131,
+     "mesh": "f9484ae8a21a20cd"
+    },
+    {
+     "role": "inner",
+     "color": "#f4efe6",
+     "pile": 25,
+     "vertices": 1131,
+     "mesh": "7c2144bdc998788f"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back (left)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#3b2b23",
+    "colorName": "Charcoal #3b2b23",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "183175c39f24bd48",
+    "holes": "741638a53636e3b6",
+    "notches": "6f1b377523395c17",
+    "labels": "9253019202e58323",
+    "arrow": "685f79aaf2160318",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Charcoal #3b2b23 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 10914.1,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "1355978a453e83bb"
+   },
+   {
+    "name": "Ear back · Black ear tips (left)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "d7e5c907fdede423",
+    "holes": "741638a53636e3b6",
+    "notches": "69b212f4eac462db",
+    "labels": "c075a27be748f7ee",
+    "arrow": "8a2d6ff7349a1e51",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 1081.22,
+     "meanStretch": 0.02,
+     "maxStretch": 0.04
+    },
+    "shape": "791f7759bfce51a9"
+   },
+   {
+    "name": "Inner ear (left)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f4efe6",
+    "colorName": "Ivory #f4efe6",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "3c68cbd64f935eba",
+    "holes": "741638a53636e3b6",
+    "notches": "b4f5503e3306b817",
+    "labels": "1f0cde552e478ee6",
+    "arrow": "9835505a1af98552",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Ivory #f4efe6 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8477.02,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "66d2ba870a575f7b"
+   },
+   {
+    "name": "Inner ear · Black ear tips (left)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#241c19",
+    "colorName": "Black #241c19",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "875129d7881480e2",
+    "holes": "741638a53636e3b6",
+    "notches": "6003989476aa86a3",
+    "labels": "7abdc82b24f6f3e3",
+    "arrow": "aed1a1da44692f00",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Black #241c19 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 739.13,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "76ba8ec75f337c1e"
+   },
+   {
+    "name": "Ear back (right)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#3b2b23",
+    "colorName": "Charcoal #3b2b23",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "ae73df57bde41142",
+    "holes": "741638a53636e3b6",
+    "notches": "1e545d30b2fca45d",
+    "labels": "aae7d894f29646e3",
+    "arrow": "301481144e77e734",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Charcoal #3b2b23 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 11984.84,
+     "meanStretch": 0.01,
+     "maxStretch": 0.04
+    },
+    "shape": "69dc59e4ade36ed2"
+   },
+   {
+    "name": "Inner ear (right)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#f4efe6",
+    "colorName": "Ivory #f4efe6",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "923c4fdd8ab6b381",
+    "holes": "741638a53636e3b6",
+    "notches": "9e12242ad72958fa",
+    "labels": "f8edb49f24f955cc",
+    "arrow": "7701219410730186",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Ivory #f4efe6 · 25 mm (1\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9241.3,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "fcb4a55cbecec4b7"
+   },
+   {
+    "name": "Ear insert",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 2,
+    "mirrored": true,
+    "outline": "4da176b8008a9e86",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 2 (mirror pair)",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9227.6,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "564fa861b090a73b"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0, #1, #2, #3 and #4, fur sides together, leaving the base open. Turn them right side out.",
+     "Cut two Ear inserts from craft foam or plastic canvas (one flipped) and slide one into each ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back (left)",
+     "Ear back · Black ear tips (left)",
+     "Inner ear (left)",
+     "Inner ear · Black ear tips (left)",
+     "Ear back (right)",
+     "Inner ear (right)",
+     "Ear insert"
+    ]
+   }
+  ]
+ },
+ "extra/asymmetric": {
+  "parts": {
+   "left": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 2233,
+     "mesh": "720e615830c4bc37"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 2233,
+     "mesh": "8e90560aab7b4308"
+    }
+   ],
+   "right": [
+    {
+     "role": "outer",
+     "color": "#8a8f99",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "972014d0e10f2294"
+    },
+    {
+     "role": "inner",
+     "color": "#e9d9cf",
+     "pile": 22,
+     "vertices": 1131,
+     "mesh": "9f0eac7bc0ae6601"
+    }
+   ]
+  },
+  "pieces": [
+   {
+    "name": "Ear back (left)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "c3a2765e8d30118e",
+    "holes": "741638a53636e3b6",
+    "notches": "9c212aec52b9c70b",
+    "labels": "f1eb108dc04724c8",
+    "arrow": "d392001b9adada26",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included",
+     "Fit: stretch up to 9%"
+    ],
+    "stats": {
+     "area": 11252.65,
+     "meanStretch": 0.02,
+     "maxStretch": 0.09
+    },
+    "shape": "17d20a420827eb7f"
+   },
+   {
+    "name": "Inner ear (left)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "411d1566969b0ae0",
+    "holes": "741638a53636e3b6",
+    "notches": "7d7c91879e39af34",
+    "labels": "1f9fce9819430721",
+    "arrow": "f066fba4857833e6",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 9011.16,
+     "meanStretch": 0.01,
+     "maxStretch": 0.04
+    },
+    "shape": "5f16f82ad487b30b"
+   },
+   {
+    "name": "Ear back (right)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#8a8f99",
+    "colorName": "Grey #8a8f99",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "c9e12b0b7096fe3d",
+    "holes": "741638a53636e3b6",
+    "notches": "3733746f3bc6d73d",
+    "labels": "0747954f8337bcd6",
+    "arrow": "957d3c42d680e220",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Grey #8a8f99 · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 8562.37,
+     "meanStretch": 0.01,
+     "maxStretch": 0.06
+    },
+    "shape": "c1a4aef2ef092892"
+   },
+   {
+    "name": "Inner ear (right)",
+    "group": "fur",
+    "material": "Fur",
+    "color": "#e9d9cf",
+    "colorName": "Blush #e9d9cf",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "8ca7c30e818e8f25",
+    "holes": "741638a53636e3b6",
+    "notches": "368ee20b854f1b22",
+    "labels": "b79a1e7c7668cbed",
+    "arrow": "2ab0cfde09c79902",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Fur: Blush #e9d9cf · 22 mm (7/8\") pile",
+     "Seam allowance 6.3 mm (1/4\") included"
+    ],
+    "stats": {
+     "area": 6314.12,
+     "meanStretch": 0,
+     "maxStretch": 0.01
+    },
+    "shape": "1a9294291d823a47"
+   },
+   {
+    "name": "Ear insert (left)",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "028628f3fe2cc4c7",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 9003.79,
+     "meanStretch": 0.01,
+     "maxStretch": 0.06
+    },
+    "shape": "cbcba5da6f74c95b"
+   },
+   {
+    "name": "Ear insert (right)",
+    "group": "template",
+    "material": "Foam / plastic canvas",
+    "color": "#e8d36a",
+    "colorName": "Yellow #e8d36a",
+    "quantity": 1,
+    "mirrored": false,
+    "outline": "4058cc2c90214381",
+    "holes": "741638a53636e3b6",
+    "notches": "741638a53636e3b6",
+    "labels": "741638a53636e3b6",
+    "arrow": "77074ba47d289ece",
+    "guides": "741638a53636e3b6",
+    "info": [
+     "Cut 1",
+     "Foam / plastic canvas: Yellow #e8d36a"
+    ],
+    "stats": {
+     "area": 6302.25,
+     "meanStretch": 0,
+     "maxStretch": 0
+    },
+    "shape": "2010268ea01420b1"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Make and attach the ears",
+    "text": [
+     "Sew each Ear back to its Inner ear along seams #0 and #1, fur sides together, leaving the base open. Turn them right side out.",
+     "The left and right ears have different shapes: keep each piece with its own ear (the pieces are marked left and right).",
+     "Cut the left and right Ear inserts from craft foam or plastic canvas and slide each into its own ear so it holds its shape.",
+     "Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join."
+    ],
+    "parts": [
+     "Ear back (left)",
+     "Inner ear (left)",
+     "Ear back (right)",
+     "Inner ear (right)",
+     "Ear insert (left)",
+     "Ear insert (right)"
+    ]
+   }
+  ]
+ }
+}

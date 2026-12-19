@@ -82,14 +82,14 @@ export const EAR_STYLES: EarStyle[] = [
   {
     id: 'fluffyRound',
     name: 'Fluffy round',
-    hint: 'Big round ears with long fur and inner fluff: koalas, toony bears',
+    hint: 'Big round ears with long fur and a long inner ear pile: koalas, toony bears',
     shape: { earHeight: 115, earWidth: 140, earPointiness: 0.05, earCup: 0.5 },
     fur: { back: 40, inner: 55 },
   },
   {
     id: 'fluffy',
     name: 'Big fluffy',
-    hint: 'Large pointed ears with long fur and inner fluff: maned and fluffy canines, lynxes',
+    hint: 'Large pointed ears with long fur and a long inner ear pile: maned and fluffy canines, lynxes',
     shape: { earHeight: 175, earWidth: 132, earPointiness: 0.62, earCup: 0.6 },
     fur: { back: 45, inner: 65 },
   },

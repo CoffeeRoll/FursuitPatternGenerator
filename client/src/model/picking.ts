@@ -2,6 +2,7 @@ import { newSeamId, PILE_MAX, PILE_MIN, type Design, type FurFill } from './desi
 import { regionPile } from './fur'
 import { HAIR_LIMITS } from './hair'
 import { CHEEK_FLUFF_LIMITS } from './cheekFluff'
+import { EAR_FLUFF_LIMITS } from './earWrap'
 import { pointInPoly, type HeadRegions, type Region } from './regions'
 
 /**
@@ -14,7 +15,7 @@ export type PickTarget =
   | { kind: 'piece'; u: number; v: number }
   | { kind: 'nose' }
   | { kind: 'eye'; side: 'left' | 'right'; part: EyePart }
-  | { kind: 'ear'; part: 'outer' | 'inner' | 'tip'; side: 'left' | 'right' }
+  | { kind: 'ear'; part: 'outer' | 'inner' | 'rim' | 'tip' | 'fluff'; side: 'left' | 'right' }
   | { kind: 'hair' }
   | { kind: 'cheekFluff' }
   | { kind: 'skirt' }
@@ -185,13 +186,26 @@ export function describePick(design: Design, regions: HeadRegions | null, target
       return { title: 'Nose', detail: 'The nose colour.', color: design.colors.nose, pile: null, scopes: [], scope: null, mirror: null, reset: null }
     case 'ear': {
       const both = 'Both ears.'
-      if (target.part === 'outer') {
+      if (target.part === 'outer' || target.part === 'rim') {
         const p = design.earFur.back
         return {
-          title: 'Ear (back)',
-          detail: both,
+          title: target.part === 'rim' ? 'Ear front border' : 'Ear (back)',
+          detail: target.part === 'rim' ? 'The back fur wrapping onto the front: the same fur as the ear backs, on both ears.' : both,
           color: design.colors.earOuter,
           pile: furPile(p ?? base, p === null, 'Base pile'),
+          scopes: [],
+          scope: null,
+          mirror: null,
+          reset: null,
+        }
+      }
+      if (target.part === 'fluff') {
+        const h = EAR_FLUFF_LIMITS.pile
+        return {
+          title: 'Ear fluff',
+          detail: 'The tuft of long fur in both ears.',
+          color: design.earFluff.color,
+          pile: { value: design.earFluff.pile, min: h.min, max: h.max, step: h.step, inherited: false, defaultLabel: null },
           scopes: [],
           scope: null,
           mirror: null,
@@ -379,7 +393,15 @@ export function applyPick(design: Design, regions: HeadRegions | null, target: P
           ),
         }
       }
-      const outer = target.part === 'outer'
+      if (target.part === 'fluff') {
+        const h = EAR_FLUFF_LIMITS.pile
+        let ef = design.earFluff
+        if (change.color !== undefined) ef = { ...ef, color: change.color }
+        if (change.pile != null) ef = { ...ef, pile: Math.min(h.max, Math.max(h.min, change.pile)) }
+        return ef === design.earFluff ? design : { ...design, earFluff: ef }
+      }
+      // The border on the front is the back fur wrapping round the edge.
+      const outer = target.part === 'outer' || target.part === 'rim'
       let next = design
       if (change.color !== undefined) next = { ...next, colors: { ...next.colors, [outer ? 'earOuter' : 'innerEar']: change.color } }
       if (change.pile !== undefined) {

@@ -2,12 +2,15 @@ import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
 import { defaultHair, sanitizeHair, type Hair } from './hair'
 import { defaultCheekFluff, sanitizeCheekFluff, type CheekFluff } from './cheekFluff'
+import { defaultEarFluff, sanitizeEarFluff, type EarFluff } from './earWrap'
+import { EAR_MODEL_KEYS } from './earModel'
 
 export type { Hair } from './hair'
 export type { CheekFluff } from './cheekFluff'
+export type { EarFluff } from './earWrap'
 
 /** Version 2 added the lower taper and cheek definition shape parameters. */
-export const DESIGN_VERSION = 2
+export const DESIGN_VERSION = 3
 
 export type MarkingType =
   | 'muzzle'
@@ -82,30 +85,16 @@ export const PILE_MAX = 80
 export interface EarFur {
   /** Back of the ears (mm). */
   back: number | null
-  /** Inner ear fluff (mm). */
+  /** The inner ear's own pile (mm). */
   inner: number | null
 }
 
 /**
  * What can differ between the two ears: the shape and the angles. Where the ears sit on the
- * head (spread, front/back) is always the same on both sides.
+ * head (spread, front/back) is always the same on both sides. These are all the parameters an
+ * EarModel reads, so each ear is built from its own side's values.
  */
-export const EAR_SIDE_KEYS = [
-  'earHeight',
-  'earWidth',
-  'earPointiness',
-  'earCup',
-  'earTipLean',
-  'earInnerCurve',
-  'earOuterCurve',
-  'earInnerPeak',
-  'earOuterPeak',
-  'earNotch',
-  'earNotchAt',
-  'earTiltOut',
-  'earTiltBack',
-  'earRotation',
-] as const satisfies readonly (keyof HeadParams)[]
+export const EAR_SIDE_KEYS = EAR_MODEL_KEYS
 
 export type EarSideKey = (typeof EAR_SIDE_KEYS)[number]
 export type EarSideShape = Pick<HeadParams, EarSideKey>
@@ -256,6 +245,8 @@ export interface Design {
   hair: Hair
   /** Long-fur patches sewn over the cheeks. */
   cheekFluff: CheekFluff
+  /** A long-fur tuft in each inner ear. */
+  earFluff: EarFluff
 }
 
 export const MARKING_INFO: Record<
@@ -393,6 +384,7 @@ export function defaultDesign(): Design {
     earRight: null,
     hair: defaultHair(),
     cheekFluff: defaultCheekFluff(),
+    earFluff: defaultEarFluff(),
   }
 }
 
@@ -404,11 +396,20 @@ const HEX = /^#[0-9a-fA-F]{6}$/
  */
 const V1_PARAMS: Partial<HeadParams> = { lowerTaper: 0, cheekDefinition: 0 }
 
+/**
+ * Parameters added in version 3, with the value that keeps the older ears: designs saved before
+ * then have no wrap band (the inner ear covers the whole front of each ear).
+ */
+const V2_PARAMS: Partial<HeadParams> = { earWrap: 0, earWrapTip: 0 }
+
 function sanitizeDesignParams(src: Record<string, unknown>): HeadParams {
   const raw = src.params && typeof src.params === 'object' ? (src.params as Record<string, unknown>) : undefined
   const params = sanitizeParams(raw)
   if (src.version === 1 && raw) {
     for (const [k, v] of Object.entries(V1_PARAMS) as [keyof HeadParams, number][]) if (!(k in raw)) params[k] = v
+  }
+  if (src.version === 1 || src.version === 2) {
+    for (const [k, v] of Object.entries(V2_PARAMS) as [keyof HeadParams, number][]) if (!raw || !(k in raw)) params[k] = v
   }
   return params
 }
@@ -495,6 +496,7 @@ export function sanitizeDesign(input: unknown): Design {
     earRight: sanitizeEarRight(src.earRight, params),
     hair: sanitizeHair(src.hair),
     cheekFluff: sanitizeCheekFluff(src.cheekFluff),
+    earFluff: sanitizeEarFluff(src.earFluff),
   }
 }
 

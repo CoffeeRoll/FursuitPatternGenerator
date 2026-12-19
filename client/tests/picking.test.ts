@@ -153,6 +153,35 @@ describe('click to edit: other parts', () => {
     expect(applyPick(d3, regions, { kind: 'ear', part: 'inner', side: 'left' }, null, { pile: null }).earFur.inner).toBeNull()
   })
 
+  it('the border on the ear front is the back fur: same colour and pile as the ear backs', () => {
+    const { d, regions } = setup()
+    const rim = describePick(d, regions, { kind: 'ear', part: 'rim', side: 'left' })!
+    expect(rim.title).toBe('Ear front border')
+    expect(rim.detail).toMatch(/same fur as the ear backs/)
+    expect(rim.color).toBe(d.colors.earOuter)
+    // Painting or editing the border changes the ear backs too.
+    const d2 = applyPick(d, regions, { kind: 'ear', part: 'rim', side: 'right' }, null, { color: '#222222', pile: 18 })
+    expect(d2.colors.earOuter).toBe('#222222')
+    expect(d2.earFur.back).toBe(18)
+    expect(d2.colors.innerEar).toBe(d.colors.innerEar)
+  })
+
+  it('the ear fluff sets the tuft colour and pile, both ears at once', () => {
+    const { d: d0, regions } = setup()
+    const d = { ...d0, earFluff: { ...d0.earFluff, enabled: true } }
+    const fluff = describePick(d, regions, { kind: 'ear', part: 'fluff', side: 'left' })!
+    expect(fluff.title).toBe('Ear fluff')
+    expect(fluff.color).toBe(d.earFluff.color)
+    expect(fluff.pile!.value).toBe(d.earFluff.pile)
+    expect(fluff.pile!.inherited).toBe(false)
+    const d2 = applyPick(d, regions, { kind: 'ear', part: 'fluff', side: 'right' }, null, { color: '#ffffff', pile: 90 })
+    expect(d2.earFluff).toEqual({ ...d.earFluff, color: '#ffffff', pile: 90 })
+    expect(d2.colors).toEqual(d.colors)
+    expect(d2.earFur).toEqual(d.earFur)
+    // The pile stays within the tuft's limits.
+    expect(applyPick(d, regions, { kind: 'ear', part: 'fluff', side: 'left' }, null, { pile: 1000 }).earFluff.pile).toBe(150)
+  })
+
   it('hair, neck and nose', () => {
     const { d, regions } = setup()
     const hair = describePick(d, regions, { kind: 'hair' })!

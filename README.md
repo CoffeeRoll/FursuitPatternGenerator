@@ -21,6 +21,13 @@ out on printer pages. You get:
   with its nap and pile, and the hair line to sew it along marked on the head fur pieces under it.
 * **Cheek fluff pieces** (optional): a mirror pair of long-fur patches, one per cheek, with the
   cheek fluff line marked on the head fur pieces under them.
+* **Ear pieces**: per ear an **Ear back**, an **Ear front** cut from the back fur with the **inner ear
+  line** drawn on it, and the smaller **Inner ear**, cut on that line (no seam allowance) and glued or
+  zigzagged inside it. An ear tip marking splits the back, the front (and with *Inner too* the inner
+  ear) at the marking's start. With the ear fluff on, an **Ear fluff** piece is sewn on along the ear
+  fluff line drawn on the inner ear. Matching ears are cut as mirror pairs, different ears as left
+  and right pieces. With no wrap (designs saved before it existed) the front is one Inner ear
+  piece, as it always was.
 * A **tiled PDF** for home printers (Letter, Legal, Tabloid, A4, A3) or a single A0/plotter sheet.
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
@@ -33,7 +40,8 @@ out on printer pages. You get:
   printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
   muzzle, and extras like the hair and cheek fluff go on the coat. The coat is glued onto the base like a mask, and
   the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
-  the pattern. Each picture is drawn from the pattern's own 3D pieces, building-block style: the
+  the pattern, and lists its pieces beside its picture (in smaller rows when there are many, ending
+  "and N more" when they do not all fit). Each picture is drawn from the pattern's own 3D pieces, building-block style: the
   parts already in place in their colours and the step's new parts outlined in orange, with the
   camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
   Letter otherwise.
@@ -102,7 +110,7 @@ piece has one nap direction, so you can see where the nap changes at the seams. 
 in the view menu to see the flat colours and seam lines.
 
 **Click to set colour and pile.** With the Orbit tool in a fur view, click any part of the head to set its colour
-and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair, the cheek
+and pile right there: a fur piece, the nose, an ear (back, the border of back fur on its front, inner ear, tip or ear fluff), the hair, the cheek
 fluff or the neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
 and the socket wall of follow-me eyes; switch parts in the card). Turn on *Different colour per
 eye* right there to give the clicked eye its own iris colour. A card opens with a colour picker, the colours already on the head as swatches, and a pile
@@ -229,9 +237,9 @@ Features (in the tabs of the part they belong to):
 * **Ear styles.** Ears › Shape opens with a gallery of ear styles to start
   from, smallest to largest: *Nubs*, *Round*, *Soft point*, *Feline*, *Canine*, *Tall & sharp*,
   *Big & wide* and *Long*, then two fluffy ones, *Fluffy round* and *Big fluffy*, with long fur on
-  the back and long inner-ear fluff. A style sets the ears' height, width, pointiness and cup, and
+  the back and a long inner ear pile. A style sets the ears' height, width, pointiness and cup, and
   their fur; where the ears sit and how they tilt (Ears › Placement) stay as they are. The sliders
-  below fine-tune it, and *Ear fur* and *Inner ear fluff* (Ears › Colour & fur) set the ears' pile (reset either to use the head's pile). The
+  below fine-tune it, and *Ear fur* and *Inner ear pile* (Ears › Colour & fur) set the ears' pile (reset either to use the head's pile). The
   ear pieces carry that pile on the pattern.
 * **Ear shapes.** Below the styles, an ear shape editor shows both ears flat, as seen from the
   front, with handles to drag: the tip sideways to lean it toward the outer edge or the middle of
@@ -239,12 +247,41 @@ Features (in the tabs of the part they belong to):
   and up or down for where it curves most, and a diamond to drag into either edge to cut a notch
   (*Exact values* has the same as sliders). The base never changes, so the ear still sits flush on
   the head. A style resets the lean and curves but keeps a notch.
+  The editor and the style pictures draw each ear's front as the 3D view has it: the border of
+  back fur, the inner ear inside it, a tip marking and the ear fluff.
 * **Different ears.** Set *Ears* to *Different* to give the right ear its own shape and angles
   (a shorter ear, a drooping one, a notch on one side only). *Editing* picks the ear the styles and
   sliders change; in the editor each ear has its own handles. Spread and front/back stay shared.
   The 3D view, the printed ears and the pattern follow each ear: different ears are cut as
-  separate left and right pieces (ear backs, inner ears and ear inserts), and Scale to fit scales
+  separate left and right pieces (ear backs, ear fronts, inner ears, ear fluff and ear inserts; each
+  ear's border and inner ear come from its own shape), and Scale to fit scales
   both. *Matching* goes back to mirrored ears, keeping the ear you were editing.
+* **Back fur on the front and ear fluff.** Under *Back fur on the front* (Ears › Colour & fur),
+  *Wrap at the base* and *Wrap near the tip* set how far the back fur wraps round the edge onto
+  the front of the ears, in mm measured from the nearest point of the edge, so the border curls
+  round a round ear's top as it does round the sides (10 and 20 mm on presets and new designs,
+  except the raccoon, whose ear fronts stay light to the edge as on a real raccoon; designs saved
+  before keep 0, so they look and cut as before). The front becomes a border of back
+  fur (the back colour and pile, combed over the edge) round a smaller inner ear, which ends where
+  the borders from the sides and over the top meet; an ear tip marking wraps onto the border too, and over the
+  inner ear with *Inner too* (which splits the inner ear only when the inner ear reaches above the
+  marking's start). On small ears both widths are narrowed so an inner ear is left (a
+  note says so, and which ear when the ears differ), and Scale to fit scales them. *Ear fur* sets the pile of the backs and the border,
+  *Inner ear pile* that of the inner ear. **Ear fluff** adds a tuft of long fur with its own colour
+  (white when turned on; a note under the colour says when that is nearly the inner ear's, as on
+  the fox's cream inner ear, where the tuft shows only as longer fur) and pile, growing from the lower inner ear and spilling forward over it and the border (white
+  fluff on a pink inner ear, say); *Size* sets how far up the inner ear it reaches (a third of the
+  way when turned on, so the upper inner ear stays clear, like real ear fluff). It is off on
+  new designs and the presets except the cat (white over its pink inner ear), and picking an ear
+  style leaves it as it is. Click the
+  border for its card (*Ear front border*: the same fur as the ear backs) or the tuft for *Ear
+  fluff*; Paint fills either. The assembly guide's ear step sews any tip pieces of the backs and
+  fronts first, then: shave the fur inside the inner ear line on each Ear front, glue or zigzag the
+  Inner ear inside the line (with *Inner too* its tip part as well, edges butted; these patches are
+  cut on the line, so the Inner ear's base is glued down along the base seam line) and pull the
+  front's fur over its edge, sew each Ear front to its Ear back, and add the ear
+  fluff last. Its picture shows the ears from the front three-quarter, and its list of pieces starts
+  with the Ear front, Inner ear and Ear fluff.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
   onto the shoulders, chest and back. It is shaped to the wearer from Fit › Wearer: from the edge of
   the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to
