@@ -187,9 +187,11 @@ Features (in the tabs of the part they belong to):
   printed heads come out smooth instead of faceted or bumpy. The outlines of the openings (as seen
   from outside), the flat eye beds and the centre line stay as they are and the wall is nowhere
   thinner, so lenses, sockets, ears and hinge parts fit as before (the inner edge of an opening can
-  sit up to about 0.8 mm deeper); Off gives the shell exactly as meshed at the chosen detail. Where
-  smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum),
-  that part is printed without smoothing and a warning says so. Smoothed parts have about ten times
+  sit up to about 0.4 mm deeper at Normal detail with the default 2.4 mm wall, up to about 1.1 mm at
+  Draft detail or with a thick wall); Off gives the shell exactly as meshed at the chosen detail.
+  Where smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum,
+  and on some heads at Draft detail with a thick wall and an inset), that part is printed without
+  smoothing and a warning says so. Smoothed parts have about ten times
   as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are meshed
   three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
@@ -517,16 +519,22 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    until its triangles face the same way as the surface's. Where the finer outer surface then comes
    nearer the inside than the unsmoothed wall at the same spot (between the unsmoothed mesh's points,
    at grooves and mouth corners), those inner points are pushed deeper along the same directions, so
-   the wall is nowhere thinner than without smoothing, at every Detail and wall thickness (the rim
-   faces of the openings can get up to about 0.8 mm deeper there, so their inner edge moves that far
-   along the wall while the outline seen from outside stays; this adds about half a second to the
-   build). Zero-area triangles
+   the wall is nowhere thinner than without smoothing, at every Detail and wall thickness, and the
+   inner points beside them follow them down gently, so that a push does not stand out as a step (the
+   rim faces of the openings can get deeper there, up to about 0.4 mm at Normal detail with the
+   default 2.4 mm wall and up to about 1.1 mm at Draft detail or with a thick wall, so their inner
+   edge moves that far along the wall while the outline seen from outside stays; this adds about half
+   a second to the build). Zero-area triangles
    the cuts leave in a smoothed part are flipped away where a flip makes none. The ears are meshed on
    a grid three times finer, with the base fitted to the head at every base vertex. As a safety net the shell is also built
    without smoothing, and used instead (with a warning) if the smoothed shell does not close, has
-   a wall more than 0.05 mm thinner than the plain one's anywhere, crosses itself in more places
-   than the plain one (beyond a few), or leaves a cut part open where
-   the plain one does not.
+   a wall more than 0.05 mm thinner than the plain one's anywhere, has more inner triangles turned
+   inside out (beside the openings or away from them) or more flattened triangles than the plain one
+   (beyond two mirrored pairs), crosses itself in more places than the plain one (beyond a few), or
+   leaves a cut part open where the plain one does not. At the default settings this never happens on
+   the presets; at Draft detail with a 5 mm wall some heads fall back, mostly with an inset. At Extra
+   smooth without an inset a few heads keep one or two tiny pleats in the outer surface 1-2 mm from
+   an opening, within that margin.
    For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat
    eye lies in the eye's own plane, *Follow-me depth* below the shallowest point of the socket's
    rim (on a curved face the rim is 4-15 mm higher at the inner corner than at the outer corner,

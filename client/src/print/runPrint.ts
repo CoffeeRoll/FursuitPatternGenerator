@@ -43,7 +43,7 @@ function smoothNote(settings: PrintSettingsLike): string {
   const p = smoothingParams(settings.smoothing, settings.resolution)
   if (!p) return `Smoothing: off (head and jaw shells as meshed at ${settings.resolution} detail).`
   const name = settings.smoothing === 'extra' ? 'extra smooth' : 'smooth'
-  return `Smoothing: ${name} (head and jaw surfaces remeshed to triangles of about ${Math.round(p.edge * 10) / 10} mm, sharp creases rounded and facets smoothed out before the wall was added; the outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.8 mm deeper).`
+  return `Smoothing: ${name} (head and jaw surfaces remeshed to triangles of about ${Math.round(p.edge * 10) / 10} mm, sharp creases rounded and facets smoothed out before the wall was added; the outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.4 mm deeper at Normal detail with a 2.4 mm wall, up to about 1.1 mm at Draft detail or with a thick wall).`
 }
 
 /** The ZIP download: one STL per part and a README.txt (compressed where the browser can). */
