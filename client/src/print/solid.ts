@@ -373,16 +373,23 @@ export function capLoops(s: Solid, loops: number[][], outward: Vec3): Solid {
  * the surface is moved `inset` mm inward, an inner copy `wall` mm further in,
  * and every opening gets a rim joining the two.
  */
-export function thicken(surface: Solid, wall: number, inset = 0, normalPasses = 4): Solid {
-  const normals = smoothNormals(surface, vertexNormals(surface), normalPasses)
+export function thicken(surface: Solid, wall: number, inset = 0, normals: number | ArrayLike<number> = 4): Solid {
   const n = surface.positions.length / 3
+  // the offset direction per vertex: given, or the vertex normals averaged with their neighbours' `normals` times
+  let dir: ArrayLike<number>
+  if (typeof normals === 'number') {
+    const sm = smoothNormals(surface, vertexNormals(surface), normals)
+    const d = new Float64Array(3 * n)
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) d[3 * i + k] = sm[i][k]
+    dir = d
+  } else dir = normals
   const positions: number[] = new Array(n * 6)
   for (let i = 0; i < n; i++) {
-    const nn = normals[i]
     for (let k = 0; k < 3; k++) {
       const p = surface.positions[3 * i + k]
-      positions[3 * i + k] = p - nn[k] * inset
-      positions[3 * (n + i) + k] = p - nn[k] * (inset + wall)
+      const nn = dir[3 * i + k]
+      positions[3 * i + k] = p - nn * inset
+      positions[3 * (n + i) + k] = p - nn * (inset + wall)
     }
   }
   const indices: number[] = surface.indices.slice()

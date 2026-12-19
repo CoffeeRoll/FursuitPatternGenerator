@@ -243,7 +243,7 @@ export function facets(P: ArrayLike<number>, idx: ArrayLike<number>, keep: (t: n
  * The shell made from an open surface (outer vertices first, then the inner copy): watertight, outward volume,
  * the facets of the outer and inner surfaces, and the thinnest wall (inner vertex to the nearest outer vertex).
  */
-export function shell(surface: Solid, wall: number, inset = 0, normalPasses = 4) {
+export function shell(surface: Solid, wall: number, inset = 0, normalPasses: number | ArrayLike<number> = 4) {
   const sh = thicken(surface, wall, inset, normalPasses)
   const n = surface.positions.length / 3
   const I = sh.indices

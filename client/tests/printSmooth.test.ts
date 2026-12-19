@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { inflateRawSync } from 'node:zlib'
 import polygonClipping, { type Polygon } from 'polygon-clipping'
 import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
-import { normalPasses, smoothSurface, smoothingParams } from '../src/print/smooth'
+import { smoothSurface, smoothingParams } from '../src/print/smooth'
 import { deflateEntries, zip } from '../src/print/files'
 import { HALF_DOMAIN } from '../src/render/splitHead'
 import type { Design } from '../src/model/design'
@@ -37,7 +37,8 @@ describe('print smoothing: the smoother', () => {
 
   it('remeshes finely and smooths without shrinking, keeping the openings, the centre line and the symmetry', () => {
     const off = plainSurface(ell, geomL, NORMAL)
-    const sm = smoothSurface(ell, geomL, NORMAL, SMOOTH).solid
+    const S = smoothSurface(ell, geomL, NORMAL, SMOOTH)
+    const sm = S.solid
     expect(smoothSurface(ell, geomL, NORMAL, SMOOTH).solid.positions).toEqual(sm.positions)
     // the outlines of the openings are where they were
     const op = openings(off, sm)
@@ -69,7 +70,7 @@ describe('print smoothing: the smoother', () => {
     expect(fs.maxDihedral).toBeLessThan(10)
     expect(fs.maxDihedral).toBeLessThan(facets(off.positions, off.indices).maxDihedral)
     // a closed, outward shell once the wall is added
-    const sh = shell(sm, 2.4, 0, normalPasses(SMOOTH, NORMAL))
+    const sh = shell(sm, 2.4, 0, S.offset)
     expect(sh.watertight).toBe(true)
     expect(sh.volume).toBeGreaterThan(0)
   }, 30000)
@@ -83,7 +84,8 @@ describe('print smoothing on every base (head and jaw surfaces at the default le
     for (const geomL of [R.headL, R.jawL]) {
       if (!geomL) continue
       const off = plainSurface(R.model, geomL, NORMAL)
-      const sm = smoothSurface(R.model, geomL, NORMAL, SMOOTH).solid
+      const S = smoothSurface(R.model, geomL, NORMAL, SMOOTH)
+      const sm = S.solid
       // openings: eyes, neck, jaw and hinge holes keep their outline (the flat lens, sockets, jaw and bosses fit them)
       const op = openings(off, sm)
       expect(op.loops, name).toBe(op.loopsRef)
@@ -103,7 +105,7 @@ describe('print smoothing on every base (head and jaw surfaces at the default le
       expect(dv.maxMasked, name).toBeLessThan(0.5)
       // the shell: closed, outward, no degenerate triangles, no smaller; no sharper facets or folds than without
       // smoothing (that mesh's worst are folded slivers), the wall at most a little thinner at the tightest creases
-      const s = shell(sm, 2.4, 0, normalPasses(SMOOTH, NORMAL))
+      const s = shell(sm, 2.4, 0, S.offset)
       const o = shell(off, 2.4)
       expect(s.watertight, name).toBe(o.watertight)
       expect(s.volume, name).toBeGreaterThan(0.999 * o.volume)

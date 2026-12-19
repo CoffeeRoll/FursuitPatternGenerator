@@ -11,11 +11,15 @@
  * 4. The half is mirrored and joined along the centre line (which stays exactly on x = 0).
  * 5. Taubin lambda/mu smoothing (no shrinking), opening vertices locked and the smoothing faded in with
  *    distance from them.
+ * 6. The wall is offset along the same directions as without smoothing: each vertex of the step-1 mesh
+ *    keeps the normal thicken gives it there (4 averaging passes), and a split point takes the mean of its
+ *    edge's two ends. So the openings land exactly where they do without smoothing at any inset, and the
+ *    inside of the shell follows the unsmoothed one (it is offset by the same field).
  */
 import type { MultiPolygon } from 'polygon-clipping'
 import type { Vec3 } from '../geometry/vec'
 import { meshPolygon, type ParamSurface } from '../pattern/meshPiece'
-import type { Solid } from './solid'
+import { smoothNormals, vertexNormals, type Solid } from './solid'
 
 export interface SmoothParams {
   /** Longest edge after refinement, mm. */
@@ -106,6 +110,13 @@ interface Half {
   twin: number[]
   edges: Set<number>
   fallbacks?: number
+  /** Offset direction per vertex (3 per vertex): the unsmoothed shell's normals, carried along by splits. */
+  on?: number[]
+}
+
+/** A split point's offset direction: the mean of its edge's two ends (not normalised, as across a triangle). */
+function carryOffset(H: Half, a: number, b: number) {
+  if (H.on) for (let k = 0; k < 3; k++) H.on.push((H.on[3 * a + k] + H.on[3 * b + k]) / 2)
 }
 
 const K = 4194304
@@ -308,6 +319,7 @@ function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean, 
     for (let k = 0; k < 3; k++) H.pos.push((H.pos[3 * a + k] + H.pos[3 * b + k]) / 2)
     H.uv.push(um, vm)
     H.centre.push(0)
+    carryOffset(H, a, b)
     return i
   }
   if (boundary && both) um = um < Math.PI / 2 ? 0 : Math.PI
@@ -323,6 +335,7 @@ function midpoint(H: Half, surf: Surf, a: number, b: number, boundary: boolean, 
   H.pos.push(c ? 0 : p[0], p[1], p[2])
   H.uv.push(um, vm)
   H.centre.push(c ? 1 : 0)
+  carryOffset(H, a, b)
   return i
 }
 
@@ -810,15 +823,24 @@ export function smoothingParams(level: SmoothingLevel | undefined, resolution: '
  * finer smoothed mesh as many as reach as far in mm (an average spreads with the square root of the passes), so
  * the inside of the shell does not fold over at the model's tight convex creases.
  */
-export function normalPasses(p: SmoothParams | null, res: { interior: number }): number {
-  return p ? Math.round(4 * (res.interior / (0.7 * p.edge)) ** 2) : 4
-}
-
 /** The smoothed open head (or jaw) surface for a left-half parameter region. */
-export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: number; interior: number }, p: SmoothParams): { solid: Solid; stats: SmoothStats } {
+export function smoothSurface(
+  surf: Surf,
+  geomL: MultiPolygon,
+  res: { boundary: number; interior: number },
+  p: SmoothParams,
+): { solid: Solid; offset: Float64Array; stats: SmoothStats } {
   const t0 = performance.now()
   const H = meshLeft(surf, geomL, res)
   linkTwins(H)
+  // thicken's normals on the unsmoothed mesh (the same mesh as without smoothing, mirrored)
+  {
+    const J0 = mirrorJoin(H)
+    const s0: Solid = { positions: Array.from(J0.pos), indices: Array.from(J0.idx) }
+    const n0 = smoothNormals(s0, vertexNormals(s0), 4)
+    H.on = []
+    for (let i = 0; i < J0.nLeft; i++) H.on.push(H.centre[i] ? 0 : n0[i][0], n0[i][1], n0[i][2])
+  }
   const t1 = performance.now()
   const flips0 = p.noFlips ? 0 : flipFaces(H, allFaces(H))
   const t2 = performance.now()
@@ -833,8 +855,17 @@ export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: 
   for (let i = 0; i < bed.length; i++) if (bed[i]) fixed[i] = fixed[J.mirror[i]] = 1
   taubin(J.pos, J.idx, J.nLeft, J.mirror, centre, p, fixed)
   snapToBeds(J.pos, J.nLeft, J.mirror, surf)
+  const offset = new Float64Array(J.pos.length)
+  const on = H.on as number[]
+  for (let i = 0; i < J.nLeft; i++) {
+    const j = J.mirror[i]
+    offset[3 * i] = H.centre[i] ? 0 : on[3 * i]
+    offset[3 * j] = -offset[3 * i]
+    for (let k = 1; k < 3; k++) offset[3 * i + k] = offset[3 * j + k] = on[3 * i + k]
+  }
   const t4 = performance.now()
   return {
+    offset,
     solid: { positions: Array.from(J.pos), indices: Array.from(J.idx) },
     stats: {
       flips: flips0 + r.flips,
