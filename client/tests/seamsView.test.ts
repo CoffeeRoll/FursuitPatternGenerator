@@ -9,7 +9,11 @@ function grid(nx: number, ny: number, x0 = 0): MeshArrays {
   const pos: number[] = []
   const nrm: number[] = []
   const idx: number[] = []
-  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) pos.push(x0 + i, j, 0), nrm.push(0, 0, 1)
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) {
+      pos.push(x0 + i, j, 0)
+      nrm.push(0, 0, 1)
+    }
   const at = (i: number, j: number) => j * (nx + 1) + i
   for (let j = 0; j < ny; j++)
     for (let i = 0; i < nx; i++) idx.push(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j), at(i + 1, j + 1), at(i, j + 1))
