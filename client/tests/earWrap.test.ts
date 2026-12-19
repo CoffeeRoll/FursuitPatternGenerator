@@ -14,6 +14,8 @@ import {
 } from '../src/model/earWrap'
 import { PARAM_DEF_MAP, type HeadParams } from '../src/model/params'
 import { scaleSizes } from '../src/model/scaleToFit'
+import { designHead } from '../src/model/designHead'
+import { buildEarParts, type EarPart } from '../src/render/featureGeometry'
 import { loadStyledPresets } from './presetLoader'
 
 /** Distance along the front of the (unfitted) ear at height s from w = a to w = b. */
@@ -184,5 +186,58 @@ describe('saved designs and the ear wrap', () => {
     const f = sanitizeEarFluff({ enabled: true, color: '#ABCDEF', pile: 999, size: -1 })
     expect(f).toEqual({ enabled: true, color: '#abcdef', pile: 150, size: 0.2 })
     expect(sanitizeEarFluff({ enabled: 'yes', color: 'red' })).toEqual(defaultEarFluff())
+  })
+})
+
+/** Surface area of a part's mesh (mm²). */
+function meshArea(p: EarPart): number {
+  const P = p.mesh.positions
+  const I = p.mesh.indices
+  let a = 0
+  for (let k = 0; k < I.length; k += 3) {
+    const [i, j, l] = [I[k] * 3, I[k + 1] * 3, I[k + 2] * 3]
+    const u = [P[j] - P[i], P[j + 1] - P[i + 1], P[j + 2] - P[i + 2]]
+    const v = [P[l] - P[i], P[l + 1] - P[i + 1], P[l + 2] - P[i + 2]]
+    a += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2
+  }
+  return a
+}
+
+describe('3D ears with the wrap band', () => {
+  const fox = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
+  const unwrapped = (d: Design): Design => ({ ...d, params: { ...d.params, earWrap: 0, earWrapTip: 0 } })
+
+  it('build the front as a border of back fur round a smaller inner ear', () => {
+    const d = defaultDesign()
+    const parts = buildEarParts(designHead(d), d, 'left')
+    expect(parts.map((p) => p.role)).toEqual(['outer', 'rim', 'inner'])
+    const rim = parts[1]
+    expect(rim.color).toBe(d.colors.earOuter)
+    expect(rim.pile).toBe(d.earFur.back ?? d.fur.pile)
+    expect(parts[2].color).toBe(d.colors.innerEar)
+    // The border and the inner ear cover the front with no gap: as much as the old inner ear did.
+    const before = buildEarParts(designHead(d), unwrapped(d), 'left').find((p) => p.role === 'inner')!
+    expect(meshArea(rim) + meshArea(parts[2])).toBeCloseTo(meshArea(before), -2)
+    expect(meshArea(rim)).toBeGreaterThan(0.2 * meshArea(before))
+    // Fur on the border turns toward the nearer edge.
+    expect(rim.mesh.flow).toBeTruthy()
+  })
+
+  it('wrap the tip marking onto the front edge, and the inner ear too with Inner too', () => {
+    const model = designHead(fox)
+    const tip = fox.markings.find((m) => m.type === 'earTips')!
+    const roles = buildEarParts(model, fox, 'left').map((p) => `${p.role}:${p.color}`)
+    expect(roles).toEqual([
+      `outer:${fox.colors.earOuter}`,
+      `tip:${tip.color}`,
+      `rim:${fox.colors.earOuter}`,
+      `inner:${fox.colors.innerEar}`,
+      `tip:${tip.color}`,
+    ])
+    const inner = structuredClone(fox)
+    for (const m of inner.markings) if (m.type === 'earTips') m.extent = 0.7
+    const a = buildEarParts(model, fox, 'left').filter((p) => p.role === 'tip')
+    const b = buildEarParts(model, inner, 'left').filter((p) => p.role === 'tip')
+    expect(meshArea(b[1])).toBeGreaterThanOrEqual(meshArea(a[1]) - 1e-6)
   })
 })

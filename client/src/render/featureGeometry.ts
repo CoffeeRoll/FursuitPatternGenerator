@@ -1,5 +1,6 @@
 import type { HeadModel } from '../model/headModel'
 import { EarModel } from '../model/earModel'
+import { earWrap, frontStrips, type FrontStrip } from '../model/earWrap'
 import { earParamsFor, type Design, type EyeStyle } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
 import { buildParamMesh, type MeshArrays } from './headGeometry'
@@ -173,8 +174,11 @@ function buildFollowMeEye(model: HeadModel): EyeMesh {
 }
 
 export interface EarPart {
-  /** Back of the ear, inner ear, or the ear-tip marking (front or back). */
-  role: 'outer' | 'inner' | 'tip'
+  /**
+   * Back of the ear, inner ear, the border of back fur wrapping onto the front (rim), or the
+   * ear-tip marking (front or back).
+   */
+  role: 'outer' | 'inner' | 'rim' | 'tip'
   mesh: MeshArrays
   color: string
   /** Fur pile on this part (mm). */
@@ -186,6 +190,8 @@ export interface EarPart {
 const EAR_TIP_END = 0.995
 /** How far the surface normal turns out across the rim at the ear's edge (0 = flat sheet). */
 const RIM_ROLL = 0.75
+/** At least this much of the fur on the wrap band turns from up the ear toward the nearer edge. */
+const BAND_COMB = 0.6
 
 export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
   // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
@@ -215,9 +221,15 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
     const nv = Math.max(4, Math.round((ear.p.earNotch ? 72 : 36) * (s1 - s0)))
     const nu = 28
     const mesh = buildParamMesh(f, -1, 1, s0, s1, nu, nv, surf === 'outer')
-    // The nap runs up the ear and turns out over the rim towards the edges, and the surface rolls
-    // outward there like a padded ear edge, so long fur fringes past the outline (as on a real ear)
-    // rather than only standing off the two faces.
+    parts.push({ role: tipPart ? 'tip' : surf, mesh: shade(mesh, nu, nv, (i) => -1 + (2 * i) / nu), color, pile })
+  }
+  /**
+   * The nap runs up the ear and turns out over the rim towards the edges, and the surface rolls
+   * outward there like a padded ear edge, so long fur fringes past the outline (as on a real ear)
+   * rather than only standing off the two faces. `wOf`: each grid vertex's place across the ear;
+   * `comb`: the least share of the nap turned toward the nearer edge (the wrap band).
+   */
+  const shade = (mesh: MeshArrays, nu: number, nv: number, wOf: (i: number, j: number) => number, comb = 0): MeshArrays => {
     const P = mesh.positions
     const normals = vertexNormals(P, mesh.indices)
     const flow = new Float32Array(P.length)
@@ -228,7 +240,7 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
     for (let j = 0; j <= nv; j++) {
       for (let i = 0; i <= nu; i++) {
         const o = (j * (nu + 1) + i) * 3
-        const w = -1 + (2 * i) / nu
+        const w = wOf(i, j)
         // Across the ear, towards the nearer edge.
         const i0 = (j * (nu + 1) + Math.max(0, i - 1)) * 3
         const i1 = (j * (nu + 1) + Math.min(nu, i + 1)) * 3
@@ -240,7 +252,7 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
         sx /= sl
         sy /= sl
         sz /= sl
-        const a = smooth((Math.abs(w) - 0.5) / 0.5)
+        const a = Math.max(comb, smooth((Math.abs(w) - 0.5) / 0.5))
         const fx = nap[0] * (1 - a) + sx * a
         const fy = nap[1] * (1 - a) + sy * a
         const fz = nap[2] * (1 - a) + sz * a
@@ -258,14 +270,65 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
         normals[o + 2] = nz / nl
       }
     }
-    parts.push({ role: tipPart ? 'tip' : surf, mesh: { ...mesh, normals, flow }, color, pile })
+    return { ...mesh, normals, flow }
+  }
+  /** One part of the front from strips of it (see frontStrips), meshed between each strip's edges. */
+  const addFront = (strips: FrontStrip[], role: EarPart['role'], color: string, pile: number) => {
+    const meshes: MeshArrays[] = []
+    for (const st of strips) {
+      const s1 = Math.min(st.s1, EAR_TIP_END)
+      if (s1 - st.s0 < 1e-3) continue
+      const nv = Math.max(4, Math.round((ear.p.earNotch ? 72 : 36) * (s1 - st.s0)))
+      const full = st.from(st.s0) === -1 && st.to(st.s0) === 1
+      const nu = st.zone === 'inner' ? 20 : full ? 28 : 6
+      const at = (u: number, v: number) => st.from(v) + (st.to(v) - st.from(v)) * u
+      const mesh = buildParamMesh((u, v) => T(ear.inner(at(u, v), v)), 0, 1, st.s0, s1, nu, nv)
+      const wOf = (i: number, j: number) => at(i / nu, st.s0 + ((s1 - st.s0) * j) / nv)
+      meshes.push(shade(mesh, nu, nv, wOf, st.zone === 'rim' ? BAND_COMB : 0))
+    }
+    if (meshes.length) parts.push({ role, mesh: mergeMeshes(meshes), color, pile })
   }
   const base = -0.06
   add('outer', base, tipStart, design.colors.earOuter, backPile)
   if (tip) add('outer', tipStart, 1, tip.color, tipPile, true)
-  add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar, innerPile)
-  if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile, true)
+  const wrap = earWrap(earParamsFor(design, side))
+  if (!wrap.wrapped) {
+    add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar, innerPile)
+    if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile, true)
+    return parts
+  }
+  // The back fur wraps round the edge onto the front as a border round a smaller inner ear; above
+  // the tip marking's start the border takes the tip colour (and so does the inner ear with Inner too).
+  const below = frontStrips(wrap, base, tipStart)
+  const above = frontStrips(wrap, tipStart, 1)
+  addFront(below.filter((st) => st.zone === 'rim'), 'rim', design.colors.earOuter, backPile)
+  addFront([...below, ...(innerTip ? [] : above)].filter((st) => st.zone === 'inner'), 'inner', design.colors.innerEar, innerPile)
+  if (tip) addFront(innerTip ? above : above.filter((st) => st.zone === 'rim'), 'tip', tip.color, tipPile)
   return parts
+}
+
+/** Several meshes as one (positions, normals, uvs and fur flow kept per vertex). */
+function mergeMeshes(meshes: MeshArrays[]): MeshArrays {
+  if (meshes.length === 1) return meshes[0]
+  const nVert = meshes.reduce((n, m) => n + m.positions.length / 3, 0)
+  const nIdx = meshes.reduce((n, m) => n + m.indices.length, 0)
+  const positions = new Float32Array(nVert * 3)
+  const normals = new Float32Array(nVert * 3)
+  const flow = new Float32Array(nVert * 3)
+  const uvs = new Float32Array(nVert * 2)
+  const indices = new Uint32Array(nIdx)
+  let v = 0
+  let k = 0
+  for (const m of meshes) {
+    positions.set(m.positions, v * 3)
+    normals.set(m.normals, v * 3)
+    if (m.flow) flow.set(m.flow, v * 3)
+    uvs.set(m.uvs, v * 2)
+    for (let i = 0; i < m.indices.length; i++) indices[k + i] = m.indices[i] + v
+    v += m.positions.length / 3
+    k += m.indices.length
+  }
+  return { positions, normals, uvs, indices, flow }
 }
 
 /** The ear-tip marking that applies to one ear, if any. */

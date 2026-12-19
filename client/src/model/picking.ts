@@ -14,7 +14,7 @@ export type PickTarget =
   | { kind: 'piece'; u: number; v: number }
   | { kind: 'nose' }
   | { kind: 'eye'; side: 'left' | 'right'; part: EyePart }
-  | { kind: 'ear'; part: 'outer' | 'inner' | 'tip'; side: 'left' | 'right' }
+  | { kind: 'ear'; part: 'outer' | 'inner' | 'rim' | 'tip'; side: 'left' | 'right' }
   | { kind: 'hair' }
   | { kind: 'cheekFluff' }
   | { kind: 'skirt' }
@@ -185,11 +185,11 @@ export function describePick(design: Design, regions: HeadRegions | null, target
       return { title: 'Nose', detail: 'The nose colour.', color: design.colors.nose, pile: null, scopes: [], scope: null, mirror: null, reset: null }
     case 'ear': {
       const both = 'Both ears.'
-      if (target.part === 'outer') {
+      if (target.part === 'outer' || target.part === 'rim') {
         const p = design.earFur.back
         return {
-          title: 'Ear (back)',
-          detail: both,
+          title: target.part === 'rim' ? 'Ear front border' : 'Ear (back)',
+          detail: target.part === 'rim' ? 'The back fur wrapping onto the front: the same fur as the ear backs, on both ears.' : both,
           color: design.colors.earOuter,
           pile: furPile(p ?? base, p === null, 'Base pile'),
           scopes: [],
@@ -379,7 +379,8 @@ export function applyPick(design: Design, regions: HeadRegions | null, target: P
           ),
         }
       }
-      const outer = target.part === 'outer'
+      // The border on the front is the back fur wrapping round the edge.
+      const outer = target.part === 'outer' || target.part === 'rim'
       let next = design
       if (change.color !== undefined) next = { ...next, colors: { ...next.colors, [outer ? 'earOuter' : 'innerEar']: change.color } }
       if (change.pile !== undefined) {
