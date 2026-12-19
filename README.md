@@ -190,8 +190,8 @@ Features (in the tabs of the part they belong to):
   sit up to about 0.4 mm deeper at Normal detail with the default 2.4 mm wall, up to about 1.1 mm at
   Draft detail or with a thick wall); Off gives the shell exactly as meshed at the chosen detail.
   Where smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum,
-  and on some heads at Draft detail with a thick wall and an inset), that part is printed without
-  smoothing and a warning says so. Smoothed parts have about ten times
+  on about one head or jaw in six at Draft detail, and on a few with a thick wall and an inset), that
+  part is printed without smoothing and a warning says so. Smoothed parts have about ten times
   as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are meshed
   three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
@@ -519,7 +519,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    until its triangles face the same way as the surface's. Where the finer outer surface then comes
    nearer the inside than the unsmoothed wall at the same spot (between the unsmoothed mesh's points,
    at grooves and mouth corners), those inner points are pushed deeper along the same directions, so
-   the wall is nowhere thinner than without smoothing, at every Detail and wall thickness, and the
+   the wall is nowhere thinner than without smoothing, at every Detail and wall thickness (where the
+   pushes cannot reach that, on some heads and jaws at Draft detail, the safety net below prints the part
+   without smoothing), and the
    inner points beside them follow them down gently, so that a push does not stand out as a step (the
    rim faces of the openings can get deeper there, up to about 0.4 mm at Normal detail with the
    default 2.4 mm wall and up to about 1.1 mm at Draft detail or with a thick wall, so their inner
@@ -531,8 +533,10 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    a wall more than 0.05 mm thinner than the plain one's anywhere, has more inner triangles turned
    inside out (beside the openings or away from them) or more flattened triangles than the plain one
    (beyond two mirrored pairs), crosses itself in more places than the plain one (beyond a few), or
-   leaves a cut part open where the plain one does not. At the default settings this never happens on
-   the presets; at Draft detail with a 5 mm wall some heads fall back, mostly with an inset. At Extra
+   leaves a cut part open where the plain one does not. At Normal detail with the 2.4 mm wall this never
+   happens on the presets, with or without an inset; at Draft detail about one head or jaw in six falls
+   back (with the 2.4 mm wall mostly because the wall could not be kept as thick, with a 5 mm wall
+   mostly with an inset), and at Normal detail with a 5 mm wall a few do with a 6 mm inset. At Extra
    smooth without an inset a few heads keep one or two tiny pleats in the outer surface 1-2 mm from
    an opening, within that margin.
    For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat
