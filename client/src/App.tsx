@@ -461,7 +461,8 @@ function DesignPage() {
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
     design,
     paintMode,
-    seamMode || (view.showSeams && !furry),
+    // In seam mode the seam editor draws every seam of the fur pattern (layout and colour seams).
+    !seamMode && view.showSeams && !furry,
     tint,
     baseColors,
   )

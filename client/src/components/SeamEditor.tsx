@@ -22,6 +22,7 @@ import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
 import { removeSeamById } from '../state/seamActions'
+import { colourSeamsOf, type ColourSeam } from '../model/colourSeams'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
 const LIFT = 1.4
@@ -37,6 +38,9 @@ const COLORS = {
   dangling: '#e03131',
   selected: '#f5b400',
   draft: '#e8590c',
+  /** Colour seams (marking edges): a dark line with a light edge. */
+  colour: '#2b2622',
+  colourEdge: '#f6f1e7',
 }
 
 const mirrorUV = (p: UV): UV => [-p[0], p[1]]
@@ -134,11 +138,33 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return out
   }, [layout, model, regions, editor.selected, editor.tool])
 
+  // 3D polylines for the colour and centre seams: seams of the pattern that are in no layout seam.
+  // They can be selected (for their card) but not moved.
+  const colour3D = useMemo(() => {
+    const out: { seam: ColourSeam; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
+    if (!regions) return out
+    for (const seam of colourSeamsOf(regions)) {
+      const pts: Vec3[] = []
+      const edge: Vec3[] = []
+      const nrm: Vec3[] = []
+      for (const p of seam.pts) {
+        const z = model.zOfV(p[1])
+        const n = model.normal(z, p[0])
+        const q = model.point(z, p[0])
+        pts.push([q[0] + n[0] * (LIFT + 0.3), q[1] + n[1] * (LIFT + 0.3), q[2] + n[2] * (LIFT + 0.3)])
+        edge.push([q[0] + n[0] * LIFT, q[1] + n[1] * LIFT, q[2] + n[2] * LIFT])
+        nrm.push(n)
+      }
+      out.push({ seam, pts, edge, nrm })
+    }
+    return out
+  }, [regions, model])
+
   // latest values for the DOM handlers
   const activeDraft = editor.tool === 'draw' ? draft : null
-  const live = useRef({ layout, lines3D, design, editor, draft: activeDraft, regions, model, controls })
+  const live = useRef({ layout, lines3D, colour3D, design, editor, draft: activeDraft, regions, model, controls })
   useLayoutEffect(() => {
-    live.current = { layout, lines3D, design, editor, draft: activeDraft, regions, model, controls }
+    live.current = { layout, lines3D, colour3D, design, editor, draft: activeDraft, regions, model, controls }
   })
   const drag = useRef<Drag | null>(null)
 
@@ -293,13 +319,14 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     const pickSeam = (e: PointerEvent | MouseEvent): string | null => {
       const rect = el.getBoundingClientRect()
       const c = cursor(e, rect)
-      const { lines3D: L } = live.current
+      const { lines3D: L, colour3D: C } = live.current
       const lines: ScreenLine[] = L.map((l) => ({
         seam: l.seam.id,
         flip: l.flip,
         uv: l.uv,
         xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)),
       }))
+      for (const l of C) lines.push({ seam: l.seam.id, flip: false, uv: l.seam.pts, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
       return nearestLine(c, lines, PICK_PX)?.line.seam ?? null
     }
 
@@ -625,6 +652,18 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
 
   return (
     <group>
+      {colour3D.map((l) => {
+        const isSel = l.seam.id === editor.selected
+        const width = isSel ? 4 : hoverSeam === l.seam.id ? 3.4 : 2.2
+        if (l.seam.kind === 'centre')
+          return <Line key={l.seam.id} points={l.pts} color={isSel ? COLORS.selected : COLORS.fixed} lineWidth={width} />
+        return (
+          <group key={l.seam.id}>
+            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} />
+            <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} renderOrder={2} />
+          </group>
+        )
+      })}
       {lines3D.map((l, i) => {
         const s = l.seam
         const isSel = s.id === editor.selected

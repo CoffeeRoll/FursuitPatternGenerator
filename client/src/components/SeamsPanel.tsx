@@ -5,6 +5,7 @@ import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../p
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
 import { removeSeamById } from '../state/seamActions'
+import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
 
 const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   ok: { label: 'OK', cls: 'ok' },
@@ -31,8 +32,21 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   const edited = Object.keys(design.furLayout.edits).length + design.furLayout.seams.length + design.furLayout.fills.length > 0
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
+  const colourSel = useMemo(
+    () =>
+      editor.selected && regions && !layout.byId.has(editor.selected)
+        ? (colourSeamsOf(regions).find((c) => c.id === editor.selected) ?? null)
+        : null,
+    [editor.selected, regions, layout],
+  )
 
-  if (part === 'check') return <CheckPart layout={layout} dangling={dangling} />
+  if (part === 'check')
+    return (
+      <>
+        {colourSel && <ColourSeamCard seam={colourSel} />}
+        <CheckPart layout={layout} dangling={dangling} />
+      </>
+    )
 
   return (
     <div className="seams-panel">
@@ -71,6 +85,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
         {editor.tool === 'fill' && <p className="muted small">Paint: choose the colour and pile above the 3D view, then click pieces to fill them.</p>}
       </Group>
 
+      {colourSel && <ColourSeamCard seam={colourSel} />}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
           {selected.kind === 'fixed' && <p className="muted small">The lip line is where a moving jaw opens, so it always stays a seam.</p>}
@@ -149,6 +164,27 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
         Reset all fur seams and fills
       </button>
     </div>
+  )
+}
+
+/** Opens Colour & fur › Markings at the given marking. */
+function openMarking(id: string) {
+  useStore.getState().setCategory('color', 'markings')
+  window.setTimeout(() => document.querySelector(`[data-marking="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60)
+}
+
+/** The card for a selected colour or centre seam: it is sewn like any seam, but shaped elsewhere. */
+function ColourSeamCard({ seam }: { seam: ColourSeam }) {
+  const info = describeColourSeam(seam)
+  return (
+    <Group title={`Selected: ${info.title}`}>
+      <p className="muted small">{info.text}</p>
+      {info.marking && (
+        <button type="button" className="btn" onClick={() => openMarking(info.marking!.id)}>
+          Open the marking's settings
+        </button>
+      )}
+    </Group>
   )
 }
 

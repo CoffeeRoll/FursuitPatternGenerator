@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Design } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { buildRegions, pointInPoly } from '../src/model/regions'
-import { ACROSS, ON_SEAM, SeamLineIndex, colourSeams, headFurPieces, layoutSeamLines, runsAlong } from '../src/model/colourSeams'
+import { ACROSS, ON_SEAM, SeamLineIndex, colourSeams, colourSeamsOf, describeColourSeam, headFurPieces, layoutSeamLines, runsAlong } from '../src/model/colourSeams'
 import type { UV } from '../src/model/furSeams'
 import { loadStyledPresets } from './presetLoader'
 
@@ -94,4 +94,21 @@ describe('the Seams view draws exactly the fur pieces of the pattern', () => {
     const ids = seams.map((s) => s.id)
     expect(new Set(ids).size).toBe(ids.length)
   }, 60_000)
+})
+
+describe('the card of a colour seam', () => {
+  it('names the marking it is the edge of, and centre seams say the two sides are sewn there', () => {
+    const design = loadStyledPresets('toony').find((p) => p.id === 'raccoon')!.design
+    const regions = buildRegions(designHead(design), design)
+    const seams = colourSeamsOf(regions)
+    expect(colourSeamsOf(regions)).toBe(seams)
+    const mask = design.markings.find((m) => m.enabled && /mask/i.test(m.name))!
+    const edge = seams.find((s) => s.kind === 'colour' && describeColourSeam(s).marking?.id === mask.id)!
+    expect(edge).toBeTruthy()
+    const card = describeColourSeam(edge)
+    expect(card.text).toContain(`Edge of the ${mask.name} marking. It is sewn like any seam. Shape it with the marking's settings.`)
+    const centre = seams.find((s) => s.kind === 'centre')!
+    expect(describeColourSeam(centre).title).toBe('Centre seam')
+    expect(describeColourSeam(centre).marking).toBeNull()
+  })
 })

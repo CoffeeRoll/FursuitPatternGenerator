@@ -241,10 +241,38 @@ export function colourSeams(regions: Pick<HeadRegions, 'fur' | 'furSeams'>): Col
   return out
 }
 
+const cache = new WeakMap<object, ColourSeam[]>()
+
+/** colourSeams, worked out once per regions object (the 3D view and the panel share it). */
+export function colourSeamsOf(regions: Pick<HeadRegions, 'fur' | 'furSeams'>): ColourSeam[] {
+  let out = cache.get(regions)
+  if (!out) cache.set(regions, (out = colourSeams(regions)))
+  return out
+}
+
+/** What a colour seam is the edge of, for its card. */
 /** What a colour seam is the edge of, for its card. */
 export function colourSeamCause(seam: ColourSeam): { marking: Marking | null; fill: FurFill | null } {
   const [a, b] = seam.regions
   const marking = a.marking && b.marking ? (a.marking === b.marking ? null : b.marking) : (a.marking ?? b.marking ?? null)
   const fill = a.fill && b.fill ? (a.fill === b.fill ? null : b.fill) : (a.fill ?? b.fill ?? null)
   return { marking, fill }
+}
+
+/** The card for a selected colour or centre seam: what it is, and what shapes it. */
+export function describeColourSeam(seam: ColourSeam): { title: string; text: string; marking: Marking | null } {
+  const [a, b] = seam.regions
+  const between = a.name === b.name ? `Between the two ${a.name} pieces.` : `Between ${a.name} and ${b.name}.`
+  if (seam.kind === 'centre')
+    return { title: 'Centre seam', text: `The left and right pieces are sewn together here. ${between}`, marking: null }
+  const { marking, fill } = colourSeamCause(seam)
+  if (marking)
+    return {
+      title: `Edge of ${marking.name}`,
+      text: `Edge of the ${marking.name} marking. It is sewn like any seam. Shape it with the marking's settings. ${between}`,
+      marking,
+    }
+  if (fill)
+    return { title: 'Edge of a painted piece', text: `The pattern cuts the fur here because the colours differ. It is sewn like any seam. ${between}`, marking: null }
+  return { title: 'Colour seam', text: `The pattern cuts the fur here. It is sewn like any seam. ${between}`, marking: null }
 }

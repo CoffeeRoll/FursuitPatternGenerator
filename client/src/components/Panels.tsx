@@ -995,7 +995,7 @@ export function MarkingsTab() {
         {markings.map((m, i) => {
           const info = MARKING_INFO[m.type]
           return (
-            <div key={m.id} className={`marking ${m.enabled ? '' : 'disabled'}`}>
+            <div key={m.id} data-marking={m.id} className={`marking ${m.enabled ? '' : 'disabled'}`}>
               <div className="marking-head">
                 <Toggle
                   label=""
