@@ -1,7 +1,7 @@
 import { memo, useMemo, useState, type ReactNode } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
-import { earParamsFor, earsDiffer, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
+import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
@@ -18,6 +18,7 @@ import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
 import { EAR_HANDLE_KEYS, EarModel } from '../model/earModel'
 import { EAR_FLUFF_LIMITS, defaultEarFluff, earWrap, flatFrontLayers, flatPoint, fluffSpan, fluffTop, type EarFluff, type FrontLook } from '../model/earWrap'
 import { earTipLook } from '../render/featureGeometry'
+import { earWrapNote } from '../model/earWrapNote'
 import { tint } from '../printout/colors'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
@@ -132,18 +133,11 @@ export function EarPlacementTab() {
   )
 }
 
-/** Says when the wrap band is narrower than asked on these ears (so they keep an inner ear). */
+/** Says when the wrap band is narrower than asked on an ear (so it keeps an inner ear). */
 function EarWrapNote() {
   const params = useStore((s) => s.design.params)
   const earRight = useStore((s) => s.design.earRight)
-  const note = useMemo(() => {
-    const sides = earsDiffer({ params, earRight }) ? (['left', 'right'] as const) : (['left'] as const)
-    const narrowed = sides.map((side) => earWrap(earParamsFor({ params, earRight }, side))).filter((w) => w.narrowed)
-    if (!narrowed.length) return null
-    const mm = (x: number) => `${Math.round(x)} mm`
-    const w = narrowed[0]
-    return `On ${narrowed.length < sides.length ? `the ${sides[sides.length - 1]} ear` : 'these ears'} the back fur wraps ${mm(w.base)} at the base and ${mm(w.tip)} near the tip, so there is still an inner ear.`
-  }, [params, earRight])
+  const note = useMemo(() => earWrapNote({ params, earRight }), [params, earRight])
   return note ? <p className="muted small">{note}</p> : null
 }
 

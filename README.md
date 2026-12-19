@@ -262,7 +262,7 @@ Features (in the tabs of the part they belong to):
   a border of back fur (the back colour and pile, combed over the edge) round a smaller inner ear,
   which ends where the two sides meet; an ear tip marking wraps onto the border too, and over the
   inner ear with *Inner too*. On small ears both widths are narrowed so an inner ear is left (a
-  note says so), and Scale to fit scales them. *Ear fur* sets the pile of the backs and the border,
+  note says so, and which ear when the ears differ), and Scale to fit scales them. *Ear fur* sets the pile of the backs and the border,
   *Inner ear pile* that of the inner ear. **Ear fluff** adds a tuft of long fur with its own colour
   and pile, growing from the lower inner ear and spilling forward over it and the border (white
   fluff on a pink inner ear, say); *Size* sets how far up the inner ear it reaches. It is off on

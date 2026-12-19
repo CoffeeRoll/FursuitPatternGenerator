@@ -17,6 +17,7 @@ import {
   type EarFluff,
 } from '../src/model/earWrap'
 import { PARAM_DEF_MAP, defaultParams, type HeadParams } from '../src/model/params'
+import { earWrapNote } from '../src/model/earWrapNote'
 import { scaleSizes } from '../src/model/scaleToFit'
 import { designHead } from '../src/model/designHead'
 import { buildEarParts, type EarPart } from '../src/render/featureGeometry'
@@ -128,6 +129,28 @@ describe('ear wrap band', () => {
     }
     expect(earWrap({ ...p, earWrapTip: 19 }).top).toBeGreaterThan(w.top)
     expect(earWrap(p)).toBe(w)
+  })
+
+  it('says which ear gets a narrower band than asked', () => {
+    const nubs = EAR_STYLES.find((st) => st.id === 'nub')!.shape
+    const small = { ...defaultParams(), ...nubs, earWrap: 18, earWrapTip: 22 }
+    const big = { ...earSideShape(defaultParams()), earHeight: 160, earWidth: 120 }
+    expect(earWrap(earParamsFor({ params: small, earRight: big }, 'left')).narrowed).toBe(true)
+    expect(earWrap(earParamsFor({ params: small, earRight: big }, 'right')).narrowed).toBe(false)
+    // Only the small left ear is narrowed: the note names it, with its own widths.
+    const left = earWrap(small)
+    expect(earWrapNote({ params: small, earRight: big })).toBe(
+      `On the left ear the back fur wraps ${Math.round(left.base)} mm at the base and ${Math.round(left.tip)} mm near the tip, so there is still an inner ear.`,
+    )
+    // Only the small right ear is narrowed.
+    const bigLeft = { ...small, ...big }
+    expect(earWrapNote({ params: bigLeft, earRight: earSideShape(small) })).toMatch(/^On the right ear /)
+    // Both narrowed by different amounts: each ear's widths.
+    const smaller = { ...earSideShape(small), earWidth: nubs.earWidth! * 0.7 }
+    expect(earWrapNote({ params: small, earRight: smaller })).toMatch(/^The back fur wraps .* on the left ear and .* on the right ear, so each still has an inner ear\.$/)
+    // Matching ears, or no narrowing.
+    expect(earWrapNote({ params: small, earRight: null })).toMatch(/^On these ears /)
+    expect(earWrapNote({ params: { ...defaultParams(), earWrap: 10, earWrapTip: 20 }, earRight: null })).toBeNull()
   })
 
   it('scales with Scale to fit', () => {
