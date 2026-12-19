@@ -1,0 +1,3871 @@
+{
+ "mesh": {
+  "toony/base/tuft": {
+   "mesh": "0379b631fbef95da",
+   "outline": "532207f109bd9163",
+   "mask": "620c6219e61869a5"
+  },
+  "toony/base/fringe": {
+   "mesh": "59df6dff67306f4c",
+   "outline": "eaec612443ef90d2",
+   "mask": "8dae5c6144803d86"
+  },
+  "toony/base/mohawk": {
+   "mesh": "9942377e6d511b69",
+   "outline": "60aef9235d1bdeb1",
+   "mask": "07b3746591e270f3"
+  },
+  "toony/base/pompadour": {
+   "mesh": "6f00cc94f049a860",
+   "outline": "84be88a6748707b3",
+   "mask": "61aa2a41059ca3f0"
+  },
+  "toony/base/swept": {
+   "mesh": "3eb4ff70c6ad7c91",
+   "outline": "c1a3dc0bfb15cf7f",
+   "mask": "b912c85a813788e1"
+  },
+  "toony/bear/tuft": {
+   "mesh": "49ce63cfba80ca3d",
+   "outline": "823c1d9fa6c46e3e",
+   "mask": "3707df799a844f40"
+  },
+  "toony/bear/fringe": {
+   "mesh": "df16c377387a4fd5",
+   "outline": "2e3fa9fab6fdb255",
+   "mask": "a8d8c991c6b57404"
+  },
+  "toony/bear/mohawk": {
+   "mesh": "154a0b41b898a9de",
+   "outline": "08c29a46609a920e",
+   "mask": "0ec26c35136ef84d"
+  },
+  "toony/bear/pompadour": {
+   "mesh": "d1e234ba7e2ce3f3",
+   "outline": "d27df0c1ab0cf08c",
+   "mask": "ce20f8e9082b5121"
+  },
+  "toony/bear/swept": {
+   "mesh": "fca4d41ad0f9339b",
+   "outline": "e4af285771c63130",
+   "mask": "8fa403c95cbe6f34"
+  },
+  "toony/cat/tuft": {
+   "mesh": "47556a6b860c1ae9",
+   "outline": "91ae04166f39e20a",
+   "mask": "1e6e2415a64752c5"
+  },
+  "toony/cat/fringe": {
+   "mesh": "a51bb79f7e1286d8",
+   "outline": "f67b35ae7399efae",
+   "mask": "89a7f93d6f853188"
+  },
+  "toony/cat/mohawk": {
+   "mesh": "c19c0a5fe5668b03",
+   "outline": "de693e57e40894b4",
+   "mask": "67c6c0b54b6f091b"
+  },
+  "toony/cat/pompadour": {
+   "mesh": "1963dcb3250e2034",
+   "outline": "bf7b50057581a7be",
+   "mask": "5ab60fa930d97f9b"
+  },
+  "toony/cat/swept": {
+   "mesh": "a51490137cdabd8f",
+   "outline": "ce557a69b9936f73",
+   "mask": "044a4c60e3053962"
+  },
+  "toony/deer/tuft": {
+   "mesh": "140b47c79bb4ba8b",
+   "outline": "dea94a8c72526865",
+   "mask": "3d928489841ad416"
+  },
+  "toony/deer/fringe": {
+   "mesh": "59912e37e2648b4c",
+   "outline": "e40b2a4fd90bacf4",
+   "mask": "c7f40e3d7b1c56ab"
+  },
+  "toony/deer/mohawk": {
+   "mesh": "29dca69a1386b1fb",
+   "outline": "36d2689d249c6abc",
+   "mask": "61e553859ed9d8ff"
+  },
+  "toony/deer/pompadour": {
+   "mesh": "8527f58f27b68bf1",
+   "outline": "2518ab1caec14514",
+   "mask": "93701f0d60eb0de8"
+  },
+  "toony/deer/swept": {
+   "mesh": "1f7792169a978d23",
+   "outline": "56b6b1a4fbfadd06",
+   "mask": "53c4455c7c07d98d"
+  },
+  "toony/dragon/tuft": {
+   "mesh": "1ebd84e8a648c825",
+   "outline": "ae0d6468f989d6e5",
+   "mask": "8ea5d6ddc3ac6905"
+  },
+  "toony/dragon/fringe": {
+   "mesh": "6dce23822c322bdd",
+   "outline": "b7acac0998ff8621",
+   "mask": "5d136ccd0c7ff790"
+  },
+  "toony/dragon/mohawk": {
+   "mesh": "b67841d19b164d70",
+   "outline": "db0f283cadb03c25",
+   "mask": "fb8836a97931b947"
+  },
+  "toony/dragon/pompadour": {
+   "mesh": "6283998d37a454ff",
+   "outline": "6163b5df0c039f0b",
+   "mask": "190c89758c6ec5b8"
+  },
+  "toony/dragon/swept": {
+   "mesh": "d3feb8118a2e544c",
+   "outline": "7470d0b594d3b10c",
+   "mask": "adcb829d8fd6cd93"
+  },
+  "toony/ferret/tuft": {
+   "mesh": "37d75654892ab74c",
+   "outline": "b3e8636162513a20",
+   "mask": "077553e98700d3c1"
+  },
+  "toony/ferret/fringe": {
+   "mesh": "8f16d27530335853",
+   "outline": "d9eec5dc4f88b405",
+   "mask": "e5d2f62d55b8b4b1"
+  },
+  "toony/ferret/mohawk": {
+   "mesh": "b24c0572da6f7510",
+   "outline": "0e411bdd794d98f4",
+   "mask": "e36a62912b19c298"
+  },
+  "toony/ferret/pompadour": {
+   "mesh": "e733d98867bc1d69",
+   "outline": "81404be2c9a70d0b",
+   "mask": "bf0f700933494fb0"
+  },
+  "toony/ferret/swept": {
+   "mesh": "f346c97fd72c3038",
+   "outline": "5d7702ef191d6beb",
+   "mask": "ffbbdc4a1eecc87b"
+  },
+  "toony/fox/tuft": {
+   "mesh": "60be9381bb9e4d85",
+   "outline": "e5b85ee756a786bf",
+   "mask": "83d53955e0d08064"
+  },
+  "toony/fox/fringe": {
+   "mesh": "fe0fa365b1760d01",
+   "outline": "7eb21f00726464e8",
+   "mask": "ff7c4ff12bf3c6aa"
+  },
+  "toony/fox/mohawk": {
+   "mesh": "6baf0a41cfd7425b",
+   "outline": "904e43e8317fe31a",
+   "mask": "3a1bea050a07f90a"
+  },
+  "toony/fox/pompadour": {
+   "mesh": "3416f574828d6e7d",
+   "outline": "66e3605dfdf19079",
+   "mask": "b5d77fcd88542baa"
+  },
+  "toony/fox/swept": {
+   "mesh": "ec4995cd4499c60f",
+   "outline": "bcc220dab64843e6",
+   "mask": "f7142b103fc24520"
+  },
+  "toony/husky/tuft": {
+   "mesh": "8d4e86078bf4b985",
+   "outline": "6cefd7ba8f8120b1",
+   "mask": "620c6219e61869a5"
+  },
+  "toony/husky/fringe": {
+   "mesh": "6fdb019507b3b6bf",
+   "outline": "6c6605080a384d86",
+   "mask": "89a7f93d6f853188"
+  },
+  "toony/husky/mohawk": {
+   "mesh": "48d747881123927d",
+   "outline": "3c23cab3540b0331",
+   "mask": "6c90b8651b69c9ef"
+  },
+  "toony/husky/pompadour": {
+   "mesh": "042f786359198cf1",
+   "outline": "e842cdb21722bce2",
+   "mask": "fbb83e557c321507"
+  },
+  "toony/husky/swept": {
+   "mesh": "9be968832822bd38",
+   "outline": "5cb749e19b73ac58",
+   "mask": "a2d7d9dc030d8b0e"
+  },
+  "toony/otter/tuft": {
+   "mesh": "b8c36adaab541836",
+   "outline": "93bc106110b45c65",
+   "mask": "bd3e327d76d8e209"
+  },
+  "toony/otter/fringe": {
+   "mesh": "a12443116da14e82",
+   "outline": "6db81fa62c141a97",
+   "mask": "a8af89ad40338fd9"
+  },
+  "toony/otter/mohawk": {
+   "mesh": "beed6045e98e97a7",
+   "outline": "09950a1a2344c4bc",
+   "mask": "7e76480d92f04b55"
+  },
+  "toony/otter/pompadour": {
+   "mesh": "9512aca3721cdaa8",
+   "outline": "35e827fcc41d0763",
+   "mask": "595a050d4e9513d8"
+  },
+  "toony/otter/swept": {
+   "mesh": "d7ce71ce848a69ce",
+   "outline": "8d0a275e442aa407",
+   "mask": "fccbb2e9ae6f84cb"
+  },
+  "toony/rabbit/tuft": {
+   "mesh": "cf94432933eb9318",
+   "outline": "925260f67dcced65",
+   "mask": "bf7a1d919a2d5778"
+  },
+  "toony/rabbit/fringe": {
+   "mesh": "4da39c3ab03670a0",
+   "outline": "9676dda25c1c567a",
+   "mask": "9d8f302dc8b0afe6"
+  },
+  "toony/rabbit/mohawk": {
+   "mesh": "805bd6acbcb5c334",
+   "outline": "751a56577f4a283d",
+   "mask": "0e72ca25643405f3"
+  },
+  "toony/rabbit/pompadour": {
+   "mesh": "ece73fdcfb82b98b",
+   "outline": "fbf486a38a3a9423",
+   "mask": "291de765bcfc596d"
+  },
+  "toony/rabbit/swept": {
+   "mesh": "606c3cc17eae7bb0",
+   "outline": "aace04821e5aed54",
+   "mask": "d5beae6e0a796e8e"
+  },
+  "toony/raccoon/tuft": {
+   "mesh": "3ce04b140460c80e",
+   "outline": "7e1d280e9ef17825",
+   "mask": "077553e98700d3c1"
+  },
+  "toony/raccoon/fringe": {
+   "mesh": "65f5845c175689dd",
+   "outline": "450ae9e4f553427d",
+   "mask": "743bf4f9c5b88b8e"
+  },
+  "toony/raccoon/mohawk": {
+   "mesh": "4e0d6cbe8d9d2aca",
+   "outline": "d2acc56a53efcd95",
+   "mask": "e36a62912b19c298"
+  },
+  "toony/raccoon/pompadour": {
+   "mesh": "1e11f9ae70da10be",
+   "outline": "6171a210a04c31f1",
+   "mask": "dcaf25ad11a8c9a5"
+  },
+  "toony/raccoon/swept": {
+   "mesh": "6c7cd26f443e0178",
+   "outline": "83befba3f03cde73",
+   "mask": "c7e59a78d55d8a39"
+  },
+  "toony/wolf/tuft": {
+   "mesh": "c9274b03c310a7e4",
+   "outline": "6456b30cfc266952",
+   "mask": "4552571d05207d61"
+  },
+  "toony/wolf/fringe": {
+   "mesh": "d61db48b6796374e",
+   "outline": "b7d9b1f854ecc59f",
+   "mask": "153bd19dec66047e"
+  },
+  "toony/wolf/mohawk": {
+   "mesh": "2a7fa029c8e1d291",
+   "outline": "8330cae33d136eb0",
+   "mask": "b89dbcd1c849a547"
+  },
+  "toony/wolf/pompadour": {
+   "mesh": "503f613e06167380",
+   "outline": "a1440e9bfc388b2a",
+   "mask": "69215d6dfac03a68"
+  },
+  "toony/wolf/swept": {
+   "mesh": "253ac548c48e28f4",
+   "outline": "d1343b069762f7e5",
+   "mask": "07a9221c1eeb40ff"
+  },
+  "realistic/base/tuft": {
+   "mesh": "f00d338e5ea2f2db",
+   "outline": "ce8264104f06be37",
+   "mask": "e2e605756337e3fb"
+  },
+  "realistic/base/fringe": {
+   "mesh": "e8d095539e362b31",
+   "outline": "4c4504d6af94fdf0",
+   "mask": "3864a9516b81dd44"
+  },
+  "realistic/base/mohawk": {
+   "mesh": "fd5fa172af0bbc2a",
+   "outline": "627345b25b7b59e9",
+   "mask": "c6e28be5783e047d"
+  },
+  "realistic/base/pompadour": {
+   "mesh": "dfea8fb5737756cb",
+   "outline": "74fadfd7d105fd84",
+   "mask": "de6a000df2644f0d"
+  },
+  "realistic/base/swept": {
+   "mesh": "469216f5d42675a1",
+   "outline": "70cd2e1eb0af2af5",
+   "mask": "8445eb6608251221"
+  },
+  "realistic/bear/tuft": {
+   "mesh": "0c45d4e449a2656c",
+   "outline": "4e194d9f44017d78",
+   "mask": "f294b7f5ca4cd349"
+  },
+  "realistic/bear/fringe": {
+   "mesh": "0b1f597a424180a3",
+   "outline": "79be5974fba9a719",
+   "mask": "dd94fc3dc1e0d41d"
+  },
+  "realistic/bear/mohawk": {
+   "mesh": "f3a4ca883f26ad8a",
+   "outline": "3979ac2e71fa02c3",
+   "mask": "e83b7185e0bdef2b"
+  },
+  "realistic/bear/pompadour": {
+   "mesh": "09877ab2ef4303fe",
+   "outline": "54e1f8300ef2f4ba",
+   "mask": "72769b21231a6073"
+  },
+  "realistic/bear/swept": {
+   "mesh": "d0c79b1078b4cc3e",
+   "outline": "e682511bf752d17d",
+   "mask": "9db24a9e7b4009fe"
+  },
+  "realistic/cat/tuft": {
+   "mesh": "425a933f3519587c",
+   "outline": "886b90a078640f80",
+   "mask": "8f376055a94cd378"
+  },
+  "realistic/cat/fringe": {
+   "mesh": "f049f8db9b92ce78",
+   "outline": "643a51d782981762",
+   "mask": "3a6537313332e040"
+  },
+  "realistic/cat/mohawk": {
+   "mesh": "514de23df3825efe",
+   "outline": "1e344cb63dc895ea",
+   "mask": "5bea3ad14b4d0100"
+  },
+  "realistic/cat/pompadour": {
+   "mesh": "0668e54b9655b58e",
+   "outline": "1e9b7821b99783c0",
+   "mask": "fd208219ae3a12df"
+  },
+  "realistic/cat/swept": {
+   "mesh": "a6f88688883c4eed",
+   "outline": "4f3c99d65cf54017",
+   "mask": "ebb37e371c9319b3"
+  },
+  "realistic/deer/tuft": {
+   "mesh": "10f35972c2bd9b5e",
+   "outline": "5928e8953254dd4d",
+   "mask": "a7d1310dbf58fb1e"
+  },
+  "realistic/deer/fringe": {
+   "mesh": "2ba9404168c4f5c3",
+   "outline": "ce8f3c9c2ef884ca",
+   "mask": "38635d0547408253"
+  },
+  "realistic/deer/mohawk": {
+   "mesh": "6101a9ac68da1492",
+   "outline": "7122822bb608c382",
+   "mask": "9bb25ce5fb9042f6"
+  },
+  "realistic/deer/pompadour": {
+   "mesh": "d62e5c7d7d31408e",
+   "outline": "8d81600ac993f165",
+   "mask": "bf6ebd5d3c010ae5"
+  },
+  "realistic/deer/swept": {
+   "mesh": "c711d0c5fb2dbcd5",
+   "outline": "406822084bf1b044",
+   "mask": "7de4a229fdb29c16"
+  },
+  "realistic/dragon/tuft": {
+   "mesh": "e1eed8035e330db3",
+   "outline": "46f8dfb02c71c3ad",
+   "mask": "c586e2c566c4093c"
+  },
+  "realistic/dragon/fringe": {
+   "mesh": "07f5166cf5b1c830",
+   "outline": "b09704d8741fa8ac",
+   "mask": "784d3fed74f337fc"
+  },
+  "realistic/dragon/mohawk": {
+   "mesh": "c51ddbab0eca6ab9",
+   "outline": "49865c97a8640734",
+   "mask": "68db5aa11154462d"
+  },
+  "realistic/dragon/pompadour": {
+   "mesh": "26d7677ce2faaa55",
+   "outline": "cec5498727b3bb02",
+   "mask": "db5c7ff50eefcda4"
+  },
+  "realistic/dragon/swept": {
+   "mesh": "84f14104eea7ff2e",
+   "outline": "90c811c51e7d03e8",
+   "mask": "806a276317e87cb2"
+  },
+  "realistic/ferret/tuft": {
+   "mesh": "c9a67c15fea57900",
+   "outline": "057337b369309d80",
+   "mask": "1e6e2415a64752c5"
+  },
+  "realistic/ferret/fringe": {
+   "mesh": "e35b1b48296efed1",
+   "outline": "a1f5e9a1d1548033",
+   "mask": "811af0a597c4df1b"
+  },
+  "realistic/ferret/mohawk": {
+   "mesh": "9240ae0fb3c5dfb1",
+   "outline": "4b563733a634fe49",
+   "mask": "e36a62912b19c298"
+  },
+  "realistic/ferret/pompadour": {
+   "mesh": "ea63498b3d9c63cd",
+   "outline": "57b6e2511707c23c",
+   "mask": "982365555f1b117d"
+  },
+  "realistic/ferret/swept": {
+   "mesh": "a99265a55674ff02",
+   "outline": "d723883d03fab08a",
+   "mask": "dac231bcb09ef791"
+  },
+  "realistic/fox/tuft": {
+   "mesh": "f8eb8d0c7a948acf",
+   "outline": "2a428b6c7178a93e",
+   "mask": "e2e605756337e3fb"
+  },
+  "realistic/fox/fringe": {
+   "mesh": "65cb3cb75e820511",
+   "outline": "ba3f97dd80b05cae",
+   "mask": "683f77f5fdeec5fd"
+  },
+  "realistic/fox/mohawk": {
+   "mesh": "9596a69c8bb90b7d",
+   "outline": "20fc9b7278097979",
+   "mask": "8a2429a1b6df7622"
+  },
+  "realistic/fox/pompadour": {
+   "mesh": "5db63c408f78675b",
+   "outline": "2355117db2198292",
+   "mask": "0d11542539afde00"
+  },
+  "realistic/fox/swept": {
+   "mesh": "330708215218bd32",
+   "outline": "f5eedfaa5f5346e2",
+   "mask": "7b00d408861433a2"
+  },
+  "realistic/husky/tuft": {
+   "mesh": "bde6ea28cf35b26a",
+   "outline": "f461276d214f13e9",
+   "mask": "e2e605756337e3fb"
+  },
+  "realistic/husky/fringe": {
+   "mesh": "4a5a795830fb7347",
+   "outline": "68d3d52a0b9984c6",
+   "mask": "cc2ae7bd06cfdd34"
+  },
+  "realistic/husky/mohawk": {
+   "mesh": "6afac3b483308ba6",
+   "outline": "106bf3dace5075e3",
+   "mask": "724ef6e9654fe818"
+  },
+  "realistic/husky/pompadour": {
+   "mesh": "d09f0be04b7582d7",
+   "outline": "316aaa25dc0c300b",
+   "mask": "0d279b55f53972b4"
+  },
+  "realistic/husky/swept": {
+   "mesh": "61cd4e9bbf80dd25",
+   "outline": "af7217fd3f8e5782",
+   "mask": "ab43902e9e8dff27"
+  },
+  "realistic/otter/tuft": {
+   "mesh": "a9cc00b86dce858d",
+   "outline": "752fe5a4fa38f859",
+   "mask": "a80f342506d3c8ce"
+  },
+  "realistic/otter/fringe": {
+   "mesh": "9cfd8d259b123675",
+   "outline": "4b4aab07169f1583",
+   "mask": "066da20d1341ad4e"
+  },
+  "realistic/otter/mohawk": {
+   "mesh": "f0c450986be7c522",
+   "outline": "f8f9233adb9e0b14",
+   "mask": "3686f2e11d4ff476"
+  },
+  "realistic/otter/pompadour": {
+   "mesh": "a3fd4851d83487b9",
+   "outline": "0d99080b582af23b",
+   "mask": "a8f1a169473d8215"
+  },
+  "realistic/otter/swept": {
+   "mesh": "6963c41be789d50f",
+   "outline": "b05f7ea3fa28a8ba",
+   "mask": "2a9274276ae843bd"
+  },
+  "realistic/rabbit/tuft": {
+   "mesh": "4fc117eccbe53a62",
+   "outline": "4470be08ffa347dc",
+   "mask": "1ea18f891d152926"
+  },
+  "realistic/rabbit/fringe": {
+   "mesh": "97f22da9ee3270a5",
+   "outline": "625a52c16f7c1dfe",
+   "mask": "c2710ef1f6329b88"
+  },
+  "realistic/rabbit/mohawk": {
+   "mesh": "9dcfd24efbe4d985",
+   "outline": "94b274bc76471de8",
+   "mask": "ff92557192ec9ec0"
+  },
+  "realistic/rabbit/pompadour": {
+   "mesh": "5a19666bb55380db",
+   "outline": "af401f0d7d18de88",
+   "mask": "cf8b2e5551e9a661"
+  },
+  "realistic/rabbit/swept": {
+   "mesh": "1c85ed9fdc02ad4f",
+   "outline": "5664d34d6a58197b",
+   "mask": "58334644b4d2a1ec"
+  },
+  "realistic/raccoon/tuft": {
+   "mesh": "321ac53206a775b7",
+   "outline": "185aa118cc61deb9",
+   "mask": "ef90ca995048dc7a"
+  },
+  "realistic/raccoon/fringe": {
+   "mesh": "0f7a20718fa8829d",
+   "outline": "b642692ec0290145",
+   "mask": "b6aebd99ab4eba85"
+  },
+  "realistic/raccoon/mohawk": {
+   "mesh": "3c6aa73a54423308",
+   "outline": "118397106db9fda7",
+   "mask": "9bb25ce5fb9042f6"
+  },
+  "realistic/raccoon/pompadour": {
+   "mesh": "64e5f8875ae93b5e",
+   "outline": "4707244eb35a57e2",
+   "mask": "9d30dbf1b788f3ef"
+  },
+  "realistic/raccoon/swept": {
+   "mesh": "c373218db15a4077",
+   "outline": "26e80f3b2971a152",
+   "mask": "ad251d94cab4d506"
+  },
+  "realistic/wolf/tuft": {
+   "mesh": "aef27c7e1488f785",
+   "outline": "7c4923d7546472ad",
+   "mask": "b54b90111ec0fb44"
+  },
+  "realistic/wolf/fringe": {
+   "mesh": "84fcd5ea515d0bbd",
+   "outline": "21a919dfb9a25d88",
+   "mask": "b19fcaf52af365a6"
+  },
+  "realistic/wolf/mohawk": {
+   "mesh": "e5148a18693496bc",
+   "outline": "7116222a5b0686ca",
+   "mask": "637458bd0e18e61c"
+  },
+  "realistic/wolf/pompadour": {
+   "mesh": "3612f37666e96fcf",
+   "outline": "6ebd0c7886ccf26e",
+   "mask": "f0752e65c325b6d6"
+  },
+  "realistic/wolf/swept": {
+   "mesh": "e723389ef87cc690",
+   "outline": "916cc0d910de358f",
+   "mask": "4971fa4a33ad5feb"
+  }
+ },
+ "pattern": {
+  "toony/fox/tuft": {
+   "saved": "643450e00207d09e",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "7c721a0a0008dce0",
+     "shape": "1f36d2222ea092db"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "784e10a85b97f1ee",
+     "shape": "dc6a814d06059433"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "7816d18c3698ff4d",
+     "shape": "2e0fc36f30250d8d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#1",
+     "piece": "9baa60b1990c6f6a",
+     "shape": "27dd5acebddd371e"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@5#0",
+     "piece": "c6a07587022cb96b",
+     "shape": "f94e2506c126deaa"
+    },
+    {
+     "id": "fur:cheek-L@6#0",
+     "piece": "e30559b5d7c4244b",
+     "shape": "0f103bc1e4a79567"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@7#0",
+     "piece": "467ea96b230e9c05",
+     "shape": "6f0c3a97ea1bb0c1"
+    },
+    {
+     "id": "fur:back-L@8#0",
+     "piece": "c880f495a16d02d8",
+     "shape": "200fc654b4976166"
+    },
+    {
+     "id": "fur:topStrip-C@9#0",
+     "piece": "38356aad72b094a2",
+     "shape": "c3eeb5fb755cdcb6"
+    },
+    {
+     "id": "fur:brow-L@14#0",
+     "piece": "00a3a48359ef714f",
+     "shape": "573dd9c58b352e42"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "aa3b1dda0ab877b7",
+     "shape": "0c508b13aff656f6"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "16e0611c88d03990",
+     "shape": "3ac1893bef3b9e79"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "62007ff173373945",
+     "shape": "b92c3166bc728ba1"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "d4f0a6e7355d4642",
+     "shape": "5c4194d6dd829a32"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b8cbde244aa1d825",
+     "shape": "dcf8986c15b8678e"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "816e4e926585b80e",
+     "shape": "077441b898d55cfe"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "59cd9f63d8f7b956",
+     "shape": "4b63509acaf0172b"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "fb31063d9c044b8a",
+     "shape": "1355978a453e83bb"
+    },
+    {
+     "id": "fur:earOuterTip",
+     "piece": "a2ced7f79e28e48d",
+     "shape": "791f7759bfce51a9"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "c477e6effd6f272c",
+     "shape": "66d2ba870a575f7b"
+    },
+    {
+     "id": "fur:earFrontTip",
+     "piece": "ca40a2a2ea12f8fc",
+     "shape": "76ba8ec75f337c1e"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "3e46f00385befd40",
+     "shape": "4134d671819db689"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "893b9fe141dcae68",
+     "shape": "9a0629beb5f29399"
+    },
+    {
+     "id": "template:eye",
+     "piece": "cac1d98ea8944e35",
+     "shape": "480b168b47c641ca"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "6de1297794987080",
+     "shape": "564fa861b090a73b"
+    }
+   ],
+   "warnings": [
+    "Cheek (foam) needs up to 21% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6240fc2aacedf58",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "99f0a5d7ce651ffa",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "ec83140f39e1e7bb",
+     "parts": "foam:jaw-L@4#0,foam:muzzleSide-L@2#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "c0762b7a458da36c",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "4c1de11757b4a965",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@5#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "e32ef77f7d48dc83",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c66b65a4870a23d",
+     "parts": "fur:muzzleTop-C@2#0,fur:cheek-L-<id0>@7#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "484044cb3727aefc",
+     "parts": "fur:cheek-L@6#0,fur:back-L@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "847d784a9f733896",
+     "parts": "fur:topStrip-C@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "39fbe74cb1f87fe0",
+     "parts": "fur:brow-L@14#0,fur:muzzleSide-L-<id0>@4#1"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "de017179418b3589",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,fur:earOuterTip,fur:earFrontTip,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/fox/fringe": {
+   "saved": "006331a90d78c0ce",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "7c721a0a0008dce0",
+     "shape": "1f36d2222ea092db"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "784e10a85b97f1ee",
+     "shape": "dc6a814d06059433"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "7816d18c3698ff4d",
+     "shape": "2e0fc36f30250d8d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#1",
+     "piece": "9baa60b1990c6f6a",
+     "shape": "27dd5acebddd371e"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@5#0",
+     "piece": "c6a07587022cb96b",
+     "shape": "f94e2506c126deaa"
+    },
+    {
+     "id": "fur:cheek-L@6#0",
+     "piece": "e30559b5d7c4244b",
+     "shape": "0f103bc1e4a79567"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@7#0",
+     "piece": "467ea96b230e9c05",
+     "shape": "6f0c3a97ea1bb0c1"
+    },
+    {
+     "id": "fur:back-L@8#0",
+     "piece": "c880f495a16d02d8",
+     "shape": "200fc654b4976166"
+    },
+    {
+     "id": "fur:topStrip-C@9#0",
+     "piece": "f07af19fde486472",
+     "shape": "c3eeb5fb755cdcb6"
+    },
+    {
+     "id": "fur:brow-L@14#0",
+     "piece": "8c8989c19618dcfd",
+     "shape": "573dd9c58b352e42"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "aa3b1dda0ab877b7",
+     "shape": "0c508b13aff656f6"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "16e0611c88d03990",
+     "shape": "3ac1893bef3b9e79"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "62007ff173373945",
+     "shape": "b92c3166bc728ba1"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "d4f0a6e7355d4642",
+     "shape": "5c4194d6dd829a32"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b8cbde244aa1d825",
+     "shape": "dcf8986c15b8678e"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "816e4e926585b80e",
+     "shape": "077441b898d55cfe"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "59cd9f63d8f7b956",
+     "shape": "4b63509acaf0172b"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "fb31063d9c044b8a",
+     "shape": "1355978a453e83bb"
+    },
+    {
+     "id": "fur:earOuterTip",
+     "piece": "a2ced7f79e28e48d",
+     "shape": "791f7759bfce51a9"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "c477e6effd6f272c",
+     "shape": "66d2ba870a575f7b"
+    },
+    {
+     "id": "fur:earFrontTip",
+     "piece": "ca40a2a2ea12f8fc",
+     "shape": "76ba8ec75f337c1e"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "3e46f00385befd40",
+     "shape": "4134d671819db689"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "94fd7aafc0b22fb5",
+     "shape": "0d07566f408d6f0e"
+    },
+    {
+     "id": "template:eye",
+     "piece": "cac1d98ea8944e35",
+     "shape": "480b168b47c641ca"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "6de1297794987080",
+     "shape": "564fa861b090a73b"
+    }
+   ],
+   "warnings": [
+    "Cheek (foam) needs up to 21% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6240fc2aacedf58",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "99f0a5d7ce651ffa",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "ec83140f39e1e7bb",
+     "parts": "foam:jaw-L@4#0,foam:muzzleSide-L@2#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "c0762b7a458da36c",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "4c1de11757b4a965",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@5#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "e32ef77f7d48dc83",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c66b65a4870a23d",
+     "parts": "fur:muzzleTop-C@2#0,fur:cheek-L-<id0>@7#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "484044cb3727aefc",
+     "parts": "fur:cheek-L@6#0,fur:back-L@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "847d784a9f733896",
+     "parts": "fur:topStrip-C@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "39fbe74cb1f87fe0",
+     "parts": "fur:brow-L@14#0,fur:muzzleSide-L-<id0>@4#1"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "de017179418b3589",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,fur:earOuterTip,fur:earFrontTip,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/fox/mohawk": {
+   "saved": "3904843261dad2f1",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "7c721a0a0008dce0",
+     "shape": "1f36d2222ea092db"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "784e10a85b97f1ee",
+     "shape": "dc6a814d06059433"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "7816d18c3698ff4d",
+     "shape": "2e0fc36f30250d8d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#1",
+     "piece": "9baa60b1990c6f6a",
+     "shape": "27dd5acebddd371e"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@5#0",
+     "piece": "c6a07587022cb96b",
+     "shape": "f94e2506c126deaa"
+    },
+    {
+     "id": "fur:cheek-L@6#0",
+     "piece": "e30559b5d7c4244b",
+     "shape": "0f103bc1e4a79567"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@7#0",
+     "piece": "467ea96b230e9c05",
+     "shape": "6f0c3a97ea1bb0c1"
+    },
+    {
+     "id": "fur:back-L@8#0",
+     "piece": "c880f495a16d02d8",
+     "shape": "200fc654b4976166"
+    },
+    {
+     "id": "fur:topStrip-C@9#0",
+     "piece": "006b288a5368a7ec",
+     "shape": "c3eeb5fb755cdcb6"
+    },
+    {
+     "id": "fur:brow-L@14#0",
+     "piece": "00a3a48359ef714f",
+     "shape": "573dd9c58b352e42"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "aa3b1dda0ab877b7",
+     "shape": "0c508b13aff656f6"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "16e0611c88d03990",
+     "shape": "3ac1893bef3b9e79"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "62007ff173373945",
+     "shape": "b92c3166bc728ba1"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "d4f0a6e7355d4642",
+     "shape": "5c4194d6dd829a32"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b8cbde244aa1d825",
+     "shape": "dcf8986c15b8678e"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "816e4e926585b80e",
+     "shape": "077441b898d55cfe"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "59cd9f63d8f7b956",
+     "shape": "4b63509acaf0172b"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "fb31063d9c044b8a",
+     "shape": "1355978a453e83bb"
+    },
+    {
+     "id": "fur:earOuterTip",
+     "piece": "a2ced7f79e28e48d",
+     "shape": "791f7759bfce51a9"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "c477e6effd6f272c",
+     "shape": "66d2ba870a575f7b"
+    },
+    {
+     "id": "fur:earFrontTip",
+     "piece": "ca40a2a2ea12f8fc",
+     "shape": "76ba8ec75f337c1e"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "3e46f00385befd40",
+     "shape": "4134d671819db689"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "86a4128031173533",
+     "shape": "eedceaaa40adf623"
+    },
+    {
+     "id": "template:eye",
+     "piece": "cac1d98ea8944e35",
+     "shape": "480b168b47c641ca"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "6de1297794987080",
+     "shape": "564fa861b090a73b"
+    }
+   ],
+   "warnings": [
+    "Cheek (foam) needs up to 21% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6240fc2aacedf58",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "99f0a5d7ce651ffa",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "ec83140f39e1e7bb",
+     "parts": "foam:jaw-L@4#0,foam:muzzleSide-L@2#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "c0762b7a458da36c",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "4c1de11757b4a965",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@5#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "e32ef77f7d48dc83",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c66b65a4870a23d",
+     "parts": "fur:muzzleTop-C@2#0,fur:cheek-L-<id0>@7#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "484044cb3727aefc",
+     "parts": "fur:cheek-L@6#0,fur:back-L@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "847d784a9f733896",
+     "parts": "fur:topStrip-C@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "39fbe74cb1f87fe0",
+     "parts": "fur:brow-L@14#0,fur:muzzleSide-L-<id0>@4#1"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "de017179418b3589",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,fur:earOuterTip,fur:earFrontTip,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/fox/pompadour": {
+   "saved": "d241ed947574699e",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "7c721a0a0008dce0",
+     "shape": "1f36d2222ea092db"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "784e10a85b97f1ee",
+     "shape": "dc6a814d06059433"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "7816d18c3698ff4d",
+     "shape": "2e0fc36f30250d8d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#1",
+     "piece": "9baa60b1990c6f6a",
+     "shape": "27dd5acebddd371e"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@5#0",
+     "piece": "c6a07587022cb96b",
+     "shape": "f94e2506c126deaa"
+    },
+    {
+     "id": "fur:cheek-L@6#0",
+     "piece": "e30559b5d7c4244b",
+     "shape": "0f103bc1e4a79567"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@7#0",
+     "piece": "467ea96b230e9c05",
+     "shape": "6f0c3a97ea1bb0c1"
+    },
+    {
+     "id": "fur:back-L@8#0",
+     "piece": "c880f495a16d02d8",
+     "shape": "200fc654b4976166"
+    },
+    {
+     "id": "fur:topStrip-C@9#0",
+     "piece": "a9af04a00ec72722",
+     "shape": "c3eeb5fb755cdcb6"
+    },
+    {
+     "id": "fur:brow-L@14#0",
+     "piece": "00a3a48359ef714f",
+     "shape": "573dd9c58b352e42"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "aa3b1dda0ab877b7",
+     "shape": "0c508b13aff656f6"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "16e0611c88d03990",
+     "shape": "3ac1893bef3b9e79"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "62007ff173373945",
+     "shape": "b92c3166bc728ba1"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "d4f0a6e7355d4642",
+     "shape": "5c4194d6dd829a32"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b8cbde244aa1d825",
+     "shape": "dcf8986c15b8678e"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "816e4e926585b80e",
+     "shape": "077441b898d55cfe"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "59cd9f63d8f7b956",
+     "shape": "4b63509acaf0172b"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "fb31063d9c044b8a",
+     "shape": "1355978a453e83bb"
+    },
+    {
+     "id": "fur:earOuterTip",
+     "piece": "a2ced7f79e28e48d",
+     "shape": "791f7759bfce51a9"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "c477e6effd6f272c",
+     "shape": "66d2ba870a575f7b"
+    },
+    {
+     "id": "fur:earFrontTip",
+     "piece": "ca40a2a2ea12f8fc",
+     "shape": "76ba8ec75f337c1e"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "3e46f00385befd40",
+     "shape": "4134d671819db689"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "f9e5cb88051415c5",
+     "shape": "3f1c48709b1eca9a"
+    },
+    {
+     "id": "template:eye",
+     "piece": "cac1d98ea8944e35",
+     "shape": "480b168b47c641ca"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "6de1297794987080",
+     "shape": "564fa861b090a73b"
+    }
+   ],
+   "warnings": [
+    "Cheek (foam) needs up to 21% stretch to fit; consider adding a dart or a marking seam.",
+    "Hair (Pompadour) (fur) needs up to 37% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6240fc2aacedf58",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "99f0a5d7ce651ffa",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "ec83140f39e1e7bb",
+     "parts": "foam:jaw-L@4#0,foam:muzzleSide-L@2#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "c0762b7a458da36c",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "4c1de11757b4a965",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@5#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "e32ef77f7d48dc83",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c66b65a4870a23d",
+     "parts": "fur:muzzleTop-C@2#0,fur:cheek-L-<id0>@7#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "484044cb3727aefc",
+     "parts": "fur:cheek-L@6#0,fur:back-L@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "847d784a9f733896",
+     "parts": "fur:topStrip-C@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "39fbe74cb1f87fe0",
+     "parts": "fur:brow-L@14#0,fur:muzzleSide-L-<id0>@4#1"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "de017179418b3589",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,fur:earOuterTip,fur:earFrontTip,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/fox/swept": {
+   "saved": "aa4d7f6a79acc930",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "7c721a0a0008dce0",
+     "shape": "1f36d2222ea092db"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "784e10a85b97f1ee",
+     "shape": "dc6a814d06059433"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "7816d18c3698ff4d",
+     "shape": "2e0fc36f30250d8d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#1",
+     "piece": "9baa60b1990c6f6a",
+     "shape": "27dd5acebddd371e"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@5#0",
+     "piece": "c6a07587022cb96b",
+     "shape": "f94e2506c126deaa"
+    },
+    {
+     "id": "fur:cheek-L@6#0",
+     "piece": "e30559b5d7c4244b",
+     "shape": "0f103bc1e4a79567"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@7#0",
+     "piece": "467ea96b230e9c05",
+     "shape": "6f0c3a97ea1bb0c1"
+    },
+    {
+     "id": "fur:back-L@8#0",
+     "piece": "c880f495a16d02d8",
+     "shape": "200fc654b4976166"
+    },
+    {
+     "id": "fur:topStrip-C@9#0",
+     "piece": "77fa796dc3d979fa",
+     "shape": "c3eeb5fb755cdcb6"
+    },
+    {
+     "id": "fur:brow-L@14#0",
+     "piece": "1849d046e264deab",
+     "shape": "573dd9c58b352e42"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "aa3b1dda0ab877b7",
+     "shape": "0c508b13aff656f6"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "16e0611c88d03990",
+     "shape": "3ac1893bef3b9e79"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "62007ff173373945",
+     "shape": "b92c3166bc728ba1"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "d4f0a6e7355d4642",
+     "shape": "5c4194d6dd829a32"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b8cbde244aa1d825",
+     "shape": "dcf8986c15b8678e"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "816e4e926585b80e",
+     "shape": "077441b898d55cfe"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "59cd9f63d8f7b956",
+     "shape": "4b63509acaf0172b"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "fb31063d9c044b8a",
+     "shape": "1355978a453e83bb"
+    },
+    {
+     "id": "fur:earOuterTip",
+     "piece": "a2ced7f79e28e48d",
+     "shape": "791f7759bfce51a9"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "c477e6effd6f272c",
+     "shape": "66d2ba870a575f7b"
+    },
+    {
+     "id": "fur:earFrontTip",
+     "piece": "ca40a2a2ea12f8fc",
+     "shape": "76ba8ec75f337c1e"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "3e46f00385befd40",
+     "shape": "4134d671819db689"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "60d04c9696b2e5ea",
+     "shape": "9a5fe89035e3cfb4"
+    },
+    {
+     "id": "template:eye",
+     "piece": "cac1d98ea8944e35",
+     "shape": "480b168b47c641ca"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "6de1297794987080",
+     "shape": "564fa861b090a73b"
+    }
+   ],
+   "warnings": [
+    "Cheek (foam) needs up to 21% stretch to fit; consider adding a dart or a marking seam.",
+    "Hair (Swept) (fur) needs up to 31% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6240fc2aacedf58",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "99f0a5d7ce651ffa",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "ec83140f39e1e7bb",
+     "parts": "foam:jaw-L@4#0,foam:muzzleSide-L@2#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "c0762b7a458da36c",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "4c1de11757b4a965",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@5#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "e32ef77f7d48dc83",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c66b65a4870a23d",
+     "parts": "fur:muzzleTop-C@2#0,fur:cheek-L-<id0>@7#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "484044cb3727aefc",
+     "parts": "fur:cheek-L@6#0,fur:back-L@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "847d784a9f733896",
+     "parts": "fur:topStrip-C@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "39fbe74cb1f87fe0",
+     "parts": "fur:brow-L@14#0,fur:muzzleSide-L-<id0>@4#1"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "de017179418b3589",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,fur:earOuterTip,fur:earFrontTip,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/husky/tuft": {
+   "saved": "1f3e896105c7225b",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "0099ecff3d19bb2e",
+     "shape": "016d3e8b227ddbb5"
+    },
+    {
+     "id": "fur:muzzleTop-C@2#1",
+     "piece": "719fc428b0d93405",
+     "shape": "79bc3a2d4967afc9"
+    },
+    {
+     "id": "fur:muzzleTop-C-<id1>@3#0",
+     "piece": "c8c4aa401c683e4a",
+     "shape": "c936539843d577b7"
+    },
+    {
+     "id": "fur:muzzleSide-L@4#0",
+     "piece": "15337ce870fd3d02",
+     "shape": "1f82efe374b36a49"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@5#0",
+     "piece": "dbe49f0577153464",
+     "shape": "3f47a3bd0baea132"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "834b09521c47a7a3",
+     "shape": "45ad3a0ba03153e0"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "0a79768a2187be3b",
+     "shape": "8c05256e83267515"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "640d3958938a4a1d",
+     "shape": "9675da055ecc37ab"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "f843a510f5283bc8",
+     "shape": "222ac73d19ee1f91"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "0dc77f549ec1b1a8",
+     "shape": "5b00f56b2411294b"
+    },
+    {
+     "id": "fur:topStrip-C-<id1>@11#0",
+     "piece": "ad629656187eab22",
+     "shape": "ca3a9f557f548aac"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "c4c7314799de5ae5",
+     "shape": "8a7d64fc73f66aea"
+    },
+    {
+     "id": "fur:brow-L-<id2>@17#0",
+     "piece": "8efcad924b0452bb",
+     "shape": "6ecc1988a3abfd55"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "509462aa763d68ec",
+     "shape": "75241273c481b428"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "5817afb1a2c55d85",
+     "shape": "359709ff920b5e10"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "64dfe45bd5036bc7",
+     "shape": "d21b1a1118ca7b68"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1fe34d7fd78eee2a",
+     "shape": "14bc730a9efabe81"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "44810680ac0e150b",
+     "shape": "7c2cebdac01188bd"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "bfa16518c0f9f0a5",
+     "shape": "67f9337f13e918e6"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "947fd950b8fc6574",
+     "shape": "32603d7ba80ceda7"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "6c8f897acc27be79",
+     "shape": "2d8f18b8d28a977e"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "f1b0ca22464bae7e",
+     "shape": "60d6fea49710c01d"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "ff18590cdd2b3c26",
+     "shape": "a5dea3157124bbdd"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "9a19a7bcb740349f",
+     "shape": "c3c0bb86b394132b"
+    },
+    {
+     "id": "template:eye",
+     "piece": "fd33fcf2fa3743a8",
+     "shape": "f89fee467c0147b8"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "ff04dabc72d84e1e",
+     "shape": "239a37f90b00d1d7"
+    }
+   ],
+   "warnings": [],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "cd91b2bc5c9f6949",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6300eaa5bbe60b4",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6effa9ba6c21f3f",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "d422202c4d5403c4",
+     "parts": "fur:muzzleTop-C-<id1>@3#0,fur:muzzleTop-C@2#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c56320f20a5f9ee",
+     "parts": "fur:muzzleSide-L@4#0,fur:muzzleTop-C@2#1"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "b1a13973f77a70a5",
+     "parts": "fur:muzzleSide-L-<id0>@5#0,fur:jaw-L-<id0>@6#0,fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d1eb2c4cee4cac3c",
+     "parts": "fur:cheek-L@7#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "352f0f0cbcf64fe0",
+     "parts": "fur:topStrip-C@10#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "219e21baaaa78743",
+     "parts": "fur:topStrip-C-<id1>@11#0,fur:brow-L-<id2>@17#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "356118b79c49b204",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/husky/fringe": {
+   "saved": "3f5d6c6ea151afb8",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "0099ecff3d19bb2e",
+     "shape": "016d3e8b227ddbb5"
+    },
+    {
+     "id": "fur:muzzleTop-C@2#1",
+     "piece": "719fc428b0d93405",
+     "shape": "79bc3a2d4967afc9"
+    },
+    {
+     "id": "fur:muzzleTop-C-<id1>@3#0",
+     "piece": "c8c4aa401c683e4a",
+     "shape": "c936539843d577b7"
+    },
+    {
+     "id": "fur:muzzleSide-L@4#0",
+     "piece": "15337ce870fd3d02",
+     "shape": "1f82efe374b36a49"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@5#0",
+     "piece": "dbe49f0577153464",
+     "shape": "3f47a3bd0baea132"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "834b09521c47a7a3",
+     "shape": "45ad3a0ba03153e0"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "0a79768a2187be3b",
+     "shape": "8c05256e83267515"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "640d3958938a4a1d",
+     "shape": "9675da055ecc37ab"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "f843a510f5283bc8",
+     "shape": "222ac73d19ee1f91"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "7a2e7854d0ac9450",
+     "shape": "5b00f56b2411294b"
+    },
+    {
+     "id": "fur:topStrip-C-<id1>@11#0",
+     "piece": "7b7aa2707d104f8d",
+     "shape": "ca3a9f557f548aac"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "b23198b410103979",
+     "shape": "8a7d64fc73f66aea"
+    },
+    {
+     "id": "fur:brow-L-<id2>@17#0",
+     "piece": "8efcad924b0452bb",
+     "shape": "6ecc1988a3abfd55"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "509462aa763d68ec",
+     "shape": "75241273c481b428"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "5817afb1a2c55d85",
+     "shape": "359709ff920b5e10"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "64dfe45bd5036bc7",
+     "shape": "d21b1a1118ca7b68"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1fe34d7fd78eee2a",
+     "shape": "14bc730a9efabe81"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "44810680ac0e150b",
+     "shape": "7c2cebdac01188bd"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "bfa16518c0f9f0a5",
+     "shape": "67f9337f13e918e6"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "947fd950b8fc6574",
+     "shape": "32603d7ba80ceda7"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "6c8f897acc27be79",
+     "shape": "2d8f18b8d28a977e"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "f1b0ca22464bae7e",
+     "shape": "60d6fea49710c01d"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "ff18590cdd2b3c26",
+     "shape": "a5dea3157124bbdd"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "23acb490f4f5b8fc",
+     "shape": "5212848c6e7a59eb"
+    },
+    {
+     "id": "template:eye",
+     "piece": "fd33fcf2fa3743a8",
+     "shape": "f89fee467c0147b8"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "ff04dabc72d84e1e",
+     "shape": "239a37f90b00d1d7"
+    }
+   ],
+   "warnings": [],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "cd91b2bc5c9f6949",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6300eaa5bbe60b4",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6effa9ba6c21f3f",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "d422202c4d5403c4",
+     "parts": "fur:muzzleTop-C-<id1>@3#0,fur:muzzleTop-C@2#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c56320f20a5f9ee",
+     "parts": "fur:muzzleSide-L@4#0,fur:muzzleTop-C@2#1"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "b1a13973f77a70a5",
+     "parts": "fur:muzzleSide-L-<id0>@5#0,fur:jaw-L-<id0>@6#0,fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d1eb2c4cee4cac3c",
+     "parts": "fur:cheek-L@7#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "352f0f0cbcf64fe0",
+     "parts": "fur:topStrip-C@10#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "219e21baaaa78743",
+     "parts": "fur:topStrip-C-<id1>@11#0,fur:brow-L-<id2>@17#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "356118b79c49b204",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/husky/mohawk": {
+   "saved": "f145eb1f1a2c4877",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "0099ecff3d19bb2e",
+     "shape": "016d3e8b227ddbb5"
+    },
+    {
+     "id": "fur:muzzleTop-C@2#1",
+     "piece": "719fc428b0d93405",
+     "shape": "79bc3a2d4967afc9"
+    },
+    {
+     "id": "fur:muzzleTop-C-<id1>@3#0",
+     "piece": "c8c4aa401c683e4a",
+     "shape": "c936539843d577b7"
+    },
+    {
+     "id": "fur:muzzleSide-L@4#0",
+     "piece": "15337ce870fd3d02",
+     "shape": "1f82efe374b36a49"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@5#0",
+     "piece": "dbe49f0577153464",
+     "shape": "3f47a3bd0baea132"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "834b09521c47a7a3",
+     "shape": "45ad3a0ba03153e0"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "0a79768a2187be3b",
+     "shape": "8c05256e83267515"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "640d3958938a4a1d",
+     "shape": "9675da055ecc37ab"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "f843a510f5283bc8",
+     "shape": "222ac73d19ee1f91"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "9c89525e7cfeb5d4",
+     "shape": "5b00f56b2411294b"
+    },
+    {
+     "id": "fur:topStrip-C-<id1>@11#0",
+     "piece": "eab461e6fc5e562b",
+     "shape": "ca3a9f557f548aac"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "c4c7314799de5ae5",
+     "shape": "8a7d64fc73f66aea"
+    },
+    {
+     "id": "fur:brow-L-<id2>@17#0",
+     "piece": "8efcad924b0452bb",
+     "shape": "6ecc1988a3abfd55"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "509462aa763d68ec",
+     "shape": "75241273c481b428"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "5817afb1a2c55d85",
+     "shape": "359709ff920b5e10"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "64dfe45bd5036bc7",
+     "shape": "d21b1a1118ca7b68"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1fe34d7fd78eee2a",
+     "shape": "14bc730a9efabe81"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "44810680ac0e150b",
+     "shape": "7c2cebdac01188bd"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "bfa16518c0f9f0a5",
+     "shape": "67f9337f13e918e6"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "947fd950b8fc6574",
+     "shape": "32603d7ba80ceda7"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "6c8f897acc27be79",
+     "shape": "2d8f18b8d28a977e"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "f1b0ca22464bae7e",
+     "shape": "60d6fea49710c01d"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "ff18590cdd2b3c26",
+     "shape": "a5dea3157124bbdd"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "7876da71b1fca0fb",
+     "shape": "57483ff69a59d157"
+    },
+    {
+     "id": "template:eye",
+     "piece": "fd33fcf2fa3743a8",
+     "shape": "f89fee467c0147b8"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "ff04dabc72d84e1e",
+     "shape": "239a37f90b00d1d7"
+    }
+   ],
+   "warnings": [],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "cd91b2bc5c9f6949",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6300eaa5bbe60b4",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6effa9ba6c21f3f",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "d422202c4d5403c4",
+     "parts": "fur:muzzleTop-C-<id1>@3#0,fur:muzzleTop-C@2#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c56320f20a5f9ee",
+     "parts": "fur:muzzleSide-L@4#0,fur:muzzleTop-C@2#1"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "b1a13973f77a70a5",
+     "parts": "fur:muzzleSide-L-<id0>@5#0,fur:jaw-L-<id0>@6#0,fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d1eb2c4cee4cac3c",
+     "parts": "fur:cheek-L@7#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "352f0f0cbcf64fe0",
+     "parts": "fur:topStrip-C@10#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "219e21baaaa78743",
+     "parts": "fur:topStrip-C-<id1>@11#0,fur:brow-L-<id2>@17#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "356118b79c49b204",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/husky/pompadour": {
+   "saved": "e8493f5d8700bede",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "0099ecff3d19bb2e",
+     "shape": "016d3e8b227ddbb5"
+    },
+    {
+     "id": "fur:muzzleTop-C@2#1",
+     "piece": "719fc428b0d93405",
+     "shape": "79bc3a2d4967afc9"
+    },
+    {
+     "id": "fur:muzzleTop-C-<id1>@3#0",
+     "piece": "c8c4aa401c683e4a",
+     "shape": "c936539843d577b7"
+    },
+    {
+     "id": "fur:muzzleSide-L@4#0",
+     "piece": "15337ce870fd3d02",
+     "shape": "1f82efe374b36a49"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@5#0",
+     "piece": "dbe49f0577153464",
+     "shape": "3f47a3bd0baea132"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "834b09521c47a7a3",
+     "shape": "45ad3a0ba03153e0"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "0a79768a2187be3b",
+     "shape": "8c05256e83267515"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "640d3958938a4a1d",
+     "shape": "9675da055ecc37ab"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "f843a510f5283bc8",
+     "shape": "222ac73d19ee1f91"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "fe99608bc52bda8c",
+     "shape": "5b00f56b2411294b"
+    },
+    {
+     "id": "fur:topStrip-C-<id1>@11#0",
+     "piece": "992ec1ebc98a6454",
+     "shape": "ca3a9f557f548aac"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "9c6818498aa7bbea",
+     "shape": "8a7d64fc73f66aea"
+    },
+    {
+     "id": "fur:brow-L-<id2>@17#0",
+     "piece": "8efcad924b0452bb",
+     "shape": "6ecc1988a3abfd55"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "509462aa763d68ec",
+     "shape": "75241273c481b428"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "5817afb1a2c55d85",
+     "shape": "359709ff920b5e10"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "64dfe45bd5036bc7",
+     "shape": "d21b1a1118ca7b68"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1fe34d7fd78eee2a",
+     "shape": "14bc730a9efabe81"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "44810680ac0e150b",
+     "shape": "7c2cebdac01188bd"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "bfa16518c0f9f0a5",
+     "shape": "67f9337f13e918e6"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "947fd950b8fc6574",
+     "shape": "32603d7ba80ceda7"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "6c8f897acc27be79",
+     "shape": "2d8f18b8d28a977e"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "f1b0ca22464bae7e",
+     "shape": "60d6fea49710c01d"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "ff18590cdd2b3c26",
+     "shape": "a5dea3157124bbdd"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "b0ca27772fbcf6e6",
+     "shape": "6473b7ff388a598f"
+    },
+    {
+     "id": "template:eye",
+     "piece": "fd33fcf2fa3743a8",
+     "shape": "f89fee467c0147b8"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "ff04dabc72d84e1e",
+     "shape": "239a37f90b00d1d7"
+    }
+   ],
+   "warnings": [
+    "Hair (Pompadour) (fur) needs up to 37% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "cd91b2bc5c9f6949",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6300eaa5bbe60b4",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6effa9ba6c21f3f",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "d422202c4d5403c4",
+     "parts": "fur:muzzleTop-C-<id1>@3#0,fur:muzzleTop-C@2#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c56320f20a5f9ee",
+     "parts": "fur:muzzleSide-L@4#0,fur:muzzleTop-C@2#1"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "b1a13973f77a70a5",
+     "parts": "fur:muzzleSide-L-<id0>@5#0,fur:jaw-L-<id0>@6#0,fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d1eb2c4cee4cac3c",
+     "parts": "fur:cheek-L@7#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "352f0f0cbcf64fe0",
+     "parts": "fur:topStrip-C@10#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "219e21baaaa78743",
+     "parts": "fur:topStrip-C-<id1>@11#0,fur:brow-L-<id2>@17#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "356118b79c49b204",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "toony/husky/swept": {
+   "saved": "b97bef95f33f0bd9",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "0099ecff3d19bb2e",
+     "shape": "016d3e8b227ddbb5"
+    },
+    {
+     "id": "fur:muzzleTop-C@2#1",
+     "piece": "719fc428b0d93405",
+     "shape": "79bc3a2d4967afc9"
+    },
+    {
+     "id": "fur:muzzleTop-C-<id1>@3#0",
+     "piece": "c8c4aa401c683e4a",
+     "shape": "c936539843d577b7"
+    },
+    {
+     "id": "fur:muzzleSide-L@4#0",
+     "piece": "15337ce870fd3d02",
+     "shape": "1f82efe374b36a49"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@5#0",
+     "piece": "dbe49f0577153464",
+     "shape": "3f47a3bd0baea132"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "834b09521c47a7a3",
+     "shape": "45ad3a0ba03153e0"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "0a79768a2187be3b",
+     "shape": "8c05256e83267515"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "640d3958938a4a1d",
+     "shape": "9675da055ecc37ab"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "f843a510f5283bc8",
+     "shape": "222ac73d19ee1f91"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "b78aef5c354af02b",
+     "shape": "5b00f56b2411294b"
+    },
+    {
+     "id": "fur:topStrip-C-<id1>@11#0",
+     "piece": "e18576210fa384e5",
+     "shape": "ca3a9f557f548aac"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "6f82597b2b653859",
+     "shape": "8a7d64fc73f66aea"
+    },
+    {
+     "id": "fur:brow-L-<id2>@17#0",
+     "piece": "8efcad924b0452bb",
+     "shape": "6ecc1988a3abfd55"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "509462aa763d68ec",
+     "shape": "75241273c481b428"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "5817afb1a2c55d85",
+     "shape": "359709ff920b5e10"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "64dfe45bd5036bc7",
+     "shape": "d21b1a1118ca7b68"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1fe34d7fd78eee2a",
+     "shape": "14bc730a9efabe81"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "44810680ac0e150b",
+     "shape": "7c2cebdac01188bd"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "bfa16518c0f9f0a5",
+     "shape": "67f9337f13e918e6"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "947fd950b8fc6574",
+     "shape": "32603d7ba80ceda7"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "6c8f897acc27be79",
+     "shape": "2d8f18b8d28a977e"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "f1b0ca22464bae7e",
+     "shape": "60d6fea49710c01d"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "ff18590cdd2b3c26",
+     "shape": "a5dea3157124bbdd"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "399e67533c40dfe2",
+     "shape": "2015e18b965c20d9"
+    },
+    {
+     "id": "template:eye",
+     "piece": "fd33fcf2fa3743a8",
+     "shape": "f89fee467c0147b8"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "ff04dabc72d84e1e",
+     "shape": "239a37f90b00d1d7"
+    }
+   ],
+   "warnings": [
+    "Hair (Swept) (fur) needs up to 31% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "cd91b2bc5c9f6949",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6300eaa5bbe60b4",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "a6effa9ba6c21f3f",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "d422202c4d5403c4",
+     "parts": "fur:muzzleTop-C-<id1>@3#0,fur:muzzleTop-C@2#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0c56320f20a5f9ee",
+     "parts": "fur:muzzleSide-L@4#0,fur:muzzleTop-C@2#1"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "b1a13973f77a70a5",
+     "parts": "fur:muzzleSide-L-<id0>@5#0,fur:jaw-L-<id0>@6#0,fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d1eb2c4cee4cac3c",
+     "parts": "fur:cheek-L@7#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "352f0f0cbcf64fe0",
+     "parts": "fur:topStrip-C@10#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "219e21baaaa78743",
+     "parts": "fur:topStrip-C-<id1>@11#0,fur:brow-L-<id2>@17#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "356118b79c49b204",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "realistic/base/tuft": {
+   "saved": "798988e53cb97287",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "becf75f78a815354",
+     "shape": "0d8ac164d291371c"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "8a98d118f6017906",
+     "shape": "bf5292e8fc131f4d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "cd39be954b0f66da",
+     "shape": "7aaa616813d53025"
+    },
+    {
+     "id": "fur:jaw-L@5#0",
+     "piece": "f9f5ac805c2ef97c",
+     "shape": "f248021b9b7cbe7b"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "71ac5f87b5b34fdf",
+     "shape": "7fc11eb68f04f672"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "fa3e860819391923",
+     "shape": "9cdf7648e81c128c"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "2f9dbfa150adc4ab",
+     "shape": "d353900d413ad327"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "a003a98cfccf6345",
+     "shape": "1e533784035860a8"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "dab898c88e65b75c",
+     "shape": "0f575d47dd3b367d"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "b5376959dadeebfb",
+     "shape": "e7834cbf8a7d3659"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "5637f4e151108e1b",
+     "shape": "d0a0c54698272d4f"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "699a939b333c2e9b",
+     "shape": "05d616bb43a1a7c8"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "7075a6784e27346f",
+     "shape": "1352fb3d8f00f2c8"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1210d7572c55e438",
+     "shape": "ac399278b4e3b386"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b4c325c50723e0e9",
+     "shape": "20397045319a8d18"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "c672a1a617590345",
+     "shape": "517c4b2d0f5ed6be"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "3ebbb45a4b255c07",
+     "shape": "fd32a313dd2256e2"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "04b13344f1e1d8c7",
+     "shape": "e2e7130b4308108b"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "4d2d6943894a24bf",
+     "shape": "955e4de0b57510b2"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "d2c158dd18471eeb",
+     "shape": "0938abaaede4ccef"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "7cddf1dfd529e9c5",
+     "shape": "6164010566ac663f"
+    },
+    {
+     "id": "template:eye",
+     "piece": "d056f34dfdc000be",
+     "shape": "f19c74f7b185157d"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "259122b7a214e0ea",
+     "shape": "65e619f6e7765289"
+    }
+   ],
+   "warnings": [],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "0a0e75ca8839b567",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "613c513615597254",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "d041b34962e04398",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "7a8e41942fda7b94",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@6#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "cee30f7a7c838023",
+     "parts": "fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d6ec16189bd5d5f6",
+     "parts": "fur:cheek-L@7#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0801aa78c431bc59",
+     "parts": "fur:topStrip-C@10#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "a78bf2ea3243e6ac",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "3942393938a5abaa",
+     "parts": "fur:muzzleTop-C@2#0,fur:jaw-L@5#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "f6257d36b2ceb684",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "realistic/base/fringe": {
+   "saved": "f6316fd272f00c03",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "becf75f78a815354",
+     "shape": "0d8ac164d291371c"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "8a98d118f6017906",
+     "shape": "bf5292e8fc131f4d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "cd39be954b0f66da",
+     "shape": "7aaa616813d53025"
+    },
+    {
+     "id": "fur:jaw-L@5#0",
+     "piece": "f9f5ac805c2ef97c",
+     "shape": "f248021b9b7cbe7b"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "71ac5f87b5b34fdf",
+     "shape": "7fc11eb68f04f672"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "fa3e860819391923",
+     "shape": "9cdf7648e81c128c"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "2f9dbfa150adc4ab",
+     "shape": "d353900d413ad327"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "a003a98cfccf6345",
+     "shape": "1e533784035860a8"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "672e6452af466ed5",
+     "shape": "0f575d47dd3b367d"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "6b405ebdb03fb659",
+     "shape": "e7834cbf8a7d3659"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "5637f4e151108e1b",
+     "shape": "d0a0c54698272d4f"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "699a939b333c2e9b",
+     "shape": "05d616bb43a1a7c8"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "7075a6784e27346f",
+     "shape": "1352fb3d8f00f2c8"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1210d7572c55e438",
+     "shape": "ac399278b4e3b386"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b4c325c50723e0e9",
+     "shape": "20397045319a8d18"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "c672a1a617590345",
+     "shape": "517c4b2d0f5ed6be"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "3ebbb45a4b255c07",
+     "shape": "fd32a313dd2256e2"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "04b13344f1e1d8c7",
+     "shape": "e2e7130b4308108b"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "4d2d6943894a24bf",
+     "shape": "955e4de0b57510b2"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "d2c158dd18471eeb",
+     "shape": "0938abaaede4ccef"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "1ba655d3b257b8b7",
+     "shape": "ad3a59d4d2c84e8e"
+    },
+    {
+     "id": "template:eye",
+     "piece": "d056f34dfdc000be",
+     "shape": "f19c74f7b185157d"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "259122b7a214e0ea",
+     "shape": "65e619f6e7765289"
+    }
+   ],
+   "warnings": [],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "0a0e75ca8839b567",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "613c513615597254",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "d041b34962e04398",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "7a8e41942fda7b94",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@6#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "cee30f7a7c838023",
+     "parts": "fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d6ec16189bd5d5f6",
+     "parts": "fur:cheek-L@7#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0801aa78c431bc59",
+     "parts": "fur:topStrip-C@10#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "a78bf2ea3243e6ac",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "3942393938a5abaa",
+     "parts": "fur:muzzleTop-C@2#0,fur:jaw-L@5#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "f6257d36b2ceb684",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "realistic/base/mohawk": {
+   "saved": "b81d5e13be42cd5c",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "becf75f78a815354",
+     "shape": "0d8ac164d291371c"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "8a98d118f6017906",
+     "shape": "bf5292e8fc131f4d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "cd39be954b0f66da",
+     "shape": "7aaa616813d53025"
+    },
+    {
+     "id": "fur:jaw-L@5#0",
+     "piece": "f9f5ac805c2ef97c",
+     "shape": "f248021b9b7cbe7b"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "71ac5f87b5b34fdf",
+     "shape": "7fc11eb68f04f672"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "fa3e860819391923",
+     "shape": "9cdf7648e81c128c"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "2f9dbfa150adc4ab",
+     "shape": "d353900d413ad327"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "a003a98cfccf6345",
+     "shape": "1e533784035860a8"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "a0419101140dcdc6",
+     "shape": "0f575d47dd3b367d"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "3c94ee8c7b72e215",
+     "shape": "e7834cbf8a7d3659"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "5637f4e151108e1b",
+     "shape": "d0a0c54698272d4f"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "699a939b333c2e9b",
+     "shape": "05d616bb43a1a7c8"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "7075a6784e27346f",
+     "shape": "1352fb3d8f00f2c8"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1210d7572c55e438",
+     "shape": "ac399278b4e3b386"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b4c325c50723e0e9",
+     "shape": "20397045319a8d18"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "c672a1a617590345",
+     "shape": "517c4b2d0f5ed6be"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "3ebbb45a4b255c07",
+     "shape": "fd32a313dd2256e2"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "04b13344f1e1d8c7",
+     "shape": "e2e7130b4308108b"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "4d2d6943894a24bf",
+     "shape": "955e4de0b57510b2"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "d2c158dd18471eeb",
+     "shape": "0938abaaede4ccef"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "a8bbf3ac2eb30097",
+     "shape": "131b5e7046f2ca83"
+    },
+    {
+     "id": "template:eye",
+     "piece": "d056f34dfdc000be",
+     "shape": "f19c74f7b185157d"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "259122b7a214e0ea",
+     "shape": "65e619f6e7765289"
+    }
+   ],
+   "warnings": [],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "0a0e75ca8839b567",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "613c513615597254",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "d041b34962e04398",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "7a8e41942fda7b94",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@6#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "cee30f7a7c838023",
+     "parts": "fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d6ec16189bd5d5f6",
+     "parts": "fur:cheek-L@7#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0801aa78c431bc59",
+     "parts": "fur:topStrip-C@10#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "a78bf2ea3243e6ac",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "3942393938a5abaa",
+     "parts": "fur:muzzleTop-C@2#0,fur:jaw-L@5#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "f6257d36b2ceb684",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "realistic/base/pompadour": {
+   "saved": "b949cb29520851a0",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "becf75f78a815354",
+     "shape": "0d8ac164d291371c"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "8a98d118f6017906",
+     "shape": "bf5292e8fc131f4d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "cd39be954b0f66da",
+     "shape": "7aaa616813d53025"
+    },
+    {
+     "id": "fur:jaw-L@5#0",
+     "piece": "f9f5ac805c2ef97c",
+     "shape": "f248021b9b7cbe7b"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "71ac5f87b5b34fdf",
+     "shape": "7fc11eb68f04f672"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "fa3e860819391923",
+     "shape": "9cdf7648e81c128c"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "2f9dbfa150adc4ab",
+     "shape": "d353900d413ad327"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "a003a98cfccf6345",
+     "shape": "1e533784035860a8"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "360bff8f420c3266",
+     "shape": "0f575d47dd3b367d"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "ccf116bd6c544179",
+     "shape": "e7834cbf8a7d3659"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "5637f4e151108e1b",
+     "shape": "d0a0c54698272d4f"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "699a939b333c2e9b",
+     "shape": "05d616bb43a1a7c8"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "7075a6784e27346f",
+     "shape": "1352fb3d8f00f2c8"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1210d7572c55e438",
+     "shape": "ac399278b4e3b386"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b4c325c50723e0e9",
+     "shape": "20397045319a8d18"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "c672a1a617590345",
+     "shape": "517c4b2d0f5ed6be"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "3ebbb45a4b255c07",
+     "shape": "fd32a313dd2256e2"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "04b13344f1e1d8c7",
+     "shape": "e2e7130b4308108b"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "4d2d6943894a24bf",
+     "shape": "955e4de0b57510b2"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "d2c158dd18471eeb",
+     "shape": "0938abaaede4ccef"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "d2db7bcfc50d6320",
+     "shape": "73cc630aab7a1049"
+    },
+    {
+     "id": "template:eye",
+     "piece": "d056f34dfdc000be",
+     "shape": "f19c74f7b185157d"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "259122b7a214e0ea",
+     "shape": "65e619f6e7765289"
+    }
+   ],
+   "warnings": [
+    "Hair (Pompadour) (fur) needs up to 37% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "0a0e75ca8839b567",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "613c513615597254",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "d041b34962e04398",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "7a8e41942fda7b94",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@6#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "cee30f7a7c838023",
+     "parts": "fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d6ec16189bd5d5f6",
+     "parts": "fur:cheek-L@7#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0801aa78c431bc59",
+     "parts": "fur:topStrip-C@10#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "a78bf2ea3243e6ac",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "3942393938a5abaa",
+     "parts": "fur:muzzleTop-C@2#0,fur:jaw-L@5#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "f6257d36b2ceb684",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  },
+  "realistic/base/swept": {
+   "saved": "6f60e3293402317a",
+   "pieces": [
+    {
+     "id": "fur:muzzleTop-C@2#0",
+     "piece": "becf75f78a815354",
+     "shape": "0d8ac164d291371c"
+    },
+    {
+     "id": "fur:muzzleSide-L@3#0",
+     "piece": "8a98d118f6017906",
+     "shape": "bf5292e8fc131f4d"
+    },
+    {
+     "id": "fur:muzzleSide-L-<id0>@4#0",
+     "piece": "cd39be954b0f66da",
+     "shape": "7aaa616813d53025"
+    },
+    {
+     "id": "fur:jaw-L@5#0",
+     "piece": "f9f5ac805c2ef97c",
+     "shape": "f248021b9b7cbe7b"
+    },
+    {
+     "id": "fur:jaw-L-<id0>@6#0",
+     "piece": "71ac5f87b5b34fdf",
+     "shape": "7fc11eb68f04f672"
+    },
+    {
+     "id": "fur:cheek-L@7#0",
+     "piece": "fa3e860819391923",
+     "shape": "9cdf7648e81c128c"
+    },
+    {
+     "id": "fur:cheek-L-<id0>@8#0",
+     "piece": "2f9dbfa150adc4ab",
+     "shape": "d353900d413ad327"
+    },
+    {
+     "id": "fur:back-L@9#0",
+     "piece": "a003a98cfccf6345",
+     "shape": "1e533784035860a8"
+    },
+    {
+     "id": "fur:topStrip-C@10#0",
+     "piece": "6a9cf464b6ef3f24",
+     "shape": "0f575d47dd3b367d"
+    },
+    {
+     "id": "fur:brow-L@16#0",
+     "piece": "7986c7581dbcd78e",
+     "shape": "e7834cbf8a7d3659"
+    },
+    {
+     "id": "foam:muzzleTop-C@0#0",
+     "piece": "5637f4e151108e1b",
+     "shape": "d0a0c54698272d4f"
+    },
+    {
+     "id": "foam:topStrip-C@1#0",
+     "piece": "699a939b333c2e9b",
+     "shape": "05d616bb43a1a7c8"
+    },
+    {
+     "id": "foam:muzzleSide-L@2#0",
+     "piece": "7075a6784e27346f",
+     "shape": "1352fb3d8f00f2c8"
+    },
+    {
+     "id": "foam:jaw-L@4#0",
+     "piece": "1210d7572c55e438",
+     "shape": "ac399278b4e3b386"
+    },
+    {
+     "id": "foam:brow-L@6#0",
+     "piece": "b4c325c50723e0e9",
+     "shape": "20397045319a8d18"
+    },
+    {
+     "id": "foam:cheek-L@8#0",
+     "piece": "c672a1a617590345",
+     "shape": "517c4b2d0f5ed6be"
+    },
+    {
+     "id": "foam:back-L@10#0",
+     "piece": "3ebbb45a4b255c07",
+     "shape": "fd32a313dd2256e2"
+    },
+    {
+     "id": "fur:earOuter",
+     "piece": "04b13344f1e1d8c7",
+     "shape": "e2e7130b4308108b"
+    },
+    {
+     "id": "fur:earFront",
+     "piece": "4d2d6943894a24bf",
+     "shape": "955e4de0b57510b2"
+    },
+    {
+     "id": "fur:earInner",
+     "piece": "d2c158dd18471eeb",
+     "shape": "0938abaaede4ccef"
+    },
+    {
+     "id": "fur:hair-whole",
+     "piece": "c1612f494097ecc1",
+     "shape": "b2d100769c284e40"
+    },
+    {
+     "id": "template:eye",
+     "piece": "d056f34dfdc000be",
+     "shape": "f19c74f7b185157d"
+    },
+    {
+     "id": "template:earInsert",
+     "piece": "259122b7a214e0ea",
+     "shape": "65e619f6e7765289"
+    }
+   ],
+   "warnings": [
+    "Hair (Swept) (fur) needs up to 32% stretch to fit; consider adding a dart or a marking seam."
+   ],
+   "guide": [
+    {
+     "title": "Start the foam base",
+     "text": "bc0ecf6c0e587495",
+     "parts": "foam:topStrip-C@1#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "0a0e75ca8839b567",
+     "parts": "foam:brow-L@6#0,foam:back-L@10#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "613c513615597254",
+     "parts": "foam:cheek-L@8#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "d041b34962e04398",
+     "parts": "foam:muzzleSide-L@2#0,foam:jaw-L@4#0"
+    },
+    {
+     "title": "Build up the foam base",
+     "text": "5394c238823d04f4",
+     "parts": "foam:muzzleTop-C@0#0"
+    },
+    {
+     "title": "Clean up the base",
+     "text": "606b96778ae640b1",
+     "parts": ""
+    },
+    {
+     "title": "Put in the eyes",
+     "text": "02b74fdb837f4704",
+     "parts": "template:eye"
+    },
+    {
+     "title": "Start the fur coat",
+     "text": "7a8e41942fda7b94",
+     "parts": "fur:muzzleSide-L-<id0>@4#0,fur:jaw-L-<id0>@6#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "cee30f7a7c838023",
+     "parts": "fur:cheek-L-<id0>@8#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "d6ec16189bd5d5f6",
+     "parts": "fur:cheek-L@7#0,fur:back-L@9#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "0801aa78c431bc59",
+     "parts": "fur:topStrip-C@10#0,fur:brow-L@16#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "a78bf2ea3243e6ac",
+     "parts": "fur:muzzleSide-L@3#0"
+    },
+    {
+     "title": "Sew the fur coat",
+     "text": "3942393938a5abaa",
+     "parts": "fur:muzzleTop-C@2#0,fur:jaw-L@5#0"
+    },
+    {
+     "title": "Add the hair",
+     "text": "230627c62d5c5e77",
+     "parts": "fur:hair-whole"
+    },
+    {
+     "title": "Glue the coat onto the base",
+     "text": "f7c61561c669dc11",
+     "parts": ""
+    },
+    {
+     "title": "Make and attach the ears",
+     "text": "f6257d36b2ceb684",
+     "parts": "fur:earFront,fur:earInner,fur:earOuter,template:earInsert"
+    },
+    {
+     "title": "Nose and finishing",
+     "text": "0057c85b64720c3d",
+     "parts": ""
+    }
+   ]
+  }
+ }
+}
