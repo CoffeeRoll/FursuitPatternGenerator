@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
-import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
+import { earParamsFor, earsDiffer, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEFS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
@@ -16,6 +16,7 @@ import { Choice, ColorField, Group, More, Slider, Toggle, formatValue } from './
 import { EyeShapeEditor } from './EyeShapeEditor'
 import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
 import { EAR_HANDLE_KEYS } from '../model/earModel'
+import { earWrap } from '../model/earWrap'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
@@ -95,6 +96,8 @@ export function EyeShapeTab() {
 }
 
 const EAR_SIZE_KEYS: ParamKey[] = ['earHeight', 'earWidth', 'earPointiness', 'earCup']
+/** The back fur's wrap onto the front of the ears (Ears › Colour & fur). */
+const EAR_WRAP_KEYS: ParamKey[] = ['earWrap', 'earWrapTip']
 
 /** Ears › Shape: matching or different ears, styles, the shape editor and the size sliders. */
 export function EarShapeTab() {
@@ -121,10 +124,25 @@ export function EarPlacementTab() {
     <>
       <EarSidePicker />
       <Group>
-        <GroupSliders group="ears" skip={EAR_SIZE_KEYS} />
+        <GroupSliders group="ears" skip={[...EAR_SIZE_KEYS, ...EAR_WRAP_KEYS]} />
       </Group>
     </>
   )
+}
+
+/** Says when the wrap band is narrower than asked on these ears (so they keep an inner ear). */
+function EarWrapNote() {
+  const params = useStore((s) => s.design.params)
+  const earRight = useStore((s) => s.design.earRight)
+  const note = useMemo(() => {
+    const sides = earsDiffer({ params, earRight }) ? (['left', 'right'] as const) : (['left'] as const)
+    const narrowed = sides.map((side) => earWrap(earParamsFor({ params, earRight }, side))).filter((w) => w.narrowed)
+    if (!narrowed.length) return null
+    const mm = (x: number) => `${Math.round(x)} mm`
+    const w = narrowed[0]
+    return `On ${narrowed.length < sides.length ? `the ${sides[sides.length - 1]} ear` : 'these ears'} the back fur wraps ${mm(w.base)} at the base and ${mm(w.tip)} near the tip, so there is still an inner ear.`
+  }, [params, earRight])
+  return note ? <p className="muted small">{note}</p> : null
 }
 
 /** Ears › Colour & fur. */
@@ -133,6 +151,12 @@ export function EarColourTab() {
     <>
       <Group title="Colours">
         <ColorFields keys={['earOuter', 'innerEar']} />
+      </Group>
+      <Group title="Back fur on the front">
+        {EAR_WRAP_KEYS.map((k) => (
+          <ParamSlider key={k} k={k} />
+        ))}
+        <EarWrapNote />
       </Group>
       <Group title="Fur">
         <EarFurSliders />
@@ -293,8 +317,8 @@ function EarFurSliders() {
   }
   return (
     <>
-      {slider('back', 'Ear fur', 'Pile on the back of the ears (reset: same as the head)')}
-      {slider('inner', 'Inner ear fluff', 'Pile inside the ears (reset: same as the head)')}
+      {slider('back', 'Ear fur', 'Pile on the back of the ears and the border of back fur on the front (reset: same as the head)')}
+      {slider('inner', 'Inner ear pile', 'Pile of the inner ear (reset: same as the head)')}
     </>
   )
 }

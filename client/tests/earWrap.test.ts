@@ -1,0 +1,188 @@
+import { describe, expect, it } from 'vitest'
+import { DESIGN_VERSION, defaultDesign, earParamsFor, earSideShape, sanitizeDesign, type Design } from '../src/model/design'
+import { EarModel } from '../src/model/earModel'
+import { EAR_STYLES, applyEarStyle } from '../src/model/earStyles'
+import {
+  defaultEarFluff,
+  earWrap,
+  fluffRing,
+  fluffSpan,
+  frontStrips,
+  frontZone,
+  insetRing,
+  sanitizeEarFluff,
+} from '../src/model/earWrap'
+import { PARAM_DEF_MAP, type HeadParams } from '../src/model/params'
+import { scaleSizes } from '../src/model/scaleToFit'
+import { loadStyledPresets } from './presetLoader'
+
+/** Distance along the front of the (unfitted) ear at height s from w = a to w = b. */
+function across(p: HeadParams, s: number, a: number, b: number): number {
+  const ear = new EarModel(p)
+  let d = 0
+  let prev = ear.inner(a, s)
+  for (let i = 1; i <= 400; i++) {
+    const q = ear.inner(a + ((b - a) * i) / 400, s)
+    d += Math.hypot(q[0] - prev[0], q[1] - prev[1], q[2] - prev[2])
+    prev = q
+  }
+  return d
+}
+
+const area = (ring: [number, number][]) => {
+  let a = 0
+  for (let i = 0; i + 1 < ring.length; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]
+  return a / 2
+}
+
+const withWrap = (d: Design, base: number, tip: number): HeadParams => ({ ...d.params, earWrap: base, earWrapTip: tip })
+const styled = (id: string) => applyEarStyle(defaultDesign(), EAR_STYLES.find((s) => s.id === id)!)
+
+describe('ear wrap band', () => {
+  it('has two mm sliders in the ear group: 10 mm at the base widening to 20 mm near the tip', () => {
+    expect(PARAM_DEF_MAP.earWrap).toMatchObject({ group: 'ears', unit: 'mm', min: 0, max: 40, default: 10 })
+    expect(PARAM_DEF_MAP.earWrapTip).toMatchObject({ group: 'ears', unit: 'mm', min: 0, max: 60, default: 20 })
+  })
+
+  it('with no width leaves the whole front to the inner ear, as before', () => {
+    const w = earWrap(withWrap(defaultDesign(), 0, 0))
+    expect(w.wrapped).toBe(false)
+    expect(w.top).toBe(1)
+    expect(w.span(0.4)).toEqual([-1, 1])
+    expect(frontStrips(w, -0.06, 1).map((s) => s.zone)).toEqual(['inner'])
+    expect(frontZone(w, 0.99, 0.99)).toBe('inner')
+  })
+
+  it('is as wide as asked, measured along the front from each edge', () => {
+    const p = withWrap(defaultDesign(), 10, 20)
+    const w = earWrap(p)
+    expect(w.narrowed).toBe(false)
+    for (const s of [0, 0.2, 0.4, 0.6]) {
+      if (s >= w.top) continue
+      const band = 10 + 10 * s
+      const [l, r] = w.span(s)
+      expect(across(p, s, -1, l)).toBeCloseTo(band, 0)
+      expect(across(p, s, r, 1)).toBeCloseTo(band, 0)
+    }
+  })
+
+  it('ends the inner ear where the two side bands meet', () => {
+    for (const { id, design } of loadStyledPresets('toony')) {
+      const p = earParamsFor(design, 'left')
+      const w = earWrap(p)
+      expect(w.top, id).toBeGreaterThan(0.5)
+      expect(w.top, id).toBeLessThan(1)
+      const band = w.base + (w.tip - w.base) * w.top
+      expect(across(p, w.top, -1, 1), id).toBeCloseTo(2 * band, 0)
+      const [l, r] = w.span(w.top)
+      expect(r - l).toBeCloseTo(0, 6)
+      const [l2, r2] = w.span(w.top - 0.05)
+      expect(r2 - l2, id).toBeGreaterThan(0)
+      // Above the top the front is all band.
+      expect(frontZone(w, (l + r) / 2, w.top + 0.01)).toBe('rim')
+      expect(frontZone(w, (l2 + r2) / 2, w.top - 0.05)).toBe('inner')
+    }
+  })
+
+  it('narrows on small ears so they keep an inner ear', () => {
+    const nub = styled('nub')
+    // The defaults fit a Nubs ear; twice as wide do not.
+    expect(earWrap(withWrap(nub, 10, 20)).narrowed).toBe(false)
+    const w = earWrap(withWrap(nub, 20, 40))
+    expect(w.narrowed).toBe(true)
+    expect(w.base).toBeLessThan(20)
+    expect(w.tip / w.base).toBeCloseTo(2, 6)
+    expect(w.top).toBeGreaterThan(0.5)
+    const [l, r] = w.span(0.25)
+    expect(across(withWrap(nub, 20, 40), 0.25, l, r)).toBeGreaterThan(0.29 * across(nub.params, 0.25, -1, 1))
+    // Wide ears are left as asked.
+    expect(earWrap(withWrap(styled('fluffy'), 10, 20)).narrowed).toBe(false)
+  })
+
+  it('gives each ear its own inner ear when the ears differ', () => {
+    const d = defaultDesign()
+    const a: Design = { ...d, earRight: { ...earSideShape(d.params), earHeight: d.params.earHeight - 35, earWidth: d.params.earWidth - 25 } }
+    const left = earWrap(earParamsFor(a, 'left'))
+    const right = earWrap(earParamsFor(a, 'right'))
+    expect(right.base).toBe(left.base)
+    expect(Math.abs(right.top - left.top)).toBeGreaterThan(0.02)
+  })
+
+  it('scales with Scale to fit', () => {
+    const s = scaleSizes({ earWrap: 10, earWrapTip: 20 }, 1.2)
+    expect(s.earWrap).toBeCloseTo(12, 6)
+    expect(s.earWrapTip).toBeCloseTo(24, 6)
+  })
+
+  it('splits the front into strips that cover it with no gap', () => {
+    const w = earWrap(withWrap(defaultDesign(), 10, 20))
+    const strips = frontStrips(w, -0.06, 0.8)
+    expect(strips.map((s) => s.zone)).toEqual(w.top < 0.8 ? ['rim', 'inner', 'rim', 'rim'] : ['rim', 'inner', 'rim'])
+    for (const s of [0, 0.3, Math.min(0.79, w.top - 0.01)]) {
+      const at = strips.filter((t) => s >= t.s0 && s <= t.s1).map((t) => [t.from(s), t.to(s)])
+      expect(at[0][0]).toBe(-1)
+      expect(at[1][0]).toBeCloseTo(at[0][1], 9)
+      expect(at[2][0]).toBeCloseTo(at[1][1], 9)
+      expect(at[2][1]).toBe(1)
+    }
+  })
+
+  it('draws the inner ear and the fluff as closed counter-clockwise rings', () => {
+    const w = earWrap(withWrap(defaultDesign(), 10, 20))
+    const ring = insetRing(w, 0, 1)!
+    expect(ring[0]).toEqual(ring[ring.length - 1])
+    expect(area(ring)).toBeGreaterThan(0)
+    expect(Math.max(...ring.map((q) => q[1]))).toBeCloseTo(w.top, 6)
+    const cut = insetRing(w, 0, 0.3)!
+    expect(Math.max(...cut.map((q) => q[1]))).toBeCloseTo(0.3, 6)
+    expect(area(cut)).toBeLessThan(area(ring))
+    const f = { ...defaultEarFluff(), enabled: true, size: 0.5 }
+    const fr = fluffRing(w, f, 0)!
+    expect(area(fr)).toBeGreaterThan(0)
+    expect(area(fr)).toBeLessThan(area(ring))
+    expect(Math.max(...fr.map((q) => q[1]))).toBeCloseTo(0.5 * w.top, 6)
+    for (const s of [0, 0.1, 0.2]) {
+      const [fl, frr] = fluffSpan(w, f, s)
+      const [l, r] = w.span(s)
+      expect(fl).toBeGreaterThanOrEqual(l - 1e-9)
+      expect(frr).toBeLessThanOrEqual(r + 1e-9)
+    }
+  })
+})
+
+describe('saved designs and the ear wrap', () => {
+  it('keep no band and no ear fluff when saved before version 3', () => {
+    for (const version of [1, 2]) {
+      const d = sanitizeDesign({ version, params: { earHeight: 130 } })
+      expect(d.version).toBe(DESIGN_VERSION)
+      expect(d.params.earWrap).toBe(0)
+      expect(d.params.earWrapTip).toBe(0)
+      expect(d.earFluff.enabled).toBe(false)
+    }
+    // Saved with no params at all.
+    expect(sanitizeDesign({ version: 2 }).params.earWrap).toBe(0)
+  })
+
+  it('keep the band they were saved with from version 3 on', () => {
+    const d = sanitizeDesign(JSON.parse(JSON.stringify({ ...defaultDesign(), params: { ...defaultDesign().params, earWrap: 7, earWrapTip: 31 } })))
+    expect(d.params.earWrap).toBe(7)
+    expect(d.params.earWrapTip).toBe(31)
+  })
+
+  it('give presets and new designs the default band', () => {
+    expect(defaultDesign().params.earWrap).toBe(10)
+    expect(defaultDesign().params.earWrapTip).toBe(20)
+    for (const { id, design } of loadStyledPresets('realistic')) {
+      expect(design.params.earWrap, id).toBe(10)
+      expect(design.params.earWrapTip, id).toBe(20)
+    }
+  })
+
+  it('sanitize the ear fluff', () => {
+    expect(sanitizeEarFluff(undefined)).toEqual(defaultEarFluff())
+    expect(defaultEarFluff().enabled).toBe(false)
+    const f = sanitizeEarFluff({ enabled: true, color: '#ABCDEF', pile: 999, size: -1 })
+    expect(f).toEqual({ enabled: true, color: '#abcdef', pile: 150, size: 0.2 })
+    expect(sanitizeEarFluff({ enabled: 'yes', color: 'red' })).toEqual(defaultEarFluff())
+  })
+})

@@ -91,6 +91,8 @@ export interface HeadParams {
   earTiltOut: number
   earTiltBack: number
   earRotation: number
+  earWrap: number
+  earWrapTip: number
 
   // Fit / construction
   foamThickness: number
@@ -220,6 +222,8 @@ export const PARAM_DEFS: ParamDef[] = [
   d('earTiltOut', 'Tilt outward', 'ears', -20, 100, 18, 0.5, 'deg'),
   d('earTiltBack', 'Tilt back', 'ears', -30, 70, 12, 0.5, 'deg'),
   d('earRotation', 'Turn outward', 'ears', -45, 90, 18, 0.5, 'deg'),
+  d('earWrap', 'Wrap at the base', 'ears', 0, 40, 10, 1, 'mm', 'How far the back fur wraps round the edge onto the front of the ear at its base, measured across the front from the edge'),
+  d('earWrapTip', 'Wrap near the tip', 'ears', 0, 60, 20, 1, 'mm', 'How far the back fur wraps onto the front near the tip; the inner ear ends where the two sides meet'),
 
   d('foamThickness', 'Foam thickness', 'fit', 6, 26, 12.7, 0.1, 'mm', 'Thickness of the foam base walls. Foam pattern pieces are sized for it.'),
   d('wearerCircumference', 'Wearer head circumference', 'fit', 480, 660, 570, 1, 'mm', 'Measured around the forehead'),
