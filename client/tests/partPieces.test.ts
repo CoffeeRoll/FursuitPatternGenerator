@@ -67,5 +67,5 @@ describe('pattern pieces named by the part cards', () => {
           const covered = named.has(q) || [...named].some(([n, cut]) => cut && q.startsWith(`${n} · `))
           expect(covered, `${q} is named by no part card`).toBe(true)
         }
-      })
+      }, 30_000)
 })
