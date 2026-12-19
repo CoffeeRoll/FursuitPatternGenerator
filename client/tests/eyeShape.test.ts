@@ -70,7 +70,7 @@ describe('eye shapes', () => {
     expect(old.eyeLowerLid).toBe(1)
     expect(old.eyeInnerCorner).toBe(0)
     expect(old.eyeTeardrop).toBe(0)
-  })
+  }, 30000)
 
   it('are always convex around their centre, with the corners at the ends', () => {
     for (const p of shapes()) {

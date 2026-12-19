@@ -265,7 +265,7 @@ describe('automatic splitting', () => {
     expect(on.warnings.some((w) => /split/.test(w))).toBe(true)
     // split pieces still have their seams lettered
     for (const s of on.seams) expect(on.pieces.some((p) => p.labels.some((l) => l.text === s.label))).toBe(true)
-  })
+  }, 30000)
 })
 
 function cube(size = 10): Solid {

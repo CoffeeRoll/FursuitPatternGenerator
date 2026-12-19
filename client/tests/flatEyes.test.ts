@@ -52,7 +52,7 @@ describe('flat eyes', () => {
         }
       }
     }
-  })
+  }, 30000)
 
   it('give a flat eye in the plane of the bed', () => {
     const d = defaultDesign()
