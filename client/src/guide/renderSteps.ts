@@ -204,6 +204,10 @@ class GuideWorld {
     if (!shape || !piece) return null
     const kind = pieceKind(piece)
     const lift = kind === 'coat' || kind === 'hair' || kind === 'cheek' ? FUR_LIFT : 0
+    // Patches lie on another piece's surface (the Inner ear on the Ear front, the Ear fluff on the Inner ear),
+    // cut from it along other lines: drawn a little in front of it (in depth, whichever way the ear faces) so
+    // the two do not z-fight.
+    const layer = /^fur:earFluff/.test(id) ? 2 : /^fur:earInner/.test(id) && [...this.pieces.keys()].some((k) => k.startsWith('fur:earFront')) ? 1 : 0
     const color = piece.group === 'foam' ? FOAM : piece.color
     const copies = shape.mirror ? [shape.positions, mirrorPositions(shape.positions)] : [shape.positions]
     const group = new Group()
@@ -213,7 +217,9 @@ class GuideWorld {
       const idx = k === 1 ? flipWinding(shape.indices) : shape.indices
       const n = outwardNormals(src, idx, this.center)
       const pos = lift ? offset(src, n, lift) : src
-      group.add(this.mesh(pos, idx, this.material(color)))
+      const mat = this.material(color)
+      if (layer) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: -2 * layer, polygonOffsetUnits: -8 * layer })
+      group.add(this.mesh(pos, idx, mat))
       boundaryEdges(pos, n, idx, 0.6, edges)
       for (let i = 0; i < pos.length; i += 3) box.expandByPoint(new Vector3(pos[i], pos[i + 1], pos[i + 2]))
     })
