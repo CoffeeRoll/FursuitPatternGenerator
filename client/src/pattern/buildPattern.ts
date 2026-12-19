@@ -1,7 +1,7 @@
 import polylabel from 'polylabel'
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import { earParamsFor, earsDiffer, type Design, type Marking } from '../model/design'
-import { earTipFor } from '../render/featureGeometry'
+import { earTipFor, earTipZone } from '../render/featureGeometry'
 import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
@@ -724,8 +724,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const earInner = right ? mirrorSurface(earInnerR) : earInnerL
     const earOuter = right ? mirrorSurface(earOuterR) : earOuterL
     const tip = es.tip
-    const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
-    const innerTips = !!tip && tip.extent >= 0.5
+    const { start: tipStart, inner: innerTips } = earTipZone(tip)
     const backPile = design.earFur.back ?? design.fur.pile
     const innerPile = design.earFur.inner ?? design.fur.pile
     const tipPile = tip?.pile ?? backPile
@@ -759,7 +758,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       const innerLine = inset ? [{ line: toU(inset.slice(1)), name: 'Inner ear line' }] : []
       const frontInfo = inset ? ['Shave the fur inside the inner ear line, glue or zigzag the Inner ear inside it and pull this fur over its edge'] : []
       const innerInfo = [
-        'Cut on the line (no seam allowance): glue or zigzag it inside the inner ear line on the Ear front; its base is caught in the seam when the ear is sewn on',
+        'Cut on the line (no seam allowance): glue or zigzag it inside the inner ear line on the Ear front, and glue its base down along the front’s base seam line',
         ...fluffInfo,
       ]
       if (hasTip) {

@@ -33,6 +33,9 @@ describe('ear pieces with the wrap band', () => {
     expect(hasPile(inner, fox.earFur.inner ?? fox.fur.pile)).toBe(true)
     // Cut on the line and glued or zigzagged on, so no seam allowance; smaller than the front it lies on.
     expect(inner.seamAllowance).toBe(0)
+    // ... so nothing of it reaches into the base seam: its base is glued down along the base seam line.
+    expect(inner.info.some((i) => i.includes('glue its base down along the front’s base seam line'))).toBe(true)
+    expect(inner.info.some((i) => /caught in the seam/.test(i))).toBe(false)
     expect(inner.stats.area).toBeLessThan(0.75 * front.stats.area)
     expect(inner.stats.area).toBeGreaterThan(0.3 * front.stats.area)
     for (const p of ears(r)) {
@@ -103,6 +106,20 @@ describe('ear pieces with the wrap band', () => {
     // No fluff, no fluff text.
     const plain = buildGuide(fox, buildPattern(fox, opts), 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
     expect(plain.text.some((t) => /ear fluff/i.test(t))).toBe(false)
+  }, 60000)
+
+  it('glue both inner ear patches inside the line with Inner too, sewing only the fur pieces as tip pieces', () => {
+    // A big tip marking with Inner too: the inner ear reaches above the marking's start, so it is split.
+    const d: Design = { ...fox, markings: fox.markings.map((m) => (m.type === 'earTips' ? { ...m, size: 0.6, extent: 1 } : m)) }
+    const r = buildPattern(d, opts)
+    const innerTip = ears(r).find((p) => p.id.startsWith('fur:earInnerTip'))!
+    expect(innerTip.seamAllowance).toBe(0)
+    const step = buildGuide(d, r, 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
+    expect(step.text[0]).toMatch(/^Sew each tip piece to the piece below it first \(Ear back · .*Ear front · [^)]*\)/)
+    expect(step.text[0]).not.toContain('Inner ear')
+    expect(step.text[1]).toBe(
+      `On each Ear front, shave the fur inside the inner ear line. Glue or zigzag the Inner ear and the ${innerTip.name} inside the line, edges butted, then pull the front’s fur over its edge.`,
+    )
   }, 60000)
 })
 

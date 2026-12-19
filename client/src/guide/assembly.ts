@@ -470,17 +470,21 @@ export function buildGuide(
     const of = (prefix: string) => ears.filter((p) => p.id.startsWith(`fur:${prefix}`))
     const fronts = of('earFront')
     const fluffs = of('earFluff')
-    const tipPieces = ears.filter((p) => /^fur:ear(Outer|Front|Inner)Tip/.test(p.id))
+    // With the wrap band the inner ear (and its tip part with Inner too) are patches glued inside the line, so
+    // only the back and front tip pieces are sewn on as tip pieces.
+    const tipPieces = ears.filter((p) => /^fur:ear(Outer|Front)Tip/.test(p.id))
+    const innerTip = ears.find((p) => /^fur:earInnerTip/.test(p.id))
+    const patches = innerTip ? `the Inner ear and the ${innerTip.name.replace(/ \((left|right)\)$/, '')} inside the line, edges butted` : 'the Inner ear inside the line'
     // Tip seams join pieces of one layer (back, front or inner ear); side seams join the back and the front.
     const layer = (id: string) => (/^fur:earOuter/.test(id) ? 'back' : /^fur:earFront/.test(id) ? 'front' : /^fur:earInner/.test(id) ? 'inner' : '')
-    const tips = ss.filter((sm) => sm.ids && layer(sm.ids[0]) !== '' && layer(sm.ids[0]) === layer(sm.ids[1]))
+    const tips = ss.filter((sm) => sm.ids && ['back', 'front'].includes(layer(sm.ids[0])) && layer(sm.ids[0]) === layer(sm.ids[1]))
     const sides = ss.filter((sm) => sm.ids && [layer(sm.ids[0]), layer(sm.ids[1])].sort().join() === 'back,front')
     const wrapped = fronts.length
       ? [
           ...(tipPieces.length
             ? [`Sew each tip piece to the piece below it first (${listNames(tipPieces.map((p) => p.name.replace(/ \((left|right)\)$/, '')))})${tips.length ? `, along ${letters(tips)}` : ''}.`]
             : []),
-          'On each Ear front, shave the fur inside the inner ear line. Glue or zigzag the Inner ear inside the line, then pull the front’s fur over its edge.',
+          `On each Ear front, shave the fur inside the inner ear line. Glue or zigzag ${patches}, then pull the front’s fur over its edge.`,
           `Sew each Ear front to its Ear back${sides.length ? ` along ${letters(sides)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`,
         ]
       : [`Sew each Ear back to its Inner ear${ss.length ? ` along ${letters(ss)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`]

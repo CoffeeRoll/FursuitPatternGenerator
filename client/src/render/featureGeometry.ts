@@ -2,7 +2,7 @@ import type { HeadModel } from '../model/headModel'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffSpan, fluffTop, frontStrips, innerTipSplits, type FrontStrip } from '../model/earWrap'
 import { PATCH_BASE_OFFSET } from '../model/furPatch'
-import { earParamsFor, type Design, type EyeStyle } from '../model/design'
+import { earParamsFor, type Design, type EyeStyle, type Marking } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
 import { buildParamMesh, type MeshArrays } from './headGeometry'
 import { vertexNormals } from './strands'
@@ -207,8 +207,7 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
   const ear = new EarModel(earParamsFor(design, side)).fitTo(model, 1.5)
   const T = ear.transform(model)
   const tip = earTipFor(design, side)
-  const tipStart = tip ? 1 - (0.12 + 0.5 * tip.size) : 1
-  const innerTip = !!tip && tip.extent >= 0.5
+  const { start: tipStart, inner: innerTip } = earTipZone(tip)
   const parts: EarPart[] = []
   const backPile = design.earFur.back ?? design.fur.pile
   const innerPile = design.earFur.inner ?? design.fur.pile
@@ -370,10 +369,16 @@ export function earTipFor(design: Design, side: 'left' | 'right') {
   return design.markings.find((m) => m.enabled && m.type === 'earTips' && (m.side === 'both' || m.side === side))
 }
 
+/** Where an ear tip marking starts up the ear (s: 0 base, 1 tip; 1 with no marking) and whether it covers the inner
+ *  ear too (Inner too). Shared by the 3D ears, the ear drawings and the pattern, so they always agree. */
+export function earTipZone(tip: Pick<Marking, 'size' | 'extent'> | null | undefined): { start: number; inner: boolean } {
+  return tip ? { start: 1 - (0.12 + 0.5 * tip.size), inner: tip.extent >= 0.5 } : { start: 1, inner: false }
+}
+
 /** One ear's tip marking as its front shows it: colour, where it starts (s), whether it covers the inner ear too. */
 export function earTipLook(design: Design, side: 'left' | 'right'): { color: string; start: number; inner: boolean } | null {
   const tip = earTipFor(design, side)
-  return tip ? { color: tip.color, start: 1 - (0.12 + 0.5 * tip.size), inner: tip.extent >= 0.5 } : null
+  return tip ? { color: tip.color, ...earTipZone(tip) } : null
 }
 
 /** Mirror a mesh across X (for the right eye / ear), fixing triangle winding. */

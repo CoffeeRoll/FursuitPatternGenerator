@@ -262,7 +262,8 @@ Features (in the tabs of the part they belong to):
   designs saved before keep 0, so they look and cut as before). The front becomes a border of back
   fur (the back colour and pile, combed over the edge) round a smaller inner ear, which ends where
   the borders from the sides and over the top meet; an ear tip marking wraps onto the border too, and over the
-  inner ear with *Inner too*. On small ears both widths are narrowed so an inner ear is left (a
+  inner ear with *Inner too* (which splits the inner ear only when the inner ear reaches above the
+  marking's start). On small ears both widths are narrowed so an inner ear is left (a
   note says so, and which ear when the ears differ), and Scale to fit scales them. *Ear fur* sets the pile of the backs and the border,
   *Inner ear pile* that of the inner ear. **Ear fluff** adds a tuft of long fur with its own colour
   and pile, growing from the lower inner ear and spilling forward over it and the border (white
@@ -271,9 +272,11 @@ Features (in the tabs of the part they belong to):
   new designs and the presets except the cat (white over its pink inner ear), and picking an ear
   style leaves it as it is. Click the
   border for its card (*Ear front border*: the same fur as the ear backs) or the tuft for *Ear
-  fluff*; Paint fills either. The assembly guide's ear step sews any tip pieces first, then: shave
-  the fur inside the inner ear line on each Ear front, glue or zigzag the Inner ear inside the
-  line and pull the front's fur over its edge, sew each Ear front to its Ear back, and add the ear
+  fluff*; Paint fills either. The assembly guide's ear step sews any tip pieces of the backs and
+  fronts first, then: shave the fur inside the inner ear line on each Ear front, glue or zigzag the
+  Inner ear inside the line (with *Inner too* its tip part as well, edges butted; these patches are
+  cut on the line, so the Inner ear's base is glued down along the base seam line) and pull the
+  front's fur over its edge, sew each Ear front to its Ear back, and add the ear
   fluff last.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
   onto the shoulders, chest and back. It is shaped to the wearer from Fit › Wearer: from the edge of
