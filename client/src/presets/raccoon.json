@@ -13,6 +13,8 @@
       "iris": "#2b1d14"
     },
     "params": {
+      "earWrap": 0,
+      "earWrapTip": 0,
       "muzzleLength": 95,
       "muzzleWidth": 95,
       "muzzleHeight": 80,

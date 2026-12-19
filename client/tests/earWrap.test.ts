@@ -259,9 +259,11 @@ describe('saved designs and the ear wrap', () => {
   it('give presets and new designs the default band', () => {
     expect(defaultDesign().params.earWrap).toBe(10)
     expect(defaultDesign().params.earWrapTip).toBe(20)
+    // ... except the raccoon, whose ear fronts stay light to the edge (as on a real raccoon) instead of showing
+    // a dark band of back fur under its white rims.
     for (const { id, design } of loadStyledPresets('realistic')) {
-      expect(design.params.earWrap, id).toBe(10)
-      expect(design.params.earWrapTip, id).toBe(20)
+      expect(design.params.earWrap, id).toBe(id === 'raccoon' ? 0 : 10)
+      expect(design.params.earWrapTip, id).toBe(id === 'raccoon' ? 0 : 20)
     }
   })
 

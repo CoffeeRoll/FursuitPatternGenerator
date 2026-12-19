@@ -258,8 +258,9 @@ Features (in the tabs of the part they belong to):
 * **Back fur on the front and ear fluff.** Under *Back fur on the front* (Ears › Colour & fur),
   *Wrap at the base* and *Wrap near the tip* set how far the back fur wraps round the edge onto
   the front of the ears, in mm measured from the nearest point of the edge, so the border curls
-  round a round ear's top as it does round the sides (10 and 20 mm on presets and new designs;
-  designs saved before keep 0, so they look and cut as before). The front becomes a border of back
+  round a round ear's top as it does round the sides (10 and 20 mm on presets and new designs,
+  except the raccoon, whose ear fronts stay light to the edge as on a real raccoon; designs saved
+  before keep 0, so they look and cut as before). The front becomes a border of back
   fur (the back colour and pile, combed over the edge) round a smaller inner ear, which ends where
   the borders from the sides and over the top meet; an ear tip marking wraps onto the border too, and over the
   inner ear with *Inner too* (which splits the inner ear only when the inner ear reaches above the
