@@ -313,7 +313,7 @@ describe('print smoothing: printed parts', () => {
         const I: number[] = []
         for (const h of r.parts.filter((p) => p.kind === 'head')) {
           const b = P.length / 3
-          P.push(...h.positions)
+          for (const x of h.positions) P.push(x)
           for (const i of h.indices) I.push(i + b)
         }
         const near = triangleDistance(P, I, 1).near

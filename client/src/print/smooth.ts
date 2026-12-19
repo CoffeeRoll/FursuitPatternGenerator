@@ -618,6 +618,31 @@ function smoothedAt(surf: Surf, u: number, v: number, sigma: number): Vec3 {
   const t2r: Vec3 = [Jv[0] - c * t1[0], Jv[1] - c * t1[1], Jv[2] - c * t1[2]]
   const l2 = len(t2r)
   const t2: Vec3 = [t2r[0] / l2, t2r[1] / l2, t2r[2] / l2]
+  // Where the parameter lines bunch up or spread out within a few mm (the rays graze the surface, as under the
+  // upper lip pads), the linear chart lands a sample far from the distance it aims at (up to 10x): such a sample
+  // is walked along the same parameter direction to the point at that distance instead.
+  const dist = (q: Vec3) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])
+  const sample = (du: number, dv: number, r: number): Vec3 => {
+    const q = ev(u + du, v + dv)
+    const d1 = dist(q)
+    if (d1 >= 0.5 * r && d1 <= 1.5 * r) return q
+    let lo = 0,
+      hi = 1
+    if (d1 < r) {
+      lo = 1
+      hi = 2
+      while (hi < 16 && dist(ev(u + hi * du, v + hi * dv)) < r) {
+        lo = hi
+        hi *= 2
+      }
+    }
+    for (let it = 0; it < 12; it++) {
+      const m = (lo + hi) / 2
+      if (dist(ev(u + m * du, v + m * dv)) < r) lo = m
+      else hi = m
+    }
+    return ev(u + ((lo + hi) / 2) * du, v + ((lo + hi) / 2) * dv)
+  }
   let sx = p[0],
     sy = p[1],
     sz = p[2],
@@ -631,7 +656,7 @@ function smoothedAt(surf: Surf, u: number, v: number, sigma: number): Vec3 {
       const d: Vec3 = [0, 1, 2].map((m) => r * (Math.cos(a) * t1[m] + Math.sin(a) * t2[m])) as Vec3
       const a1 = dot(Ju, d),
         a2 = dot(Jv, d)
-      const q = ev(u + (g22 * a1 - g12 * a2) / det, v + (g11 * a2 - g12 * a1) / det)
+      const q = sample((g22 * a1 - g12 * a2) / det, (g11 * a2 - g12 * a1) / det, r)
       sx += w * q[0]
       sy += w * q[1]
       sz += w * q[2]
