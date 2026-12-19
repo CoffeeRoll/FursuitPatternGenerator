@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { defaultDesign, earSideShape, type Design } from '../src/model/design'
+import { defaultDesign, earSideShape, sanitizeDesign, type Design } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { EAR_STYLES, applyEarStyle } from '../src/model/earStyles'
 import { buildPattern } from '../src/pattern/buildPattern'
@@ -69,8 +69,8 @@ function hash(s: string): string {
 
 const rounded = (a: ArrayLike<number>, k: number) => Array.from(a, (x) => Math.round(x * k)).join(',')
 
-function fingerprint(design: Design): Record<string, unknown> {
-  const d = plain(design)
+function fingerprint(design: Design, strip = true): Record<string, unknown> {
+  const d = strip ? plain(design) : design
   const model = designHead(d)
   const parts: Record<string, unknown> = {}
   for (const side of ['left', 'right'] as const)
@@ -146,4 +146,23 @@ describe('ears with no wrap and no ear fluff', () => {
     if (WRITE) writeFileSync(FILE, JSON.stringify(stored, null, 1) + '\n')
     expect(Object.keys(stored).sort()).toEqual(all.map((x) => x.name).sort())
   })
+})
+
+describe.skipIf(WRITE)('version-2 files saved before the wrap band', () => {
+  // Real exports (as the app saves a design file) made by the code before the wrap band and the ear fluff
+  // existed: the fox with its ear tips on the left ear only, and a design with different left and right ears.
+  const stored: Record<string, unknown> = JSON.parse(readFileSync(FILE, 'utf8'))
+  it.each([
+    ['v2-fox-left-tip.fursuit.json', 'extra/fox-left-tip'],
+    ['v2-different-ears.fursuit.json', 'extra/asymmetric'],
+  ])('%s loads with no wrap band and no ear fluff, and gives the ears from before', (file, name) => {
+    const raw = JSON.parse(readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8'))
+    expect(raw.version).toBe(2)
+    expect('earWrap' in raw.params || 'earFluff' in raw).toBe(false)
+    const d = sanitizeDesign(raw)
+    expect([d.params.earWrap, d.params.earWrapTip]).toEqual([0, 0])
+    expect(d.earFluff.enabled).toBe(false)
+    // As loaded, without taking anything off: the same ear parts, ear pieces and guide step as before.
+    expect(fingerprint(d, false)).toEqual(stored[name])
+  }, 120_000)
 })
