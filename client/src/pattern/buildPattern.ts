@@ -524,6 +524,93 @@ function pointSegDist(p: Vec3, a: Vec3, b: Vec3): number {
   return Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t)
 }
 
+/** Stretch of a piece flattened at draft quality: quick, for choosing where to split one. */
+function quickStretch(surface: ParamSurface, poly: Polygon): number | null {
+  const draftQ = QUALITY.draft
+  try {
+    const pm = meshPolygon(surface, poly, { boundary: draftQ.boundary, interior: draftQ.interior })
+    if (pm.mesh.triangles.length < 4 || !pm.rings.length) return null
+    const flat = flattenMesh(pm.mesh, pm.rings[0], draftQ.arap)
+    return stretchOf(pm, flat)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A straight cut the pattern makes across a piece that is too curved to lie flat: the line
+ * `axis` = `at` (head parameter space) across the piece `poly`.
+ */
+export interface AutoCut {
+  axis: 'u' | 'v'
+  at: number
+  poly: Polygon
+}
+
+type SplitPart = { poly: Polygon; res: NonNullable<ReturnType<Flattener>>; tags: string[] }
+
+/**
+ * Flattens a piece and, when it would need more stretch than `limit` (0: never split) to lie flat,
+ * cuts it along a straight line in u or v through its worst spot or its middle, whichever flattens
+ * best, and flattens the parts the same way (at most two cuts deep). Each cut made is added to `cuts`.
+ */
+function flattenWithSplits(flatten: Flattener, surface: ParamSurface, poly: Polygon, limit: number, cuts: AutoCut[], depth = 0): SplitPart[] {
+  const res = flatten(surface, poly)
+  if (!res) return []
+  const st = stretchOf(res.pm, res.flat)
+  const area = meshArea(res.pm)
+  if (!limit || st <= limit || depth >= 2 || area < 1500) return [{ poly, res, tags: [] }]
+  // Hot spot: where the stretch is worst, in parameter space.
+  const [hu, hv] = stretchHotspot(res.pm, res.flat)
+  const [cu, cv] = paramCentroid(res.pm)
+  let best: { parts: Polygon[]; score: number; axis: 'u' | 'v'; at: number } | null = null
+  for (const axis of ['u', 'v'] as const) {
+    for (const c of axis === 'u' ? [hu, cu] : [hv, cv]) {
+      const parts = splitPoly(poly, axis, c)
+      if (parts.length < 2) continue
+      const areas = parts.map((q) => Math.abs(ringArea(q[0])))
+      const total = areas.reduce((a, b) => a + b, 0)
+      if (Math.min(...areas) < 0.15 * total) continue
+      let score = 0
+      for (const q of parts) {
+        const st2 = quickStretch(surface, q)
+        if (st2 === null) {
+          score = Infinity
+          break
+        }
+        score = Math.max(score, st2)
+      }
+      if (!best || score < best.score) best = { parts, score, axis, at: c }
+    }
+  }
+  if (!best || best.score > st * 0.75) return [{ poly, res, tags: [] }]
+  const ordered = best.parts
+    .map((q) => ({ q, c: polyCentroid(q) }))
+    .sort((a, b) => (best!.axis === 'u' ? Math.abs(a.c[0]) - Math.abs(b.c[0]) : a.c[1] - b.c[1]))
+  const names = best.axis === 'u' ? ['upper', 'lower', 'lowest'] : ['front', 'back', 'rear']
+  const out: SplitPart[] = []
+  ordered.forEach(({ q }, i) => {
+    for (const sub of flattenWithSplits(flatten, surface, q, limit, cuts, depth + 1)) out.push({ ...sub, tags: [names[i] ?? `${i + 1}`, ...sub.tags] })
+  })
+  cuts.push({ axis: best.axis, at: best.at, poly })
+  return out
+}
+
+/** A right-hand region that is the mirror image of a left-hand one (or the other way round): cut as a mirrored pair. */
+function mirrorTwinOf(list: Region[], r: Region): Region | undefined {
+  const want = r.side === 'L' ? 'R' : 'L'
+  const mirrored = mirrorMulti(r.geom)
+  return list.find(
+    (q) =>
+      q.side === want &&
+      q.panelId === r.panelId &&
+      (q.marking?.id ?? '') === (r.marking?.id ?? '') &&
+      (q.fill?.id ?? '') === (r.fill?.id ?? '') &&
+      q.color === r.color &&
+      sameGeom(mirrored, q.geom),
+  )
+}
+
 // ---------------------------------------------------------------------------
 
 export function buildPattern(design: Design, options: PatternOptions = DEFAULT_PATTERN_OPTIONS): PatternResult {
@@ -561,76 +648,11 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
 
   // ---- automatic splitting of pieces that would need too much stretch
   const autoSplit = options.autoSplit ?? 0
-  const draftQ = QUALITY.draft
-  const quickStretch = (surface: ParamSurface, poly: Polygon): number | null => {
-    try {
-      const pm = meshPolygon(surface, poly, { boundary: draftQ.boundary, interior: draftQ.interior })
-      if (pm.mesh.triangles.length < 4 || !pm.rings.length) return null
-      const flat = flattenMesh(pm.mesh, pm.rings[0], draftQ.arap)
-      return stretchOf(pm, flat)
-    } catch {
-      return null
-    }
-  }
-  type Piece = { poly: Polygon; res: NonNullable<ReturnType<typeof flatten>>; tags: string[] }
-  const flattenWithSplits = (surface: ParamSurface, poly: Polygon, depth = 0): Piece[] => {
-    const res = flatten(surface, poly)
-    if (!res) return []
-    const st = stretchOf(res.pm, res.flat)
-    const area = meshArea(res.pm)
-    if (!autoSplit || st <= autoSplit || depth >= 2 || area < 1500) return [{ poly, res, tags: [] }]
-    // Hot spot: where the stretch is worst, in parameter space.
-    const [hu, hv] = stretchHotspot(res.pm, res.flat)
-    const [cu, cv] = paramCentroid(res.pm)
-    let best: { parts: Polygon[]; score: number; axis: 'u' | 'v' } | null = null
-    for (const axis of ['u', 'v'] as const) {
-      for (const c of axis === 'u' ? [hu, cu] : [hv, cv]) {
-        const parts = splitPoly(poly, axis, c)
-        if (parts.length < 2) continue
-        const areas = parts.map((q) => Math.abs(ringArea(q[0])))
-        const total = areas.reduce((a, b) => a + b, 0)
-        if (Math.min(...areas) < 0.15 * total) continue
-        let score = 0
-        for (const q of parts) {
-          const st2 = quickStretch(surface, q)
-          if (st2 === null) {
-            score = Infinity
-            break
-          }
-          score = Math.max(score, st2)
-        }
-        if (!best || score < best.score) best = { parts, score, axis }
-      }
-    }
-    if (!best || best.score > st * 0.75) return [{ poly, res, tags: [] }]
-    const ordered = best.parts
-      .map((q) => ({ q, c: polyCentroid(q) }))
-      .sort((a, b) => (best!.axis === 'u' ? Math.abs(a.c[0]) - Math.abs(b.c[0]) : a.c[1] - b.c[1]))
-    const names = best.axis === 'u' ? ['upper', 'lower', 'lowest'] : ['front', 'back', 'rear']
-    const out: Piece[] = []
-    ordered.forEach(({ q }, i) => {
-      for (const sub of flattenWithSplits(surface, q, depth + 1)) out.push({ ...sub, tags: [names[i] ?? `${i + 1}`, ...sub.tags] })
-    })
-    splitCount++
-    return out
-  }
-  let splitCount = 0
+  const autoCuts: AutoCut[] = []
 
   // ---- left/right pairing: a right-hand region that is the mirror image of a
   // left-hand one is cut as a mirrored pair; anything else gets its own piece.
-  const mirrorTwin = (list: Region[], r: Region): Region | undefined => {
-    const want = r.side === 'L' ? 'R' : 'L'
-    const mirrored = mirrorMulti(r.geom)
-    return list.find(
-      (q) =>
-        q.side === want &&
-        q.panelId === r.panelId &&
-        (q.marking?.id ?? '') === (r.marking?.id ?? '') &&
-        (q.fill?.id ?? '') === (r.fill?.id ?? '') &&
-        q.color === r.color &&
-        sameGeom(mirrored, q.geom),
-    )
-  }
+  const mirrorTwin = mirrorTwinOf
 
   const foamT = design.params.foamThickness
   const addHeadRegions = (list: Region[], group: PieceGroup) => {
@@ -641,7 +663,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       const paired = r.side === 'L' && !!twin
       const sideName = r.side === 'C' || paired ? '' : r.side === 'L' ? ' (left)' : ' (right)'
       r.geom.forEach((poly, idx) => {
-        const pieces = flattenWithSplits(surface, poly)
+        const pieces = flattenWithSplits(flatten, surface, poly, autoSplit, autoCuts)
         pieces.forEach((pc, k) => {
           const res = pc.res
           const markingKey = (r.marking ? `-${r.marking.id}` : '') + (r.fill ? `-${r.fill.id}` : '')
@@ -692,6 +714,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     return { pieces: [], seams: [], warnings, dimensions: model.dimensions(), millis: performance.now() - t0, flow }
   }
   if (design.features.baseType === 'foam') addHeadRegions(regions.foam, 'foam')
+  const splitCount = autoCuts.length
   if (splitCount) warnings.push(`${splitCount} high-stretch piece${splitCount > 1 ? 's were' : ' was'} split into smaller pieces to lie flat.`)
 
   // ---------------- ears
@@ -1588,8 +1611,53 @@ export interface PieceCheck {
   hotspot: [number, number]
 }
 
+/**
+ * Where the pattern cuts a fur piece by itself because it is too curved to lie flat (Pattern ›
+ * Split pieces that stretch): the same cuts the pattern makes, as lines on the head.
+ */
+export interface AutoSplitCut {
+  /** The piece it cuts, as `PieceCheck.key`. */
+  key: string
+  name: string
+  /** The cut lines in head parameter space, with their mirror images when the piece is cut as a pair. */
+  lines: [number, number][][]
+}
+
+/** A piece whose draft stretch is under this share of the split limit is not flattened again to look for cuts. */
+export const SPLIT_SCREEN = 0.6
+
+/** The stretches of the line `axis` = `at` that lie inside the cut piece, as polylines (head parameter space). */
+export function autoCutLines(cut: AutoCut, step = 0.01): [number, number][][] {
+  const across = cut.axis === 'u' ? 0 : 1
+  const along = 1 - across
+  const hits: number[] = []
+  for (const ring of cut.poly)
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i]
+      const b = ring[(i + 1) % ring.length]
+      const da = a[across] - cut.at
+      const db = b[across] - cut.at
+      if (da < 0 !== db < 0) hits.push(a[along] + ((b[along] - a[along]) * da) / (da - db))
+    }
+  hits.sort((x, y) => x - y)
+  const out: [number, number][][] = []
+  for (let k = 0; k + 1 < hits.length; k += 2) {
+    const [s0, s1] = [hits[k], hits[k + 1]]
+    const n = Math.max(2, Math.ceil((s1 - s0) / step) + 1)
+    const line: [number, number][] = []
+    for (let j = 0; j < n; j++) {
+      const s = s0 + ((s1 - s0) * j) / (n - 1)
+      line.push(cut.axis === 'u' ? [cut.at, s] : [s, cut.at])
+    }
+    out.push(line)
+  }
+  return out
+}
+
 export interface FurCheck {
   pieces: PieceCheck[]
+  /** The pattern's own cuts across pieces that are too curved (none when splitting is off). */
+  cuts: AutoSplitCut[]
   dangling: string[]
   layoutFailed: boolean
   millis: number
@@ -1600,7 +1668,7 @@ export interface FurCheck {
  * have to stretch to lie on the head, and whether it is too narrow to sew.
  * Uses draft flattening and no automatic splitting.
  */
-export function checkFurPieces(design: Design): FurCheck {
+export function checkFurPieces(design: Design, split?: { autoSplit?: number; quality: PatternOptions['quality'] }): FurCheck {
   const t0 = performance.now()
   const model = designHead(design)
   const regions = buildRegions(model, design)
@@ -1641,7 +1709,50 @@ export function checkFurPieces(design: Design): FurCheck {
       }
     })
   }
-  return { pieces, dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
+  return { pieces, cuts: autoSplitCuts(regions, hs, pieces, split), dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
+}
+
+/**
+ * The cuts the pattern makes across fur pieces that are too curved, found the way the pattern finds
+ * them (same quality, same limit), for the pieces whose draft stretch comes near the limit.
+ */
+function autoSplitCuts(
+  regions: HeadRegions,
+  hs: ParamSurface,
+  checked: PieceCheck[],
+  split?: { autoSplit?: number; quality: PatternOptions['quality'] },
+): AutoSplitCut[] {
+  const limit = split?.autoSplit ?? 0
+  if (!split || !(limit > 0)) return []
+  const q = QUALITY[split.quality]
+  const flatten: Flattener = (surface, poly) => {
+    try {
+      const pm = meshPolygon(surface, poly, { boundary: q.boundary, interior: q.interior })
+      if (pm.mesh.triangles.length < 4 || !pm.rings.length) return null
+      return { pm, flat: flattenMesh(pm.mesh, pm.rings[0], q.arap), ringPos: [] }
+    } catch {
+      return null
+    }
+  }
+  const draft = new Map(checked.map((c) => [c.key, c.stretch]))
+  const out: AutoSplitCut[] = []
+  for (const r of regions.fur) {
+    // as the pattern pairs them: a mirror-image right piece is cut as the left one, mirrored
+    const twin = r.side === 'C' ? undefined : mirrorTwinOf(regions.fur, r)
+    if (r.side === 'R' && twin) continue
+    r.geom.forEach((poly, i) => {
+      const key = `${r.id}#${i}`
+      const st = draft.get(key)
+      if (st !== undefined && st <= limit * SPLIT_SCREEN) return
+      const cuts: AutoCut[] = []
+      flattenWithSplits(flatten, hs, poly, limit, cuts)
+      if (!cuts.length) return
+      const lines = cuts.flatMap((c) => autoCutLines(c))
+      if (twin) lines.push(...lines.map((l) => l.map(([u, v]) => [-u, v] as [number, number])))
+      out.push({ key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), lines })
+    })
+  }
+  return out
 }
 
 function polylineLength(line: [number, number][]): number {

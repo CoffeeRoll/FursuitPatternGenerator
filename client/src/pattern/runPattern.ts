@@ -50,9 +50,12 @@ export function generateFurFlow(design: Design, options: PatternOptions): Promis
   return post(design, { ...options, flowOnly: true })
 }
 
-/** Stretch and width of every fur piece as the seams divide it (draft quality). */
-export function checkFurSeams(design: Design): Promise<FurCheck> {
-  return post(design, { seamAllowance: 0, quality: 'draft' }, true)
+/**
+ * Stretch and width of every fur piece as the seams divide it (draft quality), and the cuts the
+ * pattern would make by itself with these settings (`quality`, `autoSplit`).
+ */
+export function checkFurSeams(design: Design, settings: Pick<PatternOptions, 'quality' | 'autoSplit'>): Promise<FurCheck> {
+  return post(design, { seamAllowance: 0, quality: settings.quality, autoSplit: settings.autoSplit }, true)
 }
 
 /** The even scale that leaves `target` mm of room around the wearer (see `scaleToFit`). */

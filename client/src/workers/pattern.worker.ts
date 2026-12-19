@@ -7,7 +7,7 @@ self.onmessage = (e: MessageEvent<{ id: number; design: unknown; options: Patter
   const { id, design, options } = e.data
   try {
     if (e.data.check) {
-      ;(self as unknown as Worker).postMessage({ id, result: checkFurPieces(sanitizeDesign(design)) })
+      ;(self as unknown as Worker).postMessage({ id, result: checkFurPieces(sanitizeDesign(design), { autoSplit: e.data.options.autoSplit, quality: e.data.options.quality }) })
       return
     }
     const result = buildPattern(sanitizeDesign(design), options)

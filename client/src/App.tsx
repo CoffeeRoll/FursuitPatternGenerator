@@ -402,7 +402,8 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
   const setCategory = useStore((s) => s.setCategory)
   const design = useStore((s) => s.design)
   const furCheck = useStore((s) => s.furCheck)
-  const check = furCheck.result && furCheck.key === furCheckKey(design) ? furCheck.result : null
+  const patternSettings = useStore((s) => s.pattern.settings)
+  const check = furCheck.result && furCheck.key === furCheckKey(design, patternSettings) ? furCheck.result : null
   const chips = problemChips(fit, check)
   if (!fit) return null
   const size = `${Math.round(fit.head.width)} × ${Math.round(fit.head.height)} × ${Math.round(fit.head.length)} mm`
