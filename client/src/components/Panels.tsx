@@ -16,7 +16,7 @@ import { Choice, ColorField, Group, More, Slider, Toggle, formatValue } from './
 import { EyeShapeEditor } from './EyeShapeEditor'
 import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
 import { EAR_HANDLE_KEYS } from '../model/earModel'
-import { earWrap } from '../model/earWrap'
+import { EAR_FLUFF_LIMITS, defaultEarFluff, earWrap, type EarFluff } from '../model/earWrap'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
@@ -161,8 +161,51 @@ export function EarColourTab() {
       <Group title="Fur">
         <EarFurSliders />
       </Group>
+      <EarFluffGroup />
       <ClickTip>Click an ear in the 3D view to change its colour and pile there, or paint it with the Paint tool.</ClickTip>
     </>
+  )
+}
+
+/** Ears › Colour & fur › Ear fluff: an optional tuft of long fur in each ear. */
+function EarFluffGroup() {
+  const fluff = useStore((s) => s.design.earFluff)
+  const setEarFluff = useStore((s) => s.setEarFluff)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const def = defaultEarFluff()
+  const change = (k: Partial<EarFluff>) => {
+    checkpoint()
+    setEarFluff(k)
+  }
+  const slider = (key: 'pile' | 'size', label: string, display: string, hint: string) => (
+    <Slider
+      label={label}
+      value={fluff[key]}
+      min={EAR_FLUFF_LIMITS[key].min}
+      max={EAR_FLUFF_LIMITS[key].max}
+      step={EAR_FLUFF_LIMITS[key].step}
+      display={display}
+      hint={hint}
+      onStart={checkpoint}
+      onChange={(v) => setEarFluff({ [key]: v })}
+      onReset={() => change({ [key]: def[key] })}
+    />
+  )
+  return (
+    <Group title="Ear fluff">
+      <Toggle label="Ear fluff" checked={fluff.enabled} onChange={(v) => change({ enabled: v })} />
+      <p className="muted small">
+        A tuft of long fur in each ear, in its own colour, growing from the base of the inner ear and spilling forward over it. It
+        gets its own pattern pieces, and its line is marked on the inner ear.
+      </p>
+      {fluff.enabled && (
+        <>
+          <ColorField label="Fluff colour" value={fluff.color} onStart={checkpoint} onChange={(v) => setEarFluff({ color: v })} />
+          {slider('pile', 'Pile', pileText(fluff.pile), 'Length of the fluff; it can be longer than the ear fur')}
+          {slider('size', 'Size', `${Math.round(fluff.size * 100)}%`, 'How far up the inner ear the tuft reaches')}
+        </>
+      )}
+    </Group>
   )
 }
 

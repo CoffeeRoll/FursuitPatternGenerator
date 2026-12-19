@@ -569,7 +569,7 @@ export default function Viewport({
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
     return [
       ...heads.map((mesh) => ({ mesh, flow: HEAD_FLOW, textured: true })),
-      ...[...scene.earsL, ...scene.earsR].map((e) => ({ mesh: e.mesh, flow: EAR_FLOW, color: e.color, pile: e.pile * earScale })),
+      ...[...scene.earsL, ...scene.earsR].map((e) => ({ mesh: e.mesh, flow: EAR_FLOW, color: e.color, pile: e.pile * earScale, lift: e.lift })),
       ...(skirt ? [{ mesh: skirt.mesh, flow: SKIRT_FLOW, color: skirtColor, pile: design.fur.pile }] : []),
       ...(skirt?.throat ? [{ mesh: skirt.throat, flow: SKIRT_FLOW, color: throatColor, pile: design.fur.pile }] : []),
       ...(hair ? [{ mesh: hair.mesh, flow: HAIR_FLOW, color: hairColor, pile: design.hair.pile, lift: design.hair.lift }] : []),
@@ -643,28 +643,36 @@ export default function Viewport({
             {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}
-        {scene.earsL.map((e, i) => (
-          <Part
-            key={`l${i}`}
-            mesh={e.mesh}
-            color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
-            wireframe={view.wireframe}
-            furPile={earFur(e.pile)}
-            strands={realistic}
-            pick={{ kind: 'ear', part: e.role, side: 'left' }}
-          />
-        ))}
-        {scene.earsR.map((e, i) => (
-          <Part
-            key={`r${i}`}
-            mesh={e.mesh}
-            color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
-            wireframe={view.wireframe}
-            furPile={earFur(e.pile)}
-            strands={realistic}
-            pick={{ kind: 'ear', part: e.role, side: 'right' }}
-          />
-        ))}
+        {scene.earsL.map((e, i) =>
+          // The ear fluff tuft is fur: it shows on the foam base only in colour.
+          e.role === 'fluff' && view.mode === 'base' && !view.baseColors ? null : (
+            <Part
+              key={`l${i}`}
+              mesh={e.mesh}
+              color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
+              wireframe={view.wireframe}
+              furPile={earFur(e.pile)}
+              strands={realistic}
+              lift={e.lift}
+              pick={{ kind: 'ear', part: e.role, side: 'left' }}
+            />
+          ),
+        )}
+        {scene.earsR.map((e, i) =>
+          // The ear fluff tuft is fur: it shows on the foam base only in colour.
+          e.role === 'fluff' && view.mode === 'base' && !view.baseColors ? null : (
+            <Part
+              key={`r${i}`}
+              mesh={e.mesh}
+              color={view.mode === 'base' && !view.baseColors ? baseColor : e.color}
+              wireframe={view.wireframe}
+              furPile={earFur(e.pile)}
+              strands={realistic}
+              lift={e.lift}
+              pick={{ kind: 'ear', part: e.role, side: 'right' }}
+            />
+          ),
+        )}
         {skirt && view.mode === 'fur' && (
           <Part
             mesh={skirt.mesh}

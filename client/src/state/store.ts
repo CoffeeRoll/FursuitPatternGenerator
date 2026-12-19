@@ -26,6 +26,7 @@ import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
 import type { PickScope, PickTarget } from '../model/picking'
+import type { EarFluff } from '../model/earWrap'
 import type { PatternLayout } from '../printout'
 
 export type Page = 'design' | 'pattern' | 'print'
@@ -184,6 +185,7 @@ interface State {
   setSkirt: (s: Partial<NeckSkirt>) => void
   setHair: (h: Partial<Hair>) => void
   setCheekFluff: (c: Partial<CheekFluff>) => void
+  setEarFluff: (c: Partial<EarFluff>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
   setFur: (f: Partial<DesignFur>) => void
   /** Ear pile (callers checkpoint first). */
@@ -321,6 +323,7 @@ export const useStore = create<State>((set, get) => {
     setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
     setHair: (k) => edit((d) => ({ ...d, hair: { ...d.hair, ...k } })),
     setCheekFluff: (k) => edit((d) => ({ ...d, cheekFluff: { ...d.cheekFluff, ...k } })),
+    setEarFluff: (k) => edit((d) => ({ ...d, earFluff: { ...d.earFluff, ...k } })),
     setEarFur: (f) => edit((d) => ({ ...d, earFur: { ...d.earFur, ...f } })),
     earEdit: 'left',
     setEarEdit: (side) => set({ earEdit: side }),

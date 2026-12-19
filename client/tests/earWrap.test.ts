@@ -241,3 +241,44 @@ describe('3D ears with the wrap band', () => {
     expect(meshArea(b[1])).toBeGreaterThanOrEqual(meshArea(a[1]) - 1e-6)
   })
 })
+
+describe('3D ear fluff tuft', () => {
+  const withFluff = (d: Design, size = 0.55): Design => ({ ...d, earFluff: { enabled: true, color: '#fafafa', pile: 70, size } })
+
+  it('adds a tuft part last, in its own colour and pile, standing out of the ear', () => {
+    const d = defaultDesign()
+    const model = designHead(d)
+    const plain = buildEarParts(model, d, 'left')
+    const parts = buildEarParts(model, withFluff(d), 'left')
+    expect(parts.map((p) => p.role)).toEqual([...plain.map((p) => p.role), 'fluff'])
+    const tuft = parts[parts.length - 1]
+    expect(tuft.color).toBe('#fafafa')
+    expect(tuft.pile).toBe(70)
+    expect(tuft.lift).toBeGreaterThan(0)
+    expect(tuft.mesh.flow).toBeTruthy()
+    // The other parts are untouched by the tuft.
+    for (let i = 0; i < plain.length; i++) expect(Array.from(parts[i].mesh.positions)).toEqual(Array.from(plain[i].mesh.positions))
+    // Turned off, there is none.
+    expect(buildEarParts(model, { ...withFluff(d), earFluff: { ...withFluff(d).earFluff, enabled: false } }, 'left').some((p) => p.role === 'fluff')).toBe(false)
+  })
+
+  it('reaches further up the inner ear with a bigger size, and stands off the inner ear', () => {
+    const d = defaultDesign()
+    const model = designHead(d)
+    const top = (dd: Design) => {
+      const P = buildEarParts(model, dd, 'left').find((p) => p.role === 'fluff')!.mesh.positions
+      let y = -Infinity
+      for (let i = 1; i < P.length; i += 3) y = Math.max(y, P[i])
+      return y
+    }
+    expect(top(withFluff(d, 0.9))).toBeGreaterThan(top(withFluff(d, 0.3)) + 10)
+    const parts = buildEarParts(model, withFluff(d), 'left')
+    expect(meshArea(parts.find((p) => p.role === 'fluff')!)).toBeGreaterThan(0.1 * meshArea(parts.find((p) => p.role === 'inner')!))
+  })
+
+  it('works without a wrap band too (the inner ear is then the whole front)', () => {
+    const d = { ...defaultDesign(), params: { ...defaultDesign().params, earWrap: 0, earWrapTip: 0 } }
+    const roles = buildEarParts(designHead(d), withFluff(d), 'right').map((p) => p.role)
+    expect(roles).toEqual(['outer', 'inner', 'fluff'])
+  })
+})

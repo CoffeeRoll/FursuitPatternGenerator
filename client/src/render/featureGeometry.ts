@@ -1,6 +1,7 @@
 import type { HeadModel } from '../model/headModel'
 import { EarModel } from '../model/earModel'
-import { earWrap, frontStrips, type FrontStrip } from '../model/earWrap'
+import { earWrap, fluffSpan, fluffTop, frontStrips, type FrontStrip } from '../model/earWrap'
+import { PATCH_BASE_OFFSET } from '../model/furPatch'
 import { earParamsFor, type Design, type EyeStyle } from '../model/design'
 import { type Vec3, add, scale } from '../geometry/vec'
 import { buildParamMesh, type MeshArrays } from './headGeometry'
@@ -175,14 +176,16 @@ function buildFollowMeEye(model: HeadModel): EyeMesh {
 
 export interface EarPart {
   /**
-   * Back of the ear, inner ear, the border of back fur wrapping onto the front (rim), or the
-   * ear-tip marking (front or back).
+   * Back of the ear, inner ear, the border of back fur wrapping onto the front (rim), the
+   * ear-tip marking (front or back), or the ear fluff tuft.
    */
-  role: 'outer' | 'inner' | 'rim' | 'tip'
+  role: 'outer' | 'inner' | 'rim' | 'tip' | 'fluff'
   mesh: MeshArrays
   color: string
   /** Fur pile on this part (mm). */
   pile: number
+  /** How far the fur stands out from the surface instead of lying along it (0–1; the tuft only). */
+  lift?: number
 }
 
 /** Ear shells for the left ear in world space, split by colour. */
@@ -192,6 +195,12 @@ const EAR_TIP_END = 0.995
 const RIM_ROLL = 0.75
 /** At least this much of the fur on the wrap band turns from up the ear toward the nearer edge. */
 const BAND_COMB = 0.6
+/** The ear fluff tuft's base fills this share of the inner ear's cup (a stuffed mound, highest low in the middle). */
+const FLUFF_FILL = 0.55
+/** How far the tuft's fur stands out of the ear instead of lying along it (0–1). */
+const FLUFF_LIFT = 0.6
+/** At least this much of the tuft's fur fans out sideways from its middle. */
+const FLUFF_FAN = 0.3
 
 export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
   // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
@@ -295,15 +304,39 @@ export function buildEarParts(model: HeadModel, design: Design, side: 'left' | '
   if (!wrap.wrapped) {
     add('inner', base, innerTip ? tipStart : 1, design.colors.innerEar, innerPile)
     if (innerTip && tip) add('inner', tipStart, 1, tip.color, tipPile, true)
-    return parts
+  } else {
+    // The back fur wraps round the edge onto the front as a border round a smaller inner ear; above
+    // the tip marking's start the border takes the tip colour (and so does the inner ear with Inner too).
+    const below = frontStrips(wrap, base, tipStart)
+    const above = frontStrips(wrap, tipStart, 1)
+    addFront(below.filter((st) => st.zone === 'rim'), 'rim', design.colors.earOuter, backPile)
+    addFront([...below, ...(innerTip ? [] : above)].filter((st) => st.zone === 'inner'), 'inner', design.colors.innerEar, innerPile)
+    if (tip) addFront(innerTip ? above : above.filter((st) => st.zone === 'rim'), 'tip', tip.color, tipPile)
   }
-  // The back fur wraps round the edge onto the front as a border round a smaller inner ear; above
-  // the tip marking's start the border takes the tip colour (and so does the inner ear with Inner too).
-  const below = frontStrips(wrap, base, tipStart)
-  const above = frontStrips(wrap, tipStart, 1)
-  addFront(below.filter((st) => st.zone === 'rim'), 'rim', design.colors.earOuter, backPile)
-  addFront([...below, ...(innerTip ? [] : above)].filter((st) => st.zone === 'inner'), 'inner', design.colors.innerEar, innerPile)
-  if (tip) addFront(innerTip ? above : above.filter((st) => st.zone === 'rim'), 'tip', tip.color, tipPile)
+  // The ear fluff tuft: a mound of long fur on the lower inner ear (see fluffSpan), standing out of
+  // the ear and fanning up and out over the inner ear and the border.
+  const fluff = design.earFluff
+  const top = Math.min(fluffTop(wrap, fluff), EAR_TIP_END)
+  if (fluff.enabled && top > 0.02) {
+    const nu = 16
+    const nv = Math.max(6, Math.round(48 * (top - base)))
+    const at = (u: number, v: number) => {
+      const [l, r] = fluffSpan(wrap, fluff, v)
+      return l + (r - l) * u
+    }
+    const f = (u: number, v: number) => {
+      const w = at(u, v)
+      const p = ear.inner(w, v)
+      // The cup's depth here below the line between the ear's edges, filled partly: highest in the
+      // tuft's middle and low down, falling to the inner ear at its outline.
+      const cup = ear.inner(1, v)[2] - p[2]
+      const t = 2 * u - 1
+      const rise = PATCH_BASE_OFFSET + FLUFF_FILL * Math.max(0, cup) * (1 - t * t) * Math.sqrt(Math.max(0, 1 - Math.max(0, v) / top))
+      return T([p[0], p[1], p[2] + rise])
+    }
+    const mesh = buildParamMesh(f, 0, 1, base, top, nu, nv)
+    parts.push({ role: 'fluff', mesh: shade(mesh, nu, nv, (i) => -1 + (2 * i) / nu, FLUFF_FAN), color: fluff.color, pile: fluff.pile, lift: FLUFF_LIFT })
+  }
   return parts
 }
 
