@@ -19,7 +19,7 @@
 import type { MultiPolygon } from 'polygon-clipping'
 import type { Vec3 } from '../geometry/vec'
 import { meshPolygon, type ParamSurface } from '../pattern/meshPiece'
-import { smoothNormals, vertexNormals, type Solid } from './solid'
+import { smoothNormals, triangleDistance, vertexNormals, type Solid } from './solid'
 
 export interface SmoothParams {
   /** Longest edge after refinement, mm. */
@@ -112,13 +112,33 @@ interface Half {
   fallbacks?: number
   /** Offset direction per vertex (3 per vertex): the unsmoothed shell's normals, carried along by splits. */
   on?: number[]
+  /** The two ends of the edge each split point was made on (2 per vertex past the unsmoothed mesh's). */
+  par?: number[]
   /** Triangle budget of refine and roundCreases. */
   maxFaces?: number
+}
+
+/** Barycentric coordinates (into `out`) of the point q in the triangle (a, b, c) of P. */
+function barycentric(P: ArrayLike<number>, a: number, b: number, c: number, q: ArrayLike<number>, out: number[]) {
+  const e0 = [P[3 * b] - P[3 * a], P[3 * b + 1] - P[3 * a + 1], P[3 * b + 2] - P[3 * a + 2]]
+  const e1 = [P[3 * c] - P[3 * a], P[3 * c + 1] - P[3 * a + 1], P[3 * c + 2] - P[3 * a + 2]]
+  const e2 = [q[0] - P[3 * a], q[1] - P[3 * a + 1], q[2] - P[3 * a + 2]]
+  const dot = (u: number[], v: number[]) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+  const d00 = dot(e0, e0),
+    d01 = dot(e0, e1),
+    d11 = dot(e1, e1),
+    d20 = dot(e2, e0),
+    d21 = dot(e2, e1)
+  const den = d00 * d11 - d01 * d01
+  out[1] = den > 0 ? (d11 * d20 - d01 * d21) / den : 0
+  out[2] = den > 0 ? (d00 * d21 - d01 * d20) / den : 0
+  out[0] = 1 - out[1] - out[2]
 }
 
 /** A split point's offset direction: the mean of its edge's two ends (not normalised, as across a triangle). */
 function carryOffset(H: Half, a: number, b: number) {
   if (H.on) for (let k = 0; k < 3; k++) H.on.push((H.on[3 * a + k] + H.on[3 * b + k]) / 2)
+  if (H.par) H.par.push(a, b)
 }
 
 const K = 4194304
@@ -837,20 +857,19 @@ export function smoothSurface(
   geomL: MultiPolygon,
   res: { boundary: number; interior: number },
   p: SmoothParams,
-): { solid: Solid; offset: Float64Array; stats: SmoothStats } {
+): { solid: Solid; offset: Float64Array; wallFloor: (wall: number, inset: number) => (x: number, y: number, z: number) => number; stats: SmoothStats } {
   const t0 = performance.now()
   const H = meshLeft(surf, geomL, res)
   // triangle budget: the refined mesh has about 2.75 x (interior spacing / edge)^2 times the plain mesh's triangles
   H.maxFaces = Math.ceil(6 * (H.tri.length / 3) * (res.interior / p.edge) ** 2) + 5000
   linkTwins(H)
   // thicken's normals on the unsmoothed mesh (the same mesh as without smoothing, mirrored)
-  {
-    const J0 = mirrorJoin(H)
-    const s0: Solid = { positions: Array.from(J0.pos), indices: Array.from(J0.idx) }
-    const n0 = smoothNormals(s0, vertexNormals(s0), 4)
-    H.on = []
-    for (let i = 0; i < J0.nLeft; i++) H.on.push(H.centre[i] ? 0 : n0[i][0], n0[i][1], n0[i][2])
-  }
+  const J0 = mirrorJoin(H)
+  const s0: Solid = { positions: Array.from(J0.pos), indices: Array.from(J0.idx) }
+  const n0 = smoothNormals(s0, vertexNormals(s0), 4)
+  H.on = []
+  H.par = []
+  for (let i = 0; i < J0.nLeft; i++) H.on.push(H.centre[i] ? 0 : n0[i][0], n0[i][1], n0[i][2])
   const t1 = performance.now()
   const flips0 = p.noFlips ? 0 : flipFaces(H, allFaces(H))
   const t2 = performance.now()
@@ -875,8 +894,32 @@ export function smoothSurface(
     for (let k = 1; k < 3; k++) offset[3 * i + k] = offset[3 * j + k] = on[3 * i + k]
   }
   const t4 = performance.now()
+  // the wall the unsmoothed shell has at the same spot as a point of the smoothed shell's outer layer: from its own
+  // outer layer's nearest point, to the inner layer's point with the same barycentric coordinates, to the outer layer
+  // again. thicken keeps the smoothed wall at least this thick
+  const wallFloor = (wall: number, inset: number): ((x: number, y: number, z: number) => number) => {
+    const m = s0.positions.length / 3
+    const I = s0.indices
+    const P = new Float64Array(6 * m)
+    for (let i = 0; i < m; i++)
+      for (let k = 0; k < 3; k++) {
+        P[3 * i + k] = s0.positions[3 * i + k] - n0[i][k] * inset
+        P[3 * (m + i) + k] = s0.positions[3 * i + k] - n0[i][k] * (inset + wall)
+      }
+    const outer = triangleDistance(P, I, wall)
+    const b = [0, 0, 0]
+    return (x, y, z) => {
+      if (!(outer.near(x, y, z) < Infinity)) return 0
+      const t = outer.hit[0]
+      barycentric(P, I[3 * t], I[3 * t + 1], I[3 * t + 2], outer.q, b)
+      const p = [0, 0, 0]
+      for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) p[k] += b[c] * P[3 * (m + I[3 * t + c]) + k]
+      return Math.min(wall, outer.near(p[0], p[1], p[2]))
+    }
+  }
   return {
     offset,
+    wallFloor,
     solid: { positions: Array.from(J.pos), indices: Array.from(J.idx) },
     stats: {
       flips: flips0 + r.flips,

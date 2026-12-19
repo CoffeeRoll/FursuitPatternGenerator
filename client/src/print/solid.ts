@@ -371,9 +371,9 @@ export function capLoops(s: Solid, loops: number[][], outward: Vec3): Solid {
 /**
  * Turn an open surface into a solid shell of the given wall thickness:
  * the surface is moved `inset` mm inward, an inner copy `wall` mm further in,
- * and every opening gets a rim joining the two.
+ * and every opening gets a rim joining the two. `floor` (with given directions): the least wall at a spot, given the outer layer's point there.
  */
-export function thicken(surface: Solid, wall: number, inset = 0, normals: number | ArrayLike<number> = 4): Solid {
+export function thicken(surface: Solid, wall: number, inset = 0, normals: number | ArrayLike<number> = 4, floor?: (x: number, y: number, z: number) => number): Solid {
   const n = surface.positions.length / 3
   // the offset direction per vertex: given, or the vertex normals averaged with their neighbours' `normals` times
   let dir: ArrayLike<number>
@@ -398,6 +398,8 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
     // (the inner layer against the outer one, so that the wall does not turn inside out between them)
     if (inset > 0) untangle(positions, surface, 0, dir)
     untangle(positions, surface, n, dir, inset > 0 ? positions : surface.positions)
+    // (and no thinner than the unsmoothed shell's wall at the same spot)
+    if (floor) keepWall(positions, surface, dir, wall, floor)
   }
   const indices: number[] = surface.indices.slice()
   for (let t = 0; t < surface.indices.length; t += 3) {
@@ -510,6 +512,179 @@ function untangle(positions: number[], surface: Solid, base: number, dir: ArrayL
       }
     first = 0
   }
+}
+
+/**
+ * Keep the wall of a thickened, finely meshed surface (outer layer = vertices 0..n-1 of `positions`, inner layer
+ * n..2n-1) at least as thick as `floor` (outer point) says, the wall of the unsmoothed shell at the same spot: where the
+ * fine outer layer bends toward an inner vertex between the coarse offset directions (a groove beside an opening, a
+ * mouth corner), or `untangle` moved it, the vertex is pushed deeper along its own direction while that helps.
+ * Rim vertices too: the rim face gets deeper along the direction,
+ * the opening's outline and its footprint stay.
+ */
+function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, wall: number, floor: (x: number, y: number, z: number) => number): void {
+  const n = surface.positions.length / 3
+  const outer = triangleDistance(positions, surface.indices, wall)
+  const q = outer.q
+  const dist = outer.near
+  for (let i = 0; i < n; i++) {
+    const o = 3 * (n + i)
+    let x = positions[o],
+      y = positions[o + 1],
+      z = positions[o + 2]
+    let w = dist(x, y, z)
+    const ux = dir[3 * i],
+      uy = dir[3 * i + 1],
+      uz = dir[3 * i + 2]
+    const l = Math.hypot(ux, uy, uz)
+    if (!(l > 1e-9) || w >= wall - 0.01) continue
+    const target = Math.min(floor(positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]), wall) - 0.01
+    if (!(target > 0) || w >= target) continue
+    let moved = 0
+    for (let it = 0; it < 8 && w < target && moved < wall; it++) {
+      // the distance grows along -dir at the rate cos(angle between -dir and the way from the nearest point)
+      const rate = w > 1e-9 ? -((x - q[0]) * ux + (y - q[1]) * uy + (z - q[2]) * uz) / (w * l) : 1
+      if (rate < 0.1) break
+      const s = Math.min((target + 0.005 - w) / Math.max(0.3, rate), wall - moved)
+      const nx = x - (s * ux) / l,
+        ny = y - (s * uy) / l,
+        nz = z - (s * uz) / l
+      const nw = dist(nx, ny, nz)
+      // only while the wall grows (deeper can bring another part of the outer layer nearer)
+      if (!(nw > w)) break
+      moved += s
+      x = nx
+      y = ny
+      z = nz
+      w = nw
+    }
+    positions[o] = x
+    positions[o + 1] = y
+    positions[o + 2] = z
+  }
+}
+
+/**
+ * Distances to the triangles `I` of the positions `P` from points closer than `reach` to them: a uniform grid of
+ * cells 2 x reach wide, so that a query looks at 8 cells. `near(x, y, z)` returns the distance (Infinity when no
+ * triangle is within reach) and leaves the nearest point in `q`, its triangle in `hit[0]`.
+ */
+export function triangleDistance(P: ArrayLike<number>, I: ArrayLike<number>, reach: number): { near: (x: number, y: number, z: number) => number; q: Float64Array; hit: Int32Array } {
+  const h = 2 * reach
+  const nt = I.length / 3
+  const box = new Float64Array(6 * nt)
+  const cells = new Map<number, number[]>()
+  // (small integer keys: 1024 cells a side, +-2.4 m at the 2.4 mm wall)
+  const key = (x: number, y: number, z: number) => ((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512)
+  for (let t = 0; t < nt; t++) {
+    for (let k = 0; k < 3; k++) {
+      box[6 * t + k] = Infinity
+      box[6 * t + 3 + k] = -Infinity
+    }
+    for (let c = 0; c < 3; c++)
+      for (let k = 0; k < 3; k++) {
+        const v = P[3 * I[3 * t + c] + k]
+        if (v < box[6 * t + k]) box[6 * t + k] = v
+        if (v > box[6 * t + 3 + k]) box[6 * t + 3 + k] = v
+      }
+    for (let x = Math.floor(box[6 * t] / h); x <= Math.floor(box[6 * t + 3] / h); x++)
+      for (let y = Math.floor(box[6 * t + 1] / h); y <= Math.floor(box[6 * t + 4] / h); y++)
+        for (let z = Math.floor(box[6 * t + 2] / h); z <= Math.floor(box[6 * t + 5] / h); z++) {
+          const list = cells.get(key(x, y, z))
+          if (list) list.push(t)
+          else cells.set(key(x, y, z), [t])
+        }
+  }
+  const stamp = new Int32Array(nt).fill(-1)
+  let query = 0
+  const q = new Float64Array(3)
+  const c = new Float64Array(3)
+  const hit = new Int32Array(1)
+  const near = (x: number, y: number, z: number): number => {
+    query++
+    let best = reach * reach
+    let found = false
+    const fx = x / h,
+      fy = y / h,
+      fz = z / h
+    const cx = Math.floor(fx),
+      cy = Math.floor(fy),
+      cz = Math.floor(fz)
+    // the ball of radius `reach` reaches one neighbour cell per axis: the one on the point's side
+    const sx = fx - cx < 0.5 ? -1 : 1,
+      sy = fy - cy < 0.5 ? -1 : 1,
+      sz = fz - cz < 0.5 ? -1 : 1
+    for (let gx = 0; gx < 2; gx++)
+      for (let gy = 0; gy < 2; gy++)
+        for (let gz = 0; gz < 2; gz++) {
+          const list = cells.get(key(cx + gx * sx, cy + gy * sy, cz + gz * sz))
+          if (!list) continue
+          for (const t of list) {
+            if (stamp[t] === query) continue
+            stamp[t] = query
+            const dx = Math.max(box[6 * t] - x, 0, x - box[6 * t + 3]),
+              dy = Math.max(box[6 * t + 1] - y, 0, y - box[6 * t + 4]),
+              dz = Math.max(box[6 * t + 2] - z, 0, z - box[6 * t + 5])
+            if (dx * dx + dy * dy + dz * dz >= best) continue
+            const d2 = closestOnTriangle(P, I[3 * t], I[3 * t + 1], I[3 * t + 2], x, y, z, c)
+            if (d2 < best) {
+              best = d2
+              q[0] = c[0]
+              q[1] = c[1]
+              q[2] = c[2]
+              hit[0] = t
+              found = true
+            }
+          }
+        }
+    return found ? Math.sqrt(best) : Infinity
+  }
+  return { near, q, hit }
+}
+
+/** The point of triangle (a, b, c) of P nearest to (x, y, z), written to `out`; returns its squared distance. */
+function closestOnTriangle(P: ArrayLike<number>, a: number, b: number, c: number, x: number, y: number, z: number, out: Float64Array): number {
+  const ax = P[3 * a],
+    ay = P[3 * a + 1],
+    az = P[3 * a + 2]
+  const abx = P[3 * b] - ax,
+    aby = P[3 * b + 1] - ay,
+    abz = P[3 * b + 2] - az
+  const acx = P[3 * c] - ax,
+    acy = P[3 * c + 1] - ay,
+    acz = P[3 * c + 2] - az
+  const apx = x - ax,
+    apy = y - ay,
+    apz = z - az
+  // barycentric weights of b and c (Ericson, Real-Time Collision Detection 5.1.5)
+  let v = 0,
+    w = 0
+  const d1 = abx * apx + aby * apy + abz * apz
+  const d2 = acx * apx + acy * apy + acz * apz
+  const d3 = d1 - (abx * abx + aby * aby + abz * abz)
+  const d4 = d2 - (abx * acx + aby * acy + abz * acz)
+  const d5 = d1 - (abx * acx + aby * acy + abz * acz)
+  const d6 = d2 - (acx * acx + acy * acy + acz * acz)
+  const vc = d1 * d4 - d3 * d2
+  const vb = d5 * d2 - d1 * d6
+  const va = d3 * d6 - d5 * d4
+  if (d1 <= 0 && d2 <= 0) {
+    // a
+  } else if (d3 >= 0 && d4 <= d3) v = 1
+  else if (vc <= 0 && d1 >= 0 && d3 <= 0) v = d1 / (d1 - d3)
+  else if (d6 >= 0 && d5 <= d6) w = 1
+  else if (vb <= 0 && d2 >= 0 && d6 <= 0) w = d2 / (d2 - d6)
+  else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    w = (d4 - d3) / (d4 - d3 + (d5 - d6))
+    v = 1 - w
+  } else if (va + vb + vc > 0) {
+    v = vb / (va + vb + vc)
+    w = vc / (va + vb + vc)
+  }
+  out[0] = ax + abx * v + acx * w
+  out[1] = ay + aby * v + acy * w
+  out[2] = az + abz * v + acz * w
+  return (x - out[0]) ** 2 + (y - out[1]) ** 2 + (z - out[2]) ** 2
 }
 
 /**

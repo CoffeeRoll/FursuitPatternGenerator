@@ -122,13 +122,16 @@ function fitToBed(s: Solid, name: string, bed: [number, number, number], extras:
   return out
 }
 
-/** The open head (or jaw) surface and the wall's offset direction per vertex (as thicken takes it). */
+/**
+ * The open head (or jaw) surface and the wall's offset direction per vertex (as thicken takes it); smoothed, also the
+ * least wall per vertex (the unsmoothed shell's at the same spot).
+ */
 function headSurface(
   model: HeadModel,
   geomL: MultiPolygon,
   res: { boundary: number; interior: number },
   smooth: SmoothParams | null,
-): { solid: Solid; offset: number | Float64Array } {
+): { solid: Solid; offset: number | Float64Array; wallFloor?: (wall: number, inset: number) => (x: number, y: number, z: number) => number } {
   if (smooth) return smoothSurface(model, geomL, res, smooth)
   const m = meshMirrored(model, geomL, res)
   return { solid: weld({ positions: m.positions, indices: m.indices }, 1e-3), offset: 4 }
@@ -156,7 +159,7 @@ function shellOf(
   let why: string
   try {
     const s = headSurface(model, geomL, res, smooth)
-    const sm = thicken(s.solid, wall, inset, s.offset)
+    const sm = thicken(s.solid, wall, inset, s.offset, s.wallFloor?.(wall, inset))
     if (!isWatertight(sm)) why = 'the smoothed shell did not close'
     else if (selfIntersections(sm.positions, sm.indices) > selfIntersections(off.positions, off.indices) + 8) why = 'the smoothed shell crossed itself'
     else return { solid: sm, plain: off }
