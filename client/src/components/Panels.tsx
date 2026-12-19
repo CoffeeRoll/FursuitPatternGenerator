@@ -22,7 +22,7 @@ import { earFluffNote, earWrapNote } from '../model/earWrapNote'
 import { tint } from '../printout/colors'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
-import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
+import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type HairPuff, type HairStyleDef } from '../model/hair'
 import {
   CHEEK_FLUFF_LIMITS,
   CHEEK_FLUFF_STYLES,
@@ -732,8 +732,8 @@ export function NeckTab() {
 }
 
 /** Top view of the head (front to the left) with a hair style's outline and comb. */
-function HairPreview({ style, hair, head, color }: { style: HairStyleDef; hair: Hair; head: string; color: string }) {
-  const h: Hair = { ...hair, ...hairStyleSettings(style.id), size: 1, width: 1, offset: 0 }
+function HairPreview({ style, hair, head, color }: { style: HairStyleDef; hair: HairPuff; head: string; color: string }) {
+  const h: HairPuff = { ...hair, ...hairStyleSettings(style.id), size: 1, width: 1, offset: 0 }
   const pts = hairOutline(h)
   const outline = pts.map(([s, w], i) => `${i ? 'L' : 'M'}${s.toFixed(1)},${w.toFixed(1)}`).join('') + 'Z'
   // comb strokes on a few rings inside the outline
@@ -759,10 +759,16 @@ function HairPreview({ style, hair, head, color }: { style: HairStyleDef; hair: 
 /** Hair & neck › Hair. */
 export function HairTab() {
   const hair = useStore((s) => s.design.hair)
+  if (hair.kind === 'locks') return <p className="hint">This hair is built from locks.</p>
+  return <HairPuffPanel hair={hair} />
+}
+
+/** The hair puff's settings. */
+function HairPuffPanel({ hair }: { hair: HairPuff }) {
   const base = useStore((s) => s.design.colors.base)
   const setHair = useStore((s) => s.setHair)
   const checkpoint = useStore((s) => s.checkpoint)
-  const change = (k: Partial<Hair>) => {
+  const change = (k: Partial<HairPuff>) => {
     checkpoint()
     setHair(k)
   }

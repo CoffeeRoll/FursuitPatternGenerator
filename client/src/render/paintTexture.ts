@@ -1,5 +1,6 @@
 import type { MultiPolygon, Ring } from 'polygon-clipping'
-import { HairModel } from '../model/hair'
+import { HairModel, puffOf } from '../model/hair'
+import { hairBaseModel } from '../model/hairLocks'
 import { CheekFluffModel } from '../model/cheekFluff'
 import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
@@ -195,9 +196,16 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
     fillGeom(s, r.geom, W, H)
   }
   // The hair puff has its own fur; the head fur under it is hidden so it does not poke through.
-  if (design.hair.enabled) {
+  const puff = puffOf(design.hair)
+  if (puff) {
     s.fillStyle = grey(0)
-    fillGeom(s, [[new HairModel(model, design.hair).outlineUV]], W, H)
+    fillGeom(s, [[new HairModel(model, puff).outlineUV]], W, H)
+  }
+  // Hair locks leave the head fur between them, unless their base patch covers it.
+  const base = hairBaseModel(model, design.hair)
+  if (base) {
+    s.fillStyle = grey(0)
+    fillGeom(s, [[base.outlineUV]], W, H)
   }
   // So does the cheek fluff, on both cheeks.
   if (design.cheekFluff.enabled) {

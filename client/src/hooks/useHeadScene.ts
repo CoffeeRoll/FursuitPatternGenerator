@@ -11,6 +11,7 @@ import { computeFit, type FitReport } from '../model/fit'
 import { buildMouth, type MouthGeometry } from '../model/mouth'
 import { buildMouthParts, type MouthPart } from '../render/mouthGeometry'
 import { buildSplitHead, type SplitHead } from '../render/splitHead'
+import { baseOutline } from '../model/hairLocks'
 import { buildHeadAsync } from '../render/runHead'
 
 export interface HeadScene {
@@ -61,8 +62,15 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const earKey = JSON.stringify([deferred.earRight, deferred.earFur, deferred.earFluff])
   const layoutKey = JSON.stringify(deferred.furLayout)
   // Only the hair's footprint changes the head's fur mask.
-  const { enabled: hairOn, style: hairStyle, size: hairSize, width: hairWidth, offset: hairOffset, side: hairSide } = deferred.hair
-  const hairKey = hairOn ? JSON.stringify([hairStyle, hairSize, hairWidth, hairOffset, hairSide]) : ''
+  const dh = deferred.hair
+  const hairKey =
+    dh.kind === 'locks'
+      ? dh.enabled && dh.base.enabled
+        ? JSON.stringify(baseOutline(dh))
+        : ''
+      : dh.enabled
+        ? JSON.stringify([dh.style, dh.size, dh.width, dh.offset, dh.side])
+        : ''
   // ...and the cheek fluff's.
   const cf = deferred.cheekFluff
   const cheekKey = cf.enabled ? JSON.stringify([cf.style, cf.size, cf.length, cf.height, cf.offset]) : ''

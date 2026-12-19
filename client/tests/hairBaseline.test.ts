@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sanitizeDesign, type Design } from '../src/model/design'
 import { HeadModel } from '../src/model/headModel'
-import { HairModel } from '../src/model/hair'
+import { HairModel, puffOf } from '../src/model/hair'
 import { buildHairMesh } from '../src/render/hairGeometry'
 import { buildPattern } from '../src/pattern/buildPattern'
 import { buildGuide } from '../src/guide/assembly'
@@ -74,8 +74,10 @@ function idNamer(design: Design): (s: string) => string {
 /** The puff's mesh and the head fur it hides (the fur mask samples `covers`). */
 function meshPrint(design: Design): Record<string, string | null> {
   const model = new HeadModel(design.params)
-  const hm = buildHairMesh(model, design.hair)
-  const patch = new HairModel(model, design.hair)
+  const puff = puffOf(design.hair)
+  if (!puff) throw new Error('a saved hair without a kind must load as a puff')
+  const hm = buildHairMesh(model, puff)
+  const patch = new HairModel(model, puff)
   let mask = ''
   for (let i = 0; i < 96; i++)
     for (let j = 0; j < 64; j++) mask += patch.covers(-Math.PI + (2 * Math.PI * (i + 0.5)) / 96, (j + 0.5) / 64) ? '1' : '0'

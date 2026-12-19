@@ -34,6 +34,7 @@ import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
 import { buildCheekFluffMesh, buildHairMesh } from '../render/hairGeometry'
+import { puffOf } from '../model/hair'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
@@ -594,7 +595,10 @@ export default function Viewport({
   const throatColor = design.skirt.throat ?? skirtColor
   const hairKey = JSON.stringify(design.hair)
   const hair = useMemo(
-    () => (design.hair.enabled ? buildHairMesh(scene.model, design.hair) : null),
+    () => {
+      const puff = puffOf(design.hair)
+      return puff ? buildHairMesh(scene.model, puff) : null
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scene.model, hairKey],
   )

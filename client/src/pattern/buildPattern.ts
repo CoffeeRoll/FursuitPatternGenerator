@@ -11,7 +11,7 @@ import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { buildSkirt, skirtPanels } from '../model/neckSkirt'
-import { HairModel } from '../model/hair'
+import { HairModel, locksOf, puffOf, type HairPuff } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
@@ -899,7 +899,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   }
 
   // ---------------- hair puff
-  if (design.hair.enabled) works.push(...hairWorks(model, design, options, flatten, ghosts, works, warnings))
+  const puff = puffOf(design.hair)
+  if (puff) works.push(...hairWorks(model, design, puff, options, flatten, ghosts, works, warnings))
+  else if (locksOf(design.hair)) warnings.push('The hair locks are not in the pattern yet.')
   // ---------------- cheek fluff
   if (design.cheekFluff.enabled) works.push(...cheekFluffWorks(model, design, options, flatten, ghosts, works, warnings))
 
@@ -1773,13 +1775,14 @@ type Flattener = (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat
 function hairWorks(
   model: HeadModel,
   design: Design,
+  puff: HairPuff,
   options: PatternOptions,
   flatten: Flattener,
   ghosts: Ghost[],
   headWorks: Work[],
   warnings: string[],
 ): Work[] {
-  const hair = new HairModel(model, design.hair)
+  const hair = new HairModel(model, puff)
   const st = hair.style
   const surface = hair.surface()
   const outline: Ring = [...hair.outlineUV, hair.outlineUV[0]]
@@ -1827,13 +1830,13 @@ function hairWorks(
   }
   const split = cuts[0].side !== 'C'
 
-  const color = design.hair.color ?? design.colors.base
+  const color = puff.color ?? design.colors.base
   // A symmetric style is cut as left gores, each a mirror pair.
   const paired = symmetric && split
   const together = split
   const info = ['Hair: sew it onto the head fur along the hair line marked on the head pieces']
   if (together) info.push('Sew the hair pieces to each other first, fur side in')
-  if (design.hair.puff >= 3) info.push(`Stuff it about ${Math.round(design.hair.puff)} mm high with fiberfill before closing the last of the edge`)
+  if (puff.puff >= 3) info.push(`Stuff it about ${Math.round(puff.puff)} mm high with fiberfill before closing the last of the edge`)
   const out: Work[] = []
   const seen = new Map<string, number>()
   for (const c of cuts) {
@@ -1855,7 +1858,7 @@ function hairWorks(
       seamAllowance: options.seamAllowance,
       ...c.res,
       furDir: (p) => hair.combAt(p),
-      pile: design.hair.pile,
+      pile: puff.pile,
       opening: () => 'Sew to the head fur · hair line',
       side: c.side,
       extraInfo: info,

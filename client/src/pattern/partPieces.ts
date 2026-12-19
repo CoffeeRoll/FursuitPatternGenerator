@@ -49,7 +49,9 @@ export function partPieces(design: Design, target: PickTarget): PartPieces | nul
       return { names, mayCut: false }
     }
     case 'hair': {
-      const st = HAIR_STYLES.find((s) => s.id === design.hair.style) ?? HAIR_STYLES[0]
+      const hair = design.hair
+      if (hair.kind === 'locks') return { names: ['Hair locks (not in the pattern yet)'], mayCut: false }
+      const st = HAIR_STYLES.find((s) => s.id === hair.style) ?? HAIR_STYLES[0]
       return { names: [`Hair (${st.name})`], mayCut: true }
     }
     case 'cheekFluff': {

@@ -1,5 +1,5 @@
 import type { HeadModel } from '../model/headModel'
-import { HairModel, type Hair } from '../model/hair'
+import { HairModel, type HairPuff } from '../model/hair'
 import { CheekFluffModel, type CheekFluff } from '../model/cheekFluff'
 import type { FurPatch } from '../model/furPatch'
 import { meshPolygon } from '../pattern/meshPiece'
@@ -17,7 +17,7 @@ export interface HairMesh {
  * face outward. Texture coordinates follow the head's own (u, v) layout so the shell fur has the
  * head's strand density; `flow` holds the comb direction.
  */
-export function buildHairMesh(model: HeadModel, hair: Hair): HairMesh | null {
+export function buildHairMesh(model: HeadModel, hair: HairPuff): HairMesh | null {
   const hm = new HairModel(model, hair)
   const mesh = buildPatchMesh(model, hm)
   return mesh && { model: hm, mesh }

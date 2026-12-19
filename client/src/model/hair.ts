@@ -1,5 +1,6 @@
 import type { HeadModel } from './headModel'
 import { FurPatch, PATCH_BASE_OFFSET } from './furPatch'
+import { sanitizeHairLocks, type HairLocks } from './hairLocks'
 
 /**
  * A hair puff: a patch of long fur sewn on top of the head fur (a tuft, a fringe, a mohawk...).
@@ -12,7 +13,9 @@ import { FurPatch, PATCH_BASE_OFFSET } from './furPatch'
  */
 export type HairStyle = 'tuft' | 'fringe' | 'mohawk' | 'pompadour' | 'swept'
 
-export interface Hair {
+export interface HairPuff {
+  /** Absent in saved designs: a hair without a kind is a puff. */
+  kind?: 'puff'
   enabled: boolean
   style: HairStyle
   /** Overall scale of the style's outline (1 = as designed). */
@@ -32,6 +35,15 @@ export interface Hair {
   /** Which way a swept style goes. */
   side: 'left' | 'right'
 }
+
+/** The hair: a puff (today's single patch, as every saved design has) or hair built from locks. */
+export type Hair = HairPuff | HairLocks
+
+/** The hair puff, when the hair is a puff and it is on. */
+export const puffOf = (hair: Hair): HairPuff | null => (hair.kind !== 'locks' && hair.enabled ? hair : null)
+
+/** The hair locks, when the hair is built from locks and it is on. */
+export const locksOf = (hair: Hair): HairLocks | null => (hair.kind === 'locks' && hair.enabled ? hair : null)
 
 export const HAIR_LIMITS = {
   size: { min: 0.5, max: 1.6, step: 0.05 },
@@ -151,13 +163,13 @@ export const HAIR_STYLES: readonly HairStyleDef[] = [
 
 export const hairStyle = (id: HairStyle): HairStyleDef => HAIR_STYLES.find((s) => s.id === id) ?? HAIR_STYLES[0]
 
-export function defaultHair(): Hair {
+export function defaultHair(): HairPuff {
   const s = hairStyle('tuft')
   return { enabled: false, style: s.id, size: 1, width: 1, offset: 0, pile: s.pile, puff: s.puff, lift: s.lift, color: null, side: 'left' }
 }
 
 /** The fur settings a style suggests, applied when it is chosen. */
-export function hairStyleSettings(id: HairStyle): Pick<Hair, 'style' | 'pile' | 'puff' | 'lift'> {
+export function hairStyleSettings(id: HairStyle): Pick<HairPuff, 'style' | 'pile' | 'puff' | 'lift'> {
   const s = hairStyle(id)
   return { style: s.id, pile: s.pile, puff: s.puff, lift: s.lift }
 }
@@ -165,6 +177,12 @@ export function hairStyleSettings(id: HairStyle): Pick<Hair, 'style' | 'pile' | 
 const HAIR_HEX = /^#[0-9a-fA-F]{6}$/
 
 export function sanitizeHair(input: unknown): Hair {
+  if (input && typeof input === 'object' && (input as { kind?: unknown }).kind === 'locks') return sanitizeHairLocks(input)
+  return sanitizePuff(input)
+}
+
+/** A hair puff, cleaned as saved designs always were (the result has no `kind`, so saved designs stay the same). */
+export function sanitizePuff(input: unknown): HairPuff {
   const d = defaultHair()
   if (!input || typeof input !== 'object') return d
   const o = input as Record<string, unknown>
@@ -195,7 +213,7 @@ const OUTLINE_POINTS = 96
 const sp = (c: number, n: number) => Math.sign(c) * Math.pow(Math.abs(c), 2 / n)
 
 /** Outline frame of a hair: centre and turn in the scalp frame, and the outline in its own axes. */
-function outlineFrame(hair: Hair): { cs: number; cos: number; sin: number; local: [number, number][] } {
+function outlineFrame(hair: HairPuff): { cs: number; cos: number; sin: number; local: [number, number][] } {
   const st = hairStyle(hair.style)
   const side = hair.side === 'right' ? -1 : 1
   const L = st.halfLength * hair.size
@@ -212,18 +230,18 @@ function outlineFrame(hair: Hair): { cs: number; cos: number; sin: number; local
 }
 
 /** The hair's outline in the scalp frame (mm; s back from the hairline, w toward the left), counter-clockwise. */
-export function hairOutline(hair: Hair): [number, number][] {
+export function hairOutline(hair: HairPuff): [number, number][] {
   const f = outlineFrame(hair)
   return f.local.map(([x, y]) => [f.cs + x * f.cos - y * f.sin, x * f.sin + y * f.cos])
 }
 
 /** Centre of the hair's outline in the scalp frame (mm). */
-export function hairCenter(hair: Hair): [number, number] {
+export function hairCenter(hair: HairPuff): [number, number] {
   return [outlineFrame(hair).cs, 0]
 }
 
 /** Comb direction in the scalp frame (unit; back, left) at a scalp point. */
-export function hairComb(hair: Hair, s: number, w: number): [number, number] {
+export function hairComb(hair: HairPuff, s: number, w: number): [number, number] {
   const st = hairStyle(hair.style)
   const side = hair.side === 'right' ? -1 : 1
   let cs = st.comb[0]
@@ -249,10 +267,10 @@ export function hairComb(hair: Hair, s: number, w: number): [number, number] {
  * placement line.
  */
 export class HairModel extends FurPatch {
-  readonly hair: Hair
+  readonly hair: HairPuff
   readonly style: HairStyleDef
 
-  constructor(model: HeadModel, hair: Hair) {
+  constructor(model: HeadModel, hair: HairPuff) {
     const frame = outlineFrame(hair)
     super(
       model,

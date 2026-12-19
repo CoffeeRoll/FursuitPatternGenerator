@@ -22,6 +22,8 @@ import {
   emptySeamEdit,
   sanitizeDesign,
 } from '../model/design'
+import type { HairPuff } from '../model/hair'
+import type { HairLocks } from '../model/hairLocks'
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
@@ -183,7 +185,12 @@ interface State {
   setFeatures: (f: Partial<DesignFeatures>) => void
   /** Neck skirt settings (callers checkpoint first; slider drags do it on start). */
   setSkirt: (s: Partial<NeckSkirt>) => void
-  setHair: (h: Partial<Hair>) => void
+  /** Edits the hair puff; on hair locks only the shared settings (on, colour, pile) apply. */
+  setHair: (h: Partial<HairPuff>) => void
+  /** Edits the hair locks (nothing when the hair is a puff). */
+  setHairLocks: (h: Partial<Omit<HairLocks, 'kind'>>) => void
+  /** Replaces the whole hair (a new kind or preset), as one undo step. */
+  replaceHair: (h: Hair) => void
   setCheekFluff: (c: Partial<CheekFluff>) => void
   setEarFluff: (c: Partial<EarFluff>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
@@ -321,7 +328,20 @@ export const useStore = create<State>((set, get) => {
     },
     setFur: (f) => edit((d) => ({ ...d, fur: { ...d.fur, ...f } })),
     setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
-    setHair: (k) => edit((d) => ({ ...d, hair: { ...d.hair, ...k } })),
+    setHair: (k) =>
+      edit((d) => {
+        if (d.hair.kind !== 'locks') return { ...d, hair: { ...d.hair, ...k } }
+        const shared: Partial<HairLocks> = {}
+        if (k.enabled !== undefined) shared.enabled = k.enabled
+        if (k.color !== undefined) shared.color = k.color
+        if (k.pile !== undefined) shared.pile = k.pile
+        return { ...d, hair: { ...d.hair, ...shared } }
+      }),
+    setHairLocks: (k) => edit((d) => (d.hair.kind === 'locks' ? { ...d, hair: { ...d.hair, ...k } } : d)),
+    replaceHair: (h) => {
+      get().checkpoint()
+      edit((d) => ({ ...d, hair: h }))
+    },
     setCheekFluff: (k) => edit((d) => ({ ...d, cheekFluff: { ...d.cheekFluff, ...k } })),
     setEarFluff: (k) => edit((d) => ({ ...d, earFluff: { ...d.earFluff, ...k } })),
     setEarFur: (f) => edit((d) => ({ ...d, earFur: { ...d.earFur, ...f } })),

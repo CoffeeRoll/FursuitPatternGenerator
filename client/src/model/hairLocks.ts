@@ -1,0 +1,789 @@
+import { add, clamp, cross, DEG, dot, normalize, rotateAround, scale, sub, type Vec3 } from '../geometry/vec'
+import type { HeadModel } from './headModel'
+import type { Hair } from './hair'
+import type { HeadParams } from './params'
+import { EarModel } from './earModel'
+import { FurPatch, PATCH_BASE_OFFSET, type PatchAnchor } from './furPatch'
+
+/**
+ * Hair built from locks: separate tufts of long fur, each sewn to the head fur along a short root
+ * line, the way makers build messy, spiky or layered hair.
+ *
+ * Roots live in the scalp frame the hair puff uses: s runs back along the top centre line from
+ * the hairline (mm along the surface, + toward the back of the head) and w runs across it (mm,
+ * + toward the character's left). A lock leaves its root in a direction on the head (0° back,
+ * 90° left, 180° forward), rises by its lift, curls up or under, bends sideways (twist) and sags
+ * with gravity by how stiff its build is. Its spine is kept out of the head and, roughly, the ears.
+ *
+ * Messiness is applied when the hair is evaluated, from the seed and each lock's id, so editing or
+ * adding one lock never reshuffles the others.
+ */
+
+export type LockTip = 'point' | 'round' | 'blunt' | 'fork'
+/** flat: one layer of long fur sewn by its root; double: a mirrored pair sewn fur-in and turned; stuffed: a stuffed spike. */
+export type LockBuild = 'flat' | 'double' | 'stuffed'
+export type LockPreset = 'messy' | 'spiky' | 'bangs' | 'mohawk' | 'swept' | 'tuft'
+
+export interface HairLock {
+  /** Stable id: messiness, picking and the pattern follow it. */
+  id: string
+  /** Sewing order: 0 is sewn first, at the back and bottom; higher layers lie on top. */
+  layer: number
+  /** Centre of the root line in the scalp frame (s back, w left; mm). */
+  root: [number, number]
+  /** Length of the root line (mm). */
+  rootWidth: number
+  /** Turn of the root line from square across the lock (degrees). */
+  rootTurn: number
+  /** Direction on the head (degrees: 0 back, 90 left, 180 forward, −90 right). */
+  direction: number
+  /** Finished length from root to tip, fur included (mm). */
+  length: number
+  /** How much the lock stands up off the head (0 lies down, 1 stands straight up). */
+  lift: number
+  /** Curls up (+) or under (−), −1..1. */
+  curl: number
+  /** Bends sideways, −1..1 (+ toward larger w for a lock pointing back); its mirror image bends the other way. */
+  twist: number
+  tip: LockTip
+  /** How much the lock narrows from root to tip (0..1). */
+  taper: number
+  build: LockBuild
+  /** Fur colour; null = the hair's. */
+  color: string | null
+  /** Pile of its fur (mm); null = the hair's. */
+  pile: number | null
+  /** Also make its mirror image on the other side of the head. */
+  mirror: boolean
+}
+
+export interface HairLocks {
+  kind: 'locks'
+  enabled: boolean
+  /** The generator the locks came from; 'custom' once they are edited by hand. */
+  preset: LockPreset | 'custom'
+  locks: HairLock[]
+  /** How much each lock strays from its set pose (0..1), from the seed and the lock's id. */
+  messiness: number
+  seed: number
+  /** Fur colour; null = the head's base colour. */
+  color: string | null
+  /** Pile of the locks' long fur (mm). */
+  pile: number
+  /** Scales every lock's length. */
+  length: number
+  /** Added to every lock's lift. */
+  lift: number
+  /** A long-fur patch under the roots, hiding the head fur between them. */
+  base: { enabled: boolean; puff: number }
+}
+
+export const LOCK_TIPS: readonly LockTip[] = ['point', 'round', 'blunt', 'fork']
+export const LOCK_BUILDS: readonly LockBuild[] = ['flat', 'double', 'stuffed']
+export const LOCK_PRESETS: readonly LockPreset[] = ['messy', 'spiky', 'bangs', 'mohawk', 'swept', 'tuft']
+
+/** Limits of a lock's settings. The smallest root width and length keep a lock buildable. */
+export const LOCK_LIMITS = {
+  layer: { min: 0, max: 9, step: 1 },
+  s: { min: -60, max: 320, step: 1 },
+  w: { min: -160, max: 160, step: 1 },
+  rootWidth: { min: 15, max: 80, step: 1 },
+  rootTurn: { min: -60, max: 60, step: 1 },
+  direction: { min: -180, max: 180, step: 1 },
+  length: { min: 30, max: 260, step: 1 },
+  lift: { min: 0, max: 1, step: 0.05 },
+  curl: { min: -1, max: 1, step: 0.05 },
+  twist: { min: -1, max: 1, step: 0.05 },
+  taper: { min: 0, max: 1, step: 0.05 },
+  pile: { min: 10, max: 150, step: 1 },
+} as const
+
+export const HAIR_LOCKS_LIMITS = {
+  messiness: { min: 0, max: 1, step: 0.05 },
+  seed: { min: 0, max: 99999, step: 1 },
+  pile: { min: 10, max: 150, step: 1 },
+  length: { min: 0.5, max: 1.6, step: 0.05 },
+  lift: { min: -0.5, max: 0.5, step: 0.05 },
+  basePuff: { min: 0, max: 40, step: 1 },
+} as const
+
+export const MAX_LOCKS = 80
+/** Messiness lengthens or shortens a lock by at most one step of this (mm), so the cut list stays short. */
+export const LENGTH_STEP = 10
+
+const HEX = /^#[0-9a-fA-F]{6}$/
+const ID = /^[A-Za-z0-9_-]{1,24}$/
+
+const num = (v: unknown, lim: { min: number; max: number }, f: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(lim.max, Math.max(lim.min, v)) : f
+const color = (v: unknown) => (typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : null)
+const pick = <T extends string>(v: unknown, all: readonly T[], f: T): T => (all.includes(v as T) ? (v as T) : f)
+/** An angle in degrees brought into (−180, 180]. */
+export const wrapDeg = (a: number) => {
+  const x = ((((a + 180) % 360) + 360) % 360) - 180
+  return x === -180 ? 180 : x
+}
+
+export function defaultLock(id: string): HairLock {
+  return {
+    id,
+    layer: 0,
+    root: [60, 0],
+    rootWidth: 30,
+    rootTurn: 0,
+    direction: 0,
+    length: 90,
+    lift: 0.3,
+    curl: 0,
+    twist: 0,
+    tip: 'point',
+    taper: 0.5,
+    build: 'flat',
+    color: null,
+    pile: null,
+    mirror: false,
+  }
+}
+
+export function sanitizeLock(input: unknown, id: string): HairLock {
+  const d = defaultLock(id)
+  if (!input || typeof input !== 'object') return d
+  const o = input as Record<string, unknown>
+  const L = LOCK_LIMITS
+  const root = Array.isArray(o.root) ? o.root : []
+  return {
+    id,
+    layer: Math.round(num(o.layer, L.layer, d.layer)),
+    root: [num(root[0], L.s, d.root[0]), num(root[1], L.w, d.root[1])],
+    rootWidth: num(o.rootWidth, L.rootWidth, d.rootWidth),
+    rootTurn: num(o.rootTurn, L.rootTurn, d.rootTurn),
+    direction: typeof o.direction === 'number' && Number.isFinite(o.direction) ? wrapDeg(o.direction) : d.direction,
+    length: num(o.length, L.length, d.length),
+    lift: num(o.lift, L.lift, d.lift),
+    curl: num(o.curl, L.curl, d.curl),
+    twist: num(o.twist, L.twist, d.twist),
+    tip: pick(o.tip, LOCK_TIPS, d.tip),
+    taper: num(o.taper, L.taper, d.taper),
+    build: pick(o.build, LOCK_BUILDS, d.build),
+    color: color(o.color),
+    pile: o.pile === null || o.pile === undefined ? null : num(o.pile, L.pile, 80),
+    mirror: o.mirror === true,
+  }
+}
+
+/** A fresh lock id not used by any of these locks. */
+export function newLockId(locks: readonly { id: string }[], prefix = 'k'): string {
+  const used = new Set(locks.map((l) => l.id))
+  for (let i = 1; ; i++) if (!used.has(`${prefix}${i}`)) return `${prefix}${i}`
+}
+
+export function sanitizeHairLocks(input: unknown): HairLocks {
+  const d = hairLocksPreset('messy', 1)
+  if (!input || typeof input !== 'object') return d
+  const o = input as Record<string, unknown>
+  const H = HAIR_LOCKS_LIMITS
+  const locks: HairLock[] = []
+  for (const x of Array.isArray(o.locks) ? o.locks.slice(0, MAX_LOCKS) : []) {
+    const raw = x && typeof x === 'object' ? (x as Record<string, unknown>).id : undefined
+    const id = typeof raw === 'string' && ID.test(raw) && !locks.some((l) => l.id === raw) ? raw : newLockId(locks)
+    locks.push(sanitizeLock(x, id))
+  }
+  const base = o.base && typeof o.base === 'object' ? (o.base as Record<string, unknown>) : {}
+  return {
+    kind: 'locks',
+    enabled: o.enabled === true,
+    preset: pick(o.preset, [...LOCK_PRESETS, 'custom'] as const, 'custom'),
+    locks,
+    messiness: num(o.messiness, H.messiness, 0),
+    seed: Math.round(num(o.seed, H.seed, 1)),
+    color: color(o.color),
+    pile: num(o.pile, H.pile, d.pile),
+    length: num(o.length, H.length, 1),
+    lift: num(o.lift, H.lift, 0),
+    base: { enabled: base.enabled === true, puff: num(base.puff, H.basePuff, 0) },
+  }
+}
+
+// ---------------------------------------------------------------------------- messiness
+
+/** A number in [−1, 1) from the seed, a lock id and a channel: the same inputs always give the same number. */
+export function lockJitter(seed: number, id: string, channel: number): number {
+  let h = 0x811c9dc5 ^ Math.imul(seed | 0, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b)
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  h ^= h >>> 15
+  h = Math.imul(h, 0x2c1b3c6d)
+  h ^= h >>> 12
+  h = Math.imul(h, 0x297a2d39)
+  h ^= h >>> 15
+  return ((h >>> 0) / 4294967296) * 2 - 1
+}
+
+/** The pose a lock takes once the hair's messiness and global length and lift are applied. */
+export interface LockPose {
+  direction: number
+  length: number
+  lift: number
+  curl: number
+  twist: number
+}
+
+export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'>, lock: HairLock): LockPose {
+  const m = hair.messiness
+  const j = (ch: number) => lockJitter(hair.seed, lock.id, ch)
+  const step = Math.round(j(4) * m * 1.49)
+  return {
+    direction: lock.direction + 32 * m * j(0),
+    lift: clamp(lock.lift + hair.lift + 0.3 * m * j(1), 0, 1),
+    curl: clamp(lock.curl + 0.55 * m * j(2), -1, 1),
+    twist: clamp(lock.twist + 0.75 * m * j(3), -1, 1),
+    length: Math.max(LOCK_LIMITS.length.min, lock.length * hair.length + step * LENGTH_STEP),
+  }
+}
+
+// ---------------------------------------------------------------------------- shape across the lock
+
+/** Thickness of a lock's cross-section against its width, by build: flat thin, two-sided a bit thicker, stuffed round. */
+export const BUILD_THICKNESS: Record<LockBuild, number> = { flat: 0.3, double: 0.42, stuffed: 0.8 }
+
+/** Where a forked tip splits (fraction of the length). */
+export const FORK_AT = 0.62
+
+/** Full width of a lock at a fraction t of its length (mm); a fork's is both prongs together. */
+export function lockWidth(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper'>, t: number): number {
+  const W = lock.rootWidth
+  const k = lock.taper
+  t = clamp(t, 0, 1)
+  switch (lock.tip) {
+    case 'point':
+      return W * Math.pow(1 - t, 0.45 + 0.9 * k) * (1 + 0.15 * Math.sin(Math.PI * Math.min(1, t * 2.2)))
+    case 'round': {
+      const e = Math.max(0, (t - 0.7) / 0.3)
+      return W * (1 - 0.5 * k * t) * Math.sqrt(Math.max(0, 1 - e * e))
+    }
+    case 'blunt':
+      return W * (1 - 0.55 * k * t)
+    case 'fork':
+      return W * (1 - 0.35 * k * t)
+  }
+}
+
+/** Thickness of a lock at a fraction t of its length (mm). */
+export function lockThickness(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper' | 'build'>, t: number): number {
+  const w = lockWidth(lock, t)
+  if (w <= 0) return 0
+  return Math.min(w, Math.max(2.5, BUILD_THICKNESS[lock.build] * w))
+}
+
+/** How stiff a lock is against gravity (0 hangs, 1 holds its pose): stiffer for stuffed builds, short locks and styled-up lift. */
+export function lockStiffness(build: LockBuild, length: number, lift: number): number {
+  const base = build === 'stuffed' ? 0.86 : build === 'double' ? 0.55 : 0.4
+  const s = base * (1 - 0.35 * clamp((length - 60) / 160, 0, 1))
+  return clamp(s + (1 - s) * 0.55 * lift, 0, 0.97)
+}
+
+// ---------------------------------------------------------------------------- the scalp frame
+
+/** Anchor of the scalp frame: the top centre line, from the hairline a little over halfway down to the eyes (as the hair puff's). */
+export function scalpAnchor(model: HeadModel): PatchAnchor {
+  return { theta0: 0, v0: model.vOfZ(0.55 * model.eye.center[2]) }
+}
+
+/** Extent of the scalp frame the roots can sit in (mm). */
+export const SCALP_EXTENT = { s0: LOCK_LIMITS.s.min - 10, s1: LOCK_LIMITS.s.max + 10, w: LOCK_LIMITS.w.max + 10 }
+
+export interface ScalpPoint {
+  /** Point on the head and its outward normal. */
+  p: Vec3
+  n: Vec3
+  /** Unit tangents toward +s (back) and +w (left), square to n. */
+  back: Vec3
+  left: Vec3
+}
+
+/** The scalp frame over the whole top of the head, from the forehead to the back and down past the ears. */
+export class ScalpFrame extends FurPatch {
+  constructor(model: HeadModel) {
+    const { s0, s1, w } = SCALP_EXTENT
+    const c = (s0 + s1) / 2
+    const h = (s1 - s0) / 2
+    super(model, scalpAnchor(model), {
+      center: [c, 0],
+      turn: 0,
+      local: [
+        [-h, -w],
+        [h, -w],
+        [h, w],
+        [-h, w],
+      ],
+      puff: 0,
+      comb: () => [1, 0],
+    })
+  }
+
+  /** The head's surface point at a frame point. */
+  pointAt(s: number, w: number): Vec3 {
+    const [u, v] = this.toParam(s, w)
+    return this.model.evalUV(u, v)
+  }
+
+  at(s: number, w: number): ScalpPoint {
+    const m = this.model
+    const [u, v] = this.toParam(s, w)
+    const z = m.zOfV(v)
+    const p = m.point(z, u)
+    const n = m.normal(z, u)
+    const h = 1
+    const b = sub(this.pointAt(s + h, w), this.pointAt(s - h, w))
+    const l = sub(this.pointAt(s, w + h), this.pointAt(s, w - h))
+    const back = normalize(sub(b, scale(n, dot(b, n))), [0, 0, -1])
+    const lt = sub(l, scale(n, dot(l, n)))
+    const left = normalize(sub(lt, scale(back, dot(lt, back))), [1, 0, 0])
+    return { p, n, back, left }
+  }
+}
+
+const frames = new WeakMap<HeadModel, ScalpFrame>()
+
+/** The scalp frame of a head (made once per head). */
+export function scalpFrame(model: HeadModel): ScalpFrame {
+  let f = frames.get(model)
+  if (!f) {
+    f = new ScalpFrame(model)
+    frames.set(model, f)
+  }
+  return f
+}
+
+/** Landmarks of a head in the scalp frame, for the generators: the left ear's base, the crown and the back of the head. */
+export interface ScalpLayout {
+  earS: number
+  earW: number
+  /** Where the top of the head starts to slope down toward the back. */
+  crownS: number
+  /** Where the back of the head is upright. */
+  backS: number
+}
+
+export function scalpLayout(model: HeadModel): ScalpLayout {
+  const f = scalpFrame(model)
+  const [earS, earW] = f.fromParam(model.ear.param.theta, model.vOfZ(model.ear.param.z))
+  let crownS = NaN
+  let backS = NaN
+  for (let s = 0; s < 400; s += 4) {
+    const { n } = f.at(s, 0)
+    if (Number.isNaN(crownS) && n[1] < 0.75) crownS = s
+    if (n[1] < 0.05) {
+      backS = s
+      break
+    }
+  }
+  if (Number.isNaN(crownS)) crownS = 120
+  if (Number.isNaN(backS)) backS = crownS + 60
+  return { earS, earW: Math.abs(earW), crownS, backS }
+}
+
+// ---------------------------------------------------------------------------- ears
+
+/** An ear as an obstacle: its base, local axes (across, up, out of the front) and rough size (mm). */
+export interface EarObstacle {
+  o: Vec3
+  ex: Vec3
+  ey: Vec3
+  ez: Vec3
+  ear: EarModel
+  /** Half-thickness of the ear, cup included, and its centre along ez. */
+  ht: number
+  zc: number
+}
+
+/** Both ears as obstacles for the lock spines. The right ear is the mirror image of its own model, as drawn. */
+export function earObstacles(model: HeadModel, left: HeadParams, right: HeadParams): EarObstacle[] {
+  return [left, right].map((p, i) => {
+    const ear = new EarModel(p)
+    const T = ear.transform(model)
+    const mx = (v: Vec3): Vec3 => (i ? [-v[0], v[1], v[2]] : v)
+    const o = mx(T([0, 0, 0]))
+    const axis = (v: Vec3) => normalize(sub(mx(T(v)), o))
+    const thick = 6 + 0.13 * ear.W
+    const ht = thick / 2 + 0.12 * ear.W
+    return { o, ex: axis([1, 0, 0]), ey: axis([0, 1, 0]), ez: axis([0, 0, 1]), ear, ht, zc: -ht * 0.8 }
+  })
+}
+
+/** Whether a point is inside an ear (roughly, as the spines are kept out of it). */
+export function insideEar(q: Vec3, e: EarObstacle, margin = 0): boolean {
+  const p = pushOutOfEar(q, e, margin)
+  return p[0] !== q[0] || p[1] !== q[1] || p[2] !== q[2]
+}
+
+/** Moves a point out of an ear (roughly: an elliptic slab around the ear's middle), with a margin. */
+function pushOutOfEar(q: Vec3, e: EarObstacle, margin: number): Vec3 {
+  const d = sub(q, e.o)
+  const y = dot(d, e.ey)
+  if (y < -4 || y > e.ear.H + margin) return q
+  const x = dot(d, e.ex)
+  const z = dot(d, e.ez) - e.zc
+  const hw = Math.max(4, e.ear.halfWidth(clamp(y / e.ear.H, 0, 1))) + margin
+  const ht = e.ht + margin
+  const r = Math.hypot(x / hw, z / ht)
+  if (r >= 1) return q
+  if (r < 1e-6) return add(q, scale(e.ez, ht - z))
+  const k = 1 / r - 1
+  return add(q, add(scale(e.ex, x * k), scale(e.ez, z * k)))
+}
+
+// ---------------------------------------------------------------------------- the spine
+
+/** Spine segments per lock. */
+export const SPINE_STEPS = 12
+
+/** A lock placed on the head: its spine with a frame along it, and its root line. */
+export interface LockShape {
+  /** The lock's id; a mirror image has the same id with `mirrored`. */
+  id: string
+  mirrored: boolean
+  lock: HairLock
+  pose: LockPose
+  layer: number
+  /** Spine points from the root to the tip (SPINE_STEPS + 1). */
+  points: Vec3[]
+  /** Unit tangent, unit width axis and unit thickness axis (away from the head at the root) at each spine point. */
+  tangents: Vec3[]
+  sides: Vec3[]
+  ups: Vec3[]
+  /** Width and thickness at each spine point (mm). */
+  widths: number[]
+  thicks: number[]
+  /** The root line's ends in the scalp frame and on the head. */
+  rootSW: [[number, number], [number, number]]
+  rootLine: [Vec3, Vec3]
+}
+
+export interface SolveOptions {
+  /** Ears to keep the spines out of. */
+  ears?: EarObstacle[]
+  /** Pile of the head fur the locks lie on (mm): spines keep part of it clear. */
+  furPile?: number
+}
+
+/** The root line of a lock in the scalp frame (its set direction, not the messy one, so the sew marks stay put). */
+export function lockRootSW(lock: HairLock, mirrored = false): [[number, number], [number, number]] {
+  const sg = mirrored ? -1 : 1
+  const a = (lock.direction + 90 + lock.rootTurn) * DEG
+  const hs = (lock.rootWidth / 2) * Math.cos(a)
+  const hw = (lock.rootWidth / 2) * Math.sin(a) * sg
+  const s = lock.root[0]
+  const w = lock.root[1] * sg
+  return [
+    [s - hs, w - hw],
+    [s + hs, w + hw],
+  ]
+}
+
+function rotFrame(f: Vec3[], k: Vec3, a: number): Vec3[] {
+  return a === 0 ? f : f.map((v) => rotateAround(v, k, a))
+}
+
+/** Rotates a frame by the smallest turn taking unit vector a to unit vector b. */
+function alignFrame(f: Vec3[], a: Vec3, b: Vec3): Vec3[] {
+  const k = cross(a, b)
+  const s = Math.hypot(k[0], k[1], k[2])
+  if (s < 1e-9) return f
+  return rotFrame(f, scale(k, 1 / s), Math.atan2(s, dot(a, b)))
+}
+
+/** Solves one lock (or its mirror image) on the head. */
+export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'>, lock: HairLock, mirrored = false, opts: SolveOptions = {}): LockShape {
+  const frame = scalpFrame(model)
+  const sg = mirrored ? -1 : 1
+  const pose = lockPose(hair, lock)
+  const root = frame.at(lock.root[0], lock.root[1] * sg)
+  const a = pose.direction * DEG
+  const hd = normalize(add(scale(root.back, Math.cos(a)), scale(root.left, Math.sin(a) * sg)))
+  const side0 = normalize(cross(hd, root.n))
+  const elev = (6 + 78 * pose.lift) * DEG
+  let t = normalize(add(scale(hd, Math.cos(elev)), scale(root.n, Math.sin(elev))))
+  // the width axis starts along the root line, square to the spine ((s, w) turns the other way round n)
+  const rootAxis = rotateAround(side0, root.n, -lock.rootTurn * DEG * sg)
+  let b = normalize(sub(rootAxis, scale(t, dot(rootAxis, t))), side0)
+  let m = normalize(cross(b, t))
+
+  const L = pose.length
+  const seg = L / SPINE_STEPS
+  const stiff = lockStiffness(lock.build, L, pose.lift)
+  const curlStep = (pose.curl * 1.7) / SPINE_STEPS
+  const twistStep = (pose.twist * 1.25 * sg) / SPINE_STEPS
+  const sag = ((1 - stiff) * 2.2) / SPINE_STEPS
+  const furGap = 0.3 * (opts.furPile ?? 0) + 1
+  const ears = opts.ears ?? []
+  const down: Vec3 = [0, -1, 0]
+
+  const widths: number[] = []
+  const thicks: number[] = []
+  for (let i = 0; i <= SPINE_STEPS; i++) {
+    widths.push(lockWidth(lock, i / SPINE_STEPS))
+    thicks.push(lockThickness(lock, i / SPINE_STEPS))
+  }
+
+  // pushing along the normal moves the point to another slice, so check again a few times
+  const outOfHead = (q: Vec3, clr: number): Vec3 => {
+    for (let k = 0; k < 4; k++) {
+      const prm = model.paramOf(q)
+      const sp = model.point(prm.z, prm.theta)
+      const n = model.normal(prm.z, prm.theta)
+      const d = dot(sub(q, sp), n)
+      if (d >= clr * 0.98) break
+      q = add(q, scale(n, clr - d))
+    }
+    return q
+  }
+
+  let p = add(root.p, scale(root.n, PATCH_BASE_OFFSET))
+  const points: Vec3[] = [p]
+  const tangents: Vec3[] = [t]
+  const sides: Vec3[] = [b]
+  const ups: Vec3[] = [m]
+  for (let i = 0; i < SPINE_STEPS; i++) {
+    // curl turns the spine toward its up axis, twist toward its side, gravity down
+    ;[t, b, m] = rotFrame([t, b, m], b, curlStep)
+    ;[t, b, m] = rotFrame([t, b, m], m, -twistStep)
+    const g = cross(t, down)
+    const gs = Math.hypot(g[0], g[1], g[2])
+    if (gs > 1e-6) [t, b, m] = rotFrame([t, b, m], scale(g, 1 / gs), sag * gs)
+    let q = add(p, scale(t, seg))
+    // keep clear of the head (ramping up from the sewn root) and the ears
+    const ramp = Math.min(1, (i + 1) / 3)
+    const clr = ramp * (thicks[i + 1] / 2 + furGap)
+    q = outOfHead(q, clr)
+    for (const e of ears) q = pushOutOfEar(q, e, thicks[i + 1] / 2 + 2)
+    const tn = normalize(sub(q, p), t)
+    ;[t, b, m] = alignFrame([t, b, m], t, tn)
+    t = tn
+    q = outOfHead(add(p, scale(t, seg)), clr)
+    for (const e of ears) q = pushOutOfEar(q, e, thicks[i + 1] / 2 + 2)
+    p = q
+    points.push(p)
+    tangents.push(t)
+    sides.push(b)
+    ups.push(m)
+  }
+
+  const rootSW = lockRootSW(lock, mirrored)
+  const rootLine: [Vec3, Vec3] = [frame.pointAt(...rootSW[0]), frame.pointAt(...rootSW[1])]
+  return { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, rootSW, rootLine }
+}
+
+/** Every lock of the hair on the head, mirror images included, in sewing order (back and bottom first). */
+export function solveHairLocks(model: HeadModel, hair: HairLocks, opts: SolveOptions = {}): LockShape[] {
+  const out: LockShape[] = []
+  const order = hair.locks.map((l, i) => [l, i] as const).sort((x, y) => x[0].layer - y[0].layer || x[1] - y[1])
+  for (const [lock] of order) {
+    out.push(solveLock(model, hair, lock, false, opts))
+    if (lock.mirror) out.push(solveLock(model, hair, lock, true, opts))
+  }
+  return out
+}
+
+// ---------------------------------------------------------------------------- the base patch
+
+/** Outline of the base patch in the scalp frame: around every root line, padded, counter-clockwise. */
+export function baseOutline(hair: HairLocks, pad = 10): [number, number][] | null {
+  const pts: [number, number][] = []
+  for (const l of hair.locks) {
+    for (const mirrored of l.mirror ? [false, true] : [false]) {
+      const [a, b] = lockRootSW(l, mirrored)
+      pts.push(a, b)
+    }
+  }
+  if (pts.length < 2) return null
+  // pad each root end into a small diamond, then take the convex hull
+  const cloud: [number, number][] = []
+  for (const [s, w] of pts) cloud.push([s - pad, w], [s + pad, w], [s, w - pad], [s, w + pad])
+  const hull = convexHull(cloud)
+  return hull.length >= 3 ? hull : null
+}
+
+function convexHull(pts: [number, number][]): [number, number][] {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const cr = (o: [number, number], a: [number, number], b: [number, number]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+  const lower: [number, number][] = []
+  for (const q of p) {
+    while (lower.length >= 2 && cr(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop()
+    lower.push(q)
+  }
+  const upper: [number, number][] = []
+  for (let i = p.length - 1; i >= 0; i--) {
+    const q = p[i]
+    while (upper.length >= 2 && cr(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop()
+    upper.push(q)
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)]
+}
+
+/** The base patch under the roots, as a fur patch (dome, comb back, fur mask). */
+export class HairBaseModel extends FurPatch {
+  constructor(model: HeadModel, hair: HairLocks, outline: [number, number][]) {
+    let cs = 0
+    let cw = 0
+    for (const [s, w] of outline) {
+      cs += s / outline.length
+      cw += w / outline.length
+    }
+    super(model, scalpAnchor(model), {
+      center: [cs, cw],
+      turn: 0,
+      local: outline.map(([s, w]) => [s - cs, w - cw]),
+      puff: hair.base.puff,
+      comb: () => [1, 0],
+    })
+  }
+}
+
+/** The base patch of hair locks: when the hair is built from locks, is on and has its base on. */
+export function hairBaseModel(model: HeadModel, hair: Hair): HairBaseModel | null {
+  if (hair.kind !== 'locks' || !hair.enabled || !hair.base.enabled) return null
+  const outline = baseOutline(hair)
+  return outline ? new HairBaseModel(model, hair, outline) : null
+}
+
+// ---------------------------------------------------------------------------- generators
+
+export interface LockPresetDef {
+  id: LockPreset
+  name: string
+  description: string
+  messiness: number
+  pile: number
+}
+
+export const LOCK_PRESET_DEFS: readonly LockPresetDef[] = [
+  { id: 'messy', name: 'Messy', description: 'Three layers of flat locks going every which way', messiness: 0.6, pile: 90 },
+  { id: 'spiky', name: 'Spiky', description: 'Stuffed spikes standing out from the crown', messiness: 0.3, pile: 50 },
+  { id: 'bangs', name: 'Bangs', description: 'Two-sided locks falling over the forehead, flat locks behind', messiness: 0.25, pile: 80 },
+  { id: 'mohawk', name: 'Mohawk', description: 'A ridge of stuffed spikes down the middle', messiness: 0.15, pile: 50 },
+  { id: 'swept', name: 'Swept', description: 'Layered flat locks swept to one side', messiness: 0.3, pile: 90 },
+  { id: 'tuft', name: 'Tuft', description: 'A small tuft of locks on top', messiness: 0.4, pile: 70 },
+]
+
+export const lockPresetDef = (id: LockPreset): LockPresetDef => LOCK_PRESET_DEFS.find((p) => p.id === id) ?? LOCK_PRESET_DEFS[0]
+
+/** A typical head's landmarks, used when no head is given. */
+const TYPICAL: ScalpLayout = { earS: 75, earW: 70, crownS: 95, backS: 175 }
+
+type Size = { w: number; l: number }
+
+/** Locks generated for a preset. Each uses two or three lock sizes, keeps the smallest buildable sizes and is layered back to front. */
+export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL): HairLock[] {
+  const out: HairLock[] = []
+  const { earW, backS } = layout
+  // stay between the ears and on the top of the head
+  const span = clamp(earW * 0.78, 35, 120)
+  // rows sit at fixed shares of the way from the hairline to the back, so they keep their order on any head
+  const back = clamp(backS - 15, 90, 260)
+  let n = 0
+  const add = (layer: number, s: number, w: number, size: Size, o: Partial<HairLock>) => {
+    n++
+    const r2 = (x: number) => Math.round(x * 100) / 100
+    const l: HairLock = { ...defaultLock(`${preset[0]}${n}`), layer, root: [Math.round(s), Math.round(w)], rootWidth: size.w, length: size.l, ...o }
+    out.push({ ...l, direction: wrapDeg(Math.round(l.direction)), lift: r2(l.lift), curl: r2(l.curl), twist: r2(l.twist), taper: r2(l.taper) })
+  }
+  /** Positions across a row: count evenly spread over ±half, shifted by stagger (fraction of a gap). */
+  const across = (count: number, half: number, stagger = 0) =>
+    Array.from({ length: count }, (_, i) => (count === 1 ? 0 : -half + ((2 * half) / (count - 1)) * (i + stagger)))
+
+  switch (preset) {
+    case 'messy': {
+      const S = { w: 25, l: 80 }
+      const M = { w: 30, l: 100 }
+      const L = { w: 35, l: 120 }
+      across(5, span * 0.8).forEach((w, i) => add(0, back * 0.92, w, L, { direction: w * 0.5 + (i % 2 ? 12 : -12), lift: 0.15, curl: i % 2 ? 0.2 : -0.1 }))
+      across(5, span * 0.85, 0.5).slice(0, 4).concat([-span * 0.85]).forEach((w, i) =>
+        add(1, back * 0.62, w, M, { direction: w * 0.9 + (i % 2 ? 25 : -20), lift: 0.3, curl: i % 3 === 0 ? 0.35 : 0, twist: i % 2 ? 0.3 : -0.3 }),
+      )
+      across(4, span * 0.5).forEach((w, i) =>
+        add(2, back * 0.32, w, M, { direction: w > 0 ? 55 + i * 8 : -55 - i * 8, lift: 0.4, curl: 0.25, twist: w > 0 ? 0.2 : -0.2 }),
+      )
+      across(3, span * 0.4, 0.25).forEach((w, i) =>
+        add(3, back * 0.05, w, S, { direction: 180 + (i - 1) * 35, lift: 0.55, curl: 0.4, twist: (i - 1) * 0.3 }),
+      )
+      break
+    }
+    case 'spiky': {
+      const S = { w: 30, l: 75 }
+      const M = { w: 35, l: 95 }
+      const c = back * 0.42
+      const spike = { build: 'stuffed' as const, tip: 'point' as const, taper: 0.7 }
+      across(5, span * 0.75).forEach((w) => add(0, back * 0.9, w, M, { ...spike, direction: w * 0.6, lift: 0.45 }))
+      across(4, span * 0.7, 0.5).slice(0, 3).concat([span * 0.7, -span * 0.7]).forEach((w) =>
+        add(1, back * 0.64, w, M, { ...spike, direction: Math.atan2(w, back * 0.64 - c) / DEG, lift: 0.6 }),
+      )
+      add(2, c, 0, S, { ...spike, direction: 0, lift: 0.95 })
+      across(4, span * 0.5).forEach((w) => add(3, back * 0.2, w, S, { ...spike, direction: Math.atan2(w, back * 0.2 - c - 25) / DEG, lift: 0.75 }))
+      break
+    }
+    case 'bangs': {
+      const S = { w: 25, l: 75 }
+      const M = { w: 30, l: 95 }
+      const L = { w: 35, l: 115 }
+      across(4, span * 0.75).forEach((w) => add(0, back * 0.9, w, L, { direction: w * 0.4, lift: 0.1, tip: 'round' }))
+      across(4, span * 0.8, 0.5).slice(0, 3).forEach((w) => add(1, back * 0.6, w, L, { direction: w * 0.5, lift: 0.2, tip: 'round' }))
+      across(4, span * 0.55).forEach((w, i) =>
+        add(2, back * 0.14, w, M, { build: 'double', direction: 180 - w * 0.35, lift: 0.35, curl: -0.15, taper: 0.6, tip: i % 3 === 0 ? 'round' : 'point' }),
+      )
+      across(3, span * 0.3, 0.3).forEach((w) => add(3, back * 0.03, w, S, { build: 'double', direction: 180 - w * 0.5, lift: 0.3, curl: -0.2, taper: 0.7 }))
+      break
+    }
+    case 'mohawk': {
+      const S = { w: 30, l: 70 }
+      const M = { w: 35, l: 95 }
+      const L = { w: 40, l: 120 }
+      const spike = { build: 'stuffed' as const, tip: 'point' as const, taper: 0.75, rootTurn: 0 }
+      const rows = 6
+      for (let i = 0; i < rows; i++) {
+        const f = i / (rows - 1)
+        const s = back - 5 - f * (back - 15)
+        const size = f < 0.2 || f > 0.85 ? S : f > 0.35 && f < 0.7 ? L : M
+        // back to front, sewn in that order; each spike leans back a little, the front one forward
+        add(i, s, i % 2 ? 6 : -6, size, { ...spike, direction: f > 0.85 ? 180 : 0, lift: f > 0.85 ? 0.8 : 0.85 + 0.1 * Math.sin(Math.PI * f) })
+      }
+      break
+    }
+    case 'swept': {
+      const M = { w: 30, l: 105 }
+      const L = { w: 35, l: 125 }
+      across(5, span * 0.8).forEach((w) => add(0, back * 0.9, w, L, { direction: 35 + w * 0.3, lift: 0.1, tip: 'point', twist: 0.2 }))
+      across(5, span * 0.8, 0.5).slice(0, 4).forEach((w) => add(1, back * 0.6, w, L, { direction: 70 + w * 0.2, lift: 0.2, twist: 0.25 }))
+      across(4, span * 0.7).forEach((w) => add(2, back * 0.32, w, M, { direction: 110 + w * 0.15, lift: 0.3, twist: 0.3, curl: 0.15 }))
+      across(3, span * 0.5, 0.2).forEach((w) => add(3, back * 0.05, w, M, { direction: 145, lift: 0.35, twist: 0.35, curl: 0.2 }))
+      break
+    }
+    case 'tuft': {
+      const S = { w: 25, l: 65 }
+      const M = { w: 30, l: 85 }
+      const c = Math.min(45, back * 0.3)
+      across(3, 22).forEach((w) => add(0, c + 22, w, M, { direction: w * 2, lift: 0.6, curl: 0.2 }))
+      across(2, 16).forEach((w) => add(1, c, w, M, { direction: 180 + w * 3, lift: 0.7, curl: 0.3 }))
+      add(2, c - 14, 0, S, { direction: 180, lift: 0.8, curl: 0.45 })
+      break
+    }
+  }
+  return out
+}
+
+/** A whole hair from a preset: its locks, messiness and pile. */
+export function hairLocksPreset(preset: LockPreset, seed = 1, layout?: ScalpLayout): HairLocks {
+  const def = lockPresetDef(preset)
+  return {
+    kind: 'locks',
+    enabled: true,
+    preset,
+    locks: generateLocks(preset, layout),
+    messiness: def.messiness,
+    seed,
+    color: null,
+    pile: def.pile,
+    length: 1,
+    lift: 0,
+    base: { enabled: false, puff: 0 },
+  }
+}
