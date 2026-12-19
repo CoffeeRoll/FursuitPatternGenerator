@@ -183,6 +183,19 @@ describe('saved designs and the ear wrap', () => {
     }
   })
 
+  it('turn the ear fluff on only in the cat preset (white over its pink inner ear), in both base sets', () => {
+    expect(defaultDesign().earFluff.enabled).toBe(false)
+    for (const style of ['toony', 'realistic'] as const) {
+      for (const { id, design } of loadStyledPresets(style)) {
+        expect(design.earFluff.enabled, `${style} ${id}`).toBe(id === 'cat')
+        if (id === 'cat') expect(design.earFluff).toEqual({ enabled: true, color: '#fbf8f2', pile: 60, size: 0.55 })
+      }
+    }
+    // Picking an ear style leaves the ear fluff as it was.
+    const cat = loadStyledPresets('toony').find((p) => p.id === 'cat')!.design
+    for (const style of EAR_STYLES) expect(applyEarStyle(cat, style).earFluff).toEqual(cat.earFluff)
+  })
+
   it('sanitize the ear fluff', () => {
     expect(sanitizeEarFluff(undefined)).toEqual(defaultEarFluff())
     expect(defaultEarFluff().enabled).toBe(false)
