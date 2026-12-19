@@ -170,8 +170,14 @@ Features (in the tabs of the part they belong to):
 * **Base construction** (Head › Base). A sewn and glued *foam* base, or a *3D printed* shell. For a printed base
   the 3D print page builds the shell with the chosen wall thickness and splits it into parts that
   fit your printer. It also makes solid ears and eye lenses, and for follow-me eyes a socket and a
-  flat eye plate per eye (sockets can be printed for a foam base too). Everything downloads as
-  binary STL files in a ZIP.
+  flat eye plate per eye (sockets can be printed for a foam base too). *Smoothing* (next to
+  *Detail*: Off, Smooth (the default) or Extra smooth) remeshes the head and jaw shells into small,
+  even triangles (3 mm or less; 2.5 mm for Extra smooth) and rounds off facets and the model's sharp
+  creases before the wall is added, so printed heads come out smooth instead of faceted or bumpy.
+  The outlines of the openings, the flat eye beds, the centre line and the wall thickness stay as
+  they are, so lenses, sockets, ears and hinge parts fit as before; Off gives the shell exactly as
+  meshed at the chosen detail. Smoothed parts have about ten times as many triangles (larger files,
+  a few seconds to build). Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
@@ -431,6 +437,18 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
    (in any axis-aligned orientation). Every part is checked to be watertight.
+   With **Smoothing** on, the head and jaw surfaces are remeshed for print before the offset: the
+   left half's triangles are flipped to the 3D Delaunay condition (this removes the fan of long
+   slivers at the snout's front pole, where the whole bottom edge of the parameter domain meets in
+   one point), edges longer than 3 mm (2.5 mm for Extra smooth; x1.25 at Draft, x0.8 at Fine
+   detail) are split with the new points on the model's surface, the model's sharp creases are
+   rounded over about 4 mm (new points on a Gaussian-blurred copy of the surface), and a
+   non-shrinking Taubin filter (lambda 0.5, mu -0.53, uniform weights; 20 or 30 rounds) evens out
+   the rest. Opening outlines and flat eye beds are locked and the smoothing fades in over 4 mm from
+   them; centre-line vertices stay on x = 0 and the right half is an exact mirror of the left. The
+   normals for the inward offset are averaged over the same distance in mm as on the coarse mesh,
+   so the inside of the shell does not fold over at tight creases (the wall is offset by the same
+   thickness as without smoothing).
    For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat
    eye lies in the eye's own plane, *Follow-me depth* below the shallowest point of the socket's
    rim (on a curved face the rim is 4-15 mm higher at the inner corner than at the outer corner,
@@ -503,4 +521,5 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   about this, and the joints are worth bracing. Print the jaw and the head parts that carry the
   bosses with 4 or more perimeters and 30%+ infill: they take the load (PLA is fine).
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
-  your slicer. The README in the ZIP lists the parts, their sizes and a rough PLA weight.
+  your slicer. The README in the ZIP lists the parts, their sizes, a rough PLA weight
+  and the smoothing level they were built with.
