@@ -5,8 +5,11 @@ import { EAR_STYLES, applyEarStyle } from '../src/model/earStyles'
 import {
   defaultEarFluff,
   earWrap,
+  flatFrontLayers,
+  flatPoint,
   fluffRing,
   fluffSpan,
+  frontRing,
   frontStrips,
   frontZone,
   insetRing,
@@ -280,5 +283,85 @@ describe('3D ear fluff tuft', () => {
     const d = { ...defaultDesign(), params: { ...defaultDesign().params, earWrap: 0, earWrapTip: 0 } }
     const roles = buildEarParts(designHead(d), withFluff(d), 'right').map((p) => p.role)
     expect(roles).toEqual(['outer', 'inner', 'fluff'])
+  })
+})
+
+describe('flat ear drawings (ear shape editor, style thumbnails)', () => {
+  const area = (r: [number, number][]) => {
+    let a = 0
+    for (let i = 0; i < r.length; i++) {
+      const [x0, y0] = r[i]
+      const [x1, y1] = r[(i + 1) % r.length]
+      a += x0 * y1 - x1 * y0
+    }
+    return a / 2
+  }
+  const inside = (r: [number, number][], [x, y]: [number, number]) => {
+    let c = false
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i]
+      const [xj, yj] = r[j]
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c
+    }
+    return c
+  }
+  const look = { back: '#aa5522', inner: '#f0c0c0' }
+
+  it('with no band fill the whole front with the inner ear, as the 3D ear shows it', () => {
+    const p = { ...earParamsFor(defaultDesign(), 'left'), earWrap: 0, earWrapTip: 0 }
+    const ear = new EarModel(p)
+    const layers = flatFrontLayers(ear, earWrap(p), look)
+    expect(layers.map((l) => [l.zone, l.color])).toEqual([['back', look.back], ['inner', look.inner]])
+    expect(area(layers[1].ring)).toBeCloseTo(area(layers[0].ring), 6)
+    expect(area(layers[0].ring)).toBeCloseTo(area(ear.outline(64)), 6)
+    expect(area(frontRing(0, 1))).toBeGreaterThan(0)
+  })
+
+  it('draw the inner ear inset by the band, matching the 3D zones', () => {
+    const p = earParamsFor(defaultDesign(), 'left')
+    const ear = new EarModel(p)
+    const wrap = earWrap(p)
+    const [back, inner] = flatFrontLayers(ear, wrap, look)
+    expect(inner.zone).toBe('inner')
+    expect(area(inner.ring)).toBeGreaterThan(0.2 * area(back.ring))
+    expect(area(inner.ring)).toBeLessThan(0.8 * area(back.ring))
+    let checked = 0
+    for (let s = 0.05; s < 0.95; s += 0.1)
+      for (let w = -0.95; w <= 0.95; w += 0.1) {
+        const zone = frontZone(wrap, w, s)
+        const [l, r] = wrap.span(s)
+        if (Math.min(Math.abs(w - l), Math.abs(w - r)) < 0.04) continue // too close to the line to call
+        expect(inside(inner.ring, flatPoint(ear, w, s)), `w ${w.toFixed(2)} s ${s.toFixed(2)}`).toBe(zone === 'inner')
+        checked++
+      }
+    expect(checked).toBeGreaterThan(100)
+  })
+
+  it('wrap a tip marking onto the border, and over the inner ear with Inner too', () => {
+    const p = earParamsFor(defaultDesign(), 'left')
+    const ear = new EarModel(p)
+    const wrap = earWrap(p)
+    const tip = { color: '#222222', start: 0.6, inner: false }
+    const zones = flatFrontLayers(ear, wrap, { ...look, tip }).map((l) => l.zone)
+    expect(zones).toEqual(['back', 'tip', 'inner'])
+    const both = flatFrontLayers(ear, wrap, { ...look, tip: { ...tip, inner: true } })
+    expect(both.map((l) => l.zone)).toEqual(['back', 'tip', 'inner', 'tip'])
+    expect(Math.min(...both[3].ring.map(([, y]) => y))).toBeCloseTo(0.6 * ear.H, 6)
+    // No band: the tip shows on the front only with Inner too.
+    const flat = { ...p, earWrap: 0, earWrapTip: 0 }
+    expect(flatFrontLayers(new EarModel(flat), earWrap(flat), { ...look, tip }).map((l) => l.zone)).toEqual(['back', 'inner'])
+  })
+
+  it('draw the ear fluff tuft last, in its colour, inside the inner ear', () => {
+    const p = earParamsFor(defaultDesign(), 'left')
+    const ear = new EarModel(p)
+    const wrap = earWrap(p)
+    const fluff = { ...defaultEarFluff(), enabled: true, color: '#ffffff' }
+    const layers = flatFrontLayers(ear, wrap, { ...look, fluff })
+    const last = layers[layers.length - 1]
+    expect([last.zone, last.color]).toEqual(['fluff', '#ffffff'])
+    const inner = layers.find((l) => l.zone === 'inner')!
+    expect(area(last.ring)).toBeLessThan(area(inner.ring))
+    expect(flatFrontLayers(ear, wrap, { ...look, fluff: defaultEarFluff() }).some((l) => l.zone === 'fluff')).toBe(false)
   })
 })

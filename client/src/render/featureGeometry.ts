@@ -370,6 +370,12 @@ export function earTipFor(design: Design, side: 'left' | 'right') {
   return design.markings.find((m) => m.enabled && m.type === 'earTips' && (m.side === 'both' || m.side === side))
 }
 
+/** One ear's tip marking as its front shows it: colour, where it starts (s), whether it covers the inner ear too. */
+export function earTipLook(design: Design, side: 'left' | 'right'): { color: string; start: number; inner: boolean } | null {
+  const tip = earTipFor(design, side)
+  return tip ? { color: tip.color, start: 1 - (0.12 + 0.5 * tip.size), inner: tip.extent >= 0.5 } : null
+}
+
 /** Mirror a mesh across X (for the right eye / ear), fixing triangle winding. */
 export function mirrorX(m: MeshArrays): MeshArrays {
   const positions = m.positions.slice()

@@ -253,3 +253,50 @@ export function flatPoint(ear: EarModel, w: number, s: number): [number, number]
   const e = ear.edges(s)
   return [e.x0 + (w < 0 ? e.inner : e.outer) * w, ear.H * s]
 }
+
+/** The whole front between heights s0 and s1, edge to edge, as a closed, counter-clockwise ring in (w, s). */
+export function frontRing(s0: number, s1: number, n = 64): [number, number][] {
+  const hs: number[] = []
+  for (let k = 0; k <= n; k++) hs.push(s0 + ((s1 - s0) * k) / n)
+  return [...hs.map((s): [number, number] => [1, s]), ...hs.reverse().map((s): [number, number] => [-1, s])]
+}
+
+/** A coloured shape of an ear's front drawn flat: a closed ring in the flat outline's frame (mm). */
+export interface FlatLayer {
+  zone: 'back' | 'tip' | 'inner' | 'fluff'
+  color: string
+  ring: [number, number][]
+}
+
+/** What colours the front of one ear (as in buildEarParts). */
+export interface FrontLook {
+  back: string
+  inner: string
+  /** The ear-tip marking: its colour, where it starts (s), and whether it covers the inner ear too ("Inner too"). */
+  tip?: { color: string; start: number; inner: boolean } | null
+  fluff?: EarFluff | null
+}
+
+/**
+ * The front of an ear drawn flat as the 3D ear shows it, for the ear shape editor and the ear style
+ * thumbnails: layers back to front, each covering the ones before it. The back fur (what shows of it
+ * is the border), the tip marking above its start (on the border), the inner ear (the whole front
+ * with no band), the inner ear's tip with "Inner too", and the ear fluff tuft.
+ */
+export function flatFrontLayers(ear: EarModel, wrap: EarWrap, look: FrontLook): FlatLayer[] {
+  // Plenty of points so a notch keeps its point.
+  const n = ear.p.earNotch ? 160 : 64
+  const flat = (ring: [number, number][]) => ring.map(([w, s]) => flatPoint(ear, w, s))
+  const layers: FlatLayer[] = [{ zone: 'back', color: look.back, ring: flat(frontRing(0, 1, n)) }]
+  const tip = look.tip && look.tip.start < 1 ? look.tip : null
+  if (tip && wrap.wrapped) layers.push({ zone: 'tip', color: tip.color, ring: flat(frontRing(tip.start, 1, n)) })
+  const inner = wrap.wrapped ? insetRing(wrap, 0, 1, n) : frontRing(0, 1, n)
+  if (inner) layers.push({ zone: 'inner', color: look.inner, ring: flat(inner) })
+  if (tip?.inner) {
+    const ring = !wrap.wrapped ? frontRing(tip.start, 1, n) : innerTipSplits(wrap, tip.start) ? insetRing(wrap, tip.start, 1, n) : null
+    if (ring) layers.push({ zone: 'tip', color: tip.color, ring: flat(ring) })
+  }
+  const fluff = look.fluff?.enabled ? fluffRing(wrap, look.fluff, 0) : null
+  if (fluff && look.fluff) layers.push({ zone: 'fluff', color: look.fluff.color, ring: flat(fluff) })
+  return layers
+}
