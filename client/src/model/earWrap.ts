@@ -304,7 +304,7 @@ export const EAR_FLUFF_LIMITS = {
 } as const
 
 export function defaultEarFluff(): EarFluff {
-  return { enabled: false, color: '#f3ede4', pile: 40, size: 0.3 }
+  return { enabled: false, color: '#ffffff', pile: 40, size: 0.3 }
 }
 
 export function sanitizeEarFluff(input: unknown): EarFluff {

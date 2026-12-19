@@ -18,7 +18,7 @@ import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
 import { EAR_HANDLE_KEYS, EarModel } from '../model/earModel'
 import { EAR_FLUFF_LIMITS, defaultEarFluff, earWrap, flatFrontLayers, flatPoint, fluffSpan, fluffTop, type EarFluff, type FrontLook } from '../model/earWrap'
 import { earTipLook } from '../render/featureGeometry'
-import { earWrapNote } from '../model/earWrapNote'
+import { earFluffNote, earWrapNote } from '../model/earWrapNote'
 import { tint } from '../printout/colors'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
@@ -166,6 +166,7 @@ export function EarColourTab() {
 /** Ears › Colour & fur › Ear fluff: an optional tuft of long fur in each ear. */
 function EarFluffGroup() {
   const fluff = useStore((s) => s.design.earFluff)
+  const innerEar = useStore((s) => s.design.colors.innerEar)
   const setEarFluff = useStore((s) => s.setEarFluff)
   const checkpoint = useStore((s) => s.checkpoint)
   const def = defaultEarFluff()
@@ -197,6 +198,7 @@ function EarFluffGroup() {
       {fluff.enabled && (
         <>
           <ColorField label="Fluff colour" value={fluff.color} onStart={checkpoint} onChange={(v) => setEarFluff({ color: v })} />
+          {earFluffNote(fluff, innerEar) && <p className="muted small">{earFluffNote(fluff, innerEar)}</p>}
           {slider('pile', 'Pile', pileText(fluff.pile), 'Length of the fluff; it can be longer than the ear fur')}
           {slider('size', 'Size', `${Math.round(fluff.size * 100)}%`, 'How far up the inner ear the tuft reaches')}
         </>

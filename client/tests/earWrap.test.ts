@@ -17,7 +17,7 @@ import {
   type EarFluff,
 } from '../src/model/earWrap'
 import { PARAM_DEF_MAP, defaultParams, type HeadParams } from '../src/model/params'
-import { earWrapNote } from '../src/model/earWrapNote'
+import { earFluffNote, earWrapNote } from '../src/model/earWrapNote'
 import { scaleSizes } from '../src/model/scaleToFit'
 import { designHead } from '../src/model/designHead'
 import { buildEarParts, type EarPart } from '../src/render/featureGeometry'
@@ -284,6 +284,18 @@ describe('saved designs and the ear wrap', () => {
     const f = sanitizeEarFluff({ enabled: true, color: '#ABCDEF', pile: 999, size: -1 })
     expect(f).toEqual({ enabled: true, color: '#abcdef', pile: 150, size: 0.2 })
     expect(sanitizeEarFluff({ enabled: 'yes', color: 'red' })).toEqual(defaultEarFluff())
+  })
+
+  it('turn the ear fluff on in white, with a note when that is nearly the inner ear colour', () => {
+    // White reads on pink, grey and brown inner ears; on a cream one it shows only as longer fur, so a note says so.
+    expect(defaultEarFluff().color).toBe('#ffffff')
+    const on = { ...defaultEarFluff(), enabled: true }
+    const presets = loadStyledPresets('toony')
+    const inner = (id: string) => presets.find((p) => p.id === id)!.design.colors.innerEar
+    for (const id of ['fox', 'husky', 'raccoon']) expect(earFluffNote(on, inner(id)), id).toMatch(/^Nearly the inner ear’s colour/)
+    for (const id of ['cat', 'rabbit', 'wolf', 'bear']) expect(earFluffNote(on, inner(id)), id).toBeNull()
+    expect(earFluffNote({ ...on, color: '#b07850' }, inner('fox'))).toBeNull()
+    expect(earFluffNote({ ...on, enabled: false }, inner('fox'))).toBeNull()
   })
 
   it('mark the pattern out of date when the ear fluff is turned on or changed', () => {
