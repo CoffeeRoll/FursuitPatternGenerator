@@ -336,21 +336,26 @@ colours*, and the view menu stays on the fur colours there): each outlined area 
 in one colour, and every line is a seam where two pieces are sewn together. A key on the 3D view
 says what the lines are:
 
-* **Blue lines** are the fur seams you move, draw and delete (below).
-* **Dark lines with a light edge** are *colour edges*: the edges of markings, the nose, the ear zones
-  and so on. The pattern cuts the fur there and they are sewn like any seam. Click one to see what it
-  is; a marking's edge has a button that opens the marking's settings, which is where it is shaped
-  (colour edges cannot be dragged). Where the left and right pieces meet on the centre line (under
-  the chin, at the back of the neck) the line is grey.
+* **Blue lines** are the fur seams you move and delete (below); seams you draw are **orange**, and
+  the lip line is **grey** (fixed).
+* **Dark lines with a light edge** are *colour edges*: the edges of markings, the ear zones and so
+  on. The pattern cuts the fur there and they are sewn like any seam. Click one to see what it is; a
+  marking's edge has a button that opens the marking's settings, which is where it is shaped (colour
+  edges cannot be dragged). Where the left and right pieces meet on the centre line (under the chin,
+  at the back of the neck) the line is grey. The edge of the fur round the nose is drawn the same
+  way: the fur is cut there and glued to the nose (its card opens the nose settings).
 * **Dashed lines** show where the pattern splits a piece by itself because it is too curved to lie
   flat (with automatic splitting on, once the seam check has run). Add a seam to choose where.
+* A **thin pale dashed** line is a hidden seam: it is not sewn and divides nothing until you turn
+  *Seam in use* back on. A **red** seam has a loose end that meets no other seam, so it divides
+  nothing there yet. The key lists only the kinds of line that are on the head.
 
 The ears (back, front, inner ear, the band of back fur round the front edge, the tip marking and the
 ear fluff tuft, each outlined), the fur neck with its seams, and the hair puff and cheek fluff (half
 see-through, with the lines they are sewn on along) are drawn there too, and Paint colours them. Click one
 with Move seam (or Orbit) and its card says which pattern pieces it becomes (for example Ear back, Inner ear,
 Upper neck front, Cheek fluff), with a button to its settings.
-Move seam and Draw seam act on the head under the hair and cheek fluff. The stretch tint is off in
+Move seam and Draw seam act on the head under the hair, the cheek fluff and the fur neck. The stretch tint is off in
 *Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
 the tool, and whenever it shows the key lists what each tint means. The foam or printed base is
 separate: see it with *Foam base* in the view menu, from another tab.

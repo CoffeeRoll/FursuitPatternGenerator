@@ -250,6 +250,45 @@ export function colourSeamsOf(regions: Pick<HeadRegions, 'fur' | 'furSeams'>): C
   return out
 }
 
+/**
+ * The edge of the fur round the nose, in (u, v): one line per nose polygon, its outline without the
+ * parts of its ring that lie inside the nose (the nose tip at v = 0 and the centre line under it at
+ * u = ±pi). The pattern cuts the fur there and it is glued to the nose, so the Seams tab draws it
+ * like a colour edge. The line runs from u = pi round to u = -pi, which is the same point on the head.
+ */
+export function noseEdges(regions: Pick<HeadRegions, 'nose'>): UV[][] {
+  const inside = (a: UV, b: UV) =>
+    (a[1] < 1e-6 && b[1] < 1e-6) || (Math.abs(Math.abs(a[0]) - Math.PI) < 1e-6 && Math.abs(Math.abs(b[0]) - Math.PI) < 1e-6 && a[0] * b[0] > 0)
+  const out: UV[][] = []
+  for (const poly of regions.nose) {
+    const ring = poly[0]
+    const runs: UV[][] = []
+    let cur: UV[] = []
+    for (let i = 0; i + 1 < ring.length; i++) {
+      const a: UV = [ring[i][0], ring[i][1]]
+      const b: UV = [ring[i + 1][0], ring[i + 1][1]]
+      if (inside(a, b)) {
+        if (cur.length > 1) runs.push(cur)
+        cur = []
+        continue
+      }
+      if (!cur.length) cur.push(a)
+      cur.push(b)
+    }
+    if (cur.length > 1) runs.push(cur)
+    // a ring that starts part way along its outline: join the last run onto the first
+    if (runs.length > 1) {
+      const first = runs[0]
+      const last = runs[runs.length - 1]
+      const [fu, fv] = first[0]
+      const [lu, lv] = last[last.length - 1]
+      if (fu === lu && fv === lv) runs.splice(0, 1, [...runs.pop()!, ...first.slice(1)])
+    }
+    out.push(...runs)
+  }
+  return out
+}
+
 /** What a colour seam is the edge of, for its card. */
 export function colourSeamCause(seam: ColourSeam): { marking: Marking | null; fill: FurFill | null } {
   const [a, b] = seam.regions

@@ -4,7 +4,7 @@ import { evaluateFurSeams, type HeadRegions } from '../model/regions'
 import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
-import { removeSeamById, selectedPart } from '../state/seamActions'
+import { NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { describePick, type PickTarget } from '../model/picking'
@@ -51,12 +51,14 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   const cuts = check.key === liveKey ? check.result?.cuts : undefined
   const cutSel = editor.selected?.startsWith('cut:') ? (cuts?.find((c) => `cut:${c.key}` === editor.selected) ?? null) : null
   const partSel = selectedPart(editor.selected)
+  const noseSel = !!editor.selected?.startsWith(NOSE_EDGE_PREFIX)
 
   if (part === 'check')
     return (
       <>
         {colourSel && <ColourSeamCard seam={colourSel} />}
         {cutSel && <AutoCutCard name={cutSel.name} />}
+        {noseSel && <NoseEdgeCard />}
         {partSel && <PartCard target={partSel} regions={regions} />}
         <CheckPart layout={layout} dangling={dangling} />
       </>
@@ -103,6 +105,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
 
       {colourSel && <ColourSeamCard seam={colourSel} />}
       {cutSel && <AutoCutCard name={cutSel.name} />}
+      {noseSel && <NoseEdgeCard />}
       {partSel && <PartCard target={partSel} regions={regions} />}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
@@ -216,6 +219,25 @@ function PartCard({ target, regions }: { target: PickTarget; regions: HeadRegion
       {tab && (
         <button type="button" className="btn" onClick={() => setCategory(tab[0], tab[1])}>
           Open its settings
+        </button>
+      )}
+    </Group>
+  )
+}
+
+/** Card for the edge of the fur round the nose: cut there and glued to the nose, not sewn. */
+function NoseEdgeCard() {
+  const setCategory = useStore((s) => s.setCategory)
+  const tab = PICK_CATEGORY.nose
+  return (
+    <Group title="Selected: Edge of the nose">
+      <p className="muted small">
+        The fur is cut round the nose here and glued to it (the pattern marks this edge “Nose · glue to nose”). Shape the nose in
+        its settings.
+      </p>
+      {tab && (
+        <button type="button" className="btn" onClick={() => setCategory(tab[0], tab[1])}>
+          Open the nose settings
         </button>
       )}
     </Group>

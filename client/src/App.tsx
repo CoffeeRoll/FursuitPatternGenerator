@@ -543,7 +543,7 @@ function DesignPage() {
             <span className="jaw-value">{Math.round(view.jawOpen)}°</span>
           </label>
         )}
-        {category === 'seams' && <SeamLegend />}
+        {category === 'seams' && <SeamLegend regions={regions} />}
         {baseColors && (
           <div className="seam-legend" role="note">
             <div className="seam-legend-title">{printed ? 'Printed' : 'Foam'} base under the fur colours</div>

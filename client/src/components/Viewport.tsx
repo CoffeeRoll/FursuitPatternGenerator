@@ -16,7 +16,7 @@ import {
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { MeshArrays } from '../render/headGeometry'
 import { meshOutline } from '../render/meshOutline'
-import { SEAM_COLORS } from '../state/seamActions'
+import { SEAM_COLORS, SEAM_PASS_THROUGH } from '../state/seamActions'
 import { useStore, type CameraView } from '../state/store'
 import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
 import { poseMesh } from '../render/splitHead'
@@ -574,6 +574,8 @@ export default function Viewport({
   const headRest = useMemo(() => (realistic ? withFlow(scene.head, field) : null), [realistic, scene.head, field])
   const skirtKey = JSON.stringify(design.skirt)
   const editingSeams = !!seamEditor
+  // In the Seams tab, Move seam and Draw seam reach the head through these parts (Paint still hits them).
+  const through = (kind: PickTarget['kind']) => editingSeams && SEAM_PASS_THROUGH.has(kind)
   const skirt = useMemo(() => {
     if (!design.skirt.enabled) return null
     const surface = buildSkirt(scene.model, design.skirt)
@@ -724,6 +726,7 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            passThrough={through('skirt')}
             pick={{ kind: 'skirt' }}
           />
         )}
@@ -736,6 +739,7 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            passThrough={through('throat')}
             pick={{ kind: 'throat' }}
           />
         )}
@@ -750,7 +754,7 @@ export default function Viewport({
             lift={design.hair.lift}
             ghost={ghost || editingSeams}
             ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
-            passThrough={editingSeams}
+            passThrough={through('hair')}
             pick={{ kind: 'hair' }}
           />
         )}
@@ -768,7 +772,7 @@ export default function Viewport({
               lift={design.cheekFluff.lift}
               ghost={ghost || editingSeams}
               ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
-              passThrough={editingSeams}
+              passThrough={through('cheekFluff')}
               pick={{ kind: 'cheekFluff' }}
             />
           ))}

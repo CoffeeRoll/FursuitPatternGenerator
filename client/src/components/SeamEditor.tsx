@@ -21,9 +21,9 @@ import { useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
+import { blocksSeamTools, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
-import { colourSeamsOf, type ColourSeam } from '../model/colourSeams'
+import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
 const LIFT = 1.4
@@ -176,11 +176,32 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return out
   }, [cuts, model])
 
+  // The edge of the fur round the nose: drawn like a colour seam, selectable for its card, never moved.
+  const nose3D = useMemo(() => {
+    const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
+    if (!regions) return out
+    noseEdges(regions).forEach((line, i) => {
+      const pts: Vec3[] = []
+      const edge: Vec3[] = []
+      const nrm: Vec3[] = []
+      for (const p of line) {
+        const z = model.zOfV(p[1])
+        const n = model.normal(z, p[0])
+        const q = model.point(z, p[0])
+        pts.push([q[0] + n[0] * (LIFT + 0.3), q[1] + n[1] * (LIFT + 0.3), q[2] + n[2] * (LIFT + 0.3)])
+        edge.push([q[0] + n[0] * LIFT, q[1] + n[1] * LIFT, q[2] + n[2] * LIFT])
+        nrm.push(n)
+      }
+      out.push({ id: `${NOSE_EDGE_PREFIX}${i}`, uv: line, pts, edge, nrm })
+    })
+    return out
+  }, [regions, model])
+
   // latest values for the DOM handlers
   const activeDraft = editor.tool === 'draw' ? draft : null
-  const live = useRef({ layout, lines3D, colour3D, cut3D, design, editor, draft: activeDraft, regions, model, controls })
+  const live = useRef({ layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls })
   useLayoutEffect(() => {
-    live.current = { layout, lines3D, colour3D, cut3D, design, editor, draft: activeDraft, regions, model, controls }
+    live.current = { layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls }
   })
   const drag = useRef<Drag | null>(null)
 
@@ -216,9 +237,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       toNdc(e)
       ray.setFromCamera(ndc, camera)
       const targets: Object3D[] = []
-      // The hair puff and cheek fluff let the seam tools through to the head underneath.
+      // The hair puff, cheek fluff and fur neck let the seam tools through to the head underneath.
       scene.traverse((o) => {
-        if (o.userData.skin && !o.userData.passThrough) targets.push(o)
+        if (blocksSeamTools(o.userData)) targets.push(o)
       })
       const hit = ray.intersectObjects(targets, false)[0]
       if (!hit || !hit.object.userData.headSurface || !hit.uv) return null
@@ -336,7 +357,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     const pickSeam = (e: PointerEvent | MouseEvent): string | null => {
       const rect = el.getBoundingClientRect()
       const c = cursor(e, rect)
-      const { lines3D: L, colour3D: C, cut3D: K } = live.current
+      const { lines3D: L, colour3D: C, cut3D: K, nose3D: N } = live.current
       const lines: ScreenLine[] = L.map((l) => ({
         seam: l.seam.id,
         flip: l.flip,
@@ -345,6 +366,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       }))
       for (const l of C) lines.push({ seam: l.seam.id, flip: false, uv: l.seam.pts, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
       for (const l of K) lines.push({ seam: l.id, flip: false, uv: l.uv, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
+      for (const l of N) lines.push({ seam: l.id, flip: false, uv: l.uv, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
       return nearestLine(c, lines, PICK_PX)?.line.seam ?? null
     }
 
@@ -687,6 +709,16 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
         return (
           <group key={l.seam.id}>
             {/* the light edge writes no depth, so the dark line drawn after it is never hidden by it */}
+            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} depthWrite={false} />
+            <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} renderOrder={2} />
+          </group>
+        )
+      })}
+      {nose3D.map((l) => {
+        const isSel = l.id === editor.selected
+        const width = isSel ? 4 : hoverSeam === l.id ? 3.4 : 2.2
+        return (
+          <group key={l.id}>
             <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} depthWrite={false} />
             <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} renderOrder={2} />
           </group>
