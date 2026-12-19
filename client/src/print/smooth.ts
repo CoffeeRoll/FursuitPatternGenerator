@@ -359,7 +359,17 @@ function split(H: Half, surf: Surf, h: number, tol: number): number[] {
   const a = H.tri[h],
     b = H.tri[hn],
     c = H.tri[hp]
+  // where the parameter lines bunch up, the point on the surface can land beside a short edge, beyond a
+  // neighbouring vertex: a new triangle that would turn over gets the straight midpoint instead
+  const d0 = t >= 0 ? H.tri[pv(t)] : -1
+  const nf = cross(sub(H, a, b), sub(H, a, c))
+  const ng = t >= 0 ? cross(sub(H, b, a), sub(H, b, d0)) : nf
   const m = midpoint(H, surf, a, b, t < 0, tol)
+  const turns = (x: number, y: number, z: number, n: Vec3) => dot(cross(sub(H, x, y), sub(H, x, z)), n) <= 0
+  if (turns(a, m, c, nf) || turns(m, b, c, nf) || (t >= 0 && (turns(b, m, d0, ng) || turns(m, a, d0, ng)))) {
+    for (let k = 0; k < 3; k++) H.pos[3 * m + k] = (H.pos[3 * a + k] + H.pos[3 * b + k]) / 2
+    H.fallbacks = (H.fallbacks ?? 0) + 1
+  }
   const Tb = H.twin[hn],
     Tc = H.twin[hp]
   const f2 = H.tri.length / 3

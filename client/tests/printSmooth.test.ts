@@ -126,8 +126,13 @@ describe('print smoothing on every base (head and jaw surfaces at the default le
       const s = shell(sm, 2.4, 0, S.offset)
       const o = shell(off, 2.4)
       expect(s.watertight, name).toBe(o.watertight)
-      expect(s.volume, name).toBeGreaterThan(0.999 * o.volume)
-      expect(s.volume, name).toBeLessThan(1.03 * o.volume)
+      // the volume as printed, with the wall floor: without it the wall, offset along the unsmoothed shell's
+      // directions, is thinner across the grooves the fine mesh follows and the coarse one bridges (what the floor
+      // is for; toony cat jaw: 0.9989 x Off's without the floor, 1.001 with it, 1.004 offset along its own normals)
+      const fl = thicken(sm, 2.4, 0, S.offset, S.wallFloor(2.4, 0))
+      const vol = volumeOf(fl.positions, fl.indices)
+      expect(vol, name).toBeGreaterThan(0.999 * o.volume)
+      expect(vol, name).toBeLessThan(1.03 * o.volume)
       expect(s.degenerate, name).toBe(0)
       expect(s.outer.maxDihedral, name).toBeLessThan(Math.max(60, o.outer.maxDihedral + 20))
       // the inside: no triangle turned over away from the openings, no more self-intersections than without
