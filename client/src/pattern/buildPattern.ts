@@ -1734,7 +1734,7 @@ function autoSplitCuts(
       return null
     }
   }
-  const draft = new Map(checked.map((c) => [c.key, c.stretch]))
+  const draft = new Map(checked.map((c) => [c.key, c]))
   const out: AutoSplitCut[] = []
   for (const r of regions.fur) {
     // as the pattern pairs them: a mirror-image right piece is cut as the left one, mirrored
@@ -1742,8 +1742,9 @@ function autoSplitCuts(
     if (r.side === 'R' && twin) continue
     r.geom.forEach((poly, i) => {
       const key = `${r.id}#${i}`
-      const st = draft.get(key)
-      if (st !== undefined && st <= limit * SPLIT_SCREEN) return
+      const c = draft.get(key)
+      // a piece the draft check could not flatten is looked at too: the pattern's quality may manage it
+      if (c && c.status !== 'failed' && c.stretch <= limit * SPLIT_SCREEN) return
       const cuts: AutoCut[] = []
       flattenWithSplits(flatten, hs, poly, limit, cuts)
       if (!cuts.length) return
