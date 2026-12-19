@@ -602,27 +602,40 @@ const FEATHER = 0.15
 function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, push: Float64Array, before: number[], dist: (x: number, y: number, z: number) => number) {
   const n = push.length
   const I = surface.indices
+  const queue: number[] = []
+  for (let i = 0; i < n; i++) if (push[i] > 1e-6) queue.push(i)
+  if (!queue.length) return
+  // neighbours (CSR)
+  const deg = new Int32Array(n + 1)
+  for (let k = 0; k < I.length; k++) deg[I[k] + 1] += 2
+  for (let i = 0; i < n; i++) deg[i + 1] += deg[i]
+  const nb = new Int32Array(deg[n])
+  const fill = deg.slice(0, n)
+  for (let t = 0; t < I.length; t += 3)
+    for (let e = 0; e < 3; e++) {
+      const a = I[t + e],
+        b = I[t + ((e + 1) % 3)]
+      nb[fill[a]++] = b
+      nb[fill[b]++] = a
+    }
+  // (a work list from the pushed vertices: the pushes are under a wall, so they reach a few edges at most)
   const need = push.slice()
-  let any = false
-  for (let i = 0; i < n && !any; i++) any = push[i] > 1e-6
-  if (!any) return
-  // (Bellman-Ford sweeps over the edges: the pushes are under a wall, so they reach a few edges at most)
-  for (let sweep = 0, changed = true; sweep < 100 && changed; sweep++) {
-    changed = false
-    for (let t = 0; t < I.length; t += 3)
-      for (let e = 0; e < 3; e++) {
-        const a = I[t + e],
-          b = I[t + ((e + 1) % 3)]
-        if (need[a] === need[b]) continue
-        const hi = need[a] > need[b] ? a : b
-        const lo = hi === a ? b : a
-        const len = Math.hypot(before[3 * a] - before[3 * b], before[3 * a + 1] - before[3 * b + 1], before[3 * a + 2] - before[3 * b + 2])
-        const v = need[hi] - FEATHER * len
-        if (v > need[lo] + 1e-9) {
-          need[lo] = v
-          changed = true
+  const queued = new Uint8Array(n)
+  for (const i of queue) queued[i] = 1
+  for (let h = 0; h < queue.length; h++) {
+    const a = queue[h]
+    queued[a] = 0
+    for (let k = deg[a]; k < deg[a + 1]; k++) {
+      const b = nb[k]
+      const v = need[a] - FEATHER * Math.hypot(before[3 * a] - before[3 * b], before[3 * a + 1] - before[3 * b + 1], before[3 * a + 2] - before[3 * b + 2])
+      if (v > need[b] + 1e-9) {
+        need[b] = v
+        if (!queued[b]) {
+          queued[b] = 1
+          queue.push(b)
         }
       }
+    }
   }
   for (let i = 0; i < n; i++) {
     const extra = need[i] - push[i]
