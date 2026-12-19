@@ -158,12 +158,16 @@ function rimDepth(name: string, off: Solid, o: Solid, surface: Solid, sh: Solid)
   expect(op.missing, name).toBeLessThan(0.8)
 }
 
-function innerAsGood(name: string, s: ReturnType<typeof shell>, o: ReturnType<typeof shell>, turned = 0) {
+function innerAsGood(name: string, s: ReturnType<typeof shell>, o: ReturnType<typeof shell>, turned = 0, wall = 2.4, beside = 0) {
   expect(s.turnedAway, name).toBeLessThanOrEqual(o.turnedAway + turned)
   // (and beside the openings: the rim keeps its own depth, its neighbours do not step down from it)
-  expect(s.turned - s.turnedAway, name).toBeLessThanOrEqual(o.turned - o.turnedAway)
+  expect(s.turned - s.turnedAway, name).toBeLessThanOrEqual(o.turned - o.turnedAway + beside)
+  // (+4, a residual: at extra without an inset the realistic cat's, toony husky's and toony dragon's heads have up to
+  // two mirrored pairs of pleats in the outer surface 1-2 mm from an opening, where the shell without smoothing has
+  // none; they share no corner, so the crease rounding's fold guard, which looks at neighbouring triangles, does not
+  // see them; the safety net allows 8)
   expect(s.selfIntersections, name).toBeLessThanOrEqual(o.selfIntersections + 4)
-  expect(s.wall.min, name).toBeGreaterThan(Math.min(o.wall.min, 0.9 * 2.4) - 0.1)
+  expect(s.wall.min, name).toBeGreaterThan(Math.min(o.wall.min, 0.9 * wall) - 0.1)
 }
 
 describe('print smoothing with an inset (the wall offset along the unsmoothed shell\'s directions, then untangled)', () => {
@@ -184,50 +188,71 @@ describe('print smoothing with an inset (the wall offset along the unsmoothed sh
     ['realistic cat', 'extra', [0, 3, 6], 0],
     ['realistic otter', 'extra', [0, 6], 0],
     ['toony cat', 'extra', [6], 0],
-  ] as const)('%s at %s, insets %j', (name, level, insets, turned) => {
-    const R = printRegions(design(name, { movingJaw: true, eyeStyle: 'flat' }))
-    for (const geomL of [R.headL, R.jawL]) {
-      if (!geomL) continue
-      const off = plainSurface(R.model, geomL, NORMAL)
-      const S = smoothSurface(R.model, geomL, NORMAL, smoothingParams(level, 'normal')!)
-      for (const inset of insets) {
-        // both layers' outlines stay where they are without smoothing (the lens, sockets, jaw lip and bosses fit them)
-        const o = thicken(off, 2.4, inset)
-        const sm = thicken(S.solid, 2.4, inset, S.offset)
-        for (const layer of [0, 1]) {
-          const op = openings(layerOf(off, o, layer), layerOf(S.solid, sm, layer))
-          expect(op.loops, `${name} inset ${inset}`).toBe(op.loopsRef)
-          expect(op.off, `${name} inset ${inset}`).toBeLessThan(0.05)
-          expect(op.missing, `${name} inset ${inset}`).toBeLessThan(0.05)
-        }
-        // with the wall floor (as buildPrint thickens): the outer layer is the same; inner vertices only go deeper,
-        // along their own direction (so a rim keeps its outline's footprint)
-        const floor = S.wallFloor(2.4, inset)
-        const fl = thicken(S.solid, 2.4, inset, S.offset, floor)
-        const n = S.solid.positions.length / 3
-        expect(fl.positions.slice(0, 3 * n), `${name} inset ${inset}`).toEqual(sm.positions.slice(0, 3 * n))
-        let across = 0,
-          up = 0
-        for (let i = 0; i < n; i++) {
-          const m = [0, 1, 2].map((k) => fl.positions[3 * (n + i) + k] - sm.positions[3 * (n + i) + k])
-          const d = [0, 1, 2].map((k) => S.offset[3 * i + k])
-          const l = Math.hypot(d[0], d[1], d[2]) || 1
-          const along = (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / l
-          across = Math.max(across, Math.hypot(m[0] - (along * d[0]) / l, m[1] - (along * d[1]) / l, m[2] - (along * d[2]) / l))
-          up = Math.max(up, along)
-        }
-        expect(across, `${name} inset ${inset}`).toBeLessThan(1e-6)
-        expect(up, `${name} inset ${inset}`).toBeLessThan(1e-9)
-        const s = shell(S.solid, 2.4, inset, S.offset, floor)
-        const so = shell(off, 2.4, inset)
-        expect(s.watertight, name).toBe(true)
-        innerAsGood(`${name} inset ${inset}`, s, so, turned)
-        expect(s.degenerate, `${name} inset ${inset}`).toBeLessThanOrEqual(so.degenerate)
-        rimDepth(`${name} inset ${inset}`, off, so.solid, S.solid, s.solid)
-      }
-    }
-  }, 60000)
+  ] as const)('%s at %s, insets %j', (name, level, insets, turned) => insetCase(name, level, insets, turned), 60000)
+
+  // at Draft detail with a 5 mm wall the wall floor pushes inner vertices beside the head's jaw opening most of a wall
+  // deeper; without an inset their neighbours follow them down (66 inner triangles turned over when the openings'
+  // ceiling held them, 4 without smoothing), but the rim keeps its depth, and two mirrored pairs of triangles beside
+  // it turn (the safety net allows two pairs); at an inset of 6 mm the pushes right beside the rim turn many inner
+  // triangles over, and the safety net prints that head without smoothing, with a warning
+  it('realistic fox at extra, Draft detail, 5 mm wall, insets [0, 6] (the head unsmoothed at 6)', () => insetCase('realistic fox', 'extra', [0, 6], 0, 'draft', 5, [6], 4), 180000)
 })
+
+const DRAFT = { boundary: 6, interior: 10 }
+
+/** `falls`: the insets at which the head comes out worse than without smoothing, so that the safety net prints it unsmoothed. */
+function insetCase(name: string, level: 'smooth' | 'extra', insets: readonly number[], turned: number, resolution: 'normal' | 'draft' = 'normal', wall = 2.4, falls: number[] = [], beside = 0) {
+  const d = design(name, { movingJaw: true, eyeStyle: 'flat' })
+  const R = printRegions(d, wall)
+  for (const [geomL, head] of [[R.headL, true], [R.jawL, false]] as const) {
+    if (!geomL) continue
+    const res = resolution === 'draft' ? DRAFT : NORMAL
+    const off = plainSurface(R.model, geomL, res)
+    const S = smoothSurface(R.model, geomL, res, smoothingParams(level, resolution)!)
+    for (const inset of insets) {
+      // both layers' outlines stay where they are without smoothing (the lens, sockets, jaw lip and bosses fit them)
+      const o = thicken(off, wall, inset)
+      const sm = thicken(S.solid, wall, inset, S.offset)
+      for (const layer of [0, 1]) {
+        const op = openings(layerOf(off, o, layer), layerOf(S.solid, sm, layer))
+        expect(op.loops, `${name} inset ${inset}`).toBe(op.loopsRef)
+        expect(op.off, `${name} inset ${inset}`).toBeLessThan(0.05)
+        expect(op.missing, `${name} inset ${inset}`).toBeLessThan(0.05)
+      }
+      // with the wall floor (as buildPrint thickens): the outer layer is the same; inner vertices only go deeper,
+      // along their own direction (so a rim keeps its outline's footprint)
+      const floor = S.wallFloor(wall, inset)
+      const fl = thicken(S.solid, wall, inset, S.offset, floor)
+      const n = S.solid.positions.length / 3
+      expect(fl.positions.slice(0, 3 * n), `${name} inset ${inset}`).toEqual(sm.positions.slice(0, 3 * n))
+      let across = 0,
+        up = 0
+      for (let i = 0; i < n; i++) {
+        const m = [0, 1, 2].map((k) => fl.positions[3 * (n + i) + k] - sm.positions[3 * (n + i) + k])
+        const d = [0, 1, 2].map((k) => S.offset[3 * i + k])
+        const l = Math.hypot(d[0], d[1], d[2]) || 1
+        const along = (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / l
+        across = Math.max(across, Math.hypot(m[0] - (along * d[0]) / l, m[1] - (along * d[1]) / l, m[2] - (along * d[2]) / l))
+        up = Math.max(up, along)
+      }
+      expect(across, `${name} inset ${inset}`).toBeLessThan(1e-6)
+      expect(up, `${name} inset ${inset}`).toBeLessThan(1e-9)
+      const s = shell(S.solid, wall, inset, S.offset, floor)
+      const so = shell(off, wall, inset)
+      expect(s.watertight, name).toBe(true)
+      if (head && falls.includes(inset)) {
+        expect(s.turnedAway, `${name} inset ${inset}`).toBeGreaterThan(so.turnedAway + 4)
+        const r = buildPrint(d, { ...STORE, resolution, wall, inset, smoothing: level })
+        expect(r.warnings.filter((w) => w.startsWith('Smoothing was skipped for the head')), `${name} inset ${inset}`).toHaveLength(1)
+        continue
+      }
+      innerAsGood(`${name} inset ${inset}`, s, so, turned, wall, beside)
+      expect(s.degenerate, `${name} inset ${inset}`).toBeLessThanOrEqual(so.degenerate)
+      rimDepth(`${name} inset ${inset}`, off, so.solid, S.solid, s.solid)
+    }
+  }
+}
+
 
 describe('print smoothing keeps the wall', () => {
   // the jaws that came out thinner than without smoothing (the fine outer layer bends toward the inner one in the
@@ -420,6 +445,23 @@ describe('print smoothing: the safety net', () => {
     expect(sm.warnings.filter((w) => w.startsWith('Smoothing was skipped for the head'))).toHaveLength(1)
     const heads = (r: typeof sm) => r.parts.filter((p) => p.kind === 'head').map((p) => [p.name, p.positions.length, p.indices.length, p.watertight])
     expect(heads(sm)).toEqual(heads(off))
+  }, 60000)
+
+  // (insets 0 and 3: there the smoothed head no longer crosses itself more often than the one without smoothing, but
+  // many more of its inner triangles are turned over, 92 against 34 without an inset, and some have next to no area)
+  it.each([0, 3])('prints the head no worse than without smoothing, or unsmoothed with a warning (cheeks at the maximum, inset %i mm)', (inset) => {
+    const d = design('toony fox', { movingJaw: true })
+    d.params = { ...d.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
+    const r = buildPrint(d, { ...STORE, inset, smoothing: 'smooth' })
+    // (unsmoothed, the head parts are the ones without smoothing: see the test above)
+    if (r.warnings.some((w) => w.startsWith('Smoothing was skipped for the head'))) return
+    const R = printRegions(d, 2.4, inset)
+    const off = plainSurface(R.model, R.headL, NORMAL)
+    const S = smoothSurface(R.model, R.headL, NORMAL, SMOOTH)
+    const s = shell(S.solid, 2.4, inset, S.offset, S.wallFloor(2.4, inset))
+    const so = shell(off, 2.4, inset)
+    innerAsGood(`inset ${inset}`, s, so, 4)
+    expect(s.degenerate, `inset ${inset}`).toBeLessThanOrEqual(so.degenerate + 4)
   }, 60000)
 
   it('prints the jaw unsmoothed too when a cut of the smoothed jaw would leave a part open (no muzzle)', () => {
