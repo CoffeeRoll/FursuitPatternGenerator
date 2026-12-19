@@ -60,7 +60,7 @@ Settings that are rarely needed fold away under **More…**.
 | **Ears** | *Shape* (styles and shape editor) · *Placement* · *Colour & fur* |
 | **Hair & neck** | *Hair* · *Fur neck* |
 | **Colour & fur** | *Base fur* (colour, pile, trim) · *Markings* · *Pieces* (pieces with their own colour or pile) · *All colours* |
-| **Seams** | *Layout* (the fur seams) · *Check* (stretch check) |
+| **Seams** | *Fur seams* (the fur pattern: seams and colours) · *Check* (stretch check) |
 | **Fit** | *Wearer* · *Scale to fit* · *Fit check* |
 
 The tools on the left of the 3D view work from any tab:
@@ -75,7 +75,8 @@ The tools on the left of the 3D view work from any tab:
 
 The paint and seam tools show the head in flat fur colours with its seams. Above the head, the view
 menu picks how the head is drawn (*Fur colours*, *Fluffy fur*, *Realistic fur*, the foam or
-printed base, or the base in colour), **Show** turns on the seams, the wearer and the wireframe,
+printed base, or *Foam base under the fur colours*: the base's panels with its seams in brown and the
+fur colours where they fall, a quick preview without fur, with a one-line key on the view), **Show** turns on the seams, the wearer and the wireframe,
 and the camera buttons turn to a fixed view. Problems show as chips along the bottom of the 3D view
 (the fit, the wearer's view out of the eyes, fur over the eyes, and fur pieces that won't lie flat
 once the seam check has run); click one to open the tab that fixes it. The design's size sits next
@@ -328,7 +329,29 @@ Fur seams (Seams tab, and the seam and paint tools on the 3D view):
 
 The fur has its own seams, separate from the foam or printed base. They start out matching the
 base panels; the Seams tab and the seam tools show them on the head (with flat colours) and let you
-change them:
+change them.
+
+The Seams tab shows the fur pattern and nothing else (the view is labelled *Fur pattern: seams and
+colours*, and the view menu stays on the fur colours there): each outlined area is one piece of fur
+in one colour, and every line is a seam where two pieces are sewn together. A key on the 3D view
+says what the lines are:
+
+* **Blue lines** are the fur seams you move, draw and delete (below).
+* **Dark lines with a light edge** are *colour edges*: the edges of markings, the nose, the ear zones
+  and so on. The pattern cuts the fur there and they are sewn like any seam. Click one to see what it
+  is; a marking's edge has a button that opens the marking's settings, which is where it is shaped
+  (colour edges cannot be dragged). Where the left and right pieces meet on the centre line (under
+  the chin, at the back of the neck) the line is grey.
+* **Dashed lines** show where the pattern splits a piece by itself because it is too curved to lie
+  flat (with automatic splitting on, once the seam check has run). Add a seam to choose where.
+
+The ears (back, front, inner ear, the band of back fur round the front edge, the tip marking and the
+ear fluff tuft, each outlined), the fur neck with its seams, and the hair puff and cheek fluff (half
+see-through, with the lines they are sewn on along) are drawn there too, and Paint colours them.
+Move seam and Draw seam act on the head under the hair and cheek fluff. The stretch tint is off in
+*Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
+the tool, and whenever it shows the key lists what each tint means. The foam or printed base is
+separate: see it with *Foam base* in the view menu, from another tab.
 
 * **Move**: click a seam, then drag its handles. Handles in the middle bend the seam; white end
   handles slide along the seam they meet, and seams that end on a moved seam follow it. Moved
@@ -351,7 +374,8 @@ yellow (*Snug*: it fits if the fur's stretch runs the right way) and pieces narr
 are flagged as hard to sew. A seam with an end that meets nothing is shown red and listed, because
 it does not divide the fur there. With a moving jaw the lip line is a fixed seam, since the jaw
 opens there. Piece names come from the panels they cover ("Cheek · front", "Cheek + Brow",
-"Back of head · patch").
+"Back of head · patch"). The key on the 3D view lists the tints (*Snug*, *Too curved*, *Too
+narrow*), and dashed lines mark the pieces the pattern will split by itself.
 
 This version covers the head and face only.
 
