@@ -392,6 +392,12 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
       positions[3 * (n + i) + k] = p - nn * (inset + wall)
     }
   }
+  // with given directions (a finely meshed, smoothed surface): undo the folds the offset makes where it is
+  // deeper than a crease is round, as the unsmoothed shell's coarse triangles do not show them
+  if (typeof normals !== 'number') {
+    if (inset > 0) untangle(positions, surface, 0)
+    untangle(positions, surface, n)
+  }
   const indices: number[] = surface.indices.slice()
   for (let t = 0; t < surface.indices.length; t += 3) {
     indices.push(surface.indices[t] + n, surface.indices[t + 2] + n, surface.indices[t + 1] + n)
@@ -405,6 +411,87 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
     }
   }
   return { positions, indices }
+}
+
+/**
+ * Relax an offset copy of a surface (positions from vertex `base` on) where its triangles turn over against
+ * the surface's own: the turned triangles and two rings around them move to their neighbours' mean, a few
+ * rounds, until none is turned. Vertices on the surface's openings stay put.
+ */
+function untangle(positions: number[], surface: Solid, base: number) {
+  const I = surface.indices
+  const S = surface.positions
+  const n = S.length / 3
+  const nt = I.length / 3
+  const turned = (t: number): boolean => {
+    const a = I[3 * t],
+      b = I[3 * t + 1],
+      c = I[3 * t + 2]
+    const f = (P: ArrayLike<number>, o: number) => {
+      const ux = P[3 * (b + o)] - P[3 * (a + o)],
+        uy = P[3 * (b + o) + 1] - P[3 * (a + o) + 1],
+        uz = P[3 * (b + o) + 2] - P[3 * (a + o) + 2]
+      const vx = P[3 * (c + o)] - P[3 * (a + o)],
+        vy = P[3 * (c + o) + 1] - P[3 * (a + o) + 1],
+        vz = P[3 * (c + o) + 2] - P[3 * (a + o) + 2]
+      return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+    }
+    const p = f(S, 0)
+    const q = f(positions, base)
+    return p[0] * q[0] + p[1] * q[1] + p[2] * q[2] <= 0
+  }
+  let first = -1
+  for (let t = 0; t < nt && first < 0; t++) if (turned(t)) first = t
+  if (first < 0) return
+  // neighbours (CSR) and the vertices on openings (edges used once)
+  const deg = new Int32Array(n + 1)
+  for (let k = 0; k < I.length; k++) deg[I[k] + 1] += 2
+  for (let i = 0; i < n; i++) deg[i + 1] += deg[i]
+  const nb = new Int32Array(deg[n])
+  const fill = deg.slice(0, n)
+  for (let t = 0; t < nt; t++)
+    for (let e = 0; e < 3; e++) {
+      const a = I[3 * t + e],
+        b = I[3 * t + ((e + 1) % 3)]
+      nb[fill[a]++] = b
+      nb[fill[b]++] = a
+    }
+  const fixed = new Uint8Array(n)
+  for (const loop of boundaryLoops(surface)) for (const v of loop) fixed[v] = 1
+  const mark = new Uint8Array(n)
+  for (let round = 0; round < 30; round++) {
+    mark.fill(0)
+    let any = false
+    for (let t = first; t < nt; t++)
+      if (turned(t)) {
+        any = true
+        mark[I[3 * t]] = mark[I[3 * t + 1]] = mark[I[3 * t + 2]] = 1
+      }
+    if (!any) return
+    for (let ring = 0; ring < 2; ring++) {
+      const grow: number[] = []
+      for (let i = 0; i < n; i++) if (mark[i]) for (let k = deg[i]; k < deg[i + 1]; k++) if (!mark[nb[k]]) grow.push(nb[k])
+      for (const j of grow) mark[j] = 1
+    }
+    for (let it = 0; it < 5; it++)
+      for (let i = 0; i < n; i++) {
+        if (!mark[i] || fixed[i]) continue
+        let x = 0,
+          y = 0,
+          z = 0
+        for (let k = deg[i]; k < deg[i + 1]; k++) {
+          const j = 3 * (nb[k] + base)
+          x += positions[j]
+          y += positions[j + 1]
+          z += positions[j + 2]
+        }
+        const m = deg[i + 1] - deg[i]
+        positions[3 * (i + base)] = x / m
+        positions[3 * (i + base) + 1] = y / m
+        positions[3 * (i + base) + 2] = z / m
+      }
+    first = 0
+  }
 }
 
 /**
