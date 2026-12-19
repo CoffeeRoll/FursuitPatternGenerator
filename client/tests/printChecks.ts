@@ -245,8 +245,8 @@ export function facets(P: ArrayLike<number>, idx: ArrayLike<number>, keep: (t: n
  * the facets of the outer and inner surfaces, the thinnest wall (inner vertex to the nearest outer vertex; and exact:
  * `wall`), inner triangles turned over against the outer ones, and the shell's self-intersecting triangle pairs.
  */
-export function shell(surface: Solid, wall: number, inset = 0, normalPasses: number | ArrayLike<number> = 4) {
-  const sh = thicken(surface, wall, inset, normalPasses)
+export function shell(surface: Solid, wall: number, inset = 0, normalPasses: number | ArrayLike<number> = 4, floor?: (x: number, y: number, z: number) => number) {
+  const sh = thicken(surface, wall, inset, normalPasses, floor)
   const n = surface.positions.length / 3
   const I = sh.indices
   const outer = facets(sh.positions, I, (t) => I[3 * t] < n && I[3 * t + 1] < n && I[3 * t + 2] < n)
@@ -385,3 +385,85 @@ export function volumeOf(P: ArrayLike<number>, I: ArrayLike<number>): number {
   }
   return v / 6
 }
+
+/** The point of triangle abc nearest to p (Ericson, Real-Time Collision Detection 5.1.5). */
+function nearestOnTriangle(p: V3, a: V3, b: V3, c: V3): V3 {
+  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a)
+  const d1 = dot(ab, ap), d2 = dot(ac, ap)
+  if (d1 <= 0 && d2 <= 0) return a
+  const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp)
+  if (d3 >= 0 && d4 <= d3) return b
+  const vc = d1 * d4 - d3 * d2
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) return add(a, ab, d1 / (d1 - d3))
+  const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp)
+  if (d6 >= 0 && d5 <= d6) return c
+  const vb = d5 * d2 - d1 * d6
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) return add(a, ac, d2 / (d2 - d6))
+  const va = d3 * d6 - d5 * d4
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return add(b, sub(c, b), (d4 - d3) / (d4 - d3 + (d5 - d6)))
+  const den = 1 / (va + vb + vc)
+  return add(add(a, ab, vb * den), ac, vc * den)
+}
+function sub(a: V3, b: V3): V3 { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]] }
+function dot(a: V3, b: V3): number { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
+function add(a: V3, b: V3, k: number): V3 { return [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]] }
+
+/** Nearest point (within 4 mm) on the triangles `tris` of P, vertex indices shifted by `o`: distance, point, triangle (index into tris). */
+function nearestOn(P: ArrayLike<number>, tris: ArrayLike<number>, o: number): (p: V3) => { d: number; q: V3; t: number } {
+  const cell = 4
+  const key = (x: number, y: number, z: number) => (x + 1000) * 4e6 + (y + 1000) * 2000 + (z + 1000)
+  const grid = new Map<number, number[]>()
+  for (let t = 0; t < tris.length; t += 3) {
+    const v = [0, 1, 2].map((k) => at(P, tris[t + k] + o))
+    const lo = [0, 1, 2].map((a) => Math.floor(Math.min(v[0][a], v[1][a], v[2][a]) / cell))
+    const hi = [0, 1, 2].map((a) => Math.floor(Math.max(v[0][a], v[1][a], v[2][a]) / cell))
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+      const g = grid.get(key(x, y, z))
+      if (g) g.push(t)
+      else grid.set(key(x, y, z), [t])
+    }
+  }
+  return (p) => {
+    const c = p.map((x) => Math.floor(x / cell))
+    let best = { d: cell, q: p, t: -1 }
+    for (let x = c[0] - 1; x <= c[0] + 1; x++) for (let y = c[1] - 1; y <= c[1] + 1; y++) for (let z = c[2] - 1; z <= c[2] + 1; z++)
+      for (const t of grid.get(key(x, y, z)) ?? []) {
+        const q = nearestOnTriangle(p, at(P, tris[t] + o), at(P, tris[t + 1] + o), at(P, tris[t + 2] + o))
+        const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])
+        if (d < best.d) best = { d, q, t }
+      }
+    return best
+  }
+}
+
+/**
+ * The wall of a smoothed shell `sh` (thickened from `surface`) against the unsmoothed shell `offShell` (from `off`) at the
+ * same spot. Per inner vertex: its distance to the outer layer, and the unsmoothed wall where the vertex's outer copy is
+ * (the nearest point of the unsmoothed outer layer, the inner point with the same barycentric coordinates, its distance
+ * to the unsmoothed outer layer). Returns the largest shortfall, how many vertices fall short by more than `tol`, and
+ * the thinnest wall of each shell (inner vertices).
+ */
+export function wallVsOff(off: Solid, offShell: Solid, surface: Solid, sh: Solid, tol = 0.05): { worst: number; short: number; min: number; minOff: number } {
+  const nO = off.positions.length / 3
+  const n = surface.positions.length / 3
+  const outerO = nearestOn(offShell.positions, off.indices, 0)
+  const outerS = nearestOn(sh.positions, surface.indices, 0)
+  const PO = offShell.positions
+  let worst = -Infinity, short = 0
+  for (let i = 0; i < n; i++) {
+    const r = outerO(at(sh.positions, i))
+    if (r.t < 0) continue
+    const [a, b, c] = [0, 1, 2].map((k) => off.indices[r.t + k])
+    const e0 = sub(at(PO, b), at(PO, a)), e1 = sub(at(PO, c), at(PO, a)), e2 = sub(r.q, at(PO, a))
+    const d00 = dot(e0, e0), d01 = dot(e0, e1), d11 = dot(e1, e1), d20 = dot(e2, e0), d21 = dot(e2, e1)
+    const den = d00 * d11 - d01 * d01
+    const v = (d11 * d20 - d01 * d21) / den, w = (d00 * d21 - d01 * d20) / den
+    const ia = at(PO, a + nO), ib = at(PO, b + nO), ic = at(PO, c + nO)
+    const p: V3 = [0, 1, 2].map((k) => (1 - v - w) * ia[k] + v * ib[k] + w * ic[k]) as V3
+    const deficit = outerO(p).d - outerS(at(sh.positions, n + i)).d
+    if (deficit > tol) short++
+    worst = Math.max(worst, deficit)
+  }
+  return { worst, short, min: wallThickness(sh.positions, surface.indices, n).min, minOff: wallThickness(offShell.positions, off.indices, nO).min }
+}
+

@@ -4,11 +4,11 @@ import polygonClipping, { type Polygon } from 'polygon-clipping'
 import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
 import { smoothSurface, smoothingParams, taubin } from '../src/print/smooth'
 import { deflateEntries, zip } from '../src/print/files'
-import { thicken, type Solid } from '../src/print/solid'
+import { isWatertight, thicken, type Solid } from '../src/print/solid'
 import { HALF_DOMAIN } from '../src/render/splitHead'
 import type { Design } from '../src/model/design'
 import { loadStyledPresets } from './presetLoader'
-import { bedFlatness, deviation, facets, nearOutline, openings, plainSurface, printRegions, shell, symmetry, truthDistance, volumeOf } from './printChecks'
+import { bedFlatness, deviation, facets, nearOutline, openings, plainSurface, printRegions, shell, symmetry, truthDistance, volumeOf, wallVsOff } from './printChecks'
 
 const NORMAL = { boundary: 4, interior: 6 }
 const SMOOTH = smoothingParams('smooth', 'normal')!
@@ -160,12 +160,48 @@ describe('print smoothing with an inset (the wall offset along the unsmoothed sh
           expect(op.off, `${name} inset ${inset}`).toBeLessThan(0.05)
           expect(op.missing, `${name} inset ${inset}`).toBeLessThan(0.05)
         }
-        const s = shell(S.solid, 2.4, inset, S.offset)
+        // with the wall floor (as buildPrint thickens): the outer layer is the same; inner vertices only go deeper,
+        // along their own direction (so a rim keeps its outline's footprint)
+        const floor = S.wallFloor(2.4, inset)
+        const fl = thicken(S.solid, 2.4, inset, S.offset, floor)
+        const n = S.solid.positions.length / 3
+        expect(fl.positions.slice(0, 3 * n), `${name} inset ${inset}`).toEqual(sm.positions.slice(0, 3 * n))
+        let across = 0,
+          up = 0
+        for (let i = 0; i < n; i++) {
+          const m = [0, 1, 2].map((k) => fl.positions[3 * (n + i) + k] - sm.positions[3 * (n + i) + k])
+          const d = [0, 1, 2].map((k) => S.offset[3 * i + k])
+          const l = Math.hypot(d[0], d[1], d[2]) || 1
+          const along = (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / l
+          across = Math.max(across, Math.hypot(m[0] - (along * d[0]) / l, m[1] - (along * d[1]) / l, m[2] - (along * d[2]) / l))
+          up = Math.max(up, along)
+        }
+        expect(across, `${name} inset ${inset}`).toBeLessThan(1e-6)
+        expect(up, `${name} inset ${inset}`).toBeLessThan(1e-9)
+        const s = shell(S.solid, 2.4, inset, S.offset, floor)
         expect(s.watertight, name).toBe(true)
         innerAsGood(`${name} inset ${inset}`, s, shell(off, 2.4, inset))
       }
     }
   }, 60000)
+})
+
+describe('print smoothing keeps the wall', () => {
+  // the jaws that came out thinner than without smoothing (the fine outer layer bends toward the inner one in the
+  // lower-lip groove under the rim and at the mouth corners), at every inset
+  it.each(['toony rabbit', 'toony cat', 'realistic rabbit'].map((n) => [n] as const))('%s jaw: nowhere thinner than without smoothing at the same spot', (name) => {
+    for (const inset of [0, 3, 6]) {
+      const R = printRegions(design(name, { movingJaw: true, eyeStyle: 'flat' }), 2.4, inset)
+      const off = plainSurface(R.model, R.jawL!, NORMAL)
+      const S = smoothSurface(R.model, R.jawL!, NORMAL, SMOOTH)
+      const sm = thicken(S.solid, 2.4, inset, S.offset, S.wallFloor(2.4, inset))
+      const w = wallVsOff(off, thicken(off, 2.4, inset), S.solid, sm)
+      expect(w.worst, `${name} inset ${inset}`).toBeLessThan(0.05)
+      expect(w.short, `${name} inset ${inset}`).toBe(0)
+      expect(w.min, `${name} inset ${inset}`).toBeGreaterThan(w.minOff - 0.05)
+      expect(isWatertight(sm), `${name} inset ${inset}`).toBe(true)
+    }
+  }, 120000)
 })
 
 /** One layer of a thickened surface (0 = outer, 1 = inner) as an open surface with the surface's triangles. */
