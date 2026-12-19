@@ -482,5 +482,5 @@ export const useStore = create<State>((set, get) => {
 
 /** Stable key for "has the design changed since the pattern was generated". */
 export function designKey(d: Design): string {
-  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur, r: d.earRight, h: d.hair, cf: d.cheekFluff })
+  return JSON.stringify({ p: d.params, m: d.markings, c: d.colors, f: d.features, fur: d.fur, l: d.furLayout, s: d.skirt, e: d.earFur, r: d.earRight, h: d.hair, cf: d.cheekFluff, ef: d.earFluff })
 }

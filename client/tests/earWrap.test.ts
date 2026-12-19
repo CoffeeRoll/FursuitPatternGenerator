@@ -14,11 +14,13 @@ import {
   frontZone,
   insetRing,
   sanitizeEarFluff,
+  type EarFluff,
 } from '../src/model/earWrap'
 import { PARAM_DEF_MAP, type HeadParams } from '../src/model/params'
 import { scaleSizes } from '../src/model/scaleToFit'
 import { designHead } from '../src/model/designHead'
 import { buildEarParts, type EarPart } from '../src/render/featureGeometry'
+import { designKey, useStore } from '../src/state/store'
 import { loadStyledPresets } from './presetLoader'
 
 /** Distance along the front of the (unfitted) ear at height s from w = a to w = b. */
@@ -202,6 +204,21 @@ describe('saved designs and the ear wrap', () => {
     const f = sanitizeEarFluff({ enabled: true, color: '#ABCDEF', pile: 999, size: -1 })
     expect(f).toEqual({ enabled: true, color: '#abcdef', pile: 150, size: 0.2 })
     expect(sanitizeEarFluff({ enabled: 'yes', color: 'red' })).toEqual(defaultEarFluff())
+  })
+
+  it('mark the pattern out of date when the ear fluff is turned on or changed', () => {
+    const fox = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
+    useStore.getState().loadDesign(fox)
+    const made = designKey(useStore.getState().design)
+    useStore.getState().setPatternState({ designKey: made })
+    const stale = () => useStore.getState().pattern.designKey !== designKey(useStore.getState().design)
+    expect(stale()).toBe(false)
+    useStore.getState().setEarFluff({ enabled: true })
+    expect(stale()).toBe(true)
+    // Each setting of the tuft changes what is cut, so each one changes the key.
+    const on = useStore.getState().design
+    const changes: Partial<EarFluff>[] = [{ color: '#ff8899' }, { pile: 90 }, { size: 0.4 }, { enabled: false }]
+    for (const c of changes) expect(designKey({ ...on, earFluff: { ...on.earFluff, ...c } }), JSON.stringify(c)).not.toBe(designKey(on))
   })
 })
 
