@@ -22,6 +22,25 @@ export function removeSeamById(id: string, layout: SeamLayout) {
 }
 
 /** Overlay colours for the seam check, by status. */
+/** How the Seams tab draws its lines (3D view and legend). */
+export const SEAM_COLORS = {
+  builtin: '#2f6fd6',
+  custom: '#e8590c',
+  fixed: '#555555',
+  hidden: '#9aa3b2',
+  dangling: '#e03131',
+  selected: '#f5b400',
+  draft: '#e8590c',
+  /** Colour seams (marking edges) and the pattern's own cuts: a dark line with a light edge. */
+  colour: '#2b2622',
+  colourEdge: '#f6f1e7',
+}
+
+/** The stretch tint shows in the Seams tab only: always in Check, in Fur seams when "Show stretch" is on. */
+export function stretchTintShown(st: { category: string; subTab: { seams?: string }; seamEditor: { showCheck: boolean } }): boolean {
+  return st.category === 'seams' && (st.subTab.seams === 'check' || st.seamEditor.showCheck)
+}
+
 export const CHECK_TINT: Partial<Record<PieceCheck['status'], string>> = {
   snug: 'rgba(255, 196, 0, 0.42)',
   stretch: 'rgba(226, 38, 38, 0.6)',

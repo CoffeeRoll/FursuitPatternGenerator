@@ -4,7 +4,8 @@ import { RenderPanel } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
 import { Editor } from './components/Editor'
 import { Icon, type IconName } from './components/Icons'
-import { CHECK_TINT } from './state/seamActions'
+import { CHECK_TINT, stretchTintShown } from './state/seamActions'
+import { SeamLegend } from './components/SeamLegend'
 import { furCheckKey, useFurCheck } from './hooks/useFurCheck'
 import type { PieceTint } from './render/paintTexture'
 import PatternView from './components/PatternView'
@@ -444,10 +445,10 @@ function DesignPage() {
   const furry = !seamMode && view.mode === 'fur' && (view.fluffy || view.realistic)
   useFurCheck(seamMode)
   const furCheck = useStore((s) => s.furCheck.result)
-  const showCheck = useStore((s) => s.seamEditor.showCheck)
+  const tintShown = useStore(stretchTintShown)
   const tint = useMemo<PieceTint | null>(() => {
-    // painting shows the real colours, without the stretch check's tint
-    if (!seamMode || tool === 'paint' || !showCheck || !furCheck) return null
+    // only in the Seams tab, with its legend, whatever the tool
+    if (!tintShown || !furCheck) return null
     const m: PieceTint = new Map()
     for (const p of furCheck.pieces) {
       const c = CHECK_TINT[p.status]
@@ -456,7 +457,7 @@ function DesignPage() {
       if (p.pair) m.set(p.key.replace('-L', '-R'), c)
     }
     return m
-  }, [seamMode, tool, showCheck, furCheck])
+  }, [tintShown, furCheck])
   // The base in the design's colours (no fur): a quick look at the finished colours on the base's panels.
   const baseColors = !seamMode && view.mode === 'base' && view.baseColors
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
@@ -536,6 +537,7 @@ function DesignPage() {
             <span className="jaw-value">{Math.round(view.jawOpen)}°</span>
           </label>
         )}
+        {category === 'seams' && <SeamLegend />}
         <StatusChips fit={fit} />
         <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
           Make pattern →

@@ -287,7 +287,7 @@ export const useStore = create<State>((set, get) => {
     print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true, jawHinge: 'bolt', smoothing: 'smooth' },
     printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
-    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: true },
+    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false },
     furCheck: { result: null, key: null, busy: false },
     pick: null,
 

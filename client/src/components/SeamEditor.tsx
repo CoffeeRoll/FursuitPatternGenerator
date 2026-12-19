@@ -21,7 +21,8 @@ import { useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { removeSeamById } from '../state/seamActions'
+import { removeSeamById, SEAM_COLORS, stretchTintShown } from '../state/seamActions'
+import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, type ColourSeam } from '../model/colourSeams'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
@@ -30,18 +31,7 @@ const SNAP_PX = 12
 const PICK_PX = 9
 const HANDLE_PX = 12
 
-const COLORS = {
-  builtin: '#2f6fd6',
-  custom: '#e8590c',
-  fixed: '#555555',
-  hidden: '#9aa3b2',
-  dangling: '#e03131',
-  selected: '#f5b400',
-  draft: '#e8590c',
-  /** Colour seams (marking edges): a dark line with a light edge. */
-  colour: '#2b2622',
-  colourEdge: '#f6f1e7',
-}
+const COLORS = SEAM_COLORS
 
 const mirrorUV = (p: UV): UV => [-p[0], p[1]]
 
@@ -160,11 +150,37 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return out
   }, [regions, model])
 
+  // The cuts the pattern makes by itself across pieces that are too curved (from a check of the
+  // design as it is now): dashed, selectable for their card, never moved.
+  const settings = useStore((s) => s.pattern.settings)
+  const checkKey = useStore((s) => s.furCheck.key)
+  const liveKey = useMemo(() => furCheckKey(design, settings), [design, settings])
+  const cuts = check && checkKey === liveKey ? check.cuts : null
+  const cut3D = useMemo(() => {
+    const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
+    for (const c of cuts ?? [])
+      for (const line of c.lines) {
+        const pts: Vec3[] = []
+        const edge: Vec3[] = []
+        const nrm: Vec3[] = []
+        for (const p of line) {
+          const z = model.zOfV(p[1])
+          const n = model.normal(z, p[0])
+          const q = model.point(z, p[0])
+          pts.push([q[0] + n[0] * (LIFT + 0.3), q[1] + n[1] * (LIFT + 0.3), q[2] + n[2] * (LIFT + 0.3)])
+          edge.push([q[0] + n[0] * LIFT, q[1] + n[1] * LIFT, q[2] + n[2] * LIFT])
+          nrm.push(n)
+        }
+        out.push({ id: `cut:${c.key}`, uv: line, pts, edge, nrm })
+      }
+    return out
+  }, [cuts, model])
+
   // latest values for the DOM handlers
   const activeDraft = editor.tool === 'draw' ? draft : null
-  const live = useRef({ layout, lines3D, colour3D, design, editor, draft: activeDraft, regions, model, controls })
+  const live = useRef({ layout, lines3D, colour3D, cut3D, design, editor, draft: activeDraft, regions, model, controls })
   useLayoutEffect(() => {
-    live.current = { layout, lines3D, colour3D, design, editor, draft: activeDraft, regions, model, controls }
+    live.current = { layout, lines3D, colour3D, cut3D, design, editor, draft: activeDraft, regions, model, controls }
   })
   const drag = useRef<Drag | null>(null)
 
@@ -319,7 +335,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     const pickSeam = (e: PointerEvent | MouseEvent): string | null => {
       const rect = el.getBoundingClientRect()
       const c = cursor(e, rect)
-      const { lines3D: L, colour3D: C } = live.current
+      const { lines3D: L, colour3D: C, cut3D: K } = live.current
       const lines: ScreenLine[] = L.map((l) => ({
         seam: l.seam.id,
         flip: l.flip,
@@ -327,6 +343,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
         xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)),
       }))
       for (const l of C) lines.push({ seam: l.seam.id, flip: false, uv: l.seam.pts, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
+      for (const l of K) lines.push({ seam: l.id, flip: false, uv: l.uv, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
       return nearestLine(c, lines, PICK_PX)?.line.seam ?? null
     }
 
@@ -639,8 +656,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return splineThrough(pts, false).map((p) => surfacePoint(model, p, LIFT + 0.3))
   }, [draft_, hover_, model])
 
+  const tintShown = useStore(stretchTintShown)
   const hotspots = useMemo(() => {
-    if (!check || !editor.showCheck) return []
+    if (!check || !tintShown) return []
     const out: Vec3[] = []
     for (const p of check.pieces) {
       if (p.status !== 'stretch') continue
@@ -648,7 +666,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       if (p.pair) out.push(surfacePoint(model, mirrorUV(p.hotspot), 3))
     }
     return out
-  }, [check, editor.showCheck, model])
+  }, [check, tintShown, model])
 
   return (
     <group>
@@ -662,6 +680,16 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
             {/* the light edge writes no depth, so the dark line drawn after it is never hidden by it */}
             <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} depthWrite={false} />
             <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} renderOrder={2} />
+          </group>
+        )
+      })}
+      {cut3D.map((l, i) => {
+        const isSel = l.id === editor.selected
+        const width = isSel ? 3.6 : hoverSeam === l.id ? 3 : 2
+        return (
+          <group key={`${l.id}-${i}`}>
+            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} dashed dashSize={5} gapSize={4} renderOrder={1} depthWrite={false} />
+            <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} dashed dashSize={5} gapSize={4} renderOrder={2} />
           </group>
         )
       })}

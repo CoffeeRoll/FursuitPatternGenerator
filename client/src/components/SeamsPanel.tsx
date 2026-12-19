@@ -40,10 +40,14 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
     [editor.selected, regions, layout],
   )
 
+  const cuts = useStore((s) => s.furCheck.result?.cuts)
+  const cutSel = editor.selected?.startsWith('cut:') ? (cuts?.find((c) => `cut:${c.key}` === editor.selected) ?? null) : null
+
   if (part === 'check')
     return (
       <>
         {colourSel && <ColourSeamCard seam={colourSel} />}
+        {cutSel && <AutoCutCard name={cutSel.name} />}
         <CheckPart layout={layout} dangling={dangling} />
       </>
     )
@@ -66,6 +70,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
             Paint
           </button>
         </div>
+        <Toggle label="Show stretch" checked={editor.showCheck} onChange={(showCheck) => setEditor({ showCheck })} />
         {editor.tool === 'select' && (
           <p className="muted small">
             Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add
@@ -86,6 +91,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
       </Group>
 
       {colourSel && <ColourSeamCard seam={colourSel} />}
+      {cutSel && <AutoCutCard name={cutSel.name} />}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
           {selected.kind === 'fixed' && <p className="muted small">The lip line is where a moving jaw opens, so it always stays a seam.</p>}
@@ -174,6 +180,20 @@ function openMarking(id: string) {
 }
 
 /** The card for a selected colour or centre seam: it is sewn like any seam, but shaped elsewhere. */
+/** Card for a cut the pattern makes by itself across a piece that is too curved. */
+function AutoCutCard({ name }: { name: string }) {
+  const setTool = useStore((s) => s.setTool)
+  return (
+    <Group title="Selected: Split by the pattern">
+      <p className="muted small">The pattern splits this piece here because it is too curved to lie flat. Add a seam to choose where.</p>
+      <p className="muted small">Piece: {name}.</p>
+      <button type="button" className="btn" onClick={() => setTool('draw')}>
+        Draw a seam
+      </button>
+    </Group>
+  )
+}
+
 function ColourSeamCard({ seam }: { seam: ColourSeam }) {
   const info = describeColourSeam(seam)
   return (
@@ -190,19 +210,21 @@ function ColourSeamCard({ seam }: { seam: ColourSeam }) {
 
 /** Seams › Check: how far each fur piece has to stretch. */
 function CheckPart({ layout, dangling }: { layout: ReturnType<typeof evaluateFurSeams>; dangling: string[] }) {
-  const editor = useStore((s) => s.seamEditor)
-  const setEditor = useStore((s) => s.setSeamEditor)
   const check = useStore((s) => s.furCheck)
   const pieces = check.result?.pieces ?? []
   const problems = pieces.filter((p) => p.status === 'stretch' || p.status === 'narrow' || p.status === 'failed')
   return (
     <Group title="Stretch check" right={check.busy ? <span className="muted small">checking…</span> : undefined}>
-        <Toggle label="Colour pieces by fit" checked={editor.showCheck} onChange={(showCheck) => setEditor({ showCheck })} />
         <p className="muted small">
           Fur only stretches so far. A piece that has to curve too much (over {Math.round(STRETCH_LIMIT * 100)}% stretch) will pucker or
           pull: add a seam through the red spot. Yellow pieces ({Math.round(STRETCH_SNUG * 100)}–{Math.round(STRETCH_LIMIT * 100)}%) fit if
           the fur's stretch runs the right way. Pieces narrower than {NARROW_PIECE} mm are hard to sew.
         </p>
+        {!!check.result?.cuts.length && (
+          <p className="muted small">
+            Dashed lines: the pattern splits a piece there by itself because it is too curved to lie flat. Add a seam to choose where.
+          </p>
+        )}
         {check.result?.layoutFailed && <p className="warn small">The seams could not be worked out, so the standard seams are used.</p>}
         {dangling.length > 0 && (
           <p className="warn small">
