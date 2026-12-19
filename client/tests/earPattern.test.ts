@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
+import { NARROW_PIECE, STRETCH_SNUG, buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
 import { defaultDesign, earSideShape, type Design } from '../src/model/design'
 import { buildGuide } from '../src/guide/assembly'
 import { buildPrint } from '../src/print/buildPrint'
@@ -124,4 +124,48 @@ describe('printed ears and the ear insert', () => {
     expect(inserts(plain)).toContain('Ear insert')
     expect(inserts(full)).toBe(inserts(plain))
   })
+})
+
+/** Width of the widest circle inside a piece's outline (mm), by a grid search. */
+function widest(o: [number, number][]): number {
+  const xs = o.map((p) => p[0])
+  const ys = o.map((p) => p[1])
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  let best = 0
+  for (let i = 0; i <= 40; i++) {
+    for (let j = 0; j <= 40; j++) {
+      const x = x0 + ((x1 - x0) * i) / 40
+      const y = y0 + ((y1 - y0) * j) / 40
+      let inside = false
+      let d = Infinity
+      for (let a = 0, b = o.length - 1; a < o.length; b = a++) {
+        const [ax, ay] = o[b]
+        const [bx, by] = o[a]
+        if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside
+        const [dx, dy] = [bx - ax, by - ay]
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+        d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy))
+      }
+      if (inside) best = Math.max(best, d)
+    }
+  }
+  return 2 * best
+}
+
+describe('ear pieces on every preset with the band and the ear fluff', () => {
+  it('are wide enough to sew, need no more stretch than before and bring no warnings', () => {
+    for (const { id, design } of loadStyledPresets('toony')) {
+      const r = buildPattern(withFluff(design), opts)
+      const before = buildPattern({ ...design, params: { ...design.params, earWrap: 0, earWrapTip: 0 } }, opts)
+      expect(r.warnings.filter((w) => /ear/i.test(w)), id).toEqual([])
+      for (const p of ears(r)) {
+        expect(widest(p.outline), `${id} ${p.name}`).toBeGreaterThan(NARROW_PIECE)
+        expect(p.stats.maxStretch, `${id} ${p.name}`).toBeLessThan(STRETCH_SNUG)
+      }
+      // The Ear front is the old front outline (below any tip piece): no more stretch than the old Inner ear.
+      const front = ears(r).find((p) => p.name === 'Ear front')!
+      const oldFront = ears(before).find((p) => p.name === 'Inner ear')!
+      expect(front.stats.maxStretch, id).toBeLessThan(oldFront.stats.maxStretch + 0.01)
+    }
+  }, 240000)
 })
