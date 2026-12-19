@@ -305,6 +305,22 @@ interface StepLayout {
 }
 
 const PART_ROW = 40
+/** A smaller row (and picture) for a list too long to fit beside the step's picture at full size. */
+const PART_ROW_TIGHT = 30
+const MORE_LINE = 14
+
+/**
+ * The YOU NEED list beside a step's picture: how many of its pieces it shows, at what row height, and
+ * how tall it is. A list that fits beside the picture gets full rows; a longer one gets smaller rows,
+ * so a step with many pieces (the ears) still shows four or more of them, then "and N more".
+ */
+function partsList(count: number, imgH: number): { shown: number; row: number; height: number } {
+  if (!count) return { shown: 0, row: PART_ROW, height: 0 }
+  if (!imgH || count <= Math.max(1, Math.floor(imgH / PART_ROW))) return { shown: count, row: PART_ROW, height: 14 + count * PART_ROW }
+  if (14 + count * PART_ROW_TIGHT <= imgH) return { shown: count, row: PART_ROW_TIGHT, height: 14 + count * PART_ROW_TIGHT }
+  const shown = Math.max(1, Math.floor((imgH - 14 - MORE_LINE) / PART_ROW_TIGHT))
+  return { shown, row: PART_ROW_TIGHT, height: 14 + shown * PART_ROW_TIGHT + MORE_LINE }
+}
 
 function stepLayout(w: Writer, s: GuideStep, img: PdfJpeg | null, parts: PatternPiece[]): StepLayout {
   const partsW = parts.length ? 150 : 0
@@ -315,7 +331,7 @@ function stepLayout(w: Writer, s: GuideStep, img: PdfJpeg | null, parts: Pattern
   const half = (w.PH - MARGIN - w.bottom - 34) / 2
   const fit = half - 30 - 10 - text - 22
   const imgH = img ? Math.max(150, Math.min((imgW * img.height) / img.width, 250, fit)) : 0
-  const partsH = parts.length ? 14 + Math.min(parts.length, Math.floor(imgH / PART_ROW) || parts.length) * PART_ROW : 0
+  const partsH = partsList(parts.length, imgH).height
   const height = 30 + Math.max(imgH, partsH) + (img || parts.length ? 10 : 0) + text + 22
   return { height, imgW, imgH, textW, partsW }
 }
@@ -339,17 +355,20 @@ function drawStep(w: Writer, n: number, s: GuideStep, img: PdfJpeg | null, parts
     const x = w.left + (img ? L.imgW + 14 : 0)
     w.text(x, y + 9, 'YOU NEED', 8, 'Helvetica-Bold', GREY)
     let py = y + 14
-    const maxRows = img ? Math.max(1, Math.floor(L.imgH / PART_ROW)) : parts.length
-    const shown = parts.length > maxRows ? parts.slice(0, maxRows - 1) : parts
+    const list = partsList(parts.length, img ? L.imgH : 0)
+    const shown = parts.slice(0, list.shown)
+    // Full rows: a 36×30 picture with the name and count beside it; tight rows: 30×24, the text closer.
+    const tight = list.row < PART_ROW
+    const tx = tight ? 38 : 44
     for (const p of shown) {
-      thumbnail(w, p, x, py + 3, 36, 30)
-      w.text(x + 44, py + 16, clip(p.name, L.partsW - 44, 9, 'Helvetica-Bold'), 9, 'Helvetica-Bold')
-      w.text(x + 44, py + 28, qty(p), 8.5, 'Helvetica', GREY)
-      py += PART_ROW
+      thumbnail(w, p, x, py + 3, tight ? 30 : 36, tight ? 24 : 30)
+      w.text(x + tx, py + (tight ? 13 : 16), clip(p.name, L.partsW - tx, 9, 'Helvetica-Bold'), 9, 'Helvetica-Bold')
+      w.text(x + tx, py + (tight ? 24 : 28), qty(p), 8.5, 'Helvetica', GREY)
+      py += list.row
     }
-    if (shown.length < parts.length) w.text(x + 44, py + 16, `and ${parts.length - shown.length} more`, 9, 'Helvetica', GREY)
+    if (shown.length < parts.length) w.text(x + tx, py + 10, `and ${parts.length - shown.length} more`, 9, 'Helvetica', GREY)
   }
-  y += Math.max(L.imgH, parts.length ? 14 + Math.min(parts.length, Math.floor(L.imgH / PART_ROW) || parts.length) * PART_ROW : 0)
+  y += Math.max(L.imgH, partsList(parts.length, img ? L.imgH : 0).height)
   if (img || parts.length) y += 10
   w.y = y
   for (const t of s.text) w.y += w.para(t, w.left, L.textW, 10) + 5

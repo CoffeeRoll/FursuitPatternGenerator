@@ -40,7 +40,8 @@ out on printer pages. You get:
   printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
   muzzle, and extras like the hair and cheek fluff go on the coat. The coat is glued onto the base like a mask, and
   the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
-  the pattern. Each picture is drawn from the pattern's own 3D pieces, building-block style: the
+  the pattern, and lists its pieces beside its picture (in smaller rows when there are many, ending
+  "and N more" when they do not all fit). Each picture is drawn from the pattern's own 3D pieces, building-block style: the
   parts already in place in their colours and the step's new parts outlined in orange, with the
   camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
   Letter otherwise.

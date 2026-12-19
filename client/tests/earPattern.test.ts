@@ -1,7 +1,9 @@
+import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { NARROW_PIECE, STRETCH_SNUG, buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
 import { defaultDesign, earSideShape, type Design } from '../src/model/design'
-import { buildGuide } from '../src/guide/assembly'
+import { buildGuide, type Guide } from '../src/guide/assembly'
+import { buildGuidePdf, type GuidePaper } from '../src/guide/guidePdf'
 import { buildPrint } from '../src/print/buildPrint'
 import { loadStyledPresets } from './presetLoader'
 
@@ -121,6 +123,49 @@ describe('ear pieces with the wrap band', () => {
     const plainStep = buildGuide(plain, r, 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
     expect(plainStep.parts).toEqual([...ears(r).map((p) => p.id), 'template:earInsert'])
     expect(plainStep.scene.frontView).toBeUndefined()
+  }, 60000)
+
+  it('show the Ear front, Inner ear and Ear fluff in the ear step\'s YOU NEED list of the guide PDF', async () => {
+    // A 1×1 white JPEG standing in for the app's 1200×900 step pictures (the layout reads only the size).
+    const JPEG = Uint8Array.from(
+      Buffer.from(
+        '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+        'base64',
+      ),
+    )
+    const img = { bytes: JPEG, width: 1200, height: 900 }
+    // The names the ear step's list shows, and its "and N more", read back from the PDF's pages.
+    const listed = async (g: Guide, paper: GuidePaper) => {
+      const bytes = await buildGuidePdf(g, { cover: img, steps: g.steps.map(() => img) }, paper)
+      const text = Buffer.from(bytes).toString('latin1')
+      const pages = [...text.matchAll(/\/FlateDecode >>\nstream\n/g)].map((m) => {
+        const start = m.index + m[0].length
+        return inflateSync(Buffer.from(bytes.subarray(start, text.indexOf('\nendstream', start)))).toString('latin1')
+      })
+      const page = pages.find((c) => c.includes('(Make and attach the ears) Tj'))!
+      const from = page.indexOf('(Make and attach the ears) Tj')
+      const next = page.indexOf('/F2 14 Tf', from)
+      const step = page.slice(from, next < 0 ? undefined : next)
+      const unescape = (t: string) => t.replace(/\\([0-7]{3}|.)/g, (_, c: string) => (c.length === 3 ? String.fromCharCode(parseInt(c, 8)) : c))
+      const names = [...step.matchAll(/\/F2 9 Tf [^(]*\(((?:\\.|[^\\)])*)\) Tj/g)].map((m) => unescape(m[1]))
+      const more = Number(/\(and (\d+) more\) Tj/.exec(step)?.[1] ?? 0)
+      return { names, more }
+    }
+    const cat = loadStyledPresets('toony').find((p) => p.id === 'cat')!.design
+    const bigTips: Design = withFluff({ ...fox, markings: fox.markings.map((m) => (m.type === 'earTips' ? { ...m, size: 0.6, extent: 1 } : m)) })
+    for (const [d, paper] of [
+      [bigTips, 'letter'],
+      [cat, 'a4'],
+    ] as [Design, GuidePaper][]) {
+      expect(d.earFluff.enabled).toBe(true)
+      const g = buildGuide(d, buildPattern(d, opts), 'Test', 'mm')
+      const step = g.steps.find((s) => s.title === 'Make and attach the ears')!
+      const { names, more } = await listed(g, paper)
+      // The list is cut short (more pieces than fit beside the picture), yet its first rows are these three.
+      expect(more).toBeGreaterThan(0)
+      expect(names.slice(0, 3)).toEqual(['Ear front', 'Inner ear', 'Ear fluff'])
+      expect(names.length + more).toBe(step.parts.length)
+    }
   }, 60000)
 
   it('glue both inner ear patches inside the line with Inner too, sewing only the fur pieces as tip pieces', () => {
