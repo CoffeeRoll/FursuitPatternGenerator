@@ -1,6 +1,7 @@
 import type { Design } from '../model/design'
 import type { PrintResult, PrintSettingsLike } from './buildPrint'
-import { toStl, zip } from './files'
+import { deflateEntries, toStl, zip } from './files'
+import { smoothingParams } from './smooth'
 
 let worker: Worker | null = null
 let seq = 0
@@ -37,8 +38,16 @@ export function generatePrint(design: Design, settings: PrintSettingsLike): Prom
 
 const fileSlug = (s: string) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'part'
 
-/** All parts as binary STL files in one ZIP, plus a short read-me. */
-export function printZip(result: PrintResult, designName: string, settings: PrintSettingsLike): Blob {
+/** The README line about the smoothing level the parts were built with. */
+function smoothNote(settings: PrintSettingsLike): string {
+  const p = smoothingParams(settings.smoothing, settings.resolution)
+  if (!p) return `Smoothing: off (head and jaw shells as meshed at ${settings.resolution} detail).`
+  const name = settings.smoothing === 'extra' ? 'extra smooth' : 'smooth'
+  return `Smoothing: ${name} (head and jaw surfaces remeshed to triangles of about ${Math.round(p.edge * 10) / 10} mm, sharp creases rounded and facets smoothed out before the wall was added; the outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.8 mm deeper).`
+}
+
+/** The ZIP download: one STL per part and a README.txt (compressed where the browser can). */
+export async function printZip(result: PrintResult, designName: string, settings: PrintSettingsLike): Promise<Blob> {
   const enc = new TextEncoder()
   const files = result.parts.map((p, i) => ({
     name: `${String(i + 1).padStart(2, '0')}-${fileSlug(p.name)}.stl`,
@@ -48,6 +57,7 @@ export function printZip(result: PrintResult, designName: string, settings: Prin
     `${designName} - 3D printable head base`,
     '',
     `Wall ${settings.wall} mm, build volume ${settings.bed.join(' x ')} mm. Units: millimetres.`,
+    smoothNote(settings),
     'Print with 2-3 perimeters and 10-15% infill; PLA or PETG both work.',
     'The head parts are in their assembled position: lay each part on its largest flat cut face in your slicer.',
     'Glue parts edge to edge (CA + accelerator or epoxy), then reinforce the inside seams.',
@@ -70,5 +80,5 @@ export function printZip(result: PrintResult, designName: string, settings: Prin
     ),
   ]
   files.push({ name: 'README.txt', data: enc.encode(lines.join('\r\n')) })
-  return new Blob([zip(files) as BlobPart], { type: 'application/zip' })
+  return new Blob([zip(await deflateEntries(files)) as BlobPart], { type: 'application/zip' })
 }

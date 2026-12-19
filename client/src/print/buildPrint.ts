@@ -9,6 +9,8 @@ import { eyeProfile } from '../render/featureGeometry'
 import { RHO_HOLE, RHO_PLATE, RHO_TUBE, RHO_WALL, SOCKET, SOCKET_SEGMENTS, eyeOutlineXY, eyeSurfaceHeight, followMeEye } from '../model/followMe'
 import type { Vec3 } from '../geometry/vec'
 import { buildJawHinge, type JawHingeKind } from './jawHinge'
+import { smoothSurface, smoothingParams, type SmoothParams, type SmoothingLevel } from './smooth'
+import { selfIntersections } from './intersect'
 import {
   type Solid,
   boundaryLoops,
@@ -21,6 +23,7 @@ import {
   orientOutward,
   signedVolume,
   splitByPlane,
+  dropSlivers,
   thicken,
   transform,
   weld,
@@ -36,6 +39,11 @@ export interface PrintSettingsLike {
   includeEyes: boolean
   /** Moving jaw: hinge it with M5 bolts, or with printed pins and caps (no hardware). */
   jawHinge?: JawHingeKind
+  /**
+   * Remesh the head and jaw shells finely and smooth them before they are thickened (openings, the centre
+   * line and the wall are kept). Missing means off: the parts as they were before the option.
+   */
+  smoothing?: SmoothingLevel
 }
 
 export interface PrintPart {
@@ -115,10 +123,83 @@ function fitToBed(s: Solid, name: string, bed: [number, number, number], extras:
   return out
 }
 
-function headSurface(model: HeadModel, geomL: MultiPolygon, res: { boundary: number; interior: number }): Solid {
+/**
+ * The open head (or jaw) surface and the wall's offset direction per vertex (as thicken takes it); smoothed, also the
+ * least wall per vertex (the unsmoothed shell's at the same spot).
+ */
+function headSurface(
+  model: HeadModel,
+  geomL: MultiPolygon,
+  res: { boundary: number; interior: number },
+  smooth: SmoothParams | null,
+): { solid: Solid; offset: number | Float64Array; wallFloor?: (wall: number, inset: number) => (x: number, y: number, z: number) => number } {
+  if (smooth) return smoothSurface(model, geomL, res, smooth)
   const m = meshMirrored(model, geomL, res)
-  return weld({ positions: m.positions, indices: m.indices }, 1e-3)
+  return { solid: weld({ positions: m.positions, indices: m.indices }, 1e-3), offset: 4 }
 }
+
+/**
+ * The head (or jaw) shell, thickened. Smoothed, it is checked against the shell built without smoothing, and that
+ * one is used instead, with a warning, if the smoothed one is not closed, if its wall is anywhere more than .05 mm
+ * thinner than that one's at the same spot, if its triangles cross
+ * each other more often (beyond a few pairs where the finer mesh meets the same crossing beside an opening), or if
+ * the smoother gives up (a folded model surface): smoothing never exports a worse part.
+ */
+function shellOf(
+  model: HeadModel,
+  geomL: MultiPolygon,
+  res: { boundary: number; interior: number },
+  smooth: SmoothParams | null,
+  wall: number,
+  inset: number,
+  what: string,
+  warnings: string[],
+): { solid: Solid; plain: Solid | null } {
+  const plain = headSurface(model, geomL, res, null)
+  const off = thicken(plain.solid, wall, inset, plain.offset)
+  if (!smooth) return { solid: off, plain: null }
+  let why: string
+  try {
+    const s = headSurface(model, geomL, res, smooth)
+    const sm = thicken(s.solid, wall, inset, s.offset, s.wallFloor?.(wall, inset))
+    if (!isWatertight(sm)) why = 'the smoothed shell did not close'
+    else if (sm.thinner) why = 'the smoothed wall came out thinner'
+    else if (selfIntersections(sm.positions, sm.indices) > selfIntersections(off.positions, off.indices) + 8) why = 'the smoothed shell crossed itself'
+    else return { solid: sm, plain: off }
+  } catch {
+    why = 'the shape folds too tightly there to smooth'
+  }
+  warnings.push(skipped(what, why))
+  return { solid: off, plain: null }
+}
+
+const skipped = (what: string, why: string): string => `Smoothing was skipped for the ${what} (${why}), so it is printed as without smoothing.`
+
+/**
+ * The parts cut from a shell. When the shell is the smoothed one and a cut leaves more parts open than the same cuts
+ * of the shell built without smoothing, those parts are used instead, with a warning (the second half of the safety
+ * net in shellOf). The plain shell is only cut when a smoothed part is open.
+ */
+function cutParts(
+  shell: { solid: Solid; plain: Solid | null },
+  cut: (s: Solid) => { solid: Solid; name: string }[],
+  what: string,
+  warnings: string[],
+): { solid: Solid; parts: { solid: Solid; name: string }[] } {
+  if (!shell.plain) return { solid: shell.solid, parts: cut(shell.solid) }
+  // (the smoothed shell's cuts can leave zero-area triangles where the plane passes a fine mesh's vertices)
+  const parts = cut(shell.solid).map((p) => ({ ...p, solid: dropSlivers(p.solid) }))
+  const open = (ps: { solid: Solid }[]) => ps.filter((p) => !isWatertight(p.solid)).length
+  const n = open(parts)
+  if (n === 0) return { solid: shell.solid, parts }
+  const plain = cut(shell.plain)
+  if (n <= open(plain)) return { solid: shell.solid, parts }
+  warnings.push(skipped(what, 'a cut part did not close'))
+  return { solid: shell.plain, parts: plain }
+}
+
+/** How many times finer the ears' grid is when smoothing is on. */
+const EAR_FINER = 3
 
 /** Solid ear in its own frame (base on y = 0). */
 function earSolid(ear: EarModel, nw = 24, ns = 30): Solid {
@@ -312,6 +393,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const res = RES[settings.resolution]
+  const smooth = smoothingParams(settings.smoothing, settings.resolution)
   const wall = Math.max(0.8, settings.wall)
   const parts: PrintPart[] = []
   const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -333,40 +415,45 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
     ...(hinge ? [[[hinge.shellHole]] as MultiPolygon] : []),
   )
   const geomL = polygonClipping.difference(HALF_DOMAIN, holes)
-  const shell = thicken(headSurface(model, geomL, res), wall, settings.inset)
-  if (!isWatertight(shell)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
-
-  const halves: { solid: Solid; name: string }[] = settings.split
-    ? (() => {
-        const [l, r] = splitByPlane(shell, [1, 0, 0], 0)
-        return [
-          { solid: l, name: 'Head left' },
-          { solid: r, name: 'Head right' },
-        ]
-      })()
-    : [{ solid: shell, name: 'Head' }]
   const bosses = hinge ? [hinge.boss, mirrorSolidX(hinge.boss)] : []
-  for (const h of halves) {
-    // Each half takes the boss on its side.
-    const mine = bosses.filter((b) => {
-      const bb = bounds(b)
-      const hb = bounds(h.solid)
-      const cx = (bb.min[0] + bb.max[0]) / 2
-      return cx >= hb.min[0] && cx <= hb.max[0]
+  const cutHead = (shell: Solid): { solid: Solid; name: string }[] => {
+    const halves: { solid: Solid; name: string }[] = settings.split
+      ? (() => {
+          const [l, r] = splitByPlane(shell, [1, 0, 0], 0)
+          return [
+            { solid: l, name: 'Head left' },
+            { solid: r, name: 'Head right' },
+          ]
+        })()
+      : [{ solid: shell, name: 'Head' }]
+    return halves.flatMap((h) => {
+      // Each half takes the boss on its side.
+      const mine = bosses.filter((b) => {
+        const bb = bounds(b)
+        const hb = bounds(h.solid)
+        const cx = (bb.min[0] + bb.max[0]) / 2
+        return cx >= hb.min[0] && cx <= hb.max[0]
+      })
+      return fitToBed(h.solid, h.name, settings.bed, mine)
     })
-    for (const p of fitToBed(h.solid, h.name, settings.bed, mine)) {
-      parts.push(toPart(slug(p.name), p.name, 'head', p.solid, p.solid, settings.bed, 'Glue neighbouring parts edge to edge; reinforce seams inside.'))
-    }
+  }
+  const shell = shellOf(model, geomL, res, smooth, wall, settings.inset, 'head', warnings)
+  const head = cutParts(shell, cutHead, 'head', warnings)
+  if (!isWatertight(head.solid)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
+  for (const p of head.parts) {
+    parts.push(toPart(slug(p.name), p.name, 'head', p.solid, p.solid, settings.bed, 'Glue neighbouring parts edge to edge; reinforce seams inside.'))
   }
 
   // ---- moving jaw, with its hinge arms
   if (regions.jaw && hinge) {
-    const jaw = thicken(headSurface(model, [regions.jaw.L], res), wall, settings.inset)
+    const jaw = shellOf(model, [regions.jaw.L], res, smooth, wall, settings.inset, 'lower jaw', warnings)
     const hingeNote =
       hingeKind === 'bolt'
         ? `Hinge: an M5 × ${hinge.boltLength} mm bolt each side (button head), from outside through the head, the boss, a washer and the jaw arm, then a washer and a nyloc nut. Snug, so the jaw still swings.`
         : 'Hinge: printed pins. Push a pin in from outside through the head and the jaw arm on each side, then press a pin cap onto its end.'
-    for (const p of fitToBed(jaw, 'Lower jaw', settings.bed, [hinge.arm, mirrorSolidX(hinge.arm)])) {
+    const arms = [hinge.arm, mirrorSolidX(hinge.arm)]
+    const cutJaw = (s: Solid) => fitToBed(s, 'Lower jaw', settings.bed, arms)
+    for (const p of cutParts(jaw, cutJaw, 'lower jaw', warnings).parts) {
       parts.push(toPart(slug(p.name), p.name, 'jaw', p.solid, p.solid, settings.bed, `The arms print with the jaw. ${hingeNote}`))
     }
     if (hingeKind === 'pins') {
@@ -386,8 +473,11 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
     const upright = ([x, y, z]: Vec3): Vec3 => [x, -z, y]
     const fromUpright = ([x, y, z]: Vec3): Vec3 => [x, z, -y]
     for (const side of ['left', 'right'] as const) {
-      const ear = new EarModel(earParamsFor(design, side)).fitTo(model)
-      const local = earSolid(ear, 24, ear.p.earNotch ? 60 : 30)
+      // with smoothing, a grid EAR_FINER times finer: the ear's surfaces are exact, so this is all it takes to
+      // print them without facet bands (the base, fitted at as many more positions, still sits on the head)
+      const k = smooth ? EAR_FINER : 1
+      const ear = new EarModel(earParamsFor(design, side)).fitTo(model, 0, k)
+      const local = earSolid(ear, 24 * k, (ear.p.earNotch ? 60 : 30) * k)
       const T = ear.transform(model)
       const sideLocal = side === 'left' ? local : mirrorSolidX(local)
       const toWorld = (p: Vec3): Vec3 => {

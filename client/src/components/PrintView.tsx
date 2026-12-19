@@ -71,14 +71,22 @@ export default function PrintView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const download = () => {
-    if (!job.result) return
-    const blob = printZip(job.result, design.name, settings)
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'head'}-printable-base.zip`
-    a.click()
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  const [saving, setSaving] = useState(false)
+  const download = async () => {
+    if (!job.result || saving) return
+    setSaving(true)
+    try {
+      const blob = await printZip(job.result, design.name, settings)
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'head'}-printable-base.zip`
+      a.click()
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    } catch (e) {
+      setJob({ error: `The download failed: ${(e as Error).message}` })
+    } finally {
+      setSaving(false)
+    }
   }
 
   const parts = job.result?.parts ?? []
@@ -131,12 +139,21 @@ export default function PrintView() {
             <p className="muted small">Inset leaves room for foam padding or thick fur on top of the shell.</p>
             <label className="field">
               <span>Detail</span>
-              <select value={settings.resolution} onChange={(e) => setSettings({ resolution: e.target.value as typeof settings.resolution })}>
+              <select className="aligned" value={settings.resolution} onChange={(e) => setSettings({ resolution: e.target.value as typeof settings.resolution })}>
                 <option value="draft">Draft (fast, faceted)</option>
                 <option value="normal">Normal</option>
                 <option value="fine">Fine (large files)</option>
               </select>
             </label>
+            <label className="field">
+              <span>Smoothing</span>
+              <select className="aligned" value={settings.smoothing} onChange={(e) => setSettings({ smoothing: e.target.value as typeof settings.smoothing })}>
+                <option value="off">Off (as meshed)</option>
+                <option value="smooth">Smooth</option>
+                <option value="extra">Extra smooth</option>
+              </select>
+            </label>
+            <p className="muted small">Smoothing remeshes the head and jaw finely and rounds off facets and sharp creases (the ears get a finer mesh too), so prints come out smooth; openings and flat eye beds keep their shape and walls are never thinner. Files get about 10–15× larger and the build takes a few seconds (Extra smooth more).</p>
           </Section>
           <Section title="Printer">
             <label className="field">
@@ -205,8 +222,8 @@ export default function PrintView() {
             </Section>
           )}
           <Section title="Download">
-            <button type="button" className="btn primary wide" disabled={!job.result || job.busy} onClick={download}>
-              STL files (.zip)
+            <button type="button" className="btn primary wide" disabled={!job.result || job.busy || saving} onClick={() => void download()}>
+              {saving ? 'Packing the ZIP…' : 'STL files (.zip)'}
             </button>
             {job.result && (
               <p className="muted small">
