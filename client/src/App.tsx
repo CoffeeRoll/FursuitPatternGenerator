@@ -317,7 +317,7 @@ function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | nu
     { id: 'fluffy', label: 'Fluffy fur', help: 'Quick fur pile preview', apply: () => setView({ mode: 'fur', fluffy: true, realistic: false }) },
     { id: 'realistic', label: 'Realistic fur', help: 'Individual hair strands, refined while the view is still (slow)', apply: () => setView({ mode: 'fur', realistic: true }) },
     { id: 'base', label: base, help: printed ? 'The 3D printed shell' : 'The foam base and its panels', apply: () => setView({ mode: 'base', baseColors: false }) },
-    { id: 'baseColors', label: `${base} in colour`, help: 'The base painted in the design’s colours: a quick preview without fur', apply: () => setView({ mode: 'base', baseColors: true }) },
+    { id: 'baseColors', label: `${base} under the fur colours`, help: 'The base’s panels with the fur colours where they fall: a quick preview without fur', apply: () => setView({ mode: 'base', baseColors: true }) },
   ]
   const label = locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
   return (
@@ -544,6 +544,14 @@ function DesignPage() {
           </label>
         )}
         {category === 'seams' && <SeamLegend />}
+        {baseColors && (
+          <div className="seam-legend" role="note">
+            <div className="seam-legend-title">{printed ? 'Printed' : 'Foam'} base under the fur colours</div>
+            <div className="seam-legend-row">
+              {printed ? 'Brown lines: the base’s panel lines.' : 'Brown lines: foam seams.'} Colours: where the fur colours fall.
+            </div>
+          </div>
+        )}
         <StatusChips fit={fit} />
         <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
           Make pattern →

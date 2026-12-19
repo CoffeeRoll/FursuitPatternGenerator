@@ -120,8 +120,10 @@ export function paintHeadTexture(
   ctx.restore()
 
   if (opts.showSeams) {
-    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : colored ? 'rgba(25,20,18,0.8)' : 'rgba(120,60,10,0.85)'
-    ctx.lineWidth = Math.max(1.5, W / 900)
+    // The foam under the fur colours keeps the foam's brown panel lines (a little brighter and wider to
+    // show on dark colours), so it never looks like the fur pattern's seams.
+    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : colored ? 'rgba(170,95,30,0.95)' : 'rgba(120,60,10,0.85)'
+    ctx.lineWidth = Math.max(colored ? 2.5 : 1.5, W / (colored ? 600 : 900))
     ctx.setLineDash(opts.mode === 'fur' ? [W / 260, W / 400] : [])
     for (const r of list) strokeGeom(ctx, r.geom, W, H)
     ctx.setLineDash([])

@@ -308,7 +308,8 @@ function shade(hex: string, k: number): string {
 }
 
 /** Seam lines between the neck skirt pieces, just off the surface. */
-function SkirtSeams({ surface, skirt }: { surface: SkirtSurface; skirt: NeckSkirt }) {
+/** The fur neck's seams; `sewn`: drawn like the colour seams (the Seams tab), else as fine dashes. */
+function SkirtSeams({ surface, skirt, sewn = false }: { surface: SkirtSurface; skirt: NeckSkirt; sewn?: boolean }) {
   const lines = useMemo(() => {
     const off = (u: number, v: number): Vec3 => {
       const p = surface.eval(u, v)
@@ -359,7 +360,14 @@ function SkirtSeams({ surface, skirt }: { surface: SkirtSurface; skirt: NeckSkir
   return (
     <>
       {lines.map((pts, i) => (
-        <Line key={i} points={pts} color="#2b2b33" lineWidth={1.2} dashed dashSize={4} gapSize={3} />
+        sewn ? (
+          <group key={i}>
+            <Line points={pts} color={SEAM_COLORS.colourEdge} lineWidth={4.6} renderOrder={1} depthWrite={false} />
+            <Line points={pts} color={SEAM_COLORS.colour} lineWidth={2} renderOrder={2} />
+          </group>
+        ) : (
+          <Line key={i} points={pts} color="#2b2b33" lineWidth={1.2} dashed dashSize={4} gapSize={3} />
+        )
       ))}
     </>
   )
@@ -765,7 +773,7 @@ export default function Viewport({
             />
           ))}
         {skirt && view.mode === 'fur' && (view.showSeams || editingSeams) && !fur && !realistic && !ghost && (
-          <SkirtSeams surface={skirt.surface} skirt={design.skirt} />
+          <SkirtSeams surface={skirt.surface} skirt={design.skirt} sewn={editingSeams} />
         )}
         {/* In the Seams tab: the outline of each ear zone, and the hair's and cheek fluff's sew lines, drawn as colour seams. */}
         {editingSeams && <PartOutlines meshes={earMeshes} />}
