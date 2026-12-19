@@ -180,6 +180,21 @@ describe('ear pieces with the wrap band', () => {
     expect(step.text[1]).toBe(
       `On each Ear front, shave the fur inside the inner ear line. Glue or zigzag the Inner ear and the ${innerTip.name} inside the line, edges butted, then pull the front’s fur over its edge.`,
     )
+    // The tip patch is the top of the inner ear: butted against the Inner ear, nowhere near the base seam.
+    const tipText = 'Cut on the line (no seam allowance): glue or zigzag it inside the inner ear line on the Ear front, its lower edge butted against the Inner ear'
+    expect(innerTip.info).toContain(tipText)
+    expect(innerTip.info.join(' ')).not.toContain('base seam')
+    expect(piece(r, 'fur:earInner').info.join(' ')).toContain('glue its base down along the front’s base seam line')
+    // The ear fluff line (and its text) goes on the tip patch only where the tuft reaches up into it.
+    const fluffText = 'Sew the Ear fluff onto this piece along the ear fluff line'
+    const low = buildPattern({ ...d, earFluff: { enabled: true, color: '#ffffff', pile: 40, size: 0.3 } }, opts)
+    expect(piece(low, 'fur:earInner').info).toContain(fluffText)
+    expect(piece(low, 'fur:earInner').guides.length).toBeGreaterThan(0)
+    expect(piece(low, innerTip.id).info).not.toContain(fluffText)
+    expect(piece(low, innerTip.id).guides).toEqual([])
+    const tall = buildPattern({ ...d, earFluff: { enabled: true, color: '#ffffff', pile: 40, size: 1 } }, opts)
+    expect(piece(tall, innerTip.id).info).toContain(fluffText)
+    expect(piece(tall, innerTip.id).guides.length).toBeGreaterThan(0)
   }, 60000)
 })
 

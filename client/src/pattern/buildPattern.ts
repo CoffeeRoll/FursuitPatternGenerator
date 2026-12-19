@@ -5,7 +5,7 @@ import { earTipFor, earTipZone } from '../render/featureGeometry'
 import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
-import { earWrap, fluffRing, innerTipSplits, insetRing } from '../model/earWrap'
+import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
 import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
@@ -775,8 +775,15 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       const upper = splitInner ? insetRing(wrap, tipStart, 1) : null
       const guides = fluffLine ? [fluffLine] : []
       if (lower) earPieces.push({ surface: earInner, id: 'earInner', name: 'Inner ear', color: design.colors.innerEar, poly: [ccw(lower)], pile: innerPile, patch: 'earPatch', guides, info: innerInfo })
+      // The inner ear's tip part is the top of the inner ear: its lower edge butts the Inner ear and never
+      // reaches the base seam. It gets the ear fluff line only where the tuft reaches up into it.
+      const fluffOnTip = !!fluffOutline && fluffTop(wrap, fluff) > tipStart
+      const tipInfo = [
+        'Cut on the line (no seam allowance): glue or zigzag it inside the inner ear line on the Ear front, its lower edge butted against the Inner ear',
+        ...(fluffOnTip ? fluffInfo : []),
+      ]
       if (upper && tip)
-        earPieces.push({ surface: earInner, id: 'earInnerTip', name: `Inner ear · ${tip.name}`, color: tip.color, poly: [ccw(upper)], pile: tipPile, patch: 'earPatch', guides, info: innerInfo })
+        earPieces.push({ surface: earInner, id: 'earInnerTip', name: `Inner ear · ${tip.name}`, color: tip.color, poly: [ccw(upper)], pile: tipPile, patch: 'earPatch', guides: fluffOnTip ? guides : [], info: tipInfo })
     } else if (tip && tipStart < 0.98) {
       earPieces.push({ surface: earOuter, id: 'earOuter', name: 'Ear back', color: design.colors.earOuter, poly: rect(0, tipStart), pile: backPile })
       earPieces.push({ surface: earOuter, id: 'earOuterTip', name: `Ear back · ${tip.name}`, color: tip.color, poly: rect(tipStart, 1), pile: tipPile })
