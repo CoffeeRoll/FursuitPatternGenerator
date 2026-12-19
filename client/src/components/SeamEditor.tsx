@@ -659,7 +659,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
           return <Line key={l.seam.id} points={l.pts} color={isSel ? COLORS.selected : COLORS.fixed} lineWidth={width} />
         return (
           <group key={l.seam.id}>
-            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} />
+            {/* the light edge writes no depth, so the dark line drawn after it is never hidden by it */}
+            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} depthWrite={false} />
             <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} renderOrder={2} />
           </group>
         )
