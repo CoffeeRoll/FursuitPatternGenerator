@@ -8,9 +8,11 @@ import type { HeadParams } from './params'
  *
  * Everything is in the ear's own (w, s) frame (see EarModel): w runs across the ear from −1 (the
  * edge nearer the middle of the head) to +1 (the outer edge), s from 0 at the base to 1 at the
- * tip. The band's width is measured in mm along the front surface from the edge and changes
- * linearly from `earWrap` at the base to `earWrapTip` at the tip; the inner ear ends where the
- * two side bands meet. The 3D view, the pattern, picking and the 2D editor all use these zones.
+ * tip. The band's width is measured in mm from the nearest point of the ear's edge (up the sides
+ * and round the top), so the back fur curls round a round top as it does round the sides; it
+ * changes linearly from `earWrap` at the base to `earWrapTip` at the tip, and the inner ear ends
+ * where the bands from the two sides and over the top meet. The 3D view, the pattern, picking and
+ * the 2D editor all use these zones.
  */
 
 /** On the lower part of the ear (s ≤ this), the inner ear keeps at least … */
@@ -21,6 +23,10 @@ const KEEP_SHARE = 0.3
 const NW = 48
 /** Rows up the ear when looking for the top of the inner ear. */
 const NS = 200
+/** Points up each side of the ear's edge when measuring the distance to it. */
+const NE = 160
+/** Points across the top row (s = 1), also part of the edge. */
+const NT = 16
 
 export interface EarWrap {
   /** Whether there is a band at all; with none the inner ear is the whole front, as before. */
@@ -78,47 +84,88 @@ function bandZones(p: HeadParams, askBase: number, askTip: number): EarWrap {
   // The unfitted ear: the zones must not depend on where the ear sits on the head, so the 3D ear,
   // the pattern and the flat drawings agree.
   const ear = new EarModel(p)
-  const rows = new Map<number, Float64Array>()
-  /** Distance along the front from the inner edge (w = −1) to each of NW + 1 points across it, at height s. */
-  const row = (s: number): Float64Array => {
+  // Unfitted, a point at height s sits H·s above the base, so an edge point further up or down
+  // than a distance d cannot be nearer than d.
+  const H = Math.max(1e-6, ear.H)
+  // The edge of the front: both sides from the base up (round the top to the tip), then the top row.
+  const edge = new Float64Array(6 * (NE + 1) + 3 * (NT - 1))
+  for (let j = 0; j <= NE; j++) {
+    edge.set(ear.inner(-1, j / NE), 6 * j)
+    edge.set(ear.inner(1, j / NE), 6 * j + 3)
+  }
+  for (let k = 1; k < NT; k++) edge.set(ear.inner(-1 + (2 * k) / NT, 1), 6 * (NE + 1) + 3 * (k - 1))
+  /**
+   * Distance from the point (x, y, z) at height s to the nearest point of the edge, looking no
+   * further up or down than `reach`; it stops as soon as it finds an edge point nearer than `stop`.
+   */
+  const edgeDist = (x: number, y: number, z: number, s: number, reach: number, stop: number): number => {
+    const j0 = Math.max(0, Math.floor((s - reach / H) * NE))
+    const j1 = Math.min(NE, Math.ceil((s + reach / H) * NE))
+    const end = j1 >= NE ? edge.length : 6 * j1 + 6
+    const stop2 = stop * stop
+    let m = Infinity
+    for (let o = 6 * j0; o < end; o += 3) {
+      const dx = edge[o] - x
+      const dy = edge[o + 1] - y
+      const dz = edge[o + 2] - z
+      const d = dx * dx + dy * dy + dz * dz
+      if (d < m) {
+        m = d
+        if (m < stop2) break
+      }
+    }
+    return Math.sqrt(m)
+  }
+  interface Row {
+    /** Distance along the front from the inner edge (w = −1) to each of NW + 1 points across it. */
+    L: Float64Array
+    /** Those points. */
+    P: Float64Array
+    span?: [number, number]
+  }
+  const rows = new Map<number, Row>()
+  const row = (s: number): Row => {
     const key = clamp(s, 0, 1)
-    let L = rows.get(key)
-    if (L) return L
-    L = new Float64Array(NW + 1)
+    let R = rows.get(key)
+    if (R) return R
+    const L = new Float64Array(NW + 1)
+    const P = new Float64Array(3 * (NW + 1))
     let prev = ear.inner(-1, key)
+    P.set(prev, 0)
     for (let i = 1; i <= NW; i++) {
       const q = ear.inner(-1 + (2 * i) / NW, key)
       L[i] = L[i - 1] + Math.hypot(q[0] - prev[0], q[1] - prev[1], q[2] - prev[2])
+      P.set(q, 3 * i)
       prev = q
     }
     if (rows.size > 4096) rows.clear()
-    rows.set(key, L)
-    return L
+    R = { L, P }
+    rows.set(key, R)
+    return R
   }
   // Narrow both widths together where the bands would leave too little inner ear on the lower ear.
   let k = 1
   for (let j = 0; j <= NS * KEEP_UP_TO; j++) {
     const s = j / NS
     const b = lerp(askBase, askTip, s)
-    if (b > 0) k = Math.min(k, ((1 - KEEP_SHARE) * row(s)[NW]) / (2 * b))
+    if (b > 0) k = Math.min(k, ((1 - KEEP_SHARE) * row(s).L[NW]) / (2 * b))
   }
   const base = askBase * k
   const tip = askTip * k
   const band = (s: number) => lerp(base, tip, clamp(s, 0, 1))
-  const gap = (s: number) => row(s)[NW] - 2 * band(s)
-  // The top of the inner ear: the first height where the two side bands meet.
-  let top = 1
-  for (let j = 1; j <= NS; j++) {
-    if (gap(j / NS) > 0) continue
-    let lo = (j - 1) / NS
-    let hi = j / NS
-    for (let it = 0; it < 30; it++) {
-      const mid = (lo + hi) / 2
-      if (gap(mid) > 0) lo = mid
-      else hi = mid
+  /** Distance from the edge of point i of row R (at height s), exact up to a little over b. */
+  const dist = (R: Row, s: number, i: number, b: number, stop = 0) =>
+    edgeDist(R.P[3 * i], R.P[3 * i + 1], R.P[3 * i + 2], s, 1.25 * b + 1, stop)
+  /** Whether point i of row R is in the inner ear: at least the band's width b from the edge. */
+  const inside = (R: Row, s: number, i: number, b: number) => dist(R, s, i, b, b) >= b
+  /** Whether the row at height s has any inner ear (looking from its middle outwards). */
+  const hasInner = (s: number) => {
+    const R = row(s)
+    const b = band(s)
+    for (let j = 0; j <= NW / 2; j++) {
+      if (inside(R, s, NW / 2 + j, b) || (j > 0 && inside(R, s, NW / 2 - j, b))) return true
     }
-    top = lo
-    break
+    return false
   }
   /** w at which the distance from the inner edge along row L is d. */
   const at = (L: Float64Array, d: number) => {
@@ -129,17 +176,51 @@ function bandZones(p: HeadParams, askBase: number, askTip: number): EarWrap {
     const t = (d - L[i - 1]) / (L[i] - L[i - 1] || 1)
     return -1 + (2 * (i - 1 + t)) / NW
   }
+  /** w between row points i (outside) and j (inside) where the distance from the edge reaches b. */
+  const cross = (R: Row, s: number, i: number, j: number, b: number) => {
+    const di = dist(R, s, i, b)
+    const dj = dist(R, s, j, b)
+    const t = clamp((b - di) / (dj - di || 1), 0, 1)
+    return -1 + (2 * (i + (j - i) * t)) / NW
+  }
+  /** The inner ear across the row at height s: from the first to the last point a band's width from the edge. */
+  const spanAt = (s: number): [number, number] => {
+    const R = row(s)
+    if (R.span) return R.span
+    const b = band(s)
+    let i = 0
+    while (i <= NW && !inside(R, s, i, b)) i++
+    if (i > NW) {
+      const m = at(R.L, R.L[NW] / 2)
+      R.span = [m, m]
+      return R.span
+    }
+    let j = NW
+    while (j > i && !inside(R, s, j, b)) j--
+    R.span = [i > 0 ? cross(R, s, i - 1, i, b) : -1, j < NW ? cross(R, s, j + 1, j, b) : 1]
+    return R.span
+  }
+  // The top of the inner ear: the first height where no point of the front is a band's width from
+  // the edge, i.e. where the bands from the sides and over the top meet.
+  let top = 1
+  for (let j = 1; j <= NS; j++) {
+    if (hasInner(j / NS)) continue
+    let lo = (j - 1) / NS
+    let hi = j / NS
+    for (let it = 0; it < 30; it++) {
+      const mid = (lo + hi) / 2
+      if (hasInner(mid)) lo = mid
+      else hi = mid
+    }
+    top = lo
+    break
+  }
+  const tipSpan = spanAt(top)
+  const apex = (tipSpan[0] + tipSpan[1]) / 2
   const span = (sIn: number): [number, number] => {
     const s = clamp(sIn, 0, top)
-    const L = row(s)
-    const b = Math.min(band(s), L[NW] / 2)
-    const l = at(L, b)
-    const r = at(L, L[NW] - b)
-    if (s >= top || l >= r) {
-      const m = at(L, L[NW] / 2)
-      return [m, m]
-    }
-    return [l, r]
+    if (s >= top) return [apex, apex]
+    return spanAt(s)
   }
   return { wrapped: true, base, tip, narrowed: k < 1 - 1e-9, top, span }
 }

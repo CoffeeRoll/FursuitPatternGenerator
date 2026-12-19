@@ -37,6 +37,20 @@ function across(p: HeadParams, s: number, a: number, b: number): number {
   return d
 }
 
+/** Shortest distance from the point (w, s) of the (unfitted) front to the ear's edge: up both sides and across the top. */
+function fromEdge(p: HeadParams, w: number, s: number): number {
+  const ear = new EarModel(p)
+  const q = ear.inner(w, s)
+  let m = Infinity
+  const near = (e: number[]) => (m = Math.min(m, Math.hypot(e[0] - q[0], e[1] - q[1], e[2] - q[2])))
+  for (let i = 0; i <= 1000; i++) {
+    near(ear.inner(-1, i / 1000))
+    near(ear.inner(1, i / 1000))
+  }
+  for (let i = 1; i < 100; i++) near(ear.inner(-1 + i / 50, 1))
+  return m
+}
+
 const area = (ring: [number, number][]) => {
   let a = 0
   for (let i = 0; i + 1 < ring.length; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]
@@ -61,7 +75,7 @@ describe('ear wrap band', () => {
     expect(frontZone(w, 0.99, 0.99)).toBe('inner')
   })
 
-  it('is as wide as asked, measured along the front from each edge', () => {
+  it('is as wide as asked, measured from the nearest point of the edge', () => {
     const p = withWrap(defaultDesign(), 10, 20)
     const w = earWrap(p)
     expect(w.narrowed).toBe(false)
@@ -69,26 +83,54 @@ describe('ear wrap band', () => {
       if (s >= w.top) continue
       const band = 10 + 10 * s
       const [l, r] = w.span(s)
-      expect(across(p, s, -1, l)).toBeCloseTo(band, 0)
-      expect(across(p, s, r, 1)).toBeCloseTo(band, 0)
+      expect(fromEdge(p, l, s)).toBeCloseTo(band, 0)
+      expect(fromEdge(p, r, s)).toBeCloseTo(band, 0)
+      // Across the row it is at least as wide (more where the side slopes in).
+      expect(across(p, s, -1, l)).toBeGreaterThan(band - 0.5)
     }
   })
 
-  it('ends the inner ear where the two side bands meet', () => {
+  it('ends the inner ear where the bands from the sides and over the top meet', () => {
     for (const { id, design } of loadStyledPresets('toony')) {
       const p = earParamsFor(design, 'left')
       const w = earWrap(p)
       expect(w.top, id).toBeGreaterThan(0.5)
       expect(w.top, id).toBeLessThan(1)
       const band = w.base + (w.tip - w.base) * w.top
-      expect(across(p, w.top, -1, 1), id).toBeCloseTo(2 * band, 0)
       const [l, r] = w.span(w.top)
+      // The top of the inner ear is a band's width from the edge.
+      expect(Math.abs(fromEdge(p, l, w.top) - band), id).toBeLessThan(0.6)
       expect(r - l).toBeCloseTo(0, 6)
       const [l2, r2] = w.span(w.top - 0.05)
       expect(r2 - l2, id).toBeGreaterThan(0)
       // Above the top the front is all band.
       expect(frontZone(w, (l + r) / 2, w.top + 0.01)).toBe('rim')
       expect(frontZone(w, (l2 + r2) / 2, w.top - 0.05)).toBe('inner')
+    }
+  })
+
+  it('curls round the top of round ears as it does round the sides', () => {
+    const cases: [string, HeadParams][] = [
+      ...['fluffyRound', 'round', 'nub'].map((id): [string, HeadParams] => [id, withWrap(styled(id), 10, 20)]),
+      ['nub 20/40 (narrowed)', withWrap(styled('nub'), 20, 40)],
+      ['bear', earParamsFor(loadStyledPresets('toony').find((x) => x.id === 'bear')!.design, 'left')],
+    ]
+    for (const [name, p] of cases) {
+      const w = earWrap(p)
+      const band = (s: number) => w.base + (w.tip - w.base) * s
+      // The border is at least about the width asked (as narrowed, and as the note says) all the way round.
+      for (let k = 0; k <= 20; k++) {
+        const s = (w.top * k) / 20
+        const [l, r] = w.span(s)
+        expect(fromEdge(p, l, s) / band(s), `${name} at ${s}`).toBeGreaterThan(0.8)
+        expect(fromEdge(p, r, s) / band(s), `${name} at ${s}`).toBeGreaterThan(0.8)
+      }
+      // The inner ear still has a good height.
+      expect(w.top, name).toBeGreaterThan(0.5)
+      if (w.narrowed) {
+        const d = { ...defaultDesign(), params: p }
+        expect(earWrapNote(d)).toContain(`${Math.round(w.base)} mm at the base and ${Math.round(w.tip)} mm near the tip`)
+      }
     }
   })
 
