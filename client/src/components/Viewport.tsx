@@ -637,12 +637,15 @@ export default function Viewport({
     return top
   }, [scene.earsL, scene.earsR, hair, design.hair.pile, design.hair.lift])
   const framing = useMemo<Framing>(() => {
-    const below = skirt ? Math.max(0, -scene.model.B - skirt.hemY) : 0
+    // The Seams tab frames the head as it always has (the fur neck was not drawn there before): the
+    // top of the neck shows under the chin, the rest when zoomed out, and the head stays as large as
+    // in the other views without the neck, with the ears clear of the paint bar.
+    const below = skirt && !editingSeams ? Math.max(0, -scene.model.B - skirt.hemY) : 0
     const above = Math.max(0, earTop - EAR_ROOM)
     if (!below && !above) return { drop: 0, zoom: 1 }
     const zoom = 1 + below / 600 + above / 400
     return { drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }
-  }, [skirt, scene.model.B, earTop])
+  }, [skirt, editingSeams, scene.model.B, earTop])
   // Click a part of the head to set its colour and pile (not while editing seams or looking out).
   const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
   const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize
