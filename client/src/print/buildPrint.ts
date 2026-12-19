@@ -9,7 +9,7 @@ import { eyeProfile } from '../render/featureGeometry'
 import { RHO_HOLE, RHO_PLATE, RHO_TUBE, RHO_WALL, SOCKET, SOCKET_SEGMENTS, eyeOutlineXY, eyeSurfaceHeight, followMeEye } from '../model/followMe'
 import type { Vec3 } from '../geometry/vec'
 import { buildJawHinge, type JawHingeKind } from './jawHinge'
-import { smoothSurface, smoothingParams, type SmoothParams, type SmoothingLevel } from './smooth'
+import { normalPasses, smoothSurface, smoothingParams, type SmoothParams, type SmoothingLevel } from './smooth'
 import {
   type Solid,
   boundaryLoops,
@@ -341,7 +341,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
     ...(hinge ? [[[hinge.shellHole]] as MultiPolygon] : []),
   )
   const geomL = polygonClipping.difference(HALF_DOMAIN, holes)
-  const shell = thicken(headSurface(model, geomL, res, smooth), wall, settings.inset)
+  const shell = thicken(headSurface(model, geomL, res, smooth), wall, settings.inset, normalPasses(smooth, res))
   if (!isWatertight(shell)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
 
   const halves: { solid: Solid; name: string }[] = settings.split
@@ -369,7 +369,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
 
   // ---- moving jaw, with its hinge arms
   if (regions.jaw && hinge) {
-    const jaw = thicken(headSurface(model, [regions.jaw.L], res, smooth), wall, settings.inset)
+    const jaw = thicken(headSurface(model, [regions.jaw.L], res, smooth), wall, settings.inset, normalPasses(smooth, res))
     const hingeNote =
       hingeKind === 'bolt'
         ? `Hinge: an M5 × ${hinge.boltLength} mm bolt each side (button head), from outside through the head, the boss, a washer and the jaw arm, then a washer and a nyloc nut. Snug, so the jaw still swings.`

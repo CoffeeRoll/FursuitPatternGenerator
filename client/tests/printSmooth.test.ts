@@ -1,0 +1,195 @@
+import { describe, expect, it } from 'vitest'
+import { inflateRawSync } from 'node:zlib'
+import polygonClipping, { type Polygon } from 'polygon-clipping'
+import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
+import { normalPasses, smoothSurface, smoothingParams } from '../src/print/smooth'
+import { deflateEntries, zip } from '../src/print/files'
+import { HALF_DOMAIN } from '../src/render/splitHead'
+import type { Design } from '../src/model/design'
+import { loadStyledPresets } from './presetLoader'
+import { bedFlatness, deviation, facets, nearOutline, openings, plainSurface, printRegions, shell, symmetry, truthDistance, volumeOf } from './printChecks'
+
+const NORMAL = { boundary: 4, interior: 6 }
+const SMOOTH = smoothingParams('smooth', 'normal')!
+const STORE: PrintSettingsLike = { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true, jawHinge: 'bolt' }
+const BASES = (['toony', 'realistic'] as const).flatMap((style) => loadStyledPresets(style).map((p) => ({ name: `${style} ${p.id}`, design: p.design })))
+
+function design(name: string, feat: Partial<Design['features']>): Design {
+  const d = structuredClone(BASES.find((b) => b.name === name)!.design)
+  d.features = { ...d.features, baseType: 'printed', ...feat }
+  return d
+}
+
+describe('print smoothing: the smoother', () => {
+  // an ellipsoid with the head's parameterisation: u = 0..pi around the left half (x = 0 at both ends), v = 0..1 pole to pole
+  const A = 80,
+    B = 100,
+    C = 140
+  const ell = {
+    evalUV(u: number, v: number): [number, number, number] {
+      const s = Math.sin(Math.PI * v)
+      return [-A * s * Math.sin(u), B * s * Math.cos(u), C * Math.cos(Math.PI * v)]
+    },
+  }
+  const eye: Polygon = [Array.from({ length: 25 }, (_, k) => [1.1 + 0.12 * Math.cos((2 * Math.PI * k) / 24), 0.3 + 0.12 * Math.sin((2 * Math.PI * k) / 24)] as [number, number])]
+  const neck: Polygon = [[[-0.1, 0.8], [3.3, 0.8], [3.3, 1.1], [-0.1, 1.1], [-0.1, 0.8]]]
+  const geomL = polygonClipping.difference(HALF_DOMAIN, eye, neck)
+
+  it('remeshes finely and smooths without shrinking, keeping the openings, the centre line and the symmetry', () => {
+    const off = plainSurface(ell, geomL, NORMAL)
+    const sm = smoothSurface(ell, geomL, NORMAL, SMOOTH).solid
+    expect(smoothSurface(ell, geomL, NORMAL, SMOOTH).solid.positions).toEqual(sm.positions)
+    // the outlines of the openings are where they were
+    const op = openings(off, sm)
+    expect(op.loops).toBe(op.loopsRef)
+    expect(op.off).toBeLessThan(1e-6)
+    expect(op.missing).toBeLessThan(1e-6)
+    // exactly symmetric, the centre line exactly on x = 0
+    const sy = symmetry(sm)
+    expect(sy.centre).toBeGreaterThan(20)
+    expect(sy.offCentre).toBe(0)
+    expect(sy.unmirrored).toBe(0)
+    // on the ellipsoid (signed radial distance), and no shrinking on average
+    const n = sm.positions.length / 3
+    let signed = 0,
+      worst = 0
+    for (let i = 0; i < n; i++) {
+      const [x, y, z] = [sm.positions[3 * i], sm.positions[3 * i + 1], sm.positions[3 * i + 2]]
+      const d = Math.hypot(x, y, z) * (1 - 1 / Math.hypot(x / A, y / B, z / C))
+      signed += d / n
+      worst = Math.max(worst, Math.abs(d))
+    }
+    expect(worst).toBeLessThan(0.05)
+    expect(signed).toBeGreaterThan(-0.005)
+    expect(signed).toBeLessThan(0.03)
+    // finer, and no sharp facets (the unsmoothed mesh has a fan of slivers at the pole)
+    expect(n).toBeGreaterThan(4 * (off.positions.length / 3))
+    const fs = facets(sm.positions, sm.indices)
+    expect(fs.degenerate).toBe(0)
+    expect(fs.maxDihedral).toBeLessThan(10)
+    expect(fs.maxDihedral).toBeLessThan(facets(off.positions, off.indices).maxDihedral)
+    // a closed, outward shell once the wall is added
+    const sh = shell(sm, 2.4, 0, normalPasses(SMOOTH, NORMAL))
+    expect(sh.watertight).toBe(true)
+    expect(sh.volume).toBeGreaterThan(0)
+  }, 30000)
+})
+
+describe('print smoothing on every base (head and jaw surfaces at the default level; flat eyes, moving jaw)', () => {
+  it.each(BASES.map((b) => [b.name] as const))('%s', (name) => {
+    const d = design(name, { movingJaw: true, eyeStyle: 'flat' })
+    const R = printRegions(d)
+    const truth = truthDistance(R.model)
+    for (const geomL of [R.headL, R.jawL]) {
+      if (!geomL) continue
+      const off = plainSurface(R.model, geomL, NORMAL)
+      const sm = smoothSurface(R.model, geomL, NORMAL, SMOOTH).solid
+      // openings: eyes, neck, jaw and hinge holes keep their outline (the flat lens, sockets, jaw and bosses fit them)
+      const op = openings(off, sm)
+      expect(op.loops, name).toBe(op.loopsRef)
+      expect(op.off, name).toBeLessThan(0.05)
+      expect(op.missing, name).toBeLessThan(0.05)
+      // centre line on x = 0, mirror symmetric (the halves are glued edge to edge)
+      const sy = symmetry(sm)
+      expect(sy.offCentre, name).toBe(0)
+      expect(sy.unmirrored, name).toBe(0)
+      // the flat eye beds stay flat (the flat lens sits against them)
+      expect(bedFlatness(R.model, sm.positions).max, name).toBeLessThan(1e-6)
+      // close to the model's surface, not shrunk, and next to the openings hardly moved
+      const dv = deviation(truth, sm.positions, nearOutline(sm, 2))
+      expect(dv.signed, name).toBeGreaterThan(-0.005)
+      expect(dv.mean, name).toBeLessThan(0.05)
+      expect(dv.max, name).toBeLessThan(1.5)
+      expect(dv.maxMasked, name).toBeLessThan(0.5)
+      // the shell: closed, outward, no degenerate triangles, no smaller; no sharper facets or folds than without
+      // smoothing (that mesh's worst are folded slivers), the wall at most a little thinner at the tightest creases
+      const s = shell(sm, 2.4, 0, normalPasses(SMOOTH, NORMAL))
+      const o = shell(off, 2.4)
+      expect(s.watertight, name).toBe(o.watertight)
+      expect(s.volume, name).toBeGreaterThan(0.999 * o.volume)
+      expect(s.volume, name).toBeLessThan(1.03 * o.volume)
+      expect(s.degenerate, name).toBe(0)
+      expect(s.outer.maxDihedral, name).toBeLessThan(Math.max(60, o.outer.maxDihedral + 20))
+      expect(s.inner.maxDihedral, name).toBeLessThan(Math.max(90, o.inner.maxDihedral))
+      expect(s.thinnest, name).toBeGreaterThan(0.75 * 2.4)
+    }
+  }, 60000)
+})
+
+describe('print smoothing: printed parts', () => {
+  const VARIANTS: [string, string, Partial<Design['features']>, Partial<PrintSettingsLike>][] = [
+    ['toony wolf, moving jaw on bolts', 'toony wolf', { movingJaw: true }, { jawHinge: 'bolt' }],
+    ['toony cat, moving jaw on printed pins, follow-me eyes', 'toony cat', { movingJaw: true, eyeStyle: 'followMe' }, { jawHinge: 'pins' }],
+    ['realistic wolf, domed eyes, fine, not split', 'realistic wolf', { eyeStyle: 'domed' }, { resolution: 'fine', split: false, bed: [400, 400, 400] }],
+    ['toony dragon, inset 6, wall 1.2, draft, follow-me eyes', 'toony dragon', { eyeStyle: 'followMe' }, { inset: 6, wall: 1.2, resolution: 'draft' }],
+    ['realistic rabbit, wall 5, a 180 mm bed', 'realistic rabbit', { eyeStyle: 'flat' }, { wall: 5, bed: [180, 180, 180] }],
+    ['realistic bear, moving jaw, follow-me eyes, fine', 'realistic bear', { movingJaw: true, eyeStyle: 'followMe' }, { resolution: 'fine' }],
+  ]
+  it.each(VARIANTS)('%s: only the head and jaw parts change, and they stay closed, outward and the same size', (_, name, feat, set) => {
+    const d = design(name, feat)
+    const s = { ...STORE, ...set }
+    const off = buildPrint(d, s)
+    const sm = buildPrint(d, { ...s, smoothing: 'smooth' })
+    expect(sm.parts.map((p) => p.name)).toEqual(off.parts.map((p) => p.name))
+    expect(sm.warnings).toEqual(off.warnings)
+    for (const [i, p] of sm.parts.entries()) {
+      const o = off.parts[i]
+      if (p.kind !== 'head' && p.kind !== 'jaw') {
+        // ears, eyes, sockets, plates and pins: the very same parts (they fit the model's surface as before)
+        expect(Buffer.from(p.printPositions.buffer).equals(Buffer.from(o.printPositions.buffer)), p.name).toBe(true)
+        expect(Buffer.from(p.indices.buffer).equals(Buffer.from(o.indices.buffer)), p.name).toBe(true)
+        continue
+      }
+      expect(p.watertight, p.name).toBe(o.watertight)
+      expect(p.fits, p.name).toBe(o.fits)
+      expect(volumeOf(p.positions, p.indices), p.name).toBeGreaterThan(0)
+      expect(p.volume / o.volume, p.name).toBeGreaterThan(0.995)
+      expect(p.volume / o.volume, p.name).toBeLessThan(1.03)
+      // the cuts leave a few slivers in the cut planes, as without smoothing
+      const deg = facets(p.positions, p.indices).degenerate / (p.indices.length / 3)
+      expect(deg, p.name).toBeLessThan(Math.max(0.002, (2 * facets(o.positions, o.indices).degenerate) / (o.indices.length / 3)))
+      expect(p.indices.length, p.name).toBeGreaterThan(o.indices.length)
+    }
+  }, 120000)
+
+  it('without the setting, or set to off, builds the parts exactly as before', () => {
+    const d = design('toony cat', { movingJaw: true })
+    const a = buildPrint(d, STORE)
+    const b = buildPrint(d, { ...STORE, smoothing: 'off' })
+    expect(b.parts.length).toBe(a.parts.length)
+    for (const [i, p] of b.parts.entries()) expect(Buffer.from(p.printPositions.buffer).equals(Buffer.from(a.parts[i].printPositions.buffer)), p.name).toBe(true)
+  }, 30000)
+
+  it('builds a head within a few seconds at each level', () => {
+    const d = design('toony wolf', {})
+    for (const [level, budget] of [['smooth', 15000], ['extra', 25000]] as const) {
+      const t = performance.now()
+      const r = buildPrint(d, { ...STORE, smoothing: level })
+      expect(performance.now() - t, level).toBeLessThan(budget)
+      expect(r.parts.every((p) => p.watertight)).toBe(true)
+    }
+  }, 60000)
+})
+
+describe('print ZIP', () => {
+  it('deflates the files where that makes them smaller, and they inflate back to the same bytes', async () => {
+    const data = new Uint8Array(200000).map((_, i) => (i * 7) % 256 ^ (i >> 9))
+    const files = await deflateEntries([
+      { name: 'part.stl', data },
+      { name: 'README.txt', data: new TextEncoder().encode('hi') },
+    ])
+    expect(files[0].deflated!.length).toBeLessThan(data.length)
+    expect(files[1].deflated).toBeUndefined()
+    const z = zip(files)
+    const dv = new DataView(z.buffer, z.byteOffset)
+    expect(dv.getUint32(0, true)).toBe(0x04034b50)
+    expect(dv.getUint16(8, true)).toBe(8)
+    const csize = dv.getUint32(18, true)
+    expect(dv.getUint32(22, true)).toBe(data.length)
+    const body = z.subarray(30 + dv.getUint16(26, true), 30 + dv.getUint16(26, true) + csize)
+    expect(Buffer.from(inflateRawSync(body)).equals(Buffer.from(data))).toBe(true)
+    // the second file is stored as is, right after the first
+    const o2 = 30 + dv.getUint16(26, true) + csize
+    expect(dv.getUint16(o2 + 8, true)).toBe(0)
+  })
+})

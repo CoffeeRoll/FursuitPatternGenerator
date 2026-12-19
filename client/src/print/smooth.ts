@@ -805,6 +805,15 @@ export function smoothingParams(level: SmoothingLevel | undefined, resolution: '
   }
 }
 
+/**
+ * Smoothing passes over the vertex normals the wall is offset along (see `thicken`): 4 on the plain mesh; on the
+ * finer smoothed mesh as many as reach as far in mm (an average spreads with the square root of the passes), so
+ * the inside of the shell does not fold over at the model's tight convex creases.
+ */
+export function normalPasses(p: SmoothParams | null, res: { interior: number }): number {
+  return p ? Math.round(4 * (res.interior / (0.7 * p.edge)) ** 2) : 4
+}
+
 /** The smoothed open head (or jaw) surface for a left-half parameter region. */
 export function smoothSurface(surf: Surf, geomL: MultiPolygon, res: { boundary: number; interior: number }, p: SmoothParams): { solid: Solid; stats: SmoothStats } {
   const t0 = performance.now()

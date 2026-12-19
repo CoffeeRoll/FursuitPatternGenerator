@@ -95,7 +95,8 @@ export function merge(...parts: Solid[]): Solid {
   const indices: number[] = []
   for (const p of parts) {
     const base = positions.length / 3
-    positions.push(...p.positions)
+    // one at a time: spreading a large mesh into push overflows the call stack
+    for (const v of p.positions) positions.push(v)
     for (const i of p.indices) indices.push(i + base)
   }
   return { positions, indices }
@@ -372,8 +373,8 @@ export function capLoops(s: Solid, loops: number[][], outward: Vec3): Solid {
  * the surface is moved `inset` mm inward, an inner copy `wall` mm further in,
  * and every opening gets a rim joining the two.
  */
-export function thicken(surface: Solid, wall: number, inset = 0): Solid {
-  const normals = smoothNormals(surface, vertexNormals(surface), 4)
+export function thicken(surface: Solid, wall: number, inset = 0, normalPasses = 4): Solid {
+  const normals = smoothNormals(surface, vertexNormals(surface), normalPasses)
   const n = surface.positions.length / 3
   const positions: number[] = new Array(n * 6)
   for (let i = 0; i < n; i++) {
