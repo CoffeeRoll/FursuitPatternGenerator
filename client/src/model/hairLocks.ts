@@ -538,6 +538,14 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     return q
   }
 
+  // out of the head, then the ears, then the head again (an ear push near the ear's base can nudge toward the head)
+  const keepClear = (q: Vec3, clr: number, earGap: number): Vec3 => {
+    q = outOfHead(q, clr)
+    if (!ears.length) return q
+    for (const e of ears) q = pushOutOfEar(q, e, earGap)
+    return outOfHead(q, clr)
+  }
+
   let p = add(root.p, scale(root.n, PATCH_BASE_OFFSET))
   const points: Vec3[] = [p]
   const tangents: Vec3[] = [t]
@@ -554,14 +562,11 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     // keep clear of the head (ramping up from the sewn root) and the ears
     const ramp = Math.min(1, (i + 1) / 3)
     const clr = ramp * (thicks[i + 1] / 2 + furGap)
-    q = outOfHead(q, clr)
-    for (const e of ears) q = pushOutOfEar(q, e, thicks[i + 1] / 2 + 2)
+    q = keepClear(q, clr, thicks[i + 1] / 2 + 2)
     const tn = normalize(sub(q, p), t)
     ;[t, b, m] = alignFrame([t, b, m], t, tn)
     t = tn
-    q = outOfHead(add(p, scale(t, seg)), clr)
-    for (const e of ears) q = pushOutOfEar(q, e, thicks[i + 1] / 2 + 2)
-    p = q
+    p = keepClear(add(p, scale(t, seg)), clr, thicks[i + 1] / 2 + 2)
     points.push(p)
     tangents.push(t)
     sides.push(b)
