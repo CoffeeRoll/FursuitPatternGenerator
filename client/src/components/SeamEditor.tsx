@@ -21,7 +21,7 @@ import { useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { removeSeamById, SEAM_COLORS, stretchTintShown } from '../state/seamActions'
+import { PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, type ColourSeam } from '../model/colourSeams'
 
@@ -348,6 +348,13 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       return nearestLine(c, lines, PICK_PX)?.line.seam ?? null
     }
 
+    /** A part sewn on by itself under the pointer (an ear zone, the fur neck, the hair, the cheek fluff), as a
+     *  selection id `part:<pick target>` for its card, which names its pattern pieces. */
+    const pickPart = (e: PointerEvent | MouseEvent): string | null => {
+      const part = hitPart(e)
+      return part && SEWN_PARTS.has(part.kind) ? `${PART_PREFIX}${JSON.stringify(part)}` : null
+    }
+
     // ---- dragging a handle
     const applyDrag = (e: PointerEvent) => {
       const d = drag.current
@@ -496,7 +503,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       // The parts sewn on as their own pieces take the paint too: the ears (both share their colours),
       // the fur neck and throat, the hair puff and the cheek fluff.
       const part = hitPart(e)
-      if (part && (part.kind === 'ear' || part.kind === 'skirt' || part.kind === 'throat' || part.kind === 'hair' || part.kind === 'cheekFluff')) {
+      if (part && SEWN_PARTS.has(part.kind)) {
         if (ed.erase) return
         st.checkpoint()
         st.editDesign((d) => applyPick(d, rg, part, null, { color: ed.fillColor, ...(ed.fillPile !== null ? { pile: ed.fillPile } : {}) }))
@@ -570,7 +577,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       const { editor: ed } = live.current
       if (ed.tool === 'draw') clickDraw(e)
       else if (ed.tool === 'fill') clickFill(e)
-      else useStore.getState().setSeamEditor({ selected: pickSeam(e) })
+      else useStore.getState().setSeamEditor({ selected: pickSeam(e) ?? pickPart(e) })
     }
     const onDouble = (e: MouseEvent) => {
       const { editor: ed, layout: lay, design: des } = live.current

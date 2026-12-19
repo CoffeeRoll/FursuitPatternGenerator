@@ -4,8 +4,12 @@ import { evaluateFurSeams, type HeadRegions } from '../model/regions'
 import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
-import { removeSeamById } from '../state/seamActions'
+import { removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
+import { furCheckKey } from '../hooks/useFurCheck'
+import { describePick, type PickTarget } from '../model/picking'
+import { partPieces } from '../pattern/partPieces'
+import { PICK_CATEGORY } from '../state/store'
 
 const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   ok: { label: 'OK', cls: 'ok' },
@@ -40,14 +44,20 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
     [editor.selected, regions, layout],
   )
 
-  const cuts = useStore((s) => s.furCheck.result?.cuts)
+  // The pattern's own cuts count only while the check is of the design as it is (as the 3D view draws them).
+  const settings = useStore((s) => s.pattern.settings)
+  const check = useStore((s) => s.furCheck)
+  const liveKey = useMemo(() => furCheckKey(design, settings), [design, settings])
+  const cuts = check.key === liveKey ? check.result?.cuts : undefined
   const cutSel = editor.selected?.startsWith('cut:') ? (cuts?.find((c) => `cut:${c.key}` === editor.selected) ?? null) : null
+  const partSel = selectedPart(editor.selected)
 
   if (part === 'check')
     return (
       <>
         {colourSel && <ColourSeamCard seam={colourSel} />}
         {cutSel && <AutoCutCard name={cutSel.name} />}
+        {partSel && <PartCard target={partSel} regions={regions} />}
         <CheckPart layout={layout} dangling={dangling} />
       </>
     )
@@ -93,6 +103,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
 
       {colourSel && <ColourSeamCard seam={colourSel} />}
       {cutSel && <AutoCutCard name={cutSel.name} />}
+      {partSel && <PartCard target={partSel} regions={regions} />}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
           {selected.kind === 'fixed' && <p className="muted small">The lip line is where a moving jaw opens, so it always stays a seam.</p>}
@@ -174,13 +185,43 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   )
 }
 
-/** Opens Colour & fur › Markings at the given marking. */
+/** Opens Colour & fur › Markings at the given marking, and lights its card up for a moment. */
 function openMarking(id: string) {
   useStore.getState().setCategory('color', 'markings')
-  window.setTimeout(() => document.querySelector(`[data-marking="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60)
+  window.setTimeout(() => {
+    const el = document.querySelector(`[data-marking="${id}"]`)
+    if (!el) return
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    el.classList.add('flash')
+    window.setTimeout(() => el.classList.remove('flash'), 1600)
+  }, 60)
 }
 
-/** The card for a selected colour or centre seam: it is sewn like any seam, but shaped elsewhere. */
+/** Card for a part sewn on as its own pieces (an ear zone, the fur neck, the hair, the cheek fluff): which
+ *  pattern pieces it becomes. */
+function PartCard({ target, regions }: { target: PickTarget; regions: HeadRegions | null }) {
+  const design = useStore((s) => s.design)
+  const setCategory = useStore((s) => s.setCategory)
+  const info = describePick(design, regions, target)
+  const pieces = partPieces(design, target)
+  const tab = PICK_CATEGORY[target.kind]
+  if (!info || !pieces) return null
+  return (
+    <Group title={`Selected: ${info.title}`}>
+      <p className="muted small">{info.detail}</p>
+      <p className="muted small">
+        {pieces.names.length > 1 ? 'Pattern pieces' : 'Pattern piece'}: {pieces.names.join(', ')}.
+        {pieces.mayCut && ' If it is too curved to lie flat, the pattern cuts it into halves or quarters.'} Colour it with Paint.
+      </p>
+      {tab && (
+        <button type="button" className="btn" onClick={() => setCategory(tab[0], tab[1])}>
+          Open its settings
+        </button>
+      )}
+    </Group>
+  )
+}
+
 /** Card for a cut the pattern makes by itself across a piece that is too curved. */
 function AutoCutCard({ name }: { name: string }) {
   const setTool = useStore((s) => s.setTool)
@@ -195,6 +236,7 @@ function AutoCutCard({ name }: { name: string }) {
   )
 }
 
+/** The card for a selected colour or centre seam: it is sewn like any seam, but shaped elsewhere. */
 function ColourSeamCard({ seam }: { seam: ColourSeam }) {
   const info = describeColourSeam(seam)
   return (

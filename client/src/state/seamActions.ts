@@ -1,5 +1,6 @@
 import type { SeamLayout } from '../model/furSeams'
 import type { PieceCheck } from '../pattern/buildPattern'
+import type { PickTarget } from '../model/picking'
 import { useStore } from './store'
 
 /** Remove a drawn seam (seams ending on it keep their place) or hide a built-in one. */
@@ -21,7 +22,6 @@ export function removeSeamById(id: string, layout: SeamLayout) {
   st.removeSeam(id, detach)
 }
 
-/** Overlay colours for the seam check, by status. */
 /** How the Seams tab draws its lines (3D view and legend). */
 export const SEAM_COLORS = {
   builtin: '#2f6fd6',
@@ -41,9 +41,27 @@ export function stretchTintShown(st: { category: string; subTab: { seams?: strin
   return st.category === 'seams' && (st.subTab.seams === 'check' || st.seamEditor.showCheck)
 }
 
+/** Overlay colours for the seam check, by status. */
 export const CHECK_TINT: Partial<Record<PieceCheck['status'], string>> = {
   snug: 'rgba(255, 196, 0, 0.42)',
   stretch: 'rgba(226, 38, 38, 0.6)',
   narrow: 'rgba(140, 70, 220, 0.5)',
   failed: 'rgba(226, 38, 38, 0.6)',
+}
+
+/** The parts sewn on as their own pieces: Paint colours them and a click in the Seams tab shows their card. */
+export const SEWN_PARTS: ReadonlySet<PickTarget['kind']> = new Set(['ear', 'skirt', 'throat', 'hair', 'cheekFluff'])
+
+/** A selected part in the Seams tab is `part:<its pick target as JSON>`. */
+export const PART_PREFIX = 'part:'
+
+/** The part a Seams tab selection names, if it names one. */
+export function selectedPart(selected: string | null): PickTarget | null {
+  if (!selected?.startsWith(PART_PREFIX)) return null
+  try {
+    const t = JSON.parse(selected.slice(PART_PREFIX.length)) as PickTarget
+    return SEWN_PARTS.has(t.kind) ? t : null
+  } catch {
+    return null
+  }
 }

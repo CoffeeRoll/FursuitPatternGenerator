@@ -564,6 +564,10 @@ input[type='color'] {
   padding: 8px 10px 2px;
   margin: 10px 0;
 }
+.marking.flash {
+  box-shadow: 0 0 0 2px #f5b400;
+  transition: box-shadow 0.3s;
+}
 .marking.disabled {
   opacity: 0.55;
 }

@@ -251,7 +251,6 @@ export function colourSeamsOf(regions: Pick<HeadRegions, 'fur' | 'furSeams'>): C
 }
 
 /** What a colour seam is the edge of, for its card. */
-/** What a colour seam is the edge of, for its card. */
 export function colourSeamCause(seam: ColourSeam): { marking: Marking | null; fill: FurFill | null } {
   const [a, b] = seam.regions
   const marking = a.marking && b.marking ? (a.marking === b.marking ? null : b.marking) : (a.marking ?? b.marking ?? null)

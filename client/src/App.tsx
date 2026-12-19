@@ -29,7 +29,7 @@ const CAMERAS: { id: CameraView; label: string; title?: string }[] = [
 
 const TOOLS: { id: ViewTool; label: string; icon: IconName; help: string }[] = [
   { id: 'orbit', label: 'Orbit', icon: 'orbit', help: 'Drag to turn the head; click a part to edit it' },
-  { id: 'paint', label: 'Paint', icon: 'paint', help: 'Click a fur piece or an ear to fill it with the colour and pile above' },
+  { id: 'paint', label: 'Paint', icon: 'paint', help: 'Click a fur piece, an ear, the fur neck, the hair or the cheek fluff to fill it with the colour and pile above' },
   { id: 'draw', label: 'Draw seam', icon: 'draw', help: 'Click to place seam points; click the start or another seam to finish' },
   { id: 'move', label: 'Move seam', icon: 'move', help: 'Drag seam handles to move them; click a seam to select it' },
 ]
