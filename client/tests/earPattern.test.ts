@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
 import { defaultDesign, earSideShape, type Design } from '../src/model/design'
+import { buildGuide } from '../src/guide/assembly'
 import { loadStyledPresets } from './presetLoader'
 
 const opts = { seamAllowance: 6.35, quality: 'draft' as const, autoSplit: 0.12 }
@@ -86,5 +87,20 @@ describe('ear pieces with the wrap band', () => {
     expect(ears(r).map((p) => p.name)).toEqual(['Ear back', 'Inner ear', 'Ear fluff'])
     expect(piece(r, 'fur:earInner').seamAllowance).toBe(6.35)
     expect(labelled(piece(r, 'fur:earInner'), 'Ear fluff line')).toBe(true)
+  }, 60000)
+
+  it('read in order in the guide: tip pieces, inner ear on the front, front to back, ear fluff last', () => {
+    const d = withFluff(fox)
+    const r = buildPattern(d, opts)
+    const step = buildGuide(d, r, 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
+    const at = (re: RegExp) => step.text.findIndex((t) => re.test(t))
+    expect(at(/^Sew each tip piece to the piece below it first \(Ear back · .*Ear front · /)).toBe(0)
+    expect(at(/shave the fur inside the inner ear line\. Glue or zigzag the Inner ear inside the line/)).toBe(1)
+    expect(at(/^Sew each Ear front to its Ear back along seams? /)).toBe(2)
+    expect(at(/^Add the ear fluff last/)).toBe(step.text.length - 1)
+    expect(step.parts).toEqual(expect.arrayContaining(['fur:earFront', 'fur:earInner', 'fur:earFluff']))
+    // No fluff, no fluff text.
+    const plain = buildGuide(fox, buildPattern(fox, opts), 'Test', 'mm').steps.find((s) => s.title === 'Make and attach the ears')!
+    expect(plain.text.some((t) => /ear fluff/i.test(t))).toBe(false)
   }, 60000)
 })

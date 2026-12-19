@@ -466,11 +466,29 @@ export function buildGuide(
   const shown = [...baseScene.done, ...coatDone]
   if (ears.length) {
     const ss = seamsBetween(seams, ids(ears), [], 'fur')
+    // With the wrap band the front is cut from the back fur and the smaller inner ear goes on it.
+    const of = (prefix: string) => ears.filter((p) => p.id.startsWith(`fur:${prefix}`))
+    const fronts = of('earFront')
+    const fluffs = of('earFluff')
+    const tipPieces = ears.filter((p) => /^fur:ear(Outer|Front|Inner)Tip/.test(p.id))
+    // Tip seams join pieces of one layer (back, front or inner ear); side seams join the back and the front.
+    const layer = (id: string) => (/^fur:earOuter/.test(id) ? 'back' : /^fur:earFront/.test(id) ? 'front' : /^fur:earInner/.test(id) ? 'inner' : '')
+    const tips = ss.filter((sm) => sm.ids && layer(sm.ids[0]) !== '' && layer(sm.ids[0]) === layer(sm.ids[1]))
+    const sides = ss.filter((sm) => sm.ids && [layer(sm.ids[0]), layer(sm.ids[1])].sort().join() === 'back,front')
+    const wrapped = fronts.length
+      ? [
+          ...(tipPieces.length
+            ? [`Sew each tip piece to the piece below it first (${listNames(tipPieces.map((p) => p.name.replace(/ \((left|right)\)$/, '')))})${tips.length ? `, along ${letters(tips)}` : ''}.`]
+            : []),
+          'On each Ear front, shave the fur inside the inner ear line. Glue or zigzag the Inner ear inside the line, then pull the front’s fur over its edge.',
+          `Sew each Ear front to its Ear back${sides.length ? ` along ${letters(sides)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`,
+        ]
+      : [`Sew each Ear back to its Inner ear${ss.length ? ` along ${letters(ss)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`]
     steps.push({
       stage: 'finish',
       title: 'Make and attach the ears',
       text: [
-        `Sew each Ear back to its Inner ear${ss.length ? ` along ${letters(ss)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`,
+        ...wrapped,
         ...(earInsert.length > 1
           ? ['The left and right ears have different shapes: keep each piece with its own ear (the pieces are marked left and right).']
           : []),
@@ -482,6 +500,9 @@ export function buildGuide(
             ? 'Slide the fur ears over the printed ears and glue them in place.'
             : 'Stuff or stiffen the ears so they hold their shape.',
         'Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join.',
+        ...(fluffs.length
+          ? ['Add the ear fluff last: sew or glue each Ear fluff onto its Inner ear along the ear fluff line, its base at the base of the ear, and brush it up and forward over the inner ear.']
+          : []),
       ],
       parts: [...ids(ears), ...ids(earInsert)],
       scene: { done: [...shown], fresh: ids(ears), base: baseScene.base, eyes: true, nose: false },
