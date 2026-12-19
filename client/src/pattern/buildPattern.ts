@@ -1821,14 +1821,17 @@ function cutSearch(
   const draft = new Map(checked.map((c) => [c.key, c]))
   const steps: CutStep[] = []
   for (const r of regions.fur) {
+    // a piece the draft check could not flatten is looked at too: the pattern's quality may manage it
+    const near = r.geom.flatMap((poly, i) => {
+      const c = draft.get(`${r.id}#${i}`)
+      return c && c.status !== 'failed' && c.stretch <= limit * SPLIT_SCREEN ? [] : [{ poly, i }]
+    })
+    if (!near.length) continue
     // as the pattern pairs them: a mirror-image right piece is cut as the left one, mirrored
     const twin = r.side === 'C' ? undefined : mirrorTwinOf(regions.fur, r)
     if (r.side === 'R' && twin) continue
-    r.geom.forEach((poly, i) => {
+    for (const { poly, i } of near) {
       const key = `${r.id}#${i}`
-      const c = draft.get(key)
-      // a piece the draft check could not flatten is looked at too: the pattern's quality may manage it
-      if (c && c.status !== 'failed' && c.stretch <= limit * SPLIT_SCREEN) return
       const name = r.name + (r.geom.length > 1 ? ` (${i + 1})` : '')
       const find = () => {
         const cuts: AutoCut[] = []
@@ -1841,7 +1844,7 @@ function cutSearch(
         const lines = twin ? [...found, ...found.map((l) => l.map(([u, v]) => [-u, v] as [number, number]))] : [...found]
         return { key, name, lines }
       })
-    })
+    }
   }
   return steps
 }
