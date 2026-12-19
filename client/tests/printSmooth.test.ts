@@ -33,7 +33,7 @@ describe('print smoothing: the smoother', () => {
         const a = r * N + c
         idx.push(a, a + 1, a + N + 1, a, a + N + 1, a + N)
       }
-    taubin(pos, Uint32Array.from(idx), N * N, Int32Array.from({ length: N * N }, (_, i) => i), () => false, { iterations: 20, fade: 1, lambda: 0.5, mu: -0.53 })
+    taubin(pos, Uint32Array.from(idx), N * N, Int32Array.from({ length: N * N }, (_, i) => i), () => false, { iterations: 20, fade: 1 })
     let bad = 0
     for (let i = 0; i < N * N; i++) if (!Number.isFinite(pos[3 * i] + pos[3 * i + 1] + pos[3 * i + 2])) bad++
     expect(bad).toBe(1)
