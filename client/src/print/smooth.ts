@@ -828,11 +828,19 @@ export function smoothSurface(
         P[3 * (m + i) + k] = s0.positions[3 * i + k] - n0[i][k] * (inset + wall)
       }
     const outer = triangleDistance(P, I, wall)
+    // (the smoothed surface can be further than a wall from the unsmoothed one's chords: on tight curves at Draft
+    // detail, up to ~4 mm, or with a thin wall. There a second, coarser grid reaches the unsmoothed mesh's spacing)
+    let far: ReturnType<typeof triangleDistance> | null = null
     const b = [0, 0, 0]
     return (x, y, z) => {
-      if (!(outer.near(x, y, z) < Infinity)) return 0
-      const t = outer.hit[0]
-      barycentric(P, I[3 * t], I[3 * t + 1], I[3 * t + 2], outer.q, b)
+      let g = outer
+      if (!(outer.near(x, y, z) < Infinity)) {
+        far ??= triangleDistance(P, I, Math.max(wall, res.interior))
+        if (!(far.near(x, y, z) < Infinity)) return wall
+        g = far
+      }
+      const t = g.hit[0]
+      barycentric(P, I[3 * t], I[3 * t + 1], I[3 * t + 2], g.q, b)
       const p = [0, 0, 0]
       for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) p[k] += b[c] * P[3 * (m + I[3 * t + c]) + k]
       return Math.min(wall, outer.near(p[0], p[1], p[2]))

@@ -371,9 +371,10 @@ export function capLoops(s: Solid, loops: number[][], outward: Vec3): Solid {
 /**
  * Turn an open surface into a solid shell of the given wall thickness:
  * the surface is moved `inset` mm inward, an inner copy `wall` mm further in,
- * and every opening gets a rim joining the two. `floor` (with given directions): the least wall at a spot, given the outer layer's point there.
+ * and every opening gets a rim joining the two. `floor` (with given directions): the least wall at a spot, given the outer
+ * layer's point there; the result then also says how many inner vertices stay more than .05 mm `thinner` than that.
  */
-export function thicken(surface: Solid, wall: number, inset = 0, normals: number | ArrayLike<number> = 4, floor?: (x: number, y: number, z: number) => number): Solid {
+export function thicken(surface: Solid, wall: number, inset = 0, normals: number | ArrayLike<number> = 4, floor?: (x: number, y: number, z: number) => number): Solid & { thinner?: number } {
   const n = surface.positions.length / 3
   // the offset direction per vertex: given, or the vertex normals averaged with their neighbours' `normals` times
   let dir: ArrayLike<number>
@@ -383,6 +384,7 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) d[3 * i + k] = sm[i][k]
     dir = d
   } else dir = normals
+  let thinner: number | undefined
   const positions: number[] = new Array(n * 6)
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < 3; k++) {
@@ -399,7 +401,7 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
     if (inset > 0) untangle(positions, surface, 0, dir)
     untangle(positions, surface, n, dir, inset > 0 ? positions : surface.positions)
     // (and no thinner than the unsmoothed shell's wall at the same spot)
-    if (floor) keepWall(positions, surface, dir, wall, floor)
+    if (floor) thinner = keepWall(positions, surface, dir, wall, floor)
   }
   const indices: number[] = surface.indices.slice()
   for (let t = 0; t < surface.indices.length; t += 3) {
@@ -413,7 +415,7 @@ export function thicken(surface: Solid, wall: number, inset = 0, normals: number
       indices.push(b, a, a + n, b, a + n, b + n)
     }
   }
-  return { positions, indices }
+  return thinner === undefined ? { positions, indices } : { positions, indices, thinner }
 }
 
 /**
@@ -520,13 +522,14 @@ function untangle(positions: number[], surface: Solid, base: number, dir: ArrayL
  * fine outer layer bends toward an inner vertex between the coarse offset directions (a groove beside an opening, a
  * mouth corner), or `untangle` moved it, the vertex is pushed deeper along its own direction while that helps.
  * Rim vertices too: the rim face gets deeper along the direction,
- * the opening's outline and its footprint stay.
+ * the opening's outline and its footprint stay. Returns how many vertices are still more than .05 mm short of it.
  */
-function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, wall: number, floor: (x: number, y: number, z: number) => number): void {
+function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, wall: number, floor: (x: number, y: number, z: number) => number): number {
   const n = surface.positions.length / 3
   const outer = triangleDistance(positions, surface.indices, wall)
   const q = outer.q
   const dist = outer.near
+  let short = 0
   for (let i = 0; i < n; i++) {
     const o = 3 * (n + i)
     let x = positions[o],
@@ -544,12 +547,28 @@ function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, w
     for (let it = 0; it < 8 && w < target && moved < wall; it++) {
       // the distance grows along -dir at the rate cos(angle between -dir and the way from the nearest point)
       const rate = w > 1e-9 ? -((x - q[0]) * ux + (y - q[1]) * uy + (z - q[2]) * uz) / (w * l) : 1
-      if (rate < 0.1) break
-      const s = Math.min((target + 0.005 - w) / Math.max(0.3, rate), wall - moved)
-      const nx = x - (s * ux) / l,
+      let s = Math.min((target + 0.005 - w) / Math.max(0.3, rate), wall - moved)
+      let nx = x - (s * ux) / l,
         ny = y - (s * uy) / l,
         nz = z - (s * uz) / l
-      const nw = dist(nx, ny, nz)
+      let nw = dist(nx, ny, nz)
+      if (rate < 0.1) {
+        // (the nearest point is to one side, so the wall grows only further in, if at all: look twice as deep, and
+        // twice again, for the first depth that reaches the target, else take the one that gains most)
+        let gain = -Infinity
+        for (let t = s; ; t = Math.min(2 * t, wall - moved)) {
+          const v = dist(x - (t * ux) / l, y - (t * uy) / l, z - (t * uz) / l)
+          if (v > gain) {
+            gain = v
+            s = t
+          }
+          if (v >= target || t >= wall - moved) break
+        }
+        nx = x - (s * ux) / l
+        ny = y - (s * uy) / l
+        nz = z - (s * uz) / l
+        nw = gain
+      }
       // only while the wall grows (deeper can bring another part of the outer layer nearer)
       if (!(nw > w)) break
       moved += s
@@ -561,7 +580,9 @@ function keepWall(positions: number[], surface: Solid, dir: ArrayLike<number>, w
     positions[o] = x
     positions[o + 1] = y
     positions[o + 2] = z
+    if (w < target - 0.04) short++
   }
+  return short
 }
 
 /**
