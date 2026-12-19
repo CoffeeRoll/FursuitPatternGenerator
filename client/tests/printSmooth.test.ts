@@ -168,7 +168,8 @@ function innerAsGood(name: string, s: ReturnType<typeof shell>, o: ReturnType<ty
 
 describe('print smoothing with an inset (the wall offset along the unsmoothed shell\'s directions, then untangled)', () => {
   // the tightest inset curves at the default level, and the worst cases of a sweep over all bases at both levels and
-  // insets 0, 3 and 6 (lip pads, cat at extra; dragon at extra inset 6; husky at inset 3; jaw opening, otter at extra).
+  // insets 0, 3 and 6 (lip pads, cat at extra; dragon at extra inset 6; husky at inset 3; jaw opening, otter at extra;
+  // the feathering's ceiling beside the jaw's openings, toony cat at extra inset 6).
   // Last column: inner triangles turned over beyond the shell without smoothing allowed, one mirrored pair, inside the
   // wall at an inset, where the wall floor pushes the inner layer past a concave crease's focal distance (the shell
   // without smoothing turns 6 there on the dragon): a gentler fade of the floor's pushes (FEATHER 0.1) turns none on
@@ -182,6 +183,7 @@ describe('print smoothing with an inset (the wall offset along the unsmoothed sh
     ['realistic dragon', 'extra', [6], 2],
     ['realistic cat', 'extra', [0, 3, 6], 0],
     ['realistic otter', 'extra', [0, 6], 0],
+    ['toony cat', 'extra', [6], 0],
   ] as const)('%s at %s, insets %j', (name, level, insets, turned) => {
     const R = printRegions(design(name, { movingJaw: true, eyeStyle: 'flat' }))
     for (const geomL of [R.headL, R.jawL]) {
