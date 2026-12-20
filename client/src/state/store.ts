@@ -23,6 +23,7 @@ import {
   emptySeamEdit,
   sanitizeDesign,
   storedFoamLayout,
+  type FoamDart,
   type FoamLayout,
 } from '../model/design'
 import type { SeamLayer } from '../model/regions'
@@ -312,8 +313,35 @@ interface State {
   resetFurLayout: () => void
   /** Back to the built-in foam seams (the design then builds its foam exactly as before the foam layout). */
   resetFoamLayout: () => void
-  /** The foam seams become the fur's (built-in edits and drawn seams; not fills or marking edges): one undo step. */
-  copyFurSeamsToFoam: () => void
+  /**
+   * The foam seams become the fur's (built-in edits and drawn seams; not fills or marking edges): one undo step.
+   * The darts stay; one whose seam the copy removes or hides keeps its place (`dartStarts`: each dart's start now).
+   */
+  copyFurSeamsToFoam: (dartStarts?: Record<string, [number, number]>) => void
+  /** Add a foam dart: one undo step. */
+  addDart: (dart: FoamDart) => void
+  /** Change a foam dart (callers checkpoint before a drag). */
+  updateDart: (id: string, fn: (d: FoamDart) => FoamDart) => void
+  /** Remove a foam dart: one undo step. */
+  removeDart: (id: string) => void
+  /**
+   * Darts let go of the seam they start on and keep their place (`starts`: each one's start point now). No
+   * checkpoint: it is part of the edit that removes or hides that seam.
+   */
+  detachDarts: (starts: Record<string, [number, number]>) => void
+}
+
+/** The design with the foam layout's darts changed (the layout stored only while it differs from the built-in). */
+function withFoamDarts(d: Design, fn: (darts: FoamDart[]) => FoamDart[]): Design {
+  const cur = d.foamLayout ?? defaultFoamLayout()
+  return withFoamLayout(d, { ...cur, darts: fn(cur.darts) })
+}
+
+/** A dart detached from its seam at this point. */
+function detachedDart(t: FoamDart, at: [number, number] | undefined): FoamDart {
+  const points = t.points.slice()
+  if (at) points[0] = [at[0], at[1]]
+  return { ...t, points, start: null }
 }
 
 function persist(design: Design) {
@@ -575,18 +603,34 @@ export const useStore = create<State>((set, get) => {
       edit((d) => withFoamLayout(d, undefined))
       get().setSeamEditor({ selected: null })
     },
-    copyFurSeamsToFoam: () => {
+    copyFurSeamsToFoam: (dartStarts = {}) => {
       get().checkpoint()
       edit((d) => {
         const fur = structuredClone({ edits: d.furLayout.edits, seams: d.furLayout.seams })
         const old = d.foamLayout ?? defaultFoamLayout()
-        // Darts stay; one that started on a drawn foam seam the copy drops keeps its place, loose.
+        // Darts stay; one that started on a drawn foam seam the copy drops, or on a seam the copy hides, keeps
+        // its place, loose.
         const kept = new Set(fur.seams.map((s) => s.id))
         const gone = new Set(old.seams.map((s) => s.id).filter((id) => !kept.has(id)))
-        const darts = old.darts.map((t) => (t.start && gone.has(t.start.seam) ? { ...t, start: null } : t))
+        const loose = (id: string) => gone.has(id) || !!fur.edits[id]?.hidden
+        const darts = old.darts.map((t) => (t.start && loose(t.start.seam) ? detachedDart(t, dartStarts[t.id]) : t))
         return withFoamLayout(d, { edits: fur.edits, seams: fur.seams, darts })
       })
       get().setSeamEditor({ selected: null })
+    },
+    addDart: (dart) => {
+      get().checkpoint()
+      edit((d) => withFoamDarts(d, (darts) => [...darts, dart]))
+    },
+    updateDart: (id, fn) => edit((d) => withFoamDarts(d, (darts) => darts.map((t) => (t.id === id ? fn(structuredClone(t)) : t)))),
+    removeDart: (id) => {
+      get().checkpoint()
+      edit((d) => withFoamDarts(d, (darts) => darts.filter((t) => t.id !== id)))
+      if (get().seamEditor.selected === id) get().setSeamEditor({ selected: null })
+    },
+    detachDarts: (starts) => {
+      if (!Object.keys(starts).length) return
+      edit((d) => withFoamDarts(d, (darts) => darts.map((t) => (starts[t.id] ? detachedDart(t, starts[t.id]) : t))))
     },
   }
 })

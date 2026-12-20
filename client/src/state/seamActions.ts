@@ -1,3 +1,4 @@
+import type { EvalDart } from '../model/darts'
 import type { EvalSeam, SeamLayout } from '../model/furSeams'
 import type { PieceCheck } from '../pattern/buildPattern'
 import type { PickTarget } from '../model/picking'
@@ -6,14 +7,25 @@ import { useStore } from './store'
 
 export { activeSeamLayer, layerLayout } from './store'
 
-/** Remove a drawn seam (seams ending on it keep their place) or hide a built-in one. */
-export function removeSeamById(id: string, layout: SeamLayout) {
+/** The start points now of the darts that start on a seam (all darts when `id` is null). */
+export function dartStarts(darts: readonly EvalDart[], id: string | null = null): Record<string, [number, number]> {
+  const out: Record<string, [number, number]> = {}
+  for (const d of darts) if (id === null || d.start?.seam === id) out[d.id] = [d.pts[0][0], d.pts[0][1]]
+  return out
+}
+
+/**
+ * Remove a drawn seam (seams ending on it keep their place) or hide a built-in one. Foam darts that start on it
+ * (`darts`, as evaluated now) let go of it and keep their place, in the same undo step.
+ */
+export function removeSeamById(id: string, layout: SeamLayout, darts: readonly EvalDart[] = []) {
   const st = useStore.getState()
   const seam = layout.byId.get(id)
   if (!seam || seam.kind === 'fixed') return
   if (seam.kind === 'builtin') {
     st.checkpoint()
     st.editBuiltinSeam(id, (e) => ({ ...e, hidden: true }))
+    st.detachDarts(dartStarts(darts, id))
     return
   }
   const detach: Record<string, { start?: [number, number]; end?: [number, number] }> = {}
@@ -23,6 +35,7 @@ export function removeSeamById(id: string, layout: SeamLayout) {
     if (s.end?.seam === id) detach[s.id] = { ...detach[s.id], end: s.pts[s.pts.length - 1] }
   }
   st.removeSeam(id, detach)
+  st.detachDarts(dartStarts(darts, id))
 }
 
 /** How the Seams tab draws its lines (3D view and legend). */

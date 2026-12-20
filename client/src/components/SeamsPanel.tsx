@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import type { HeadModel } from '../model/headModel'
-import { evaluateFurSeams, evaluateLayerSeams, type HeadRegions, type SeamLayer } from '../model/regions'
+import { evaluateFoamDarts, evaluateFurSeams, evaluateLayerSeams, type HeadRegions, type SeamLayer } from '../model/regions'
 import { defaultFoamLayout, foamLayoutEdited } from '../model/design'
 import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
-import { activeSeamLayer, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
+import { activeSeamLayer, dartStarts, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
 import { furCheckKey, furCheckShowsCuts } from '../hooks/useFurCheck'
 import { describePick, type PickTarget } from '../model/picking'
@@ -36,6 +36,9 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   const layer = useStore(activeSeamLayer)
   const foam = layer === 'foam'
   const layout = useMemo(() => evaluateLayerSeams(model, design, layer), [model, design, layer])
+  // The foam's darts as they lie now: a dart whose seam goes keeps its place.
+  const darts = useMemo(() => (foam ? evaluateFoamDarts(model, design, layout) : []), [foam, model, design, layout])
+  const detachDarts = useStore((s) => s.detachDarts)
   const selected = editor.selected ? layout.byId.get(editor.selected) : null
   const custom = selected ? layerLayout(design, layer).seams.find((s) => s.id === selected.id) : null
   const dangling = (foam ? regions?.foamDangling : regions?.danglingSeams) ?? []
@@ -155,6 +158,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
                 onChange={(on) => {
                   checkpoint()
                   editBuiltinSeam(selected.id, (e) => ({ ...e, hidden: !on }))
+                  if (!on) detachDarts(dartStarts(darts, selected.id))
                 }}
               />
               <button type="button" className="btn" disabled={!selected.edited} onClick={() => resetBuiltinSeam(selected.id)}>
@@ -177,7 +181,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
                 {!custom.closed && (custom.start ? '' : ' · start is loose')}
                 {!custom.closed && (custom.end ? '' : ' · end is loose')}
               </p>
-              <button type="button" className="btn" onClick={() => removeSeamById(custom.id, layout)}>
+              <button type="button" className="btn" onClick={() => removeSeamById(custom.id, layout, darts)}>
                 Delete seam
               </button>
             </>
@@ -208,7 +212,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
                     type="button"
                     className="icon-btn"
                     title={s.kind === 'custom' ? 'Delete' : 'Remove'}
-                    onClick={() => removeSeamById(s.id, layout)}
+                    onClick={() => removeSeamById(s.id, layout, darts)}
                   >
                     ✕
                   </button>
@@ -224,7 +228,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
             type="button"
             className="btn wide"
             disabled={foamMatchesFur}
-            onClick={copyFurSeamsToFoam}
+            onClick={() => copyFurSeamsToFoam(dartStarts(darts))}
             title={foamMatchesFur ? 'The foam seams already match the fur seams' : 'The foam gets the fur’s seams (not its colours or marking edges)'}
           >
             Copy fur seams to foam

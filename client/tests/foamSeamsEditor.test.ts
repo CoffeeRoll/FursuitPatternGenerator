@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { activeSeamLayer, designKey, printedFoamTab, storedCheck, useStore, viewTool } from '../src/state/store'
 import { furCheckKey } from '../src/hooks/useFurCheck'
-import { defaultDesign, emptySeamEdit, sanitizeDesign, type FurSeam } from '../src/model/design'
+import { defaultDesign, emptySeamEdit, sanitizeDesign, type FoamDart, type FurSeam } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
-import { buildRegions } from '../src/model/regions'
+import { buildRegions, evaluateFoamDarts, evaluateLayerSeams } from '../src/model/regions'
 import { foamPieceShades, shadeLightness } from '../src/render/paintTexture'
-import { seamKeyRows } from '../src/state/seamActions'
+import { dartStarts, removeSeamById, seamKeyRows } from '../src/state/seamActions'
 import type { EvalSeam } from '../src/model/furSeams'
 
 // Seams › Foam seams edits the foam base's own seams; Fur seams and everything else the fur's.
@@ -232,5 +232,97 @@ describe('the seam checks and caches of the two layers', () => {
       const k = keys(x as typeof d)
       expect([k.pattern !== base.pattern, k.fur !== base.fur, k.foam === base.foam]).toEqual([true, true, true])
     }
+  })
+})
+
+describe('foam darts in the store', () => {
+  const dart = (id: string, start: FoamDart['start'], points: [number, number][] = [[0.3, 0.4], [0.35, 0.5]]): FoamDart => ({
+    id,
+    points,
+    mirror: true,
+    start,
+  })
+  const darts = () => useStore.getState().design.foamLayout?.darts ?? []
+  const evaluated = () => {
+    const d = useStore.getState().design
+    const model = designHead(d)
+    const layout = evaluateLayerSeams(model, d, 'foam')
+    return { layout, darts: evaluateFoamDarts(model, d, layout) }
+  }
+
+  it('adds, moves and removes a dart in one undo step each, on the foam only; Reset foam seams removes the darts', () => {
+    const st = useStore.getState
+    st().setCategory('seams', 'foam')
+    const fur = st().design.furLayout
+    st().addDart(dart('d1', null))
+    expect(darts()).toEqual([dart('d1', null)])
+    expect(st().design.furLayout).toEqual(fur)
+    st().checkpoint()
+    st().updateDart('d1', (t) => ({ ...t, points: [t.points[0], [0.4, 0.55]] }))
+    expect(darts()[0].points[1]).toEqual([0.4, 0.55])
+    st().undo()
+    expect(darts()[0].points[1]).toEqual([0.35, 0.5])
+    st().setSeamEditor({ selected: 'd1' })
+    st().removeDart('d1')
+    // a layout that only had the dart is the built-in one again
+    expect('foamLayout' in st().design).toBe(false)
+    expect(st().seamEditor.selected).toBe(null)
+    st().undo()
+    expect(darts()).toHaveLength(1)
+    st().resetFoamLayout()
+    expect('foamLayout' in st().design).toBe(false)
+    st().undo()
+    expect(darts()).toHaveLength(1)
+  })
+
+  it('a dart whose seam is removed or hidden lets go of it and keeps its place, in the same undo step', () => {
+    const st = useStore.getState
+    st().setCategory('seams', 'foam')
+    st().addSeam(seam('u1'))
+    st().addDart(dart('onDrawn', { seam: 'u1', t: 0.5 }))
+    st().addDart(dart('onBuiltin', { seam: 'side', t: 0.6 }))
+    st().addDart(dart('loose', null))
+    const before = st().design
+    let ev = evaluated()
+    const at = dartStarts(ev.darts)
+    removeSeamById('u1', ev.layout, ev.darts)
+    const [a, b, c] = darts()
+    expect(a.start).toBe(null)
+    expect(a.points[0]).toEqual(at.onDrawn)
+    expect(a.points[0]).not.toEqual([0.3, 0.4])
+    expect(b).toEqual(before.foamLayout!.darts[1])
+    expect(c).toEqual(before.foamLayout!.darts[2])
+    // the detached dart lies where it lay: it is still cut from the same place
+    expect(evaluated().darts[0].pts[0]).toEqual(at.onDrawn)
+    st().undo()
+    expect(st().design).toEqual(before)
+
+    ev = evaluated()
+    removeSeamById('side', ev.layout, ev.darts)
+    expect(st().design.foamLayout!.edits.side.hidden).toBe(true)
+    expect(darts()[1].start).toBe(null)
+    expect(darts()[1].points[0]).toEqual(at.onBuiltin)
+    expect(darts()[0].start).toEqual({ seam: 'u1', t: 0.5 })
+    st().undo()
+    expect(st().design).toEqual(before)
+  })
+
+  it('Copy fur seams to foam keeps the darts, letting go of the seams it removes or hides', () => {
+    const st = useStore.getState
+    st().setCategory('seams', 'foam')
+    st().addSeam(seam('u1'))
+    st().addDart(dart('onDrawn', { seam: 'u1', t: 0.5 }))
+    st().addDart(dart('onBuiltin', { seam: 'side', t: 0.6 }))
+    st().addDart(dart('onEyeLine', { seam: 'eyeLine', t: 0.4 }))
+    st().setCategory('seams', 'layout')
+    st().editBuiltinSeam('side', (e) => ({ ...e, hidden: true }))
+    st().setCategory('seams', 'foam')
+    const at = dartStarts(evaluated().darts)
+    st().copyFurSeamsToFoam(at)
+    const [a, b, c] = darts()
+    expect([a.start, a.points[0]]).toEqual([null, at.onDrawn])
+    expect([b.start, b.points[0]]).toEqual([null, at.onBuiltin])
+    expect(c.start).toEqual({ seam: 'eyeLine', t: 0.4 })
+    expect(st().design.foamLayout!.seams).toEqual([])
   })
 })
