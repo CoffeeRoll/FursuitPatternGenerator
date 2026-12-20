@@ -425,17 +425,19 @@ function pushOutOfEar(q: Vec3, e: EarObstacle, margin: number): Vec3 {
   const z = dot(d, e.ez) - e.zc
   const hw = Math.max(4, e.ear.halfWidth(clamp(y / e.ear.H, 0, 1))) + margin
   const ht = e.ht + margin
-  const r = Math.hypot(x / hw, z / ht)
-  if (r >= 1) return q
-  if (r < 1e-6) return add(q, scale(e.ez, ht - z))
-  const k = 1 / r - 1
-  return add(q, add(scale(e.ex, x * k), scale(e.ez, z * k)))
+  if (Math.hypot(x / hw, z / ht) >= 1) return q
+  // leave by the shorter way: past the front or back face, or past the side edge (never across the ear)
+  const dz = ht * Math.sqrt(Math.max(0, 1 - (x / hw) ** 2)) - Math.abs(z)
+  const dx = hw * Math.sqrt(Math.max(0, 1 - (z / ht) ** 2)) - Math.abs(x)
+  return dz <= dx ? add(q, scale(e.ez, (z >= 0 ? 1 : -1) * (dz + 1e-6))) : add(q, scale(e.ex, (x >= 0 ? 1 : -1) * (dx + 1e-6)))
 }
 
 // ---------------------------------------------------------------------------- the spine
 
 /** Spine segments per lock. */
 export const SPINE_STEPS = 12
+/** Most a spine turns in one step when pushed out of the head or an ear (radians). */
+const MAX_TURN = (50 * Math.PI) / 180
 
 /** A lock placed on the head: its spine with a frame along it, and its root line. */
 export interface LockShape {
@@ -563,7 +565,14 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     const ramp = Math.min(1, (i + 1) / 3)
     const clr = ramp * (thicks[i + 1] / 2 + furGap)
     q = keepClear(q, clr, thicks[i + 1] / 2 + 2)
-    const tn = normalize(sub(q, p), t)
+    // a push never turns the spine by more than MAX_TURN in one step (it bends round an obstacle, it does not reverse)
+    let tn = normalize(sub(q, p), t)
+    const turn = Math.acos(clamp(dot(t, tn), -1, 1))
+    if (turn > MAX_TURN) {
+      const k = cross(t, tn)
+      const ks = Math.hypot(k[0], k[1], k[2])
+      tn = rotateAround(t, ks > 1e-9 ? scale(k, 1 / ks) : b, MAX_TURN)
+    }
     ;[t, b, m] = alignFrame([t, b, m], t, tn)
     t = tn
     p = keepClear(add(p, scale(t, seg)), clr, thicks[i + 1] / 2 + 2)

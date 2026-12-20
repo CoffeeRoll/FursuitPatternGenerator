@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import { HeadModel } from '../src/model/headModel'
+import { earParamsFor } from '../src/model/design'
+import { LOCK_PRESETS, earObstacles, hairLocksPreset, scalpLayout, solveHairLocks, type LockShape } from '../src/model/hairLocks'
+import { LOCK_RING, buildLockMesh, buildLockMeshes, lockShellPile } from '../src/render/lockGeometry'
+import type { MeshArrays } from '../src/render/headGeometry'
+import { loadStyledPresets } from './presetLoader'
+
+const fox = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
+const model = new HeadModel(fox.params)
+const opts = { ears: earObstacles(model, earParamsFor(fox, 'left'), earParamsFor(fox, 'right')), furPile: fox.fur.pile }
+const shapes = (preset: (typeof LOCK_PRESETS)[number], messiness = 0.5) =>
+  solveHairLocks(model, { ...hairLocksPreset(preset, 3, scalpLayout(model)), messiness }, opts)
+
+const v = (a: ArrayLike<number>, i: number): [number, number, number] => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]
+
+/** Share of triangles whose winding agrees with their vertices' normals. */
+function outwardShare(m: MeshArrays) {
+  let ok = 0
+  const T = m.indices.length / 3
+  for (let t = 0; t < T; t++) {
+    const [a, b, c] = [m.indices[t * 3], m.indices[t * 3 + 1], m.indices[t * 3 + 2]].map((i) => v(m.positions, i))
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+    const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+    const fn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]
+    const n = v(m.normals, m.indices[t * 3])
+    if (Math.hypot(fn[0], fn[1], fn[2]) < 1e-9 || fn[0] * n[0] + fn[1] * n[1] + fn[2] * n[2] > 0) ok++
+  }
+  return ok / T
+}
+
+describe('lock tubes', () => {
+  it('loft every preset into finite tubes that face outward, with the fur flowing along the spine', () => {
+    for (const preset of LOCK_PRESETS)
+      for (const s of shapes(preset)) {
+        const m = buildLockMesh(s)
+        expect(m.positions.every(Number.isFinite), `${preset} ${s.id}`).toBe(true)
+        expect(m.normals.every(Number.isFinite), `${preset} ${s.id}`).toBe(true)
+        expect(outwardShare(m), `${preset} ${s.id}`).toBeGreaterThan(0.99)
+        // flow at the root ring is the spine's first tangent
+        const f = v(m.flow!, 0)
+        const t = s.tangents[0]
+        expect(f[0] * t[0] + f[1] * t[1] + f[2] * t[2]).toBeGreaterThan(0.99)
+      }
+  })
+
+  it('follows the spine: the root ring sits on the root, the tube stays near the spine', () => {
+    const s = shapes('messy')[0]
+    const m = buildLockMesh(s)
+    let cx = 0, cy = 0, cz = 0
+    for (let j = 0; j < LOCK_RING; j++) {
+      const p = v(m.positions, j)
+      cx += p[0] / LOCK_RING
+      cy += p[1] / LOCK_RING
+      cz += p[2] / LOCK_RING
+    }
+    expect(Math.hypot(cx - s.points[0][0], cy - s.points[0][1], cz - s.points[0][2])).toBeLessThan(0.01)
+    const reach = Math.max(...s.widths) / 2 + 1
+    for (let i = 0; i < m.positions.length / 3; i++) {
+      const p = v(m.positions, i)
+      const d = Math.min(...s.points.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))
+      expect(d).toBeLessThan(reach + s.pose.length / 12)
+    }
+  })
+
+  it('a forked tip has two prongs; a pointed tip has no end cap; mirror images get their own tubes', () => {
+    const base = shapes('messy')[0]
+    const pointed = buildLockMesh({ ...base, lock: { ...base.lock, tip: 'point' } })
+    const forked = buildLockMesh({ ...base, lock: { ...base.lock, tip: 'fork' } })
+    expect(forked.positions.length).toBeGreaterThan(pointed.positions.length * 1.5)
+    const all = shapes('spiky')
+    const meshes = buildLockMeshes(all)
+    expect(meshes.map((m) => [m.id, m.mirrored])).toEqual(all.map((s: LockShape) => [s.id, s.mirrored]))
+    expect(buildLockMeshes(LOCK_PRESETS.flatMap((p) => shapes(p))).some((m) => m.mirrored)).toBe(LOCK_PRESETS.some((p) => hairLocksPreset(p).locks.some((l) => l.mirror)))
+  })
+
+  it('draws a short shell pile that still follows the hair pile', () => {
+    expect(lockShellPile(10)).toBe(4)
+    expect(lockShellPile(100)).toBeCloseTo(8)
+    expect(lockShellPile(150)).toBe(12)
+  })
+})
