@@ -1310,7 +1310,8 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       row(s0, reach(s0, M.w, 0.9), M.w).forEach((w) => add(0, s0, w, M, { ...spike, ...stand(s0, 50, w * 0.6), curl: -0.1 }))
       const s1 = back * 0.52
       const m1 = spikeFit(s1, M, [M, S, XS])
-      if (m1) row(s1, reach(s1, m1.w, 0.95), m1.w).forEach((w) => add(1, s1, w, m1, { ...spike, direction: Math.atan2(w, s1 - c + 20) / DEG, lift: 0.55 }))
+      // (lifted 0.7: at 0.55 messiness could curl one down over the back of the head like a horn)
+      if (m1) row(s1, reach(s1, m1.w, 0.95), m1.w).forEach((w) => add(1, s1, w, m1, { ...spike, direction: Math.atan2(w, s1 - c + 20) / DEG, lift: 0.7 }))
       const s2 = spikeFit(c - 10, S, [S, XS])
       if (s2) add(2, c - 10, 0, s2, { ...spike, direction: 0, lift: 0.95 })
       const s3 = back * 0.15
