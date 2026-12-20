@@ -4,7 +4,7 @@ import { RenderPanel } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
 import { Editor } from './components/Editor'
 import { Icon, type IconName } from './components/Icons'
-import { CHECK_TINT, stretchTintShown } from './state/seamActions'
+import { activeSeamLayer, CHECK_TINT, stretchTintShown } from './state/seamActions'
 import { SeamLegend } from './components/SeamLegend'
 import { furCheckKey, useFurCheck } from './hooks/useFurCheck'
 import type { PieceTint } from './render/paintTexture'
@@ -447,14 +447,16 @@ function DesignPage() {
   const printed = design.features.baseType === 'printed'
   // The seam and paint tools work on the flat fur colours; the Seams tab shows them too.
   const seamMode = tool !== 'orbit' || category === 'seams'
-  const paintMode = view.mode === 'fur' || seamMode ? 'fur' : printed ? 'printed' : 'foam'
+  // Seams › Foam seams (and Check of the foam pieces) shows the foam base in foam shades, never the fur colours.
+  const seamLayer = useStore(activeSeamLayer)
+  const paintMode = seamMode ? (seamLayer === 'foam' ? 'foam' : 'fur') : view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
   const furry = !seamMode && view.mode === 'fur' && (view.fluffy || view.realistic)
   useFurCheck(seamMode)
   const furCheck = useStore((s) => s.furCheck.result)
   const tintShown = useStore(stretchTintShown)
   const tint = useMemo<PieceTint | null>(() => {
     // only in the Seams tab, with its legend, whatever the tool
-    if (!tintShown || !furCheck) return null
+    if (!tintShown || !furCheck || furCheck.layer !== seamLayer) return null
     const m: PieceTint = new Map()
     for (const p of furCheck.pieces) {
       const c = CHECK_TINT[p.status]
@@ -463,7 +465,7 @@ function DesignPage() {
       if (p.pair) m.set(p.key.replace('-L', '-R'), c)
     }
     return m
-  }, [tintShown, furCheck])
+  }, [tintShown, furCheck, seamLayer])
   // The base in the design's colours (no fur): a quick look at the finished colours on the base's panels.
   const baseColors = !seamMode && view.mode === 'base' && view.baseColors
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
@@ -489,7 +491,7 @@ function DesignPage() {
           eyeTextureR={eyeTextureR}
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
-          seamEditor={seamMode ? { regions, check: furCheck } : null}
+          seamEditor={seamMode ? { regions, check: furCheck, layer: seamLayer } : null}
           wearerSamples={fit?.samples ?? null}
           vision={fit?.vision ?? null}
           regions={regions}

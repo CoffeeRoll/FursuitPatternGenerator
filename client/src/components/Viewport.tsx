@@ -28,6 +28,7 @@ import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
+import type { SeamLayer } from '../model/regions'
 import { PickOutline, PiecePicker } from './PiecePicker'
 import type { PickTarget } from '../model/picking'
 import { Mannequin } from './Mannequin'
@@ -544,7 +545,8 @@ export default function Viewport({
   mouthScene: MouthScene | null
   baseColor: string
   /** Fur seam editing: the flat fur colours with the seams drawn on top. */
-  seamEditor?: { regions: HeadRegions | null; check: FurCheck | null } | null
+  /** In the Seams tab: the layer shown (the fur's pieces in colours, or the foam base's in foam shades). */
+  seamEditor?: { regions: HeadRegions | null; check: FurCheck | null; layer: SeamLayer } | null
   /** Fit check gap samples, to colour the wearer mannequin. */
   wearerSamples?: Float32Array | null
   /** Sight lines from the wearer's eyes, shown with the mannequin. */
@@ -553,7 +555,11 @@ export default function Viewport({
   regions?: HeadRegions | null
 }) {
   const storeView = useStore((s) => s.view)
-  const view = seamEditor ? { ...storeView, mode: 'fur' as const, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false } : storeView
+  // The foam layer shows the bare foam base: the ears faint, and no fur neck, hair or cheek fluff.
+  const foamLayer = seamEditor?.layer === 'foam'
+  const view = seamEditor
+    ? { ...storeView, mode: foamLayer ? ('base' as const) : ('fur' as const), baseColors: false, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false }
+    : storeView
   // Looking out as the wearer: the head is solid and the eyes are see-through, like mesh.
   const pov = useStore((s) => s.camera.view) === 'eyes' && !seamEditor
   const ghost = view.showWearer && !pov
@@ -701,6 +707,8 @@ export default function Viewport({
               furPile={earFur(e.pile)}
               strands={realistic}
               lift={e.lift}
+              ghost={foamLayer}
+              ghostOpacity={foamLayer ? SEAMS_FAINT : undefined}
               pick={{ kind: 'ear', part: e.role, side: 'left' }}
             />
           ),
@@ -716,6 +724,8 @@ export default function Viewport({
               furPile={earFur(e.pile)}
               strands={realistic}
               lift={e.lift}
+              ghost={foamLayer}
+              ghostOpacity={foamLayer ? SEAMS_FAINT : undefined}
               pick={{ kind: 'ear', part: e.role, side: 'right' }}
             />
           ),
@@ -783,8 +793,8 @@ export default function Viewport({
           <SkirtSeams surface={skirt.surface} skirt={design.skirt} sewn={editingSeams} />
         )}
         {/* In the Seams tab: the outline of each ear zone, and the hair's and cheek fluff's sew lines, drawn as colour seams. */}
-        {editingSeams && <PartOutlines meshes={earMeshes} />}
-        {editingSeams && sewnOn.length > 0 && <PartOutlines meshes={sewnOn} />}
+        {editingSeams && !foamLayer && <PartOutlines meshes={earMeshes} />}
+        {editingSeams && !foamLayer && sewnOn.length > 0 && <PartOutlines meshes={sewnOn} />}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {ghost && vision && <SightLines vision={vision} />}
         {picking && <PiecePicker regions={regions ?? null} />}

@@ -3,6 +3,8 @@ import type { PieceCheck } from '../pattern/buildPattern'
 import type { PickTarget } from '../model/picking'
 import { useStore } from './store'
 
+export { activeSeamLayer, layerLayout } from './store'
+
 /** Remove a drawn seam (seams ending on it keep their place) or hide a built-in one. */
 export function removeSeamById(id: string, layout: SeamLayout) {
   const st = useStore.getState()
@@ -35,6 +37,9 @@ export const SEAM_COLORS = {
   colour: '#2b2622',
   colourEdge: '#f6f1e7',
 }
+
+/** The foam layer draws its seams in browns (never the fur's blue), so the two layers are told apart at a glance. */
+export const FOAM_SEAM_COLORS = { ...SEAM_COLORS, builtin: '#7a4a21', custom: '#c26a1e', draft: '#c26a1e' }
 
 /** The stretch tint shows in the Seams tab only: always in Check, in Fur seams when "Show stretch" is on. */
 export function stretchTintShown(st: { category: string; subTab: { seams?: string }; seamEditor: { showCheck: boolean } }): boolean {

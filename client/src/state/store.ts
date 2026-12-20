@@ -19,9 +19,13 @@ import {
   createMarking,
   defaultDesign,
   defaultFurLayout,
+  defaultFoamLayout,
   emptySeamEdit,
   sanitizeDesign,
+  storedFoamLayout,
+  type FoamLayout,
 } from '../model/design'
+import type { SeamLayer } from '../model/regions'
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
@@ -67,6 +71,51 @@ export interface SeamEditorState {
   erase: boolean
   /** Tint the pieces by the seam check. */
   showCheck: boolean
+  /** The layer Seams › Check shows: the one shown last (Fur seams or Foam seams), or the one picked there. */
+  checkLayer: SeamLayer
+}
+
+/**
+ * The seam layer the Seams tab shows and edits: Fur seams the fur's, Foam seams the foam base's, and
+ * Check the one shown last. Everywhere else (and on a printed base, which has no foam seams) the fur's.
+ */
+export function activeSeamLayer(st: {
+  category: string
+  subTab: { seams?: string }
+  seamEditor: { checkLayer: SeamLayer }
+  design: { features: { baseType: string } }
+}): SeamLayer {
+  if (st.category !== 'seams' || st.design.features.baseType !== 'foam') return 'fur'
+  const sub = st.subTab.seams ?? 'layout'
+  return sub === 'foam' ? 'foam' : sub === 'check' ? st.seamEditor.checkLayer : 'fur'
+}
+
+/** The built-in seam edits and drawn seams of one layer of a design (the foam's built-in ones when it has none). */
+export function layerLayout(design: Design, layer: SeamLayer): { edits: Record<string, SeamEdit>; seams: FurSeam[] } {
+  return layer === 'foam' ? (design.foamLayout ?? defaultFoamLayout()) : design.furLayout
+}
+
+/**
+ * The design with one layer's built-in seam edits and drawn seams changed. The foam layout is stored only
+ * while it differs from the built-in seams, so undoing every foam edit gives back the design as it was.
+ */
+export function withLayerLayout(
+  d: Design,
+  layer: SeamLayer,
+  fn: (l: { edits: Record<string, SeamEdit>; seams: FurSeam[] }) => { edits: Record<string, SeamEdit>; seams: FurSeam[] },
+): Design {
+  if (layer === 'fur') return { ...d, furLayout: { ...d.furLayout, ...fn(d.furLayout) } }
+  const cur = d.foamLayout ?? defaultFoamLayout()
+  const next = fn(cur)
+  return withFoamLayout(d, { ...cur, edits: next.edits, seams: next.seams })
+}
+
+/** The design with this foam layout (the key left out when it is the built-in one). */
+export function withFoamLayout(d: Design, layout: FoamLayout | undefined): Design {
+  const out: Design = { ...d }
+  delete out.foamLayout
+  const foamLayout = storedFoamLayout(layout)
+  return foamLayout ? { ...out, foamLayout } : out
 }
 /** 'base' shows the foam or printed base, whichever the design uses. */
 export type ViewMode = 'fur' | 'base'
@@ -237,6 +286,10 @@ interface State {
   /** Change a fill (callers checkpoint first). */
   updateFill: (id: string, patch: Partial<FurFill>) => void
   resetFurLayout: () => void
+  /** Back to the built-in foam seams (the design then builds its foam exactly as before the foam layout). */
+  resetFoamLayout: () => void
+  /** The foam seams become the fur's (built-in edits and drawn seams; not fills or marking edges): one undo step. */
+  copyFurSeamsToFoam: () => void
 }
 
 function persist(design: Design) {
@@ -287,7 +340,7 @@ export const useStore = create<State>((set, get) => {
     print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true, jawHinge: 'bolt', smoothing: 'smooth' },
     printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
-    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false },
+    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false, checkLayer: 'fur' },
     furCheck: { result: null, key: null, busy: false, cutsPending: false, hadCuts: false },
     pick: null,
 
@@ -394,8 +447,16 @@ export const useStore = create<State>((set, get) => {
       const st = get()
       const subTab = sub ? { ...st.subTab, [category]: sub } : st.subTab
       // The seams category edits seams: hand it the move tool if no other tool is on.
-      const tool = category === 'seams' && st.tool === 'orbit' ? 'move' : category !== 'seams' && st.category === 'seams' && st.tool === 'move' ? 'orbit' : st.tool
-      set({ category, subTab, tool, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool] } })
+      let tool: ViewTool = category === 'seams' && st.tool === 'orbit' ? 'move' : category !== 'seams' && st.category === 'seams' && st.tool === 'move' ? 'orbit' : st.tool
+      // Fur seams and Foam seams each set the layer Check shows; a seam selected on the other layer is let go.
+      const seamSub = category === 'seams' ? subTab.seams : undefined
+      const checkLayer: SeamLayer = seamSub === 'foam' ? 'foam' : seamSub === 'layout' ? 'fur' : st.seamEditor.checkLayer
+      const before = activeSeamLayer(st)
+      const after = activeSeamLayer({ ...st, category, subTab, seamEditor: { ...st.seamEditor, checkLayer } })
+      // Foam has no colours: Paint gives way to Move seam there.
+      if (after === 'foam' && tool === 'paint') tool = 'move'
+      const selected = before === after ? st.seamEditor.selected : null
+      set({ category, subTab, tool, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], checkLayer, selected } })
     },
     setTool: (tool) => {
       const st = get()
@@ -416,31 +477,31 @@ export const useStore = create<State>((set, get) => {
     setSeamEditor: (e) => set({ seamEditor: { ...get().seamEditor, ...e } }),
     setFurCheck: (c) => set({ furCheck: { ...get().furCheck, ...c } }),
     editBuiltinSeam: (id, fn) =>
-      edit((d) => {
-        const cur = d.furLayout.edits[id] ?? emptySeamEdit()
-        return { ...d, furLayout: { ...d.furLayout, edits: { ...d.furLayout.edits, [id]: fn(structuredClone(cur)) } } }
-      }),
+      edit((d) =>
+        withLayerLayout(d, activeSeamLayer(get()), (l) => ({ ...l, edits: { ...l.edits, [id]: fn(structuredClone(l.edits[id] ?? emptySeamEdit())) } })),
+      ),
     resetBuiltinSeam: (id) => {
       get().checkpoint()
-      edit((d) => {
-        const edits = { ...d.furLayout.edits }
-        delete edits[id]
-        return { ...d, furLayout: { ...d.furLayout, edits } }
-      })
+      edit((d) =>
+        withLayerLayout(d, activeSeamLayer(get()), (l) => {
+          const edits = { ...l.edits }
+          delete edits[id]
+          return { ...l, edits }
+        }),
+      )
     },
     addSeam: (seam) => {
       get().checkpoint()
-      edit((d) => ({ ...d, furLayout: { ...d.furLayout, seams: [...d.furLayout.seams, seam] } }))
+      edit((d) => withLayerLayout(d, activeSeamLayer(get()), (l) => ({ ...l, seams: [...l.seams, seam] })))
     },
     updateSeam: (id, fn) =>
-      edit((d) => ({ ...d, furLayout: { ...d.furLayout, seams: d.furLayout.seams.map((s) => (s.id === id ? fn(structuredClone(s)) : s)) } })),
+      edit((d) => withLayerLayout(d, activeSeamLayer(get()), (l) => ({ ...l, seams: l.seams.map((s) => (s.id === id ? fn(structuredClone(s)) : s)) }))),
     removeSeam: (id, detach) => {
       get().checkpoint()
-      edit((d) => ({
-        ...d,
-        furLayout: {
-          ...d.furLayout,
-          seams: d.furLayout.seams
+      edit((d) =>
+        withLayerLayout(d, activeSeamLayer(get()), (l) => ({
+          ...l,
+          seams: l.seams
             .filter((s) => s.id !== id)
             .map((s) => {
               const dt = detach[s.id]
@@ -457,8 +518,8 @@ export const useStore = create<State>((set, get) => {
               }
               return out
             }),
-        },
-      }))
+        })),
+      )
       if (get().seamEditor.selected === id) get().setSeamEditor({ selected: null })
     },
     addFill: (fill, replace) => {
@@ -475,6 +536,24 @@ export const useStore = create<State>((set, get) => {
     resetFurLayout: () => {
       get().checkpoint()
       edit((d) => ({ ...d, furLayout: defaultFurLayout() }))
+      get().setSeamEditor({ selected: null })
+    },
+    resetFoamLayout: () => {
+      get().checkpoint()
+      edit((d) => withFoamLayout(d, undefined))
+      get().setSeamEditor({ selected: null })
+    },
+    copyFurSeamsToFoam: () => {
+      get().checkpoint()
+      edit((d) => {
+        const fur = structuredClone({ edits: d.furLayout.edits, seams: d.furLayout.seams })
+        const old = d.foamLayout ?? defaultFoamLayout()
+        // Darts stay; one that started on a drawn foam seam the copy drops keeps its place, loose.
+        const kept = new Set(fur.seams.map((s) => s.id))
+        const gone = new Set(old.seams.map((s) => s.id).filter((id) => !kept.has(id)))
+        const darts = old.darts.map((t) => (t.start && gone.has(t.start.seam) ? { ...t, start: null } : t))
+        return withFoamLayout(d, { edits: fur.edits, seams: fur.seams, darts })
+      })
       get().setSeamEditor({ selected: null })
     },
   }

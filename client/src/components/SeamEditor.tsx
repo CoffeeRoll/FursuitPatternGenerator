@@ -4,7 +4,7 @@ import { Line } from '@react-three/drei'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { HeadModel } from '../model/headModel'
-import { evaluateFurSeams, type HeadRegions } from '../model/regions'
+import { evaluateLayerSeams, type HeadRegions } from '../model/regions'
 import { pointInPoly } from '../model/paramPath'
 import {
   BOUNDARY_SEAMS,
@@ -16,12 +16,12 @@ import {
   type SeamLayout,
   type UV,
 } from '../model/furSeams'
-import { newSeamId, type Design, type FurSeam, type SeamEnd } from '../model/design'
+import { newSeamId, type FurSeam, type SeamEnd } from '../model/design'
 import { useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { blocksSeamTools, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
+import { activeSeamLayer, blocksSeamTools, FOAM_SEAM_COLORS, layerLayout, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 
@@ -79,13 +79,13 @@ function splitAtOpenings(line: UV[], regions: HeadRegions | null): UV[][] {
 }
 
 /** Does drawn seam `id` (transitively) end on seam `target`? */
-function dependsOn(design: Design, id: string, target: string, seen = new Set<string>()): boolean {
+function dependsOn(seams: FurSeam[], id: string, target: string, seen = new Set<string>()): boolean {
   if (id === target) return true
   if (seen.has(id)) return false
   seen.add(id)
-  const s = design.furLayout.seams.find((x) => x.id === id)
+  const s = seams.find((x) => x.id === id)
   if (!s) return false
-  return [s.start?.seam, s.end?.seam].some((t) => !!t && dependsOn(design, t, target, seen))
+  return [s.start?.seam, s.end?.seam].some((t) => !!t && dependsOn(seams, t, target, seen))
 }
 
 /**
@@ -95,8 +95,12 @@ function dependsOn(design: Design, id: string, target: string, seen = new Set<st
 export function SeamEditor({ model, regions, check }: { model: HeadModel; regions: HeadRegions | null; check: FurCheck | null }) {
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
-  const layout = useMemo<SeamLayout>(() => evaluateFurSeams(model, design), [model, design])
-  const dangling = useMemo(() => new Set(regions?.danglingSeams ?? []), [regions])
+  // The layer edited: the fur's seams, or the foam base's in Seams › Foam seams (drawn in browns).
+  const layer = useStore(activeSeamLayer)
+  const foam = layer === 'foam'
+  const LC = foam ? FOAM_SEAM_COLORS : SEAM_COLORS
+  const layout = useMemo<SeamLayout>(() => evaluateLayerSeams(model, design, layer), [model, design, layer])
+  const dangling = useMemo(() => new Set((foam ? regions?.foamDangling : regions?.danglingSeams) ?? []), [regions, foam])
   const { gl, camera, scene } = useThree()
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
 
@@ -132,7 +136,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
   // They can be selected (for their card) but not moved.
   const colour3D = useMemo(() => {
     const out: { seam: ColourSeam; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
-    if (!regions) return out
+    // Colour seams are the fur's: the foam layer has none.
+    if (!regions || foam) return out
     for (const seam of colourSeamsOf(regions)) {
       const pts: Vec3[] = []
       const edge: Vec3[] = []
@@ -148,7 +153,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       out.push({ seam, pts, edge, nrm })
     }
     return out
-  }, [regions, model])
+  }, [regions, model, foam])
 
   // The cuts the pattern makes by itself across pieces that are too curved (from a check of the
   // design as it is now): dashed, selectable for their card, never moved.
@@ -178,6 +183,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
 
   // The edge of the fur round the nose: drawn like a colour seam, selectable for its card, never moved.
   const nose3D = useMemo(() => {
+    if (foam) return []
     const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
     if (!regions) return out
     noseEdges(regions).forEach((line, i) => {
@@ -195,7 +201,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       out.push({ id: `${NOSE_EDGE_PREFIX}${i}`, uv: line, pts, edge, nrm })
     })
     return out
-  }, [regions, model])
+  }, [regions, model, foam])
 
   // latest values for the DOM handlers
   const activeDraft = editor.tool === 'draw' ? draft : null
@@ -421,7 +427,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       let end: SeamEnd | null = null
       if (isEnd) {
         const rect = el.getBoundingClientRect()
-        const lines = screenLines(rect, (id) => id !== seam.id && !dependsOn(des, id, seam.id))
+        const seams = layerLayout(des, activeSeamLayer(useStore.getState())).seams
+        const lines = screenLines(rect, (id) => id !== seam.id && !dependsOn(seams, id, seam.id))
         const near = nearestLine(cursor(e, rect), lines, SNAP_PX)
         if (near) {
           const a = attachTo(near.line, near.uv, near.uv[0] < 0)
@@ -599,13 +606,13 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       const { editor: ed } = live.current
       if (ed.tool === 'draw') clickDraw(e)
       else if (ed.tool === 'fill') clickFill(e)
-      else useStore.getState().setSeamEditor({ selected: pickSeam(e) ?? pickPart(e) })
+      else useStore.getState().setSeamEditor({ selected: pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : pickPart(e)) })
     }
     const onDouble = (e: MouseEvent) => {
       const { editor: ed, layout: lay, design: des } = live.current
       if (ed.tool !== 'select' || !ed.selected) return
       const seam = lay.byId.get(ed.selected)
-      const custom = des.furLayout.seams.find((s) => s.id === ed.selected)
+      const custom = layerLayout(des, activeSeamLayer(useStore.getState())).seams.find((s) => s.id === ed.selected)
       if (!seam || !custom) return
       const h = pickHandle(e)
       const st = useStore.getState()
@@ -744,10 +751,10 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
             : dangling.has(s.id)
               ? COLORS.dangling
               : s.kind === 'custom'
-                ? COLORS.custom
+                ? LC.custom
                 : s.kind === 'fixed'
                   ? COLORS.fixed
-                  : COLORS.builtin
+                  : LC.builtin
         const width = isSel ? 4 : hoverSeam === s.id ? 3.5 : s.hidden ? 1.5 : 2.4
         return <Line key={`${s.id}-${i}`} points={l.pts} color={color} lineWidth={width} dashed={s.hidden} dashSize={4} gapSize={3} />
       })}
@@ -766,18 +773,18 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
             )
           }),
         )}
-      {draftLine && <Line points={draftLine} color={COLORS.draft} lineWidth={3} dashed dashSize={5} gapSize={3} />}
+      {draftLine && <Line points={draftLine} color={LC.draft} lineWidth={3} dashed dashSize={5} gapSize={3} />}
       {draft_ &&
         draft_.pts.map((p, i) => (
           <mesh key={`d${i}`} position={surfacePoint(model, p, 2)}>
             <sphereGeometry args={[i === 0 ? 4.2 : 3.2, 14, 10]} />
-            <meshStandardMaterial color={i === 0 && draft_.start ? '#ffffff' : COLORS.draft} />
+            <meshStandardMaterial color={i === 0 && draft_.start ? '#ffffff' : LC.draft} />
           </mesh>
         ))}
       {hover_ && (
         <mesh position={surfacePoint(model, hover_.uv, 2)}>
           <sphereGeometry args={[hover_.snap ? 4.6 : 2.6, 14, 10]} />
-          <meshStandardMaterial color={hover_.snap ? '#ffffff' : COLORS.draft} transparent opacity={0.85} />
+          <meshStandardMaterial color={hover_.snap ? '#ffffff' : LC.draft} transparent opacity={0.85} />
         </mesh>
       )}
       {hotspots.map((p, i) => (

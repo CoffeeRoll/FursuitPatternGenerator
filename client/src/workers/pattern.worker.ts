@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { buildPattern, checkFurStaged, CutCache, runCutSearch, type PatternOptions } from '../pattern/buildPattern'
+import type { SeamLayer } from '../model/regions'
 import { sanitizeDesign } from '../model/design'
 import { rasterizeFlow } from '../render/furFlow'
 
@@ -20,12 +21,12 @@ const nextTurn = () =>
     turns.port2.postMessage(null)
   })
 
-self.onmessage = (e: MessageEvent<{ id: number; design: unknown; options: PatternOptions; check?: boolean; cutsId?: number }>) => {
+self.onmessage = (e: MessageEvent<{ id: number; design: unknown; options: PatternOptions; check?: boolean; cutsId?: number; layer?: SeamLayer }>) => {
   const { id, design, options, cutsId } = e.data
   try {
     if (e.data.check) {
       const run = ++latestCheck
-      const { check, search } = checkFurStaged(sanitizeDesign(design), { autoSplit: options.autoSplit, quality: options.quality }, cutCache)
+      const { check, search } = checkFurStaged(sanitizeDesign(design), { autoSplit: options.autoSplit, quality: options.quality }, cutCache, e.data.layer ?? 'fur')
       post({ id, result: check })
       if (cutsId === undefined) return
       runCutSearch(search, nextTurn, () => run !== latestCheck).then(

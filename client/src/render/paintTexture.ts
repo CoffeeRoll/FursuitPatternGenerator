@@ -86,7 +86,7 @@ export function paintHeadTexture(
       fillGeom(ctx, r.geom, W, H)
     }
   }
-  if (opts.mode === 'fur' && opts.tint) {
+  if (opts.tint) {
     for (const r of list) {
       r.geom.forEach((poly, i) => {
         const c = opts.tint!.get(`${r.id}#${i}`)

@@ -6,7 +6,7 @@ import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
-import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
+import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side, type SeamLayer } from '../model/regions'
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
@@ -1661,6 +1661,8 @@ export interface FurCheck {
   dangling: string[]
   layoutFailed: boolean
   millis: number
+  /** The pieces checked: the fur's or the foam base's. */
+  layer: SeamLayer
 }
 
 /** The pattern settings the cut search follows: Pattern › Quality and Split pieces that stretch. */
@@ -1715,16 +1717,23 @@ export function checkMesh(surface: ParamSurface, poly: Polygon): { pm: PieceMesh
  * itself, one step per piece that may need one (each flattens a piece at the pattern's quality).
  * `cache` keeps each piece's cuts, so a piece an edit did not change is not flattened again.
  */
-export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutCache): { check: FurCheck; search: CutStep[] } {
+export function checkFurStaged(
+  design: Design,
+  split?: CutSettings,
+  cache?: CutCache,
+  layer: SeamLayer = 'fur',
+): { check: FurCheck; search: CutStep[] } {
   const t0 = performance.now()
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const hs = headSurface(model)
   const pieces: PieceCheck[] = []
-  for (const r of regions.fur) {
+  // The foam pieces are checked as they are (the pattern's own cuts across them come later).
+  const list = layer === 'foam' ? regions.foam : regions.fur
+  for (const r of list) {
     let pair = false
     if (r.side === 'R') {
-      const twin = regions.fur.find(
+      const twin = list.find(
         (o) =>
           o.side === 'L' &&
           o.panelId === r.panelId &&
@@ -1735,7 +1744,7 @@ export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutC
       )
       if (twin) continue
     } else if (r.side === 'L') {
-      pair = regions.fur.some((o) => o.side === 'R' && o.panelId === r.panelId && (o.fill?.id ?? '') === (r.fill?.id ?? '') && o.color === r.color)
+      pair = list.some((o) => o.side === 'R' && o.panelId === r.panelId && (o.fill?.id ?? '') === (r.fill?.id ?? '') && o.color === r.color)
     }
     r.geom.forEach((poly, i) => {
       const key = `${r.id}#${i}`
@@ -1753,7 +1762,11 @@ export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutC
       }
     })
   }
-  const check: FurCheck = { pieces, cuts: [], dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
+  if (layer === 'foam') {
+    const check: FurCheck = { pieces, cuts: [], dangling: regions.foamDangling, layoutFailed: regions.foamLayoutFailed, millis: performance.now() - t0, layer }
+    return { check, search: [] }
+  }
+  const check: FurCheck = { pieces, cuts: [], dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0, layer }
   return { check, search: cutSearch(regions, hs, pieces, split, cache && split ? { cache, scope: cutScope(design, split) } : undefined) }
 }
 

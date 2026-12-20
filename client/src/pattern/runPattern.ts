@@ -1,5 +1,6 @@
 import type { Design } from '../model/design'
 import type { AutoSplitCut, FurCheck, PatternOptions, PatternResult } from './buildPattern'
+import type { SeamLayer } from '../model/regions'
 import type { FlowField } from '../render/furFlow'
 import type { ScaleToFit } from '../model/scaleToFit'
 import type { AlignMode, DesignAlignment } from '../model/vision'
@@ -58,11 +59,12 @@ export function generateFurFlow(design: Design, options: PatternOptions): Promis
 export function checkFurSeams(
   design: Design,
   settings: Pick<PatternOptions, 'quality' | 'autoSplit'>,
+  layer: SeamLayer = 'fur',
 ): { pieces: Promise<FurCheck>; cuts: Promise<AutoSplitCut[] | null> } {
   const cutsId = ++seq
   const cuts = new Promise<AutoSplitCut[] | null>((resolve, reject) => pending.set(cutsId, { kind: 'pattern', resolve, reject }))
   const options: PatternOptions = { seamAllowance: 0, quality: settings.quality, autoSplit: settings.autoSplit }
-  return { pieces: send<FurCheck>('pattern', { design, options, check: true, cutsId }), cuts }
+  return { pieces: send<FurCheck>('pattern', { design, options, check: true, cutsId, layer }), cuts }
 }
 
 /** The even scale that leaves `target` mm of room around the wearer (see `scaleToFit`). */

@@ -1,0 +1,113 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { activeSeamLayer, useStore } from '../src/state/store'
+import { defaultDesign, sanitizeDesign, type FurSeam } from '../src/model/design'
+
+// Seams › Foam seams edits the foam base's own seams; Fur seams and everything else the fur's.
+
+const seam = (id: string): FurSeam => ({
+  id,
+  points: [
+    [0.2, 0.3],
+    [0.25, 0.45],
+  ],
+  closed: false,
+  mirror: true,
+  start: { seam: 'back', t: 0.4 },
+  end: null,
+})
+
+beforeEach(() => {
+  useStore.setState({ design: defaultDesign(), category: 'start', subTab: {}, past: [], future: [] } as never)
+  useStore.getState().setSeamEditor({ selected: null, checkLayer: 'fur' })
+})
+
+describe('the foam seams layer', () => {
+  it('Fur seams edits the fur, Foam seams the foam, Check the layer shown last, other tabs the fur', () => {
+    const st = useStore.getState
+    st().setCategory('seams', 'layout')
+    expect(activeSeamLayer(st())).toBe('fur')
+    st().setCategory('seams', 'foam')
+    expect(activeSeamLayer(st())).toBe('foam')
+    st().setCategory('seams', 'check')
+    expect(activeSeamLayer(st())).toBe('foam')
+    st().setSeamEditor({ checkLayer: 'fur' })
+    expect(activeSeamLayer(st())).toBe('fur')
+    st().setCategory('seams', 'foam')
+    st().setCategory('color')
+    expect(activeSeamLayer(st())).toBe('fur')
+  })
+
+  it('a printed base has no foam seams: its Seams tab edits the fur', () => {
+    const st = useStore.getState
+    useStore.setState({ design: { ...st().design, features: { ...st().design.features, baseType: 'printed' } } })
+    st().setCategory('seams', 'foam')
+    expect(activeSeamLayer(st())).toBe('fur')
+  })
+
+  it('Paint gives way to Move seam on the foam, and a seam selected on one layer is let go on the other', () => {
+    const st = useStore.getState
+    st().setCategory('seams', 'layout')
+    st().setTool('paint')
+    st().setSeamEditor({ selected: 'back' })
+    st().setCategory('seams', 'foam')
+    expect(st().tool).toBe('move')
+    expect(st().seamEditor.selected).toBeNull()
+  })
+
+  it('foam edits change only the foam layout, and undoing them gives back the design without one', () => {
+    const st = useStore.getState
+    const before = st().design
+    st().setCategory('seams', 'foam')
+    st().checkpoint()
+    st().editBuiltinSeam('back', (e) => ({ ...e, hidden: true }))
+    st().addSeam(seam('s1'))
+    st().updateSeam('s1', (s) => ({ ...s, mirror: false }))
+    const d = st().design
+    expect(d.furLayout).toEqual(before.furLayout)
+    expect(d.foamLayout?.edits.back?.hidden).toBe(true)
+    expect(d.foamLayout?.seams.map((s) => [s.id, s.mirror])).toEqual([['s1', false]])
+    // the stored design keeps the foam layout
+    expect(sanitizeDesign(JSON.parse(JSON.stringify(d))).foamLayout).toEqual(d.foamLayout)
+    st().removeSeam('s1', {})
+    st().resetBuiltinSeam('back')
+    expect('foamLayout' in st().design).toBe(false)
+    st().undo()
+    st().undo()
+    expect(st().design.foamLayout?.seams.length).toBe(1)
+  })
+
+  it('fur edits never touch the foam layout', () => {
+    const st = useStore.getState
+    st().setCategory('seams', 'foam')
+    st().addSeam(seam('f1'))
+    const foam = st().design.foamLayout
+    st().setCategory('seams', 'layout')
+    st().addSeam(seam('u1'))
+    st().editBuiltinSeam('back', (e) => ({ ...e, hidden: true }))
+    expect(st().design.foamLayout).toEqual(foam)
+    expect(st().design.furLayout.seams.map((s) => s.id)).toEqual(['u1'])
+  })
+
+  it('Copy fur seams to foam copies the seams and built-in edits, not the fills, in one undo step; Reset foam seams clears them', () => {
+    const st = useStore.getState
+    st().setCategory('seams', 'layout')
+    st().addSeam(seam('u1'))
+    st().editBuiltinSeam('back', (e) => ({ ...e, hidden: true }))
+    st().addFill({ id: 'fill1', u: 0.1, v: 0.5, color: '#ff0000', mirror: true, pile: null }, [])
+    st().setCategory('seams', 'foam')
+    const before = st().design
+    st().copyFurSeamsToFoam()
+    const foam = st().design.foamLayout!
+    expect(foam.seams).toEqual(before.furLayout.seams)
+    expect(foam.edits).toEqual(before.furLayout.edits)
+    expect('fills' in foam).toBe(false)
+    expect(st().design.furLayout).toEqual(before.furLayout)
+    // a copy, not a shared reference
+    expect(foam.seams[0]).not.toBe(before.furLayout.seams[0])
+    st().undo()
+    expect(st().design).toEqual(before)
+    st().redo()
+    st().resetFoamLayout()
+    expect('foamLayout' in st().design).toBe(false)
+  })
+})
