@@ -670,7 +670,7 @@ export default function Viewport({
   // colour or pile edit none (they only change how the locks are drawn).
   const [lockCache] = useState(newLockCache)
   const lockShapeKey = lockHair
-    ? JSON.stringify([lockHair.messiness, lockHair.seed, lockHair.length, lockHair.lift, lockHair.locks.map(({ color: _c, pile: _p, ...k }) => k)])
+    ? JSON.stringify([lockHair.messiness, lockHair.seed, lockHair.length, lockHair.lift, lockHair.pile, lockHair.locks.map(({ color: _c, ...k }) => k)])
     : ''
   const locks = useMemo(
     () => {

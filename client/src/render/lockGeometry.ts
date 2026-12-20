@@ -2,6 +2,7 @@ import type { MeshArrays } from './headGeometry'
 import type { HeadModel } from '../model/headModel'
 import {
   FORK_AT,
+  LENS_UNDER,
   SPINE_STEPS,
   lockJitter,
   lockThickness,
@@ -20,6 +21,8 @@ export const LOCK_RING = 10
 const SUB = 2
 /** The prongs of a forked tip start this far (fraction of the length) inside the lock, so the split looks closed. */
 const FORK_OVERLAP = 0.04
+/** Edge exponent of a lofted lock's lens-shaped section (1 would be an ellipse): its edges thin out softly. */
+const LENS_EDGE = 1.4
 
 /**
  * Pile of the short shell fur drawn on a lock (mm). The lock itself stands for the long fur sewn into it; the shells
@@ -47,7 +50,30 @@ interface Row {
   m: V
   a: number
   h: number
+  /** Share of the thickness 2h under the spine, and the section's edge exponent (1: an ellipse; more: a lens). */
+  u: number
+  e: number
   arc: number
+}
+
+/**
+ * A point of a row's cross-section at angle th (from the width axis toward the up axis), its outward normal and sin th:
+ * an ellipse for a stuffed spike; for a lofted lock a lens, rounder on top, flatter underneath, thinning to soft edges.
+ */
+function section(r: Row, th: number): [V, V, number] {
+  const cs = Math.cos(th)
+  const sn = Math.sin(th)
+  const a = Math.max(r.a, 0.05)
+  if (r.e === 1 && r.u === 0.5) {
+    const h = Math.max(r.h, 0.05)
+    return [add(r.c, add(scl(r.b, a * cs), scl(r.m, h * sn))), unit(add(scl(r.b, cs / Math.max(a, 0.3)), scl(r.m, sn / Math.max(h, 0.3))), r.m), sn]
+  }
+  const H = Math.max(2 * r.h * (sn >= 0 ? 1 - r.u : r.u), 0.05)
+  const s = Math.max(Math.abs(sn), 1e-3)
+  const y = H * Math.sign(sn) * Math.pow(s, r.e)
+  // the normal of the curve (a cos th, y(th)) is (dy/dth, -dx/dth)
+  const n = unit(add(scl(r.b, H * r.e * Math.pow(s, r.e - 1) * cs), scl(r.m, a * sn)), scl(r.b, cs >= 0 ? 1 : -1))
+  return [add(r.c, add(scl(r.b, a * cs), scl(r.m, y))), n, sn]
 }
 
 const add = (p: V, q: V): V => [p[0] + q[0], p[1] + q[1], p[2] + q[2]]
@@ -130,18 +156,11 @@ class Builder {
     const first = this.positions.length / 3
     // m = b x t puts the ring's turn from b to m clockwise seen along t; flip if a frame says otherwise
     const flip = dot(cross(rows[0].b, rows[0].m), rows[0].t) > 0
-    for (const r of rows) {
-      const a = Math.max(r.a, 0.05)
-      const h = Math.max(r.h, 0.05)
+    for (const r of rows)
       for (let j = 0; j < N; j++) {
-        const th = (2 * Math.PI * j) / N
-        const cs = Math.cos(th)
-        const sn = Math.sin(th)
-        const p = add(r.c, add(scl(r.b, a * cs), scl(r.m, h * sn)))
-        const n = unit(add(scl(r.b, cs / Math.max(a, 0.3)), scl(r.m, sn / Math.max(h, 0.3))), r.m)
+        const [p, n, sn] = section(r, (2 * Math.PI * j) / N)
         this.vertex(p, n, r.arc / 100, j / N, r.t, tubeShade(r.arc, sn))
       }
-    }
     for (let i = 0; i + 1 < rows.length; i++)
       for (let j = 0; j < N; j++) {
         const a = first + i * N + j
@@ -156,9 +175,8 @@ class Builder {
       const centre = this.vertex(r.c, n, r.arc / 100, 0.5, r.t, tubeShade(r.arc, 0))
       const ring: number[] = []
       for (let j = 0; j < N; j++) {
-        const th = (2 * Math.PI * j) / N
-        const p = add(r.c, add(scl(r.b, Math.max(r.a, 0.05) * Math.cos(th)), scl(r.m, Math.max(r.h, 0.05) * Math.sin(th))))
-        ring.push(this.vertex(p, n, r.arc / 100, j / N, r.t, tubeShade(r.arc, Math.sin(th))))
+        const [p, , sn] = section(r, (2 * Math.PI * j) / N)
+        ring.push(this.vertex(p, n, r.arc / 100, j / N, r.t, tubeShade(r.arc, sn)))
       }
       // facing -t: (centre, j, j+1) when the ring turns clockwise seen along t
       const back = (out < 0) !== flip
@@ -211,14 +229,16 @@ export function buildLockMesh(s: LockShape): MeshArrays {
   const B = new Builder()
   const lock = s.lock
   const L = s.pose.length
+  // a stuffed spike is round; a lofted lock a lens with a flatter underside
+  const lens = lock.build === 'stuffed' ? { u: 0.5, e: 1 } : { u: LENS_UNDER, e: LENS_EDGE }
   const row = (x: number, a: number, h: number, offset = 0): Row => {
     const f = spineAt(s, x)
-    return { c: offset ? add(f.c, scl(f.b, offset)) : f.c, t: f.t, b: f.b, m: f.m, a, h, arc: (x / SPINE_STEPS) * L }
+    return { c: offset ? add(f.c, scl(f.b, offset)) : f.c, t: f.t, b: f.b, m: f.m, a, h, ...lens, arc: (x / SPINE_STEPS) * L }
   }
   if (lock.tip !== 'fork') {
     const rows = stations(0, SPINE_STEPS).map((x) => {
       const t = x / SPINE_STEPS
-      return row(x, lockWidth(lock, t) / 2, lockThickness(lock, t) / 2)
+      return row(x, lockWidth(lock, t) / 2, lockThickness(lock, t, s.pile) / 2)
     })
     B.tube(rows, true, lockWidth(lock, 1) > 0.5)
     return B.mesh()
@@ -226,7 +246,7 @@ export function buildLockMesh(s: LockShape): MeshArrays {
   // a fork: one tube to the split, then two prongs that spread a little and come to points
   const split = FORK_AT * SPINE_STEPS
   B.tube(
-    stations(0, split).map((x) => row(x, lockWidth(lock, x / SPINE_STEPS) / 2, lockThickness(lock, x / SPINE_STEPS) / 2)),
+    stations(0, split).map((x) => row(x, lockWidth(lock, x / SPINE_STEPS) / 2, lockThickness(lock, x / SPINE_STEPS, s.pile) / 2)),
     true,
     true,
   )
@@ -238,7 +258,7 @@ export function buildLockMesh(s: LockShape): MeshArrays {
         const total = lockWidth(lock, t)
         const taper = Math.pow(1 - u, 0.7)
         const pw = (total / 2) * taper
-        return row(x, pw / 2, Math.min(pw, lockThickness(lock, t) * taper) / 2, side * (total / 4) * (1 + 0.8 * u))
+        return row(x, pw / 2, Math.min(pw, lockThickness(lock, t, s.pile) * taper) / 2, side * (total / 4) * (1 + 0.8 * u))
       }),
       false,
       false,
@@ -263,7 +283,8 @@ export interface LockCache {
 export const newLockCache = (): LockCache => ({ model: null, ears: undefined, furPile: 0, entries: new Map() })
 
 /** Every lock's shape and tube in sewing order, as `solveHairLocks` + `buildLockMeshes` give them, re-solving only the
- * locks whose shape can have changed since the last call: a colour or pile edit re-solves none, a one-lock edit that
+ * locks whose shape can have changed since the last call: a colour edit re-solves none, a pile edit the flat and
+ * two-sided locks it changes, a one-lock edit that
  * lock alone (its tube object stays the same otherwise, so the view keeps its buffers). A new head, new ears or a new
  * fur pile start afresh. */
 export function buildLocksCached(cache: LockCache, model: HeadModel, hair: HairLocks, opts: SolveOptions = {}): { shapes: LockShape[]; meshes: LockMesh[] } {
@@ -277,9 +298,9 @@ export function buildLocksCached(cache: LockCache, model: HeadModel, hair: HairL
   const meshes: LockMesh[] = []
   const order = hair.locks.map((l, i) => [l, i] as const).sort((x, y) => x[0].layer - y[0].layer || x[1] - y[1])
   for (const [lock] of order) {
-    // colour and pile only change how a lock is drawn, not its shape
+    // colour only changes how a lock is drawn; the pile sets a flat or two-sided lock's loft (not a stuffed spike's shape)
     const { color: _c, pile: _p, ...shapeOf } = lock
-    const key = JSON.stringify([shapeOf, pose])
+    const key = JSON.stringify([shapeOf, pose, lock.build === 'stuffed' ? null : (lock.pile ?? hair.pile)])
     let e = cache.entries.get(lock.id)
     if (!e || e.key !== key) {
       const ss = (lock.mirror ? [false, true] : [false]).map((m) => solveLock(model, hair, lock, m, opts))

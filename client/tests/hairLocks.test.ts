@@ -8,6 +8,7 @@ import {
   LOCK_PRESETS,
   MAX_LOCKS,
   FUR_UNDER_LOCK,
+  lockClearance,
   lockRise,
   SPINE_STEPS,
   baseOutline,
@@ -27,7 +28,7 @@ import {
   type HairLocks,
   type LockShape,
 } from '../src/model/hairLocks'
-import { dist, dot, sub, type Vec3 } from '../src/geometry/vec'
+import { add, dist, dot, scale, sub, type Vec3 } from '../src/geometry/vec'
 import { loadStyledPresets } from './presetLoader'
 
 const toony = loadStyledPresets('toony')
@@ -221,13 +222,43 @@ describe('hair locks on the head', () => {
               const where = `${name} ${preset} ${messiness} ${s.id}${s.mirrored ? "'" : ''} point ${i}`
               expect(heightOver(model, q), where).toBeGreaterThan(0.5)
               // past its root a lock lies on the head fur, not inside it
-              const rise = lockRise(s.thicks[i] / 2 + FUR_UNDER_LOCK * opts.furPile + 1)
+              const rise = lockRise(lockClearance(s.lock.build, s.thicks[i], opts.furPile))
               if ((i * s.pose.length) / SPINE_STEPS >= rise) expect(heightOver(model, q), where).toBeGreaterThan(0.9 * FUR_UNDER_LOCK * opts.furPile)
               if (i > 0) for (const e of ears) expect(insideEar(q, e), where).toBe(false)
             })
         }
     }
   }, 120_000)
+
+  it('a lying lock drapes: it lies on the head along most of its length and only its tip leaves it, on every toony head', () => {
+    // A lock that is not styled up (posed lift at most 0.2) lies on the head fur and falls with gravity: over the first 80%
+    // of its length its spine and both its edges stay within DRAPE mm of its clearance over the head. That allows for the
+    // head curving away under a wide lock's edges and for a lock hanging down close to the head where the head turns
+    // under it. Only its tip may leave the head (a curl flicks it out), by at most TIP_OUT mm. In stage 1 the back rows
+    // of Messy, Bangs and Swept ran out behind the head and hooked down in the air, up to ~40 mm off it; now the worst
+    // is about 6 mm (the edges of a wide back lock where the head curves away across it) and 8 mm at a tip.
+    const DRAPE = 10
+    const TIP_OUT = 30
+    for (const { id, design } of toony) {
+      const { model, layout, opts } = setup(design)
+      for (const preset of LOCK_PRESETS)
+        for (const messiness of [0.2, 0.8]) {
+          const hair = { ...hairLocksPreset(preset, 11, layout), messiness }
+          for (const s of solveHairLocks(model, hair, opts)) {
+            if (s.lock.build === 'stuffed' || s.pose.lift > 0.2) continue
+            for (let i = 1; i <= SPINE_STEPS; i++) {
+              const q = s.points[i]
+              const clr = lockClearance(s.lock.build, s.thicks[i], opts.furPile)
+              const half = s.widths[i] / 2
+              const limit = i <= 0.8 * SPINE_STEPS ? DRAPE : TIP_OUT
+              const where = `${id} ${preset} ${messiness} ${s.id}${s.mirrored ? "'" : ''} point ${i}`
+              expect(heightOver(model, q) - clr, `${where} spine`).toBeLessThan(limit)
+              for (const k of [-1, 1]) expect(heightOver(model, add(q, scale(s.sides[i], k * half))) - clr, `${where} edge`).toBeLessThan(limit)
+            }
+          }
+        }
+    }
+  }, 300_000)
 
   it('reaches out to about its length, and points the way it is set', () => {
     const { model, opts } = setup(fox)

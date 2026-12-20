@@ -251,8 +251,17 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
 
 // ---------------------------------------------------------------------------- shape across the lock
 
-/** Thickness of a lock's cross-section against its width, by build: flat thin, two-sided a bit thicker, stuffed round. */
+/** Thickness of a lock's cross-section against its width, by build: flat thin, two-sided a bit thicker, stuffed round.
+ * Flat and two-sided locks are thicker where the loft of their fur is (`lockThickness`). */
 export const BUILD_THICKNESS: Record<LockBuild, number> = { flat: 0.3, double: 0.42, stuffed: 0.8 }
+/** Loft of long fur lying combed in a lock, against its pile: a lock of 90 mm fur is a soft clump about 25 mm thick. */
+export const LOCK_LOFT = 0.28
+/** Most a lofted lock is thick against its width: a rounded clump, about half to two-thirds as thick as it is wide. */
+export const LOFT_MAX = 0.62
+/** Share of a lofted lock's thickness under its spine: its underside is flatter than its top, lying on the fur. */
+export const LENS_UNDER = 0.4
+/** Share of that underside pressed into the head fur under the lock, so a thick lock does not stand on a stalk. */
+const LOFT_SQUASH = 0.3
 
 /** Where a forked tip splits (fraction of the length). */
 export const FORK_AT = 0.62
@@ -280,11 +289,40 @@ export function lockWidth(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper'> & 
   }
 }
 
-/** Thickness of a lock at a fraction t of its length (mm). */
-export function lockThickness(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper' | 'build'>, t: number): number {
+/**
+ * Thickness of a lock at a fraction t of its length (mm). A flat or two-sided lock is long fur: as thick as the loft of
+ * its `pile` (two-sided a little more, fur on both faces), sewn flat at its root and lofting over the first 15% of its
+ * length, thinning toward its tip, never more than LOFT_MAX of its width. A stuffed spike keeps its build's share of its
+ * width, and so does any lock when no pile is given.
+ */
+export function lockThickness(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper' | 'build'>, t: number, pile = 0): number {
   const w = lockWidth(lock, t)
   if (w <= 0) return 0
-  return Math.min(w, Math.max(2.5, BUILD_THICKNESS[lock.build] * w))
+  const thin = Math.min(w, Math.max(2.5, BUILD_THICKNESS[lock.build] * w))
+  if (lock.build === 'stuffed' || pile <= 0) return thin
+  const u = clamp(t, 0, 1)
+  const loft = LOCK_LOFT * pile * (lock.build === 'double' ? 1.2 : 1) * (1 - 0.5 * u) * (0.5 + 0.5 * smooth01(u / 0.15))
+  return Math.max(thin, Math.min(LOFT_MAX * w, loft))
+}
+
+/** Share of a lock's thickness under its spine: a lofted lock's underside is flatter, a stuffed spike is round. */
+export const lockUnder = (build: LockBuild) => (build === 'stuffed' ? 0.5 : LENS_UNDER)
+
+/**
+ * Height of a lock's spine over the head where it lies on the head fur (mm): its underside rests on the fur, a lofted
+ * lock's pressed into it a little; and a lofted lock lies on top of the fur, so its top stays out of it even where it
+ * thins to its tip (a tip that sank into the fur would hide, and the lock would read as a hook out of the fur).
+ */
+export function lockClearance(build: LockBuild, thick: number, furPile: number): number {
+  if (build === 'stuffed') return thick / 2 + FUR_UNDER_LOCK * furPile + 1
+  const rests = LENS_UNDER * thick * (1 - LOFT_SQUASH) + FUR_UNDER_LOCK * furPile + 1
+  return Math.max(rests, furPile + 2 - (1 - LENS_UNDER) * thick)
+}
+
+/** Smoothstep of x clamped to 0..1. */
+function smooth01(x: number): number {
+  const u = clamp(x, 0, 1)
+  return u * u * (3 - 2 * u)
 }
 
 /** How stiff a lock is against gravity (0 hangs, 1 holds its pose): stiffer for stuffed builds, short locks and styled-up lift. */
@@ -498,6 +536,9 @@ export const FUR_UNDER_LOCK = 0.75
 export const ROOT_RISE = 25
 /** How strongly a lock with no lift is pulled down onto the head per spine step (0..1). */
 export const HUG = 0.7
+/** Share of its height over its clearance a hanging lock is drawn back toward the head per step (its stiffness and the
+ * fur under it keep it close). */
+const HANG_PULL = 0.85
 /** Most a spine turns in one step when pushed out of the head or an ear (radians). */
 const MAX_TURN = (50 * Math.PI) / 180
 /** Most a spine step may grow where a push does not settle. */
@@ -528,6 +569,8 @@ export interface LockShape {
   /** Width and thickness at each spine point (mm). */
   widths: number[]
   thicks: number[]
+  /** Pile of the lock's fur (mm): it sets a flat or two-sided lock's loft. */
+  pile: number
   /** The root line's ends in the scalp frame and on the head. */
   rootSW: [[number, number], [number, number]]
   rootLine: [Vec3, Vec3]
@@ -588,7 +631,13 @@ function alignFrame(f: Vec3[], a: Vec3, b: Vec3): Vec3[] {
 }
 
 /** Solves one lock (or its mirror image) on the head. */
-export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'>, lock: HairLock, mirrored = false, opts: SolveOptions = {}): LockShape {
+export function solveLock(
+  model: HeadModel,
+  hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'> & Partial<Pick<HairLocks, 'pile'>>,
+  lock: HairLock,
+  mirrored = false,
+  opts: SolveOptions = {},
+): LockShape {
   const sg = mirrored ? -1 : 1
   const pose = lockPose(hair, lock)
   // the root ring lies on the root line (set direction); past the root the lock turns to its messy direction
@@ -612,8 +661,11 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
   const sag = ((1 - stiff) * 2.2) / SPINE_STEPS
   // a lock that is not styled up lies down on the head (follows its curve), less so toward the tip so a tip can flick out
   const hug = HUG * (1 - pose.lift) ** 2 * (1 - stiff * 0.6)
-  // a lock lies on the head fur it is sewn into (pressed down a little), so it reads on top of it, not inside it
-  const furGap = FUR_UNDER_LOCK * (opts.furPile ?? 0) + 1
+  // a lock that is not styled up lies on the head and drapes (a stuffed spike holds its pose); an outward curl frees the
+  // end of its tip to flick out
+  const lie = lock.build === 'stuffed' ? 0 : 1 - smooth01((pose.lift - 0.1) / 0.4)
+  const freeAt = (i: number) => clamp(pose.curl / 0.15, 0, 1) * smooth01(((i + 0.5) / SPINE_STEPS - 0.7) / 0.25)
+  const pile = lock.pile ?? hair.pile ?? 0
   const ears = opts.ears ?? []
   const down: Vec3 = [0, -1, 0]
 
@@ -621,16 +673,25 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
   const thicks: number[] = []
   for (let i = 0; i <= SPINE_STEPS; i++) {
     widths.push(lockWidth(lock, i / SPINE_STEPS))
-    thicks.push(lockThickness(lock, i / SPINE_STEPS))
+    thicks.push(lockThickness(lock, i / SPINE_STEPS, pile))
   }
 
   // the head point under q and its normal: the slice point, refined toward the nearest head point where the slices
-  // are steep (the back of the head), where the slice point can be far from the nearest one
+  // are steep (the back of the head) or q is off the slice point's normal, where the slice point can be far from the
+  // nearest one (its height along its normal would then come out too low, and a lock pulled down to its clearance
+  // would stand off the head)
   const under = (q: Vec3): [Vec3, Vec3] => {
     let { z, theta } = model.paramOf(q)
+    // behind the back of the head (or ahead of its front) the slice is clamped to the end cap, whose normal points
+    // straight back and whose angle does not move a point: start the search a little inside the head instead (else a
+    // lock is held at a plane behind the head, runs out past it and droops into a hook)
+    if (z < model.zBack + 1) z = model.zBack + 12
+    else if (z > model.zFront - 1) z = model.zFront - 12
     let sp = model.point(z, theta)
     let n = model.normal(z, theta)
-    for (let k = 0; k < 8 && Math.abs(n[2]) > 0.3; k++) {
+    const r0 = sub(q, sp)
+    const refine = Math.abs(n[2]) > 0.3 || Math.abs(dot(r0, n)) < 0.97 * Math.hypot(r0[0], r0[1], r0[2])
+    for (let k = 0; k < 8 && refine; k++) {
       const z0 = clamp(z, model.zBack + 0.5, model.zFront - 0.5)
       const fz = scale(sub(model.point(z0 + 0.5, theta), model.point(z0 - 0.5, theta)), 1)
       const ft = scale(sub(model.point(z, theta + 0.01), model.point(z, theta - 0.01)), 1 / 0.02)
@@ -684,26 +745,52 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
   const sides: Vec3[] = [b]
   const ups: Vec3[] = [m]
   for (let i = 0; i < SPINE_STEPS; i++) {
-    // curl turns the spine toward its up axis, twist toward its side, gravity down; near the root it turns to its messy direction
+    // near the root it turns to its messy direction
     if (i < TURN_IN) [t, b, m] = rotFrame([t, b, m], root.n, messTurn)
+    // a lying lock drapes: where the head under it faces up or is upright (gravity holds the lock on it) it lies along the
+    // head and gravity draws it downhill along it; where the head turns away under it, it hangs down close to it
+    let hold = 0
+    let hang = 0
+    let gv = down
+    if (lie > 0) {
+      const [, hn] = under(p)
+      const held = lie * (1 - freeAt(i))
+      const faces = smooth01((hn[1] + 0.35) / 0.3)
+      hold = held * faces
+      // a hanging lock stays close to the head beside it (not once the head is over it, under the back of the head)
+      hang = held * (1 - faces) * smooth01((hn[1] + 0.85) / 0.3)
+      const out = dot(t, hn)
+      if (hold > 0 && out > 0) [t, b, m] = alignFrame([t, b, m], t, normalize(sub(t, scale(hn, out * hold)), t))
+      // and lies flat on it: its width across the head, not tipped up on one edge
+      const mt = sub(hn, scale(t, dot(hn, t)))
+      const ml = Math.hypot(mt[0], mt[1], mt[2])
+      if (hold > 0 && ml > 0.3) {
+        const roll = Math.atan2(dot(cross(m, scale(mt, 1 / ml)), t), dot(m, mt) / ml)
+        ;[t, b, m] = rotFrame([t, b, m], t, hold * roll)
+      }
+      gv = sub(down, scale(hn, dot(down, hn) * hold))
+    }
+    // curl turns the spine toward its up axis, twist toward its side, gravity down (along the head where it holds the lock)
     ;[t, b, m] = rotFrame([t, b, m], b, curlAt(i))
     ;[t, b, m] = rotFrame([t, b, m], m, -twistStep)
-    const g = cross(t, down)
+    const g = cross(t, gv)
     const gs = Math.hypot(g[0], g[1], g[2])
     if (gs > 1e-6) [t, b, m] = rotFrame([t, b, m], scale(g, 1 / gs), sag * gs)
     const t0 = t
     let q = add(p, scale(t, seg))
     // keep clear of the head (rising out of the fur over the first ROOT_RISE mm from the sewn root, or longer when the
     // clearance is big, so the rise stays a slope a step can climb) and the ears
-    const clrFull = thicks[i + 1] / 2 + furGap
+    const clrFull = lockClearance(lock.build, thicks[i + 1], opts.furPile ?? 0)
     const clr = Math.min(1, ((i + 1) * seg) / lockRise(clrFull)) * clrFull
     const earGap = thicks[i + 1] / 2 + 2
     // (the ribbon's edges are not kept out of the ears yet: a spine margin of half the width folds wide locks by an ear)
     const halfW = 0
-    // (a lock that lies down follows the head at its clearance: without the full pull it overshoots where the head
-    // falls away, at the back of the head, and stands out like a leg before it comes down)
-    const pull = hug * (1 - 0.65 * ((i + 1) / SPINE_STEPS) ** 2)
+    // a lock styled partly up is still pulled toward the head, less so toward its tip, so it does not stand out like a
+    // leg; a lock the head holds lies at its clearance
+    const pull = hug * (1 - lie) * (1 - 0.65 * ((i + 1) / SPINE_STEPS) ** 2)
     if (pull > 0) q = toward(q, clr + 3 + 50 * pose.lift, Math.min(0.75, 1.2 * pull))
+    if (hold > 0) q = toward(q, clr, hold)
+    if (hang > 0) q = toward(q, clr, HANG_PULL * hang)
     q = keepClear(q, clr, earGap, halfW)
     // a push never turns the spine by more than MAX_TURN in one step (it bends round an obstacle, it does not reverse)
     let tn = normalize(sub(q, p), t)
@@ -752,7 +839,7 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     ups.push(m)
   }
 
-  return { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, rootSW: rl.sw, rootLine: rl.line }
+  return { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, pile, rootSW: rl.sw, rootLine: rl.line }
 }
 
 /** Every lock of the hair on the head, mirror images included, in sewing order (back and bottom first). */

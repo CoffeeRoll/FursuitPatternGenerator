@@ -47,14 +47,11 @@ describe('lock tubes', () => {
   it('follows the spine: the root ring sits on the root, the tube stays near the spine', () => {
     const s = shapes('messy')[0]
     const m = buildLockMesh(s)
-    let cx = 0, cy = 0, cz = 0
-    for (let j = 0; j < LOCK_RING; j++) {
-      const p = v(m.positions, j)
-      cx += p[0] / LOCK_RING
-      cy += p[1] / LOCK_RING
-      cz += p[2] / LOCK_RING
-    }
-    expect(Math.hypot(cx - s.points[0][0], cy - s.points[0][1], cz - s.points[0][2])).toBeLessThan(0.01)
+    // the root ring's width line (its two edge points) is centred on the root (a lofted lock's lens is thicker on top)
+    const e0 = v(m.positions, 0)
+    const e1 = v(m.positions, LOCK_RING / 2)
+    const mid = [0, 1, 2].map((k) => (e0[k] + e1[k]) / 2)
+    expect(Math.hypot(mid[0] - s.points[0][0], mid[1] - s.points[0][1], mid[2] - s.points[0][2])).toBeLessThan(0.01)
     const reach = Math.max(...s.widths) / 2 + 1
     for (let i = 0; i < m.positions.length / 3; i++) {
       const p = v(m.positions, i)
@@ -90,7 +87,7 @@ describe('lock tubes', () => {
 })
 
 describe('lock tubes kept between edits', () => {
-  it('re-solve only the locks an edit changes: none for colour and pile, one for a one-lock edit, all for a slider', () => {
+  it('re-solve only the locks an edit changes: none for colour, one for a one-lock pile or length edit, all for a slider', () => {
     const d = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
     const model = new HeadModel(d.params)
     const ears = earObstacles(model, earParamsFor(d, 'left'), earParamsFor(d, 'right'))
@@ -103,12 +100,17 @@ describe('lock tubes kept between edits', () => {
     const fresh = solveHairLocks(model, hair, opts)
     expect(a.shapes).toEqual(fresh)
     expect(a.meshes).toEqual(buildLockMeshes(fresh))
-    // colour and pile: nothing re-solved
-    const coloured = { ...hair, color: '#123456', pile: 90, locks: hair.locks.map((l, i) => (i === 3 ? { ...l, color: '#ff0000', pile: 20 } : l)) }
-    const b = buildLocksCached(cache, model, coloured, opts)
-    b.meshes.forEach((m, i) => expect(m).toBe(a.meshes[i]))
+    // colour: nothing re-solved
+    const coloured = { ...hair, color: '#123456', locks: hair.locks.map((l, i) => (i === 3 ? { ...l, color: '#ff0000' } : l)) }
+    const b0 = buildLocksCached(cache, model, coloured, opts)
+    b0.meshes.forEach((m, i) => expect(m).toBe(a.meshes[i]))
+    // one flat lock's pile sets its loft: only that lock's tube is new
+    const piled = { ...coloured, locks: coloured.locks.map((l, i) => (i === 3 ? { ...l, pile: 20 } : l)) }
+    const b = buildLocksCached(cache, model, piled, opts)
+    expect(b.meshes.filter((m, i) => m !== b0.meshes[i]).map((m) => m.id)).toEqual([hair.locks[3].id])
+    expect(b.shapes).toEqual(solveHairLocks(model, piled, opts))
     // one lock longer: only that lock's tube is new
-    const edited = { ...coloured, locks: coloured.locks.map((l, i) => (i === 3 ? { ...l, length: l.length + 20 } : l)) }
+    const edited = { ...piled, locks: piled.locks.map((l, i) => (i === 3 ? { ...l, length: l.length + 20 } : l)) }
     const c = buildLocksCached(cache, model, edited, opts)
     const changed = c.meshes.filter((m, i) => m !== b.meshes[i]).map((m) => m.id)
     expect(changed).toEqual([hair.locks[3].id])
