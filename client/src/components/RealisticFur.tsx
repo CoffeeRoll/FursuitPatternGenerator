@@ -31,7 +31,7 @@ import type { ImageLike, StrandSet, StrandSource } from '../render/strands'
 import { generateStrandsAsync } from '../render/runStrands'
 import { buildStrandChunks, makeStrandMaterial, type StrandLights } from '../render/strandMaterial'
 import type { LockShape } from '../model/hairLocks'
-import { LOCK_STRAND_BUDGET, placeLockStrands } from '../render/lockStrands'
+import { LOCK_STRAND_BUDGET, lockStrandKey, placeLockStrands } from '../render/lockStrands'
 import { buildLockStrandChunks, coverTexture, framesTexture, makeLockStrandMaterial, type LockStrandUniforms } from '../render/lockStrandMaterial'
 import { useStore, type RealisticQuality, type RenderStatus } from '../state/store'
 import { PILE_MAX } from '../model/design'
@@ -219,8 +219,8 @@ export function RealisticFur({
     return g
   }, [set, strand])
   useEffect(() => () => group?.children.forEach((m) => (m as Mesh).geometry.dispose()), [group])
-  // The hair's own strands: placed once per set of locks (which locks, their sizes, tips, layers and colours); an edit
-  // that only moves or bends locks re-sends their frames below and keeps the strands.
+  // The hair's own strands: placed once per set of locks (which locks, their own sizes, tips, layers and colours); an edit
+  // that only moves, bends, lengthens or trims locks (a Length drag) re-sends their frames below and keeps the strands.
   const lockMat = useMemo(() => makeLockStrandMaterial(strand.uniforms), [strand])
   useEffect(
     () => () => {
@@ -230,13 +230,7 @@ export function RealisticFur({
     [lockMat],
   )
   const hairBudget = LOCK_STRAND_BUDGET[quality]
-  const hairKey = hair
-    ? JSON.stringify([
-        hairBudget,
-        hair.seed,
-        hair.shapes.map((s, i) => [s.id, s.mirrored, s.lock.rootWidth, Math.round(s.pose.length), s.lock.tip, s.lock.build, s.layer, hair.colors[i]]),
-      ])
-    : ''
+  const hairKey = hair ? lockStrandKey(hair.shapes, hair.colors, hairBudget, hair.seed) : ''
   const hairGroup = useMemo(
     () => {
       if (!hair || !hair.shapes.length) return null

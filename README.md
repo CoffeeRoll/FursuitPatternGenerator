@@ -695,7 +695,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    are drawn straight to the screen and refining waits.
 
    Hair locks have strands of their own (about 6k / 12k / 24k for a typical head of hair at Draft /
-   Standard / High; each lock gets a share by its size and at least 120). Each strand is placed once
+   Standard / High; each lock gets a share by its own set size and at least 120, so the hair's Length,
+   Lift and Messiness and a lock's drag never place them again). Each strand is placed once
    in its lock (across the root, through the thickness, how far toward the tip it runs, by the tip
    shape); its path is read in the vertex shader from the lock's solved spine and frames, kept in a
    small float texture, so moving a lock only re-sends that texture. The head's strands read a small

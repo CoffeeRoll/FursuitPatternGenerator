@@ -11,6 +11,7 @@ import {
   coverTexel,
   lockCover,
   lockFrames,
+  lockStrandKey,
   placeLockStrands,
   strandReach,
 } from '../src/render/lockStrands'
@@ -51,6 +52,25 @@ describe("the hair's own Realistic strands", () => {
     const other = shapes.findIndex((s) => s.id !== hair.locks[0].id)
     expect(edited[other].id).toBe(shapes[other].id)
     expect(of(b, other)).toEqual(of(a, other))
+  })
+
+  it("stay where they are through a drag of the hair's Length, Lift or Messiness (only the frames are sent again)", () => {
+    const hair = hairLocksPreset('messy', 1, scalpLayout(model))
+    const shapes = solve(hair)
+    const colors = shapes.map(() => '#c8641e')
+    const key = lockStrandKey(shapes, colors, 24000, hair.seed)
+    const placed = placeLockStrands(shapes, 24000, hair.seed)
+    for (const edit of [{ length: 0.8 }, { length: 1.35 }, { lift: 0.3 }, { messiness: 0.9 }]) {
+      const moved = solve({ ...hair, ...edit })
+      // (the edit does change the locks as drawn)
+      expect(moved.some((s, i) => Math.abs(s.pose.length - shapes[i].pose.length) > 1 || s.pose.lift !== shapes[i].pose.lift)).toBe(true)
+      expect(lockStrandKey(moved, colors, 24000, hair.seed)).toBe(key)
+      expect(placeLockStrands(moved, 24000, hair.seed)).toEqual(placed)
+    }
+    // a lock's own size, or the hair's seed, places them again
+    const longer = solve({ ...hair, locks: hair.locks.map((l, i) => (i === 0 ? { ...l, length: l.length + 20 } : l)) })
+    expect(lockStrandKey(longer, colors, 24000, hair.seed)).not.toBe(key)
+    expect(lockStrandKey(shapes, colors, 24000, hair.seed + 1)).not.toBe(key)
   })
 
   it('end as the tip is shaped: shorter at the edges of a point, level when blunt, split at a fork', () => {

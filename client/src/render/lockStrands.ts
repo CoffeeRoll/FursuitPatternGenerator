@@ -21,15 +21,25 @@ const TYPICAL_AREA = 80_000
 /** Most strands in the hair, against the quality's budget (a very large hair thins out instead). */
 const MAX_OVER_BUDGET = 2
 
-/** Strands per lock shape (in the shapes' order): by its root width times its set length, so a lock's count depends on
- * its own size alone (an edit to one lock leaves the others' strands where they are), at least MIN_LOCK_STRANDS. */
+/** Strands per lock shape (in the shapes' order): by its root width times its own set length (not as posed: the hair's
+ * Length and messiness lengthen or trim a lock without placing its strands again), so a lock's count depends on its own
+ * size alone (an edit to one lock leaves the others' strands where they are), at least MIN_LOCK_STRANDS. */
 export function lockStrandCounts(shapes: readonly LockShape[], budget: number): number[] {
-  const area = (s: LockShape) => s.lock.rootWidth * Math.max(s.pose.length, 1)
+  const area = (s: LockShape) => s.lock.rootWidth * Math.max(s.lock.length, 1)
   let n = shapes.map((s) => Math.max(MIN_LOCK_STRANDS, Math.round((budget * area(s)) / TYPICAL_AREA)))
   const total = n.reduce((a, b) => a + b, 0)
   const cap = Math.max(MAX_OVER_BUDGET * budget, MIN_LOCK_STRANDS * shapes.length)
   if (total > cap) n = n.map((k) => Math.max(MIN_LOCK_STRANDS, Math.floor((k * cap) / total)))
   return n
+}
+
+/**
+ * What the hair's strands are placed from: which locks, their own sizes, tips, builds, layers and colours, the budget and
+ * the seed. An edit that only moves, bends, lengthens or trims locks (the hair's Length, Lift and Messiness, a root or tip
+ * drag) keeps it: the strands stay and only the locks' frames are sent again.
+ */
+export function lockStrandKey(shapes: readonly LockShape[], colors: readonly string[], budget: number, seed: number): string {
+  return JSON.stringify([budget, seed, shapes.map((s, i) => [s.id, s.mirrored, s.lock.rootWidth, s.lock.length, s.lock.tip, s.lock.build, s.layer, colors[i]])])
 }
 
 /** Strands of the hair, in random order (any prefix is an even subset, for the preview while the view moves). */
