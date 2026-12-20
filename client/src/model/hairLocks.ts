@@ -815,7 +815,8 @@ export class HairBaseModel extends FurPatch {
 /** The base patch of hair locks: when the hair is built from locks, is on and has its base on. */
 export function hairBaseModel(model: HeadModel, hair: Hair): HairBaseModel | null {
   if (hair.kind !== 'locks' || !hair.enabled || !hair.base.enabled) return null
-  const outline = baseOutline(model, hair)
+  // close round the roots: the patch only hides the head fur between them
+  const outline = baseOutline(model, hair, 4)
   return outline ? new HairBaseModel(model, hair, outline) : null
 }
 
@@ -882,9 +883,9 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // and only their tips flick, the front ones fall every which way
       const S = { w: 35, l: 80 }
       const M = { w: 40, l: 95 }
-      const L = { w: 45, l: 90 }
+      const L = { w: 45, l: 80 }
       const rows: [number, Size][] = [
-        [back * 0.82, L],
+        [back * 0.78, L],
         [back * 0.66, L],
         [back * 0.5, M],
         [back * 0.3, S],
@@ -912,7 +913,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       const c = back * 0.4
       const spike = { build: 'stuffed' as const, tip: 'point' as const, taper: 0.7 }
       const s0 = back * 0.74
-      row(s0, reach(s0, M.w, 0.9), M.w).forEach((w) => add(0, s0, w, M, { ...spike, direction: w * 0.6, lift: 0.3, curl: 0.15 }))
+      row(s0, reach(s0, M.w, 0.9), M.w).forEach((w) => add(0, s0, w, M, { ...spike, direction: w * 0.6, lift: 0.2, curl: -0.1 }))
       const s1 = back * 0.52
       row(s1, reach(s1, M.w, 0.95), M.w).forEach((w) => add(1, s1, w, M, { ...spike, direction: Math.atan2(w, s1 - c + 20) / DEG, lift: 0.55 }))
       add(2, c - 10, 0, S, { ...spike, direction: 0, lift: 0.95 })
@@ -955,9 +956,9 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
     case 'swept': {
       // overlapping flat locks combed over to the left, the front ones across the forehead
       const M = { w: 40, l: 100 }
-      const L = { w: 45, l: 110 }
+      const L = { w: 45, l: 90 }
       const rows: [number, Size, number, number][] = [
-        [back * 0.8, L, 30, 0],
+        [back * 0.76, L, 30, 0],
         [back * 0.6, L, 55, 0.05],
         [back * 0.4, M, 80, 0.1],
         [back * 0.21, M, 105, 0.15],

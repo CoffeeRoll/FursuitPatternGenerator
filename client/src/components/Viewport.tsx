@@ -672,11 +672,22 @@ export default function Viewport({
       // locks lie on the head fur where it is drawn (Fluffy, Realistic), on the bare surface in Fur colours
       const shapes = solveHairLocks(scene.model, lockHair, { ears: lockEars, furPile: lockFurPile })
       const meshes = buildLockMeshes(shapes)
-      const base = hairBaseModel(scene.model, lockHair)
-      return { shapes, meshes, base: base ? buildPatchMesh(scene.model, base) : null }
+      return { shapes, meshes }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scene.model, hairKey, lockEars, lockFurPile],
+  )
+  // the base patch follows the roots only (as sewn), so the messiness, length and lift sliders do not rebuild it
+  const lockBaseKey = lockHair?.base.enabled
+    ? JSON.stringify([lockHair.base, lockHair.locks.map((k) => [k.root, k.rootWidth, k.rootTurn, k.direction, k.mirror])])
+    : ''
+  const lockBase = useMemo(
+    () => {
+      const base = lockHair ? hairBaseModel(scene.model, lockHair) : null
+      return base ? buildPatchMesh(scene.model, base) : null
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, lockBaseKey],
   )
   const cheekKey = JSON.stringify(design.cheekFluff)
   const cheekFluff = useMemo(
@@ -687,8 +698,8 @@ export default function Viewport({
   const cheekColor = design.cheekFluff.color ?? design.colors.base
   const earMeshes = useMemo(() => [...scene.earsL, ...scene.earsR].map((e) => e.mesh), [scene.earsL, scene.earsR])
   const sewnOn = useMemo(
-    () => [...(hair ? [hair.mesh] : []), ...(locks?.base ? [locks.base] : []), ...(cheekFluff ? [cheekFluff.left, cheekFluff.right] : [])],
-    [hair, locks, cheekFluff],
+    () => [...(hair ? [hair.mesh] : []), ...(lockBase ? [lockBase] : []), ...(cheekFluff ? [cheekFluff.left, cheekFluff.right] : [])],
+    [hair, lockBase, cheekFluff],
   )
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
@@ -869,12 +880,13 @@ export default function Viewport({
               />
             )
           })}
-        {lockHair && locks?.base && view.mode === 'fur' && (
+        {lockHair && lockBase && view.mode === 'fur' && (
           <Part
-            mesh={locks.base}
+            mesh={lockBase}
             color={hairColor}
             wireframe={view.wireframe}
-            furPile={(fur || realistic) && !ghost ? lockHair.pile : undefined}
+            furPile={(fur || realistic) && !ghost ? lockShellPile(lockHair.pile) : undefined}
+            comb={LOCK_COMB}
             flow={HAIR_FLOW}
             lift={0}
             ghost={ghost || editingSeams}
