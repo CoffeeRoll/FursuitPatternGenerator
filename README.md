@@ -344,16 +344,17 @@ Features (in the tabs of the part they belong to):
   sizes (at most four) so the cut list stays short and no lock narrower than 15 mm at its root. On a head with
   close-set ears (a rabbit's) a row that would hold a single lock squeezed between the ears starts
   in front of or behind them instead, and the front row always has room for a fringe of about three
-  clumps. Where the ears leave too little room between them for a spike (a rabbit's), *Spiky* and
+  clumps (*Messy*'s fringe takes five where the forehead has room: its two ends short, falling straight forward
+  and turned in a little). Where the ears leave too little room between them for a spike (a rabbit's), *Spiky* and
   *Mohawk* use a slimmer spike there or leave it out. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets
   how far each lock strays from its direction, length, lift and curl, a little at first and more
   towards the top, so 0.2 is neat and 0.8 clearly messy. Locks that fall forward over the brow (a fringe) stray
   most, as the front view shows them: uneven lengths, tips that cross, part or flick, though never round toward an
   ear, nor further out to the side than set (they turn in, across their neighbours, and never stand out past the
   side of the forehead). A lock of loose fur leaves its root in its set direction, beside its row's neighbours, and bends
-  its own way along its middle, so the rows still cover each other's roots and only the outer halves cross. About two
-  thirds of the locks of loose fur stand up off the head, further the messier the hair, their tips flicking
-  up (locks falling down the back lift half as much, and those over the crown and beside the ears little, so the
+  its own way along its middle, so the rows still cover each other's roots and only the outer halves cross. About a third
+  of the locks of loose fur stand right up off the head, further the messier the hair, and arc over, their tips
+  curling back down; another third lift a little, their tips flicking up; the rest lie flat (locks falling down the back lift half as much, and those over the crown and beside the ears little, so the
   crown stays covered and nothing stands out by the ears); the others lie down. It only ever shortens a lock (at
   most one step, and never more than half its length), by whole
   10 mm steps you trim off its tip after sewing, so a loose lock's pieces keep their sizes (a stuffed spike
