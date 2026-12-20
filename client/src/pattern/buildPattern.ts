@@ -14,7 +14,7 @@ import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { buildSkirt, skirtPanels } from '../model/neckSkirt'
 import { HairModel, locksOf, puffOf, type HairPuff } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
-import { earObstacles, hairBaseModel, solveHairLocks, type HairBaseModel, type HairLocks } from '../model/hairLocks'
+import { hairBaseModel, type HairBaseModel, type HairLocks } from '../model/hairLocks'
 import {
   MIN_BACKING,
   PILE_OVERHANG,
@@ -28,6 +28,8 @@ import {
   spikeHalfSurface,
   stiffenerOutline,
   teardropOutline,
+  patternLockShapes,
+  type LockPlace,
 } from './lockPieces'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
@@ -124,6 +126,8 @@ export interface PatternResult {
   /** The foam pieces with darts (only when there are any): each dart is glued closed before the pieces are joined. */
   darts?: PieceDarts[]
   millis: number
+  /** Hair built from locks: each lock's label, piece, layer and direction, in sewing order (for the guide). */
+  locks?: LockPlace[]
   /**
    * Nap direction of the sewn fur on the head, for the 3D preview (only with
    * options.flow). Nine numbers per triangle: u0 v0 u1 v1 u2 v2 in head
@@ -735,6 +739,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const headOpening = makeHeadOpeningClassifier(regions, design.skirt.enabled)
   const works: Work[] = []
   const ghosts: Ghost[] = []
+  const lockPlaces: LockPlace[] = []
 
   const flatten = (
     surface: ParamSurface,
@@ -1014,7 +1019,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const puff = puffOf(design.hair)
   const lockHair = locksOf(design.hair)
   if (puff) works.push(...hairWorks(model, design, puff, options, flatten, ghosts, works, warnings))
-  else if (lockHair) works.push(...lockWorks(model, design, lockHair, options, flatten, ghosts, works, warnings))
+  else if (lockHair) works.push(...lockWorks(model, design, lockHair, options, flatten, ghosts, works, warnings, lockPlaces))
   // ---------------- cheek fluff
   if (design.cheekFluff.enabled) works.push(...cheekFluffWorks(model, design, options, flatten, ghosts, works, warnings))
 
@@ -1445,6 +1450,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     millis: performance.now() - t0,
     flow,
     shapes,
+    ...(lockPlaces.length ? { locks: lockPlaces } : {}),
   }
 }
 
@@ -2366,6 +2372,7 @@ function lockWorks(
   ghosts: Ghost[],
   headWorks: Work[],
   warnings: string[],
+  places: LockPlace[],
 ): Work[] {
   const basePatch = hairBaseModel(model, hair)
   const baseInfo = ['Hair base: sew it onto the head fur along the base line marked on the head pieces, before the locks', 'Then sew the locks on over it along their marks']
@@ -2380,10 +2387,7 @@ function lockWorks(
         warnings,
       )
     : []
-  const shapes = solveHairLocks(model, hair, {
-    ears: earObstacles(model, earParamsFor(design, 'left'), earParamsFor(design, 'right')),
-    furPile: design.fur.pile,
-  })
+  const shapes = patternLockShapes(model, design, hair)
   const groups = lockCutList(hair, shapes, design.colors.base)
   const out: Work[] = []
   for (const g of groups) {
@@ -2505,6 +2509,14 @@ function lockWorks(
       const note = 'Hair lock marks labelled (right) go on the right piece only, the others on the left piece only'
       if (w.mirrored && k.labels.some((t) => t.endsWith('(right)')) && !w.extraInfo?.includes(note)) w.extraInfo = [...(w.extraInfo ?? []), note]
     }
+  for (const g of groups) {
+    const pieceIds = out.map((w) => w.key).filter((k) => k === `fur:lock-${g.letter}` || k.startsWith(`fur:lock-${g.letter}-`) || k.startsWith(`template:lock-${g.letter}-`))
+    for (const m of g.members)
+      places.push({ label: m.label, letter: g.letter, build: g.build, layer: m.shape.lock.layer, direction: m.shape.lock.direction * (m.shape.mirrored ? -1 : 1), pieces: pieceIds })
+  }
+  // sewing order: as the locks are solved (lower layers first, a mirrored twin right after its lock)
+  const order = new Map(groups.flatMap((g) => g.members.map((m) => [m.label, shapes.indexOf(m.shape)] as const)))
+  places.sort((a, b) => (order.get(a.label) ?? 0) - (order.get(b.label) ?? 0))
   return [...base, ...out]
 }
 

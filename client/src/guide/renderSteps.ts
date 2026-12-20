@@ -28,6 +28,10 @@ import { buildRegions, pointInPoly } from '../model/regions'
 import type { HeadModel } from '../model/headModel'
 import type { PatternPiece, PatternResult } from '../pattern/buildPattern'
 import { meshPolygon } from '../pattern/meshPiece'
+import { lockCutList, patternLockShapes, spineAt } from '../pattern/lockPieces'
+import { locksOf } from '../model/hair'
+import { lockThickness, lockWidth, type LockShape } from '../model/hairLocks'
+import { buildLockMesh } from '../render/lockGeometry'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
 import { buildEyeMesh, mirrorX } from '../render/featureGeometry'
 import { paintEyeTexture } from '../render/paintTexture'
@@ -195,10 +199,48 @@ class GuideWorld {
     return new Mesh(g, mat)
   }
 
+  private lockShapes: Map<string, LockShape> | null = null
+
+  /** A hair lock (`lock:<label>`) as it lies on the head: its tube, outlined along its edges and across its root. */
+  private lockPart(id: string, label: string): Part | null {
+    const hair = locksOf(this.design.hair)
+    if (!hair) return null
+    if (!this.lockShapes) {
+      this.lockShapes = new Map()
+      for (const g of lockCutList(hair, patternLockShapes(this.model, this.design, hair), this.design.colors.base))
+        for (const m of g.members) this.lockShapes.set(m.label, m.shape)
+    }
+    const shape = this.lockShapes.get(label)
+    if (!shape) return null
+    const m = buildLockMesh(shape)
+    const group = new Group()
+    group.add(this.mesh(m.positions, m.indices, this.material(shape.lock.color ?? hair.color ?? this.design.colors.base)))
+    const edges: number[] = []
+    const N = 24
+    let prev: [number, number, number][] | null = null
+    for (let i = 0; i <= N; i++) {
+      const f = i / N
+      const fr = spineAt(shape, f * shape.pose.length)
+      const w = lockWidth(shape.lock, f) / 2
+      const h = lockThickness(shape.lock, f, shape.pile) / 2 + 0.6
+      const pts = [-1, 1].map((k) => [0, 1, 2].map((c) => fr.p[c] + fr.side[c] * w * k + fr.up[c] * h) as [number, number, number])
+      if (i === 0) edges.push(...pts[0], ...pts[1])
+      if (prev) for (let k = 0; k < 2; k++) edges.push(...prev[k], ...pts[k])
+      prev = pts
+    }
+    if (prev && Math.hypot(prev[0][0] - prev[1][0], prev[0][1] - prev[1][1], prev[0][2] - prev[1][2]) > 1) edges.push(...prev[0], ...prev[1])
+    const box = new Box3().setFromObject(group)
+    const p: Part = { group, edges: new Float32Array(edges), box }
+    this.parts.set(id, p)
+    this.scene.add(group)
+    return p
+  }
+
   /** A piece of the pattern on the head, with its mirror twin when it is cut as a pair. */
   private part(id: string): Part | null {
     const cached = this.parts.get(id)
     if (cached) return cached
+    if (id.startsWith('lock:')) return this.lockPart(id, id.slice(5))
     const shape = this.shapes.get(id)
     const piece = this.pieces.get(id)
     if (!shape || !piece) return null

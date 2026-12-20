@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultDesign, sanitizeDesign, type Design } from '../src/model/design'
 import { sanitizePuff } from '../src/model/hair'
 import { HAIR_LOCKS_LIMITS, hairLocksPreset, LOCK_LIMITS, type HairLocks } from '../src/model/hairLocks'
-import { buildGuide } from '../src/guide/assembly'
+import { buildGuide, lockRanges } from '../src/guide/assembly'
 import { buildPattern } from '../src/pattern/buildPattern'
 import { applyPick, describePick } from '../src/model/picking'
 import { LOCKS_NOT_YET, partPieces } from '../src/pattern/partPieces'
@@ -13,13 +13,42 @@ const withLocks = (): Design => ({ ...defaultDesign(), hair: hairLocksPreset('me
 const locksOf = (d: Design) => (d.hair.kind === 'locks' ? d.hair.locks : [])
 
 describe('the guide with hair locks', () => {
-  it('says in its materials that the locks are not in the pattern or the guide yet', () => {
-    const d = { ...withLocks(), hair: { ...(withLocks().hair as HairLocks), enabled: true } }
-    const guide = buildGuide(d, buildPattern(d), 'Test')
-    expect(guide.materials.find((m) => m.what === 'Hair locks')?.amount).toBe('not in the pattern yet')
+  it('makes the locks by build, sews them layer by layer in sewing order and styles them', () => {
+    const base = withLocks().hair as HairLocks
+    const builds = ['flat', 'flat', 'double', 'flat', 'stuffed'] as const
+    const hair = { ...base, enabled: true, locks: base.locks.map((l, i) => ({ ...l, build: builds[i % 5] })) }
+    const d = { ...withLocks(), hair }
+    const r = buildPattern(d)
+    const guide = buildGuide(d, r, 'Test')
+    const titles = guide.steps.map((s) => s.title)
+    const make = titles.indexOf('Make the hair locks')
+    expect(make).toBeGreaterThan(-1)
+    const makeText = guide.steps[make].text.join(' ')
+    for (const b of ['Flat locks', 'Two-sided locks', 'Stuffed spikes']) expect(makeText).toContain(b)
+    const layers = guide.steps.filter((s) => /^Sew layer \d+$/.test(s.title))
+    expect(layers.length).toBe(new Set(hair.locks.map((l) => l.layer)).size)
+    expect(titles.indexOf(layers[0].title)).toBeGreaterThan(make)
+    expect(titles.indexOf('Style the hair')).toBeGreaterThan(titles.indexOf(layers[layers.length - 1].title))
+    expect(layers[0].text[0]).toMatch(/^Sew locks? [A-Z]\d+.* pointing (back|forward|to the sides?)/)
+    // every lock is sewn once, in its layer's step, and drawn new in its picture; the pattern lists them in sewing order
+    const fresh = layers.flatMap((s) => s.scene.fresh)
+    expect(new Set(fresh).size).toBe(fresh.length)
+    expect([...fresh].sort()).toEqual((r.locks ?? []).map((l) => `lock:${l.label}`).sort())
+    expect(fresh).toEqual(
+      [...new Set((r.locks ?? []).map((l) => l.layer))].flatMap((layer) => (r.locks ?? []).filter((l) => l.layer === layer).map((l) => `lock:${l.label}`)),
+    )
+    // lock pieces are not sewn into the coat, and the placeholder material is gone
+    const coat = guide.steps.filter((s) => /fur coat/.test(s.title)).flatMap((s) => s.parts)
+    expect(coat.some((id) => /lock-|hairbase-/.test(id))).toBe(false)
+    expect(guide.materials.some((m) => m.what === 'Hair locks')).toBe(false)
     const plain = defaultDesign()
-    expect(buildGuide(plain, buildPattern(plain), 'Test').materials.some((m) => m.what === 'Hair locks')).toBe(false)
-  }, 60_000)
+    expect(buildGuide(plain, buildPattern(plain), 'Test').steps.some((s) => s.title === 'Make the hair locks')).toBe(false)
+  }, 120_000)
+
+  it('names lock ranges compactly', () => {
+    expect(lockRanges(['A1', 'A2', 'A3', 'B2', 'C1', 'C2'])).toBe('A1-A3, B2, C1-C2')
+    expect(lockRanges(['B4', 'A2'])).toBe('A2, B4')
+  })
 })
 
 describe('picking a hair lock', () => {

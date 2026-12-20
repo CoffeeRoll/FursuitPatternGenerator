@@ -1,6 +1,8 @@
 import type { Ring } from 'polygon-clipping'
 import type { Vec3 } from '../geometry/vec'
-import { FORK_AT, lockThickness, lockWidth, type HairLocks, type LockBuild, type LockShape, type LockTip } from '../model/hairLocks'
+import { earParamsFor, type Design } from '../model/design'
+import { FORK_AT, earObstacles, lockThickness, lockWidth, solveHairLocks, type HairLocks, type LockBuild, type LockShape, type LockTip } from '../model/hairLocks'
+import type { HeadModel } from '../model/headModel'
 import type { ParamSurface } from './meshPiece'
 
 /**
@@ -266,4 +268,25 @@ export function lockNap(shape: LockShape): (p: Vec3) => Vec3 {
     })
     return shape.tangents[best]
   }
+}
+
+/** The locks as the pattern cuts them: solved on the head with the ears in the way and over the head's fur. */
+export function patternLockShapes(model: HeadModel, design: Design, hair: HairLocks): LockShape[] {
+  return solveHairLocks(model, hair, {
+    ears: earObstacles(model, earParamsFor(design, 'left'), earParamsFor(design, 'right')),
+    furPile: design.fur.pile,
+  })
+}
+
+/** One lock as the pattern and the guide name it: its label, piece letter, layer and where its tip points. */
+export interface LockPlace {
+  label: string
+  letter: string
+  build: LockBuild
+  /** The lock's layer (sewing order: lower layers first). */
+  layer: number
+  /** Direction on the head (degrees: 0 back, 90 left, 180 forward, -90 right), mirrored for a mirrored twin. */
+  direction: number
+  /** The ids of its group's pattern pieces. */
+  pieces: string[]
 }

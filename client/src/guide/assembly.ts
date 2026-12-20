@@ -1,7 +1,7 @@
 import type { Design } from '../model/design'
-import { locksOf } from '../model/hair'
 import type { PatternPiece, PatternResult, PieceShape, SeamInfo } from '../pattern/buildPattern'
 import { foamThicknessText } from '../pattern/buildPattern'
+import type { LockPlace } from '../pattern/lockPieces'
 
 /**
  * The assembly guide: what to buy, what to cut and in which order to build the head. Built from
@@ -78,7 +78,7 @@ export const stageTitle = (s: GuideStage) => STAGE_TITLE[s]
 
 // ------------------------------------------------------------------ pieces by kind
 
-export type PieceKind = 'foam' | 'coat' | 'hair' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
+export type PieceKind = 'foam' | 'coat' | 'hair' | 'lock' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
 
 export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   const id = p.id
@@ -90,6 +90,7 @@ export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   if (id.startsWith('fur:ear')) return 'ear'
   if (id.startsWith('fur:skirt-')) return 'neck'
   if (id.startsWith('fur:hair-')) return 'hair'
+  if (/^(fur|template):(lock-|hairbase-)/.test(id)) return 'lock'
   if (id.startsWith('fur:cheekfluff-')) return 'cheek'
   if (p.group === 'fur') return 'coat'
   return 'other'
@@ -256,7 +257,7 @@ export interface GuideOptions {
 
 export function buildGuide(
   design: Design,
-  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes' | 'jawFoam' | 'darts'>,
+  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes' | 'jawFoam' | 'darts' | 'locks'>,
   title: string,
   units: Units = 'mm',
   opts: GuideOptions = {},
@@ -448,6 +449,7 @@ export function buildGuide(
     })
     coatDone.push(...ids(hair))
   }
+  steps.push(...lockSteps(pieces, pattern.locks ?? [], coatDone))
   if (cheek.length) {
     const ss = seamsBetween(seams, ids(cheek), [], 'fur')
     steps.push({
@@ -587,8 +589,6 @@ export function buildGuide(
   const templateMaterials = new Map<string, PatternPiece[]>()
   for (const p of pieces.filter((x) => x.group === 'template')) templateMaterials.set(p.material, [...(templateMaterials.get(p.material) ?? []), p])
   for (const [m, ps] of templateMaterials) materials.push({ what: m, amount: sheetAmount(ps, units), note: listNames(ps.map((p) => p.name)) })
-  // stage 1 of the hair locks: they are drawn in the 3D view but not cut or sewn by this guide yet
-  if (locksOf(design.hair)) materials.push({ what: 'Hair locks', amount: 'not in the pattern yet', note: 'Not in this guide yet: make and sew them on by hand for now' })
 
   const tools = [
     ...(foam.length ? ['Contact cement and a brush', 'A sharp craft knife and spare blades'] : []),
@@ -610,4 +610,123 @@ export function buildGuide(
   add('Templates', pieces.filter((p) => p.group === 'template'))
 
   return { title, baseType: f.baseType, materials, tools, cut, steps }
+}
+
+// ------------------------------------------------------------------ hair built from locks
+
+/** "A1-A4, B2, C1-C3": lock labels by piece letter, runs of numbers joined. */
+export function lockRanges(labels: string[]): string {
+  const byLetter = new Map<string, number[]>()
+  for (const l of labels) {
+    const m = /^([A-Z]+)(\d+)$/.exec(l)
+    if (!m) continue
+    byLetter.set(m[1], [...(byLetter.get(m[1]) ?? []), Number(m[2])])
+  }
+  const out: string[] = []
+  for (const [letter, ns] of [...byLetter].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const sorted = [...new Set(ns)].sort((a, b) => a - b)
+    for (let i = 0; i < sorted.length; ) {
+      let j = i
+      while (j + 1 < sorted.length && sorted[j + 1] === sorted[j] + 1) j++
+      out.push(j > i ? `${letter}${sorted[i]}-${letter}${sorted[j]}` : `${letter}${sorted[i]}`)
+      i = j + 1
+    }
+  }
+  return out.join(', ')
+}
+
+/** Where a layer's tips point, in words ("back", "forward and to the sides"). */
+function tipWords(ls: LockPlace[]): string {
+  const count = new Map<string, number>()
+  for (const l of ls) {
+    const d = Math.abs(((((l.direction + 180) % 360) + 360) % 360) - 180)
+    const w = d <= 50 ? 'back' : d >= 130 ? 'forward' : 'to the side'
+    count.set(w, (count.get(w) ?? 0) + 1)
+  }
+  const sides = ls.filter((l) => {
+    const d = Math.abs(((((l.direction + 180) % 360) + 360) % 360) - 180)
+    return d > 50 && d < 130
+  })
+  const both = sides.some((l) => l.direction > 0) && sides.some((l) => l.direction < 0)
+  const words = [...count].sort((a, b) => b[1] - a[1]).map(([w]) => (w === 'to the side' && both ? 'to the sides' : w))
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0]
+}
+
+const listWords = (ws: string[]) => (ws.length > 1 ? `${ws.slice(0, -1).join(', ')} and ${ws[ws.length - 1]}` : ws[0] ?? '')
+
+/**
+ * The steps for hair built from locks: the base patch (when cut), making the locks by build, one step per layer in
+ * sewing order (lower layers first) and styling. Each lock is drawn in the step pictures as `lock:<label>`.
+ */
+function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string[]): GuideStep[] {
+  const steps: GuideStep[] = []
+  const have = new Set(pieces.map((p) => p.id))
+  const base = pieces.filter((p) => p.id.startsWith('fur:hairbase-')).map((p) => p.id)
+  if (base.length) {
+    steps.push({
+      stage: 'coat',
+      title: 'Add the hair base',
+      text: [
+        `${base.length > 1 ? 'Sew the hair base pieces together, fur sides in. ' : ''}Pin the hair base to the coat along the base line marked on the head top pieces and sew it on by hand, fur sides together. Copy the lock marks from its pattern piece onto its backing with a pin through each end.`,
+      ],
+      parts: base,
+      scene: { done: [...coatDone], fresh: base, base: false, eyes: false, nose: false },
+    })
+    coatDone.push(...base)
+  }
+  if (!places.length) return steps
+  const lockIds = (ls: LockPlace[]) => ls.map((l) => `lock:${l.label}`)
+  const partsOf = (ls: LockPlace[]) => [...new Set(ls.flatMap((l) => l.pieces))].filter((id) => have.has(id))
+  const letters = (b: LockPlace['build']) => [...new Set(places.filter((l) => l.build === b).map((l) => l.letter))]
+  const flat = letters('flat')
+  const two = letters('double')
+  const spike = letters('stuffed')
+  const make: string[] = []
+  if (flat.length)
+    make.push(`Flat locks (${listWords(flat)}): each is one piece of fur, cut a little long. Shave the fur off the seam allowance along the root edge so the root seam lies flat.`)
+  if (two.length)
+    make.push(`Two-sided locks (${listWords(two)}): sew each mirror pair together round its edge, fur sides in, leaving the root edge open. Turn it right side out, push the tip out with a chopstick and brush the fur out of the seam.`)
+  if (spike.length)
+    make.push(`Stuffed spikes (${listWords(spike)}): sew the two halves of each spike together, fur sides in, leaving the root open, and turn it. Slide in its stiffener if you cut one, stuff it firmly with fiberfill, then sew the teardrop base over the root.`)
+  make.push('Pin a scrap of tape with its mark (A1, A2, ...) to each lock as you finish it: the marks on the head say where each one goes.')
+  steps.push({ stage: 'coat', title: 'Make the hair locks', text: make, parts: partsOf(places), scene: { done: [...coatDone], fresh: lockIds(places), base: false, eyes: false, nose: false } })
+
+  // one step per layer, lower layers first, in the order the locks are sewn
+  const layers: LockPlace[][] = []
+  for (const l of places) {
+    const same = layers.find((g) => g[0].layer === l.layer)
+    if (same) same.push(l)
+    else layers.push([l])
+  }
+  layers.forEach((ls, i) => {
+    const which = ls.length > 1 ? `locks ${lockRanges(ls.map((l) => l.label))}` : `lock ${ls[0].label}`
+    const loose = ls.filter((l) => l.build !== 'stuffed')
+    const spikes = ls.filter((l) => l.build === 'stuffed')
+    const text = [`Sew ${which} along ${ls.length > 1 ? 'their marks, tips' : 'its mark, its tip'} pointing ${tipWords(ls)}.`]
+    if (loose.length)
+      text.push(
+        `Lay each lock on its mark fur side down, upside down (its tip pointing the other way), with its root edge along the mark. Sew along the root by hand through the coat, then fold the lock over so it covers its seam.`,
+      )
+    if (spikes.length) text.push('Stand each spike on its mark and ladder-stitch the edge of its base to the coat all the way round.')
+    if (i === 0 && layers.length > 1) text.push('Each later layer is sewn in front of or over this one and hides its roots.')
+    steps.push({
+      stage: 'coat',
+      title: `Sew layer ${i + 1}`,
+      text,
+      parts: partsOf(ls),
+      scene: { done: [...coatDone], fresh: lockIds(ls), base: false, eyes: false, nose: false },
+    })
+    coatDone.push(...lockIds(ls))
+  })
+  steps.push({
+    stage: 'coat',
+    title: 'Style the hair',
+    text: [
+      'Brush the fur over the roots so the seams disappear. Trim each loose lock to the length shown in the 3D view (they are cut a little long) and thin the tips with the scissors held along the fur.',
+      ...(spike.length ? ['Shape the spikes with your fingers; a little fabric stiffener keeps them standing.'] : []),
+    ],
+    parts: [],
+    scene: { done: [...coatDone], fresh: [], base: false, eyes: false, nose: false },
+  })
+  return steps
 }
