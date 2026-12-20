@@ -1209,10 +1209,13 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       const L = { w: 36, l: 120 }
       const M = { w: 30, l: 105 }
       const S = { w: 28, l: 90 }
-      /** Root positions across a row, with an even or odd count so that the next row's roots fall between them. */
-      const stag = (s: number, width: number, odd: boolean) => {
+      /** Root positions across a row, with an even or odd count so that the next row's roots fall between them: one lock
+       * fewer, or with `more` (the back rows, round the back of the head behind the ears) one more, half a step further
+       * out on each side (one fewer left the broad back locks three to a row and half the back bare). */
+      const stag = (s: number, width: number, odd: boolean, more = false) => {
         const all = row(s, reach(s, width), width)
-        return all.length > 1 && (all.length % 2 === 1) !== odd ? row(s, reach(s, width), width, all.length - 1) : all
+        if (all.length < 2 || (all.length % 2 === 1) === odd) return all
+        return more ? row(s, reach(s, width) + (spacing(s, width) / 2) * 1.01, width, all.length + 1) : row(s, reach(s, width), width, all.length - 1)
       }
       // the back rows, from the bottom up: long locks lying down the back of the head, their tips flicking a little
       const backRows: [number, Size, boolean][] = [
@@ -1221,17 +1224,17 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         [earS + EAR_BACK + 3, L, true],
       ]
       let layer = 0
-      // all leaning one way a little and fanned out only a little, so the back reads as one combed mass (fanned out from
-      // the crown they crossed and splayed like legs); the outer ones, beside the ears, turn under instead of flicking
-      // out (flicked, they stood out from the ears like small wings)
+      // all leaning one way a little and fanned out only a little (at most 15 degrees), so the back reads as one combed
+      // mass (fanned out from the crown they crossed and splayed like legs); the outer ones, beside the ears, turn under
+      // instead of flicking out (flicked, they stood out from the ears like small wings)
       for (const [s, size, odd] of backRows) {
-        const ws = stag(s, size.w, odd)
+        const ws = stag(s, size.w, odd, true)
         const edge = Math.max(...ws.map(Math.abs))
         ws.forEach((w, i) => {
           const k = layer + i
           const outer = ws.length > 2 && Math.abs(w) >= edge - 1
           add(layer, s, w, size, {
-            direction: w * 0.25 + 8 + alt(k, 5, -5),
+            direction: clamp(w * 0.3, -15, 15) + 3 + alt(k, 5, -5),
             lift: 0.04 * layer,
             curl: outer ? -0.1 : alt(k, 0.14, -0.06),
             twist: outer ? 0 : alt(k, 0.15, -0.15),
