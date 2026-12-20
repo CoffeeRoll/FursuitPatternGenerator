@@ -25,6 +25,23 @@ interface StoredCheck {
   result: FurCheck | null
   key: string | null
   busy: boolean
+  /** The result's cuts are still to come: they follow its pieces. */
+  cutsPending: boolean
+  /** Whether the Check list showed cuts before this check came in (it keeps doing so while the cuts are pending). */
+  hadCuts: boolean
+}
+
+/**
+ * Whether the Check list explains the dashed cuts: the check found some or, while its cuts are
+ * still coming, the check shown before it did, so the text does not blink off and on after an edit.
+ */
+export function furCheckShowsCuts(stored: StoredCheck): boolean {
+  return stored.cutsPending ? stored.hadCuts : !!stored.result?.cuts.length
+}
+
+/** The stored check once the pieces of a check of the design `key` come in; its cuts come later. */
+export function withFurPieces(stored: StoredCheck, result: FurCheck, key: string): StoredCheck {
+  return { result, key, busy: false, cutsPending: true, hadCuts: furCheckShowsCuts(stored) }
 }
 
 /**
@@ -34,7 +51,7 @@ interface StoredCheck {
  */
 export function mergeFurCuts(stored: StoredCheck, key: string, cuts: AutoSplitCut[] | null): StoredCheck | null {
   if (!cuts || !stored.result || stored.key !== key) return null
-  return { ...stored, result: { ...stored.result, cuts } }
+  return { ...stored, result: { ...stored.result, cuts }, cutsPending: false }
 }
 
 export function useFurCheck(enabled: boolean) {
@@ -50,7 +67,7 @@ export function useFurCheck(enabled: boolean) {
       const { pieces, cuts } = checkFurSeams(useStore.getState().design, useStore.getState().pattern.settings)
       pieces
         .then((result) => {
-          if (!cancelled) useStore.getState().setFurCheck({ result, key, busy: false })
+          if (!cancelled) useStore.getState().setFurCheck(withFurPieces(useStore.getState().furCheck, result, key))
         })
         .catch((e) => {
           console.warn('Seam check failed', e)

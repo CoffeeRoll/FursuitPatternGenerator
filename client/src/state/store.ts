@@ -169,7 +169,7 @@ interface State {
   toast: string | null
   render: RenderStatus
   seamEditor: SeamEditorState
-  furCheck: { result: FurCheck | null; key: string | null; busy: boolean }
+  furCheck: { result: FurCheck | null; key: string | null; busy: boolean; cutsPending: boolean; hadCuts: boolean }
   /** The part of the head clicked in the 3D view, for the colour and pile card. */
   pick: { target: PickTarget; scope: PickScope | null } | null
 
@@ -288,7 +288,7 @@ export const useStore = create<State>((set, get) => {
     printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
     seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false },
-    furCheck: { result: null, key: null, busy: false },
+    furCheck: { result: null, key: null, busy: false, cutsPending: false, hadCuts: false },
     pick: null,
 
     checkpoint: () => {

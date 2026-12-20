@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkFurPieces, checkFurStaged, CutCache, runCutSearch, type AutoSplitCut, type CutStep } from '../src/pattern/buildPattern'
-import { mergeFurCuts } from '../src/hooks/useFurCheck'
+import { furCheckShowsCuts, mergeFurCuts, withFurPieces } from '../src/hooks/useFurCheck'
 import { loadStyledPresets } from './presetLoader'
 
 // The seam check answers in two steps (the pieces at once, then the cuts piece by piece in the
@@ -95,9 +95,30 @@ describe('seam check in two steps', () => {
   it('merges the cuts only into a check of the design they were found for', () => {
     const result = { pieces: [], cuts: [], dangling: [], layoutFailed: false, millis: 1 }
     const cuts: AutoSplitCut[] = [{ key: 'cheek-L#0', name: 'Cheek', lines: [[[0, 0], [0, 1]]] }]
-    expect(mergeFurCuts({ result, key: 'a', busy: false }, 'a', cuts)).toEqual({ result: { ...result, cuts }, key: 'a', busy: false })
-    expect(mergeFurCuts({ result, key: 'b', busy: false }, 'a', cuts)).toBeNull()
-    expect(mergeFurCuts({ result: null, key: null, busy: true }, 'a', cuts)).toBeNull()
-    expect(mergeFurCuts({ result, key: 'a', busy: false }, 'a', null)).toBeNull()
+    const stored = (key: string | null, r: typeof result | null = result) => ({ result: r, key, busy: false, cutsPending: true, hadCuts: false })
+    expect(mergeFurCuts(stored('a'), 'a', cuts)).toEqual({ ...stored('a'), result: { ...result, cuts }, cutsPending: false })
+    expect(mergeFurCuts(stored('b'), 'a', cuts)).toBeNull()
+    expect(mergeFurCuts({ ...stored(null, null), busy: true }, 'a', cuts)).toBeNull()
+    expect(mergeFurCuts(stored('a'), 'a', null)).toBeNull()
+  })
+
+  it('keeps the note on the dashed cuts as it was while the cuts of a newer check are coming', () => {
+    const pieces = { pieces: [], cuts: [], dangling: [], layoutFailed: false, millis: 1 }
+    const cuts: AutoSplitCut[] = [{ key: 'cheek-L#0', name: 'Cheek', lines: [[[0, 0], [0, 1]]] }]
+    // a check of design a with a cut, shown
+    let s = mergeFurCuts(withFurPieces({ result: null, key: null, busy: true, cutsPending: false, hadCuts: false }, pieces, 'a'), 'a', cuts)!
+    expect(furCheckShowsCuts(s)).toBe(true)
+    // quick edits: the pieces of b, then of c (b's search dropped) come in; the note stays until c's cuts do
+    s = withFurPieces(s, pieces, 'b')
+    expect([s.key, s.result!.cuts, furCheckShowsCuts(s)]).toEqual(['b', [], true])
+    expect(mergeFurCuts(s, 'b', null)).toBeNull()
+    s = withFurPieces(s, pieces, 'c')
+    expect(furCheckShowsCuts(s)).toBe(true)
+    s = mergeFurCuts(s, 'c', [])!
+    expect(furCheckShowsCuts(s)).toBe(false)
+    // and with no cuts before, it does not show until cuts come
+    s = withFurPieces(s, pieces, 'd')
+    expect(furCheckShowsCuts(s)).toBe(false)
+    expect(furCheckShowsCuts(mergeFurCuts(s, 'd', cuts)!)).toBe(true)
   })
 })

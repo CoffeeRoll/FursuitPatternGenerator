@@ -6,7 +6,7 @@ import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
 import { NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
-import { furCheckKey } from '../hooks/useFurCheck'
+import { furCheckKey, furCheckShowsCuts } from '../hooks/useFurCheck'
 import { describePick, type PickTarget } from '../model/picking'
 import { partLook, partPieces } from '../pattern/partPieces'
 import { pileText } from '../model/fur'
@@ -296,7 +296,7 @@ function CheckPart({ layout, dangling }: { layout: ReturnType<typeof evaluateFur
           pull: add a seam through the red spot. Yellow pieces ({Math.round(STRETCH_SNUG * 100)}–{Math.round(STRETCH_LIMIT * 100)}%) fit if
           the fur's stretch runs the right way. Pieces narrower than {NARROW_PIECE} mm are hard to sew.
         </p>
-        {!!check.result?.cuts.length && (
+        {furCheckShowsCuts(check) && (
           <p className="muted small">
             Dashed lines: the pattern splits a piece there by itself because it is too curved to lie flat. Add a seam to choose where.
           </p>
