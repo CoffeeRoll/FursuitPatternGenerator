@@ -3,6 +3,7 @@ import { THETA_MOUTH, type HeadModel, type SurfaceParam } from './headModel'
 import { defaultFoamLayout, foamLayoutEdited, type Design, type FurFill, type Marking } from './design'
 import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type BuiltinSeamId, type FurFace, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
+import { cutDarts, evaluateDarts, type DartCut, type EvalDart } from './darts'
 import { PathBuilder, mirrorPoly, mirrorRing, panelGeometry, pointInPoly, ringArea, type SeamKeyLike } from './paramPath'
 
 export { mirrorPoly, mirrorRing, pointInPoly, pointInRing, ringArea } from './paramPath'
@@ -67,6 +68,10 @@ export interface HeadRegions {
   foamDangling: string[]
   /** The foam seam layout could not be resolved and the built-in panels were used. */
   foamLayoutFailed: boolean
+  /** The foam layout's darts as evaluated for this head. */
+  foamDarts: EvalDart[]
+  /** Each dart (and its mirror copy) as cut from its foam piece, or why it is not cut. */
+  dartCuts: DartCut[]
 }
 
 export interface SeamKey {
@@ -525,6 +530,10 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     }
   }
 
+  // Darts: thin wedges cut from the foam pieces, from the edge to the tip (only an edited foam layout has darts).
+  const foamDarts = evaluateDarts(foamSeams, design.foamLayout?.darts ?? [])
+  const dartCuts = foamDarts.length ? cutDarts(model, foam, foamDarts) : []
+
   // Fur pieces come from the fur seam layout (the built-in seams follow the panels).
   const furSeams = evaluateSeams(model, key, design.furLayout, lipSeam)
   let faces: FurFace[]
@@ -636,6 +645,8 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     foamSeams,
     foamDangling,
     foamLayoutFailed,
+    foamDarts,
+    dartCuts,
   }
 }
 
@@ -717,6 +728,11 @@ export function evaluateLayerSeams(model: HeadModel, design: Design, layer: Seam
   const key = buildSeamKey(model)
   const lip = design.features.movingJaw ? (buildLip(model) as UV[]) : null
   return layer === 'foam' ? evaluateFoamSeams(model, key, design, lip) : evaluateSeams(model, key, design.furLayout, lip)
+}
+
+/** The foam layout's darts on a head (what buildRegions cuts), for the seam editor. */
+export function evaluateFoamDarts(model: HeadModel, design: Design, seams = evaluateLayerSeams(model, design, 'foam')): EvalDart[] {
+  return evaluateDarts(seams, design.foamLayout?.darts ?? [])
 }
 
 /**

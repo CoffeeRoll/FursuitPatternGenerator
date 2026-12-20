@@ -215,7 +215,7 @@ export function splineThrough(ctrl: UV[], closed: boolean): UV[] {
   return out
 }
 
-function clampUV(p: UV): UV {
+export function clampUV(p: UV): UV {
   return [Math.max(-Math.PI, Math.min(Math.PI, p[0])), Math.max(0, Math.min(1, p[1]))]
 }
 

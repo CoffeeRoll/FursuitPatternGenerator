@@ -15,6 +15,7 @@ import { HairModel } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
+import { dartSideAt } from '../model/darts'
 import { colorName } from './colorNames'
 import { RHO_HOLE, RHO_PLATE, SOCKET_SEGMENTS, eyeFrameToWorld, eyeOutlineXY } from '../model/followMe'
 import { HEAD_FUR_FLOW, pileText, regionPile } from '../model/fur'
@@ -104,6 +105,8 @@ export interface PatternResult {
   foamThickness?: number
   /** Moving jaw: the ids of the foam pieces on the lower jaw (by area), which is built as a part of its own. */
   jawFoam?: string[]
+  /** The foam pieces with darts (only when there are any): each dart is glued closed before the pieces are joined. */
+  darts?: PieceDarts[]
   millis: number
   /**
    * Nap direction of the sewn fur on the head, for the 3D preview (only with
@@ -111,6 +114,15 @@ export interface PatternResult {
    * parameter space, then the unit 3D direction the piece's arrow points to.
    */
   flow?: Float32Array
+}
+
+/** The darts of one foam piece in the pattern. */
+export interface PieceDarts {
+  pieceId: string
+  piece: string
+  quantity: number
+  /** Each dart, as labelled on the piece ("Dart 1"), with its length and how wide it opens at the edge (mm). */
+  darts: { name: string; length: number; opening: number }[]
 }
 
 export interface PatternOptions {
@@ -143,6 +155,8 @@ interface Work {
   flat: FlattenResult
   ringPos: Vec3[][]
   furDir: ((p: Vec3) => Vec3) | null
+  /** Foam pieces with darts: which side of which dart a point of the outline lies on ('Dart 1|a|40'), or null. */
+  dart?: (u: number, v: number) => string | null
   opening: (u: number, v: number) => string
   side: Side
   panelId?: string
@@ -168,6 +182,8 @@ interface Ghost {
 
 /** Prefix for the pseudo-neighbour of an edge that is cut open (e.g. the lip line). */
 const CUT = '\u0000cut:'
+/** Pseudo-neighbour of an edge along a side of a dart ('Dart 1|a|40': name, side, length). */
+const DART = '\u0000dart:'
 
 /** Shared seam runs shorter than this (mm) get no letter or notches. */
 const MIN_LETTERED_SEAM = 15
@@ -657,6 +673,10 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const mirrorTwin = mirrorTwinOf
 
   const foamT = design.params.foamThickness
+  const dartTest = (regionId: string) => {
+    const cuts = regions.dartCuts.filter((c) => c.regionId === regionId)
+    return cuts.length ? (u: number, v: number) => dartSideAt(cuts, u, v) : undefined
+  }
   const addHeadRegions = (list: Region[], group: PieceGroup) => {
     const surface = group === 'foam' ? foamMidSurface(model, foamT) : hs
     list.forEach((r, ri) => {
@@ -694,6 +714,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             panelId: r.panelId,
             // foam: by area, as the fur's regions are, so every piece between the jaw cuts goes with the jaw
             lowerJaw: group === 'fur' ? !!r.lowerJaw : onLowerJaw(regions.jaw, r.geom),
+            dart: group === 'foam' ? dartTest(r.id) : undefined,
           }
           works.push(w)
           if (paired) {
@@ -1018,6 +1039,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
 
   const pieces: PatternPiece[] = []
   const shapes: PieceShape[] = []
+  const pieceDarts: PieceDarts[] = []
   const earT = ear.transform(model)
   const earRT = earR.transform(model)
   for (const w of works) {
@@ -1027,6 +1049,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const P2 = (i: number): [number, number] => [uv[2 * i], uv[2 * i + 1]]
     const notches: PatternNotch[] = []
     const labels: PatternLabel[] = []
+    const dartRuns: { name: string; L: number; ends: [number, number][] }[] = []
 
     const rings2D: [number, number][][] = []
     const outerParam = w.pm.rings[0].map((i) => w.pm.param[i] as [number, number])
@@ -1055,6 +1078,15 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
           // A pseudo-neighbour keeps each cut edge kind in its own run.
           nb.push(CUT + cut)
           continue
+        }
+        if (w.dart) {
+          const pa = w.pm.param[ringV[e]]
+          const pb = w.pm.param[ringV[(e + 1) % m]]
+          const side = w.dart((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
+          if (side) {
+            nb.push(DART + side)
+            continue
+          }
         }
         const mid: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
         nb.push(idx.nearest(mid, w.key, 0.9))
@@ -1098,6 +1130,21 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
           return { x: pts[0][0], y: pts[0][1], nx: 0, ny: 1 }
         }
         const mid = at(L / 2)
+        if (run.neighbor?.startsWith(DART)) {
+          // One side of a dart, glued to the other side: marks at the same fractions of both sides' length match up.
+          // Both sides go by the dart's own length, so their labels and marks match.
+          const [name, , len] = run.neighbor.slice(DART.length).split('|')
+          const dartLen = Number(len)
+          for (const f of dartLen < 40 ? [0.5] : [1 / 3, 2 / 3]) {
+            const pt = at(L * f)
+            notches.push({ x: pt.x, y: pt.y, nx: pt.nx, ny: pt.ny })
+          }
+          labels.push({ x: mid.x - mid.nx * 7, y: mid.y - mid.ny * 7, text: dartLen > 12 ? `${name}: glue closed` : name, size: 6 })
+          const e0 = at(0)
+          const e1 = at(L)
+          dartRuns.push({ name, L, ends: [[e0.x, e0.y], [e1.x, e1.y]] })
+          continue
+        }
         if (run.neighbor?.startsWith(CUT)) {
           if (L > 25) labels.push({ x: mid.x - mid.nx * 7, y: mid.y - mid.ny * 7, text: run.neighbor.slice(CUT.length), size: 6 })
         } else if (run.neighbor && L < MIN_LETTERED_SEAM) {
@@ -1219,6 +1266,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     if (w.seamAllowance > 0) info.push(`Seam allowance ${formatMm(w.seamAllowance)} included`)
     if (maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
     if (w.extraInfo) info.push(...w.extraInfo)
+    if (dartRuns.length) pieceDarts.push({ pieceId: w.key, piece: w.name, quantity: w.quantity, darts: dartSizes(dartRuns) })
 
     pieces.push({
       id: w.key,
@@ -1263,10 +1311,37 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     dimensions: model.dimensions(),
     foamThickness: pieces.some((p) => p.group === 'foam') ? foamT : undefined,
     jawFoam: jawCut ? works.filter((w) => w.group === 'foam' && w.lowerJaw).map((w) => w.key) : undefined,
+    ...(pieceDarts.length ? { darts: pieceDarts } : {}),
     millis: performance.now() - t0,
     flow,
     shapes,
   }
+}
+
+/**
+ * Length and opening of each dart of a flattened piece, from the runs along its two sides: the sides meet at the
+ * tip, and the opening is the distance between their other ends, at the edge.
+ */
+function dartSizes(runs: { name: string; L: number; ends: [number, number][] }[]): { name: string; length: number; opening: number }[] {
+  const out: { name: string; length: number; opening: number }[] = []
+  for (const name of [...new Set(runs.map((r) => r.name))]) {
+    const sides = runs.filter((r) => r.name === name).sort((a, b) => b.L - a.L)
+    const length = Math.round(sides[0].L)
+    if (sides.length < 2) {
+      out.push({ name, length, opening: 0 })
+      continue
+    }
+    const [a, b] = sides
+    const d = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1])
+    let best = { tip: Infinity, opening: 0 }
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) {
+        const tip = d(a.ends[i], b.ends[j])
+        if (tip < best.tip) best = { tip, opening: d(a.ends[1 - i], b.ends[1 - j]) }
+      }
+    out.push({ name, length, opening: Math.round(best.opening * 10) / 10 })
+  }
+  return out
 }
 
 /** A piece's triangles on the head. Ear pieces are made in the ear's own frame: place them. */
