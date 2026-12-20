@@ -26,9 +26,13 @@ out on printer pages. You get:
   round) and a teardrop base, cut at the length it is drawn, with an optional stiffener template
   (thin foam or plastic) in the templates group. Sizes are rounded to 5 mm and the locks of one
   size share a lettered piece with the number to cut (*Hair lock A*, *Hair lock B · half*,
-  *Hair lock B · base*), each lock numbered in sewing order (A1, A2, ...). Each piece has its nap
-  arrow from root to tip, its root edge says where it goes ("Sew to the head fur · marks B1-B4"),
-  and its notes say to shave the seam allowance at the root and trim the tip after sewing. Each
+  *Hair lock B · base*), each lock numbered in sewing order (A1, A2, ...). Every lock piece is cut
+  flat at the size printed on it (soft fur takes its drape and curl on the head), so it needs no
+  stretch. Each piece has its nap arrow from root to tip (a spike's base points to its tip), and its
+  root edge says where it goes ("Sew to the head fur · marks B1-B4"). Its notes say how it is made:
+  a flat lock's to shave the seam allowance at the root and trim the tip after sewing, a two-sided
+  lock's to sew the pair fur-in round its edge, turn it and trim the tip, a spike's to sew the
+  halves along both long edges, turn, stuff and close the root with the base. Each
   lock's root is marked on the head fur pieces under it as a short labelled line with a notch at its
   middle; a head piece cut as a mirror pair carries the right side's marks too, labelled
   "(right)". The base patch under the roots, when on, is cut as a puff is (*Hair base*), sewn on
@@ -343,8 +347,8 @@ Features (in the tabs of the part they belong to):
   *Mohawk* use a slimmer spike there or leave it out. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets
   how far each lock strays from its direction, length, lift and curl, a little at first and more
   towards the top, so 0.2 is neat and 0.8 clearly messy; it only ever shortens a lock, by whole
-  10 mm steps you trim off its tip after sewing, so the pieces keep their sizes (a stuffed spike holds its
-  shape: it curls and shortens half as much); **Shuffle** messes the locks
+  10 mm steps you trim off its tip after sewing, so a loose lock's pieces keep their sizes (a stuffed spike
+  holds its shape: it curls and shortens half as much, and is cut at the length drawn); **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways: type a number in to get that
   mess back), and a lock you change leaves the others where they were. Double-click the value of
   *Messiness* or *Pile* to go back to the style's own. *All locks* scales their *Length*, raises or lowers their *Lift* and sets their *Pile*;

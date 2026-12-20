@@ -220,33 +220,11 @@ function facing(evalAt: (u: number, v: number) => Vec3, u: number, v: number, ou
   return dotV(crossV(du, dv), outward) >= 0 ? 1 : -1
 }
 
-/** A loose lock as it lies: (across mm, along mm) on the ribbon through its spine, its fur side up. */
-export function ribbonSurface(shape: LockShape): ParamSurface {
-  const evalAt = (u: number, v: number): Vec3 => {
-    const f = spineAt(shape, v)
-    return add(f.p, f.side, u)
-  }
-  const mid = spineAt(shape, 5)
-  return { eval: evalAt, orientation: facing(evalAt, 0, 5, mid.up) }
-}
-
-/** One half of a stuffed spike as it stands: (across mm round its section, along mm), from its top ridge to its bottom. */
-export function spikeHalfSurface(shape: LockShape, g: LockGroup): ParamSurface {
-  const lk = cutLock(g)
-  const evalAt = (u: number, v: number): Vec3 => {
-    const t = Math.min(1, Math.max(0, v / g.length))
-    const f = spineAt(shape, v)
-    const h = Math.max(0.5, spikeHalfWidth(g, t))
-    const phi = Math.PI / 2 + (Math.PI * u) / h
-    const a = lockWidth(lk, t) / 2
-    const b = lockThickness(lk, t) / 2
-    return add(add(f.p, f.side, a * Math.sin(phi)), f.up, b * Math.cos(phi))
-  }
-  const mid = spineAt(shape, g.length / 4)
-  return { eval: evalAt, orientation: facing(evalAt, 0, g.length / 4, mid.side) }
-}
-
-/** A flat piece in the plane at a lock's root (its base or its stiffener): across along the side, along the lock. */
+/**
+ * The plane at a lock's root, across along its side and along its direction (root to tip): every lock piece is cut
+ * flat from it, so a piece is exactly its outline (the size printed on it), the same for every lock of its group and
+ * its mirror image, and needs no stretch. A lock is soft fur: it takes its drape and curl on the head, not from the cut.
+ */
 export function rootPlaneSurface(shape: LockShape): ParamSurface {
   const f = spineAt(shape, 0)
   const fwd = unit(add(f.t, f.up, -dotV(f.t, f.up)))
@@ -254,20 +232,11 @@ export function rootPlaneSurface(shape: LockShape): ParamSurface {
   return { eval: evalAt, orientation: facing(evalAt, 0, 0, f.up) }
 }
 
-/** The lock's direction (root to tip) at a point near it: the nap of its pieces. */
-export function lockNap(shape: LockShape): (p: Vec3) => Vec3 {
-  return (p) => {
-    let best = 0
-    let bd = Infinity
-    shape.points.forEach((q, i) => {
-      const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
-      if (d < bd) {
-        bd = d
-        best = i
-      }
-    })
-    return shape.tangents[best]
-  }
+/** The nap of a lock's pieces: root to tip (along +v of `rootPlaneSurface`). */
+export function rootNap(shape: LockShape): () => Vec3 {
+  const f = spineAt(shape, 0)
+  const fwd = unit(add(f.t, f.up, -dotV(f.t, f.up)))
+  return () => fwd
 }
 
 /** The locks as the pattern cuts them: solved on the head with the ears in the way and over the head's fur. */

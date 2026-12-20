@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Design } from '../src/model/design'
 import { HeadModel } from '../src/model/headModel'
 import { hairLocksPreset, scalpLayout, solveHairLocks, type HairLocks, type LockBuild, type LockPreset } from '../src/model/hairLocks'
-import { buildPattern, type PatternResult } from '../src/pattern/buildPattern'
-import { MIN_BACKING, groupQuantity, lockCutLength, lockCutList, lockOutline, spikeHalfOutline, teardropOutline } from '../src/pattern/lockPieces'
+import { buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
+import { MIN_BACKING, groupQuantity, lockCutLength, lockCutList, lockOutline, patternLockShapes, spikeHalfOutline, teardropOutline } from '../src/pattern/lockPieces'
 import { loadStyledPresets } from './presetLoader'
 
 const toony = loadStyledPresets('toony')
@@ -86,8 +86,8 @@ describe('pattern pieces for hair built from locks', () => {
       expect(half.group).toBe('fur')
       expect(half.arrow, `${g.letter} nap arrow`).not.toBeNull()
       expect(half.info.join(' ')).toMatch(new RegExp(`mark`))
-      // flattened from the lock as it lies: little stretch, as long as the cut length
-      expect(half.stats.meanStretch, g.letter).toBeLessThan(g.build === 'stuffed' ? 0.08 : 0.03)
+      // cut flat: no stretch
+      expect(half.stats.maxStretch, g.letter).toBeLessThan(0.005)
       if (g.build === 'stuffed') {
         expect(pieces.find((p) => p.name === `Hair lock ${g.letter} · base`)?.quantity).toBe(g.members.length)
         const stiff = pieces.find((p) => p.name === `Hair lock ${g.letter} · stiffener`)
@@ -96,6 +96,56 @@ describe('pattern pieces for hair built from locks', () => {
     }
     expect(groups.map((g) => g.build).sort()).toEqual(expect.arrayContaining(['double', 'flat', 'stuffed']))
   }, 120_000)
+
+  it('cuts every lock piece flat at the size printed on it, with no stretch warning (every preset on four heads)', () => {
+    const realistic = loadStyledPresets('realistic')
+    const heads = [fox, husky, toony.find((p) => p.id === 'rabbit')!.design, realistic.find((p) => p.id === 'wolf')!.design]
+    const PRESETS: LockPreset[] = ['messy', 'spiky', 'bangs', 'mohawk', 'swept', 'tuft']
+    const cases: [Design, string][] = []
+    for (const [hi, head] of heads.entries()) for (const p of PRESETS) cases.push([withLocks(head, p), `${hi} ${p}`])
+    // the worst cases the review found: mixed builds at high messiness
+    cases.push([withLocks(fox, 'messy', (h) => mixed({ ...h, messiness: 0.9 })), 'fox messy mixed 0.9'])
+    cases.push([withLocks(husky, 'spiky', (h) => mixed({ ...h, messiness: 0.9 })), 'husky spiky mixed 0.9'])
+    /** The piece's seam line turned so its nap arrow points up: [across, along] extents (mm). */
+    const extents = (p: PatternPiece): [number, number] => {
+      const a = p.arrow!
+      const l = Math.hypot(a.dx, a.dy)
+      const [ux, uy] = [a.dx / l, a.dy / l]
+      const xs = p.outline.map(([x, y]) => x * uy - y * ux)
+      const ys = p.outline.map(([x, y]) => x * ux + y * uy)
+      return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]
+    }
+    const ringExtents = (r: [number, number][]): [number, number] => [
+      Math.max(...r.map((q) => q[0])) - Math.min(...r.map((q) => q[0])),
+      Math.max(...r.map((q) => q[1])) - Math.min(...r.map((q) => q[1])),
+    ]
+    let checked = 0
+    for (const [d, name] of cases) {
+      const hair = d.hair as HairLocks
+      const groups = lockCutList(hair, patternLockShapes(new HeadModel(d.params), d, hair), d.colors.base)
+      const r = buildPattern(d, draft)
+      expect(r.warnings.filter((w) => /hair lock/i.test(w)), name).toEqual([])
+      for (const g of groups) {
+        const loose = g.build !== 'stuffed'
+        const p = r.pieces.find((q) => q.name === `Hair lock ${g.letter}${loose ? '' : ' · half'}`)!
+        expect(p, `${name} ${g.letter}`).toBeTruthy()
+        expect(p.info.join(' '), `${name} ${g.letter}`).not.toMatch(/stretch|dart/i)
+        const [w, l] = extents(p)
+        const [ow, ol] = ringExtents(loose ? lockOutline(g) : spikeHalfOutline(g))
+        expect(Math.abs(w - ow), `${name} ${g.letter} across ${w} vs ${ow}`).toBeLessThan(0.5)
+        expect(Math.abs(l - ol), `${name} ${g.letter} along ${l} vs ${ol}`).toBeLessThan(0.5)
+        // the size printed on the piece
+        const m = p.info.join(' ').match(/(\d+) mm at the root, (\d+) mm (backing|long)/)!
+        expect(m, `${name} ${g.letter} size note`).toBeTruthy()
+        expect(Math.abs(l - Number(m[2])), `${name} ${g.letter} printed length`).toBeLessThan(0.5)
+        if (loose && g.tip !== 'round') expect(Math.abs(w - Number(m[1])), `${name} ${g.letter} printed width`).toBeLessThan(0.5)
+        const base = r.pieces.find((q) => q.name === `Hair lock ${g.letter} · base`)
+        if (!loose) expect(base?.arrow, `${name} ${g.letter} base nap`).not.toBeNull()
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(80)
+  }, 600_000)
 
   it('cuts the base patch under the roots as the hair puff is, with its line on the head fur and the root marks on it', () => {
     const d = withLocks(fox, 'messy')

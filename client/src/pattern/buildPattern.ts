@@ -20,12 +20,10 @@ import {
   PILE_OVERHANG,
   groupQuantity,
   lockCutList,
-  lockNap,
+  rootNap,
   lockOutline,
-  ribbonSurface,
   rootPlaneSurface,
   spikeHalfOutline,
-  spikeHalfSurface,
   stiffenerOutline,
   teardropOutline,
   patternLockShapes,
@@ -1399,7 +1397,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     // Foam is cut from whatever colour it comes in, so only its thickness matters.
     const info = [cut, w.group === 'foam' ? w.material : `${w.material}: ${colorName(w.color)}${w.pile !== undefined ? ` · ${pileText(w.pile)}` : ''}`]
     if (w.seamAllowance > 0) info.push(`Seam allowance ${formatMm(w.seamAllowance)} included`)
-    if (maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
+    // hair lock pieces are cut flat (soft fur that drapes on the head): no stretch to report
+    const fits = w.surfaceId !== 'hairLocks'
+    if (fits && maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
     if (w.extraInfo) info.push(...w.extraInfo)
     if (dartRuns.length) pieceDarts.push({ pieceId: w.key, piece: w.name, quantity: w.quantity, darts: dartSizes(dartRuns) })
 
@@ -1423,7 +1423,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       info,
       stats: { area, meanStretch: w.flat.meanDistortion, maxStretch },
     })
-    if (maxStretch > 0.15) {
+    if (fits && maxStretch > 0.15) {
       const advice = w.surfaceId === 'skirt' ? 'use the upper & lower neck layout, shorten it or use a stretchy fur' : 'consider adding a dart or a marking seam'
       warnings.push(`${w.name} (${w.group}) needs up to ${Math.round(maxStretch * 100)}% stretch to fit; ${advice}.`)
     }
@@ -2424,10 +2424,10 @@ function lockWorks(
     }
     if (g.build !== 'stuffed') {
       const two = g.build === 'double'
-      piece(`fur:lock-${g.letter}`, name, ribbonSurface(rep), lockOutline(g), {
+      piece(`fur:lock-${g.letter}`, name, rootPlaneSurface(rep), lockOutline(g), {
         quantity: groupQuantity(g),
         mirrored: two,
-        furDir: lockNap(rep),
+        furDir: rootNap(rep),
         opening: (_u, v) => (v < 1 ? `Sew to the head fur · ${marks}` : ''),
         extraInfo: [
           `${name}: ${LOCK_BUILD_NAME[g.build]}, ${g.width} mm at the root, ${g.length} mm backing; ${count}, sewn to the head fur at ${marks}`,
@@ -2439,10 +2439,10 @@ function lockWorks(
         ],
       })
     } else {
-      piece(`fur:lock-${g.letter}`, `${name} · half`, spikeHalfSurface(rep, g), spikeHalfOutline(g), {
+      piece(`fur:lock-${g.letter}`, `${name} · half`, rootPlaneSurface(rep), spikeHalfOutline(g), {
         quantity: groupQuantity(g),
         mirrored: true,
-        furDir: lockNap(rep),
+        furDir: rootNap(rep),
         opening: (_u, v) => (v < 1 ? 'Sew to the base' : 'Sew to the other half'),
         extraInfo: [
           `${name}: stuffed spike, ${g.width} mm at the root, ${g.length} mm long; ${count}, sewn to the head fur at ${marks}`,
@@ -2451,6 +2451,7 @@ function lockWorks(
       })
       piece(`fur:lock-${g.letter}-base`, `${name} · base`, rootPlaneSurface(rep), teardropOutline(g), {
         quantity: g.members.length,
+        furDir: rootNap(rep),
         opening: () => `Sew into the spike's root · ${marks}`,
         extraInfo: [`${name} base: closes the stuffed spike's root, point toward its tip; sew it to the head fur at ${marks}`],
       })
