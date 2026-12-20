@@ -105,7 +105,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
     if (!hotSel || !foam || !regions) return null
     const at = hotSel.key.lastIndexOf('#')
     const poly = regions.foam.find((r) => r.id === hotSel.key.slice(0, at))?.geom[Number(hotSel.key.slice(at + 1))]
-    return poly ? dartToSpot(model, layout, poly, hotSel.hotspot, hotSel.pair, newSeamId('dart')) : null
+    return poly ? dartToSpot(model, layout, poly, hotSel.hotspot, hotSel.pair, newSeamId('dart'), regions.dartCuts) : null
   }, [hotSel, foam, regions, model, layout])
   // the selected dart's card (Foam seams, and Check after Add a dart here)
   const dartCard = selDart && (

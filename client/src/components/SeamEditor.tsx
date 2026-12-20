@@ -5,7 +5,7 @@ import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { HeadModel } from '../model/headModel'
 import { evaluateFoamDarts, evaluateLayerSeams, type HeadRegions } from '../model/regions'
-import { dartLines, dartV, type EvalDart } from '../model/darts'
+import { dartLines, dartV, onFoamEdge, type EvalDart } from '../model/darts'
 import { pointInPoly } from '../model/paramPath'
 import {
   BOUNDARY_SEAMS,
@@ -510,7 +510,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       const nearOpen = nearestLine(c, openings, SNAP_PX)
       if (near && (!nearOpen || near.d <= nearOpen.d)) {
         const a = attachTo(near.line, near.uv, (P ?? near.uv)[0] < 0)
-        return { uv: a.uv, end: a.end }
+        // A seam line is an edge only where it bounds a foam piece: the centre line runs through the Head top strip.
+        if (!rg || onFoamEdge(m, rg.foam, a.uv)) return { uv: a.uv, end: a.end }
       }
       return nearOpen ? { uv: nearOpen.uv, end: null } : null
     }

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { defaultFoamLayout, type Design } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { buildRegions, openingPolys } from '../src/model/regions'
-import { dartToSpot } from '../src/model/darts'
+import { dartSideAt, dartToSpot, onFoamEdge } from '../src/model/darts'
 import { seamsFromCut } from '../src/model/furSeams'
-import { buildPattern, checkFurStaged, checkLimits, FOAM_STRETCH_LIMIT, type FurCheck } from '../src/pattern/buildPattern'
+import { buildPattern, checkFurStaged, checkLimits, FOAM_STEEP_BEVEL, FOAM_STRETCH_LIMIT, steepBevels, stretchPct, type FurCheck } from '../src/pattern/buildPattern'
 import { loadStyledPresets } from './presetLoader'
 
 const raccoon = (): Design => {
@@ -120,4 +120,69 @@ describe('Keep as a seam follows the cut', () => {
       const now = checkFurStaged(kept, undefined, undefined, 'foam').check.pieces.filter((p) => p.name.startsWith(piece))
       for (const p of now) expect(p.stretch, p.name).toBeLessThan(Math.min(before.stretch, worst + 0.05))
     }, 120_000)
+})
+
+describe('foam check details', () => {
+  const d = raccoon()
+  const model = designHead(d)
+  const regions = buildRegions(model, d)
+
+  it('shows a piece over the limit above the limit, never as the limit itself', () => {
+    expect(stretchPct({ stretch: 0.1203, status: 'stretch' }, 'foam')).toBe(13)
+    expect(stretchPct({ stretch: 0.135, status: 'stretch' }, 'foam')).toBe(14)
+    expect(stretchPct({ stretch: 0.1196, status: 'snug' }, 'foam')).toBe(12)
+    expect(stretchPct({ stretch: 0.1502, status: 'stretch' }, 'fur')).toBe(16)
+    expect(stretchPct({ stretch: 0.1502, status: 'snug' }, 'foam')).toBe(15)
+  })
+
+  it('a dart starts only on an edge of a foam piece: the centre line inside the Head top strip is none', () => {
+    const strip = regions.foam.find((r) => r.id === 'topStrip-C')!
+    expect(strip).toBeTruthy()
+    const ring = strip.geom[0][0]
+    const vs = ring.map((p) => p[1])
+    const vMid = (Math.min(...vs) + Math.max(...vs)) / 2
+    expect(onFoamEdge(model, regions.foam, [0, vMid])).toBe(false)
+    expect(onFoamEdge(model, regions.foam, [ring[3][0], ring[3][1]])).toBe(true)
+  })
+
+  it('a second dart to the new worst spot does not start on the slit of the first', () => {
+    const check = foamCheck(d)
+    const cheek = check.pieces.find((p) => p.name.startsWith('Cheek'))!
+    const at = cheek.key.lastIndexOf('#')
+    const piece = (rg: typeof regions) => rg.foam.find((x) => x.id === cheek.key.slice(0, at))!.geom[Number(cheek.key.slice(at + 1))]
+    const first = dartToSpot(model, regions.foamSeams, piece(regions), cheek.hotspot, cheek.pair, 'dart1')!
+    const one: Design = { ...d, foamLayout: { ...defaultFoamLayout(), darts: [first] } }
+    const r1 = buildRegions(designHead(one), one)
+    expect(r1.dartCuts.every((c) => !c.problem)).toBe(true)
+    const cheek1 = checkFurStaged(one, undefined, undefined, 'foam').check.pieces.find((p) => p.key === cheek.key)!
+    const second = dartToSpot(model, r1.foamSeams, piece(r1), cheek1.hotspot, cheek1.pair, 'dart2', r1.dartCuts)!
+    expect(second).toBeTruthy()
+    expect(dartSideAt(r1.dartCuts, second.points[0][0], second.points[0][1], 1e-4)).toBeNull()
+    // it is cut on its own, without the first dart
+    const two: Design = { ...d, foamLayout: { ...defaultFoamLayout(), darts: [second] } }
+    const r2 = buildRegions(designHead(two), two)
+    expect(r2.dartCuts.length).toBeGreaterThan(0)
+    expect(r2.dartCuts.every((c) => !c.problem)).toBe(true)
+  }, 120_000)
+
+  it('flags a foam seam whose bevel reaches the limit, at its steepest spot on the seam', () => {
+    const T = d.params.foamThickness
+    const all = steepBevels(model, T, regions.foamSeams, 0)
+    expect(all.length).toBeGreaterThan(0)
+    const top = all.reduce((a, b) => (b.max > a.max ? b : a))
+    expect(steepBevels(model, T, regions.foamSeams, top.max).map((b) => b.id)).toContain(top.id)
+    expect(steepBevels(model, T, regions.foamSeams, top.max + 0.5).map((b) => b.id)).not.toContain(top.id)
+    // the built-in raccoon foam stays under the foam's own limit
+    expect(top.max).toBeLessThan(FOAM_STEEP_BEVEL)
+    const seam = regions.foamSeams.seams.find((s) => s.id === top.id)!
+    expect(top.pair).toBe(seam.mirror)
+    const segD = (p: number[], a: number[], b: number[]) => {
+      const dx = b[0] - a[0]
+      const dy = b[1] - a[1]
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)))
+      return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1])
+    }
+    const onSeam = Math.min(...seam.pts.slice(1).map((b, i) => segD(top.at, seam.pts[i], b)))
+    expect(onSeam).toBeLessThan(1e-6)
+  }, 60_000)
 })

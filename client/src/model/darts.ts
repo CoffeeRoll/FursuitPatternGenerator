@@ -323,12 +323,30 @@ export function dartSideAt(cuts: readonly DartCut[], u: number, v: number, tol =
 
 
 /**
+ * True when `p` lies on an edge of a foam piece (its outline, an opening or a dart's slit) within DART_EDGE_TOL:
+ * where a dart can start. A seam line is not always such an edge: the centre line runs through the Head top strip.
+ */
+export function onFoamEdge(model: HeadModel, pieces: readonly Piece[], p: UV): boolean {
+  return pieces.some((r) => r.geom.some((poly) => edgeDistance(model, poly, p) <= DART_EDGE_TOL))
+}
+
+/**
  * A dart from the nearest edge of a piece to a spot inside it (the foam check's worst spot): its
  * start on the nearest point of the piece's outline or openings, attached to the seam there when one
  * is within DART_EDGE_TOL; mirrored darts are stored for the character's left, as the Add dart tool
- * stores them. Null when the spot is too near the edge for a dart.
+ * stores them. The slits of the darts already cut (`cuts`) are not edges a new dart starts from: a dart
+ * started on another dart's slit would be cut only while that dart exists. Null when the spot is too near
+ * the edge for a dart.
  */
-export function dartToSpot(model: HeadModel, layout: SeamLayout, poly: Polygon, spot: UV, mirror: boolean, id: string): FoamDart | null {
+export function dartToSpot(
+  model: HeadModel,
+  layout: SeamLayout,
+  poly: Polygon,
+  spot: UV,
+  mirror: boolean,
+  id: string,
+  cuts: readonly DartCut[] = [],
+): FoamDart | null {
   const at = (p: UV) => model.point(model.zOfV(p[1]), p[0])
   const S = at(spot)
   const d3 = (p: UV) => len(sub(at(p), S))
@@ -337,6 +355,7 @@ export function dartToSpot(model: HeadModel, layout: SeamLayout, poly: Polygon, 
     for (let i = 0; i + 1 < ring.length; i++) {
       const a = ring[i] as UV
       const b = ring[i + 1] as UV
+      if (cuts.length && dartSideAt(cuts, a[0], a[1], 1e-5) && dartSideAt(cuts, b[0], b[1], 1e-5)) continue
       for (let k = 0; k <= 8; k++) {
         const q: UV = [a[0] + ((b[0] - a[0]) * k) / 8, a[1] + ((b[1] - a[1]) * k) / 8]
         const d = d3(q)

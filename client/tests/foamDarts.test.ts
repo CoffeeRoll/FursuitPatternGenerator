@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import polygonClipping from 'polygon-clipping'
-import { sanitizeDesign, sanitizeFoamLayout, type Design, type FoamDart } from '../src/model/design'
+import { emptySeamEdit, sanitizeDesign, sanitizeFoamLayout, type Design, type FoamDart } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { evaluateDarts } from '../src/model/darts'
 import { buildRegions, evaluateLayerSeams, mirrorPoly, type Region } from '../src/model/regions'
@@ -86,6 +86,16 @@ describe('foam darts', () => {
     const s0 = checkFurStaged(plain, undefined, undefined, 'foam').check.pieces.find((p) => p.key.startsWith('cheek-L#'))!
     const s1 = checkFurStaged(darted, undefined, undefined, 'foam').check.pieces.find((p) => p.key.startsWith('cheek-L#'))!
     expect(s1.stretch).toBeLessThan(s0.stretch - 0.03)
+  }, 120_000)
+
+  it('lower the stretch against the same edited foam without the dart, and leave the other pieces as they were', () => {
+    // an edit that changes nothing still puts the foam on the seam engine, as a dart does
+    const engine: Design = { ...plain, foamLayout: { edits: { side: emptySeamEdit() }, seams: [], darts: [] } }
+    const s0 = checkFurStaged(engine, undefined, undefined, 'foam').check.pieces
+    const s1 = checkFurStaged(darted, undefined, undefined, 'foam').check.pieces
+    const at = (list: typeof s0, k: string) => list.find((p) => p.key.startsWith(k))!
+    expect(at(s1, 'cheek-L#').stretch).toBeLessThan(at(s0, 'cheek-L#').stretch - 0.03)
+    for (const p of s1) if (!p.key.startsWith('cheek-')) expect(p.stretch, p.name).toBe(at(s0, p.key).stretch)
   }, 120_000)
 
   it('are glued closed in the guide before any foam piece is joined, and listed in the cutting checklist', () => {

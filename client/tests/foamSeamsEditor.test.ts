@@ -352,4 +352,35 @@ describe('foam darts in the store', () => {
     expect(c.start).toEqual({ seam: 'eyeLine', t: 0.4 })
     expect(st().design.foamLayout!.seams).toEqual([])
   })
+
+  it('Keep as a seam on Check adds its seams to the layer checked, in one undo step', () => {
+    const st = () => useStore.getState()
+    useStore.setState({ design: { ...st().design, features: { ...st().design.features, baseType: 'foam' } } })
+    st().setCategory('seams', 'check')
+    st().setSeamEditor({ checkLayer: 'foam' })
+    expect(activeSeamLayer(st())).toBe('foam')
+    const before = st().design
+    st().addSeams([seam('k1'), seam('k2')])
+    expect(st().design.foamLayout!.seams.map((s) => s.id)).toEqual(['k1', 'k2'])
+    expect(st().design.furLayout).toEqual(before.furLayout)
+    st().undo()
+    expect(st().design).toEqual(before)
+    st().setSeamEditor({ checkLayer: 'fur' })
+    st().addSeams([seam('k3')])
+    expect(st().design.furLayout!.seams.map((s) => s.id)).toContain('k3')
+    expect(st().design.foamLayout).toEqual(before.foamLayout)
+  })
+
+  it('the seams chip opens Check on the fur pieces, and a foam-only tool gives way', () => {
+    const st = () => useStore.getState()
+    useStore.setState({ design: { ...st().design, features: { ...st().design.features, baseType: 'foam' } } })
+    st().setCategory('seams', 'foam')
+    st().setTool('dart')
+    expect(st().tool).toBe('dart')
+    // what the chip does (App.tsx StatusChips): the fur layer first, then the tab
+    st().setSeamEditor({ checkLayer: 'fur', selected: null })
+    st().setCategory('seams', 'check')
+    expect(activeSeamLayer(st())).toBe('fur')
+    expect(st().tool).toBe('move')
+  })
 })

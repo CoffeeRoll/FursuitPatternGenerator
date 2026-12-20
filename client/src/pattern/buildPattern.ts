@@ -305,7 +305,7 @@ function bevelCreases(model: HeadModel, thickness: number, samples: { u: number;
  * foam layout (not the moving jaw's cut, which is not glued), sampled about every 15 mm as the
  * pattern samples its seams, with the bevel the pattern would print ("bevel up to N°").
  */
-function steepBevels(model: HeadModel, thickness: number, layout: SeamLayout): SteepBevel[] {
+export function steepBevels(model: HeadModel, thickness: number, layout: SeamLayout, limit = FOAM_STEEP_BEVEL): SteepBevel[] {
   const out: SteepBevel[] = []
   for (const seam of layout.seams) {
     if (seam.hidden || seam.kind === 'fixed' || seam.pts.length < 2) continue
@@ -329,7 +329,7 @@ function steepBevels(model: HeadModel, thickness: number, layout: SeamLayout): S
       acc += l
     })
     const bevel = measureBevel(model, thickness, samples)
-    if (!bevel || bevel.max < FOAM_STEEP_BEVEL) continue
+    if (!bevel || bevel.max < limit) continue
     const { creases } = bevelCreases(model, thickness, samples)
     const worst = creases.indexOf(Math.max(...creases))
     const at = samples[Math.max(0, worst)]
