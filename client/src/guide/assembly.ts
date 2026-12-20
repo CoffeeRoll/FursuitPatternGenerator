@@ -1,7 +1,7 @@
 import type { Design } from '../model/design'
 import type { PatternPiece, PatternResult, PieceShape, SeamInfo } from '../pattern/buildPattern'
 import { foamThicknessText } from '../pattern/buildPattern'
-import type { LockPlace } from '../pattern/lockPieces'
+import { MIN_BACKING, PILE_OVERHANG, type LockPlace } from '../pattern/lockPieces'
 
 /**
  * The assembly guide: what to buy, what to cut and in which order to build the head. Built from
@@ -669,7 +669,7 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
       stage: 'coat',
       title: 'Add the hair base',
       text: [
-        `${base.length > 1 ? 'Sew the hair base pieces together, fur sides in. ' : ''}Pin the hair base to the coat along the base line marked on the head top pieces and sew it on by hand, fur sides together. Copy the lock marks from its pattern piece onto its backing with a pin through each end.`,
+        `${base.length > 1 ? 'Sew the hair base pieces together, fur sides in. ' : ''}Pin the hair base to the coat along the base line marked on the head top pieces and sew it on by hand, fur sides together. Copy the lock marks from its pattern piece onto its backing with a pin through each end: the locks are sewn on over it along them.`,
       ],
       parts: base,
       scene: { done: [...coatDone], fresh: base, base: false, eyes: false, nose: false, fromAbove: true },
@@ -685,6 +685,10 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
   const two = letters('double')
   const spike = letters('stuffed')
   const make: string[] = []
+  if (flat.length || two.length)
+    make.push(
+      `The backing of a loose lock is cut shorter than the lock by about ${PILE_OVERHANG} x the pile (at least ${MIN_BACKING} mm), because the fur hangs past its end; each is cut a little long and trimmed once it is on.`,
+    )
   if (flat.length)
     make.push(`Flat locks (${listWords(flat)}): each is one piece of fur, cut a little long. Shave the fur off the seam allowance along the root edge so the root seam lies flat.`)
   if (two.length)

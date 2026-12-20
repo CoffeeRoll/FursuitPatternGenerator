@@ -206,8 +206,8 @@ describe('pattern pieces for hair built from locks', () => {
     const base = r.pieces.filter((p) => p.name.startsWith('Hair base'))
     expect(base.length).toBeGreaterThan(0)
     expect(base.every((p) => p.group === 'fur' && p.id.startsWith('fur:hairbase-'))).toBe(true)
-    expect(base[0].info.some((i) => i.startsWith('Hair base: sew it onto the head fur'))).toBe(true)
-    expect(base[0].info.some((i) => i.startsWith('Stuff it about 4 mm'))).toBe(true)
+    expect(base[0].info.some((i) => i.startsWith('Sew on along the base line'))).toBe(true)
+    expect(base[0].info.some((i) => i.startsWith('Stuff about 4 mm'))).toBe(true)
     const head = r.pieces.filter((p) => p.group === 'fur' && !p.name.startsWith('Hair'))
     expect(head.some((p) => p.labels.some((l) => l.text === 'Base line'))).toBe(true)
     expect(base.reduce((n, p) => n + p.guides.length, 0)).toBeGreaterThan(0)
@@ -215,6 +215,21 @@ describe('pattern pieces for hair built from locks', () => {
     expect(buildPattern(d, draft).pieces.some((p) => p.name.startsWith('Hair base'))).toBe(false)
     // (a big dome may warn about stretch, as a puff does without auto-split; it must always flatten)
     expect(r.warnings.filter((w) => /could not/.test(w))).toEqual([])
+  }, 120_000)
+
+  it('keeps the notes on a lock piece short: its size and build, how many and its marks (the rest is in the guide)', () => {
+    const d = withLocks(fox, 'messy', (h) => ({ ...mixed(h), base: { enabled: true, puff: 4 } }))
+    const r = buildPattern(d, draft)
+    const pieces = r.pieces.filter((p) => p.name.startsWith('Hair'))
+    expect(pieces.length).toBeGreaterThan(3)
+    for (const p of pieces) {
+      // the lines every piece has (cut, fur or material, seam allowance, fit) and at most two short notes of its own
+      const own = p.info.filter((i) => !/^Cut \d|^Fur: |^Thin foam|^Seam allowance|^Fit: /.test(i))
+      expect(own.length, `${p.name}: ${own.join(' | ')}`).toBeLessThanOrEqual(2)
+      for (const i of own) expect(i.length, `${p.name}: ${i}`).toBeLessThanOrEqual(45)
+    }
+    for (const p of pieces.filter((q) => q.name.startsWith('Hair lock') && !q.name.includes('·')))
+      expect(p.info.join(' ')).toMatch(/^.*(Flat|Two-sided): \d+ mm at the root, \d+ mm backing .*\d locks?, marks? [A-Z]+\d/)
   }, 120_000)
 
   it('marks a root across the middle to its full length, with one notch where its middle goes', () => {

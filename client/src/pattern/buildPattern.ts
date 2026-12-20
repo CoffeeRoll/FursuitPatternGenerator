@@ -16,8 +16,6 @@ import { HairModel, locksOf, puffOf, type HairPuff } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
 import { hairBaseModel, type HairBaseModel, type HairLocks } from '../model/hairLocks'
 import {
-  MIN_BACKING,
-  PILE_OVERHANG,
   groupQuantity,
   lockCutList,
   rootNap,
@@ -2458,7 +2456,7 @@ function rootRuns(index: NearestOnPieces, pairs: NearestOnPieces | null, a: Vec3
   return { runs: runs.filter((r) => r.pts.length > 1), middle: m ? { right: m.right, q: m.q } : null }
 }
 
-const LOCK_BUILD_NAME = { flat: 'flat', double: 'two-sided', stuffed: 'stuffed spike' } as const
+const LOCK_BUILD_NAME = { flat: 'Flat', double: 'Two-sided', stuffed: 'Stuffed spike' } as const
 
 /**
  * Hair built from locks (see lockPieces.ts): locks of one size share a piece, cut once per flat lock, as a mirror pair
@@ -2479,8 +2477,9 @@ function lockWorks(
   places: LockPlace[],
 ): Work[] {
   const basePatch = hairBaseModel(model, hair)
-  const baseInfo = ['Hair base: sew it onto the head fur along the base line marked on the head pieces, before the locks', 'Then sew the locks on over it along their marks']
-  if (hair.base.puff >= 3) baseInfo.push(`Stuff it about ${Math.round(hair.base.puff)} mm high with fiberfill before closing the last of the edge`)
+  // short notes (the piece is small and the root marks lie all over it); the guide says how to sew it on
+  const baseInfo = ['Sew on along the base line before the locks']
+  if (hair.base.puff >= 3) baseInfo.push(`Stuff about ${Math.round(hair.base.puff)} mm high`)
   const base = basePatch
     ? patchWorks(
         { patch: basePatch, symmetric: false, id: 'hairbase', name: 'Hair base', color: hair.color ?? design.colors.base, pile: hair.pile, line: 'Base line', info: baseInfo, failed: 'The hair base could not be flattened into a pattern piece.' },
@@ -2501,6 +2500,9 @@ function lockWorks(
     const marks = g.members.length > 1 ? `marks ${first}-${last}` : `mark ${first}`
     const name = `Hair lock ${g.letter}`
     const count = `${g.members.length} lock${g.members.length > 1 ? 's' : ''}`
+    // A lock piece is small: its notes are its size and build, and how many and where (two short lines). How a lock is
+    // made, the backing rule, shaving the root and trimming the tip are said once, in the guide's "Make the hair locks".
+    const where = `${count}, ${marks}`
     const piece = (key: string, pieceName: string, surface: ParamSurface, ring: Ring, extra: Partial<Work>) => {
       const res = flatten(surface, [ring])
       if (!res) {
@@ -2533,14 +2535,7 @@ function lockWorks(
         mirrored: two,
         furDir: rootNap(rep),
         opening: (_u, v) => (v < 1 ? `Sew to the head fur · ${marks}` : ''),
-        extraInfo: [
-          `${name}: ${LOCK_BUILD_NAME[g.build]}, ${g.width} mm at the root, ${g.length} mm backing; ${count}, sewn to the head fur at ${marks}`,
-          `Backing length: the lock's length less ${PILE_OVERHANG} x the pile (${g.pile} mm) that hangs past its end, at least ${MIN_BACKING} mm`,
-          two
-            ? 'Sew each pair fur side in round its edge, leave the root open, turn it fur side out'
-            : 'Shave the seam allowance at the root edge so the seam lies flat',
-          'Trim the tip to length after sewing',
-        ],
+        extraInfo: [`${LOCK_BUILD_NAME[g.build]}: ${g.width} mm at the root, ${g.length} mm backing`, where],
       })
     } else {
       piece(`fur:lock-${g.letter}`, `${name} · half`, rootPlaneSurface(rep), spikeHalfOutline(g), {
@@ -2548,16 +2543,13 @@ function lockWorks(
         mirrored: true,
         furDir: rootNap(rep),
         opening: (_u, v) => (v < 1 ? 'Sew to the base' : 'Sew to the other half'),
-        extraInfo: [
-          `${name}: stuffed spike, ${g.width} mm at the root, ${g.length} mm long; ${count}, sewn to the head fur at ${marks}`,
-          'Sew each pair fur side in along both long edges, turn, stuff firmly, close the root with the base',
-        ],
+        extraInfo: [`${LOCK_BUILD_NAME.stuffed}: ${g.width} mm at the root, ${g.length} mm long`, where],
       })
       piece(`fur:lock-${g.letter}-base`, `${name} · base`, rootPlaneSurface(rep), teardropOutline(g), {
         quantity: g.members.length,
         furDir: rootNap(rep),
         opening: () => `Sew into the spike's root · ${marks}`,
-        extraInfo: [`${name} base: closes the stuffed spike's root, point toward its tip; sew it to the head fur at ${marks}`],
+        extraInfo: ['Closes the root, point to the tip', where],
       })
       const stiff = stiffenerOutline(g)
       if (stiff)
@@ -2567,7 +2559,7 @@ function lockWorks(
           seamAllowance: 0,
           quantity: g.members.length,
           pile: undefined,
-          extraInfo: ['Optional: cut from 2 mm craft foam or thin plastic and slide it into the spike before stuffing, so it stands'],
+          extraInfo: ['Slide into the spike before stuffing', where],
         })
     }
   }
