@@ -383,4 +383,20 @@ describe('foam darts in the store', () => {
     expect(activeSeamLayer(st())).toBe('fur')
     expect(st().tool).toBe('move')
   })
+
+  it('Copy fur seams to foam keeps a dart on the foam jaw cut of a moving jaw, though the fur hides that seam', () => {
+    const st = () => useStore.getState()
+    const d = defaultDesign()
+    d.features = { ...d.features, baseType: 'foam', movingJaw: true }
+    d.furLayout = { ...d.furLayout, edits: { ...d.furLayout.edits, jawBack: { ...emptySeamEdit(), hidden: true } } }
+    const dart: FoamDart = { id: 'dj', points: [[0.5, 0.5], [0.45, 0.45]], mirror: true, start: { seam: 'jawBack', t: 0.5 } }
+    d.foamLayout = { edits: {}, seams: [], darts: [dart] }
+    useStore.setState({ design: d })
+    st().copyFurSeamsToFoam({ dj: [0.5, 0.5] })
+    expect(st().design.foamLayout!.darts[0].start).toEqual({ seam: 'jawBack', t: 0.5 })
+    // without a moving jaw the hidden seam lets the dart go
+    useStore.setState({ design: { ...d, features: { ...d.features, movingJaw: false } } })
+    st().copyFurSeamsToFoam({ dj: [0.5, 0.5] })
+    expect(st().design.foamLayout!.darts[0].start).toBeNull()
+  })
 })

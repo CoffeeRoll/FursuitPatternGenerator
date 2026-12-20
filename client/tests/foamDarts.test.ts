@@ -217,6 +217,13 @@ describe('foam darts', () => {
     expect(r.dartCuts.map((x) => x.problem)).toEqual(['outside', 'outside'])
   })
 
+  it('sanitize gives a repeated dart id a new one', () => {
+    const l = sanitizeFoamLayout({ edits: {}, seams: [], darts: [cheekDart(), cheekDart({ points: [[2.4, 0.5], [2.0, 0.45]] })] })!
+    expect(l.darts).toHaveLength(2)
+    expect(l.darts[0].id).toBe('dart-a')
+    expect(l.darts[1].id).not.toBe('dart-a')
+  })
+
   it('load, save and sanitize', () => {
     const layout = sanitizeFoamLayout({
       edits: {},

@@ -232,7 +232,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
         {editor.tool === 'fill' && <p className="muted small">Paint: choose the colour and pile above the 3D view, then click pieces to fill them.</p>}
         {editor.tool === 'dart' && (
           <>
-            <Toggle label="Both sides (mirrored)" checked={editor.mirror} onChange={(mirror) => setEditor({ mirror })} />
+            <Toggle label="New darts on both sides" checked={editor.mirror} onChange={(mirror) => setEditor({ mirror })} />
             <p className="muted small">
               A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Click a foam seam or an eye or neck
               opening where it starts, then inside the piece where its tip goes. <kbd>Esc</kbd> cancels.
@@ -274,6 +274,8 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
                 onChange={(mirror) => {
                   checkpoint()
                   updateSeam(custom.id, (s) => ({ ...s, mirror }))
+                  // a dart started on the seam's mirror copy loses its edge with it: it lets go and keeps its place
+                  if (!mirror) detachDarts(dartStarts(darts.filter((t) => t.start?.flip), custom.id))
                 }}
               />
               <p className="muted small">

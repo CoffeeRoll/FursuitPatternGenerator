@@ -26,7 +26,7 @@ import {
   type FoamDart,
   type FoamLayout,
 } from '../model/design'
-import type { SeamLayer } from '../model/regions'
+import { FOAM_JAW_FIXED, type SeamLayer } from '../model/regions'
 import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
@@ -628,7 +628,9 @@ export const useStore = create<State>((set, get) => {
         // its place, loose.
         const kept = new Set(fur.seams.map((s) => s.id))
         const gone = new Set(old.seams.map((s) => s.id).filter((id) => !kept.has(id)))
-        const loose = (id: string) => gone.has(id) || !!fur.edits[id]?.hidden
+        // (with a moving jaw the foam's jaw cut stays whatever the fur does with it)
+        const loose = (id: string) =>
+          gone.has(id) || (!!fur.edits[id]?.hidden && !(d.features.movingJaw && (FOAM_JAW_FIXED as readonly string[]).includes(id)))
         const darts = old.darts.map((t) => (t.start && loose(t.start.seam) ? detachedDart(t, dartStarts[t.id]) : t))
         return withFoamLayout(d, { edits: fur.edits, seams: fur.seams, darts })
       })

@@ -412,8 +412,9 @@ the moving jaw.
   goes back to the built-in foam seams.
 * **Add dart** (on the tool bar and in the panel, foam only): a dart is a narrow V cut into a foam piece from
   its edge and glued closed, so the flat foam can curve two ways at once, as makers do over a dome. Click a foam
-  seam or the edge of an eye or neck opening where the dart starts (it snaps when close), then inside the piece
-  where its tip goes; *Both sides (mirrored)* adds the matching dart on the other side. <kbd>Esc</kbd> cancels.
+  seam or the edge of an eye or neck opening where the dart starts (it snaps when close; a line that runs
+  through a piece, such as the centre line across the Head top strip, is not an edge), then inside the piece
+  where its tip goes; *New darts on both sides* adds the matching dart on the other side. <kbd>Esc</kbd> cancels.
   Each dart is drawn as a brown V from its edge to its tip and listed under **Darts** below the foam seams.
   Select one (on the head or in the list) to drag its handles: the start slides only along an edge (white
   when it sits on a seam), the tip goes anywhere in the piece. **Delete** (or ✕ in the list) removes it, and
@@ -425,7 +426,9 @@ the moving jaw.
   *Dart 1 (right)* on the pattern and in the guide.
 * Darts and seams: removing or hiding the seam a dart starts on lets go of the dart, which keeps its place
   (if that place is no longer on the edge of a piece, the dart is not cut until you drag its start onto an
-  edge). **Copy fur seams to foam** keeps the darts, letting go of those whose seam it removes or hides.
+  edge); so does turning off *Both sides (mirrored)* on a drawn seam for a dart that starts on its mirrored
+  copy. **Copy fur seams to foam** keeps the darts, letting go of those whose seam it removes or hides (with a
+  moving jaw the foam's jaw cut stays, and so do the darts on it).
   **Reset foam seams** removes the darts too: it goes back to the built-in foam.
 * The foam pieces on the Pattern page, their bevels and letters, and the guide's glue-up steps follow the foam
   seams: draw a seam to split a foam piece that has to curve too much, or add a dart. A dart is cut out open in
@@ -461,7 +464,8 @@ but does not stretch, and it is glued edge to edge with no seam allowance to eas
 sooner than fur puckers: a foam piece over 12 % is *Too curved* (red; at the pattern's default split limit it is
 a piece the pattern cuts by itself, and the dashed line shows where), 6–12 % is *Snug* (yellow), and a piece
 narrower than 20 mm is hard to cut and glue along both edges. A red dot marks the worst spot: add a dart or a
-seam there; its card's **Add a dart here** adds a dart from the nearest edge of the piece to that spot. A foam
+seam there; its card's **Add a dart here** adds a dart from the nearest edge of the piece (never another dart's slit) to
+that spot. A foam
 seam that needs a bevel of 40° or more on each edge is listed as a *very steep bevel* (it leaves a thin lip of
 foam that is hard to cut evenly): split the corner between two seams. The dashed foam cuts and *Keep as a seam*
 work as on the fur, and the foam's darts can be selected and changed on *Check* too. A piece over the limit never

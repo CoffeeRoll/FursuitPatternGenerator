@@ -661,8 +661,10 @@ export function sanitizeFoamLayout(input: unknown): FoamLayout | undefined {
       const d = raw as Record<string, unknown>
       const points = Array.isArray(d.points) ? d.points.slice(0, 50).map(pt).filter((p): p is [number, number] => !!p) : []
       if (points.length < 2) continue
+      // a repeated id gets a new one, so deleting or changing one dart never acts on another
+      const id = typeof d.id === 'string' && d.id ? d.id.slice(0, 40) : ''
       darts.push({
-        id: typeof d.id === 'string' && d.id ? d.id.slice(0, 40) : newSeamId('d'),
+        id: id && !darts.some((t) => t.id === id) ? id : newSeamId('d'),
         points,
         mirror: d.mirror !== false,
         start: seamEnd(d.start),
