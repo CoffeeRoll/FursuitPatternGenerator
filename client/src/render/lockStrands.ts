@@ -168,6 +168,8 @@ export function coverTexel(centre: Vec3, q: Vec3): [number, number] {
  * alone. Only where a lock lies along the head (its thickness axis away from the centre) and at every root: a spike that
  * stands out presses only its base. The head's strands are never regrown for it: their shader reads the map.
  */
+const NEAR: readonly [number, number, number][] = [[0, 0, 1], [1, 0, 0.5], [-1, 0, 0.5], [0, 1, 0.5], [0, -1, 0.5]]
+
 export function lockCover(shapes: readonly LockShape[]): { data: Uint8Array; width: number; height: number; centre: Vec3 } {
   // the centre: least squares nearest the lines through every root along its normal, pulled a little toward a point
   // 80 mm under the mean root so that a few roots close together still give one
@@ -208,18 +210,17 @@ export function lockCover(shapes: readonly LockShape[]): { data: Uint8Array; wid
   const mark = (q: Vec3, w: number) => {
     const [ix, iy] = coverTexel(centre, q)
     const r = Math.hypot(q[0] - centre[0], q[1] - centre[1], q[2] - centre[2])
-    for (let j = -1; j <= 1; j++) {
+    // the texel under the lock, and half as much on the four beside it: only the fur really under a lock is pressed
+    for (const [i, j, f] of NEAR) {
       const y = iy + j
       if (y < 0 || y >= COVER_H) continue
-      for (let i = -1; i <= 1; i++) {
-        const k = y * COVER_W + ((ix + i + COVER_W) % COVER_W)
-        cover[k] = Math.max(cover[k], w)
-        far[k] = Math.max(far[k], r)
-      }
+      const k = y * COVER_W + ((ix + i + COVER_W) % COVER_W)
+      cover[k] = Math.max(cover[k], w * f)
+      far[k] = Math.max(far[k], r)
     }
   }
-  const SUB = 4
-  const ACROSS = 7
+  const SUB = 6
+  const ACROSS = 9
   for (const s of shapes) {
     for (let i = 0; i < SPINE_STEPS; i++) {
       for (let f = 0; f < SUB; f++) {

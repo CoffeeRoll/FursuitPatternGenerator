@@ -103,15 +103,19 @@ const float TAU = 6.2831853;
 void main() {
   float L = iParams.x;
   float pressed = 0.0;
-  // sewn hair locks press the fur under them: there the head's strands are short (the cover map, see lockCover)
+  // sewn hair locks press the fur under them flat (the cover map, see lockCover): fully where a lock lies on the fur
+  // over this root, less the higher it is lifted over it, not at all under a lock lifted well clear of the fur
   if (uCoverOn > 0.5) {
     vec3 d = iRoot - uCoverCentre;
     vec4 cv = texture2D(uCover, vec2(atan(d.y, d.z) / TAU, atan(d.x, length(d.yz)) / 3.1415927 + 0.5));
-    if (cv.r > 0.02 && length(d) < cv.g / cv.r * 400.0 + 3.0) {
-      L *= 1.0 - 0.8 * cv.r;
-      pressed = cv.r;
+    if (cv.r > 0.02) {
+      float h = cv.g / cv.r * 400.0 - length(d);
+      if (h > -3.0) pressed = cv.r * (1.0 - smoothstep(1.3 * L + 3.0, 2.2 * L + 8.0, h));
     }
+    // a pressed strand lies down along its comb rather than standing short, so it still reads as fur
+    L *= 1.0 - 0.3 * pressed;
   }
+  float lift = uLift * (1.0 - 0.9 * pressed);
   float rnd = iParams.w;
   vec3 N = normalize(iNormal);
   vec3 C = iComb - N * dot(iComb, N);
@@ -121,8 +125,8 @@ void main() {
   // Strand centre line: it leaves the skin steeply, then lies down along the
   // comb direction; long pile also sags under gravity. Never dips into the skin.
   float lenN = clamp(L / 60.0, 0.0, 1.0);
-  float th0 = uLift * (mix(1.2, 0.62, lenN) + (rnd - 0.5) * 0.35);
-  float th1 = uLift * mix(0.38, 0.12, lenN);
+  float th0 = lift * (mix(1.2, 0.62, lenN) + (rnd - 0.5) * 0.35);
+  float th1 = lift * mix(0.38, 0.12, lenN);
   // Fur that stands up (a hair tuft) carries its lift as the comb's length beyond one:
   // it leaves the skin almost upright, stays up and hardly sags.
   float stand = clamp(length(iComb) - 1.0, 0.0, 1.0);
@@ -177,8 +181,8 @@ void main() {
   vTan = T;
   vNrm = normalize(mat3(modelMatrix) * N);
   vCol = iColor;
-  // a strand pressed short under a lock is all root: darken it less, so the fur beside the locks shows no dark blotches
-  vT = mix(aT, 1.0, 0.6 * pressed);
+  // a strand pressed flat under a lock is not darkened toward its root, so the fur beside the locks shows no dark blotches
+  vT = mix(aT, 1.0, 0.8 * pressed);
   gl_Position = projectionMatrix * viewMatrix * world;
 }
 `
