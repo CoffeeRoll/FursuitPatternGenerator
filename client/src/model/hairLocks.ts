@@ -439,6 +439,8 @@ export interface ScalpLayout {
   backS: number
   /** Millimetres across the head (square to the back direction) per unit of w at s, the least over a row's reach. */
   wScale?: (s: number) => number
+  /** How far the head's normal on its middle line at s leans back from straight up (degrees; negative leans forward). */
+  tilt?: (s: number) => number
 }
 
 export function scalpLayout(model: HeadModel): ScalpLayout {
@@ -460,7 +462,10 @@ export function scalpLayout(model: HeadModel): ScalpLayout {
   const ew = Math.abs(earW)
   const S0 = LOCK_LIMITS.s.min
   const scales: number[] = []
+  const tilts: number[] = []
   for (let s = S0; s <= LOCK_LIMITS.s.max; s += 10) {
+    const { n } = f.at(s, 0)
+    tilts.push(Math.atan2(-n[2], n[1]) / DEG)
     let k = Infinity
     for (const w of [0, 0.45 * ew, 0.9 * ew]) {
       const { left } = f.at(s, w)
@@ -468,12 +473,12 @@ export function scalpLayout(model: HeadModel): ScalpLayout {
     }
     scales.push(k)
   }
-  const wScale = (s: number) => {
-    const x = clamp((s - S0) / 10, 0, scales.length - 1)
-    const i = Math.min(scales.length - 2, Math.floor(x))
-    return scales[i] + (scales[i + 1] - scales[i]) * (x - i)
+  const lerp = (v: number[]) => (s: number) => {
+    const x = clamp((s - S0) / 10, 0, v.length - 1)
+    const i = Math.min(v.length - 2, Math.floor(x))
+    return v[i] + (v[i + 1] - v[i]) * (x - i)
   }
-  return { earS, earW: ew, crownS, backS, wScale }
+  return { earS, earW: ew, crownS, backS, wScale: lerp(scales), tilt: lerp(tilts) }
 }
 
 // ---------------------------------------------------------------------------- ears
@@ -979,11 +984,21 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
   }
   const alt = (i: number, a: number, b: number) => (i % 2 ? a : b)
   const side = (w: number) => (w > 0 ? 1 : w < 0 ? -1 : 0)
+  // how far the head leans back at s (from the head, or roughly from the landmarks): 0 on top, 90 at the upright back
+  const tilt = (s: number) => layout.tilt?.(s) ?? clamp(-30 + (120 * s) / Math.max(60, backS), -40, 100)
+  /** A spike rooted at s that leans `lean` degrees back from straight up (negative: forward), fanned `fan` degrees to the
+   * side: set back or forward and lifted as the head's slope there needs (straight back on the back of the head would
+   * stick out like a twig). */
+  const stand = (s: number, lean: number, fan = 0) => {
+    const a = lean - tilt(s)
+    const lift = clamp((90 - Math.abs(a) - 6) / 78, 0, 1)
+    return a >= 0 ? { direction: fan, lift } : { direction: 180 - fan, lift }
+  }
 
   switch (preset) {
     case 'messy': {
       // wide flat locks in overlapping rows, each row between the roots of the one behind; the back rows lie on the head
-      // and only their tips flick, the front ones fall every which way
+      // and only their tips flick, the middle ones go every which way and the front row falls forward over the brow
       const S = { w: 35, l: 80 }
       const M = { w: 40, l: 95 }
       const L = { w: 45, l: 80 }
@@ -992,7 +1007,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         [back * 0.66, L],
         [back * 0.5, M],
         [back * 0.3, S],
-        [back * 0.06, S],
+        [-18, S],
       ]
       rows.forEach(([s, size], layer) =>
         row(s, reach(s, size.w), size.w).forEach((w, i) => {
@@ -1003,20 +1018,20 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
                 ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.25, -0.15) }
                 : layer === 3
                   ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.3, -0.15) }
-                  : { direction: 180 - w * 0.9 + alt(i, 18, -18), lift: 0.2, curl: alt(i, 0.45, 0.2) }
+                  : { direction: 180 - w * 0.7 + alt(i, 20, -20), lift: 0.05, curl: alt(i, 0.2, -0.1) }
           add(layer, s, w, size, { ...o, twist: alt(i + layer, 0.3, -0.3) })
         }),
       )
       break
     }
     case 'spiky': {
-      // stuffed spikes: the back ones lie back along the head, the crown ones stand up
+      // stuffed spikes: the back ones lean back and up from the back of the head, the crown ones stand up
       const S = { w: 35, l: 75 }
       const M = { w: 40, l: 95 }
       const c = back * 0.4
       const spike = { build: 'stuffed' as const, tip: 'point' as const, taper: 0.7 }
       const s0 = back * 0.74
-      row(s0, reach(s0, M.w, 0.9), M.w).forEach((w) => add(0, s0, w, M, { ...spike, direction: w * 0.6, lift: 0.2, curl: -0.1 }))
+      row(s0, reach(s0, M.w, 0.9), M.w).forEach((w) => add(0, s0, w, M, { ...spike, ...stand(s0, 50, w * 0.6), curl: -0.1 }))
       const s1 = back * 0.52
       row(s1, reach(s1, M.w, 0.95), M.w).forEach((w) => add(1, s1, w, M, { ...spike, direction: Math.atan2(w, s1 - c + 20) / DEG, lift: 0.55 }))
       add(2, c - 10, 0, S, { ...spike, direction: 0, lift: 0.95 })
@@ -1051,8 +1066,8 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         const f = i / (rows - 1)
         const s = back - 5 - f * (back - 15)
         const size = f < 0.2 || f > 0.85 ? S : f > 0.35 && f < 0.7 ? L : M
-        // back to front, sewn in that order; each spike leans back a little, the front one forward
-        add(i, s, i % 2 ? 6 : -6, size, { ...spike, direction: f > 0.85 ? 180 : 0, lift: f > 0.85 ? 0.8 : 0.85 + 0.1 * Math.sin(Math.PI * f) })
+        // back to front, sewn in that order; each leans from straight up (whatever the slope of the head under it), the back ones back, the front one forward
+        add(i, s, i % 2 ? 6 : -6, size, { ...spike, ...stand(s, 40 - 70 * f) })
       }
       break
     }
