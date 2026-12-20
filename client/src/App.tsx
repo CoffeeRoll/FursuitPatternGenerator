@@ -11,7 +11,7 @@ import type { PieceTint } from './render/paintTexture'
 import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
-import { useStore, type CameraView, type Category, type ViewTool } from './state/store'
+import { storedCheck, useStore, type CameraView, type Category, type ViewTool } from './state/store'
 import type { SeamLayer } from './model/regions'
 import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
@@ -467,7 +467,8 @@ function DesignPage() {
   const paintMode = seamMode ? (seamLayer === 'foam' ? 'foam' : 'fur') : view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
   const furry = !seamMode && view.mode === 'fur' && (view.fluffy || view.realistic)
   useFurCheck(seamMode)
-  const furCheck = useStore((s) => s.furCheck.result)
+  // the check of the layer shown (each layer keeps its own; the status chips read the fur's)
+  const furCheck = useStore((s) => storedCheck(s, seamLayer).result)
   const tintShown = useStore(stretchTintShown)
   const tint = useMemo<PieceTint | null>(() => {
     // only in the Seams tab, with its legend, whatever the tool

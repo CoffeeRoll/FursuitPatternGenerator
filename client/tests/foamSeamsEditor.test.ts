@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { activeSeamLayer, useStore } from '../src/state/store'
+import { activeSeamLayer, designKey, storedCheck, useStore } from '../src/state/store'
+import { furCheckKey } from '../src/hooks/useFurCheck'
 import { defaultDesign, emptySeamEdit, sanitizeDesign, type FurSeam } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { buildRegions } from '../src/model/regions'
@@ -148,6 +149,51 @@ describe('the foam seams layer', () => {
           if (pair(foam[a].id) === pair(foam[b].id)) expect(shades.get(foam[a].id)).toBe(shades.get(foam[b].id))
           else if ([...verts[a]].some((k) => verts[b].has(k))) expect(shades.get(foam[a].id), `${foam[a].id} / ${foam[b].id}`).not.toBe(shades.get(foam[b].id))
         }
+    }
+  })
+})
+
+describe('the seam checks and caches of the two layers', () => {
+  const result = (layer: 'fur' | 'foam') => ({ layer, pieces: [], cuts: [] }) as never
+  it('a check of the foam pieces never replaces the check of the fur that the status chips read', () => {
+    const st = useStore.getState
+    const settings = st().pattern.settings
+    const furKey = furCheckKey(st().design, settings)
+    st().setFurCheck({ result: result('fur'), key: furKey })
+    // a visit to Seams > Foam seams or Check > Foam pieces stores the foam's check apart
+    st().setFurCheck({ busy: true }, 'foam')
+    st().setFurCheck({ result: result('foam'), key: furCheckKey(st().design, settings, 'foam'), busy: false }, 'foam')
+    // back on another tab, the chips still read the fur's check of the design as it is
+    expect([st().furCheck.key, st().furCheck.result?.layer, st().furCheck.busy]).toEqual([furKey, 'fur', false])
+    expect(storedCheck(st(), 'fur')).toBe(st().furCheck)
+    expect(storedCheck(st(), 'foam').result?.layer).toBe('foam')
+  })
+
+  it('a foam edit changes the pattern key and the foam check key only; fur, fill, marking and colour edits the fur check key only', () => {
+    const settings = { quality: 'draft', autoSplit: 0.12 }
+    const d = sanitizeDesign(defaultDesign())
+    const keys = (x: typeof d) => ({ pattern: designKey(x), fur: furCheckKey(x, settings), foam: furCheckKey(x, settings, 'foam') })
+    const base = keys(d)
+    const foamEdits = [
+      sanitizeDesign({ ...d, foamLayout: { edits: {}, seams: [seam('f1')], darts: [] } }),
+      sanitizeDesign({ ...d, foamLayout: { edits: { side: { ...emptySeamEdit(), hidden: true } }, seams: [], darts: [] } }),
+    ]
+    for (const x of foamEdits) {
+      const k = keys(x)
+      expect([k.pattern !== base.pattern, k.foam !== base.foam, k.fur === base.fur]).toEqual([true, true, true])
+    }
+    const fill = { id: 'f', u: 0.5, v: 0.5, color: '#123456', mirror: true, pile: null }
+    const furEdits = [
+      { ...d, furLayout: { ...d.furLayout, seams: [seam('u1')] } },
+      { ...d, furLayout: { ...d.furLayout, edits: { side: { ...emptySeamEdit(), hidden: true } } } },
+      { ...d, furLayout: { ...d.furLayout, fills: [fill] } },
+      { ...d, markings: d.markings.map((m, i) => (i === 0 ? { ...m, enabled: !m.enabled } : m)) },
+      { ...d, colors: { ...d.colors, base: '#010203' } },
+    ]
+    expect(d.markings.length).toBeGreaterThan(0)
+    for (const x of furEdits) {
+      const k = keys(x as typeof d)
+      expect([k.pattern !== base.pattern, k.fur !== base.fur, k.foam === base.foam]).toEqual([true, true, true])
     }
   })
 })

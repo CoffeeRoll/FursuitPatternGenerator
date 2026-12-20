@@ -11,7 +11,7 @@ import { furCheckKey, furCheckShowsCuts } from '../hooks/useFurCheck'
 import { describePick, type PickTarget } from '../model/picking'
 import { partLook, partPieces } from '../pattern/partPieces'
 import { pileText } from '../model/fur'
-import { PICK_CATEGORY } from '../state/store'
+import { PICK_CATEGORY, storedCheck } from '../state/store'
 
 const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   ok: { label: 'OK', cls: 'ok' },
@@ -339,7 +339,7 @@ function ColourSeamCard({ seam }: { seam: ColourSeam }) {
 
 /** Seams › Check: how far each fur piece has to stretch. */
 function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof evaluateFurSeams>; dangling: string[]; layer: SeamLayer }) {
-  const check = useStore((s) => s.furCheck)
+  const check = useStore((s) => storedCheck(s, layer))
   const foamBase = useStore((s) => s.design.features.baseType === 'foam')
   const setEditor = useStore((s) => s.setSeamEditor)
   // Only a check of the layer shown counts (the other layer's stays out while this one's is worked out).

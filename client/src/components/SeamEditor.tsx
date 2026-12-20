@@ -17,7 +17,7 @@ import {
   type UV,
 } from '../model/furSeams'
 import { newSeamId, type FurSeam, type SeamEnd } from '../model/design'
-import { useStore } from '../state/store'
+import { storedCheck, useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
@@ -158,8 +158,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
   // The cuts the pattern makes by itself across pieces that are too curved (from a check of the
   // design as it is now): dashed, selectable for their card, never moved.
   const settings = useStore((s) => s.pattern.settings)
-  const checkKey = useStore((s) => s.furCheck.key)
-  const liveKey = useMemo(() => furCheckKey(design, settings), [design, settings])
+  const checkKey = useStore((s) => storedCheck(s, layer).key)
+  const liveKey = useMemo(() => furCheckKey(design, settings, layer), [design, settings, layer])
   const cuts = check && checkKey === liveKey ? check.cuts : null
   const cut3D = useMemo(() => {
     const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []

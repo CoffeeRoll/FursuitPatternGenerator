@@ -79,6 +79,11 @@ export interface SeamEditorState {
  * The seam layer the Seams tab shows and edits: Fur seams the fur's, Foam seams the foam base's, and
  * Check the one shown last. Everywhere else (and on a printed base, which has no foam seams) the fur's.
  */
+/** The stored seam check of a layer: the fur's (also what the status chips read) or the foam's. */
+export function storedCheck(st: Pick<State, 'furCheck' | 'foamCheck'>, layer: SeamLayer): State['furCheck'] {
+  return layer === 'foam' ? st.foamCheck : st.furCheck
+}
+
 export function activeSeamLayer(st: {
   category: string
   subTab: { seams?: string }
@@ -219,6 +224,11 @@ interface State {
   render: RenderStatus
   seamEditor: SeamEditorState
   furCheck: { result: FurCheck | null; key: string | null; busy: boolean; cutsPending: boolean; hadCuts: boolean }
+  /**
+   * The check of the foam pieces (Seams › Check › Foam pieces), kept apart from the fur's, so the status chips
+   * and the fur views always read a check of the fur.
+   */
+  foamCheck: State['furCheck']
   /** The part of the head clicked in the 3D view, for the colour and pile card. */
   pick: { target: PickTarget; scope: PickScope | null } | null
 
@@ -272,7 +282,8 @@ interface State {
   markSaved: (id: string) => void
   showToast: (msg: string | null) => void
   setSeamEditor: (s: Partial<SeamEditorState>) => void
-  setFurCheck: (s: Partial<State['furCheck']>) => void
+  /** Updates the stored check of a layer (default the fur's). */
+  setFurCheck: (s: Partial<State['furCheck']>, layer?: SeamLayer) => void
   /** Change a built-in seam (callers checkpoint before a drag). */
   editBuiltinSeam: (id: string, fn: (e: SeamEdit) => SeamEdit) => void
   resetBuiltinSeam: (id: string) => void
@@ -342,6 +353,7 @@ export const useStore = create<State>((set, get) => {
     toast: null,
     seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false, checkLayer: 'fur' },
     furCheck: { result: null, key: null, busy: false, cutsPending: false, hadCuts: false },
+    foamCheck: { result: null, key: null, busy: false, cutsPending: false, hadCuts: false },
     pick: null,
 
     checkpoint: () => {
@@ -477,7 +489,8 @@ export const useStore = create<State>((set, get) => {
     markSaved: (id) => set({ savedId: id, dirty: false }),
     showToast: (toast) => set({ toast }),
     setSeamEditor: (e) => set({ seamEditor: { ...get().seamEditor, ...e } }),
-    setFurCheck: (c) => set({ furCheck: { ...get().furCheck, ...c } }),
+    setFurCheck: (c, layer = 'fur') =>
+      set(layer === 'foam' ? { foamCheck: { ...get().foamCheck, ...c } } : { furCheck: { ...get().furCheck, ...c } }),
     editBuiltinSeam: (id, fn) =>
       edit((d) =>
         withLayerLayout(d, activeSeamLayer(get()), (l) => ({ ...l, edits: { ...l.edits, [id]: fn(structuredClone(l.edits[id] ?? emptySeamEdit())) } })),

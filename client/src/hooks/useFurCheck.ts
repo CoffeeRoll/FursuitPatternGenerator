@@ -4,7 +4,7 @@ import type { Design } from '../model/design'
 import { checkFurSeams } from '../pattern/runPattern'
 import type { AutoSplitCut, FurCheck } from '../pattern/buildPattern'
 import type { SeamLayer } from '../model/regions'
-import { activeSeamLayer } from '../state/store'
+import { activeSeamLayer, storedCheck } from '../state/store'
 
 /**
  * Keeps the fur seam check (stretch and width of every fur piece) up to date
@@ -67,24 +67,27 @@ export function useFurCheck(enabled: boolean) {
   const key = furCheckKey(design, settings, layer)
   useEffect(() => {
     if (!enabled) return
-    if (useStore.getState().furCheck.key === key) return
+    // each layer keeps its own check, so the fur's (which the status chips read) outlives a visit to the foam
+    const stored = () => storedCheck(useStore.getState(), layer)
+    const store = (c: Partial<StoredCheck>) => useStore.getState().setFurCheck(c, layer)
+    if (stored().key === key) return
     let cancelled = false
     const h = window.setTimeout(() => {
-      useStore.getState().setFurCheck({ busy: true })
+      store({ busy: true })
       const { pieces, cuts } = checkFurSeams(useStore.getState().design, useStore.getState().pattern.settings, layer)
       pieces
         .then((result) => {
-          if (!cancelled) useStore.getState().setFurCheck(withFurPieces(useStore.getState().furCheck, result, key))
+          if (!cancelled) store(withFurPieces(stored(), result, key))
         })
         .catch((e) => {
           console.warn('Seam check failed', e)
-          if (!cancelled) useStore.getState().setFurCheck({ busy: false })
+          if (!cancelled) store({ busy: false })
         })
       // the cuts come later: merged if the stored check is still of this design (even after an undo back to it)
       cuts
         .then((found) => {
-          const merged = mergeFurCuts(useStore.getState().furCheck, key, found)
-          if (merged) useStore.getState().setFurCheck(merged)
+          const merged = mergeFurCuts(stored(), key, found)
+          if (merged) store(merged)
         })
         .catch((e) => console.warn('Seam check failed', e))
     }, 500)
