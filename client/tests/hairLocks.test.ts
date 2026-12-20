@@ -208,6 +208,9 @@ describe('hair locks on the head', () => {
     expect(lockWidth({ ...l, tip: 'round' }, 1)).toBe(0)
     expect(lockWidth({ ...l, tip: 'blunt' }, 1)).toBeGreaterThan(10)
     expect(lockWidth({ ...l, tip: 'fork' }, 1)).toBeGreaterThan(10)
+    // flat and two-sided locks stay full and come to their point late (a leaf); stuffed spikes narrow like a cone
+    expect(lockWidth({ ...l, tip: 'point', build: 'flat' }, 0.75)).toBeGreaterThan(1.2 * lockWidth({ ...l, tip: 'point', build: 'stuffed' }, 0.75))
+    for (let t = 0; t <= 1; t += 0.05) expect(lockWidth({ ...l, tip: 'point', build: 'double' }, t)).toBeLessThanOrEqual(l.rootWidth)
     const hair = hairLocksPreset('swept', 1)
     const out = baseOutline(hair)!
     expect(out.length).toBeGreaterThanOrEqual(3)

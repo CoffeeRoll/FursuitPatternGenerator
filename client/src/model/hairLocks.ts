@@ -249,13 +249,17 @@ export const BUILD_THICKNESS: Record<LockBuild, number> = { flat: 0.3, double: 0
 export const FORK_AT = 0.62
 
 /** Full width of a lock at a fraction t of its length (mm); a fork's is both prongs together. */
-export function lockWidth(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper'>, t: number): number {
+export function lockWidth(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper'> & Partial<Pick<HairLock, 'build'>>, t: number): number {
   const W = lock.rootWidth
   const k = lock.taper
   t = clamp(t, 0, 1)
   switch (lock.tip) {
-    case 'point':
-      return W * Math.pow(1 - t, 0.45 + 0.9 * k) * (1 + 0.15 * Math.sin(Math.PI * Math.min(1, t * 2.2)))
+    case 'point': {
+      // A stuffed spike narrows like a cone. A flat or two-sided lock of long fur stays full most of its length and
+      // comes to its point late, like a leaf: a straight taper made long locks read as thin legs.
+      const e = lock.build === 'flat' || lock.build === 'double' ? 0.25 + 0.55 * k : 0.45 + 0.9 * k
+      return Math.min(W, W * Math.pow(1 - t, e) * (1 + 0.15 * Math.sin(Math.PI * Math.min(1, t * 2.2))))
+    }
     case 'round': {
       const e = Math.max(0, (t - 0.7) / 0.3)
       return W * (1 - 0.5 * k * t) * Math.sqrt(Math.max(0, 1 - e * e))
