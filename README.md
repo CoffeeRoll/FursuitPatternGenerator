@@ -187,16 +187,18 @@ Features (in the tabs of the part they belong to):
   printed heads come out smooth instead of faceted or bumpy. The outlines of the openings (as seen
   from outside), the flat eye beds and the centre line stay as they are and the wall is nowhere
   thinner, so lenses, sockets, ears and hinge parts fit as before (the inner edge of an opening can
-  sit deeper: on the presets up to about 0.4 mm at Normal detail with the default 2.4 mm wall, about
-  0.1 mm at Fine detail and up to about 1.1 mm at Draft detail or with a thick wall; with the lip
-  sliders at their maximum, a jaw's up to about 1.8 mm); Off gives the shell exactly as meshed at the
-  chosen detail. Where smoothing would make the head or jaw worse (on extreme shapes at any detail,
-  such as cheeks or lips at the maximum, on about one head or jaw in six at Draft detail, and on a few
-  with a thick wall and an inset), that part is printed without smoothing and a warning says so (so
-  does the README in the ZIP). Smoothed parts have about ten times as many triangles (a ZIP about
-  10-15 times larger, a few seconds to build at Normal detail; at Fine detail with a 5 mm wall an
-  extreme shape took up to about a minute and a half, and then fell back); the ears are meshed
-  three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
+  sit deeper: on the presets up to about 0.4 mm at Normal detail with the default 2.4 mm wall, up to
+  about 0.2 mm at Fine detail and up to about 1.1 mm at Draft detail or with a thick wall; on a jaw
+  with the lip sliders at their maximum, up to about 1.8 mm); Off gives the shell exactly as meshed
+  at the chosen detail. Where smoothing would make the head or jaw worse (on extreme shapes at any
+  detail, such as cheeks or lips at the maximum, on about one head or jaw in six at Draft detail, on
+  a few at Fine detail with an inset and on a few with a thick wall and an inset), that part is
+  printed without smoothing and a warning says so (so does the README in the ZIP). Smoothed parts
+  have about ten times as many triangles (a ZIP about 10-15 times larger, about 5-15 seconds to build
+  at Normal detail, up to about half a minute on extreme shapes; at Fine detail with a 5 mm wall an
+  extreme shape took up to about 100 seconds and was then printed without smoothing; times measured
+  on a busy 4-core machine); the ears are meshed three times finer, their base still fitted to the
+  head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
   nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
@@ -528,8 +530,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    inner points beside them follow them down gently, so that a push does not stand out as a step (the
    rim faces of the openings can get deeper there, so their inner edge moves along the wall while the
    outline seen from outside stays: as measured on the presets, up to about 0.4 mm at Normal detail
-   with the default 2.4 mm wall (all 24, insets 0, 3 and 6), about 0.1 mm at Fine detail (the 12 toony
-   ones) and up to about 1.1 mm at Draft detail or with a thick wall; with the lip sliders at their
+   with the default 2.4 mm wall (all 24, insets 0, 3 and 6), up to about 0.2 mm at Fine detail (0.13 mm
+   on the 12 toony ones, 0.16 mm on the realistic dragon's head, 0.18 mm on a few with a 5 mm wall)
+   and up to about 1.1 mm at Draft detail or with a thick wall; with the lip sliders at their
    maximum, up to 1.7 mm on the realistic dragon's jaw at Normal detail with the 2.4 mm wall and 1.8 mm
    with a 5 mm wall; this adds about half a second to the build). Zero-area triangles
    the cuts leave in a smoothed part are flipped away where a flip makes none. The ears are meshed on
@@ -542,9 +545,10 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    happens on the presets, with or without an inset; at Draft detail about one head or jaw in six falls
    back (with the 2.4 mm wall mostly because the wall could not be kept as thick, with a 5 mm wall
    mostly with an inset), and at Normal detail with a 5 mm wall a few do with a 6 mm inset. At Fine
-   detail with the 2.4 mm wall none of the 12 toony presets measured did, except the toony dragon's jaw,
-   whose shell does not close without smoothing either. With sliders at their extremes it happens at
-   every detail, more often with a thin wall or an inset: with the lip sliders at their maximum, on 28
+   detail with the 2.4 mm wall, of the 12 toony presets and the realistic cat and dragon measured,
+   only the two dragons' jaws (their shells do not close without smoothing either) and, with a 6 mm
+   inset, the realistic dragon's head fall back. With sliders at their extremes it happens at
+   every detail, more often with an inset or a thick wall: with the lip sliders at their maximum, on 28
    of 192 heads and jaws at Normal detail with the 2.4 mm wall (the 24 presets, insets 0 and 3, both
    levels; mostly heads whose wall could not be kept as thick). At Extra
    smooth without an inset a few heads keep one or two tiny pleats in the outer surface 1-2 mm from

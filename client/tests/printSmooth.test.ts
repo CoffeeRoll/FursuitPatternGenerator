@@ -504,14 +504,26 @@ describe('print ZIP', () => {
     const cheeks = structuredClone(preset)
     cheeks.params = { ...cheeks.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
     const settings: PrintSettingsLike = { ...STORE, smoothing: 'smooth' }
+    // the smoothing line names the shells kept smoothed (the flat eye beds only with the head) and how much deeper the
+    // inner edges of the openings can sit at the chosen detail and wall
     for (const [what, d, unsmoothed, smoothing] of [
-      ['cheeks at the maximum', cheeks, ['head'], 'Smoothing: smooth (lower jaw surface remeshed to triangles of about 3 mm'],
-      ['the preset', preset, [], 'Smoothing: smooth (head and jaw surfaces remeshed to triangles of about 3 mm'],
+      [
+        'cheeks at the maximum',
+        cheeks,
+        ['head'],
+        'Smoothing: smooth (lower jaw surface remeshed to triangles of about 3 mm and smoothed). The outer outlines of the openings are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.4 mm deeper, more on extreme shapes (up to about 1.8 mm).',
+      ],
+      [
+        'the preset',
+        preset,
+        [],
+        'Smoothing: smooth (head and jaw surfaces remeshed to triangles of about 3 mm and smoothed). The outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.4 mm deeper, more on extreme shapes (up to about 1.8 mm).',
+      ],
     ] as const) {
       const r = buildPrint(d, settings)
       expect(r.unsmoothed.map((u) => u.part), what).toEqual(unsmoothed)
       const lines = (await zipText(await printZip(r, 'Fox', settings), 'README.txt')).split('\r\n')
-      expect(lines.filter((l) => l.startsWith('Smoothing:')).map((l) => l.slice(0, smoothing.length)), what).toEqual([smoothing])
+      expect(lines.filter((l) => l.startsWith('Smoothing:')), what).toEqual([smoothing])
       const skipped = lines.filter((l) => l.startsWith('Printed without smoothing'))
       if (!unsmoothed.length) {
         expect(skipped, what).toEqual([])
@@ -530,6 +542,21 @@ describe('print ZIP', () => {
       'Smoothing: smooth chosen, but not used (head shell as meshed at normal detail).',
       'Printed without smoothing, as with Smoothing off (the safety net keeps smoothing only where it leaves a part no worse): the head, because the smoothed wall came out thinner.',
     ])
+    // one depth, the one for the chosen detail and wall; a design without a moving jaw is not told about a jaw
+    const smoothingLine = async (s: PrintSettingsLike) =>
+      (await zipText(await printZip({ parts: [], warnings: [], unsmoothed: [], millis: 0 }, 'Fox', s), 'README.txt')).split('\r\n').filter((l) => l.startsWith('Smoothing:'))
+    expect(await smoothingLine({ ...settings, resolution: 'fine', wall: 5 })).toEqual([
+      'Smoothing: smooth (head surface remeshed to triangles of about 2.4 mm and smoothed). The outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.2 mm deeper, more on extreme shapes (up to about 1.8 mm).',
+    ])
+    for (const [resolution, wall, mm] of [
+      ['normal', 1.2, 0.4],
+      ['normal', 2.5, 1.1],
+      ['draft', 2.4, 1.1],
+      ['fine', 1.2, 0.2],
+    ] as const) {
+      expect(await smoothingLine({ ...settings, resolution, wall }), `${resolution}, ${wall} mm wall`).toEqual([expect.stringContaining(` up to about ${mm} mm deeper, more on extreme shapes (up to about 1.8 mm).`)])
+    }
+    expect(await smoothingLine({ ...settings, smoothing: 'off' })).toEqual(['Smoothing: off (head shell as meshed at normal detail).'])
   }, 120000)
 })
 

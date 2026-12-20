@@ -39,23 +39,29 @@ export function generatePrint(design: Design, settings: PrintSettingsLike): Prom
 const fileSlug = (s: string) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'part'
 
 /**
- * The README lines about smoothing: the level the head and jaw were built with, and which of them the safety net
- * printed without smoothing, and why.
+ * The README lines about smoothing: the level the head and jaw were built with, how much deeper the inner edges of
+ * the openings can sit at the chosen detail and wall (as measured, see the README), and which of the head and jaw
+ * the safety net printed without smoothing, and why.
  */
 function smoothNote(settings: PrintSettingsLike, result: PrintResult): string[] {
   const p = smoothingParams(settings.smoothing, settings.resolution)
-  if (!p) return [`Smoothing: off (head and jaw shells as meshed at ${settings.resolution} detail).`]
-  const name = settings.smoothing === 'extra' ? 'extra smooth' : 'smooth'
   const shells = result.parts.some((q) => q.kind === 'jaw') ? (['head', 'lower jaw'] as const) : (['head'] as const)
+  const asMeshed = `${shells.length > 1 ? 'head and jaw shells' : 'head shell'} as meshed at ${settings.resolution} detail`
+  if (!p) return [`Smoothing: off (${asMeshed}).`]
+  const name = settings.smoothing === 'extra' ? 'extra smooth' : 'smooth'
   const kept = shells.filter((s) => !result.unsmoothed.some((u) => u.part === s))
   const skipped = result.unsmoothed.length
     ? [
         `Printed without smoothing, as with Smoothing off (the safety net keeps smoothing only where it leaves a part no worse): ${result.unsmoothed.map((u) => `the ${u.part}, because ${u.why}`).join('; ')}.`,
       ]
     : []
-  if (!kept.length) return [`Smoothing: ${name} chosen, but not used (${shells.length > 1 ? 'head and jaw shells' : 'head shell'} as meshed at ${settings.resolution} detail).`, ...skipped]
+  if (!kept.length) return [`Smoothing: ${name} chosen, but not used (${asMeshed}).`, ...skipped]
+  const head = !result.unsmoothed.some((u) => u.part === 'head')
+  // how much deeper the inner edge of an opening sat at most on the presets at this detail and wall (see the README;
+  // the wall slider steps by 0.1 mm)
+  const deeper = settings.resolution === 'fine' ? 0.2 : settings.resolution === 'normal' && settings.wall < 2.45 ? 0.4 : 1.1
   return [
-    `Smoothing: ${name} (${kept.length > 1 ? 'head and jaw surfaces' : `${kept[0]} surface`} remeshed to triangles of about ${Math.round(p.edge * 10) / 10} mm, sharp creases rounded and facets smoothed out before the wall was added; the outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit deeper: on the presets up to about 0.4 mm at Normal detail with a 2.4 mm wall, about 0.1 mm at Fine detail and up to about 1.1 mm at Draft detail or with a thick wall; with the lip sliders at their maximum, a jaw's up to about 1.8 mm).`,
+    `Smoothing: ${name} (${kept.length > 1 ? 'head and jaw surfaces' : `${kept[0]} surface`} remeshed to triangles of about ${Math.round(p.edge * 10) / 10} mm and smoothed). The outer outlines of the openings${head ? ' and the flat eye beds' : ''} are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about ${deeper} mm deeper, more on extreme shapes (up to about 1.8 mm).`,
     ...skipped,
   ]
 }
