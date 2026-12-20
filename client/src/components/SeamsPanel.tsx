@@ -218,7 +218,7 @@ function PartCard({ target, regions }: { target: PickTarget; regions: HeadRegion
         <p className="small part-look">
           <span className="swatch" style={{ background: look.color }} aria-label="Its colour" />
           <span>
-            Its colour{look.pile != null && `, ${pileText(look.pile)}`}.
+            Its colour, {look.pile != null ? pileText(look.pile) : `${pileText(design.fur.pile)} (the head’s base pile)`}.
             {look.seeThrough && ' Drawn see-through here so the seams under it show, which mixes in the head’s colour.'}
           </span>
         </p>
