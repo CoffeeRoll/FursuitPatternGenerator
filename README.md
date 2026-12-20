@@ -350,10 +350,12 @@ Features (in the tabs of the part they belong to):
   towards the top, so 0.2 is neat and 0.8 clearly messy. Locks that fall forward over the brow (a fringe) stray
   most, as the front view shows them: uneven lengths, tips that cross, part or flick, though never round toward an
   ear, nor further out to the side than set (they turn in, across their neighbours, and never stand out past the
-  side of the forehead). About half the locks of loose fur stand up off the head, further the messier the hair, their tips flicking
+  side of the forehead). A lock of loose fur leaves its root in its set direction, beside its row's neighbours, and bends
+  its own way along its middle, so the rows still cover each other's roots and only the outer halves cross. About two
+  thirds of the locks of loose fur stand up off the head, further the messier the hair, their tips flicking
   up (locks falling down the back lift half as much, and those over the crown and beside the ears little, so the
   crown stays covered and nothing stands out by the ears); the others lie down. It only ever shortens a lock (at
-  most one step, two on a fringe, and never more than half its length), by whole
+  most one step, and never more than half its length), by whole
   10 mm steps you trim off its tip after sewing, so a loose lock's pieces keep their sizes (a stuffed spike
   holds its shape: it curls and shortens half as much, and is cut at the length drawn); **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways: type a number in to get that
