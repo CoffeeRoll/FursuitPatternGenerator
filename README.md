@@ -309,7 +309,7 @@ Features (in the tabs of the part they belong to):
 * **Hair.** The **Hair** tab builds the hair from **Locks** or as a **Puff** (*Hair built as*).
   Locks are separate locks of long fur, each sewn on by its root, so the hair reads as a made
   feature rather than one patch of fur. Pick a *Style*: *Messy* (rows of flat locks going
-  every which way), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
+  every which way, with two-sided locks falling over the brow at the front), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
   middle), *Swept* (layered flat locks swept to one side) or *Tuft* (a small tuft of locks on top).
   A style lays its locks out in layers from the back of the head to the front, with a few lock
@@ -321,11 +321,19 @@ Features (in the tabs of the part they belong to):
   the hair takes the head's colour or its own. The head fur shows between the locks unless the
   *Base patch* is on: a flat patch of short hair fur sewn under the roots, close round them. A lock is built one of three
   ways: *Flat* (one layer of long fur sewn by its root), *Two-sided* (a mirrored pair sewn fur-in
-  and turned, so it looks right from below, as for bangs) or a *Stuffed spike*. In the 3D view each
-  lock is a tapered ribbon (flat), a thicker ribbon (two-sided) or a round spike (stuffed) of short
-  combed fur that follows its direction, lift, curl and twist, sags under its own weight and stays
-  clear of the head and its fur and, roughly, of the ears (a wide lock's edge can still touch an ear); lower layers and the undersides of locks are a little
-  darker so the locks stand apart. The Realistic view draws the same locks (no separate hair
+  and turned, so it looks right from below, as for bangs) or a *Stuffed spike*. In the 3D view a
+  flat or two-sided lock is a soft clump as thick as its long fur lofts (about half to two-thirds as
+  thick as it is wide near the root, thinning to the tip; two-sided a little thicker), rounded on top
+  and flatter underneath; a stuffed spike is a round spike. Each is covered in short combed fur and
+  follows its direction, lift, curl and twist. A lock that is not lifted lies on the head: it rests
+  on the head fur under its root (a marking's own pile there) with its underside pressed a little
+  into it, follows the head down the back and sides with gravity, and hangs close beside the head
+  where the head turns away under it; an outward curl flicks its tip up. Lifted locks and spikes
+  stand out and sag under their own weight. A lock's edges, not only its middle, stay out of the
+  head and, roughly, out of the ears: a lock beside an ear is pushed aside and squeezed (at extreme
+  settings it can still touch an ear). Each lock darkens from the middle of its top to a soft rim at
+  its edges, like a rounded clump, and lower layers and the undersides of locks are a little darker,
+  so locks in the head's own colour still stand apart. The Realistic view draws the same locks (no separate hair
   strands yet). Click a lock for its card: its colour, pile, length (and the length it is drawn at after
   *All locks* and the messiness) and build, with a button to the Hair tab. The locks are not in the pattern or the assembly guide yet.
   A **Puff** is a patch of long fur sewn on top of the head fur. Pick a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
