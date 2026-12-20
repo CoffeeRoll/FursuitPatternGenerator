@@ -23,6 +23,58 @@ const mixed = (h: HairLocks): HairLocks => ({ ...h, locks: h.locks.map((l, i) =>
 const lockPieces = (r: PatternResult) => r.pieces.filter((p) => p.name.startsWith('Hair lock'))
 const ringLength = (ring: [number, number][]) => ring.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ring[i][0], p[1] - ring[i][1]), 0)
 
+/** The lock root marks drawn on pattern pieces (guides that the pieces without hair do not have): each labelled run (the
+ * label sits 5.5 mm above its notch or middle) with its labels, its length (with the rest of the mark on the same piece,
+ * where the root crosses a piece cut out of it) and the notches on it (a 6 mm stroke across the run, its middle on it). */
+function marksOf(pieces: PatternPiece[], without: PatternPiece[]): { labels: string[]; length: number; notches: number }[] {
+  const out: { labels: string[]; length: number; notches: number }[] = []
+  const distTo = (pt: [number, number], line: [number, number][]) => {
+    let best = Infinity
+    for (let i = 1; i < line.length; i++) {
+      const [x0, y0] = line[i - 1]
+      const dx = line[i][0] - x0
+      const dy = line[i][1] - y0
+      const f = Math.max(0, Math.min(1, ((pt[0] - x0) * dx + (pt[1] - y0) * dy) / (dx * dx + dy * dy || 1)))
+      best = Math.min(best, Math.hypot(x0 + dx * f - pt[0], y0 + dy * f - pt[1]))
+    }
+    return best
+  }
+  const key = (g: [number, number][]) => g.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')
+  for (const p of pieces) {
+    const old = new Set(without.find((q) => q.id === p.id)?.guides.map(key) ?? [])
+    const notches = p.guides.filter((g) => g.length === 2 && Math.abs(ringLength(g) - 6) < 1e-6)
+    const runs = p.guides.filter((g) => !notches.includes(g) && !old.has(key(g)))
+    const mid = (g: [number, number][]): [number, number] => [(g[0][0] + g[1][0]) / 2, (g[0][1] + g[1][1]) / 2]
+    const here: { run: [number, number][]; mark: { labels: string[]; length: number; notches: number } }[] = []
+    for (const l of p.labels) {
+      if (!/^[A-Z]+\d+( \(right\))?( · |$)/.test(l.text)) continue
+      const at: [number, number] = [l.x, l.y + 5.5]
+      const run = runs.find((r) => distTo(at, r) < 0.01)
+      if (!run) continue
+      const mark = { labels: l.text.split(' · '), length: ringLength(run), notches: notches.filter((n) => distTo(mid(n), run) < 0.01).length }
+      here.push({ run, mark })
+      out.push(mark)
+    }
+    // an unlabelled run is the rest of the labelled mark whose end is nearest it
+    const ends = (r: [number, number][]) => [r[0], r[r.length - 1]]
+    for (const r of runs) {
+      if (here.some((h) => h.run === r)) continue
+      let best: { d: number; h: (typeof here)[number] } | null = null
+      for (const h of here)
+        for (const a of ends(r))
+          for (const b of ends(h.run)) {
+            const d = Math.hypot(a[0] - b[0], a[1] - b[1])
+            if (!best || d < best.d) best = { d, h }
+          }
+      if (best && best.d < 12) {
+        best.h.mark.length += ringLength(r)
+        best.h.mark.notches += notches.filter((n) => distTo(mid(n), r) < 0.01).length
+      }
+    }
+  }
+  return out
+}
+
 describe('pattern pieces for hair built from locks', () => {
   it('cuts loose locks at their set length less the pile past the backing, and spikes at the length drawn, to 5 mm', () => {
     expect(lockCutLength('flat', 140, 100, 80)).toBe(75)
@@ -164,6 +216,56 @@ describe('pattern pieces for hair built from locks', () => {
     // (a big dome may warn about stretch, as a puff does without auto-split; it must always flatten)
     expect(r.warnings.filter((w) => /could not/.test(w))).toEqual([])
   }, 120_000)
+
+  it('marks a root across the middle to its full length, with one notch where its middle goes', () => {
+    const realistic = loadStyledPresets('realistic').find((p) => p.id === 'wolf')!.design
+    for (const head of [fox, husky, realistic]) {
+      const d = withLocks(head, 'mohawk')
+      const hair = d.hair as HairLocks
+      const shapes = patternLockShapes(new HeadModel(d.params), d, hair)
+      const members = lockCutList(hair, shapes, d.colors.base).flatMap((g) => g.members)
+      const headOf = (r: PatternResult) => r.pieces.filter((p) => p.group === 'fur' && !p.name.startsWith('Hair'))
+      const marked = marksOf(headOf(buildPattern(d, draft)), headOf(buildPattern({ ...d, hair: { ...hair, enabled: false } }, draft)))
+      const across = members.filter((m) => !m.shape.mirrored && !m.shape.lock.mirror && m.shape.rootLine[0][0] * m.shape.rootLine[1][0] < -4)
+      expect(across.length).toBeGreaterThan(0)
+      for (const m of across) {
+        const [a, b] = m.shape.rootLine
+        const root = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+        const mine = marked.filter((k) => k.labels.some((t) => t === m.label || t === `${m.label} (right)`))
+        const length = mine.reduce((s, k) => s + k.length * k.labels.filter((t) => t === m.label || t === `${m.label} (right)`).length, 0)
+        expect(Math.abs(length - root), `${head.name} ${m.label}: marked ${length.toFixed(1)} of ${root.toFixed(1)} mm`).toBeLessThan(Math.max(2.5, root * 0.08))
+        expect(mine.reduce((n, k) => n + k.notches, 0), `${head.name} ${m.label} notches`).toBe(1)
+      }
+      // no root gets more than one notch
+      for (const m of members) expect(marked.filter((k) => k.labels.some((t) => t === m.label || t === `${m.label} (right)`)).reduce((n, k) => n + k.notches, 0)).toBeLessThanOrEqual(1)
+    }
+  }, 180_000)
+
+  it('marks the roots on the head fur pieces the same with the base patch on as without it', () => {
+    const cases: [Design, LockPreset][] = [
+      [fox, 'messy'],
+      [fox, 'bangs'],
+      [husky, 'bangs'],
+    ]
+    for (const [head, preset] of cases) {
+      const d = withLocks(head, preset)
+      const hair = d.hair as HairLocks
+      const headOf = (r: PatternResult) => r.pieces.filter((p) => p.group === 'fur' && !p.name.startsWith('Hair'))
+      const off = headOf(buildPattern(d, draft))
+      const on = headOf(buildPattern({ ...d, hair: { ...hair, base: { enabled: true, puff: 4 } } }, draft))
+      expect(on.map((p) => p.id)).toEqual(off.map((p) => p.id))
+      const key = (pts: [number, number][]) => pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')
+      on.forEach((p, i) => {
+        const was = off[i]
+        const labels = (q: PatternPiece) => q.labels.filter((l) => l.text !== 'Base line').map((l) => `${l.text}@${l.x.toFixed(2)},${l.y.toFixed(2)}`).sort()
+        expect(labels(p), `${head.name} ${preset} ${p.name}`).toEqual(labels(was))
+        const now = new Set(p.guides.map(key))
+        expect(was.guides.map(key).filter((g) => !now.has(g)), `${head.name} ${preset} ${p.name}`).toEqual([])
+      })
+      // and the base pieces carry the marks too
+      expect(buildPattern({ ...d, hair: { ...hair, base: { enabled: true, puff: 4 } } }, draft).pieces.filter((p) => p.name.startsWith('Hair base')).some((p) => p.guides.length > 0)).toBe(true)
+    }
+  }, 240_000)
 
   it('marks each lock root on the head fur pieces with its label', () => {
     const d = withLocks(fox, 'messy')

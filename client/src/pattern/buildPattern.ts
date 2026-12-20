@@ -184,8 +184,10 @@ interface Work {
   guidesParam?: [number, number][][]
   /** Optional text printed along each of guidesParam's lines. */
   guideNames?: string[]
-  /** Short placement marks among guidesParam (a hair lock's root): labelled however short, with a notch across the middle. */
+  /** Short placement marks among guidesParam (a hair lock's root): labelled however short. */
   guideMarks?: boolean[]
+  /** Where a mark's notch goes (the middle of a lock's root, in the surface's parameter space), or null: none on this piece. */
+  guideNotches?: ([number, number] | null)[]
   extraInfo?: string[]
   /** Fur pile (mm), printed on the piece. */
   pile?: number
@@ -1359,21 +1361,35 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       const name = w.guideNames?.[gi]
       const longest = lines.reduce<[number, number][] | null>((a, r) => (!a || polylineLength(r) > polylineLength(a) ? r : a), null)
       const mark = !!w.guideMarks?.[gi]
-      if (mark && longest) {
-        // a notch across the middle of the mark: where the middle of the lock's root goes
-        const c = polylineAt(longest, 0.5)
-        const d = polylineAt(longest, 0.6)
-        const e = polylineAt(longest, 0.4)
-        const len = Math.hypot(d[0] - e[0], d[1] - e[1]) || 1
-        const nx = -(d[1] - e[1]) / len
-        const ny = (d[0] - e[0]) / len
+      // a notch across the mark where the middle of the lock's root goes, when that is on this piece; the label beside it
+      const at = mark ? w.guideNotches?.[gi] : null
+      const nf = at ? paramToFlat(w, at[0], at[1]) : null
+      let notch: [number, number] | null = null
+      if (nf && lines.length) {
+        const c = tr(rot(nf[0], nf[1]))
+        let best = { d: Infinity, dx: 1, dy: 0, p: c }
+        for (const r of lines)
+          for (let i = 1; i < r.length; i++) {
+            const [x0, y0] = r[i - 1]
+            const dx = r[i][0] - x0
+            const dy = r[i][1] - y0
+            const l2 = dx * dx + dy * dy || 1
+            const f = Math.max(0, Math.min(1, ((c[0] - x0) * dx + (c[1] - y0) * dy) / l2))
+            const p: [number, number] = [x0 + dx * f, y0 + dy * f]
+            const d = Math.hypot(p[0] - c[0], p[1] - c[1])
+            if (d < best.d) best = { d, dx, dy, p }
+          }
+        const len = Math.hypot(best.dx, best.dy) || 1
+        const nx = -best.dy / len
+        const ny = best.dx / len
+        notch = best.p
         guidesT.push([
-          [c[0] - nx * MARK_NOTCH, c[1] - ny * MARK_NOTCH],
-          [c[0] + nx * MARK_NOTCH, c[1] + ny * MARK_NOTCH],
+          [notch[0] - nx * MARK_NOTCH, notch[1] - ny * MARK_NOTCH],
+          [notch[0] + nx * MARK_NOTCH, notch[1] + ny * MARK_NOTCH],
         ])
       }
       if (name && longest && (mark || polylineLength(longest) > 40)) {
-        const [x, y] = mark ? polylineAt(longest, 0.5) : longest[Math.floor(longest.length / 2)]
+        const [x, y] = notch ?? (mark ? polylineAt(longest, 0.5) : longest[Math.floor(longest.length / 2)])
         labelsT.push({ x, y: y - (mark ? MARK_NOTCH + 2.5 : 3), text: name, size: 6 })
       }
     })
@@ -2317,16 +2333,43 @@ function patchWorks(pc: PatchCut, options: PatternOptions, flatten: Flattener, g
   return out
 }
 
-/** The head parameter (u, v) of the point of the head fur pieces nearest a point on the head (within 6 mm), or null. */
-function headParamAt(works: Work[], p: Vec3): [number, number] | null {
-  let best: [number, number] | null = null
-  let bd = 36
-  for (const w of works) {
-    const pos = w.pm.mesh.positions
-    const par = w.pm.param
-    for (const [i, j, k] of w.pm.mesh.triangles) {
+/**
+ * The pieces' triangles in 3D cells, to find the point of the pieces nearest a point on the head (within 6 mm): its
+ * parameter (u, v) in the pieces' surface, its squared distance and its piece.
+ */
+class NearestOnPieces {
+  private cells = new Map<string, [Work, number][]>()
+  private static R = 6
+  private static CELL = 12
+  constructor(works: Work[]) {
+    const C = NearestOnPieces.CELL
+    const R = NearestOnPieces.R
+    for (const w of works) {
+      const pos = w.pm.mesh.positions
+      w.pm.mesh.triangles.forEach((t, ti) => {
+        const lo = [0, 1, 2].map((a) => Math.floor((Math.min(pos[t[0]][a], pos[t[1]][a], pos[t[2]][a]) - R) / C))
+        const hi = [0, 1, 2].map((a) => Math.floor((Math.max(pos[t[0]][a], pos[t[1]][a], pos[t[2]][a]) + R) / C))
+        for (let x = lo[0]; x <= hi[0]; x++)
+          for (let y = lo[1]; y <= hi[1]; y++)
+            for (let z = lo[2]; z <= hi[2]; z++) {
+              const key = `${x},${y},${z}`
+              const list = this.cells.get(key)
+              if (list) list.push([w, ti])
+              else this.cells.set(key, [[w, ti]])
+            }
+      })
+    }
+  }
+  at(p: Vec3): { q: [number, number]; d2: number; w: Work } | null {
+    const C = NearestOnPieces.CELL
+    const list = this.cells.get(`${Math.floor(p[0] / C)},${Math.floor(p[1] / C)},${Math.floor(p[2] / C)}`)
+    let best: { q: [number, number]; d2: number; w: Work } | null = null
+    let bd = NearestOnPieces.R ** 2
+    for (const [w, ti] of list ?? []) {
+      const pos = w.pm.mesh.positions
+      const par = w.pm.param
+      const [i, j, k] = w.pm.mesh.triangles[ti]
       const a = pos[i]
-      if ((a[0] - p[0]) ** 2 + (a[1] - p[1]) ** 2 + (a[2] - p[2]) ** 2 > 900) continue
       const e1 = sub(pos[j], a)
       const e2 = sub(pos[k], a)
       const d = sub(p, a)
@@ -2347,11 +2390,72 @@ function headParamAt(works: Work[], p: Vec3): [number, number] | null {
       const d2 = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
       if (d2 < bd) {
         bd = d2
-        best = [par[i][0] + s * (par[j][0] - par[i][0]) + t * (par[k][0] - par[i][0]), par[i][1] + s * (par[j][1] - par[i][1]) + t * (par[k][1] - par[i][1])]
+        best = { q: [par[i][0] + s * (par[j][0] - par[i][0]) + t * (par[k][0] - par[i][0]), par[i][1] + s * (par[j][1] - par[i][1]) + t * (par[k][1] - par[i][1])], d2, w }
       }
     }
+    return best
   }
-  return best
+}
+
+/** The part of a lock's root that lies on one family of pieces, as built (left) or mirrored onto mirror-pair pieces (right). */
+type RootRun = { right: boolean; pts: [number, number][] }
+
+/**
+ * A lock's root (the line a to b on the head) found on a family of pieces that share one parameter space (the head fur
+ * pieces, or the hair base's pieces): as runs of parameter points, one per side. Each point is found on its own, on a
+ * piece as built or mirrored onto a mirror-pair piece (built for the left side only), whichever is nearer, so a root
+ * across the middle is found to its full length. Where the root crosses from one piece to another, the crossing is
+ * found by halving, so each piece's part reaches its edge. Also where the root's middle lies (for the notch).
+ */
+function rootRuns(index: NearestOnPieces, pairs: NearestOnPieces | null, a: Vec3, b: Vec3): { runs: RootRun[]; middle: { right: boolean; q: [number, number] } | null } {
+  const at = (f: number): Vec3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]
+  const locate = (f: number) => {
+    const p = at(f)
+    const direct = index.at(p)
+    const mirrored = pairs ? pairs.at([-p[0], p[1], p[2]]) : null
+    if (mirrored && (!direct || mirrored.d2 < direct.d2)) return { ...mirrored, right: true }
+    return direct ? { ...direct, right: false } : null
+  }
+  type Found = NonNullable<ReturnType<typeof locate>>
+  const runs: RootRun[] = []
+  const push = (L: Found) => {
+    const run = runs[runs.length - 1]
+    if (run && run.right === L.right && Math.abs(L.q[0] - run.pts[run.pts.length - 1][0]) < 0.5) run.pts.push(L.q)
+    else runs.push({ right: L.right, pts: [L.q] })
+  }
+  const n = Math.max(8, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2.5))
+  let prev = locate(0)
+  let pf = 0
+  if (prev) push(prev)
+  for (let i = 1; i <= n; i++) {
+    const f = i / n
+    const cur = locate(f)
+    if (prev && cur && (prev.w !== cur.w || prev.right !== cur.right)) {
+      let lo = pf
+      let hi = f
+      let A: Found = prev
+      let B: Found = cur
+      for (let k = 0; k < 7; k++) {
+        const mid = (lo + hi) / 2
+        const M = locate(mid)
+        if (!M) break
+        if (M.w === A.w && M.right === A.right) {
+          lo = mid
+          A = M
+        } else {
+          hi = mid
+          B = M
+        }
+      }
+      if (A !== prev) push(A)
+      if (B !== cur) push(B)
+    }
+    if (cur) push(cur)
+    prev = cur
+    pf = f
+  }
+  const m = locate(0.5)
+  return { runs: runs.filter((r) => r.pts.length > 1), middle: m ? { right: m.right, q: m.q } : null }
 }
 
 const LOCK_BUILD_NAME = { flat: 'flat', double: 'two-sided', stuffed: 'stuffed spike' } as const
@@ -2468,48 +2572,52 @@ function lockWorks(
     }
   }
 
-  // Each lock's root marked on the head fur pieces it lies on, with its label and a notch at its middle. A head
-  // piece cut as a mirror pair is built for the left side only: a root on the right is marked on it mirrored and
-  // labelled "(right)", and a mirrored twin's mark that falls on its lock's mark shares it ("A1 · A2 (right)").
-  const head = [...headWorks.filter((w) => w.group === 'fur' && w.surfaceId === 'head'), ...base]
-  const pairs = head.filter((w) => w.mirrored)
-  const sample = (a: Vec3, b: Vec3, flip: boolean): [number, number][] => {
-    const pts: [number, number][] = []
-    for (let i = 0; i <= 8; i++) {
-      const f = i / 8
-      const p: Vec3 = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]
-      const q = flip ? headParamAt(pairs, [-p[0], p[1], p[2]]) : headParamAt(head, p)
-      if (q && (!pts.length || Math.abs(q[0] - pts[pts.length - 1][0]) < 0.5)) pts.push(q)
-    }
-    return pts
+  // Each lock's root marked on the pieces it lies on, with its label and a notch where the middle of the root goes. The
+  // head fur pieces and the base pieces are marked separately (each has its own surface), so turning the base on does not
+  // move the marks on the head fur. A head piece cut as a mirror pair is built for the left side only: the part of a
+  // root on the right is marked on it mirrored and labelled "(right)", so a root across the middle is marked to its full
+  // length; a mark that falls on another one on the same piece (a mirrored twin's) shares it ("A1 · A2 (right)").
+  const note = 'Hair lock marks labelled (right) go on the right piece only, the others on the left piece only'
+  for (const family of [headWorks.filter((w) => w.group === 'fur' && w.surfaceId === 'head'), base]) {
+    if (!family.length) continue
+    const index = new NearestOnPieces(family)
+    const pairWorks = family.filter((w) => w.mirrored)
+    const pairs = pairWorks.length ? new NearestOnPieces(pairWorks) : null
+    const placed = new Map<Work, { gi: number; ends: [number, number][] }[]>()
+    for (const g of groups)
+      for (const m of g.members) {
+        const { runs, middle } = rootRuns(index, pairs, m.shape.rootLine[0], m.shape.rootLine[1])
+        // the notch goes with the run (on the middle's side) that passes nearest the root's middle
+        const near = (r: RootRun) => (middle && r.right === middle.right ? Math.min(...r.pts.map(([u, v]) => Math.hypot(u - middle.q[0], v - middle.q[1]))) : Infinity)
+        const withNotch = runs.reduce<RootRun | null>((best, r) => (near(r) < (best ? near(best) : Infinity) ? r : best), null)
+        for (const run of runs) {
+          const text = run.right ? `${m.label} (right)` : m.label
+          for (const w of family) {
+            if (run.right && !w.mirrored) continue
+            const flat = run.pts.map(([u, v]) => paramToFlat(w, u, v)).filter((f): f is [number, number] => f !== null)
+            if (flat.length < 2) continue
+            const ends: [number, number][] = [flat[0], flat[flat.length - 1]]
+            const notch = run === withNotch && middle && paramToFlat(w, middle.q[0], middle.q[1]) ? middle.q : null
+            const list = placed.get(w) ?? []
+            const close = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3
+            const same = list.find((k) => (close(k.ends[0], ends[0]) && close(k.ends[1], ends[1])) || (close(k.ends[0], ends[1]) && close(k.ends[1], ends[0])))
+            if (same) {
+              w.guideNames![same.gi] += ` · ${text}`
+              if (notch && !w.guideNotches![same.gi]) w.guideNotches![same.gi] = notch
+            } else {
+              const gi = (w.guidesParam ?? []).length
+              const pad = <T,>(xs: T[] | undefined, fill: T): T[] => [...(xs ?? []), ...Array<T>(gi - (xs ?? []).length).fill(fill)]
+              w.guidesParam = [...(w.guidesParam ?? []), run.pts]
+              w.guideNames = [...pad(w.guideNames, ''), text]
+              w.guideMarks = [...pad(w.guideMarks, false), true]
+              w.guideNotches = [...pad(w.guideNotches, null), notch]
+              placed.set(w, [...list, { gi, ends }])
+            }
+            if (w.mirrored && run.right && !w.extraInfo?.includes(note)) w.extraInfo = [...(w.extraInfo ?? []), note]
+          }
+        }
+      }
   }
-  const marks: { pts: [number, number][]; mid: Vec3; labels: string[]; right: boolean }[] = []
-  for (const g of groups)
-    for (const m of g.members) {
-      // the root line sampled along its length, so a root across a seam is marked on both pieces
-      const [a, b] = m.shape.rootLine
-      let pts = sample(a, b, false)
-      const right = pts.length < 2 && pairs.length > 0
-      if (right) pts = sample(a, b, true)
-      if (pts.length < 2) continue
-      const mid: Vec3 = [((a[0] + b[0]) / 2) * (right ? -1 : 1), (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
-      const text = right ? `${m.label} (right)` : m.label
-      const same = marks.find((k) => Math.hypot(k.mid[0] - mid[0], k.mid[1] - mid[1], k.mid[2] - mid[2]) < 3)
-      if (same) same.labels.push(text)
-      else marks.push({ pts, mid, labels: [text], right })
-    }
-  for (const k of marks)
-    for (const w of head) {
-      if (k.right && !w.mirrored) continue
-      if (k.pts.filter(([u, v]) => paramToFlat(w, u, v) !== null).length < 2) continue
-      const names = w.guideNames ?? []
-      const flags = w.guideMarks ?? []
-      w.guidesParam = [...(w.guidesParam ?? []), k.pts]
-      w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), k.labels.join(' · ')]
-      w.guideMarks = [...flags, ...Array<boolean>(w.guidesParam.length - 1 - flags.length).fill(false), true]
-      const note = 'Hair lock marks labelled (right) go on the right piece only, the others on the left piece only'
-      if (w.mirrored && k.labels.some((t) => t.endsWith('(right)')) && !w.extraInfo?.includes(note)) w.extraInfo = [...(w.extraInfo ?? []), note]
-    }
   for (const g of groups) {
     const pieceIds = out.map((w) => w.key).filter((k) => k === `fur:lock-${g.letter}` || k.startsWith(`fur:lock-${g.letter}-`) || k.startsWith(`template:lock-${g.letter}-`))
     for (const m of g.members)
