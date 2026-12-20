@@ -182,6 +182,8 @@ interface Work {
   guidesParam?: [number, number][][]
   /** Optional text printed along each of guidesParam's lines. */
   guideNames?: string[]
+  /** Short placement marks among guidesParam (a hair lock's root): labelled however short, with a notch across the middle. */
+  guideMarks?: boolean[]
   extraInfo?: string[]
   /** Fur pile (mm), printed on the piece. */
   pile?: number
@@ -1353,9 +1355,23 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       guidesT.push(...lines)
       const name = w.guideNames?.[gi]
       const longest = lines.reduce<[number, number][] | null>((a, r) => (!a || polylineLength(r) > polylineLength(a) ? r : a), null)
-      if (name && longest && polylineLength(longest) > 40) {
-        const [x, y] = longest[Math.floor(longest.length / 2)]
-        labelsT.push({ x, y: y - 3, text: name, size: 6 })
+      const mark = !!w.guideMarks?.[gi]
+      if (mark && longest) {
+        // a notch across the middle of the mark: where the middle of the lock's root goes
+        const c = polylineAt(longest, 0.5)
+        const d = polylineAt(longest, 0.6)
+        const e = polylineAt(longest, 0.4)
+        const len = Math.hypot(d[0] - e[0], d[1] - e[1]) || 1
+        const nx = -(d[1] - e[1]) / len
+        const ny = (d[0] - e[0]) / len
+        guidesT.push([
+          [c[0] - nx * MARK_NOTCH, c[1] - ny * MARK_NOTCH],
+          [c[0] + nx * MARK_NOTCH, c[1] + ny * MARK_NOTCH],
+        ])
+      }
+      if (name && longest && (mark || polylineLength(longest) > 40)) {
+        const [x, y] = mark ? polylineAt(longest, 0.5) : longest[Math.floor(longest.length / 2)]
+        labelsT.push({ x, y: y - (mark ? MARK_NOTCH + 2.5 : 3), text: name, size: 6 })
       }
     })
     const anchor = polylabel([outlineT, ...holesT], 0.5)
@@ -2126,6 +2142,23 @@ function polylineLength(line: [number, number][]): number {
   return L
 }
 
+/** The point a share f (0..1) of the way along a polyline, by length. */
+function polylineAt(line: [number, number][], f: number): [number, number] {
+  let rest = polylineLength(line) * Math.min(1, Math.max(0, f))
+  for (let i = 1; i < line.length; i++) {
+    const seg = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])
+    if (seg >= rest && seg > 0) {
+      const t = rest / seg
+      return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t]
+    }
+    rest -= seg
+  }
+  return line[line.length - 1]
+}
+
+/** Half the length (mm) of the notch across a hair lock's root mark on a head fur piece. */
+const MARK_NOTCH = 3
+
 type Flattener = (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null
 
 /**
@@ -2387,25 +2420,47 @@ function lockWorks(
     }
   }
 
-  // Each lock's root marked on the head fur pieces it lies on, with its label.
+  // Each lock's root marked on the head fur pieces it lies on, with its label and a notch at its middle. A head
+  // piece cut as a mirror pair is built for the left side only: a root on the right is marked on it mirrored and
+  // labelled "(right)", and a mirrored twin's mark that falls on its lock's mark shares it ("A1 · A2 (right)").
   const head = headWorks.filter((w) => w.group === 'fur' && w.surfaceId === 'head')
+  const pairs = head.filter((w) => w.mirrored)
+  const sample = (a: Vec3, b: Vec3, flip: boolean): [number, number][] => {
+    const pts: [number, number][] = []
+    for (let i = 0; i <= 8; i++) {
+      const f = i / 8
+      const p: Vec3 = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]
+      const q = flip ? headParamAt(pairs, [-p[0], p[1], p[2]]) : headParamAt(head, p)
+      if (q && (!pts.length || Math.abs(q[0] - pts[pts.length - 1][0]) < 0.5)) pts.push(q)
+    }
+    return pts
+  }
+  const marks: { pts: [number, number][]; mid: Vec3; labels: string[]; right: boolean }[] = []
   for (const g of groups)
     for (const m of g.members) {
       // the root line sampled along its length, so a root across a seam is marked on both pieces
       const [a, b] = m.shape.rootLine
-      const pts: [number, number][] = []
-      for (let i = 0; i <= 8; i++) {
-        const f = i / 8
-        const q = headParamAt(head, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f])
-        if (q && (!pts.length || Math.abs(q[0] - pts[pts.length - 1][0]) < 0.5)) pts.push(q)
-      }
+      let pts = sample(a, b, false)
+      const right = pts.length < 2 && pairs.length > 0
+      if (right) pts = sample(a, b, true)
       if (pts.length < 2) continue
-      for (const w of head) {
-        if (pts.filter(([u, v]) => paramToFlat(w, u, v) !== null).length < 2) continue
-        const names = w.guideNames ?? []
-        w.guidesParam = [...(w.guidesParam ?? []), pts]
-        w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), m.label]
-      }
+      const mid: Vec3 = [((a[0] + b[0]) / 2) * (right ? -1 : 1), (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+      const text = right ? `${m.label} (right)` : m.label
+      const same = marks.find((k) => Math.hypot(k.mid[0] - mid[0], k.mid[1] - mid[1], k.mid[2] - mid[2]) < 3)
+      if (same) same.labels.push(text)
+      else marks.push({ pts, mid, labels: [text], right })
+    }
+  for (const k of marks)
+    for (const w of head) {
+      if (k.right && !w.mirrored) continue
+      if (k.pts.filter(([u, v]) => paramToFlat(w, u, v) !== null).length < 2) continue
+      const names = w.guideNames ?? []
+      const flags = w.guideMarks ?? []
+      w.guidesParam = [...(w.guidesParam ?? []), k.pts]
+      w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), k.labels.join(' · ')]
+      w.guideMarks = [...flags, ...Array<boolean>(w.guidesParam.length - 1 - flags.length).fill(false), true]
+      const note = 'Hair lock marks labelled (right) go on the right piece only, the others on the left piece only'
+      if (w.mirrored && k.labels.some((t) => t.endsWith('(right)')) && !w.extraInfo?.includes(note)) w.extraInfo = [...(w.extraInfo ?? []), note]
     }
   return out
 }
