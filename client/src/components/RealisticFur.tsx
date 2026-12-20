@@ -31,7 +31,7 @@ import { generateStrandsAsync } from '../render/runStrands'
 import { buildStrandChunks, makeStrandMaterial, type StrandLights } from '../render/strandMaterial'
 import type { LockShape } from '../model/hairLocks'
 import { LOCK_STRAND_BUDGET, placeLockStrands } from '../render/lockStrands'
-import { buildLockStrandChunks, framesTexture, makeLockStrandMaterial } from '../render/lockStrandMaterial'
+import { buildLockStrandChunks, framesTexture, makeLockStrandMaterial, type LockStrandUniforms } from '../render/lockStrandMaterial'
 import { useStore, type RealisticQuality, type RenderStatus } from '../state/store'
 import { PILE_MAX } from '../model/design'
 
@@ -258,16 +258,7 @@ export function RealisticFur({
   const hairShapes = hair?.shapes ?? null
   const hairMess = hair?.messiness ?? 0
   useLayoutEffect(() => {
-    const u = lockMat.uniforms
-    if (!hairShapes || !hairShapes.length) return
-    const old = u.uFrames.value
-    const tex = framesTexture(old, hairShapes)
-    if (tex !== old) {
-      old?.dispose()
-      u.uFrames.value = tex
-    }
-    u.uStrandWidth.value = HAIR_STRAND_WIDTH[quality]
-    u.uMess.value = hairMess
+    if (hairShapes && hairShapes.length) setHairUniforms(lockMat.uniforms, hairShapes, HAIR_STRAND_WIDTH[quality], hairMess)
   }, [hairShapes, hairMess, quality, lockMat])
   useEffect(() => {
     if (group) setRender({ strands: (group.userData.strands as number) + ((hairGroup?.userData.strands as number) ?? 0) })
@@ -282,6 +273,18 @@ export function RealisticFur({
       )}
     </>
   )
+}
+
+/** Sends the locks' frames (in place when their number is the same) and the hair's strand width and messiness. */
+function setHairUniforms(u: LockStrandUniforms, shapes: readonly LockShape[], width: number, messiness: number) {
+  const old = u.uFrames.value
+  const tex = framesTexture(old, shapes)
+  if (tex !== old) {
+    old?.dispose()
+    u.uFrames.value = tex
+  }
+  u.uStrandWidth.value = width
+  u.uMess.value = messiness
 }
 
 function halton(i: number, b: number): number {
