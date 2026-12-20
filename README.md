@@ -19,6 +19,7 @@ out on printer pages. You get:
   the neck opening over the neck and shoulders, with an optional throat panel.
 * **Hair pieces** (optional): the hair puff, cut as one piece or in gores when it is stuffed high,
   with its nap and pile, and the hair line to sew it along marked on the head fur pieces under it.
+  Hair built from locks is not in the pattern yet (the Pattern page says so in its warnings).
 * **Cheek fluff pieces** (optional): a mirror pair of long-fur patches, one per cheek, with the
   cheek fluff line marked on the head fur pieces under them.
 * **Ear pieces**: per ear an **Ear back**, an **Ear front** cut from the back fur with the **inner ear
@@ -58,7 +59,8 @@ Settings that are rarely needed fold away under **More…**.
 | **Muzzle** | *Muzzle* · *Nose* · *Mouth* (moving jaw, teeth, tongue; their sliders show once they are on) |
 | **Eyes** | *Shape* (shape editor, size, spacing) · *Look* (eye style, colours, follow-me) · *Vision* |
 | **Ears** | *Shape* (styles and shape editor) · *Placement* · *Colour & fur* |
-| **Hair & neck** | *Hair* · *Fur neck* |
+| **Hair** | *Hair* (built from locks or as a puff) |
+| **Neck** | *Fur neck* |
 | **Colour & fur** | *Base fur* (colour, pile, trim) · *Markings* · *Pieces* (pieces with their own colour or pile) · *All colours* |
 | **Seams** | *Fur seams* (the fur pattern: seams and colours) · *Check* (stretch check) |
 | **Fit** | *Wearer* · *Scale to fit* · *Fit check* |
@@ -111,8 +113,8 @@ piece has one nap direction, so you can see where the nap changes at the seams. 
 in the view menu to see the flat colours and seam lines.
 
 **Click to set colour and pile.** With the Orbit tool in a fur view, click any part of the head to set its colour
-and pile right there: a fur piece, the nose, an ear (back, the border of back fur on its front, inner ear, tip or ear fluff), the hair, the cheek
-fluff or the neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
+and pile right there: a fur piece, the nose, an ear (back, the border of back fur on its front, inner ear, tip or ear fluff), the hair (a hair lock's
+card also sets its length and build), the cheek fluff or the neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
 and the socket wall of follow-me eyes; switch parts in the card). Turn on *Different colour per
 eye* right there to give the clicked eye its own iris colour. A card opens with a colour picker, the colours already on the head as swatches, and a pile
 slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
@@ -297,8 +299,28 @@ Features (in the tabs of the part they belong to):
   the head's base colour or its own, and the base pile; the nap points down. The pieces are lettered
   and notched like the head's. The top edge is marked "Sew to the head" (and the head's neck edge
   "sew fur neck here") and the bottom edge "Hem".
-* **Hair.** A hair puff (Hair & neck › Hair): a patch of long fur sewn on top of the head fur. Pick
-  a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
+* **Hair.** The **Hair** tab builds the hair from **Locks** or as a **Puff** (*Hair built as*).
+  Locks are separate locks of long fur, each sewn on by its root, so the hair reads as a made
+  feature rather than one patch of fur. Pick a *Style*: *Messy* (three layers of flat locks going
+  every which way), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
+  falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
+  middle), *Swept* (layered flat locks swept to one side) or *Tuft* (a small tuft of locks on top).
+  A style lays its locks out in layers from the back of the head to the front, with a few lock
+  sizes so the cut list stays short and no lock narrower than 15 mm at its root. *Messiness* sets
+  how far each lock strays from its direction, length, lift and curl; **Shuffle** messes the locks
+  up another way with the same settings (*Mess no.* counts the ways), and a lock you change leaves
+  the others where they were. *All locks* scales their *Length* and *Lift* and sets their *Pile*;
+  the hair takes the head's colour or its own. The head fur shows between the locks unless the
+  *Base patch* is on: a patch of the hair fur sewn under the roots. A lock is built one of three
+  ways: *Flat* (one layer of long fur sewn by its root), *Two-sided* (a mirrored pair sewn fur-in
+  and turned, so it looks right from below, as for bangs) or a *Stuffed spike*. In the 3D view each
+  lock is a tapered ribbon (flat), a thicker ribbon (two-sided) or a round spike (stuffed) of short
+  combed fur that follows its direction, lift, curl and twist, sags under its own weight and stays
+  clear of the head, its fur and the ears; lower layers and the undersides of locks are a little
+  darker so the locks stand apart. The Realistic view draws the same locks (no separate hair
+  strands yet). Click a lock for its card: its colour, pile, length and build, with a button to the
+  Hair tab. The locks are not in the pattern or the assembly guide yet.
+  A **Puff** is a patch of long fur sewn on top of the head fur. Pick a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
   the forehead, a *Mohawk* crest to the back of the head, a swept-back *Pompadour*, or a *Swept*
   fringe that falls to the left or right. A style sets its outline, which way the fur is combed and
   how much it stands up, and its pile, puff and lift; *Size*, *Width* and *Forward / back* move
@@ -351,10 +373,11 @@ says what the lines are:
   nothing there yet. The key lists only the kinds of line that are on the head.
 
 The ears (back, front, inner ear, the band of back fur round the front edge, the tip marking and the
-ear fluff tuft, each outlined), the fur neck with its seams, and the hair puff and cheek fluff (half
-see-through, with the lines they are sewn on along) are drawn there too, and Paint colours them. Click one
-with Move seam (or Orbit) and its card says which pattern pieces it becomes (for example Ear back, Inner ear,
-Upper neck front, Cheek fluff), with a button to its settings.
+ear fluff tuft, each outlined), the fur neck with its seams, and the hair puff or hair locks and the cheek
+fluff (half see-through, with the lines they are sewn on along: for locks, each lock's root) are drawn there
+too, and Paint colours them. Click one with Move seam (or Orbit) and its card says which pattern pieces it
+becomes (for example Ear back, Inner ear, Upper neck front, Cheek fluff; hair locks are not in the pattern
+yet), with a button to its settings.
 Move seam and Draw seam act on the head under the hair, the cheek fluff and the fur neck. The stretch tint is off in
 *Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
 the tool, and whenever it shows the key lists what each tint means. The foam or printed base is
