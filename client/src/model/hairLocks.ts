@@ -248,6 +248,13 @@ export function offForward(direction: number): number {
   return Math.abs((((direction % 360) + 360) % 360) - 180)
 }
 
+/** How much a lock lies back over the top of the head (the crown, between the ears): set back, rooted in front of s 110.
+ * Messiness turns, curls and lifts these little and never trims them: they cover the crown, and turned, curled under or
+ * trimmed at high messiness they left it bare (the fox's crown 69 -> 56 % covered at 0.8). */
+function topK(lock: HairLock): number {
+  return lock.build === 'stuffed' ? 0 : clamp((offForward(lock.direction) - 150) / 20, 0, 1) * clamp((110 - lock.root[0]) / 20, 0, 1)
+}
+
 export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'>, lock: HairLock): LockPose {
   const m = messAmount(hair.messiness)
   const j = (ch: number) => lockJitter(hair.seed, lock.id, ch)
@@ -269,14 +276,14 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // (trimmed more, the hair at 0.8 was smaller than at 0.2: shorter is not messier)
   const set = lock.length * hair.length
   const steps = Math.min(
-    Math.floor(((j(4) + 1) / 2) * m * (stuffed ? 1.6 : 2 + 1.05 * fwd)),
+    Math.floor(((j(4) + 1) / 2) * m * (stuffed ? 1.6 : 2 + 1.05 * fwd) * (1 - topK(lock))),
     1,
     Math.max(0, Math.floor((0.5 * set) / LENGTH_STEP)),
   )
   // a lock rooted on the top of the head that lies back over it (the crown, between the ears) turns less: turned far, it
   // left the crown bare and ran toward an ear
-  const top = stuffed ? 0 : clamp((off - 150) / 20, 0, 1) * clamp((110 - lock.root[0]) / 20, 0, 1)
-  let direction = lock.direction + (55 + 12 * fwd) * (1 - 0.5 * top) * m * j(0)
+  const top = topK(lock)
+  let direction = lock.direction + (55 + 12 * fwd) * (1 - 0.85 * top) * m * j(0)
   // a stuffed spike's messy turn never takes it further out to the side than its set direction (turned out, a spike
   // beside an ear stood out like a horn): it turns the other way instead
   const sw = Math.sign(lock.root[1])
@@ -310,7 +317,10 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // (a third of the locks stand right up off the head, far enough that they no longer lie on it, and arc over as gravity
   // takes them: volume, a ragged outline; another third lift a little, the rest lie flat. Lifted evenly by up to half,
   // most "lifted" locks still lay on the head, and the hair at high messiness was a flat tangle, not a mop)
-  const high = j(5) > 0.33
+  // (the top row, falling forward from behind the fringe's roots, never stands right up: it covers the front of the crown,
+  // and standing up it left the crown bare at high messiness (the fox's crown 69 -> 57 % covered); it lifts a little)
+  const topRow = fwd * (1 - fringeK)
+  const high = j(5) > 0.33 && topRow < 0.5 && top < 0.5
   const raise = stuffed
     ? 0.4 * j(1)
     : (high ? 0.42 + 0.26 * u : lifted ? 0.12 + 0.2 * u : -0.04) * (1 - 0.4 * fwd * fringeK - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
@@ -320,16 +330,21 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // off the crown like a ribbon); an outer back lock's tip only turns under
   // (a lock standing right up arcs over: its tip curls back down toward the head, so it reads as a lock of hair falling
   // over, not a plank standing out like a brim or a lid)
-  const c = high && !stuffed && top < 0.5 ? -0.3 - 0.2 * (j(2) + 1) : lifted && top < 0.5 ? (back > 0.5 ? 0.35 * j(2) : 0.2 + 0.25 * (j(2) + 1)) : j(2)
+  // (a fringe lock standing up falls on over the brow, its tip turned a little either way: curled under, it rolled up and
+  // the fringe at high messiness ended higher on the forehead than at low, a smaller band, not a messier one)
+  const c = high && !stuffed && top < 0.5
+    ? fwd * fringeK > 0.5 ? 0.3 * j(2) : -0.3 - 0.2 * (j(2) + 1)
+    : lifted && top < 0.5 ? (back > 0.5 ? 0.35 * j(2) : 0.2 + 0.25 * (j(2) + 1)) : j(2)
   return {
     direction,
     lift: clamp(lock.lift + hair.lift + raise * m, 0, 1),
     // (a stuffed spike holds its shape: messiness curls it half as much as a lock of loose fur)
     // (a lock falling forward curls less: curled far, a fringe at high messiness ended high on the forehead in a tangle
     // instead of falling over it with its tips turned different ways)
-    curl: clamp(lock.curl + (stuffed ? 0.4 : 0.8 + 0.25 * mid - 0.4 * temple - 0.45 * fwd) * m * (c - outer * (c + Math.abs(c))), -1, 1),
+    curl: clamp(lock.curl + (stuffed ? 0.4 : (0.8 + 0.25 * mid - 0.4 * temple - 0.45 * fwd) * (1 - 0.6 * top)) * m * (c - outer * (c + Math.abs(c))), -1, 1),
     // (twisted much, a flat lock showed its edge: a wire, and the head fur beside it)
-    twist: clamp(lock.twist + 0.4 * m * j(3), -1, 1),
+    // (nor does a lock over the crown twist much: twisted, it lay on its edge and the crown showed beside it)
+    twist: clamp(lock.twist + 0.4 * (1 - 0.75 * top) * m * j(3), -1, 1),
     length: Math.max(LOCK_LIMITS.length.min, set - steps * LENGTH_STEP),
   }
 }
