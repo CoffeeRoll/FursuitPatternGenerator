@@ -351,8 +351,12 @@ Features (in the tabs of the part they belong to):
   moves aside a little, or is drawn shorter so it ends before the ear (down to about half its
   length); only a spike rooted against an ear is still squeezed. Each lock darkens from the middle of its top to a soft rim at
   its edges, like a rounded clump, and lower layers and the undersides of locks are a little darker,
-  so locks in the head's own colour still stand apart. The Realistic view draws the same locks (no separate hair
-  strands yet). Click a lock for its card: its colour, pile, length (and the length it is drawn at after
+  so locks in the head's own colour still stand apart. In the Realistic view the locks get strands of their own: each lock is
+  filled from its root with strands that follow it, gather into a few clumps toward the tip and meet in a pointed tip,
+  stay side by side in a blunt one or part into a fork's prongs. Lower rows and the edges of locks are darker, and the
+  head's fur lies down under each lock (as sewn locks press it) instead of standing up through it, so the locks read
+  as separate locks even in the head's own colour. A hair edit only moves the hair's strands: the head's strands are
+  never grown again for it. Click a lock for its card: its colour, pile, length (and the length it is drawn at after
   *All locks* and the messiness) and build, with a button to the Hair tab. The locks are not in the pattern or the assembly guide yet.
   A **Puff** is a patch of long fur sewn on top of the head fur. Pick a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
   the forehead, a *Mohawk* crest to the back of the head, a swept-back *Pompadour*, or a *Swept*
@@ -663,6 +667,15 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    glide counts as stopped, so it does not hold refining off.
    While the design is being edited, and until the new strands arrive, the first 40,000 strands
    are drawn straight to the screen and refining waits.
+
+   Hair locks have strands of their own (about 6k / 12k / 24k for a typical head of hair at Draft /
+   Standard / High; each lock gets a share by its size and at least 120). Each strand is placed once
+   in its lock (across the root, through the thickness, how far toward the tip it runs, by the tip
+   shape); its path is read in the vertex shader from the lock's solved spine and frames, kept in a
+   small float texture, so moving a lock only re-sends that texture. The head's strands read a small
+   map of where the locks lie (seen from a point inside the scalp, with each lock's distance so the
+   fur of an ear standing over a lock is left alone) and are shortened under them; without locks the
+   map is off and the head's strands are drawn exactly as before.
 8. **Printable base.** The head surface minus the eye, neck and jaw openings is meshed and welded.
    It is offset inward along smoothed normals by the wall thickness, and the two surfaces are joined
    around every opening. Each part is cut by planes with flat caps until it fits the build volume
