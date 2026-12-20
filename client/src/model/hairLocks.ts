@@ -292,8 +292,9 @@ export function lockWidth(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper'> & 
 /**
  * Thickness of a lock at a fraction t of its length (mm). A flat or two-sided lock is long fur: as thick as the loft of
  * its `pile` (two-sided a little more, fur on both faces), sewn flat at its root and lofting over the first 15% of its
- * length, thinning toward its tip, never more than LOFT_MAX of its width. A stuffed spike keeps its build's share of its
- * width, and so does any lock when no pile is given.
+ * length (a two-sided lock, sewn shut at its root, over the first 45%), thinning toward its tip, never more than
+ * LOFT_MAX of its width. A stuffed spike keeps its build's share of its width, and so does any lock when no pile is
+ * given.
  */
 export function lockThickness(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper' | 'build'>, t: number, pile = 0): number {
   const w = lockWidth(lock, t)
@@ -301,7 +302,10 @@ export function lockThickness(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper'
   const thin = Math.min(w, Math.max(2.5, BUILD_THICKNESS[lock.build] * w))
   if (lock.build === 'stuffed' || pile <= 0) return thin
   const u = clamp(t, 0, 1)
-  const loft = LOCK_LOFT * pile * (lock.build === 'double' ? 1.2 : 1) * (1 - 0.5 * u) * (0.5 + 0.5 * smooth01(u / 0.15))
+  // a two-sided lock is sewn shut along its root and turned: flat there, full only past a third of its length, so where
+  // a fringe bends over the hairline it lies low instead of bulging like a small ear
+  const ramp = lock.build === 'double' ? 0.35 + 0.65 * smooth01(u / 0.45) : 0.5 + 0.5 * smooth01(u / 0.15)
+  const loft = LOCK_LOFT * pile * (lock.build === 'double' ? 1.2 : 1) * (1 - 0.5 * u) * ramp
   return Math.max(thin, Math.min(LOFT_MAX * w, loft))
 }
 
@@ -1031,6 +1035,12 @@ type Size = { w: number; l: number }
 
 /** Roots of a row are this far apart against their width: side by side, touching. */
 const ROW_GAP = 1.04
+/** The stretch of the scalp beside the ears (mm in front of and behind the ear's base, along the head). */
+const EAR_FRONT = 40
+const EAR_BACK = 55
+/** Least half width (mm) of the scalp in front of and behind the ears: a head whose ears sit close together (a rabbit's)
+ * is still about this wide there. */
+const OPEN_W = 70
 
 /** Locks generated for a preset. Each uses two or three lock sizes, keeps the smallest buildable sizes and is layered back to front. */
 export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL): HairLock[] {
@@ -1045,17 +1055,28 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
     const l: HairLock = { ...defaultLock(`${preset[0]}${n}`), layer, root: [Math.round(s), Math.round(w)], rootWidth: size.w, length: size.l, ...o }
     out.push({ ...l, direction: wrapDeg(Math.round(l.direction)), lift: r2(l.lift), curl: r2(l.curl), twist: r2(l.twist), taper: r2(l.taper) })
   }
+  // in front of the ears and behind them a head whose ears sit close together is as wide as any other: only the rows
+  // beside the ears are held in by them
+  const wide = Math.max(earW, OPEN_W)
+  const besideEars = (s: number) => s - earS > -EAR_FRONT && s - earS < EAR_BACK
   /** How far out from the middle a row's roots may go: clear of the ears beside them, round the back of the head behind them. */
   const reach = (s: number, width: number, share = 1) => {
-    const d = s - earS
-    const lim = d > -40 && d < 55 ? 0.55 * earW - width / 2 : d > 0 ? earW + 24 - width / 2 : earW - 8 - width / 2
+    const lim = besideEars(s) ? 0.55 * earW - width / 2 : s > earS ? wide + 24 - width / 2 : wide - 8 - width / 2
     return Math.max(0, lim * share)
   }
+  const spacing = (s: number, width: number) => (width * ROW_GAP) / Math.max(0.5, layout.wScale?.(s) ?? 1)
   /** Root positions across a row at s: as many locks as fit side by side (touching, not overlapping) within ±half, centred. */
   const row = (s: number, half: number, width: number, max = 9) => {
-    const step = (width * ROW_GAP) / Math.max(0.5, layout.wScale?.(s) ?? 1)
+    const step = spacing(s, width)
     const count = Math.max(1, Math.min(max, Math.floor((2 * half) / step + 1e-6) + 1))
     return Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * step)
+  }
+  /** A row of lying locks that would hold only one lock between the ears (ears close together) starts just in front of
+   * them or just behind them instead, whichever is nearer, as a full row whose locks fall past the ears: one lock
+   * squeezed between the ears read as a crease or a stitch, and the head as bare. */
+  const offEars = (s: number, width: number) => {
+    if (!besideEars(s) || 2 * reach(s, width) >= spacing(s, width)) return s
+    return s - earS < (EAR_BACK - EAR_FRONT) / 2 ? earS - EAR_FRONT : earS + EAR_BACK
   }
   const alt = (i: number, a: number, b: number) => (i % 2 ? a : b)
   const side = (w: number) => (w > 0 ? 1 : w < 0 ? -1 : 0)
@@ -1086,7 +1107,8 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         // read as hair from the front (narrow flat locks there showed only as thin ridges)
         [-18, M],
       ]
-      rows.forEach(([s, size], layer) =>
+      rows.forEach(([s0, size], layer) => {
+        const s = offEars(s0, size.w)
         row(s, reach(s, size.w), size.w).forEach((w, i) => {
           const o =
             layer < 2
@@ -1096,16 +1118,18 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
                 : layer === 3
                   ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.3, -0.15) }
                   : {
+                      // tips tucked under toward the brow and split or pointed, so a clump's end shows as tips (a rounded
+                      // end flicked out read as a small ear from the side)
                       build: 'double' as const,
                       direction: 180 - w * 0.45 + alt(i, 12, -12),
                       lift: 0,
-                      curl: alt(i, 0.12, -0.15),
+                      curl: alt(i, -0.08, -0.2),
                       taper: 0.6,
-                      tip: (i % 2 ? 'round' : 'point') as LockTip,
+                      tip: (i % 2 ? 'fork' : 'point') as LockTip,
                     }
           add(layer, s, w, size, { ...o, twist: alt(i + layer, 0.3, -0.3) })
-        }),
-      )
+        })
+      })
       break
     }
     case 'spiky': {
@@ -1128,11 +1152,11 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       const S = { w: 30, l: 75 }
       const M = { w: 35, l: 95 }
       const L = { w: 45, l: 95 }
-      const s0 = back * 0.76
+      const s0 = offEars(back * 0.76, L.w)
       row(s0, reach(s0, L.w), L.w).forEach((w) => add(0, s0, w, L, { direction: w * 0.4, lift: 0, curl: -0.15, tip: 'round' }))
-      const s1 = back * 0.5
+      const s1 = offEars(back * 0.5, L.w)
       row(s1, reach(s1, L.w), L.w).forEach((w) => add(1, s1, w, L, { direction: w * 0.5, lift: 0.05, curl: -0.1, tip: 'round' }))
-      const s2 = back * 0.1
+      const s2 = offEars(back * 0.1, M.w)
       row(s2, reach(s2, M.w), M.w).forEach((w, i) =>
         add(2, s2, w, M, { build: 'double', direction: 180 - w * 0.3, lift: 0, curl: -0.1, taper: 0.6, tip: i % 3 === 1 ? 'round' : 'point' }),
       )
@@ -1166,11 +1190,12 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         [back * 0.21, M, 105, 0.15],
         [back * 0.03, M, 140, 0.15],
       ]
-      rows.forEach(([s, size, dir, lift], layer) =>
+      rows.forEach(([s0, size, dir, lift], layer) => {
+        const s = offEars(s0, size.w)
         row(s, reach(s, size.w), size.w).forEach((w) =>
           add(layer, s, w, size, { direction: dir + w * 0.25, lift, twist: 0.2 + 0.03 * layer, curl: layer < 2 ? -0.1 : 0.15 + 0.03 * layer }),
-        ),
-      )
+        )
+      })
       break
     }
     case 'tuft': {
