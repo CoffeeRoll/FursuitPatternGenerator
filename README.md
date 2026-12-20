@@ -187,12 +187,15 @@ Features (in the tabs of the part they belong to):
   printed heads come out smooth instead of faceted or bumpy. The outlines of the openings (as seen
   from outside), the flat eye beds and the centre line stay as they are and the wall is nowhere
   thinner, so lenses, sockets, ears and hinge parts fit as before (the inner edge of an opening can
-  sit up to about 0.4 mm deeper at Normal detail with the default 2.4 mm wall, up to about 1.1 mm at
-  Draft detail or with a thick wall); Off gives the shell exactly as meshed at the chosen detail.
-  Where smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum,
-  on about one head or jaw in six at Draft detail, and on a few with a thick wall and an inset), that
-  part is printed without smoothing and a warning says so (so does the README in the ZIP). Smoothed parts have about ten times
-  as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are meshed
+  sit deeper: on the presets up to about 0.4 mm at Normal detail with the default 2.4 mm wall, about
+  0.1 mm at Fine detail and up to about 1.1 mm at Draft detail or with a thick wall; with the lip
+  sliders at their maximum, a jaw's up to about 1.8 mm); Off gives the shell exactly as meshed at the
+  chosen detail. Where smoothing would make the head or jaw worse (on extreme shapes at any detail,
+  such as cheeks or lips at the maximum, on about one head or jaw in six at Draft detail, and on a few
+  with a thick wall and an inset), that part is printed without smoothing and a warning says so (so
+  does the README in the ZIP). Smoothed parts have about ten times as many triangles (a ZIP about
+  10-15 times larger, a few seconds to build at Normal detail; at Fine detail with a 5 mm wall an
+  extreme shape took up to about a minute and a half, and then fell back); the ears are meshed
   three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
 * **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
@@ -520,13 +523,15 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    nearer the inside than the unsmoothed wall at the same spot (between the unsmoothed mesh's points,
    at grooves and mouth corners), those inner points are pushed deeper along the same directions, so
    the wall is nowhere thinner than without smoothing, at every Detail and wall thickness (where the
-   pushes cannot reach that, on some heads and jaws at Draft detail, the safety net below prints the part
-   without smoothing), and the
+   pushes cannot reach that, on some heads and jaws at Draft detail and on extreme shapes at any detail,
+   the safety net below prints the part without smoothing), and the
    inner points beside them follow them down gently, so that a push does not stand out as a step (the
-   rim faces of the openings can get deeper there, up to about 0.4 mm at Normal detail with the
-   default 2.4 mm wall and up to about 1.1 mm at Draft detail or with a thick wall, so their inner
-   edge moves that far along the wall while the outline seen from outside stays; this adds about half
-   a second to the build). Zero-area triangles
+   rim faces of the openings can get deeper there, so their inner edge moves along the wall while the
+   outline seen from outside stays: as measured on the presets, up to about 0.4 mm at Normal detail
+   with the default 2.4 mm wall (all 24, insets 0, 3 and 6), about 0.1 mm at Fine detail (the 12 toony
+   ones) and up to about 1.1 mm at Draft detail or with a thick wall; with the lip sliders at their
+   maximum, up to 1.7 mm on the realistic dragon's jaw at Normal detail with the 2.4 mm wall and 1.8 mm
+   with a 5 mm wall; this adds about half a second to the build). Zero-area triangles
    the cuts leave in a smoothed part are flipped away where a flip makes none. The ears are meshed on
    a grid three times finer, with the base fitted to the head at every base vertex. As a safety net the shell is also built
    without smoothing, and used instead (with a warning) if the smoothed shell does not close, has
@@ -536,7 +541,12 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    leaves a cut part open where the plain one does not. At Normal detail with the 2.4 mm wall this never
    happens on the presets, with or without an inset; at Draft detail about one head or jaw in six falls
    back (with the 2.4 mm wall mostly because the wall could not be kept as thick, with a 5 mm wall
-   mostly with an inset), and at Normal detail with a 5 mm wall a few do with a 6 mm inset. At Extra
+   mostly with an inset), and at Normal detail with a 5 mm wall a few do with a 6 mm inset. At Fine
+   detail with the 2.4 mm wall none of the 12 toony presets measured did, except the toony dragon's jaw,
+   whose shell does not close without smoothing either. With sliders at their extremes it happens at
+   every detail, more often with a thin wall or an inset: with the lip sliders at their maximum, on 28
+   of 192 heads and jaws at Normal detail with the 2.4 mm wall (the 24 presets, insets 0 and 3, both
+   levels; mostly heads whose wall could not be kept as thick). At Extra
    smooth without an inset a few heads keep one or two tiny pleats in the outer surface 1-2 mm from
    an opening, within that margin.
    For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat

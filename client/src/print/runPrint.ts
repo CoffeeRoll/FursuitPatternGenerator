@@ -55,7 +55,7 @@ function smoothNote(settings: PrintSettingsLike, result: PrintResult): string[] 
     : []
   if (!kept.length) return [`Smoothing: ${name} chosen, but not used (${shells.length > 1 ? 'head and jaw shells' : 'head shell'} as meshed at ${settings.resolution} detail).`, ...skipped]
   return [
-    `Smoothing: ${name} (${kept.length > 1 ? 'head and jaw surfaces' : `${kept[0]} surface`} remeshed to triangles of about ${Math.round(p.edge * 10) / 10} mm, sharp creases rounded and facets smoothed out before the wall was added; the outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.4 mm deeper at Normal detail with a 2.4 mm wall, up to about 1.1 mm at Draft detail or with a thick wall).`,
+    `Smoothing: ${name} (${kept.length > 1 ? 'head and jaw surfaces' : `${kept[0]} surface`} remeshed to triangles of about ${Math.round(p.edge * 10) / 10} mm, sharp creases rounded and facets smoothed out before the wall was added; the outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit deeper: on the presets up to about 0.4 mm at Normal detail with a 2.4 mm wall, about 0.1 mm at Fine detail and up to about 1.1 mm at Draft detail or with a thick wall; with the lip sliders at their maximum, a jaw's up to about 1.8 mm).`,
     ...skipped,
   ]
 }
