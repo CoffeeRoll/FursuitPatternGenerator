@@ -191,7 +191,7 @@ Features (in the tabs of the part they belong to):
   Draft detail or with a thick wall); Off gives the shell exactly as meshed at the chosen detail.
   Where smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum,
   on about one head or jaw in six at Draft detail, and on a few with a thick wall and an inset), that
-  part is printed without smoothing and a warning says so. Smoothed parts have about ten times
+  part is printed without smoothing and a warning says so (so does the README in the ZIP). Smoothed parts have about ten times
   as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are meshed
   three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
@@ -617,4 +617,5 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   bosses with 4 or more perimeters and 30%+ infill: they take the load (PLA is fine).
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
   your slicer. The README in the ZIP lists the parts, their sizes, a rough PLA weight
-  and the smoothing level they were built with.
+  and the smoothing level they were built with, and says which of the head and jaw the safety net
+  printed without smoothing, and why.

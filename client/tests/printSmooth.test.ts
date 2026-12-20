@@ -4,6 +4,7 @@ import polygonClipping, { type Polygon } from 'polygon-clipping'
 import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
 import { smoothSurface, smoothingParams, taubin } from '../src/print/smooth'
 import { deflateEntries, zip } from '../src/print/files'
+import { printZip } from '../src/print/runPrint'
 import { isWatertight, thicken, triangleDistance, type Solid } from '../src/print/solid'
 import { HALF_DOMAIN } from '../src/render/splitHead'
 import type { Design } from '../src/model/design'
@@ -496,7 +497,56 @@ describe('print ZIP', () => {
     const o2 = 30 + dv.getUint16(26, true) + csize
     expect(dv.getUint16(o2 + 8, true)).toBe(0)
   })
+
+  // (cheeks at the maximum: the toony fox's head falls back without an inset, see the safety net tests above)
+  it('says in its README which of the head and jaw were printed without smoothing, and why', async () => {
+    const preset = design('toony fox', { movingJaw: true })
+    const cheeks = structuredClone(preset)
+    cheeks.params = { ...cheeks.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
+    const settings: PrintSettingsLike = { ...STORE, smoothing: 'smooth' }
+    for (const [what, d, unsmoothed, smoothing] of [
+      ['cheeks at the maximum', cheeks, ['head'], 'Smoothing: smooth (lower jaw surface remeshed to triangles of about 3 mm'],
+      ['the preset', preset, [], 'Smoothing: smooth (head and jaw surfaces remeshed to triangles of about 3 mm'],
+    ] as const) {
+      const r = buildPrint(d, settings)
+      expect(r.unsmoothed.map((u) => u.part), what).toEqual(unsmoothed)
+      const lines = (await zipText(await printZip(r, 'Fox', settings), 'README.txt')).split('\r\n')
+      expect(lines.filter((l) => l.startsWith('Smoothing:')).map((l) => l.slice(0, smoothing.length)), what).toEqual([smoothing])
+      const skipped = lines.filter((l) => l.startsWith('Printed without smoothing'))
+      if (!unsmoothed.length) {
+        expect(skipped, what).toEqual([])
+        continue
+      }
+      // the reason is the warning's, in the same words
+      const why = r.unsmoothed[0].why
+      expect(r.warnings, what).toContain(`Smoothing was skipped for the head (${why}), so it is printed as without smoothing.`)
+      expect(skipped, what).toEqual([
+        `Printed without smoothing, as with Smoothing off (the safety net keeps smoothing only where it leaves a part no worse): the head, because ${why}.`,
+      ])
+    }
+    // and when neither is smoothed, the smoothing line says so
+    const none = await zipText(await printZip({ parts: [], warnings: [], unsmoothed: [{ part: 'head', why: 'the smoothed wall came out thinner' }], millis: 0 }, 'Fox', settings), 'README.txt')
+    expect(none.split('\r\n').filter((l) => /^(Smoothing|Printed without)/.test(l))).toEqual([
+      'Smoothing: smooth chosen, but not used (head shell as meshed at normal detail).',
+      'Printed without smoothing, as with Smoothing off (the safety net keeps smoothing only where it leaves a part no worse): the head, because the smoothed wall came out thinner.',
+    ])
+  }, 120000)
 })
+
+/** A file's text from a ZIP made by `zip` (each entry stored or deflated, sizes in its local header). */
+async function zipText(blob: Blob, name: string): Promise<string> {
+  const z = new Uint8Array(await blob.arrayBuffer())
+  const dv = new DataView(z.buffer, z.byteOffset)
+  for (let o = 0; o + 30 <= z.length && dv.getUint32(o, true) === 0x04034b50; ) {
+    const size = dv.getUint32(o + 18, true)
+    const n = dv.getUint16(o + 26, true)
+    const start = o + 30 + n + dv.getUint16(o + 28, true)
+    const body = z.subarray(start, start + size)
+    if (new TextDecoder().decode(z.subarray(o + 30, o + 30 + n)) === name) return new TextDecoder().decode(dv.getUint16(o + 8, true) === 8 ? inflateRawSync(body) : body)
+    o = start + size
+  }
+  throw new Error(`${name} is not in the ZIP`)
+}
 
 function boxOf(P: ArrayLike<number>): number[] {
   return [0, 1, 2].map((k) => {
