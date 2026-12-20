@@ -1002,7 +1002,7 @@ export interface LockPresetDef {
 }
 
 export const LOCK_PRESET_DEFS: readonly LockPresetDef[] = [
-  { id: 'messy', name: 'Messy', description: 'Rows of flat locks going every which way', messiness: 0.6, pile: 90 },
+  { id: 'messy', name: 'Messy', description: 'Rows of flat locks going every which way, two-sided locks over the brow', messiness: 0.6, pile: 90 },
   { id: 'spiky', name: 'Spiky', description: 'Stuffed spikes standing out from the crown', messiness: 0.3, pile: 50 },
   { id: 'bangs', name: 'Bangs', description: 'Two-sided locks falling over the forehead, flat locks behind', messiness: 0.25, pile: 80 },
   { id: 'mohawk', name: 'Mohawk', description: 'A ridge of stuffed spikes down the middle', messiness: 0.15, pile: 50 },
@@ -1063,14 +1063,16 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // wide flat locks in overlapping rows, each row between the roots of the one behind; the back rows lie on the head
       // and only their tips flick, the middle ones go every which way and the front row falls forward over the brow
       const S = { w: 35, l: 80 }
-      const M = { w: 40, l: 95 }
+      const M = { w: 40, l: 90 }
       const L = { w: 45, l: 80 }
       const rows: [number, Size][] = [
         [back * 0.78, L],
         [back * 0.66, L],
         [back * 0.5, M],
         [back * 0.3, S],
-        [-18, S],
+        // the front row is two-sided, as for bangs: it is seen from below, and wider, longer clumps falling over the brow
+        // read as hair from the front (narrow flat locks there showed only as thin ridges)
+        [-18, M],
       ]
       rows.forEach(([s, size], layer) =>
         row(s, reach(s, size.w), size.w).forEach((w, i) => {
@@ -1081,7 +1083,14 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
                 ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.25, -0.15) }
                 : layer === 3
                   ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.3, -0.15) }
-                  : { direction: 180 - w * 0.7 + alt(i, 20, -20), lift: 0.05, curl: alt(i, 0.2, -0.1) }
+                  : {
+                      build: 'double' as const,
+                      direction: 180 - w * 0.45 + alt(i, 12, -12),
+                      lift: 0,
+                      curl: alt(i, 0.12, -0.15),
+                      taper: 0.6,
+                      tip: (i % 2 ? 'round' : 'point') as LockTip,
+                    }
           add(layer, s, w, size, { ...o, twist: alt(i + layer, 0.3, -0.3) })
         }),
       )
