@@ -27,9 +27,10 @@ export const LENS_EDGE = 1.4
 
 /**
  * Pile of the short shell fur drawn on a lock (mm). The lock itself stands for the long fur sewn into it; the shells
- * give it a fur surface that still shows the lock's shape. Longer hair pile gives a slightly fuzzier lock.
+ * give it a fur surface that still shows the lock's shape. Longer hair pile gives a slightly fuzzier lock. (Longer, up
+ * to 14 mm, the fuzz was as wide as the lock on each side: the locks read as fuzzy clumps with blunt ends, a fuzzy cap.)
  */
-export const lockShellPile = (pile: number) => Math.min(14, Math.max(5, 0.12 * pile))
+export const lockShellPile = (pile: number) => Math.min(8, Math.max(3, 0.07 * pile))
 
 /** How hard a lock's shell fur is combed along its spine (the head's fur uses 1): the strands lie along the lock, so
  * it reads as long fur combed to its tip rather than a fuzzy tube. */
@@ -209,8 +210,10 @@ class Builder {
  * the root. */
 export function tubeShade(arc: number, up: number): number {
   const root = Math.min(1, Math.max(0, arc / LOCK_ROOT_SHADE))
-  const across = up >= 0 ? 0.7 + 0.3 * up * up : 0.7 - 0.08 * up * up
-  return across * (0.8 + 0.2 * root * root * (3 - 2 * root))
+  // (edges at half the brightness of the top: lighter, neighbouring locks and the shingled rows ran together into one
+  // fuzzy mass, worst in dark fur)
+  const across = up >= 0 ? 0.5 + 0.5 * up * up : 0.5 - 0.1 * up * up
+  return across * (0.7 + 0.3 * root * root * (3 - 2 * root))
 }
 
 /** Arc length (mm) over which a lock brightens from its root. */

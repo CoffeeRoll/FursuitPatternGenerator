@@ -72,9 +72,9 @@ describe('lock tubes', () => {
   })
 
   it('draws a short shell pile that still follows the hair pile', () => {
-    expect(lockShellPile(10)).toBe(5)
-    expect(lockShellPile(100)).toBeCloseTo(12)
-    expect(lockShellPile(150)).toBe(14)
+    expect(lockShellPile(10)).toBe(3)
+    expect(lockShellPile(100)).toBeCloseTo(7)
+    expect(lockShellPile(150)).toBe(8)
   })
 
   it('shades lower layers darker and each lock a little apart, never brighter than the hair colour', () => {
@@ -169,7 +169,7 @@ describe('lock tube shading', () => {
     for (const s of shapes('messy')) {
       const m = buildLockMesh(s)
       expect(m.shade!.length).toBe(m.positions.length / 3)
-      expect(m.shade!.every((k) => k > 0.4 && k <= 1)).toBe(true)
+      expect(m.shade!.every((k) => k > 0.25 && k <= 1)).toBe(true)
     }
   })
 })

@@ -333,9 +333,9 @@ Features (in the tabs of the part they belong to):
   feature rather than one patch of fur. Pick a *Style*: *Messy* (a shaggy mop: about two dozen
   long narrow locks in overlapping rows, each row lying over the roots of the row behind it: three
   back rows of broader locks falling down the back of the head, all combed a little the same way,
-  those beside the ears turning under; a crown row between the ears where they leave room; a top
-  row falling forward over the fringe's roots; a fringe of two-sided locks of two lengths over the
-  brow whose outermost locks, shorter, fall forward down the temples toward the outer eye corners to a point; and one or two short locks at the
+  those beside the ears turning under and those just behind the ears shorter, falling straight back; one or two crown
+  locks lying back between the ears where they leave room; a top row combed forward over the fringe's roots; a fringe
+  of two-sided locks of two lengths over the brow; and one or two short locks at the
   hairline that lie back over the top to the line of the ears), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
   middle), *Swept* (layered flat locks swept to one side, the hairline row of two widths with
@@ -349,7 +349,10 @@ Features (in the tabs of the part they belong to):
   how far each lock strays from its direction, length, lift and curl, a little at first and more
   towards the top, so 0.2 is neat and 0.8 clearly messy. Locks that fall forward over the brow (a fringe) stray
   most, as the front view shows them: uneven lengths, tips that cross, part or flick, though never round toward an
-  ear (a temple lock flicks less). It only ever shortens a lock (at most four steps, or half its length), by whole
+  ear. About half the locks of loose fur stand up off the head, further the messier the hair, their tips flicking
+  up (locks falling down the back lift half as much, and those over the crown and beside the ears little, so the
+  crown stays covered and nothing stands out by the ears); the others lie down. It only ever shortens a lock (at
+  most one step, two on a fringe, and never more than half its length), by whole
   10 mm steps you trim off its tip after sewing, so a loose lock's pieces keep their sizes (a stuffed spike
   holds its shape: it curls and shortens half as much, and is cut at the length drawn); **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways: type a number in to get that
