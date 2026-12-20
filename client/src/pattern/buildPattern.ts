@@ -14,6 +14,21 @@ import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { buildSkirt, skirtPanels } from '../model/neckSkirt'
 import { HairModel, locksOf, puffOf, type HairPuff } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
+import { earObstacles, solveHairLocks, type HairLocks } from '../model/hairLocks'
+import {
+  MIN_BACKING,
+  PILE_OVERHANG,
+  groupQuantity,
+  lockCutList,
+  lockNap,
+  lockOutline,
+  ribbonSurface,
+  rootPlaneSurface,
+  spikeHalfOutline,
+  spikeHalfSurface,
+  stiffenerOutline,
+  teardropOutline,
+} from './lockPieces'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
 import { dartSideAt } from '../model/darts'
@@ -995,8 +1010,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
 
   // ---------------- hair puff
   const puff = puffOf(design.hair)
+  const lockHair = locksOf(design.hair)
   if (puff) works.push(...hairWorks(model, design, puff, options, flatten, ghosts, works, warnings))
-  else if (locksOf(design.hair)) warnings.push('The hair locks are not in the pattern yet.')
+  else if (lockHair) works.push(...lockWorks(model, design, lockHair, options, flatten, works, warnings))
   // ---------------- cheek fluff
   if (design.cheekFluff.enabled) works.push(...cheekFluffWorks(model, design, options, flatten, ghosts, works, warnings))
 
@@ -2231,6 +2247,166 @@ function hairWorks(
     if (w.mirrored && !symmetric)
       w.extraInfo = [...(w.extraInfo ?? []), 'The hair line is drawn for the left piece; the hair is not symmetric, so mark the right piece from the 3D view']
   }
+  return out
+}
+
+/** The head parameter (u, v) of the point of the head fur pieces nearest a point on the head (within 6 mm), or null. */
+function headParamAt(works: Work[], p: Vec3): [number, number] | null {
+  let best: [number, number] | null = null
+  let bd = 36
+  for (const w of works) {
+    const pos = w.pm.mesh.positions
+    const par = w.pm.param
+    for (const [i, j, k] of w.pm.mesh.triangles) {
+      const a = pos[i]
+      if ((a[0] - p[0]) ** 2 + (a[1] - p[1]) ** 2 + (a[2] - p[2]) ** 2 > 900) continue
+      const e1 = sub(pos[j], a)
+      const e2 = sub(pos[k], a)
+      const d = sub(p, a)
+      const d11 = dot(e1, e1)
+      const d12 = dot(e1, e2)
+      const d22 = dot(e2, e2)
+      const den = d11 * d22 - d12 * d12
+      if (den < 1e-12) continue
+      let s = (d22 * dot(d, e1) - d12 * dot(d, e2)) / den
+      let t = (d11 * dot(d, e2) - d12 * dot(d, e1)) / den
+      s = Math.max(0, s)
+      t = Math.max(0, t)
+      if (s + t > 1) {
+        s /= s + t
+        t = 1 - s
+      }
+      const q: Vec3 = [a[0] + e1[0] * s + e2[0] * t, a[1] + e1[1] * s + e2[1] * t, a[2] + e1[2] * s + e2[2] * t]
+      const d2 = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+      if (d2 < bd) {
+        bd = d2
+        best = [par[i][0] + s * (par[j][0] - par[i][0]) + t * (par[k][0] - par[i][0]), par[i][1] + s * (par[j][1] - par[i][1]) + t * (par[k][1] - par[i][1])]
+      }
+    }
+  }
+  return best
+}
+
+const LOCK_BUILD_NAME = { flat: 'flat', double: 'two-sided', stuffed: 'stuffed spike' } as const
+
+/**
+ * Hair built from locks (see lockPieces.ts): locks of one size share a piece, cut once per flat lock, as a mirror pair
+ * per two-sided lock, and as a mirror pair of halves plus a teardrop base per stuffed spike (with an optional stiffener
+ * template). Each piece is flattened from a lock of its group as it lies on the head. Each lock's root is marked on the
+ * head fur pieces with its label ("B3").
+ */
+function lockWorks(
+  model: HeadModel,
+  design: Design,
+  hair: HairLocks,
+  options: PatternOptions,
+  flatten: Flattener,
+  headWorks: Work[],
+  warnings: string[],
+): Work[] {
+  const shapes = solveHairLocks(model, hair, {
+    ears: earObstacles(model, earParamsFor(design, 'left'), earParamsFor(design, 'right')),
+    furPile: design.fur.pile,
+  })
+  const groups = lockCutList(hair, shapes, design.colors.base)
+  const out: Work[] = []
+  for (const g of groups) {
+    const rep = g.members.find((m) => !m.shape.mirrored)?.shape ?? g.members[0].shape
+    const first = g.members[0].label
+    const last = g.members[g.members.length - 1].label
+    const marks = g.members.length > 1 ? `marks ${first}-${last}` : `mark ${first}`
+    const name = `Hair lock ${g.letter}`
+    const count = `${g.members.length} lock${g.members.length > 1 ? 's' : ''}`
+    const piece = (key: string, pieceName: string, surface: ParamSurface, ring: Ring, extra: Partial<Work>) => {
+      const res = flatten(surface, [ring])
+      if (!res) {
+        warnings.push(`${pieceName} could not be flattened into a pattern piece.`)
+        return
+      }
+      out.push({
+        key,
+        baseKey: key,
+        group: 'fur',
+        surfaceId: 'hairLocks',
+        name: pieceName,
+        material: 'Fur',
+        color: g.color,
+        quantity: 1,
+        mirrored: false,
+        seamAllowance: options.seamAllowance,
+        ...res,
+        furDir: null,
+        pile: g.pile,
+        opening: () => '',
+        side: 'C',
+        ...extra,
+      })
+    }
+    if (g.build !== 'stuffed') {
+      const two = g.build === 'double'
+      piece(`fur:lock-${g.letter}`, name, ribbonSurface(rep), lockOutline(g), {
+        quantity: groupQuantity(g),
+        mirrored: two,
+        furDir: lockNap(rep),
+        opening: (_u, v) => (v < 1 ? `Sew to the head fur · ${marks}` : ''),
+        extraInfo: [
+          `${name}: ${LOCK_BUILD_NAME[g.build]}, ${g.width} mm at the root, ${g.length} mm backing; ${count}, sewn to the head fur at ${marks}`,
+          `Backing length: the lock's length less ${PILE_OVERHANG} x the pile (${g.pile} mm) that hangs past its end, at least ${MIN_BACKING} mm`,
+          two
+            ? 'Sew each pair fur side in round its edge, leave the root open, turn it fur side out'
+            : 'Shave the seam allowance at the root edge so the seam lies flat',
+          'Trim the tip to length after sewing',
+        ],
+      })
+    } else {
+      piece(`fur:lock-${g.letter}`, `${name} · half`, spikeHalfSurface(rep, g), spikeHalfOutline(g), {
+        quantity: groupQuantity(g),
+        mirrored: true,
+        furDir: lockNap(rep),
+        opening: (_u, v) => (v < 1 ? 'Sew to the base' : 'Sew to the other half'),
+        extraInfo: [
+          `${name}: stuffed spike, ${g.width} mm at the root, ${g.length} mm long; ${count}, sewn to the head fur at ${marks}`,
+          'Sew each pair fur side in along both long edges, turn, stuff firmly, close the root with the base',
+        ],
+      })
+      piece(`fur:lock-${g.letter}-base`, `${name} · base`, rootPlaneSurface(rep), teardropOutline(g), {
+        quantity: g.members.length,
+        opening: () => `Sew into the spike's root · ${marks}`,
+        extraInfo: [`${name} base: closes the stuffed spike's root, point toward its tip; sew it to the head fur at ${marks}`],
+      })
+      const stiff = stiffenerOutline(g)
+      if (stiff)
+        piece(`template:lock-${g.letter}-stiffener`, `${name} · stiffener`, rootPlaneSurface(rep), stiff, {
+          group: 'template',
+          material: 'Thin foam or plastic (optional)',
+          seamAllowance: 0,
+          quantity: g.members.length,
+          pile: undefined,
+          extraInfo: ['Optional: cut from 2 mm craft foam or thin plastic and slide it into the spike before stuffing, so it stands'],
+        })
+    }
+  }
+
+  // Each lock's root marked on the head fur pieces it lies on, with its label.
+  const head = headWorks.filter((w) => w.group === 'fur' && w.surfaceId === 'head')
+  for (const g of groups)
+    for (const m of g.members) {
+      // the root line sampled along its length, so a root across a seam is marked on both pieces
+      const [a, b] = m.shape.rootLine
+      const pts: [number, number][] = []
+      for (let i = 0; i <= 8; i++) {
+        const f = i / 8
+        const q = headParamAt(head, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f])
+        if (q && (!pts.length || Math.abs(q[0] - pts[pts.length - 1][0]) < 0.5)) pts.push(q)
+      }
+      if (pts.length < 2) continue
+      for (const w of head) {
+        if (pts.filter(([u, v]) => paramToFlat(w, u, v) !== null).length < 2) continue
+        const names = w.guideNames ?? []
+        w.guidesParam = [...(w.guidesParam ?? []), pts]
+        w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), m.label]
+      }
+    }
   return out
 }
 
