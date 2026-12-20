@@ -301,7 +301,7 @@ Features (in the tabs of the part they belong to):
   "sew fur neck here") and the bottom edge "Hem".
 * **Hair.** The **Hair** tab builds the hair from **Locks** or as a **Puff** (*Hair built as*).
   Locks are separate locks of long fur, each sewn on by its root, so the hair reads as a made
-  feature rather than one patch of fur. Pick a *Style*: *Messy* (three layers of flat locks going
+  feature rather than one patch of fur. Pick a *Style*: *Messy* (rows of flat locks going
   every which way), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
   middle), *Swept* (layered flat locks swept to one side) or *Tuft* (a small tuft of locks on top).
@@ -311,7 +311,7 @@ Features (in the tabs of the part they belong to):
   up another way with the same settings (*Mess no.* counts the ways), and a lock you change leaves
   the others where they were. *All locks* scales their *Length* and *Lift* and sets their *Pile*;
   the hair takes the head's colour or its own. The head fur shows between the locks unless the
-  *Base patch* is on: a patch of the hair fur sewn under the roots. A lock is built one of three
+  *Base patch* is on: a flat patch of short hair fur sewn under the roots, close round them. A lock is built one of three
   ways: *Flat* (one layer of long fur sewn by its root), *Two-sided* (a mirrored pair sewn fur-in
   and turned, so it looks right from below, as for bangs) or a *Stuffed spike*. In the 3D view each
   lock is a tapered ribbon (flat), a thicker ribbon (two-sided) or a round spike (stuffed) of short

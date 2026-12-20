@@ -831,7 +831,7 @@ export interface LockPresetDef {
 }
 
 export const LOCK_PRESET_DEFS: readonly LockPresetDef[] = [
-  { id: 'messy', name: 'Messy', description: 'Three layers of flat locks going every which way', messiness: 0.6, pile: 90 },
+  { id: 'messy', name: 'Messy', description: 'Rows of flat locks going every which way', messiness: 0.6, pile: 90 },
   { id: 'spiky', name: 'Spiky', description: 'Stuffed spikes standing out from the crown', messiness: 0.3, pile: 50 },
   { id: 'bangs', name: 'Bangs', description: 'Two-sided locks falling over the forehead, flat locks behind', messiness: 0.25, pile: 80 },
   { id: 'mohawk', name: 'Mohawk', description: 'A ridge of stuffed spikes down the middle', messiness: 0.15, pile: 50 },
