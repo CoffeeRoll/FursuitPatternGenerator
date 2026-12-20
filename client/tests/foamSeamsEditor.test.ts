@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { activeSeamLayer, useStore } from '../src/state/store'
-import { defaultDesign, sanitizeDesign, type FurSeam } from '../src/model/design'
+import { defaultDesign, emptySeamEdit, sanitizeDesign, type FurSeam } from '../src/model/design'
+import { designHead } from '../src/model/designHead'
+import { buildRegions } from '../src/model/regions'
+import { foamPieceShades } from '../src/render/paintTexture'
 import { seamKeyRows } from '../src/state/seamActions'
 import type { EvalSeam } from '../src/model/furSeams'
 
@@ -129,5 +132,22 @@ describe('the foam seams layer', () => {
     st().redo()
     st().resetFoamLayout()
     expect('foamLayout' in st().design).toBe(false)
+  })
+
+  it('Foam seams paints each foam piece in a foam shade of its own: pieces that meet differ, a mirrored pair shares one', () => {
+    for (const foamLayout of [undefined, { edits: { topStrip: { ...emptySeamEdit(), hidden: true } }, seams: [], darts: [] }]) {
+      const d = sanitizeDesign({ ...defaultDesign(), foamLayout })
+      const foam = buildRegions(designHead(d), d).foam
+      const shades = foamPieceShades(foam)
+      expect(foam.every((r) => /^#[0-9a-f]{6}$/.test(shades.get(r.id) ?? ''))).toBe(true)
+      expect(new Set(shades.values()).size).toBeGreaterThanOrEqual(3)
+      const pair = (id: string) => id.replace(/-[LR](?=-|$)/, '')
+      const verts = foam.map((r) => new Set(r.geom.flat(2).map(([u, v]) => `${u.toFixed(6)},${v.toFixed(6)}`)))
+      for (let a = 0; a < foam.length; a++)
+        for (let b = a + 1; b < foam.length; b++) {
+          if (pair(foam[a].id) === pair(foam[b].id)) expect(shades.get(foam[a].id)).toBe(shades.get(foam[b].id))
+          else if ([...verts[a]].some((k) => verts[b].has(k))) expect(shades.get(foam[a].id), `${foam[a].id} / ${foam[b].id}`).not.toBe(shades.get(foam[b].id))
+        }
+    }
   })
 })

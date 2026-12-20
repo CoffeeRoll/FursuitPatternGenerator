@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { HeadModel } from '../model/headModel'
 import { evaluateFurSeams, evaluateLayerSeams, type HeadRegions, type SeamLayer } from '../model/regions'
-import { foamLayoutEdited } from '../model/design'
+import { defaultFoamLayout, foamLayoutEdited } from '../model/design'
 import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
@@ -42,6 +42,11 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   const edited = foam
     ? foamLayoutEdited(design.foamLayout)
     : Object.keys(design.furLayout.edits).length + design.furLayout.seams.length + design.furLayout.fills.length > 0
+  // Copy fur seams to foam would change nothing: the foam already has the fur's seams.
+  const foamMatchesFur =
+    foam &&
+    JSON.stringify([design.furLayout.edits, design.furLayout.seams]) ===
+      JSON.stringify([(design.foamLayout ?? defaultFoamLayout()).edits, (design.foamLayout ?? defaultFoamLayout()).seams])
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
   const colourSel = useMemo(
@@ -215,7 +220,13 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
 
       {foam ? (
         <>
-          <button type="button" className="btn wide" onClick={copyFurSeamsToFoam} title="The foam gets the fur’s seams (not its colours or marking edges)">
+          <button
+            type="button"
+            className="btn wide"
+            disabled={foamMatchesFur}
+            onClick={copyFurSeamsToFoam}
+            title={foamMatchesFur ? 'The foam seams already match the fur seams' : 'The foam gets the fur’s seams (not its colours or marking edges)'}
+          >
             Copy fur seams to foam
           </button>
           <button type="button" className="btn wide" disabled={!edited} onClick={resetFoamLayout}>

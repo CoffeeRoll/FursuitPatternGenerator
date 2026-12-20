@@ -1603,6 +1603,10 @@ input[type='color'] {
   pointer-events: none;
   text-align: center;
 }
+/* the Foam seams layer: brown, as its seams */
+.tool-hint.foam {
+  background: rgba(122, 74, 33, 0.92);
+}
 
 /* ---- problems along the bottom of the 3D view */
 .status-chips {

@@ -20,6 +20,42 @@ export interface PaintOptions {
   showSeams: boolean
   size?: number
   tint?: PieceTint | null
+  /** The Foam seams layer: each foam piece in a foam shade of its own (the view menu's Foam base keeps its look). */
+  shades?: boolean
+}
+
+/** Foam shades for the Foam seams layer, light to dark, so that pieces that meet can be told apart. */
+const FOAM_SHADES = ['#efdf91', '#d5b84e', '#e7ce6d', '#f5eab8', '#c8aa44', '#ddc263']
+
+/** One foam shade per piece: pieces that meet get different shades, and the two pieces of a mirrored pair
+ *  share theirs. Pieces meet where their outlines pass through the same small cell of the (u, v) map. */
+export function foamPieceShades(list: Region[]): Map<string, string> {
+  const groups = new Map<string, number>()
+  const groupOf = list.map((r) => {
+    const k = r.id.replace(/-[LR](?=-|$)/, '')
+    if (!groups.has(k)) groups.set(k, groups.size)
+    return groups.get(k)!
+  })
+  const cells = new Map<string, Set<number>>()
+  list.forEach((r, i) => {
+    for (const poly of r.geom)
+      for (const ring of poly)
+        for (const [u, v] of ring) {
+          const k = `${Math.round(u * 50)},${Math.round(v * 100)}`
+          let s = cells.get(k)
+          if (!s) cells.set(k, (s = new Set()))
+          s.add(groupOf[i])
+        }
+  })
+  const near = Array.from({ length: groups.size }, () => new Set<number>())
+  for (const s of cells.values()) for (const a of s) for (const b of s) if (a !== b) near[a].add(b)
+  const shade: number[] = []
+  for (let g = 0; g < groups.size; g++) {
+    const used = new Set([...near[g]].map((n) => shade[n]))
+    const free = FOAM_SHADES.findIndex((_, i) => !used.has(i))
+    shade[g] = free >= 0 ? free : g % FOAM_SHADES.length
+  }
+  return new Map(list.map((r, i) => [r.id, FOAM_SHADES[shade[groupOf[i]]]]))
 }
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -81,8 +117,9 @@ export function paintHeadTexture(
       fillGeom(ctx, r.geom, W, H)
     }
   } else {
+    const shades = opts.shades && opts.mode === 'foam' ? foamPieceShades(list) : null
     for (const r of list) {
-      ctx.fillStyle = r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f'
+      ctx.fillStyle = shades?.get(r.id) ?? (r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f')
       fillGeom(ctx, r.geom, W, H)
     }
   }

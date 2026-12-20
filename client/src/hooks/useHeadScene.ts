@@ -50,7 +50,7 @@ function buildHeadNow(key: string, head: Pick<Design, 'params' | 'features'>): B
  * the model from the worker's tables. The painted texture (seams, markings) is rebuilt shortly
  * after edits settle because the polygon work is heavier.
  */
-export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null, colors = false) {
+export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null, colors = false, shades = false) {
   const deferred = useDeferredValue(design)
   // The head's shape: its parameters, and flat eyes (which flatten the head around them).
   const paramsKey = JSON.stringify([deferred.params, headOptions(deferred)])
@@ -149,15 +149,15 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   }, [eyeCanvas])
 
   // Regions + head texture: debounced.
-  const latest = useRef({ scene, deferred, mode, showSeams, tint, colors })
-  latest.current = { scene, deferred, mode, showSeams, tint, colors }
+  const latest = useRef({ scene, deferred, mode, showSeams, tint, colors, shades })
+  latest.current = { scene, deferred, mode, showSeams, tint, colors, shades }
   const [painted, setPainted] = useState(0)
   useEffect(() => {
     const handle = window.setTimeout(() => {
-      const { scene: s, deferred: d, mode: m, showSeams: seams, tint: tt, colors: c } = latest.current
+      const { scene: s, deferred: d, mode: m, showSeams: seams, tint: tt, colors: c, shades: sh } = latest.current
       try {
         const r = buildRegions(s.model, d)
-        paintHeadTexture(canvas, s.model, r, d, { mode: m, showSeams: seams, tint: tt, colors: c })
+        paintHeadTexture(canvas, s.model, r, d, { mode: m, showSeams: seams, tint: tt, colors: c, shades: sh })
         texture.needsUpdate = true
         paintFurMask(maskCanvas, s.model, r, d)
         furMask.needsUpdate = true
@@ -175,7 +175,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
     }, painted === 0 ? 0 : 140)
     return () => window.clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, markingsKey, featuresKey, furKey, layoutKey, hairKey, cheekKey, deferred.colors, mode, showSeams, tint, colors, canvas, texture, maskCanvas, furMask])
+  }, [scene, markingsKey, featuresKey, furKey, layoutKey, hairKey, cheekKey, deferred.colors, mode, showSeams, tint, colors, shades, canvas, texture, maskCanvas, furMask])
 
   const eyeCanvasR = useMemo(() => {
     const c = document.createElement('canvas')

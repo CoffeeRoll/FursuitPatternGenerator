@@ -490,6 +490,8 @@ function DesignPage() {
     !seamMode && view.showSeams && !furry,
     tint,
     baseColors,
+    // Foam seams: each foam piece in a foam shade of its own.
+    seamMode && seamLayer === 'foam',
   )
 
   return (
@@ -547,7 +549,7 @@ function DesignPage() {
         </div>
         <ToolPalette />
         {tool === 'paint' && <PaintBar />}
-        {seamMode && <div className="tool-hint">{toolHint(tool, seamLayer)}</div>}
+        {seamMode && <div className={seamLayer === 'foam' ? 'tool-hint foam' : 'tool-hint'}>{toolHint(tool, seamLayer)}</div>}
         {!seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
         {!seamMode && view.mode === 'fur' && !view.showWearer && cameraView !== 'eyes' && (
           <PickCard regions={regions} below={view.realistic && !view.wireframe} />
