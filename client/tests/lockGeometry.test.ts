@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { HeadModel } from '../src/model/headModel'
 import { earParamsFor } from '../src/model/design'
-import { LOCK_PRESETS, earObstacles, hairLocksPreset, scalpLayout, solveHairLocks, type LockShape } from '../src/model/hairLocks'
+import { LOCK_PRESETS, SPINE_STEPS, earObstacles, hairLocksPreset, lockPose, lockRoot, scalpLayout, solveHairLocks, type LockShape } from '../src/model/hairLocks'
 import { LOCK_RING, buildLockMesh, buildLockMeshes, buildLocksCached, lockShade, lockShellPile, newLockCache, shadeHex, tubeShade } from '../src/render/lockGeometry'
 import type { MeshArrays } from '../src/render/headGeometry'
 import { loadStyledPresets } from './presetLoader'
@@ -120,6 +120,43 @@ describe('lock tubes kept between edits', () => {
     messier.meshes.forEach((m, i) => expect(m).not.toBe(c.meshes[i]))
     const bare = buildLocksCached(cache, model, { ...edited, messiness: 0.9 }, { ears, furPile: 0 })
     expect(bare.shapes).toEqual(solveHairLocks(model, { ...edited, messiness: 0.9 }, { ears, furPile: 0 }))
+  })
+})
+
+describe('locks on a marking', () => {
+  it('rest on the head fur pile at their root, and a pile change under one root re-solves that lock alone', () => {
+    const d = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
+    const model = new HeadModel(d.params)
+    const ears = earObstacles(model, earParamsFor(d, 'left'), earParamsFor(d, 'right'))
+    const hair = { ...hairLocksPreset('messy', 2, scalpLayout(model)), enabled: true, messiness: 0.4 }
+    // a flat lock lying on the top of the head (not styled up), so it rests on the fur
+    const mark = hair.locks.find((l) => l.build === 'flat' && !l.mirror && lockPose(hair, l).lift <= 0.05 && lockRoot(model, l).root.n[1] > 0.6)!
+    // a marking with a 60 mm pile under one root (the left half of the head, beyond that root's w), 25 mm elsewhere
+    const at = (lim: number) => (p: [number, number, number]) => (p[0] > lim ? 60 : 25)
+    const rootX = lockRoot(model, mark).root.p[0]
+    const others = hair.locks.filter((l) => l.id !== mark.id && !l.mirror).map((l) => lockRoot(model, l).root.p[0])
+    const lim = Math.max(...others.filter((x) => x < rootX)) / 2 + rootX / 2
+    // (past its rise: a lock is up on the fur by a little past half its length)
+    const height = (s: LockShape) => s.points[Math.round(SPINE_STEPS * 0.75)]
+    const cache = newLockCache()
+    // the same pile everywhere gives the same locks as the base pile alone
+    const flat = buildLocksCached(cache, model, hair, { ears, furPile: 25, furPileAt: () => 25 })
+    expect(flat.shapes).toEqual(solveHairLocks(model, hair, { ears, furPile: 25 }))
+    const marked = buildLocksCached(cache, model, hair, { ears, furPile: 25, furPileAt: at(lim) })
+    const fresh = solveHairLocks(model, hair, { ears, furPile: 25, furPileAt: at(lim) })
+    expect(marked.shapes).toEqual(fresh)
+    const moved = marked.meshes.filter((m, i) => m !== flat.meshes[i]).map((m) => m.id)
+    const under60 = hair.locks.filter((l) => lockRoot(model, l).root.p[0] > lim).map((l) => l.id)
+    expect(under60).toContain(mark.id)
+    expect([...new Set(moved)].sort()).toEqual([...new Set(under60)].sort())
+    // that lock stands further off the head: on the longer fur at its root, not on the base pile
+    const i = flat.shapes.findIndex((s) => s.id === mark.id && !s.mirrored)
+    const r = lockRoot(model, mark).root
+    const off = (s: LockShape) => {
+      const q = height(s)
+      return (q[0] - r.p[0]) * r.n[0] + (q[1] - r.p[1]) * r.n[1] + (q[2] - r.p[2]) * r.n[2]
+    }
+    expect(off(marked.shapes[i]) - off(flat.shapes[i])).toBeGreaterThan(6)
   })
 })
 

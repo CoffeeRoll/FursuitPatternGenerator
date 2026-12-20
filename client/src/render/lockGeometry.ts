@@ -5,6 +5,7 @@ import {
   LENS_UNDER,
   SPINE_STEPS,
   lockJitter,
+  lockRoot,
   lockThickness,
   lockWidth,
   solveLock,
@@ -285,8 +286,8 @@ export const newLockCache = (): LockCache => ({ model: null, ears: undefined, fu
 /** Every lock's shape and tube in sewing order, as `solveHairLocks` + `buildLockMeshes` give them, re-solving only the
  * locks whose shape can have changed since the last call: a colour edit re-solves none, a pile edit the flat and
  * two-sided locks it changes, a one-lock edit that
- * lock alone (its tube object stays the same otherwise, so the view keeps its buffers). A new head, new ears or a new
- * fur pile start afresh. */
+ * lock alone (its tube object stays the same otherwise, so the view keeps its buffers), and a change of the head fur's
+ * pile under a root (`furPileAt`) that lock. A new head, new ears or a new base fur pile start afresh. */
 export function buildLocksCached(cache: LockCache, model: HeadModel, hair: HairLocks, opts: SolveOptions = {}): { shapes: LockShape[]; meshes: LockMesh[] } {
   const furPile = opts.furPile ?? 0
   if (cache.model !== model || cache.ears !== opts.ears || cache.furPile !== furPile) {
@@ -300,7 +301,10 @@ export function buildLocksCached(cache: LockCache, model: HeadModel, hair: HairL
   for (const [lock] of order) {
     // colour only changes how a lock is drawn; the pile sets a flat or two-sided lock's loft (not a stuffed spike's shape)
     const { color: _c, pile: _p, ...shapeOf } = lock
-    const key = JSON.stringify([shapeOf, pose, lock.build === 'stuffed' ? null : (lock.pile ?? hair.pile)])
+    // and the head fur's pile under its root (and its mirror twin's), where it is not the same everywhere
+    const furAt = opts.furPileAt
+    const under = furAt ? (lock.mirror ? [false, true] : [false]).map((m) => furAt(lockRoot(model, lock, m).root.p)) : null
+    const key = JSON.stringify([shapeOf, pose, lock.build === 'stuffed' ? null : (lock.pile ?? hair.pile), under])
     let e = cache.entries.get(lock.id)
     if (!e || e.key !== key) {
       const ss = (lock.mirror ? [false, true] : [false]).map((m) => solveLock(model, hair, lock, m, opts))

@@ -548,9 +548,11 @@ const TURN_IN = 3
 
 /**
  * Arc (mm) over which a lock rises from its sewn root to its clearance over the head fur: a gentle slope, so a lock does
- * not stand out of the fur on a stalk before it lies down.
+ * not stand out of the fur on a stalk before it lies down; but up on the fur by a little past half its `length` where that
+ * slope is not steeper than 1 in 1.6, so a lock sewn into long fur (a marking's) lies on that fur rather than in it.
  */
-export const lockRise = (clearance: number) => Math.max(ROOT_RISE, 2.5 * clearance)
+export const lockRise = (clearance: number, length = Infinity) =>
+  Math.max(ROOT_RISE, Math.min(2.5 * clearance, Math.max(0.55 * length, 1.6 * clearance)))
 
 /** A lock placed on the head: its spine with a frame along it, and its root line. */
 export interface LockShape {
@@ -581,6 +583,9 @@ export interface SolveOptions {
   ears?: EarObstacle[]
   /** Pile of the head fur the locks lie on (mm): spines keep part of it clear. */
   furPile?: number
+  /** Pile of the head fur at a point on the head (mm), where it is not the same everywhere (markings): a lock rests on
+   * the fur at its root. Takes the place of `furPile` when given. */
+  furPileAt?: (p: Vec3) => number
 }
 
 /** Where a lock is sewn: its root point, the heading of its set direction and its root line on the head. */
@@ -668,6 +673,8 @@ export function solveLock(
   const pile = lock.pile ?? hair.pile ?? 0
   const ears = opts.ears ?? []
   const down: Vec3 = [0, -1, 0]
+  // the head fur the lock rests on: the pile at its root (a marking's own pile there)
+  const headPile = opts.furPileAt ? opts.furPileAt(root.p) : (opts.furPile ?? 0)
 
   const widths: number[] = []
   const thicks: number[] = []
@@ -780,8 +787,8 @@ export function solveLock(
     let q = add(p, scale(t, seg))
     // keep clear of the head (rising out of the fur over the first ROOT_RISE mm from the sewn root, or longer when the
     // clearance is big, so the rise stays a slope a step can climb) and the ears
-    const clrFull = lockClearance(lock.build, thicks[i + 1], opts.furPile ?? 0)
-    const clr = Math.min(1, ((i + 1) * seg) / lockRise(clrFull)) * clrFull
+    const clrFull = lockClearance(lock.build, thicks[i + 1], headPile)
+    const clr = Math.min(1, ((i + 1) * seg) / lockRise(clrFull, L)) * clrFull
     const earGap = thicks[i + 1] / 2 + 2
     // (the ribbon's edges are not kept out of the ears yet: a spine margin of half the width folds wide locks by an ear)
     const halfW = 0

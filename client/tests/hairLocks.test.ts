@@ -222,7 +222,7 @@ describe('hair locks on the head', () => {
               const where = `${name} ${preset} ${messiness} ${s.id}${s.mirrored ? "'" : ''} point ${i}`
               expect(heightOver(model, q), where).toBeGreaterThan(0.5)
               // past its root a lock lies on the head fur, not inside it
-              const rise = lockRise(lockClearance(s.lock.build, s.thicks[i], opts.furPile))
+              const rise = lockRise(lockClearance(s.lock.build, s.thicks[i], opts.furPile), s.pose.length)
               if ((i * s.pose.length) / SPINE_STEPS >= rise) expect(heightOver(model, q), where).toBeGreaterThan(0.9 * FUR_UNDER_LOCK * opts.furPile)
               if (i > 0) for (const e of ears) expect(insideEar(q, e), where).toBe(false)
             })

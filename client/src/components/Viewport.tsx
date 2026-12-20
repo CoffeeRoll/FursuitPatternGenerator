@@ -23,7 +23,7 @@ import { poseMesh } from '../render/splitHead'
 import { DEG, type Vec3, cross, normalize, sub } from '../geometry/vec'
 import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
 import { sampleFlow, type FlowField } from '../render/furFlow'
-import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
+import { HEAD_FUR_FLOW, maxPile, pileAt } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
 import { earObstacles, hairBaseModel, type LockShape } from '../model/hairLocks'
 import type { HeadModel } from '../model/headModel'
@@ -672,14 +672,27 @@ export default function Viewport({
   const lockShapeKey = lockHair
     ? JSON.stringify([lockHair.messiness, lockHair.seed, lockHair.length, lockHair.lift, lockHair.pile, lockHair.locks.map(({ color: _c, ...k }) => k)])
     : ''
+  // a lock rests on the head fur at its root: a marking's own pile there, else the base pile
+  const lockPileAt = useMemo(
+    () => {
+      if (!hasLocks || !regions || !lockFurPile) return undefined
+      const model = scene.model
+      return (p: Vec3) => {
+        const { z, theta } = model.paramOf(p)
+        return pileAt(design, regions, theta, model.vOfZ(z))
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, hasLocks, regions, lockFurPile, design.markings, design.furLayout.fills],
+  )
   const locks = useMemo(
     () => {
       if (!lockHair || !lockEars) return null
       // locks lie on the head fur where it is drawn (Fluffy, Realistic), on the bare surface in Fur colours
-      return buildLocksCached(lockCache, scene.model, lockHair, { ears: lockEars, furPile: lockFurPile })
+      return buildLocksCached(lockCache, scene.model, lockHair, { ears: lockEars, furPile: lockFurPile, furPileAt: lockPileAt })
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, lockShapeKey, lockEars, lockFurPile],
+    [scene.model, lockShapeKey, lockEars, lockFurPile, lockPileAt],
   )
   // the base patch follows the roots only (as sewn), so the messiness, length and lift sliders do not rebuild it
   const lockBaseKey = lockHair?.base.enabled
