@@ -3,9 +3,9 @@ import polygonClipping from 'polygon-clipping'
 import { emptySeamEdit, sanitizeDesign, sanitizeFoamLayout, type Design, type FoamDart } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { evaluateDarts } from '../src/model/darts'
-import { buildRegions, evaluateLayerSeams, mirrorPoly, type Region } from '../src/model/regions'
+import { buildRegions, evaluateLayerSeams, mirrorPoly, pointInRing, type Region } from '../src/model/regions'
 import { paramArea } from '../src/model/furSeams'
-import { buildPattern, checkFurStaged, DART_LABEL_HALF_CHAR } from '../src/pattern/buildPattern'
+import { buildPattern, checkFurStaged, DART_LABEL_HALF_CHAR, DART_LABEL_HALF_HEIGHT } from '../src/pattern/buildPattern'
 import { buildGuide } from '../src/guide/assembly'
 import { loadStyledPresets } from './presetLoader'
 
@@ -78,11 +78,12 @@ describe('foam darts', () => {
     const piece = p1.pieces.find((p) => p.id === pd.pieceId)!
     const dartLabels = piece.labels.filter((l) => l.text === 'Dart 1: glue closed')
     expect(dartLabels).toHaveLength(2)
-    // each label's level text box stays clear of the piece's edges, the dart's sides included
+    // each label's level text box lies inside the piece, clear of its edges, the dart's sides included
     const ring = [piece.outline, ...piece.holes]
     for (const l of dartLabels) {
+      expect(pointInRing(l.x, l.y, piece.outline)).toBe(true)
       const hw = l.text.length * DART_LABEL_HALF_CHAR
-      const box = { x0: l.x - hw, x1: l.x + hw, y0: l.y - 1.2, y1: l.y + 1.2 }
+      const box = { x0: l.x - hw, x1: l.x + hw, y0: l.y - DART_LABEL_HALF_HEIGHT, y1: l.y + DART_LABEL_HALF_HEIGHT }
       // Liang-Barsky: does the segment a-b enter the box?
       const enters = (a: [number, number], b: [number, number]) => {
         let t0 = 0

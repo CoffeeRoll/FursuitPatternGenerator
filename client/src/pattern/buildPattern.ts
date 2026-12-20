@@ -185,8 +185,30 @@ interface Ghost {
 const CUT = '\u0000cut:'
 /** Pseudo-neighbour of an edge along a side of a dart ('Dart 1|a|40': name, side, length). */
 const DART = '\u0000dart:'
-/** Half the width of one character of a 6 pt edge label, in mm (the PDF's Helvetica and the SVG's 2.2 mm text). */
+/** Half the width of one character of a 6 pt edge label, and half its height, in mm (the PDF's Helvetica, the SVG's 2.2 mm text). */
 export const DART_LABEL_HALF_CHAR = 0.55
+export const DART_LABEL_HALF_HEIGHT = 1.2
+
+/** Whether the segment a-b enters the box x0..x1, y0..y1 (Liang-Barsky clipping). */
+function segmentInBox(a: readonly [number, number], b: readonly [number, number], x0: number, y0: number, x1: number, y1: number): boolean {
+  let t0 = 0
+  let t1 = 1
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  for (const [p, q] of [
+    [-dx, a[0] - x0],
+    [dx, x1 - a[0]],
+    [-dy, a[1] - y0],
+    [dy, y1 - a[1]],
+  ]) {
+    if (p === 0) {
+      if (q < 0) return false
+    } else if (p < 0) t0 = Math.max(t0, q / p)
+    else t1 = Math.min(t1, q / p)
+    if (t0 > t1) return false
+  }
+  return true
+}
 
 /** Shared seam runs shorter than this (mm) get no letter or notches. */
 const MIN_LETTERED_SEAM = 15
@@ -1099,7 +1121,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const notches: PatternNotch[] = []
     const labels: PatternLabel[] = []
     const dartRuns: { name: string; L: number; ends: [number, number][] }[] = []
-    const dartLabels: { x: number; y: number; nx: number; ny: number; text: string }[] = []
+    const dartLabels: { text: string; at: { x: number; y: number; nx: number; ny: number }[] }[] = []
 
     const rings2D: [number, number][][] = []
     const outerParam = w.pm.rings[0].map((i) => w.pm.param[i] as [number, number])
@@ -1189,8 +1211,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             const pt = at(L * f)
             notches.push({ x: pt.x, y: pt.y, nx: pt.nx, ny: pt.ny })
           }
-          // placed once the piece's turn on the page is known (below)
-          dartLabels.push({ x: mid.x, y: mid.y, nx: mid.nx, ny: mid.ny, text: dartLen > 12 ? `${name}: glue closed` : name })
+          // placed once the piece's turn on the page is known (below): at the side's middle, or a little either way
+          dartLabels.push({ text: dartLen > 12 ? `${name}: glue closed` : name, at: [0.5, 0.35, 0.65].map((f) => at(L * f)) })
           const e0 = at(0)
           const e1 = at(L)
           dartRuns.push({ name, L, ends: [[e0.x, e0.y], [e1.x, e1.y]] })
@@ -1278,13 +1300,27 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       return { ...l, x, y }
     })
     // A dart's label is printed level on the page, so it stands off its side by the text's own reach along the side's
-    // normal as the piece lies on the page (at least the 7 mm of the other edge labels): a side running up the page
-    // does not cross its label or its mark.
+    // normal as the piece lies on the page (at least the 7 mm of the other edge labels), at the first place along the
+    // side where its box lies inside the piece and off every edge: a side running up the page no longer crosses its
+    // label or its mark. Where nothing fits (a narrow piece), it sits 7 mm off the side's middle like the other labels.
+    const boxClear = (x: number, y: number, hw: number) =>
+      pointInRing(x, y, outlineT) &&
+      !holesT.some((h) => pointInRing(x, y, h)) &&
+      [outlineT, ...holesT].every((r) => r.every((a, i) => !segmentInBox(a, r[(i + 1) % r.length], x - hw, y - DART_LABEL_HALF_HEIGHT, x + hw, y + DART_LABEL_HALF_HEIGHT)))
     for (const d of dartLabels) {
-      const [rnx, rny] = rot(d.nx, d.ny)
-      const off = Math.max(7, 3.5 + Math.abs(rnx) * d.text.length * DART_LABEL_HALF_CHAR + Math.abs(rny) * 1.2)
-      const [x, y] = tr(rot(d.x - d.nx * off, d.y - d.ny * off))
-      labelsT.push({ x, y, text: d.text, size: 6 })
+      const hw = d.text.length * DART_LABEL_HALF_CHAR
+      const place = (p: { x: number; y: number; nx: number; ny: number }, off: number) => tr(rot(p.x - p.nx * off, p.y - p.ny * off))
+      let pos: [number, number] | null = null
+      for (const p of d.at) {
+        const [rnx, rny] = rot(p.nx, p.ny)
+        const q = place(p, Math.max(7, 3.5 + Math.abs(rnx) * hw + Math.abs(rny) * DART_LABEL_HALF_HEIGHT))
+        if (boxClear(q[0], q[1], hw)) {
+          pos = q
+          break
+        }
+      }
+      pos ??= place(d.at[0], 7)
+      labelsT.push({ x: pos[0], y: pos[1], text: d.text, size: 6 })
     }
     const guidesT: [number, number][][] = []
     ;(w.guidesParam ?? []).forEach((g, gi) => {
