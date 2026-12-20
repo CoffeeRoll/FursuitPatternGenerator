@@ -25,7 +25,7 @@ import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial
 import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
-import { earObstacles, hairBaseModel, scalpFrame, solveHairLocks, type LockShape } from '../model/hairLocks'
+import { earObstacles, hairBaseModel, solveHairLocks, type LockShape } from '../model/hairLocks'
 import type { HeadModel } from '../model/headModel'
 import { LOCK_COMB, buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
@@ -323,14 +323,15 @@ function PartOutlines({ meshes }: { meshes: MeshArrays[] }) {
 /** In the Seams tab: each hair lock's sewn root, drawn on the head as its sew line (a colour seam). */
 function LockRootLines({ model, shapes }: { model: HeadModel; shapes: readonly LockShape[] }) {
   const lines = useMemo(() => {
-    const frame = scalpFrame(model)
     return shapes.map((sh) => {
-      const [a, b] = sh.rootSW
+      const [a, b] = sh.rootLine
       const pts: Vec3[] = []
       for (let i = 0; i <= 8; i++) {
         const t = i / 8
-        const q = frame.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-        pts.push([q.p[0] + q.n[0] * 0.7, q.p[1] + q.n[1] * 0.7, q.p[2] + q.n[2] * 0.7])
+        const prm = model.paramOf([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t])
+        const p = model.point(prm.z, prm.theta)
+        const n = model.normal(prm.z, prm.theta)
+        pts.push([p[0] + n[0] * 0.7, p[1] + n[1] * 0.7, p[2] + n[2] * 0.7])
       }
       return pts
     })

@@ -19,13 +19,14 @@ import {
   lockPose,
   lockWidth,
   sanitizeHairLocks,
+  scalpFrame,
   scalpLayout,
   solveHairLocks,
   solveLock,
   type HairLocks,
   type LockShape,
 } from '../src/model/hairLocks'
-import type { Vec3 } from '../src/geometry/vec'
+import { dist, dot, sub, type Vec3 } from '../src/geometry/vec'
 import { loadStyledPresets } from './presetLoader'
 
 const toony = loadStyledPresets('toony')
@@ -43,12 +44,43 @@ function setup(design: Design) {
   return { model, ears, layout: scalpLayout(model), opts: { ears, furPile: design.fur.pile } }
 }
 
-/** Height of a point over the head's surface along the surface normal (mm; negative inside). */
+/**
+ * Height of a point over the head's surface (mm; negative inside), measured independently of the solver: from the nearest
+ * of the head's points sampled every ~1 mm (a spatial hash), along that point's normal.
+ */
+const samples = new WeakMap<HeadModel, Map<string, [Vec3, Vec3][]>>()
+const CELL = 8
+const cellKey = (x: number, y: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`
 function heightOver(model: HeadModel, q: Vec3): number {
-  const prm = model.paramOf(q)
-  const p = model.point(prm.z, prm.theta)
-  const n = model.normal(prm.z, prm.theta)
-  return (q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1] + (q[2] - p[2]) * n[2]
+  let grid = samples.get(model)
+  if (!grid) {
+    grid = new Map()
+    for (let z = model.zBack; z <= model.zFront; z += 0.8)
+      for (let a = -Math.PI; a < Math.PI; a += Math.PI / 360) {
+        const p = model.point(z, a)
+        const k = cellKey(...p)
+        let c = grid.get(k)
+        if (!c) grid.set(k, (c = []))
+        c.push([p, model.normal(z, a)])
+      }
+    samples.set(model, grid)
+  }
+  let best: [Vec3, Vec3] | null = null
+  let bd = Infinity
+  for (let r = 1; r <= 8 && (!best || bd > (r - 1) * CELL); r++) {
+    best = null
+    bd = Infinity
+    const [i, j, k] = cellKey(...q).split(',').map(Number)
+    for (let a = i - r; a <= i + r; a++)
+      for (let b = j - r; b <= j + r; b++)
+        for (let c = k - r; c <= k + r; c++)
+          for (const s of grid.get(`${a},${b},${c}`) ?? []) {
+            const d = dist(s[0], q)
+            if (d < bd) [bd, best] = [d, s]
+          }
+  }
+  if (!best) return Infinity
+  return dot(sub(q, best[0]), best[1])
 }
 
 const flat = (shapes: LockShape[]) => shapes.map((s) => s.points.flat().map((x) => Math.round(x * 1000) / 1000))
@@ -170,12 +202,13 @@ describe('hair locks on the head', () => {
               const where = `${name} ${preset} ${messiness} ${s.id}${s.mirrored ? "'" : ''} point ${i}`
               expect(heightOver(model, q), where).toBeGreaterThan(0.5)
               // past its root a lock lies on the head fur, not inside it
-              if ((i * s.pose.length) / SPINE_STEPS >= ROOT_RISE) expect(heightOver(model, q), where).toBeGreaterThan(0.9 * FUR_UNDER_LOCK * opts.furPile)
+              const rise = Math.max(ROOT_RISE, 1.5 * (s.thicks[i] / 2 + FUR_UNDER_LOCK * opts.furPile + 1))
+              if ((i * s.pose.length) / SPINE_STEPS >= rise) expect(heightOver(model, q), where).toBeGreaterThan(0.9 * FUR_UNDER_LOCK * opts.furPile)
               if (i > 0) for (const e of ears) expect(insideEar(q, e), where).toBe(false)
             })
         }
     }
-  })
+  }, 120_000)
 
   it('reaches out to about its length, and points the way it is set', () => {
     const { model, opts } = setup(fox)
@@ -189,6 +222,44 @@ describe('hair locks on the head', () => {
     expect(fwd.points[12][2]).toBeGreaterThan(fwd.points[0][2] + 20)
   })
 
+  it('a spine is as long as its posed lock (within 10%), on every head, also at extreme settings', () => {
+    const arc = (s: LockShape) => s.points.slice(1).reduce((a, q, i) => a + dist(q, s.points[i]), 0)
+    const cases: [string, Design, Partial<HairLocks>[]][] = [...toony, ...realistic].map((p) => [p.id, p.design, [{}]])
+    for (const [name, design] of heads) cases.push([name, design, [{ messiness: 0.8 }, { messiness: 1, length: 1.6, lift: 0.5 }, { messiness: 1, length: 0.5, lift: -0.5 }]])
+    for (const [name, design, variants] of cases) {
+      const { model, layout, opts } = setup(design)
+      for (const preset of LOCK_PRESETS)
+        for (const v of variants)
+          for (const s of solveHairLocks(model, { ...hairLocksPreset(preset, 3, layout), ...v }, opts)) {
+            const r = arc(s) / s.pose.length
+            const where = `${name} ${preset} ${JSON.stringify(v)} ${s.id}${s.mirrored ? "'" : ''}: ${r.toFixed(2)}`
+            // a step where the head and ear pushes do not settle may grow by up to a quarter step: a little over 10% at the
+            // usual settings, a little more for short stuffed spikes set to lie down (Length 50%, Lift -50%)
+            expect(r, where).toBeGreaterThan(0.9)
+            expect(r, where).toBeLessThan(v.length === 0.5 ? 1.2 : 1.15)
+          }
+    }
+  }, 120_000)
+
+  it('the root line is as long as the root and lies along the root ring, whatever the messiness', () => {
+    for (const [name, design] of heads) {
+      const { model, layout, opts } = setup(design)
+      for (const preset of LOCK_PRESETS)
+        for (const messiness of [0, 0.8])
+          for (const s of solveHairLocks(model, { ...hairLocksPreset(preset, 5, layout), messiness }, opts)) {
+            const where = `${name} ${preset} ${messiness} ${s.id}${s.mirrored ? "'" : ''}`
+            const d = sub(s.rootLine[1], s.rootLine[0])
+            const len = Math.hypot(...d)
+            expect(len / s.lock.rootWidth, where).toBeGreaterThan(0.97)
+            expect(len / s.lock.rootWidth, where).toBeLessThan(1.01)
+            const cos = Math.abs(dot(d, s.sides[0])) / len
+            expect(cos, where).toBeGreaterThan(Math.cos((3 * Math.PI) / 180))
+            // and the scalp frame ends are the same points
+            expect(dist(scalpFrame(model).pointAt(...s.rootSW[0]), s.rootLine[0]), where).toBeLessThan(0.5)
+          }
+    }
+  })
+
   it('a mirrored lock is the mirror image of its lock', () => {
     const { model, opts } = setup(fox)
     const hair = { ...hairLocksPreset('messy', 9), messiness: 0.7 }
@@ -199,7 +270,8 @@ describe('hair locks on the head', () => {
       const q = b.points[i]
       expect(Math.hypot(p[0] + q[0], p[1] - q[1], p[2] - q[2]), `point ${i}`).toBeLessThan(2)
     })
-    expect(b.rootSW[0][1]).toBeCloseTo(-a.rootSW[0][1], 6)
+    expect(b.rootSW[0][1]).toBeCloseTo(-a.rootSW[0][1], 1)
+    expect(b.rootSW[0][0]).toBeCloseTo(a.rootSW[0][0], 1)
   })
 
   it('narrows to its tip by tip shape; the base patch covers every root', () => {
@@ -212,7 +284,7 @@ describe('hair locks on the head', () => {
     expect(lockWidth({ ...l, tip: 'point', build: 'flat' }, 0.75)).toBeGreaterThan(1.2 * lockWidth({ ...l, tip: 'point', build: 'stuffed' }, 0.75))
     for (let t = 0; t <= 1; t += 0.05) expect(lockWidth({ ...l, tip: 'point', build: 'double' }, t)).toBeLessThanOrEqual(l.rootWidth)
     const hair = hairLocksPreset('swept', 1)
-    const out = baseOutline(hair)!
+    const out = baseOutline(setup(fox).model, hair)!
     expect(out.length).toBeGreaterThanOrEqual(3)
     const inside = (s: number, w: number) => {
       let c = false

@@ -11,7 +11,6 @@ import { computeFit, type FitReport } from '../model/fit'
 import { buildMouth, type MouthGeometry } from '../model/mouth'
 import { buildMouthParts, type MouthPart } from '../render/mouthGeometry'
 import { buildSplitHead, type SplitHead } from '../render/splitHead'
-import { baseOutline } from '../model/hairLocks'
 import { buildHeadAsync } from '../render/runHead'
 
 export interface HeadScene {
@@ -66,7 +65,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const hairKey =
     dh.kind === 'locks'
       ? dh.enabled && dh.base.enabled
-        ? JSON.stringify(baseOutline(dh))
+        ? JSON.stringify([dh.base, dh.locks.map((l) => [l.root, l.rootWidth, l.rootTurn, l.direction, l.mirror])])
         : ''
       : dh.enabled
         ? JSON.stringify([dh.style, dh.size, dh.width, dh.offset, dh.side])

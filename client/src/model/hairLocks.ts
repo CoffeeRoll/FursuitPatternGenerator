@@ -330,6 +330,30 @@ export class ScalpFrame extends FurPatch {
     return this.model.evalUV(u, v)
   }
 
+  /** The frame point whose head point is nearest to q (a few Gauss-Newton steps from (s, w)). */
+  nearestSW(q: Vec3, s: number, w: number): [number, number] {
+    const h = 0.5
+    for (let k = 0; k < 5; k++) {
+      const p = this.pointAt(s, w)
+      const ps = scale(sub(this.pointAt(s + h, w), this.pointAt(s - h, w)), 1 / (2 * h))
+      const pw = scale(sub(this.pointAt(s, w + h), this.pointAt(s, w - h)), 1 / (2 * h))
+      const r = sub(q, p)
+      const a = dot(ps, ps)
+      const b = dot(ps, pw)
+      const c = dot(pw, pw)
+      const e = dot(ps, r)
+      const f = dot(pw, r)
+      const det = a * c - b * b
+      if (Math.abs(det) < 1e-9) break
+      const ds = (c * e - b * f) / det
+      const dw = (a * f - b * e) / det
+      s += ds
+      w += dw
+      if (Math.abs(ds) + Math.abs(dw) < 0.01) break
+    }
+    return [s, w]
+  }
+
   at(s: number, w: number): ScalpPoint {
     const m = this.model
     const [u, v] = this.toParam(s, w)
@@ -448,6 +472,10 @@ export const ROOT_RISE = 25
 export const HUG = 0.7
 /** Most a spine turns in one step when pushed out of the head or an ear (radians). */
 const MAX_TURN = (50 * Math.PI) / 180
+/** Most a spine step may grow where a push does not settle. */
+const STEP_SLACK = 1.25
+/** Spine steps over which a lock turns from its set direction at the root to its messy direction. */
+const TURN_IN = 3
 
 /** A lock placed on the head: its spine with a frame along it, and its root line. */
 export interface LockShape {
@@ -478,19 +506,40 @@ export interface SolveOptions {
   furPile?: number
 }
 
-/** The root line of a lock in the scalp frame (its set direction, not the messy one, so the sew marks stay put). */
-export function lockRootSW(lock: HairLock, mirrored = false): [[number, number], [number, number]] {
-  const sg = mirrored ? -1 : 1
-  const a = (lock.direction + 90 + lock.rootTurn) * DEG
-  const hs = (lock.rootWidth / 2) * Math.cos(a)
-  const hw = (lock.rootWidth / 2) * Math.sin(a) * sg
-  const s = lock.root[0]
-  const w = lock.root[1] * sg
-  return [
-    [s - hs, w - hw],
-    [s + hs, w + hw],
-  ]
+/** Where a lock is sewn: its root point, the heading of its set direction and its root line on the head. */
+export interface LockRoot {
+  root: ScalpPoint
+  /** Unit heading of the set direction along the head and the root line's unit axis, both square to root.n. */
+  heading: Vec3
+  axis: Vec3
+  /** The root line's ends on the head and in the scalp frame. */
+  line: [Vec3, Vec3]
+  sw: [[number, number], [number, number]]
 }
+
+/**
+ * The root line of a lock: its ends at ±rootWidth/2 along the width axis of its set direction (turned by its root turn),
+ * square at the root point and laid on the head, so it is as long as the root and lies along the lock's root ring however
+ * the scalp frame is stretched. The set direction, not the messy one, so the sew marks stay put when the messiness changes.
+ */
+export function lockRoot(model: HeadModel, lock: HairLock, mirrored = false): LockRoot {
+  const frame = scalpFrame(model)
+  const sg = mirrored ? -1 : 1
+  const root = frame.at(lock.root[0], lock.root[1] * sg)
+  const a = lock.direction * DEG
+  const heading = normalize(add(scale(root.back, Math.cos(a)), scale(root.left, Math.sin(a) * sg)))
+  // (s, w) turns the other way round n
+  const axis = rotateAround(normalize(cross(heading, root.n)), root.n, -lock.rootTurn * DEG * sg)
+  // a mirror image keeps its ends in the same order as its lock's
+  const ends = [-sg, sg].map((k) => {
+    const sw = frame.nearestSW(add(root.p, scale(axis, (k * lock.rootWidth) / 2)), lock.root[0], lock.root[1] * sg)
+    return { p: frame.pointAt(sw[0], sw[1]), sw }
+  })
+  return { root, heading, axis, line: [ends[0].p, ends[1].p], sw: [ends[0].sw, ends[1].sw] }
+}
+
+/** The root line's ends in the scalp frame. */
+export const lockRootSW = (model: HeadModel, lock: HairLock, mirrored = false) => lockRoot(model, lock, mirrored).sw
 
 function rotFrame(f: Vec3[], k: Vec3, a: number): Vec3[] {
   return a === 0 ? f : f.map((v) => rotateAround(v, k, a))
@@ -506,19 +555,16 @@ function alignFrame(f: Vec3[], a: Vec3, b: Vec3): Vec3[] {
 
 /** Solves one lock (or its mirror image) on the head. */
 export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'>, lock: HairLock, mirrored = false, opts: SolveOptions = {}): LockShape {
-  const frame = scalpFrame(model)
   const sg = mirrored ? -1 : 1
   const pose = lockPose(hair, lock)
-  const root = frame.at(lock.root[0], lock.root[1] * sg)
-  const a = pose.direction * DEG
-  const hd = normalize(add(scale(root.back, Math.cos(a)), scale(root.left, Math.sin(a) * sg)))
-  const side0 = normalize(cross(hd, root.n))
+  // the root ring lies on the root line (set direction); past the root the lock turns to its messy direction
+  const rl = lockRoot(model, lock, mirrored)
+  const root = rl.root
   const elev = (6 + 78 * pose.lift) * DEG
-  let t = normalize(add(scale(hd, Math.cos(elev)), scale(root.n, Math.sin(elev))))
-  // the width axis starts along the root line, square to the spine ((s, w) turns the other way round n)
-  const rootAxis = rotateAround(side0, root.n, -lock.rootTurn * DEG * sg)
-  let b = normalize(sub(rootAxis, scale(t, dot(rootAxis, t))), side0)
+  let t = normalize(add(scale(rl.heading, Math.cos(elev)), scale(root.n, Math.sin(elev))))
+  let b = normalize(sub(rl.axis, scale(t, dot(rl.axis, t))), rl.axis)
   let m = normalize(cross(b, t))
+  const messTurn = (-wrapDeg(pose.direction - lock.direction) * DEG * sg) / TURN_IN
 
   const L = pose.length
   const seg = L / SPINE_STEPS
@@ -540,12 +586,37 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     thicks.push(lockThickness(lock, i / SPINE_STEPS))
   }
 
+  // the head point under q and its normal: the slice point, refined toward the nearest head point where the slices
+  // are steep (the back of the head), where the slice point can be far from the nearest one
+  const under = (q: Vec3): [Vec3, Vec3] => {
+    let { z, theta } = model.paramOf(q)
+    let sp = model.point(z, theta)
+    let n = model.normal(z, theta)
+    for (let k = 0; k < 3 && Math.abs(n[2]) > 0.5; k++) {
+      const z0 = clamp(z, model.zBack + 0.5, model.zFront - 0.5)
+      const fz = scale(sub(model.point(z0 + 0.5, theta), model.point(z0 - 0.5, theta)), 1)
+      const ft = scale(sub(model.point(z, theta + 0.01), model.point(z, theta - 0.01)), 1 / 0.02)
+      const r = sub(q, sp)
+      const a = dot(fz, fz)
+      const bb = dot(fz, ft)
+      const c = dot(ft, ft)
+      const det = a * c - bb * bb
+      if (det < 1e-9) break
+      const dz = (c * dot(fz, r) - bb * dot(ft, r)) / det
+      const dt = (a * dot(ft, r) - bb * dot(fz, r)) / det
+      z = clamp(z + clamp(dz, -20, 20), model.zBack, model.zFront)
+      theta += clamp(dt, -0.5, 0.5)
+      sp = model.point(z, theta)
+      n = model.normal(z, theta)
+      if (Math.abs(dz) < 0.05 && Math.abs(dt) < 1e-3) break
+    }
+    return [sp, n]
+  }
+
   // pushing along the normal moves the point to another slice, so check again a few times
   const outOfHead = (q: Vec3, clr: number): Vec3 => {
     for (let k = 0; k < 4; k++) {
-      const prm = model.paramOf(q)
-      const sp = model.point(prm.z, prm.theta)
-      const n = model.normal(prm.z, prm.theta)
+      const [sp, n] = under(q)
       const d = dot(sub(q, sp), n)
       if (d >= clr * 0.98) break
       q = add(q, scale(n, clr - d))
@@ -555,17 +626,17 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
 
   // pulled down by a share of its height over the head fur
   const toward = (q: Vec3, clr: number, k: number): Vec3 => {
-    const prm = model.paramOf(q)
-    const n = model.normal(prm.z, prm.theta)
-    const over = dot(sub(q, model.point(prm.z, prm.theta)), n) - clr
+    const [sp, n] = under(q)
+    const over = dot(sub(q, sp), n) - clr
     return over > 0 ? sub(q, scale(n, over * k)) : q
   }
 
-  // out of the head, then the ears, then the head again (an ear push near the ear's base can nudge toward the head)
-  const keepClear = (q: Vec3, clr: number, earGap: number): Vec3 => {
+  // out of the head, then the ears (the ribbon's half width across the ear included), then the head again (an ear push
+  // near the ear's base can nudge toward the head)
+  const keepClear = (q: Vec3, clr: number, earGap: number, halfW: number): Vec3 => {
     q = outOfHead(q, clr)
     if (!ears.length) return q
-    for (const e of ears) q = pushOutOfEar(q, e, earGap)
+    for (const e of ears) q = pushOutOfEar(q, e, earGap + halfW * Math.abs(dot(b, e.ex)))
     return outOfHead(q, clr)
   }
 
@@ -575,19 +646,26 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
   const sides: Vec3[] = [b]
   const ups: Vec3[] = [m]
   for (let i = 0; i < SPINE_STEPS; i++) {
-    // curl turns the spine toward its up axis, twist toward its side, gravity down
+    // curl turns the spine toward its up axis, twist toward its side, gravity down; near the root it turns to its messy direction
+    if (i < TURN_IN) [t, b, m] = rotFrame([t, b, m], root.n, messTurn)
     ;[t, b, m] = rotFrame([t, b, m], b, curlStep)
     ;[t, b, m] = rotFrame([t, b, m], m, -twistStep)
     const g = cross(t, down)
     const gs = Math.hypot(g[0], g[1], g[2])
     if (gs > 1e-6) [t, b, m] = rotFrame([t, b, m], scale(g, 1 / gs), sag * gs)
+    const t0 = t
     let q = add(p, scale(t, seg))
-    // keep clear of the head (rising out of the fur over the first ROOT_RISE mm from the sewn root) and the ears
-    const ramp = Math.min(1, ((i + 1) * seg) / ROOT_RISE)
-    const clr = ramp * (thicks[i + 1] / 2 + furGap)
+    // keep clear of the head (rising out of the fur over the first ROOT_RISE mm from the sewn root, or longer when the
+    // clearance is big, so the rise stays a slope a step can climb) and the ears
+    const clrFull = thicks[i + 1] / 2 + furGap
+    const ramp = Math.min(1, ((i + 1) * seg) / Math.max(ROOT_RISE, 1.5 * clrFull))
+    const clr = ramp * clrFull
+    const earGap = thicks[i + 1] / 2 + 2
+    // (the ribbon's edges are not kept out of the ears yet: a spine margin of half the width folds wide locks by an ear)
+    const halfW = 0
     const pull = hug * (1 - 0.65 * ((i + 1) / SPINE_STEPS) ** 2)
     if (pull > 0) q = toward(q, clr, pull)
-    q = keepClear(q, clr, thicks[i + 1] / 2 + 2)
+    q = keepClear(q, clr, earGap, halfW)
     // a push never turns the spine by more than MAX_TURN in one step (it bends round an obstacle, it does not reverse)
     let tn = normalize(sub(q, p), t)
     const turn = Math.acos(clamp(dot(t, tn), -1, 1))
@@ -598,16 +676,44 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     }
     ;[t, b, m] = alignFrame([t, b, m], t, tn)
     t = tn
-    p = keepClear(add(p, scale(t, seg)), clr, thicks[i + 1] / 2 + 2)
+    // a push lengthens the step: scale it back to seg along the cleared direction and clear again, so a spine is as long
+    // as its lock
+    let np = keepClear(add(p, scale(t, seg)), clr, earGap, halfW)
+    for (let k = 0; k < 10; k++) {
+      const d = sub(np, p)
+      const dl = Math.hypot(d[0], d[1], d[2])
+      if (Math.abs(dl - seg) <= 0.02 * seg || dl < 1e-9) break
+      np = keepClear(add(p, scale(d, seg / dl)), clr, earGap, halfW)
+    }
+    // the frame follows the step taken; all in all a step turns at most MAX_TURN, and is seg long even where a push
+    // did not settle
+    const d = sub(np, p)
+    const dl = Math.hypot(d[0], d[1], d[2])
+    let tf = normalize(d, t)
+    const tturn = Math.acos(clamp(dot(t0, tf), -1, 1))
+    if (tturn > MAX_TURN) {
+      const k = cross(t0, tf)
+      const ks = Math.hypot(k[0], k[1], k[2])
+      tf = rotateAround(t0, ks > 1e-9 ? scale(k, 1 / ks) : b, MAX_TURN)
+    }
+    if (tturn > MAX_TURN || Math.abs(dl - seg) > 0.08 * seg) {
+      // a push that did not settle (the head's slices are steep at the back): step along the cleared direction, clear
+      // once more, and let the step grow by at most STEP_SLACK
+      np = keepClear(add(p, scale(tf, seg)), clr, earGap, halfW)
+      const e = sub(np, p)
+      const el = Math.hypot(e[0], e[1], e[2])
+      if (el > STEP_SLACK * seg) np = add(p, scale(e, (STEP_SLACK * seg) / el))
+    }
+    ;[t, b, m] = alignFrame([t, b, m], t, tf)
+    t = tf
+    p = np
     points.push(p)
     tangents.push(t)
     sides.push(b)
     ups.push(m)
   }
 
-  const rootSW = lockRootSW(lock, mirrored)
-  const rootLine: [Vec3, Vec3] = [frame.pointAt(...rootSW[0]), frame.pointAt(...rootSW[1])]
-  return { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, rootSW, rootLine }
+  return { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, rootSW: rl.sw, rootLine: rl.line }
 }
 
 /** Every lock of the hair on the head, mirror images included, in sewing order (back and bottom first). */
@@ -624,11 +730,11 @@ export function solveHairLocks(model: HeadModel, hair: HairLocks, opts: SolveOpt
 // ---------------------------------------------------------------------------- the base patch
 
 /** Outline of the base patch in the scalp frame: around every root line, padded, counter-clockwise. */
-export function baseOutline(hair: HairLocks, pad = 10): [number, number][] | null {
+export function baseOutline(model: HeadModel, hair: HairLocks, pad = 10): [number, number][] | null {
   const pts: [number, number][] = []
   for (const l of hair.locks) {
     for (const mirrored of l.mirror ? [false, true] : [false]) {
-      const [a, b] = lockRootSW(l, mirrored)
+      const [a, b] = lockRootSW(model, l, mirrored)
       pts.push(a, b)
     }
   }
@@ -679,7 +785,7 @@ export class HairBaseModel extends FurPatch {
 /** The base patch of hair locks: when the hair is built from locks, is on and has its base on. */
 export function hairBaseModel(model: HeadModel, hair: Hair): HairBaseModel | null {
   if (hair.kind !== 'locks' || !hair.enabled || !hair.base.enabled) return null
-  const outline = baseOutline(hair)
+  const outline = baseOutline(model, hair)
   return outline ? new HairBaseModel(model, hair, outline) : null
 }
 
