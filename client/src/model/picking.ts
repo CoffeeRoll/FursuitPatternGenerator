@@ -262,7 +262,12 @@ export function describePick(design: Design, regions: HeadRegions | null, target
       const h = HAIR_LIMITS.pile
       return {
         title: 'Hair',
-        detail: design.hair.color === null ? 'The hair puff (now the head’s base colour).' : 'The hair puff.',
+        detail:
+          design.hair.kind === 'locks'
+            ? `The base patch and every lock without its own colour or pile${design.hair.color === null ? ' (now the head’s base colour)' : ''}.`
+            : design.hair.color === null
+              ? 'The hair puff (now the head’s base colour).'
+              : 'The hair puff.',
         color: design.hair.color ?? design.colors.base,
         pile: { value: design.hair.pile, min: h.min, max: h.max, step: h.step, inherited: false, defaultLabel: null },
         scopes: [],
