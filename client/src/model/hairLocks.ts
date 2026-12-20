@@ -436,6 +436,12 @@ function pushOutOfEar(q: Vec3, e: EarObstacle, margin: number): Vec3 {
 
 /** Spine segments per lock. */
 export const SPINE_STEPS = 12
+/** Share of the head fur's pile a lock lies over (the rest is pressed down under it). */
+export const FUR_UNDER_LOCK = 0.75
+/** Arc length (mm) over which a lock rises from its sewn root to lie on the head fur. */
+export const ROOT_RISE = 25
+/** How strongly a lock with no lift is pulled down onto the head per spine step (0..1). */
+export const HUG = 0.7
 /** Most a spine turns in one step when pushed out of the head or an ear (radians). */
 const MAX_TURN = (50 * Math.PI) / 180
 
@@ -516,7 +522,10 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
   const curlStep = (pose.curl * 1.7) / SPINE_STEPS
   const twistStep = (pose.twist * 1.25 * sg) / SPINE_STEPS
   const sag = ((1 - stiff) * 2.2) / SPINE_STEPS
-  const furGap = 0.3 * (opts.furPile ?? 0) + 1
+  // a lock that is not styled up lies down on the head (follows its curve), less so toward the tip so a tip can flick out
+  const hug = HUG * (1 - pose.lift) ** 2 * (1 - stiff * 0.6)
+  // a lock lies on the head fur it is sewn into (pressed down a little), so it reads on top of it, not inside it
+  const furGap = FUR_UNDER_LOCK * (opts.furPile ?? 0) + 1
   const ears = opts.ears ?? []
   const down: Vec3 = [0, -1, 0]
 
@@ -540,6 +549,14 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     return q
   }
 
+  // pulled down by a share of its height over the head fur
+  const toward = (q: Vec3, clr: number, k: number): Vec3 => {
+    const prm = model.paramOf(q)
+    const n = model.normal(prm.z, prm.theta)
+    const over = dot(sub(q, model.point(prm.z, prm.theta)), n) - clr
+    return over > 0 ? sub(q, scale(n, over * k)) : q
+  }
+
   // out of the head, then the ears, then the head again (an ear push near the ear's base can nudge toward the head)
   const keepClear = (q: Vec3, clr: number, earGap: number): Vec3 => {
     q = outOfHead(q, clr)
@@ -561,9 +578,11 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     const gs = Math.hypot(g[0], g[1], g[2])
     if (gs > 1e-6) [t, b, m] = rotFrame([t, b, m], scale(g, 1 / gs), sag * gs)
     let q = add(p, scale(t, seg))
-    // keep clear of the head (ramping up from the sewn root) and the ears
-    const ramp = Math.min(1, (i + 1) / 3)
+    // keep clear of the head (rising out of the fur over the first ROOT_RISE mm from the sewn root) and the ears
+    const ramp = Math.min(1, ((i + 1) * seg) / ROOT_RISE)
     const clr = ramp * (thicks[i + 1] / 2 + furGap)
+    const pull = hug * (1 - 0.65 * ((i + 1) / SPINE_STEPS) ** 2)
+    if (pull > 0) q = toward(q, clr, pull)
     q = keepClear(q, clr, thicks[i + 1] / 2 + 2)
     // a push never turns the spine by more than MAX_TURN in one step (it bends round an obstacle, it does not reverse)
     let tn = normalize(sub(q, p), t)

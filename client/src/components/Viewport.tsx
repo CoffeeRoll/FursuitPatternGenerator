@@ -607,6 +607,7 @@ export default function Viewport({
   const hairColor = design.hair.color ?? design.colors.base
   // Hair built from locks: each lock a lofted tube with short shell fur (also its pick proxy), and the optional base patch.
   const lockHair = design.hair.kind === 'locks' && design.hair.enabled ? design.hair : null
+  const lockFurPile = view.mode === 'fur' && (view.fluffy || view.realistic) ? design.fur.pile : 0
   const lockEars = useMemo(
     () => (lockHair ? earObstacles(scene.model, earParamsFor(design, 'left'), earParamsFor(design, 'right')) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -615,12 +616,13 @@ export default function Viewport({
   const locks = useMemo(
     () => {
       if (!lockHair || !lockEars) return null
-      const meshes = buildLockMeshes(solveHairLocks(scene.model, lockHair, { ears: lockEars, furPile: design.fur.pile }))
+      // locks lie on the head fur where it is drawn (Fluffy, Realistic), on the bare surface in Fur colours
+      const meshes = buildLockMeshes(solveHairLocks(scene.model, lockHair, { ears: lockEars, furPile: lockFurPile }))
       const base = hairBaseModel(scene.model, lockHair)
       return { meshes, base: base ? buildPatchMesh(scene.model, base) : null }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, hairKey, lockEars, design.fur.pile],
+    [scene.model, hairKey, lockEars, lockFurPile],
   )
   const cheekKey = JSON.stringify(design.cheekFluff)
   const cheekFluff = useMemo(

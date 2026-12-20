@@ -7,6 +7,9 @@ import {
   LOCK_LIMITS,
   LOCK_PRESETS,
   MAX_LOCKS,
+  FUR_UNDER_LOCK,
+  ROOT_RISE,
+  SPINE_STEPS,
   baseOutline,
   defaultLock,
   earObstacles,
@@ -156,7 +159,7 @@ describe('hair locks: messiness', () => {
 })
 
 describe('hair locks on the head', () => {
-  it('every preset, at low and high messiness, stays outside the head and the ears on three heads', () => {
+  it('every preset, at low and high messiness, stays outside the head and the ears and lies on the head fur, on three heads', () => {
     for (const [name, design] of heads) {
       const { model, ears, layout, opts } = setup(design)
       for (const preset of LOCK_PRESETS)
@@ -166,6 +169,8 @@ describe('hair locks on the head', () => {
             s.points.forEach((q, i) => {
               const where = `${name} ${preset} ${messiness} ${s.id}${s.mirrored ? "'" : ''} point ${i}`
               expect(heightOver(model, q), where).toBeGreaterThan(0.5)
+              // past its root a lock lies on the head fur, not inside it
+              if ((i * s.pose.length) / SPINE_STEPS >= ROOT_RISE) expect(heightOver(model, q), where).toBeGreaterThan(0.9 * FUR_UNDER_LOCK * opts.furPile)
               if (i > 0) for (const e of ears) expect(insideEar(q, e), where).toBe(false)
             })
         }
