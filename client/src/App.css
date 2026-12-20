@@ -600,6 +600,16 @@ input[type='color'] {
   border-color: var(--line);
   outline: none;
 }
+.seed-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.seed-input {
+  flex: none;
+  width: 6ch;
+  font-weight: 400;
+}
 .add-marking {
   display: flex;
   gap: 8px;

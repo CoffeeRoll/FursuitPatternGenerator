@@ -23,7 +23,7 @@ import { tint } from '../printout/colors'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, sanitizePuff, type HairPuff, type HairStyleDef } from '../model/hair'
-import { HAIR_LOCKS_LIMITS, LOCK_PRESET_DEFS, hairLocksPreset, scalpLayout, type HairLocks } from '../model/hairLocks'
+import { HAIR_LOCKS_LIMITS, LOCK_PRESET_DEFS, hairLocksPreset, lockPresetDef, scalpLayout, type HairLocks } from '../model/hairLocks'
 import type { HeadModel } from '../model/headModel'
 import {
   CHEEK_FLUFF_LIMITS,
@@ -797,6 +797,8 @@ function HairLocksPanel({ hair, model }: { hair: HairLocks; model: HeadModel }) 
     setHairLocks(k)
   }
   const L = HAIR_LOCKS_LIMITS
+  // a reset goes back to the style's own setting (your own locks: Messy's)
+  const def = lockPresetDef(hair.preset === 'custom' ? 'messy' : hair.preset)
   const layers = new Set(hair.locks.map((l) => l.layer)).size
   const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`
   return (
@@ -849,9 +851,13 @@ function HairLocksPanel({ hair, model }: { hair: HairLocks; model: HeadModel }) 
               hint="How far each lock strays from its set direction, length, lift and curl"
               onStart={checkpoint}
               onChange={(v) => setHairLocks({ messiness: v })}
+              onReset={() => change({ messiness: def.messiness })}
             />
             <div className="fill-row">
-              <span className="muted small">Mess no. {hair.seed}</span>
+              <label className="muted small seed-field" title="Type a number to get that mess again">
+                Mess no.
+                <SeedInput value={hair.seed} max={L.seed.max} onChange={(v) => change({ seed: v })} />
+              </label>
               <button
                 type="button"
                 className="btn"
@@ -897,6 +903,7 @@ function HairLocksPanel({ hair, model }: { hair: HairLocks; model: HeadModel }) 
               hint="Length of the long fur the locks are cut from"
               onStart={checkpoint}
               onChange={(v) => setHairLocks({ pile: v })}
+              onReset={() => change({ pile: def.pile })}
             />
             <Toggle label="Same colour as the head" checked={hair.color === null} onChange={(v) => change({ color: v ? null : base })} />
             {hair.color !== null && <ColorField label="Hair colour" value={hair.color} onStart={checkpoint} onChange={(v) => setHairLocks({ color: v })} />}
@@ -908,6 +915,30 @@ function HairLocksPanel({ hair, model }: { hair: HairLocks; model: HeadModel }) 
         </>
       )}
     </>
+  )
+}
+
+/** A whole number typed in, taken on Enter or when the field is left (a cleared or junk entry goes back). */
+function SeedInput({ value, max, onChange }: { value: number; max: number; onChange: (v: number) => void }) {
+  const [text, setText] = useState<string | null>(null)
+  const take = () => {
+    const v = text === null || text === '' ? NaN : parseInt(text, 10)
+    if (Number.isFinite(v) && v !== value) onChange(Math.min(max, Math.max(0, v)))
+    setText(null)
+  }
+  return (
+    <input
+      className="marking-name seed-input"
+      inputMode="numeric"
+      aria-label="Mess number"
+      value={text ?? String(value)}
+      onChange={(e) => setText(e.target.value.replace(/[^0-9]/g, '').slice(0, 5))}
+      onBlur={take}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') take()
+        if (e.key === 'Escape') setText(null)
+      }}
+    />
   )
 }
 

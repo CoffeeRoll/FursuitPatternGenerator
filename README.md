@@ -315,8 +315,9 @@ Features (in the tabs of the part they belong to):
   A style lays its locks out in layers from the back of the head to the front, with a few lock
   sizes so the cut list stays short and no lock narrower than 15 mm at its root. *Messiness* sets
   how far each lock strays from its direction, length, lift and curl; **Shuffle** messes the locks
-  up another way with the same settings (*Mess no.* counts the ways), and a lock you change leaves
-  the others where they were. *All locks* scales their *Length*, raises or lowers their *Lift* and sets their *Pile*;
+  up another way with the same settings (*Mess no.* counts the ways: type a number in to get that
+  mess back), and a lock you change leaves the others where they were. Double-click the value of
+  *Messiness* or *Pile* to go back to the style's own. *All locks* scales their *Length*, raises or lowers their *Lift* and sets their *Pile*;
   the hair takes the head's colour or its own. The head fur shows between the locks unless the
   *Base patch* is on: a flat patch of short hair fur sewn under the roots, close round them. A lock is built one of three
   ways: *Flat* (one layer of long fur sewn by its root), *Two-sided* (a mirrored pair sewn fur-in
