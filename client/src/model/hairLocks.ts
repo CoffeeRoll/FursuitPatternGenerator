@@ -260,32 +260,49 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   const mid = clamp((25 - off) / 10, 0, 1)
   const temple = fwd * (1 - mid)
   const stuffed = lock.build === 'stuffed'
+  // a lock of loose fur that falls back at the side of the head, by or below an ear (set back, its root more than 45 mm out
+  // from the middle line): messiness never turns it further out than set, flicks its tip out or lifts it much (turned,
+  // flicked or lifted out, these stood out below the ears like wings); it may turn in, across its neighbours
+  const outer = stuffed ? 0 : clamp((off - 110) / 30, 0, 1) * clamp((Math.abs(lock.root[1]) - 45) / 15, 0, 1)
   // messiness only ever shortens a lock, by whole steps that are trimmed off its tip after sewing, so the cut list keeps
-  // the set sizes: none at 0.2, up to three steps at 0.8 (four on a fringe; uneven lengths), never more than four or half
-  // the lock; a stuffed spike, cut to its shape, half as many
+  // the set sizes: none at 0.2, at most one step at 0.8 (two on a fringe: uneven lengths), never more than half the lock
+  // (trimmed more, the hair at 0.8 was smaller than at 0.2: shorter is not messier)
   const set = lock.length * hair.length
   const steps = Math.min(
-    Math.floor(((j(4) + 1) / 2) * m * (stuffed ? 1.6 : 3.2 + 1.8 * fwd)),
-    4,
+    Math.floor(((j(4) + 1) / 2) * m * (stuffed ? 1.6 : 2 + 1.05 * fwd)),
+    stuffed || fwd < 1 ? 1 : 2,
     Math.max(0, Math.floor((0.5 * set) / LENGTH_STEP)),
   )
-  let direction = lock.direction + (45 + 20 * fwd) * m * j(0)
+  // a lock rooted on the top of the head that lies back over it (the crown, between the ears) turns less: turned far, it
+  // left the crown bare and ran toward an ear
+  const top = stuffed ? 0 : clamp((off - 150) / 20, 0, 1) * clamp((110 - lock.root[0]) / 20, 0, 1)
+  let direction = lock.direction + (45 + 20 * fwd) * (1 - 0.6 * top) * m * j(0)
   // a stuffed spike's messy turn never takes it further out to the side than its set direction (turned out, a spike
   // beside an ear stood out like a horn): it turns the other way instead
   const sw = Math.sign(lock.root[1])
-  if (stuffed && sw * Math.sin(direction * DEG) > sw * Math.sin(lock.direction * DEG)) direction = 2 * lock.direction - direction
+  if ((stuffed || outer > 0) && sw * Math.sin(direction * DEG) > sw * Math.sin(lock.direction * DEG)) direction = 2 * lock.direction - direction
   if (fwd > 0) {
     const limit = Math.max(40, off) + (1 - fwd) * 90
     const turned = offForward(direction)
     // (turned back toward straight forward, which way round that is)
     if (turned > limit) direction += (offForward(direction + 1) > turned ? -1 : 1) * (turned - limit)
   }
+  // some locks lifted, some lying: about half the locks of loose fur stand up off the head, by a share that grows with
+  // the messiness (volume, a ragged outline), and the others lie down flat; a fringe lifts half as much (lifted, it read
+  // as a visor), a temple lock and an outer back lock less still
+  const u = (j(1) + 1) / 2
+  // (a lock lying back over the top of the head lifts less: stood up at the hairline it read as a quiff, and the crown
+  // behind it showed)
+  const raise = stuffed ? 0.4 * j(1) : (j(5) > -0.1 ? 0.1 + 0.36 * u : -0.1) * (1 - 0.5 * fwd - 0.25 * temple) * (1 - 0.6 * outer) * (1 - 0.5 * top)
+  // (an outer back lock's tip only turns under)
+  const c = j(2)
   return {
     direction,
-    lift: clamp(lock.lift + hair.lift + (0.4 + 0.15 * mid - 0.2 * temple) * m * j(1), 0, 1),
+    lift: clamp(lock.lift + hair.lift + raise * m, 0, 1),
     // (a stuffed spike holds its shape: messiness curls it half as much as a lock of loose fur)
-    curl: clamp(lock.curl + (stuffed ? 0.4 : 0.8 + 0.25 * mid - 0.4 * temple) * m * j(2), -1, 1),
-    twist: clamp(lock.twist + 0.9 * m * j(3), -1, 1),
+    curl: clamp(lock.curl + (stuffed ? 0.4 : 0.8 + 0.25 * mid - 0.4 * temple) * m * (c - outer * (c + Math.abs(c))), -1, 1),
+    // (twisted much, a flat lock showed its edge: a wire, and the head fur beside it)
+    twist: clamp(lock.twist + 0.4 * m * j(3), -1, 1),
     length: Math.max(LOCK_LIMITS.length.min, set - steps * LENGTH_STEP),
   }
 }
@@ -1297,12 +1314,18 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         })
         layer++
       }
-      // the crown between the ears, up a little off the head and fanned (more lift stood them out like twigs at high
-      // Messiness); where the ears sit too close together for it, the top row's locks lie back between them instead
-      const crownS = earS + 15
-      if (2 * reach(crownS, L.w) >= spacing(crownS, L.w)) {
-        stag(crownS, L.w, false).forEach((w, i) => {
-          add(layer, crownS, w, L, { direction: w * 1.1 + alt(i, 20, -20), lift: 0.1, curl: alt(i, 0.15, -0.05), twist: alt(i, -0.3, 0.3), taper: 0.4, tip: 'point' })
+      // the crown: a row rooted just behind the top row's roots, lying back between the ears over the back rows' roots and
+      // drawn in a little toward the middle, so the top of the head between the fringe and the back rows is covered (it was
+      // bare head fur), standing up a little (volume); as many as the room between the ears takes (one where they sit close
+      // together, none where there is no room for one)
+      const coverS = earS - EAR_FRONT + 9
+      const room = Math.min(...[10, 25, 40, 55, 70].map((d) => layout.earRoom?.(coverS + d) ?? Infinity))
+      if (room >= M.w * 0.6) {
+        // (two drawn in toward each other where the room takes them, so their edges pass the ears; else one on the middle line)
+        const two = room >= M.w * 1.3 && 2 * reach(coverS, M.w) >= spacing(coverS, M.w)
+        const ws = two ? row(coverS, Math.min(reach(coverS, M.w), M.w * 0.55), M.w, 2) : [0]
+        ws.forEach((w, i) => {
+          add(layer, coverS, w, M, { direction: -w * 0.6 + alt(i, 5, -5), lift: 0.12, curl: alt(i, 0.12, -0.04), twist: alt(i, 0.2, -0.2), taper: 0.5, tip: (i % 2 ? 'point' : 'fork') as LockTip })
         })
         layer++
       }
