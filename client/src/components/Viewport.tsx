@@ -27,6 +27,7 @@ import { HEAD_FUR_FLOW, maxPile, pileAt } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
 import { earObstacles, hairBaseModel, type LockShape } from '../model/hairLocks'
 import type { HeadModel } from '../model/headModel'
+import { LOCK_CORE, partColor } from '../render/partColor'
 import { LOCK_COMB, buildLocksCached, lockShade, lockShellPile, newLockCache, publishDrawnLengths, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface, type HairStrands } from './RealisticFur'
@@ -244,6 +245,7 @@ function Part({
   pick,
   eyeArt,
   passThrough = false,
+  strandShade,
 }: {
   mesh: MeshArrays
   color?: string
@@ -254,6 +256,8 @@ function Part({
   furPile?: number
   /** Hair strands are drawn over this part: darken it. */
   strands?: boolean
+  /** How dark the part is under the strands (default UNDER_STRANDS; a hair lock's core is lighter). */
+  strandShade?: number
   /** Direction the fur is combed. */
   flow?: Vec3
   /** See-through, like the head in the Wearer view. */
@@ -279,7 +283,7 @@ function Part({
       <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt, passThrough }}>
         <meshStandardMaterial
           key={(ghost ? 'ghost' : 'solid') + (mesh.shade ? '-shaded' : '')}
-          color={strands ? shade(color ?? '#888888', 0.55) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
+          color={partColor(color, { strands, furry, map: !!map, strandShade })}
           map={map ?? null}
           vertexColors={!!mesh.shade}
           side={DoubleSide}
@@ -354,12 +358,6 @@ function shadeColors(shade: Float32Array): Float32Array {
   const c = new Float32Array(shade.length * 3)
   for (let i = 0; i < shade.length; i++) c[3 * i] = c[3 * i + 1] = c[3 * i + 2] = shade[i]
   return c
-}
-
-function shade(hex: string, k: number): string {
-  const n = parseInt(hex.slice(1), 16)
-  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k))
-  return `rgb(${c[0]},${c[1]},${c[2]})`
 }
 
 /** Seam lines between the neck skirt pieces, just off the surface. */
@@ -919,6 +917,7 @@ export default function Viewport({
                 // in Realistic the lock is a dark core under its own strands
                 furPile={fur && !realistic && !ghost ? lockShellPile(lock?.pile ?? lockHair.pile) : undefined}
                 strands={realistic && !ghost}
+                strandShade={LOCK_CORE}
                 flow={HAIR_FLOW}
                 lift={0}
                 comb={LOCK_COMB}
