@@ -149,7 +149,7 @@ describe('hair locks: settings', () => {
     expect(renamed.locks.map((l) => l.id)).toEqual(['k2', 'k1', 'k3', 'z9'])
   })
 
-  it('every preset is clean as generated, buildable, uses at most three lock sizes (Messy four) and is layered back to front', () => {
+  it('every preset is clean as generated, buildable, uses at most three lock sizes (Messy five: its short temple locks) and is layered back to front', () => {
     for (const [, design] of heads) {
       const { layout } = setup(design)
       for (const preset of LOCK_PRESETS) {
@@ -161,7 +161,7 @@ describe('hair locks: settings', () => {
           expect(l.length, preset).toBeGreaterThanOrEqual(30)
         }
         const sizes = new Set(hair.locks.map((l) => `${l.rootWidth}x${l.length}`))
-        expect(sizes.size, preset).toBeLessThanOrEqual(preset === 'messy' ? 4 : 3)
+        expect(sizes.size, preset).toBeLessThanOrEqual(preset === 'messy' ? 5 : 3)
         // later layers sit further forward (smaller s): the back is sewn first
         const layers = [...new Set(hair.locks.map((l) => l.layer))].sort((a, b) => a - b)
         const meanS = layers.map((k) => {
@@ -199,13 +199,37 @@ describe('hair locks: messiness', () => {
     expect(solveHairLocks(model, edited, opts).some((s) => s.id === removed)).toBe(false)
   })
 
-  it('no messiness keeps each lock as set; messiness changes a length by at most one step', () => {
-    const hair = hairLocksPreset('spiky', 5)
-    for (const l of hair.locks) {
-      const p0 = lockPose({ ...hair, messiness: 0 }, l)
-      expect(p0).toEqual({ direction: l.direction, length: l.length, lift: l.lift, curl: l.curl, twist: l.twist })
-      const p1 = lockPose({ ...hair, messiness: 1 }, l)
-      expect([l.length - LENGTH_STEP, l.length, l.length + LENGTH_STEP]).toContain(p1.length)
+  it('no messiness keeps each lock as set; messiness only shortens a lock, by whole steps (a spike by at most two)', () => {
+    for (const preset of ['spiky', 'messy'] as const) {
+      const hair = hairLocksPreset(preset, 5)
+      for (const l of hair.locks) {
+        const p0 = lockPose({ ...hair, messiness: 0 }, l)
+        expect(p0).toEqual({ direction: l.direction, length: l.length, lift: l.lift, curl: l.curl, twist: l.twist })
+        const short = (l.length - lockPose({ ...hair, messiness: 1 }, l).length) / LENGTH_STEP
+        expect(Number.isInteger(short) && short >= 0 && short <= (l.build === 'stuffed' ? 2 : 4)).toBe(true)
+      }
+    }
+  })
+
+  it('a little messiness keeps the hair neat and a lot makes it clearly messier (uneven lengths, turned tips)', () => {
+    const turn = (m: number, seed: number) => {
+      const hair = { ...hairLocksPreset('messy', seed), messiness: m }
+      const poses = hair.locks.map((l) => [l, lockPose(hair, l)] as const)
+      return {
+        dir: poses.reduce((a, [l, p]) => a + Math.abs(p.direction - l.direction), 0) / poses.length,
+        curl: poses.reduce((a, [l, p]) => a + Math.abs(p.curl - l.curl), 0) / poses.length,
+        short: poses.map(([l, p]) => Math.round((l.length - p.length) / LENGTH_STEP)),
+      }
+    }
+    for (const seed of [1, 11]) {
+      const neat = turn(0.2, seed)
+      const messy = turn(0.8, seed)
+      expect(neat.short.every((k) => k === 0)).toBe(true)
+      expect(neat.dir).toBeLessThan(3)
+      expect(messy.dir).toBeGreaterThan(8 * neat.dir)
+      expect(messy.curl).toBeGreaterThan(8 * neat.curl)
+      expect(messy.short.filter((k) => k > 0).length).toBeGreaterThanOrEqual(messy.short.length / 3)
+      expect(messy.short.some((k) => k >= 2)).toBe(true)
     }
   })
 })

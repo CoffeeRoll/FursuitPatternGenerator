@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import type { HeadRegions } from '../model/regions'
 import type { Design } from '../model/design'
 import { pileText } from '../model/fur'
 import { LOCK_BUILDS } from '../model/hairLocks'
 import { applyPick, describePick, LOCK_BUILD_NAMES, type PickChange } from '../model/picking'
+import { drawnLengths, subscribeDrawnLengths } from '../render/lockGeometry'
 import { useStore } from '../state/store'
 import { Choice, Slider, Toggle } from './Controls'
 
@@ -43,7 +44,11 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
   const editDesign = useStore((s) => s.editDesign)
   const category = useStore((s) => s.category)
   const setCategory = useStore((s) => s.setCategory)
-  const info = useMemo(() => (pick ? describePick(design, regions, pick.target, pick.scope) : null), [pick, design, regions])
+  const drawn = useSyncExternalStore(subscribeDrawnLengths, drawnLengths)
+  const info = useMemo(
+    () => (pick ? describePick(design, regions, pick.target, pick.scope, (id) => drawn.get(id)) : null),
+    [pick, design, regions, drawn],
+  )
   const eye = pick?.target.kind === 'eye'
   const swatches = useMemo(() => palette(design, eye), [design, eye])
   if (!pick || !info) return null
@@ -135,7 +140,11 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
             min={info.lock.min}
             max={info.lock.max}
             step={info.lock.step}
-            display={info.lock.shown !== info.lock.length ? `${info.lock.length} mm (${info.lock.shown} mm as shown)` : `${info.lock.length} mm`}
+            display={
+              info.lock.shown !== info.lock.length
+                ? `${info.lock.length} mm (${info.lock.shown} mm as shown${info.lock.shortened ? ': an ear is in the way' : ''})`
+                : `${info.lock.length} mm`
+            }
             onStart={checkpoint}
             onChange={(v) => change({ length: v })}
           />

@@ -67,8 +67,9 @@ export interface PickInfo {
   /** For an eye: whether each eye has its own iris colour. */
   perEye?: boolean
   /** For a hair lock: its length (mm) and build. */
-  /** `length` as set; `shown` as drawn, after the hair's *Length* and its messiness. */
-  lock?: { id: string; length: number; shown: number; min: number; max: number; step: number; build: LockBuild }
+  /** `length` as set; `shown` as drawn, after the hair's *Length* and its messiness, and shorter where an ear is in the
+   * way of a spike (`shortened`). */
+  lock?: { id: string; length: number; shown: number; shortened: boolean; min: number; max: number; step: number; build: LockBuild }
 }
 
 export interface PickChange {
@@ -147,7 +148,14 @@ const furPile = (value: number, inherited: boolean, defaultLabel: string | null)
   defaultLabel,
 })
 
-export function describePick(design: Design, regions: HeadRegions | null, target: PickTarget, scope?: PickScope | null): PickInfo | null {
+export function describePick(
+  design: Design,
+  regions: HeadRegions | null,
+  target: PickTarget,
+  scope?: PickScope | null,
+  /** A lock's length as drawn in the 3D view, where known. */
+  drawnLength?: (id: string) => number | undefined,
+): PickInfo | null {
   const base = design.fur.pile
   switch (target.kind) {
     case 'piece': {
@@ -286,6 +294,8 @@ export function describePick(design: Design, regions: HeadRegions | null, target
       const build = { flat: 'A flat lock', double: 'A two-sided lock', stuffed: 'A stuffed spike' }[lock.build]
       const tip = { point: 'a pointed tip', round: 'a round tip', blunt: 'a blunt tip', fork: 'a forked tip' }[lock.tip]
       const where = lock.mirror ? ', one on each side' : ''
+      const posed = Math.round(lockPose(hair, lock).length)
+      const drawn = drawnLength?.(lock.id)
       return {
         title: `Hair lock ${lock.id}`,
         detail: `${build} with ${tip}${where}, sewn in layer ${order}.${lock.color === null ? ' Colour: the hair’s.' : ''}`,
@@ -302,7 +312,7 @@ export function describePick(design: Design, regions: HeadRegions | null, target
         scope: null,
         mirror: null,
         reset: lock.color !== null ? 'Use the hair colour' : null,
-        lock: { id: lock.id, length: lock.length, shown: Math.round(lockPose(hair, lock).length), ...LOCK_LIMITS.length, build: lock.build },
+        lock: { id: lock.id, length: lock.length, shown: drawn ?? posed, shortened: drawn !== undefined && drawn < posed, ...LOCK_LIMITS.length, build: lock.build },
       }
     }
     case 'cheekFluff': {

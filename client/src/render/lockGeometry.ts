@@ -334,3 +334,27 @@ export function shadeHex(hex: string, k: number): string {
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v * k))))
   return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('')
 }
+
+// ---------------------------------------------------------------------------- drawn lengths, for the pick card
+
+let drawn: ReadonlyMap<string, number> = new Map()
+const drawnListeners = new Set<() => void>()
+
+/** Publishes the length each lock is drawn at (a spike an ear is in the way of is drawn shorter than posed). */
+export function publishDrawnLengths(shapes: readonly LockShape[]): void {
+  const next = new Map<string, number>()
+  for (const s of shapes) if (!s.mirrored) next.set(s.id, Math.round(s.pose.length))
+  if (next.size === drawn.size && [...next].every(([k, v]) => drawn.get(k) === v)) return
+  drawn = next
+  for (const l of drawnListeners) l()
+}
+
+/** The lengths last published (by lock id). */
+export function drawnLengths(): ReadonlyMap<string, number> {
+  return drawn
+}
+
+export function subscribeDrawnLengths(listener: () => void): () => void {
+  drawnListeners.add(listener)
+  return () => drawnListeners.delete(listener)
+}

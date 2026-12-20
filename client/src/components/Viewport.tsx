@@ -27,7 +27,7 @@ import { HEAD_FUR_FLOW, maxPile, pileAt } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
 import { earObstacles, hairBaseModel, type LockShape } from '../model/hairLocks'
 import type { HeadModel } from '../model/headModel'
-import { LOCK_COMB, buildLocksCached, lockShade, lockShellPile, newLockCache, shadeHex } from '../render/lockGeometry'
+import { LOCK_COMB, buildLocksCached, lockShade, lockShellPile, newLockCache, publishDrawnLengths, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
@@ -705,6 +705,8 @@ export default function Viewport({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scene.model, lockShapeKey, lockEars, lockFurPile, lockPileAt],
   )
+  // the pick card shows a lock's length as drawn
+  useEffect(() => publishDrawnLengths(locks?.shapes ?? []), [locks])
   // the base patch follows the roots only (as sewn), so the messiness, length and lift sliders do not rebuild it
   const lockBaseKey = lockHair?.base.enabled
     ? JSON.stringify([lockHair.base, lockHair.locks.map((k) => [k.root, k.rootWidth, k.rootTurn, k.direction, k.mirror])])

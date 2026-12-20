@@ -108,7 +108,7 @@ export const HAIR_LOCKS_LIMITS = {
 } as const
 
 export const MAX_LOCKS = 80
-/** Messiness lengthens or shortens a lock by at most one step of this (mm), so the cut list stays short. */
+/** Messiness shortens a lock by whole steps of this (mm), trimmed off its tip, so the cut list keeps the set sizes. */
 export const LENGTH_STEP = 10
 
 const HEX = /^#[0-9a-fA-F]{6}$/
@@ -236,17 +236,25 @@ export interface LockPose {
   twist: number
 }
 
+/** How strongly a hair's messiness moves its locks: slowly at first and faster towards the top, so a little messiness
+ * (0.2) keeps the hair neat and a lot (0.8) is clearly messier (in a straight line, 0.2 and 0.8 looked much alike). */
+export function messAmount(messiness: number): number {
+  return 0.12 * messiness + 1.4 * messiness * messiness
+}
+
 export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'>, lock: HairLock): LockPose {
-  const m = hair.messiness
+  const m = messAmount(hair.messiness)
   const j = (ch: number) => lockJitter(hair.seed, lock.id, ch)
-  const step = Math.round(j(4) * m * 1.49)
+  // messiness only ever shortens a lock, by whole steps that are trimmed off its tip after sewing, so the cut list keeps
+  // the set sizes: none at 0.2, up to three steps at 0.8 (uneven lengths); a stuffed spike, cut to its shape, half as many
+  const steps = Math.floor(((j(4) + 1) / 2) * m * (lock.build === 'stuffed' ? 1.6 : 3.2))
   return {
     direction: lock.direction + 45 * m * j(0),
     lift: clamp(lock.lift + hair.lift + 0.4 * m * j(1), 0, 1),
     // (a stuffed spike holds its shape: messiness curls it half as much as a lock of loose fur)
     curl: clamp(lock.curl + (lock.build === 'stuffed' ? 0.4 : 0.8) * m * j(2), -1, 1),
     twist: clamp(lock.twist + 0.9 * m * j(3), -1, 1),
-    length: Math.max(LOCK_LIMITS.length.min, lock.length * hair.length + step * LENGTH_STEP),
+    length: Math.max(LOCK_LIMITS.length.min, lock.length * hair.length - steps * LENGTH_STEP),
   }
 }
 
@@ -1112,11 +1120,11 @@ export interface LockPresetDef {
 
 export const LOCK_PRESET_DEFS: readonly LockPresetDef[] = [
   { id: 'messy', name: 'Messy', description: 'A shaggy mop of long narrow locks in overlapping rows, an uneven fringe over the brow', messiness: 0.6, pile: 90 },
-  { id: 'spiky', name: 'Spiky', description: 'Stuffed spikes standing out from the crown', messiness: 0.3, pile: 50 },
-  { id: 'bangs', name: 'Bangs', description: 'Two-sided locks falling over the forehead, flat locks behind', messiness: 0.25, pile: 80 },
-  { id: 'mohawk', name: 'Mohawk', description: 'A ridge of stuffed spikes down the middle', messiness: 0.15, pile: 50 },
-  { id: 'swept', name: 'Swept', description: 'Layered flat locks swept to one side', messiness: 0.3, pile: 90 },
-  { id: 'tuft', name: 'Tuft', description: 'A small tuft of locks on top', messiness: 0.4, pile: 70 },
+  { id: 'spiky', name: 'Spiky', description: 'Stuffed spikes standing out from the crown', messiness: 0.4, pile: 50 },
+  { id: 'bangs', name: 'Bangs', description: 'Two-sided locks falling over the forehead, flat locks behind', messiness: 0.4, pile: 80 },
+  { id: 'mohawk', name: 'Mohawk', description: 'A ridge of stuffed spikes down the middle', messiness: 0.3, pile: 50 },
+  { id: 'swept', name: 'Swept', description: 'Layered flat locks swept to one side', messiness: 0.4, pile: 90 },
+  { id: 'tuft', name: 'Tuft', description: 'A small tuft of locks on top', messiness: 0.5, pile: 70 },
 ]
 
 export const lockPresetDef = (id: LockPreset): LockPresetDef => LOCK_PRESET_DEFS.find((p) => p.id === id) ?? LOCK_PRESET_DEFS[0]
@@ -1209,6 +1217,8 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       const L = { w: 36, l: 120 }
       const M = { w: 30, l: 105 }
       const S = { w: 28, l: 90 }
+      // (the temple locks: short, so they end on the temple in front of the ear)
+      const T = { w: 28, l: 75 }
       /** Root positions across a row, with an even or odd count so that the next row's roots fall between them: one lock
        * fewer, or with `more` (the back rows, round the back of the head behind the ears) one more, half a step further
        * out on each side (one fewer left the broad back locks three to a row and half the back bare). */
@@ -1264,19 +1274,21 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // over the brow, ending in points or split tips that turn under a little
       const fringeS = 15
       const fringe = row(fringeS, Math.max(earW, OPEN_FRONT) - S.w / 2, S.w)
-      // its outermost locks fall down the temples in front of the ears, narrowing to points that turn under (rooted at the
-      // hairline in front of the fringe instead, their tops showed, like stitched tabs; with split tips, the groove between
-      // the points read as a slit in the temple from the side)
+      // its outermost locks, short and set in a little, fall forward and down the temples toward the outer eye corners,
+      // narrowing to points that turn under (rooted at the hairline in front of the fringe instead, their tops showed, like
+      // stitched tabs; with split tips, the groove between the points read as a slit in the temple from the side; aimed
+      // straight down the side of the head, they stood out from the temples like small tabs, seen past the ear bases
+      // from behind)
       fringe.forEach((w, i) => {
         const mid = Math.abs(i - (fringe.length - 1) / 2)
         const temple = fringe.length > 3 && (i === 0 || i === fringe.length - 1)
         add(
           layer,
           fringeS,
-          w,
-          temple ? S : mid % 2 < 0.5 ? M : S,
+          temple ? w - side(w) * 10 : w,
+          temple ? T : mid % 2 < 0.5 ? M : S,
           temple
-            ? { build: 'double', direction: side(w) * 100, lift: 0, curl: -0.12, twist: 0, taper: 0.75, tip: 'point' }
+            ? { build: 'double', direction: side(w) * 155, lift: 0, curl: -0.12, twist: 0, taper: 0.75, tip: 'point' }
             : {
                 build: 'double',
                 direction: 180 - w * 0.3 + alt(i, 10, -12),
