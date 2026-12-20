@@ -1665,17 +1665,63 @@ export interface FurCheck {
   millis: number
 }
 
+/** The pattern settings the cut search follows: Pattern › Quality and Split pieces that stretch. */
+export interface CutSettings {
+  autoSplit?: number
+  quality: PatternOptions['quality']
+}
+
 /**
  * Quick check of every fur piece as laid out by the seams: how much it would
  * have to stretch to lie on the head, and whether it is too narrow to sew.
- * Uses draft flattening and no automatic splitting.
+ * Uses draft flattening and no automatic splitting. With `split`, also the cuts
+ * the pattern makes by itself (all at once; see `checkFurStaged` for the check in two steps).
  */
-export function checkFurPieces(design: Design, split?: { autoSplit?: number; quality: PatternOptions['quality'] }): FurCheck {
+export function checkFurPieces(design: Design, split?: CutSettings): FurCheck {
+  const t0 = performance.now()
+  const { check, search } = checkFurStaged(design, split)
+  const cuts: AutoSplitCut[] = []
+  for (const step of search) {
+    const cut = step()
+    if (cut) cuts.push(cut)
+  }
+  return { ...check, cuts, millis: performance.now() - t0 }
+}
+
+/** One piece's cut search: flattens it the way the pattern does; null when the pattern leaves it whole. */
+export type CutStep = () => AutoSplitCut | null
+
+/**
+ * Mesh and flatten a piece for the fur check, at draft quality. Where a piece is very narrow the
+ * coarse outline can cross itself, and whether it does can hang on the last digits of the maths
+ * (the browser's differ from node's), so such a piece is tried again at normal quality before it
+ * counts as failed.
+ */
+export function checkMesh(surface: ParamSurface, poly: Polygon): { pm: PieceMesh; flat: FlattenResult } {
+  let error: unknown = new Error('empty')
+  for (const q of [QUALITY.draft, QUALITY.normal]) {
+    try {
+      const pm = meshPolygon(surface, poly, { boundary: q.boundary, interior: q.interior })
+      if (pm.mesh.triangles.length < 4 || !pm.rings.length) continue
+      return { pm, flat: flattenMesh(pm.mesh, pm.rings[0], q.arap) }
+    } catch (e) {
+      error = e
+    }
+  }
+  throw error
+}
+
+/**
+ * The seam check in two steps: `check` has the stretch and width of every piece (as quick as the
+ * check without cuts; `check.cuts` is empty), and `search` finds the cuts the pattern makes by
+ * itself, one step per piece that may need one (each flattens a piece at the pattern's quality).
+ * `cache` keeps each piece's cuts, so a piece an edit did not change is not flattened again.
+ */
+export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutCache): { check: FurCheck; search: CutStep[] } {
   const t0 = performance.now()
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const hs = headSurface(model)
-  const q = QUALITY.draft
   const pieces: PieceCheck[] = []
   for (const r of regions.fur) {
     let pair = false
@@ -1697,9 +1743,7 @@ export function checkFurPieces(design: Design, split?: { autoSplit?: number; qua
       const key = `${r.id}#${i}`
       const base = { key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), side: r.side, color: r.color, pair }
       try {
-        const pm = meshPolygon(hs, poly, { boundary: q.boundary, interior: q.interior })
-        if (pm.mesh.triangles.length < 4 || !pm.rings.length) throw new Error('empty')
-        const flat = flattenMesh(pm.mesh, pm.rings[0], q.arap)
+        const { pm, flat } = checkMesh(hs, poly)
         const stretch = stretchOf(pm, flat)
         const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
         const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))
@@ -1711,19 +1755,76 @@ export function checkFurPieces(design: Design, split?: { autoSplit?: number; qua
       }
     })
   }
-  return { pieces, cuts: autoSplitCuts(regions, hs, pieces, split), dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
+  const check: FurCheck = { pieces, cuts: [], dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
+  return { check, search: cutSearch(regions, hs, pieces, split, cache && split ? { cache, scope: cutScope(design, split) } : undefined) }
+}
+
+/** What a piece's cuts depend on besides its outline: the head's shape, the quality and the split limit. */
+function cutScope(design: Design, split: CutSettings): string {
+  return JSON.stringify([design.params, design.features, split.quality, split.autoSplit ?? 0])
 }
 
 /**
- * The cuts the pattern makes across fur pieces that are too curved, found the way the pattern finds
- * them (same quality, same limit), for the pieces whose draft stretch comes near the limit.
+ * The cut lines found per piece outline, for one head shape and one setting (a new shape or setting
+ * starts afresh), so that a piece an edit did not change is not flattened again. Keeps the
+ * latest `size` outlines.
  */
-function autoSplitCuts(
+export class CutCache {
+  hits = 0
+  misses = 0
+  private scope = ''
+  private lines = new Map<string, [number, number][][] | null>()
+  private readonly size: number
+  constructor(size = 200) {
+    this.size = size
+  }
+
+  /** The cut lines of `poly` (null: not cut), from the cache or else from `find`. */
+  get(scope: string, poly: Polygon, find: () => [number, number][][] | null): [number, number][][] | null {
+    if (scope !== this.scope) {
+      this.scope = scope
+      this.lines.clear()
+    }
+    const k = JSON.stringify(poly)
+    if (this.lines.has(k)) {
+      this.hits++
+      return this.lines.get(k)!
+    }
+    this.misses++
+    const found = find()
+    this.lines.set(k, found)
+    if (this.lines.size > this.size) this.lines.delete(this.lines.keys().next().value!)
+    return found
+  }
+}
+
+/**
+ * Runs a cut search one piece at a time, waiting for `pause()` before each piece so that other
+ * work can run in between, and gives up (null) as soon as `stale()` says a newer check came in.
+ */
+export async function runCutSearch(search: CutStep[], pause: () => Promise<void>, stale: () => boolean): Promise<AutoSplitCut[] | null> {
+  const out: AutoSplitCut[] = []
+  for (const step of search) {
+    await pause()
+    if (stale()) return null
+    const cut = step()
+    if (cut) out.push(cut)
+  }
+  return stale() ? null : out
+}
+
+/**
+ * The search for the cuts the pattern makes across fur pieces that are too curved, found the way the
+ * pattern finds them (same quality, same limit), for the pieces whose draft stretch comes near the
+ * limit: one step per piece, in the order of the pieces.
+ */
+function cutSearch(
   regions: HeadRegions,
   hs: ParamSurface,
   checked: PieceCheck[],
-  split?: { autoSplit?: number; quality: PatternOptions['quality'] },
-): AutoSplitCut[] {
+  split: CutSettings | undefined,
+  cached?: { cache: CutCache; scope: string },
+): CutStep[] {
   const limit = split?.autoSplit ?? 0
   if (!split || !(limit > 0)) return []
   const q = QUALITY[split.quality]
@@ -1737,25 +1838,34 @@ function autoSplitCuts(
     }
   }
   const draft = new Map(checked.map((c) => [c.key, c]))
-  const out: AutoSplitCut[] = []
+  const steps: CutStep[] = []
   for (const r of regions.fur) {
+    // a piece the draft check could not flatten is looked at too: the pattern's quality may manage it
+    const near = r.geom.flatMap((poly, i) => {
+      const c = draft.get(`${r.id}#${i}`)
+      return c && c.status !== 'failed' && c.stretch <= limit * SPLIT_SCREEN ? [] : [{ poly, i }]
+    })
+    if (!near.length) continue
     // as the pattern pairs them: a mirror-image right piece is cut as the left one, mirrored
     const twin = r.side === 'C' ? undefined : mirrorTwinOf(regions.fur, r)
     if (r.side === 'R' && twin) continue
-    r.geom.forEach((poly, i) => {
+    for (const { poly, i } of near) {
       const key = `${r.id}#${i}`
-      const c = draft.get(key)
-      // a piece the draft check could not flatten is looked at too: the pattern's quality may manage it
-      if (c && c.status !== 'failed' && c.stretch <= limit * SPLIT_SCREEN) return
-      const cuts: AutoCut[] = []
-      flattenWithSplits(flatten, hs, poly, limit, cuts)
-      if (!cuts.length) return
-      const lines = cuts.flatMap((c) => autoCutLines(c))
-      if (twin) lines.push(...lines.map((l) => l.map(([u, v]) => [-u, v] as [number, number])))
-      out.push({ key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), lines })
-    })
+      const name = r.name + (r.geom.length > 1 ? ` (${i + 1})` : '')
+      const find = () => {
+        const cuts: AutoCut[] = []
+        flattenWithSplits(flatten, hs, poly, limit, cuts)
+        return cuts.length ? cuts.flatMap((c) => autoCutLines(c)) : null
+      }
+      steps.push(() => {
+        const found = cached ? cached.cache.get(cached.scope, poly, find) : find()
+        if (!found) return null
+        const lines = twin ? [...found, ...found.map((l) => l.map(([u, v]) => [-u, v] as [number, number]))] : [...found]
+        return { key, name, lines }
+      })
+    }
   }
-  return out
+  return steps
 }
 
 function polylineLength(line: [number, number][]): number {

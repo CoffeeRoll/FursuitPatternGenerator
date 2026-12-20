@@ -644,14 +644,17 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
   // RIM_SLOPE mm per mm: a step from the rim to its feathered neighbours turns the triangles beside the rim, where the
   // inset inner layer leans far from its outer twin (a ceiling as gentle as FEATHER turns some a few edges further in
   // instead, where `keepWall`'s own pushes then stand out from it).
+  // (the ceiling only matters below the deepest feathered need)
   let top = 0
-  for (let i = 0; i < n; i++) if (need[i] - push[i] > top) top = need[i]
+  for (let i = 0; i < n; i++) if (need[i] > push[i] + 1e-9 && need[i] > top) top = need[i]
   if (!(top > 0)) return
   const cap = new Float64Array(n).fill(Infinity)
   const ring: number[] = []
+  const onRim = new Uint8Array(n)
   for (const loop of boundaryLoops(surface))
     for (const v of loop) {
       cap[v] = push[v]
+      onRim[v] = 1
       ring.push(v)
       queued[v] = 1
     }
@@ -666,6 +669,33 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
         if (!queued[b]) {
           queued[b] = 1
           ring.push(b)
+        }
+      }
+    }
+  }
+  // A push of `keepWall`'s own that stands out above that ceiling (a deep one a few edges from an opening, as under a
+  // thick wall, or at Draft detail, where the floor's pushes reach most of a wall) raises the ceiling around it: its
+  // neighbours, but not the rim, may follow it down at RIM_SLOPE mm per mm, so that it is not left standing out from
+  // them as a step that turns the triangles around it over.
+  const lift: number[] = []
+  for (let i = 0; i < n; i++)
+    if (push[i] > cap[i] + 1e-9) {
+      cap[i] = push[i]
+      lift.push(i)
+      queued[i] = 1
+    }
+  for (let h = 0; h < lift.length; h++) {
+    const a = lift[h]
+    queued[a] = 0
+    for (let k = deg[a]; k < deg[a + 1]; k++) {
+      const b = nb[k]
+      if (onRim[b]) continue
+      const v = cap[a] - RIM_SLOPE * Math.hypot(before[3 * a] - before[3 * b], before[3 * a + 1] - before[3 * b + 1], before[3 * a + 2] - before[3 * b + 2])
+      if (v > cap[b] + 1e-9) {
+        cap[b] = v
+        if (!queued[b]) {
+          queued[b] = 1
+          lift.push(b)
         }
       }
     }
@@ -685,6 +715,50 @@ function feather(positions: number[], surface: Solid, dir: ArrayLike<number>, pu
     positions[o + 1] = y
     positions[o + 2] = z
   }
+}
+
+/**
+ * Faults of a shell that `thicken` built from `surface`, for the safety net that compares a smoothed shell with the
+ * unsmoothed one: inner triangles turned over against their outer twins, touching an opening's rim (`beside`) or not
+ * (`away`), and triangles with next to no area (`degenerate`, twice the area under 2e-4 mm²).
+ */
+export function shellFaults(surface: Solid, shell: Solid): { away: number; beside: number; degenerate: number } {
+  const n = surface.positions.length / 3
+  const S = surface.indices
+  const P = shell.positions
+  const I = shell.indices
+  const onRim = new Uint8Array(n)
+  for (const loop of boundaryLoops(surface)) for (const v of loop) onRim[v] = 1
+  const nrm = (a: number, b: number, c: number, o: number): void => {
+    const ux = P[3 * b] - P[3 * a],
+      uy = P[3 * b + 1] - P[3 * a + 1],
+      uz = P[3 * b + 2] - P[3 * a + 2]
+    const vx = P[3 * c] - P[3 * a],
+      vy = P[3 * c + 1] - P[3 * a + 1],
+      vz = P[3 * c + 2] - P[3 * a + 2]
+    tmp[o] = uy * vz - uz * vy
+    tmp[o + 1] = uz * vx - ux * vz
+    tmp[o + 2] = ux * vy - uy * vx
+  }
+  const tmp = new Float64Array(6)
+  let away = 0,
+    beside = 0,
+    degenerate = 0
+  for (let t = 0; t < S.length; t += 3) {
+    const a = S[t],
+      b = S[t + 1],
+      c = S[t + 2]
+    nrm(a, b, c, 0)
+    nrm(a + n, b + n, c + n, 3)
+    if (tmp[0] * tmp[3] + tmp[1] * tmp[4] + tmp[2] * tmp[5] > 0) continue
+    if (onRim[a] || onRim[b] || onRim[c]) beside++
+    else away++
+  }
+  for (let t = 0; t < I.length; t += 3) {
+    nrm(I[t], I[t + 1], I[t + 2], 0)
+    if (Math.hypot(tmp[0], tmp[1], tmp[2]) < 2e-4) degenerate++
+  }
+  return { away, beside, degenerate }
 }
 
 /**

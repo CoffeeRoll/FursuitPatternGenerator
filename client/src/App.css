@@ -500,6 +500,14 @@ select {
   width: 14px;
   height: 14px;
 }
+.part-look {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.part-look .swatch {
+  flex: none;
+}
 .preset-name {
   font-weight: 700;
 }

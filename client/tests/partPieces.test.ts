@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { Design } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { skirtPanels } from '../src/model/neckSkirt'
-import type { PickTarget } from '../src/model/picking'
+import { applyPick, describePick, type PickTarget } from '../src/model/picking'
 import { buildPattern } from '../src/pattern/buildPattern'
-import { partPieces } from '../src/pattern/partPieces'
+import { partLook, partPieces } from '../src/pattern/partPieces'
 import { buildEarParts } from '../src/render/featureGeometry'
 import { loadStyledPresets } from './presetLoader'
 
@@ -68,4 +68,40 @@ describe('pattern pieces named by the part cards', () => {
           expect(covered, `${q} is named by no part card`).toBe(true)
         }
       }, 30_000)
+})
+
+describe('colour and pile on the part cards', () => {
+  it('shows the colour and pile Paint gives each part, and says which parts are drawn see-through', () => {
+    const fox = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
+    const d0: Design = {
+      ...fox,
+      skirt: { ...fox.skirt, enabled: true },
+      hair: { ...fox.hair, enabled: true },
+      cheekFluff: { ...fox.cheekFluff, enabled: true },
+      earFluff: { ...fox.earFluff, enabled: true },
+    }
+    const targets: PickTarget[] = [
+      { kind: 'ear', part: 'outer', side: 'left' },
+      { kind: 'ear', part: 'inner', side: 'left' },
+      { kind: 'ear', part: 'rim', side: 'right' },
+      { kind: 'ear', part: 'tip', side: 'left' },
+      { kind: 'ear', part: 'fluff', side: 'left' },
+      { kind: 'hair' },
+      { kind: 'cheekFluff' },
+      { kind: 'skirt' },
+      { kind: 'throat' },
+    ]
+    for (const t of targets) {
+      const what = JSON.stringify(t)
+      const before = partLook(d0, t)
+      expect(before, what).not.toBeNull()
+      const range = describePick(d0, null, t)!.pile
+      const painted = applyPick(d0, null, t, null, { color: '#123456', pile: 31 })
+      const look = partLook(painted, t)!
+      expect(look.color, what).toBe('#123456')
+      if (range) expect(look.pile, what).toBe(Math.min(range.max, Math.max(range.min, 31)))
+      else expect(look.pile, what).toBeNull()
+      expect(look.seeThrough, what).toBe(t.kind === 'hair' || t.kind === 'cheekFluff')
+    }
+  })
 })

@@ -3,7 +3,7 @@ import { earWrap, innerTipSplits } from '../model/earWrap'
 import { HAIR_STYLES } from '../model/hair'
 import { CHEEK_FLUFF_STYLES } from '../model/cheekFluff'
 import { skirtPanels } from '../model/neckSkirt'
-import type { PickTarget } from '../model/picking'
+import { describePick, type PickTarget } from '../model/picking'
 import { earTipFor, earTipZone } from '../render/featureGeometry'
 
 /** The Seams tab's card for hair locks until they are in the pattern. */
@@ -77,4 +77,20 @@ export function partPieces(design: Design, target: PickTarget): PartPieces | nul
     default:
       return null
   }
+}
+
+/** How a part looks in the fur colours, for its card: the colour and pile Paint gives it. The hair and the
+ *  cheek fluff (and each hair lock) are drawn see-through in the Seams view (so the head's seams under them stay visible), which
+ *  blends their colour with the head's there; the card shows the colour itself. */
+export interface PartLook {
+  color: string
+  /** Pile in mm, or null for a part without a pile setting. */
+  pile: number | null
+  seeThrough: boolean
+}
+
+export function partLook(design: Design, target: PickTarget): PartLook | null {
+  const info = describePick(design, null, target)
+  if (!info) return null
+  return { color: info.color, pile: info.pile?.value ?? null, seeThrough: target.kind === 'hair' || target.kind === 'hairLock' || target.kind === 'cheekFluff' }
 }

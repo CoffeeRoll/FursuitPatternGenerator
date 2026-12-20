@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useStore } from '../state/store'
 import type { Design } from '../model/design'
 import { checkFurSeams } from '../pattern/runPattern'
+import type { AutoSplitCut, FurCheck } from '../pattern/buildPattern'
 
 /**
  * Keeps the fur seam check (stretch and width of every fur piece) up to date
@@ -19,6 +20,40 @@ export function furCheckKey(design: Design, settings: { quality: string; autoSpl
   })
 }
 
+/** The seam check as the store keeps it. */
+interface StoredCheck {
+  result: FurCheck | null
+  key: string | null
+  busy: boolean
+  /** The result's cuts are still to come: they follow its pieces. */
+  cutsPending: boolean
+  /** Whether the Check list showed cuts before this check came in (it keeps doing so while the cuts are pending). */
+  hadCuts: boolean
+}
+
+/**
+ * Whether the Check list explains the dashed cuts: the check found some or, while its cuts are
+ * still coming, the check shown before it did, so the text does not blink off and on after an edit.
+ */
+export function furCheckShowsCuts(stored: StoredCheck): boolean {
+  return stored.cutsPending ? stored.hadCuts : !!stored.result?.cuts.length
+}
+
+/** The stored check once the pieces of a check of the design `key` come in; its cuts come later. */
+export function withFurPieces(stored: StoredCheck, result: FurCheck, key: string): StoredCheck {
+  return { result, key, busy: false, cutsPending: true, hadCuts: furCheckShowsCuts(stored) }
+}
+
+/**
+ * The stored check with the cuts that a check of the design `key` found, which come after its
+ * pieces: null (nothing to change) unless the stored check is of that same design, so a cut is
+ * never shown on a design it was not found for. `cuts` null: the search was dropped for a newer one.
+ */
+export function mergeFurCuts(stored: StoredCheck, key: string, cuts: AutoSplitCut[] | null): StoredCheck | null {
+  if (!cuts || !stored.result || stored.key !== key) return null
+  return { ...stored, result: { ...stored.result, cuts }, cutsPending: false }
+}
+
 export function useFurCheck(enabled: boolean) {
   const design = useStore((s) => s.design)
   const settings = useStore((s) => s.pattern.settings)
@@ -29,14 +64,22 @@ export function useFurCheck(enabled: boolean) {
     let cancelled = false
     const h = window.setTimeout(() => {
       useStore.getState().setFurCheck({ busy: true })
-      checkFurSeams(useStore.getState().design, useStore.getState().pattern.settings)
+      const { pieces, cuts } = checkFurSeams(useStore.getState().design, useStore.getState().pattern.settings)
+      pieces
         .then((result) => {
-          if (!cancelled) useStore.getState().setFurCheck({ result, key, busy: false })
+          if (!cancelled) useStore.getState().setFurCheck(withFurPieces(useStore.getState().furCheck, result, key))
         })
         .catch((e) => {
           console.warn('Seam check failed', e)
           if (!cancelled) useStore.getState().setFurCheck({ busy: false })
         })
+      // the cuts come later: merged if the stored check is still of this design (even after an undo back to it)
+      cuts
+        .then((found) => {
+          const merged = mergeFurCuts(useStore.getState().furCheck, key, found)
+          if (merged) useStore.getState().setFurCheck(merged)
+        })
+        .catch((e) => console.warn('Seam check failed', e))
     }, 500)
     return () => {
       cancelled = true
