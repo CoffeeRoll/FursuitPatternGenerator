@@ -21,6 +21,67 @@ export interface PaintOptions {
   showSeams: boolean
   size?: number
   tint?: PieceTint | null
+  /** The Foam seams layer: each foam piece in a foam shade of its own (the view menu's Foam base keeps its look). */
+  shades?: boolean
+}
+
+/** Foam shades for the Foam seams layer, so that pieces that meet can be told apart. */
+const FOAM_SHADES = ['#efdf91', '#d5b84e', '#e7ce6d', '#f5eab8', '#c8aa44', '#ddc263']
+
+/** Lightness (CIE L*, 0 to 100) of a #rrggbb colour. */
+export function shadeLightness(hex: string): number {
+  const lin = (i: number) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const y = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5)
+  return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y
+}
+
+const FOAM_SHADE_L = FOAM_SHADES.map(shadeLightness)
+
+/** One foam shade per piece: pieces that meet get different shades, as far apart in lightness as the palette
+ *  allows (a patch inside a piece, which meets only that piece, gets one at the other end of the range), and the
+ *  two pieces of a mirrored pair share theirs. Pieces meet where their outlines (holes included) pass through the
+ *  same small cell of the (u, v) map. */
+export function foamPieceShades(list: Region[]): Map<string, string> {
+  const groups = new Map<string, number>()
+  const groupOf = list.map((r) => {
+    const k = r.id.replace(/-[LR](?=-|$)/, '')
+    if (!groups.has(k)) groups.set(k, groups.size)
+    return groups.get(k)!
+  })
+  const cells = new Map<string, Set<number>>()
+  list.forEach((r, i) => {
+    for (const poly of r.geom)
+      for (const ring of poly)
+        for (const [u, v] of ring) {
+          const k = `${Math.round(u * 50)},${Math.round(v * 100)}`
+          let s = cells.get(k)
+          if (!s) cells.set(k, (s = new Set()))
+          s.add(groupOf[i])
+        }
+  })
+  const near = Array.from({ length: groups.size }, () => new Set<number>())
+  for (const s of cells.values()) for (const a of s) for (const b of s) if (a !== b) near[a].add(b)
+  const shade: number[] = []
+  const lightest = FOAM_SHADE_L.indexOf(Math.max(...FOAM_SHADE_L))
+  for (let g = 0; g < groups.size; g++) {
+    const met = [...near[g]].filter((n) => n < g).map((n) => shade[n])
+    if (!met.length) {
+      shade[g] = lightest
+      continue
+    }
+    // the shade not taken by a piece it meets that stands out most from them all
+    let best = -1
+    let bestGap = -Infinity
+    FOAM_SHADE_L.forEach((l, i) => {
+      const gap = Math.min(...met.map((j) => Math.abs(l - FOAM_SHADE_L[j]))) - (met.includes(i) ? 1000 : 0)
+      if (gap > bestGap) [best, bestGap] = [i, gap]
+    })
+    shade[g] = best
+  }
+  return new Map(list.map((r, i) => [r.id, FOAM_SHADES[shade[groupOf[i]]]]))
 }
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -82,12 +143,13 @@ export function paintHeadTexture(
       fillGeom(ctx, r.geom, W, H)
     }
   } else {
+    const shades = opts.shades && opts.mode === 'foam' ? foamPieceShades(list) : null
     for (const r of list) {
-      ctx.fillStyle = r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f'
+      ctx.fillStyle = shades?.get(r.id) ?? (r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f')
       fillGeom(ctx, r.geom, W, H)
     }
   }
-  if (opts.mode === 'fur' && opts.tint) {
+  if (opts.tint) {
     for (const r of list) {
       r.geom.forEach((poly, i) => {
         const c = opts.tint!.get(`${r.id}#${i}`)

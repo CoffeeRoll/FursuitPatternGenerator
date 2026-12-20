@@ -103,6 +103,12 @@
   width: 100%;
   margin: 4px 0;
 }
+/* A card's buttons side by side (wrapping when the panel is narrow). */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .icon-btn {
   border: 0;
   background: transparent;
@@ -1613,6 +1619,15 @@ input[type='color'] {
   pointer-events: none;
   text-align: center;
 }
+/* the Foam seams layer: brown, as its seams */
+.tool-hint.foam {
+  background: rgba(122, 74, 33, 0.92);
+}
+
+/* a printed base's Foam seams sub-tab: nothing to edit, the plain printed shell */
+.tool-hint.shell {
+  background: rgba(70, 76, 88, 0.92);
+}
 
 /* ---- problems along the bottom of the 3D view */
 .status-chips {
@@ -1684,6 +1699,15 @@ input[type='color'] {
 .seam-legend-title {
   font-weight: 600;
 }
+/* The foam layer's key: a brown edge and title, as its seams are drawn. It sits lower because the tool
+   palette has one more button there (Add dart). */
+.seam-legend.foam {
+  top: 292px;
+  border-left: 4px solid #7a4a21;
+}
+.seam-legend.foam .seam-legend-title {
+  color: #7a4a21;
+}
 .seam-legend-row {
   display: flex;
   flex-direction: column;
@@ -1699,5 +1723,14 @@ input[type='color'] {
   width: 14px;
   height: 10px;
   border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+/* The check's red marker on the worst spot of a piece that is too curved. */
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e03131;
   border: 1px solid rgba(0, 0, 0, 0.25);
 }

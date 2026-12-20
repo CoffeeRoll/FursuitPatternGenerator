@@ -4,7 +4,8 @@ import { Line } from '@react-three/drei'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { HeadModel } from '../model/headModel'
-import { evaluateFurSeams, type HeadRegions } from '../model/regions'
+import { evaluateFoamDarts, evaluateLayerSeams, type HeadRegions } from '../model/regions'
+import { dartLines, dartV, onFoamEdge, type EvalDart } from '../model/darts'
 import { pointInPoly } from '../model/paramPath'
 import {
   BOUNDARY_SEAMS,
@@ -16,19 +17,37 @@ import {
   type SeamLayout,
   type UV,
 } from '../model/furSeams'
-import { newSeamId, type Design, type FurSeam, type SeamEnd } from '../model/design'
-import { useStore } from '../state/store'
+import { newSeamId, type FoamDart, type FurSeam, type SeamEnd } from '../model/design'
+import { storedCheck, useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { blocksSeamTools, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
+import {
+  activeSeamLayer,
+  blocksSeamTools,
+  FAINT_SEAM_COLORS,
+  FOAM_SEAM_COLORS,
+  HOT_PREFIX,
+  layerLayout,
+  NOSE_EDGE_PREFIX,
+  otherLayerShown,
+  PART_PREFIX,
+  removeSeamById,
+  SEAM_COLORS,
+  SEWN_PARTS,
+  stretchTintShown,
+} from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
 const LIFT = 1.4
+/** The other layer, drawn faintly, lies under the edited layer's lines. */
+const FAINT_LIFT = 0.9
 const SNAP_PX = 12
 const PICK_PX = 9
+/** How near (px) a click must land to a worst-spot marker to select it. */
+const HOT_PX = 12
 const HANDLE_PX = 12
 
 const COLORS = SEAM_COLORS
@@ -41,6 +60,22 @@ interface ScreenLine {
   flip: boolean
   uv: UV[]
   xy: (Vector2 | null)[]
+}
+
+/** A seam end on the other side of the head: the same end, seen from the mirror. */
+function flipped(x: SeamEnd | null): SeamEnd | null {
+  if (!x) return null
+  const y = { ...x }
+  if (y.flip) delete y.flip
+  else y.flip = true
+  return y
+}
+
+/** A handle of a foam dart being dragged. */
+interface DartDrag {
+  dart: EvalDart
+  handle: SeamHandle
+  copy: boolean
 }
 
 interface Drag {
@@ -79,13 +114,13 @@ function splitAtOpenings(line: UV[], regions: HeadRegions | null): UV[][] {
 }
 
 /** Does drawn seam `id` (transitively) end on seam `target`? */
-function dependsOn(design: Design, id: string, target: string, seen = new Set<string>()): boolean {
+function dependsOn(seams: FurSeam[], id: string, target: string, seen = new Set<string>()): boolean {
   if (id === target) return true
   if (seen.has(id)) return false
   seen.add(id)
-  const s = design.furLayout.seams.find((x) => x.id === id)
+  const s = seams.find((x) => x.id === id)
   if (!s) return false
-  return [s.start?.seam, s.end?.seam].some((t) => !!t && dependsOn(design, t, target, seen))
+  return [s.start?.seam, s.end?.seam].some((t) => !!t && dependsOn(seams, t, target, seen))
 }
 
 /**
@@ -95,14 +130,51 @@ function dependsOn(design: Design, id: string, target: string, seen = new Set<st
 export function SeamEditor({ model, regions, check }: { model: HeadModel; regions: HeadRegions | null; check: FurCheck | null }) {
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
-  const layout = useMemo<SeamLayout>(() => evaluateFurSeams(model, design), [model, design])
-  const dangling = useMemo(() => new Set(regions?.danglingSeams ?? []), [regions])
+  // The layer edited: the fur's seams, or the foam base's in Seams › Foam seams (drawn in browns).
+  const layer = useStore(activeSeamLayer)
+  const foam = layer === 'foam'
+  const LC = foam ? FOAM_SEAM_COLORS : SEAM_COLORS
+  const layout = useMemo<SeamLayout>(() => evaluateLayerSeams(model, design, layer), [model, design, layer])
+  const dangling = useMemo(() => new Set((foam ? regions?.foamDangling : regions?.danglingSeams) ?? []), [regions, foam])
   const { gl, camera, scene } = useThree()
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
 
   const [draft, setDraft] = useState<Draft | null>(null)
+  // The foam's darts (none on the fur), and a dart being added: its start on an edge, waiting for the tip.
+  const darts = useMemo<EvalDart[]>(() => (foam ? evaluateFoamDarts(model, design, layout) : []), [foam, model, design, layout])
+  const [dartDraft, setDartDraft] = useState<{ uv: UV; start: SeamEnd | null } | null>(null)
+  // Each dart as a V from its edge to its tip (both sides when mirrored); a dart that is not cut is dashed red.
+  const dart3D = useMemo(() => {
+    const bad = new Set((regions?.dartCuts ?? []).filter((c) => c.problem).map((c) => `${c.id}${c.mirrored ? 'm' : ''}`))
+    const out: { id: string; key: string; sides: { uv: UV[]; pts: Vec3[]; nrm: Vec3[] }[]; bad: boolean }[] = []
+    for (const d of darts)
+      dartLines(d).forEach((line, k) => {
+        if (line.length < 2) return
+        const sides = dartV(model, line).map((uv) => ({
+          uv,
+          pts: uv.map((p) => surfacePoint(model, p, LIFT + 0.2)),
+          nrm: uv.map((p) => model.normal(model.zOfV(p[1]), p[0])),
+        }))
+        out.push({ id: d.id, key: `${d.id}${k}`, sides, bad: bad.has(`${d.id}${k ? 'm' : ''}`) })
+      })
+    return out
+  }, [darts, model, regions])
   const [hover, setHover] = useState<{ uv: UV; snap: boolean } | null>(null)
   const [hoverSeam, setHoverSeam] = useState<string | null>(null)
+
+  // The other layer, when shown faintly: its seams in use (and the foam's darts as a V), thin and pale, a little
+  // below the edited layer's lines so those stay on top where the two share a seam. Never picked, no handles.
+  const other = useStore(otherLayerShown)
+  const faint3D = useMemo(() => {
+    if (!other) return []
+    const lay = evaluateLayerSeams(model, design, other)
+    const out: Vec3[][] = []
+    const add = (uv: UV[]) => out.push(uv.map((p) => surfacePoint(model, p, FAINT_LIFT)))
+    for (const s of lay.seams) if (!s.hidden) for (const line of seamLines(s)) splitAtOpenings(line, regions).forEach(add)
+    if (other === 'foam')
+      for (const d of evaluateFoamDarts(model, design, lay)) for (const line of dartLines(d)) if (line.length >= 2) dartV(model, line).forEach(add)
+    return out
+  }, [other, model, design, regions])
 
   // 3D polylines for every seam (both sides)
   const lines3D = useMemo(() => {
@@ -132,7 +204,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
   // They can be selected (for their card) but not moved.
   const colour3D = useMemo(() => {
     const out: { seam: ColourSeam; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
-    if (!regions) return out
+    // Colour seams are the fur's: the foam layer has none.
+    if (!regions || foam) return out
     for (const seam of colourSeamsOf(regions)) {
       const pts: Vec3[] = []
       const edge: Vec3[] = []
@@ -148,13 +221,13 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       out.push({ seam, pts, edge, nrm })
     }
     return out
-  }, [regions, model])
+  }, [regions, model, foam])
 
   // The cuts the pattern makes by itself across pieces that are too curved (from a check of the
   // design as it is now): dashed, selectable for their card, never moved.
   const settings = useStore((s) => s.pattern.settings)
-  const checkKey = useStore((s) => s.furCheck.key)
-  const liveKey = useMemo(() => furCheckKey(design, settings), [design, settings])
+  const checkKey = useStore((s) => storedCheck(s, layer).key)
+  const liveKey = useMemo(() => furCheckKey(design, settings, layer), [design, settings, layer])
   const cuts = check && checkKey === liveKey ? check.cuts : null
   const cut3D = useMemo(() => {
     const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
@@ -178,6 +251,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
 
   // The edge of the fur round the nose: drawn like a colour seam, selectable for its card, never moved.
   const nose3D = useMemo(() => {
+    if (foam) return []
     const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
     if (!regions) return out
     noseEdges(regions).forEach((line, i) => {
@@ -195,15 +269,33 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       out.push({ id: `${NOSE_EDGE_PREFIX}${i}`, uv: line, pts, edge, nrm })
     })
     return out
-  }, [regions, model])
+  }, [regions, model, foam])
+
+  // The worst spot of each piece that is too curved: a red marker shown with the stretch tint, selectable
+  // for its card (`hot:<piece key>`; both markers of a mirrored pair select the same card).
+  const tintShown = useStore(stretchTintShown)
+  const hotspots = useMemo(() => {
+    if (!check || !tintShown || check.layer !== layer) return []
+    const out: { id: string; pos: Vec3; nrm: Vec3 }[] = []
+    const add = (key: string, uv: UV) =>
+      out.push({ id: `${HOT_PREFIX}${key}`, pos: surfacePoint(model, uv, 3), nrm: model.normal(model.zOfV(uv[1]), uv[0]) })
+    for (const p of check.pieces) {
+      if (p.status !== 'stretch') continue
+      add(p.key, p.hotspot)
+      if (p.pair) add(p.key, mirrorUV(p.hotspot))
+    }
+    return out
+  }, [check, tintShown, model, layer])
 
   // latest values for the DOM handlers
   const activeDraft = editor.tool === 'draw' ? draft : null
-  const live = useRef({ layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls })
+  const activeDart = editor.tool === 'dart' ? dartDraft : null
+  const live = useRef({ layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls, darts, dart3D, dartDraft: activeDart, hot3D: hotspots })
   useLayoutEffect(() => {
-    live.current = { layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls }
+    live.current = { layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls, darts, dart3D, dartDraft: activeDart, hot3D: hotspots }
   })
   const drag = useRef<Drag | null>(null)
+  const dartDrag = useRef<DartDrag | null>(null)
 
   useEffect(() => {
     const el = gl.domElement
@@ -328,9 +420,10 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     }
 
     const handlesOnScreen = (rect: DOMRect) => {
-      const { layout: lay, editor: ed, model: m } = live.current
-      const sel = ed.selected ? lay.byId.get(ed.selected) : null
-      if (!sel || sel.hidden) return []
+      const { layout: lay, editor: ed, model: m, darts: D } = live.current
+      const seam = ed.selected ? lay.byId.get(ed.selected) : null
+      const sel = D.find((d) => d.id === ed.selected) ?? (seam && !seam.hidden ? seam : null)
+      if (!sel) return []
       const out: { handle: SeamHandle; copy: boolean; xy: Vector2 }[] = []
       for (const h of sel.handles) {
         for (const copy of sel.mirror ? [false, true] : [false]) {
@@ -377,6 +470,106 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       return part && SEWN_PARTS.has(part.kind) ? `${PART_PREFIX}${JSON.stringify(part)}` : null
     }
 
+    /** The dart under the pointer (either side of its V), if any. */
+    const pickDart = (e: PointerEvent | MouseEvent): string | null => {
+      const rect = el.getBoundingClientRect()
+      const lines: ScreenLine[] = live.current.dart3D.flatMap((l) =>
+        l.sides.map((sd) => ({ seam: l.id, flip: false, uv: sd.uv, xy: sd.pts.map((p, i) => project(p, sd.nrm[i], rect)) })),
+      )
+      return nearestLine(cursor(e, rect), lines, PICK_PX)?.line.seam ?? null
+    }
+
+    /** The worst-spot marker of a too-curved piece under the pointer (`hot:<piece key>`), if any. */
+    const pickHot = (e: PointerEvent | MouseEvent): string | null => {
+      const rect = el.getBoundingClientRect()
+      const c = cursor(e, rect)
+      let best: string | null = null
+      let bestD = HOT_PX
+      for (const h of live.current.hot3D) {
+        const d = project(h.pos, h.nrm, rect)?.distanceTo(c) ?? Infinity
+        if (d < bestD) [best, bestD] = [h.id, d]
+      }
+      return best
+    }
+
+    /**
+     * A point on an edge of a foam piece near the pointer, where a dart can start: on a foam seam (the dart then
+     * follows it) or on an eye or neck opening (loose). Null when no edge is near.
+     */
+    const edgePoint = (e: PointerEvent | MouseEvent): { uv: UV; end: SeamEnd | null } | null => {
+      const { regions: rg, model: m } = live.current
+      const P = hitHead(e)
+      const rect = el.getBoundingClientRect()
+      const c = cursor(e, rect)
+      const near = nearestLine(c, screenLines(rect, () => true), SNAP_PX)
+      const rings: UV[][] = rg ? [rg.eyes.L, rg.eyes.R, ...rg.neck.flat()] : []
+      const openings: ScreenLine[] = rings.map((r) => {
+        const uv = [...r, r[0]]
+        return { seam: '@opening', flip: false, uv, xy: uv.map((p) => project(surfacePoint(m, p), m.normal(m.zOfV(p[1]), p[0]), rect)) }
+      })
+      const nearOpen = nearestLine(c, openings, SNAP_PX)
+      if (near && (!nearOpen || near.d <= nearOpen.d)) {
+        const a = attachTo(near.line, near.uv, (P ?? near.uv)[0] < 0)
+        // A seam line is an edge only where it bounds a foam piece: the centre line runs through the Head top strip.
+        if (!rg || onFoamEdge(m, rg.foam, a.uv)) return { uv: a.uv, end: a.end }
+      }
+      return nearOpen ? { uv: nearOpen.uv, end: null } : null
+    }
+
+    // ---- dragging a dart's handle: the start slides along the edges, the tip and the middle go anywhere
+    const applyDartDrag = (e: PointerEvent) => {
+      const d = dartDrag.current
+      if (!d) return
+      const st = useStore.getState()
+      const { dart, handle, copy } = d
+      if (handle.role === 'start') {
+        const p = edgePoint(e)
+        if (!p) return
+        const uv: UV = copy ? mirrorUV(p.uv) : p.uv
+        const start = copy ? flipped(p.end) : p.end
+        st.updateDart(dart.id, (t) => {
+          const points = t.points.slice()
+          points[0] = uv
+          return { ...t, points, start }
+        })
+        return
+      }
+      const P0 = hitHead(e)
+      if (!P0) return
+      const P: UV = copy ? mirrorUV(P0) : P0
+      st.updateDart(dart.id, (t) => {
+        const points = t.points.slice()
+        points[handle.index] = P
+        return { ...t, points }
+      })
+    }
+
+    // ---- adding a dart: a click on an edge, then a click where the tip goes
+    const clickDart = (e: PointerEvent) => {
+      const cur = live.current.dartDraft
+      const st = useStore.getState()
+      if (!cur) {
+        const p = edgePoint(e)
+        if (p) setDartDraft({ uv: p.uv, start: p.end })
+        else st.showToast('A dart starts on a foam seam or an opening: click on one first, then where the tip goes.')
+        return
+      }
+      const tip = hitHead(e)
+      if (!tip) return
+      const { editor: ed } = live.current
+      let points: [number, number][] = [cur.uv, tip]
+      let start = cur.start
+      // mirrored darts are stored for the left side
+      if (ed.mirror && cur.uv[0] < 0) {
+        points = points.map(mirrorUV)
+        start = flipped(start)
+      }
+      const dart: FoamDart = { id: newSeamId('dart'), points, mirror: ed.mirror, start }
+      st.addDart(dart)
+      st.setSeamEditor({ selected: dart.id })
+      setDartDraft(null)
+    }
+
     // ---- dragging a handle
     const applyDrag = (e: PointerEvent) => {
       const d = drag.current
@@ -421,7 +614,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       let end: SeamEnd | null = null
       if (isEnd) {
         const rect = el.getBoundingClientRect()
-        const lines = screenLines(rect, (id) => id !== seam.id && !dependsOn(des, id, seam.id))
+        const seams = layerLayout(des, activeSeamLayer(useStore.getState())).seams
+        const lines = screenLines(rect, (id) => id !== seam.id && !dependsOn(seams, id, seam.id))
         const near = nearestLine(cursor(e, rect), lines, SNAP_PX)
         if (near) {
           const a = attachTo(near.line, near.uv, near.uv[0] < 0)
@@ -549,13 +743,22 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       if (e.button !== 0) return
       down = { x: e.clientX, y: e.clientY, id: e.pointerId }
       const { editor: ed, layout: lay } = live.current
-      if (ed.tool === 'select') {
+      // Add dart keeps the new dart selected with its handles, so they drag there too (between darts)
+      const dartHandles = ed.tool === 'dart' && !live.current.dartDraft
+      if (ed.tool === 'select' || dartHandles) {
         const h = pickHandle(e)
         if (h) {
-          const seam = lay.byId.get(ed.selected!)!
-          if (seam.kind === 'fixed') return
-          useStore.getState().checkpoint()
-          drag.current = { seam, handle: h.handle, copy: h.copy }
+          const dart = live.current.darts.find((d) => d.id === ed.selected)
+          if (!dart && dartHandles) return
+          if (dart) {
+            useStore.getState().checkpoint()
+            dartDrag.current = { dart, handle: h.handle, copy: h.copy }
+          } else {
+            const seam = lay.byId.get(ed.selected!)!
+            if (seam.kind === 'fixed') return
+            useStore.getState().checkpoint()
+            drag.current = { seam, handle: h.handle, copy: h.copy }
+          }
           const c = live.current.controls
           if (c) c.enabled = false
           host.setPointerCapture?.(e.pointerId)
@@ -564,8 +767,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       }
     }
     const onMove = (e: PointerEvent) => {
-      if (drag.current) {
-        applyDrag(e)
+      if (drag.current || dartDrag.current) {
+        if (drag.current) applyDrag(e)
+        else applyDartDrag(e)
         return
       }
       if (e.buttons) return
@@ -576,6 +780,17 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
         el.style.cursor = 'crosshair'
       } else if (ed.tool === 'fill') {
         el.style.cursor = 'cell'
+      } else if (ed.tool === 'dart') {
+        // the start snaps to an edge; the tip goes anywhere on the head
+        if (!live.current.dartDraft && live.current.darts.some((d) => d.id === ed.selected) && pickHandle(e)) {
+          setHover(null)
+          el.style.cursor = 'grab'
+          return
+        }
+        const P = live.current.dartDraft ? hitHead(e) : null
+        const p = live.current.dartDraft ? (P ? { uv: P, end: null } : null) : edgePoint(e)
+        setHover(p ? { uv: p.uv, snap: !live.current.dartDraft } : null)
+        el.style.cursor = 'crosshair'
       } else {
         const h = pickHandle(e)
         const s = h ? null : pickSeam(e)
@@ -584,8 +799,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       }
     }
     const onUp = (e: PointerEvent) => {
-      if (drag.current) {
+      if (drag.current || dartDrag.current) {
         drag.current = null
+        dartDrag.current = null
         const c = live.current.controls
         if (c) c.enabled = true
         host.releasePointerCapture?.(e.pointerId)
@@ -599,13 +815,14 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       const { editor: ed } = live.current
       if (ed.tool === 'draw') clickDraw(e)
       else if (ed.tool === 'fill') clickFill(e)
-      else useStore.getState().setSeamEditor({ selected: pickSeam(e) ?? pickPart(e) })
+      else if (ed.tool === 'dart') clickDart(e)
+      else useStore.getState().setSeamEditor({ selected: pickHot(e) ?? pickDart(e) ?? pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : pickPart(e)) })
     }
     const onDouble = (e: MouseEvent) => {
       const { editor: ed, layout: lay, design: des } = live.current
       if (ed.tool !== 'select' || !ed.selected) return
       const seam = lay.byId.get(ed.selected)
-      const custom = des.furLayout.seams.find((s) => s.id === ed.selected)
+      const custom = layerLayout(des, activeSeamLayer(useStore.getState())).seams.find((s) => s.id === ed.selected)
       if (!seam || !custom) return
       const h = pickHandle(e)
       const st = useStore.getState()
@@ -654,10 +871,15 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
         }
         return
       }
+      if (ed.tool === 'dart' && live.current.dartDraft && e.key === 'Escape') {
+        setDartDraft(null)
+        return
+      }
       if (e.key === 'Escape') useStore.getState().setSeamEditor({ selected: null })
       if ((e.key === 'Delete' || e.key === 'Backspace') && ed.selected) {
         e.preventDefault()
-        removeSeamById(ed.selected, lay)
+        if (live.current.darts.some((d) => d.id === ed.selected)) useStore.getState().removeDart(ed.selected)
+        else removeSeamById(ed.selected, lay, live.current.darts)
       }
     }
     host.addEventListener('pointerdown', onDown, { capture: true })
@@ -679,7 +901,14 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
 
   const selected = editor.selected ? layout.byId.get(editor.selected) : null
   const draft_ = activeDraft
-  const hover_ = editor.tool === 'draw' ? hover : null
+  const hover_ = editor.tool === 'draw' || editor.tool === 'dart' ? hover : null
+  // whose handles show: the selected dart's, or the selected seam's while it is in use
+  const selDart = darts.find((d) => d.id === editor.selected) ?? null
+  const handleOwner = selDart ?? (selected && !selected.hidden ? selected : null)
+  const dartDraftLine = useMemo(() => {
+    if (!activeDart || !hover_) return null
+    return splineThrough([activeDart.uv, hover_.uv], false).map((p) => surfacePoint(model, p, LIFT + 0.3))
+  }, [activeDart, hover_, model])
   const draftLine = useMemo(() => {
     if (!draft_) return null
     const pts = hover_ ? [...draft_.pts, hover_.uv] : draft_.pts
@@ -687,20 +916,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return splineThrough(pts, false).map((p) => surfacePoint(model, p, LIFT + 0.3))
   }, [draft_, hover_, model])
 
-  const tintShown = useStore(stretchTintShown)
-  const hotspots = useMemo(() => {
-    if (!check || !tintShown) return []
-    const out: Vec3[] = []
-    for (const p of check.pieces) {
-      if (p.status !== 'stretch') continue
-      out.push(surfacePoint(model, p.hotspot, 3))
-      if (p.pair) out.push(surfacePoint(model, mirrorUV(p.hotspot), 3))
-    }
-    return out
-  }, [check, tintShown, model])
-
   return (
     <group>
+      {other && faint3D.map((pts, i) => <Line key={`faint${i}`} points={pts} color={FAINT_SEAM_COLORS[other]} lineWidth={1.4} />)}
       {colour3D.map((l) => {
         const isSel = l.seam.id === editor.selected
         const width = isSel ? 4 : hoverSeam === l.seam.id ? 3.4 : 2.2
@@ -744,17 +962,23 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
             : dangling.has(s.id)
               ? COLORS.dangling
               : s.kind === 'custom'
-                ? COLORS.custom
+                ? LC.custom
                 : s.kind === 'fixed'
                   ? COLORS.fixed
-                  : COLORS.builtin
+                  : LC.builtin
         const width = isSel ? 4 : hoverSeam === s.id ? 3.5 : s.hidden ? 1.5 : 2.4
         return <Line key={`${s.id}-${i}`} points={l.pts} color={color} lineWidth={width} dashed={s.hidden} dashSize={4} gapSize={3} />
       })}
-      {selected &&
-        !selected.hidden &&
-        selected.handles.flatMap((h, i) =>
-          (selected.mirror ? [false, true] : [false]).map((copy) => {
+      {dart3D.map((l) => {
+        const isSel = l.id === editor.selected
+        const color = isSel ? COLORS.selected : l.bad ? COLORS.dangling : LC.builtin
+        return l.sides.map((sd, k) => (
+          <Line key={`${l.key}-${k}`} points={sd.pts} color={color} lineWidth={isSel ? 3.5 : 2.6} dashed={l.bad} dashSize={4} gapSize={3} />
+        ))
+      })}
+      {handleOwner &&
+        handleOwner.handles.flatMap((h, i) =>
+          (handleOwner.mirror ? [false, true] : [false]).map((copy) => {
             const uv = copy ? mirrorUV(h.uv) : h.uv
             const p = surfacePoint(model, uv, 2)
             const color = h.attached ? '#ffffff' : h.role === 'mid' ? COLORS.selected : '#ffd8a8'
@@ -766,26 +990,37 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
             )
           }),
         )}
-      {draftLine && <Line points={draftLine} color={COLORS.draft} lineWidth={3} dashed dashSize={5} gapSize={3} />}
+      {draftLine && <Line points={draftLine} color={LC.draft} lineWidth={3} dashed dashSize={5} gapSize={3} />}
+      {dartDraftLine && <Line points={dartDraftLine} color={LC.builtin} lineWidth={3} dashed dashSize={5} gapSize={3} />}
+      {activeDart && (
+        <mesh position={surfacePoint(model, activeDart.uv, 2)}>
+          <sphereGeometry args={[4.2, 14, 10]} />
+          <meshStandardMaterial color={activeDart.start ? '#ffffff' : LC.builtin} />
+        </mesh>
+      )}
       {draft_ &&
         draft_.pts.map((p, i) => (
           <mesh key={`d${i}`} position={surfacePoint(model, p, 2)}>
             <sphereGeometry args={[i === 0 ? 4.2 : 3.2, 14, 10]} />
-            <meshStandardMaterial color={i === 0 && draft_.start ? '#ffffff' : COLORS.draft} />
+            <meshStandardMaterial color={i === 0 && draft_.start ? '#ffffff' : LC.draft} />
           </mesh>
         ))}
       {hover_ && (
         <mesh position={surfacePoint(model, hover_.uv, 2)}>
           <sphereGeometry args={[hover_.snap ? 4.6 : 2.6, 14, 10]} />
-          <meshStandardMaterial color={hover_.snap ? '#ffffff' : COLORS.draft} transparent opacity={0.85} />
+          <meshStandardMaterial color={hover_.snap ? '#ffffff' : LC.draft} transparent opacity={0.85} />
         </mesh>
       )}
-      {hotspots.map((p, i) => (
-        <mesh key={`x${i}`} position={p}>
-          <sphereGeometry args={[5, 16, 12]} />
-          <meshStandardMaterial color="#e03131" emissive="#e03131" emissiveIntensity={0.5} />
-        </mesh>
-      ))}
+      {hotspots.map((p, i) => {
+        const sel = p.id === editor.selected
+        const c = sel ? LC.selected : '#e03131'
+        return (
+          <mesh key={`x${i}`} position={p.pos}>
+            <sphereGeometry args={[sel ? 6 : 5, 16, 12]} />
+            <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.5} />
+          </mesh>
+        )
+      })}
     </group>
   )
 }

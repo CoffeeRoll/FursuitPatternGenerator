@@ -177,6 +177,7 @@ const CATEGORIES: CategoryDef[] = [
     icon: 'seams',
     tabs: [
       { id: 'layout', label: 'Fur seams', render: (c) => <SeamsPanel model={c.model} regions={c.regions} part="layout" /> },
+      { id: 'foam', label: 'Foam seams', render: (c) => <SeamsPanel model={c.model} regions={c.regions} part="foam" /> },
       { id: 'check', label: 'Check', render: (c) => <SeamsPanel model={c.model} regions={c.regions} part="check" /> },
     ],
   },

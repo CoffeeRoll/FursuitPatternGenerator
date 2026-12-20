@@ -6,7 +6,8 @@ import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
-import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side } from '../model/regions'
+import { buildRegions, mirrorPoly, onLowerJaw, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side, type SeamLayer } from '../model/regions'
+import type { SeamLayout } from '../model/furSeams'
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
@@ -15,6 +16,7 @@ import { HairModel, locksOf, puffOf, type HairPuff } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
 import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
+import { dartSideAt } from '../model/darts'
 import { colorName } from './colorNames'
 import { RHO_HOLE, RHO_PLATE, SOCKET_SEGMENTS, eyeFrameToWorld, eyeOutlineXY } from '../model/followMe'
 import { HEAD_FUR_FLOW, pileText, regionPile } from '../model/fur'
@@ -102,6 +104,10 @@ export interface PatternResult {
   dimensions: { width: number; height: number; length: number }
   /** Foam thickness (mm) the foam pieces were made for, when there are any. */
   foamThickness?: number
+  /** Moving jaw: the ids of the foam pieces on the lower jaw (by area), which is built as a part of its own. */
+  jawFoam?: string[]
+  /** The foam pieces with darts (only when there are any): each dart is glued closed before the pieces are joined. */
+  darts?: PieceDarts[]
   millis: number
   /**
    * Nap direction of the sewn fur on the head, for the 3D preview (only with
@@ -109,6 +115,15 @@ export interface PatternResult {
    * parameter space, then the unit 3D direction the piece's arrow points to.
    */
   flow?: Float32Array
+}
+
+/** The darts of one foam piece in the pattern. */
+export interface PieceDarts {
+  pieceId: string
+  piece: string
+  quantity: number
+  /** Each dart, as labelled on the piece ("Dart 1"), with its length and how wide it opens at the edge (mm). */
+  darts: { name: string; length: number; opening: number }[]
 }
 
 export interface PatternOptions {
@@ -141,6 +156,8 @@ interface Work {
   flat: FlattenResult
   ringPos: Vec3[][]
   furDir: ((p: Vec3) => Vec3) | null
+  /** Foam pieces with darts: which side of which dart a point of the outline lies on ('Dart 1|a|40'), or null. */
+  dart?: (u: number, v: number) => string | null
   opening: (u: number, v: number) => string
   side: Side
   panelId?: string
@@ -166,6 +183,32 @@ interface Ghost {
 
 /** Prefix for the pseudo-neighbour of an edge that is cut open (e.g. the lip line). */
 const CUT = '\u0000cut:'
+/** Pseudo-neighbour of an edge along a side of a dart ('Dart 1|a|40': name, side, length). */
+const DART = '\u0000dart:'
+/** Half the width of one character of a 6 pt edge label, and half its height, in mm (the PDF's Helvetica, the SVG's 2.2 mm text). */
+export const DART_LABEL_HALF_CHAR = 0.55
+export const DART_LABEL_HALF_HEIGHT = 1.2
+
+/** Whether the segment a-b enters the box x0..x1, y0..y1 (Liang-Barsky clipping). */
+function segmentInBox(a: readonly [number, number], b: readonly [number, number], x0: number, y0: number, x1: number, y1: number): boolean {
+  let t0 = 0
+  let t1 = 1
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  for (const [p, q] of [
+    [-dx, a[0] - x0],
+    [dx, x1 - a[0]],
+    [-dy, a[1] - y0],
+    [dy, y1 - a[1]],
+  ]) {
+    if (p === 0) {
+      if (q < 0) return false
+    } else if (p < 0) t0 = Math.max(t0, q / p)
+    else t1 = Math.min(t1, q / p)
+    if (t0 > t1) return false
+  }
+  return true
+}
 
 /** Shared seam runs shorter than this (mm) get no letter or notches. */
 const MIN_LETTERED_SEAM = 15
@@ -231,6 +274,21 @@ const BEVEL_STEP = 5
  * at half of it.
  */
 function measureBevel(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): SeamBevel | undefined {
+  const { creases, inside } = bevelCreases(model, thickness, samples)
+  if (!creases.length) return undefined
+  creases.sort((a, b) => a - b)
+  const at = (q: number) => creases[Math.min(creases.length - 1, Math.floor(q * creases.length))]
+  const max = toBevel(at(0.8))
+  // A seam is beveled when most of it turns a real corner (10° or more), or a good part of it a sharp one.
+  if (toBevel(at(0.5)) < BEVEL_STEP && max < 2 * BEVEL_STEP) return undefined
+  return { min: toBevel(at(0.2)), max, inside: inside * 2 > samples.length }
+}
+
+/** A crease (radians) as the bevel of each edge: half of it, in degrees, rounded to BEVEL_STEP. */
+const toBevel = (crease: number) => Math.round((crease * 90) / Math.PI / BEVEL_STEP) * BEVEL_STEP
+
+/** The corner the seam has to make at each sample (radians), and how many samples make an inside corner. */
+function bevelCreases(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): { creases: number[]; inside: number } {
   const D = Math.max(8, 1.5 * thickness)
   const angle = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))))
   const walk = (start: { z: number; theta: number }, dir: Vec3, dist: number) => {
@@ -263,14 +321,45 @@ function measureBevel(model: HeadModel, thickness: number, samples: { u: number;
     // Normals that turn toward each other across the seam make an inside corner.
     if (dot(sub(p1.n, m1.n), across) < 0) inside++
   }
-  if (!creases.length) return undefined
-  creases.sort((a, b) => a - b)
-  const at = (q: number) => creases[Math.min(creases.length - 1, Math.floor(q * creases.length))]
-  const toBevel = (crease: number) => Math.round((crease * 90) / Math.PI / BEVEL_STEP) * BEVEL_STEP // half, in degrees
-  const max = toBevel(at(0.8))
-  // A seam is beveled when most of it turns a real corner (10° or more), or a good part of it a sharp one.
-  if (toBevel(at(0.5)) < BEVEL_STEP && max < 2 * BEVEL_STEP) return undefined
-  return { min: toBevel(at(0.2)), max, inside: inside * 2 > samples.length }
+  return { creases, inside }
+}
+
+/**
+ * Foam seams whose edges must be cut at a very steep bevel (the foam check): each glued seam of the
+ * foam layout (not the moving jaw's cut, which is not glued), sampled about every 15 mm as the
+ * pattern samples its seams, with the bevel the pattern would print ("bevel up to N°").
+ */
+export function steepBevels(model: HeadModel, thickness: number, layout: SeamLayout, limit = FOAM_STEEP_BEVEL): SteepBevel[] {
+  const out: SteepBevel[] = []
+  for (const seam of layout.seams) {
+    if (seam.hidden || seam.kind === 'fixed' || seam.pts.length < 2) continue
+    const pts = seam.closed ? [...seam.pts, seam.pts[0]] : seam.pts
+    const pos = pts.map(([u, v]) => model.point(model.zOfV(v), u))
+    const seg = pos.slice(1).map((p, i) => Math.hypot(p[0] - pos[i][0], p[1] - pos[i][1], p[2] - pos[i][2]))
+    const L = seg.reduce((a, b) => a + b, 0)
+    if (L < 10) continue
+    const count = Math.max(3, Math.round(L / 15))
+    const samples: { u: number; v: number; along: Vec3 }[] = []
+    let acc = 0
+    let next = 0
+    seg.forEach((l, i) => {
+      while (next < count && acc + l >= (L * (next + 0.5)) / count) {
+        const f = l > 0 ? ((L * (next + 0.5)) / count - acc) / l : 0
+        const [u0, v0] = pts[i]
+        const [u1, v1] = pts[i + 1]
+        samples.push({ u: u0 + (u1 - u0) * f, v: v0 + (v1 - v0) * f, along: normalize(sub(pos[i + 1], pos[i]), [0, 0, 1]) })
+        next++
+      }
+      acc += l
+    })
+    const bevel = measureBevel(model, thickness, samples)
+    if (!bevel || bevel.max < limit) continue
+    const { creases } = bevelCreases(model, thickness, samples)
+    const worst = creases.indexOf(Math.max(...creases))
+    const at = samples[Math.max(0, worst)]
+    out.push({ id: seam.id, name: seam.name, max: bevel.max, at: [at.u, at.v], pair: seam.mirror })
+  }
+  return out
 }
 
 function tangentProject(d: Vec3, n: Vec3): Vec3 {
@@ -655,6 +744,10 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const mirrorTwin = mirrorTwinOf
 
   const foamT = design.params.foamThickness
+  const dartTest = (regionId: string) => {
+    const cuts = regions.dartCuts.filter((c) => c.regionId === regionId)
+    return cuts.length ? (u: number, v: number) => dartSideAt(cuts, u, v) : undefined
+  }
   const addHeadRegions = (list: Region[], group: PieceGroup) => {
     const surface = group === 'foam' ? foamMidSurface(model, foamT) : hs
     list.forEach((r, ri) => {
@@ -690,7 +783,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             opening: headOpening,
             side: r.side,
             panelId: r.panelId,
-            lowerJaw: group === 'fur' ? !!r.lowerJaw : r.panelId === 'jaw',
+            // foam: by area, as the fur's regions are, so every piece between the jaw cuts goes with the jaw
+            lowerJaw: group === 'fur' ? !!r.lowerJaw : onLowerJaw(regions.jaw, r.geom),
+            dart: group === 'foam' ? dartTest(r.id) : undefined,
           }
           works.push(w)
           if (paired) {
@@ -1017,6 +1112,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
 
   const pieces: PatternPiece[] = []
   const shapes: PieceShape[] = []
+  const pieceDarts: PieceDarts[] = []
   const earT = ear.transform(model)
   const earRT = earR.transform(model)
   for (const w of works) {
@@ -1026,6 +1122,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const P2 = (i: number): [number, number] => [uv[2 * i], uv[2 * i + 1]]
     const notches: PatternNotch[] = []
     const labels: PatternLabel[] = []
+    const dartRuns: { name: string; L: number; ends: [number, number][] }[] = []
+    const dartLabels: { text: string; at: { x: number; y: number; nx: number; ny: number }[] }[] = []
 
     const rings2D: [number, number][][] = []
     const outerParam = w.pm.rings[0].map((i) => w.pm.param[i] as [number, number])
@@ -1054,6 +1152,15 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
           // A pseudo-neighbour keeps each cut edge kind in its own run.
           nb.push(CUT + cut)
           continue
+        }
+        if (w.dart) {
+          const pa = w.pm.param[ringV[e]]
+          const pb = w.pm.param[ringV[(e + 1) % m]]
+          const side = w.dart((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
+          if (side) {
+            nb.push(DART + side)
+            continue
+          }
         }
         const mid: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
         nb.push(idx.nearest(mid, w.key, 0.9))
@@ -1097,6 +1204,22 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
           return { x: pts[0][0], y: pts[0][1], nx: 0, ny: 1 }
         }
         const mid = at(L / 2)
+        if (run.neighbor?.startsWith(DART)) {
+          // One side of a dart, glued to the other side: marks at the same fractions of both sides' length match up.
+          // Both sides go by the dart's own length, so their labels and marks match.
+          const [name, , len] = run.neighbor.slice(DART.length).split('|')
+          const dartLen = Number(len)
+          for (const f of dartLen < 40 ? [0.5] : [1 / 3, 2 / 3]) {
+            const pt = at(L * f)
+            notches.push({ x: pt.x, y: pt.y, nx: pt.nx, ny: pt.ny })
+          }
+          // placed once the piece's turn on the page is known (below): at the side's middle, or a little either way
+          dartLabels.push({ text: dartLen > 12 ? `${name}: glue closed` : name, at: [0.5, 0.35, 0.65].map((f) => at(L * f)) })
+          const e0 = at(0)
+          const e1 = at(L)
+          dartRuns.push({ name, L, ends: [[e0.x, e0.y], [e1.x, e1.y]] })
+          continue
+        }
         if (run.neighbor?.startsWith(CUT)) {
           if (L > 25) labels.push({ x: mid.x - mid.nx * 7, y: mid.y - mid.ny * 7, text: run.neighbor.slice(CUT.length), size: 6 })
         } else if (run.neighbor && L < MIN_LETTERED_SEAM) {
@@ -1178,6 +1301,29 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       const [x, y] = tr(rot(l.x, l.y))
       return { ...l, x, y }
     })
+    // A dart's label is printed level on the page, so it stands off its side by the text's own reach along the side's
+    // normal as the piece lies on the page (at least the 7 mm of the other edge labels), at the first place along the
+    // side where its box lies inside the piece and off every edge: a side running up the page no longer crosses its
+    // label or its mark. Where nothing fits (a narrow piece), it sits 7 mm off the side's middle like the other labels.
+    const boxClear = (x: number, y: number, hw: number) =>
+      pointInRing(x, y, outlineT) &&
+      !holesT.some((h) => pointInRing(x, y, h)) &&
+      [outlineT, ...holesT].every((r) => r.every((a, i) => !segmentInBox(a, r[(i + 1) % r.length], x - hw, y - DART_LABEL_HALF_HEIGHT, x + hw, y + DART_LABEL_HALF_HEIGHT)))
+    for (const d of dartLabels) {
+      const hw = d.text.length * DART_LABEL_HALF_CHAR
+      const place = (p: { x: number; y: number; nx: number; ny: number }, off: number) => tr(rot(p.x - p.nx * off, p.y - p.ny * off))
+      let pos: [number, number] | null = null
+      for (const p of d.at) {
+        const [rnx, rny] = rot(p.nx, p.ny)
+        const q = place(p, Math.max(7, 3.5 + Math.abs(rnx) * hw + Math.abs(rny) * DART_LABEL_HALF_HEIGHT))
+        if (boxClear(q[0], q[1], hw)) {
+          pos = q
+          break
+        }
+      }
+      pos ??= place(d.at[0], 7)
+      labelsT.push({ x: pos[0], y: pos[1], text: d.text, size: 6 })
+    }
     const guidesT: [number, number][][] = []
     ;(w.guidesParam ?? []).forEach((g, gi) => {
       // A line that leaves the piece is broken there, not joined across the gap.
@@ -1218,6 +1364,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     if (w.seamAllowance > 0) info.push(`Seam allowance ${formatMm(w.seamAllowance)} included`)
     if (maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
     if (w.extraInfo) info.push(...w.extraInfo)
+    if (dartRuns.length) pieceDarts.push({ pieceId: w.key, piece: w.name, quantity: w.quantity, darts: dartSizes(dartRuns) })
 
     pieces.push({
       id: w.key,
@@ -1261,10 +1408,38 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     warnings,
     dimensions: model.dimensions(),
     foamThickness: pieces.some((p) => p.group === 'foam') ? foamT : undefined,
+    jawFoam: jawCut ? works.filter((w) => w.group === 'foam' && w.lowerJaw).map((w) => w.key) : undefined,
+    ...(pieceDarts.length ? { darts: pieceDarts } : {}),
     millis: performance.now() - t0,
     flow,
     shapes,
   }
+}
+
+/**
+ * Length and opening of each dart of a flattened piece, from the runs along its two sides: the sides meet at the
+ * tip, and the opening is the distance between their other ends, at the edge.
+ */
+function dartSizes(runs: { name: string; L: number; ends: [number, number][] }[]): { name: string; length: number; opening: number }[] {
+  const out: { name: string; length: number; opening: number }[] = []
+  for (const name of [...new Set(runs.map((r) => r.name))]) {
+    const sides = runs.filter((r) => r.name === name).sort((a, b) => b.L - a.L)
+    const length = Math.round(sides[0].L)
+    if (sides.length < 2) {
+      out.push({ name, length, opening: 0 })
+      continue
+    }
+    const [a, b] = sides
+    const d = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1])
+    let best = { tip: Infinity, opening: 0 }
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) {
+        const tip = d(a.ends[i], b.ends[j])
+        if (tip < best.tip) best = { tip, opening: d(a.ends[1 - i], b.ends[1 - j]) }
+      }
+    out.push({ name, length, opening: Math.round(best.opening * 10) / 10 })
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
 }
 
 /** A piece's triangles on the head. Ear pieces are made in the ear's own frame: place them. */
@@ -1594,6 +1769,48 @@ export const STRETCH_LIMIT = 0.15
 /** Pieces narrower than this (widest inscribed circle, mm) are hard to sew. */
 export const NARROW_PIECE = 14
 
+/**
+ * The foam's limits. Foam is glued edge to edge with no seam allowance to ease in fullness, so a flat
+ * piece forced over a dome ripples along its glued edges sooner than fur puckers: it takes less.
+ * Too curved = the pattern's own split limit at its default setting, so a red foam piece is one the
+ * pattern cuts by itself (dashed) unless you add a dart or a seam.
+ */
+export const FOAM_STRETCH_SNUG = 0.06
+export const FOAM_STRETCH_LIMIT = 0.12
+/** Foam pieces narrower than this (mm) are hard to cut cleanly and to glue along both edges. */
+export const FOAM_NARROW_PIECE = 20
+/** A foam seam whose edges need this bevel or more (degrees, each edge) is flagged as very steep. */
+export const FOAM_STEEP_BEVEL = 40
+
+/** The check's limits for the pieces of one layer. */
+export function checkLimits(layer: SeamLayer): { snug: number; limit: number; narrow: number } {
+  return layer === 'foam'
+    ? { snug: FOAM_STRETCH_SNUG, limit: FOAM_STRETCH_LIMIT, narrow: FOAM_NARROW_PIECE }
+    : { snug: STRETCH_SNUG, limit: STRETCH_LIMIT, narrow: NARROW_PIECE }
+}
+
+/**
+ * A checked piece's stretch in whole percent, as the Check list and the worst-spot card show it. A piece over the limit
+ * never reads as the limit itself (12.3% over a 12% limit shows 13%), so the number always agrees with the key's bands.
+ */
+export function stretchPct(piece: { stretch: number; status: PieceStatus }, layer: SeamLayer): number {
+  const n = Math.round(piece.stretch * 100)
+  return piece.status === 'stretch' ? Math.max(n, Math.round(checkLimits(layer).limit * 100) + 1) : n
+}
+
+/** A foam seam whose edges must be cut at a very steep bevel (foam check). */
+export interface SteepBevel {
+  /** The seam's id in the foam layout. */
+  id: string
+  name: string
+  /** Bevel of each edge in degrees, as the pattern prints it ("bevel up to N°"). */
+  max: number
+  /** Where it is steepest, in head parameter space (the stored side of a mirrored seam). */
+  at: [number, number]
+  /** A mirrored seam: the same on the other side. */
+  pair: boolean
+}
+
 export type PieceStatus = 'ok' | 'snug' | 'stretch' | 'narrow' | 'failed'
 
 export interface PieceCheck {
@@ -1663,6 +1880,10 @@ export interface FurCheck {
   dangling: string[]
   layoutFailed: boolean
   millis: number
+  /** The pieces checked: the fur's or the foam base's. */
+  layer: SeamLayer
+  /** Foam: the seams that need a very steep bevel. */
+  bevels?: SteepBevel[]
 }
 
 /** The pattern settings the cut search follows: Pattern › Quality and Split pieces that stretch. */
@@ -1717,16 +1938,25 @@ export function checkMesh(surface: ParamSurface, poly: Polygon): { pm: PieceMesh
  * itself, one step per piece that may need one (each flattens a piece at the pattern's quality).
  * `cache` keeps each piece's cuts, so a piece an edit did not change is not flattened again.
  */
-export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutCache): { check: FurCheck; search: CutStep[] } {
+export function checkFurStaged(
+  design: Design,
+  split?: CutSettings,
+  cache?: CutCache,
+  layer: SeamLayer = 'fur',
+): { check: FurCheck; search: CutStep[] } {
   const t0 = performance.now()
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const hs = headSurface(model)
+  // Foam pieces are measured on the middle of the foam wall, where the pattern flattens them.
+  const surface = layer === 'foam' ? foamMidSurface(model, design.params.foamThickness) : hs
+  const lim = checkLimits(layer)
   const pieces: PieceCheck[] = []
-  for (const r of regions.fur) {
+  const list = layer === 'foam' ? regions.foam : regions.fur
+  for (const r of list) {
     let pair = false
     if (r.side === 'R') {
-      const twin = regions.fur.find(
+      const twin = list.find(
         (o) =>
           o.side === 'L' &&
           o.panelId === r.panelId &&
@@ -1737,26 +1967,32 @@ export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutC
       )
       if (twin) continue
     } else if (r.side === 'L') {
-      pair = regions.fur.some((o) => o.side === 'R' && o.panelId === r.panelId && (o.fill?.id ?? '') === (r.fill?.id ?? '') && o.color === r.color)
+      pair = list.some((o) => o.side === 'R' && o.panelId === r.panelId && (o.fill?.id ?? '') === (r.fill?.id ?? '') && o.color === r.color)
     }
     r.geom.forEach((poly, i) => {
       const key = `${r.id}#${i}`
       const base = { key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), side: r.side, color: r.color, pair }
       try {
-        const { pm, flat } = checkMesh(hs, poly)
+        const { pm, flat } = checkMesh(surface, poly)
         const stretch = stretchOf(pm, flat)
         const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
         const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))
         const width = 2 * (polylabel([ring, ...holes], 0.5) as unknown as { distance: number }).distance
-        const status: PieceStatus = stretch > STRETCH_LIMIT ? 'stretch' : width < NARROW_PIECE ? 'narrow' : stretch > STRETCH_SNUG ? 'snug' : 'ok'
+        const status: PieceStatus = stretch > lim.limit ? 'stretch' : width < lim.narrow ? 'narrow' : stretch > lim.snug ? 'snug' : 'ok'
         pieces.push({ ...base, area: meshArea(pm), stretch, width, status, hotspot: stretchHotspot(pm, flat) })
       } catch {
         pieces.push({ ...base, area: 0, stretch: 0, width: 0, status: 'failed', hotspot: polyCentroid(poly) })
       }
     })
   }
-  const check: FurCheck = { pieces, cuts: [], dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0 }
-  return { check, search: cutSearch(regions, hs, pieces, split, cache && split ? { cache, scope: cutScope(design, split) } : undefined) }
+  const cached = cache && split ? { cache, scope: cutScope(design, split), tag: layer } : undefined
+  if (layer === 'foam') {
+    const bevels = steepBevels(model, design.params.foamThickness, regions.foamSeams)
+    const check: FurCheck = { pieces, cuts: [], dangling: regions.foamDangling, layoutFailed: regions.foamLayoutFailed, millis: performance.now() - t0, layer, bevels }
+    return { check, search: cutSearch(regions.foam, surface, pieces, split, cached) }
+  }
+  const check: FurCheck = { pieces, cuts: [], dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0, layer }
+  return { check, search: cutSearch(regions.fur, hs, pieces, split, cached) }
 }
 
 /** What a piece's cuts depend on besides its outline: the head's shape, the quality and the split limit. */
@@ -1779,13 +2015,13 @@ export class CutCache {
     this.size = size
   }
 
-  /** The cut lines of `poly` (null: not cut), from the cache or else from `find`. */
-  get(scope: string, poly: Polygon, find: () => [number, number][][] | null): [number, number][][] | null {
+  /** The cut lines of `poly` (null: not cut), from the cache or else from `find`; `tag` keeps the layers apart. */
+  get(scope: string, poly: Polygon, find: () => [number, number][][] | null, tag = ''): [number, number][][] | null {
     if (scope !== this.scope) {
       this.scope = scope
       this.lines.clear()
     }
-    const k = JSON.stringify(poly)
+    const k = tag + JSON.stringify(poly)
     if (this.lines.has(k)) {
       this.hits++
       return this.lines.get(k)!
@@ -1819,11 +2055,11 @@ export async function runCutSearch(search: CutStep[], pause: () => Promise<void>
  * limit: one step per piece, in the order of the pieces.
  */
 function cutSearch(
-  regions: HeadRegions,
+  list: Region[],
   hs: ParamSurface,
   checked: PieceCheck[],
   split: CutSettings | undefined,
-  cached?: { cache: CutCache; scope: string },
+  cached?: { cache: CutCache; scope: string; tag: string },
 ): CutStep[] {
   const limit = split?.autoSplit ?? 0
   if (!split || !(limit > 0)) return []
@@ -1839,7 +2075,7 @@ function cutSearch(
   }
   const draft = new Map(checked.map((c) => [c.key, c]))
   const steps: CutStep[] = []
-  for (const r of regions.fur) {
+  for (const r of list) {
     // a piece the draft check could not flatten is looked at too: the pattern's quality may manage it
     const near = r.geom.flatMap((poly, i) => {
       const c = draft.get(`${r.id}#${i}`)
@@ -1847,7 +2083,7 @@ function cutSearch(
     })
     if (!near.length) continue
     // as the pattern pairs them: a mirror-image right piece is cut as the left one, mirrored
-    const twin = r.side === 'C' ? undefined : mirrorTwinOf(regions.fur, r)
+    const twin = r.side === 'C' ? undefined : mirrorTwinOf(list, r)
     if (r.side === 'R' && twin) continue
     for (const { poly, i } of near) {
       const key = `${r.id}#${i}`
@@ -1858,7 +2094,7 @@ function cutSearch(
         return cuts.length ? cuts.flatMap((c) => autoCutLines(c)) : null
       }
       steps.push(() => {
-        const found = cached ? cached.cache.get(cached.scope, poly, find) : find()
+        const found = cached ? cached.cache.get(cached.scope, poly, find, cached.tag) : find()
         if (!found) return null
         const lines = twin ? [...found, ...found.map((l) => l.map(([u, v]) => [-u, v] as [number, number]))] : [...found]
         return { key, name, lines }

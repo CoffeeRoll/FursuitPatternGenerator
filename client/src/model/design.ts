@@ -182,6 +182,30 @@ export interface FurLayout {
 }
 
 /**
+ * A dart in the foam: a V cut from an edge of a piece (a seam, an opening or the outline) to a tip inside the
+ * piece, glued closed so the flat foam can curve two ways. Control points in (u, v), from the edge to the tip.
+ */
+export interface FoamDart {
+  id: string
+  points: [number, number][]
+  /** Also on the other side of the head (stored for the character's left, u >= 0). */
+  mirror: boolean
+  /** The seam the dart starts on (null: it starts on an opening or the outline, at its first point). */
+  start: SeamEnd | null
+}
+
+/**
+ * How the foam base is divided into pieces, on top of the built-in seams: its own seams, edited apart from the
+ * fur's (the same kinds of edits to the built-in seams and drawn seams), and darts. Foam has no colour, so no
+ * fills. A design without one has the built-in foam seams: exactly the foam pieces from before the foam layout.
+ */
+export interface FoamLayout {
+  edits: Record<string, SeamEdit>
+  seams: FurSeam[]
+  darts: FoamDart[]
+}
+
+/**
  * How the fur neck is cut. 'tiered': the usual fursuit neck, an upper neck
  * band sewn to the head and a flared lower neck below it, both split at the
  * centre front, the centre back and the sides (four pieces, each cut twice,
@@ -237,6 +261,8 @@ export interface Design {
   fur: DesignFur
   markings: Marking[]
   furLayout: FurLayout
+  /** The foam base's own seams and darts; missing = the built-in foam seams (never edited, or reset). */
+  foamLayout?: FoamLayout
   skirt: NeckSkirt
   earFur: EarFur
   /** The right ear's own shape and angles; null = the mirror image of the left ear (the head's params). */
@@ -348,12 +374,31 @@ export function isSymmetric(design: Design): boolean {
     design.markings.every((m) => !m.enabled || m.side === 'both') &&
     design.furLayout.seams.every((s) => s.mirror) &&
     design.furLayout.fills.every((f) => f.mirror) &&
+    (design.foamLayout?.seams ?? []).every((s) => s.mirror) &&
+    (design.foamLayout?.darts ?? []).every((d) => d.mirror) &&
     !earsDiffer(design)
   )
 }
 
 export function defaultFurLayout(): FurLayout {
   return { edits: {}, seams: [], fills: [] }
+}
+
+export function defaultFoamLayout(): FoamLayout {
+  return { edits: {}, seams: [], darts: [] }
+}
+
+/** True when the foam seams differ from the built-in ones (a missing layout is the built-in one). */
+export function foamLayoutEdited(layout: FoamLayout | undefined): layout is FoamLayout {
+  return !!layout && (Object.keys(layout.edits).length > 0 || layout.seams.length > 0 || layout.darts.length > 0)
+}
+
+/**
+ * The foam layout to store: undefined when it is the built-in one, so a design whose foam seams were reset (or
+ * never edited) saves and builds exactly as one from before the foam layout.
+ */
+export function storedFoamLayout(layout: FoamLayout | undefined): FoamLayout | undefined {
+  return foamLayoutEdited(layout) ? layout : undefined
 }
 
 export function emptySeamEdit(): SeamEdit {
@@ -480,6 +525,7 @@ export function sanitizeDesign(input: unknown): Design {
         })
     : base.markings
   const params = sanitizeDesignParams(src)
+  const foamLayout = sanitizeFoamLayout(src.foamLayout)
   return {
     version: DESIGN_VERSION,
     name: typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 80) : base.name,
@@ -491,6 +537,7 @@ export function sanitizeDesign(input: unknown): Design {
     fur,
     markings,
     furLayout: sanitizeFurLayout(src.furLayout),
+    ...(foamLayout ? { foamLayout } : {}),
     skirt: sanitizeSkirt(src.skirt),
     earFur: sanitizeEarFur(src.earFur),
     earRight: sanitizeEarRight(src.earRight, params),
@@ -599,6 +646,32 @@ export function sanitizeFurLayout(input: unknown): FurLayout {
     }
   }
   return out
+}
+
+/** The foam layout of a saved design, or undefined when it has none or only the built-in seams. */
+export function sanitizeFoamLayout(input: unknown): FoamLayout | undefined {
+  if (!input || typeof input !== 'object') return undefined
+  const src = input as Record<string, unknown>
+  // The edits and seams take the same shape as the fur's (a foam layout has no fills).
+  const { edits, seams } = sanitizeFurLayout({ edits: src.edits, seams: src.seams })
+  const darts: FoamDart[] = []
+  if (Array.isArray(src.darts)) {
+    for (const raw of src.darts.slice(0, 100)) {
+      if (!raw || typeof raw !== 'object') continue
+      const d = raw as Record<string, unknown>
+      const points = Array.isArray(d.points) ? d.points.slice(0, 50).map(pt).filter((p): p is [number, number] => !!p) : []
+      if (points.length < 2) continue
+      // a repeated id gets a new one, so deleting or changing one dart never acts on another
+      const id = typeof d.id === 'string' && d.id ? d.id.slice(0, 40) : ''
+      darts.push({
+        id: id && !darts.some((t) => t.id === id) ? id : newSeamId('d'),
+        points,
+        mirror: d.mirror !== false,
+        start: seamEnd(d.start),
+      })
+    }
+  }
+  return storedFoamLayout({ edits, seams, darts })
 }
 
 export function sanitizeEarFur(input: unknown): EarFur {
