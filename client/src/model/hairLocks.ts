@@ -276,7 +276,7 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // a lock rooted on the top of the head that lies back over it (the crown, between the ears) turns less: turned far, it
   // left the crown bare and ran toward an ear
   const top = stuffed ? 0 : clamp((off - 150) / 20, 0, 1) * clamp((110 - lock.root[0]) / 20, 0, 1)
-  let direction = lock.direction + (45 + 20 * fwd) * (1 - 0.6 * top) * m * j(0)
+  let direction = lock.direction + (55 + 12 * fwd) * (1 - 0.5 * top) * m * j(0)
   // a stuffed spike's messy turn never takes it further out to the side than its set direction (turned out, a spike
   // beside an ear stood out like a horn): it turns the other way instead
   const sw = Math.sign(lock.root[1])
@@ -291,11 +291,16 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // the messiness (volume, a ragged outline), and the others lie down flat; a fringe lifts half as much (lifted, it read
   // as a visor), a temple lock and an outer back lock less still
   const u = (j(1) + 1) / 2
-  // (a lock lying back over the top of the head lifts less: stood up at the hairline it read as a quiff, and the crown
-  // behind it showed)
-  const raise = stuffed ? 0.4 * j(1) : (j(5) > -0.1 ? 0.12 + 0.5 * u : -0.1) * (1 - 0.5 * fwd - 0.25 * temple) * (1 - 0.6 * outer) * (1 - 0.5 * top)
-  // (an outer back lock's tip only turns under)
-  const c = j(2)
+  const lifted = !stuffed && j(5) > -0.1
+  // (a lock lying back over the top of the head lifts much less: it covers the crown, and stood up at the hairline it
+  // read as a quiff; its tip flicks instead)
+  const raise = stuffed ? 0.4 * j(1) : (lifted ? 0.1 + 0.45 * u : -0.1) * (1 - 0.4 * fwd - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top)
+  // a lifted lock's tip mostly flicks up and out (bedhead), a lying lock's turns either way, a lock over the crown's
+  // either way (flicked up there, it read as a knot between the ears from behind); a lifted lock falling down the back
+  // arches over, its tip turning back down to the head (lifted and flicked up, it stuck straight out behind the head
+  // like a stick); an outer back lock's tip only turns under
+  const back = clamp((off - 110) / 30, 0, 1)
+  const c = lifted && top < 0.5 ? (back > 0.5 ? -(0.2 + 0.2 * (j(2) + 1)) : 0.2 + 0.25 * (j(2) + 1)) : j(2)
   return {
     direction,
     lift: clamp(lock.lift + hair.lift + raise * m, 0, 1),
@@ -796,7 +801,9 @@ function solveLockAt(
   // a lock that is not styled up lies on the head and drapes (a stuffed spike holds its pose); an outward curl frees the
   // end of its tip to flick out
   const lie = lock.build === 'stuffed' ? 0 : 1 - smooth01((pose.lift - 0.1) / 0.4)
-  const freeAt = (i: number) => clamp(pose.curl / 0.15, 0, 1) * smooth01(((i + 0.5) / SPINE_STEPS - 0.7) / 0.25)
+  // (curled far, more of the tip comes free: a flick, not a hook at the very end)
+  const freeFrom = 0.7 - 0.2 * smooth01((pose.curl - 0.3) / 0.4)
+  const freeAt = (i: number) => clamp(pose.curl / 0.15, 0, 1) * smooth01(((i + 0.5) / SPINE_STEPS - freeFrom) / 0.25)
   const pile = lock.pile ?? hair.pile ?? 0
   const ears = opts.ears ?? []
   const down: Vec3 = [0, -1, 0]
@@ -1325,7 +1332,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         const two = room >= M.w * 1.3 && 2 * reach(coverS, M.w) >= spacing(coverS, M.w)
         const ws = two ? row(coverS, Math.min(reach(coverS, M.w), M.w * 0.55), M.w, 2) : [0]
         ws.forEach((w, i) => {
-          add(layer, coverS, w, M, { direction: -w * 0.6 + alt(i, 5, -5), lift: 0.12, curl: alt(i, 0.12, -0.04), twist: alt(i, 0.2, -0.2), taper: 0.5, tip: (i % 2 ? 'point' : 'fork') as LockTip })
+          add(layer, coverS, w, M, { direction: -w * 0.6 + alt(i, 5, -5), lift: 0.05, curl: alt(i, 0.08, -0.06), twist: alt(i, 0.2, -0.2), taper: 0.5, tip: 'point' })
         })
         layer++
       }
