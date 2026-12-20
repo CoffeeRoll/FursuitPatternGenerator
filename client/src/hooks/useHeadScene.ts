@@ -59,7 +59,8 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const furKey = JSON.stringify(deferred.fur)
   // The ears' own settings: the right ear's shape, the ear pile and the ear fluff tuft.
   const earKey = JSON.stringify([deferred.earRight, deferred.earFur, deferred.earFluff])
-  const layoutKey = JSON.stringify(deferred.furLayout)
+  // The fur and foam seam layouts (a missing foam layout is the built-in one).
+  const layoutKey = JSON.stringify([deferred.furLayout, deferred.foamLayout ?? null])
   // Only the hair's footprint changes the head's fur mask.
   const { enabled: hairOn, style: hairStyle, size: hairSize, width: hairWidth, offset: hairOffset, side: hairSide } = deferred.hair
   const hairKey = hairOn ? JSON.stringify([hairStyle, hairSize, hairWidth, hairOffset, hairSide]) : ''

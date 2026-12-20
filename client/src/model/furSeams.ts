@@ -1,6 +1,6 @@
 import type { Polygon, Ring } from 'polygon-clipping'
 import type { HeadModel } from './headModel'
-import type { Design, FurSeam, SeamEdit, SeamEnd } from './design'
+import type { FurLayout, FurSeam, SeamEdit, SeamEnd } from './design'
 import { PathBuilder, panelGeometry, pointInPoly, pointInRing, ringArea, type SeamKeyLike } from './paramPath'
 
 /**
@@ -261,12 +261,15 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
 
 // ------------------------------------------------------------------ evaluation
 
+/** What the seam engine reads from a fur or foam layout: the edits to the built-in seams and the drawn seams. */
+export type SeamLayoutInput = Pick<FurLayout, 'edits' | 'seams'>
+
 /**
- * Evaluates every seam (built-in plus the user's) for a head. `lip` is the
- * moving jaw's lip line (left side), which then replaces the mouth seam.
+ * Evaluates every seam (built-in plus the user's) of a layout (the fur's or the foam's) for a head. `lip` is
+ * the moving jaw's lip line (left side), which then replaces the mouth seam: a fixed seam, the lip line in the
+ * fur and the hinge cut in the foam.
  */
-export function evaluateSeams(model: HeadModel, key: SeamKeyLike, design: Pick<Design, 'furLayout'>, lip: UV[] | null): SeamLayout {
-  const layout = design.furLayout
+export function evaluateSeams(model: HeadModel, key: SeamKeyLike, layout: SeamLayoutInput, lip: UV[] | null): SeamLayout {
   const defs = builtinDefs(model, key, lip)
   const defMap = new Map(defs.map((d) => [d.id as string, d]))
   const customMap = new Map(layout.seams.map((s) => [s.id, s]))

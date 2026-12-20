@@ -1,6 +1,6 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import { THETA_MOUTH, type HeadModel, type SurfaceParam } from './headModel'
-import type { Design, FurFill, Marking } from './design'
+import { defaultFoamLayout, foamLayoutEdited, type Design, type FurFill, type Marking } from './design'
 import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type FurFace, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
 import { PathBuilder, mirrorPoly, mirrorRing, panelGeometry, pointInPoly, ringArea } from './paramPath'
@@ -61,6 +61,12 @@ export interface HeadRegions {
   danglingSeams: string[]
   /** The fur seam layout could not be resolved and the built-in panels were used. */
   furLayoutFailed: boolean
+  /** The foam seams as evaluated for this head (built-in plus the foam layout's own). */
+  foamSeams: SeamLayout
+  /** Foam seams with an end that meets no other seam, so they divide nothing there. */
+  foamDangling: string[]
+  /** The foam seam layout could not be resolved and the built-in panels were used. */
+  foamLayoutFailed: boolean
 }
 
 export interface SeamKey {
@@ -481,16 +487,38 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
   const furHoles = polygonClipping.union(eyes, nose, ...(neck.length ? [neck] : []))
   const foamHoles = polygonClipping.union(eyes, ...(neck.length ? [neck] : []))
 
+  // Foam pieces: the panels themselves until the foam seams are edited (so a design whose foam seams were never
+  // edited keeps exactly its foam pieces from before the foam layout), then the faces between the foam seams,
+  // traced and named like the fur's. With a moving jaw the hinge cut (the lip line) is a fixed foam seam.
+  const lipSeam = design.features.movingJaw ? (lip as UV[]) : null
+  const foamSeams = evaluateSeams(model, key, design.foamLayout ?? defaultFoamLayout(), lipSeam)
+  let foamFaces: FurFace[] = panels.map((p) => ({ id: p.id, name: p.name, side: p.side, poly: p.poly }))
+  let foamDangling: string[] = []
+  let foamLayoutFailed = false
+  if (foamLayoutEdited(design.foamLayout)) {
+    try {
+      const res = furFaces(model, foamSeams, panels)
+      foamFaces = res.faces
+      foamDangling = res.dangling
+    } catch {
+      foamLayoutFailed = true
+    }
+  }
   const foam: Region[] = []
-  for (const pnl of panels) {
-    const foamGeom = clean(polygonClipping.difference(pnl.poly, foamHoles), model).big
+  for (const f of foamFaces) {
+    let foamGeom: MultiPolygon
+    try {
+      foamGeom = clean(polygonClipping.difference(f.poly, foamHoles), model).big
+    } catch {
+      continue
+    }
     if (foamGeom.length) {
       foam.push({
-        id: `${pnl.id}-${pnl.side}`,
-        panelId: pnl.id,
-        panelName: pnl.name,
-        side: pnl.side,
-        name: pnl.name,
+        id: `${f.id}-${f.side}`,
+        panelId: f.id,
+        panelName: f.name,
+        side: f.side,
+        name: f.name,
         color: '#e8d36a',
         geom: foamGeom,
       })
@@ -498,7 +526,7 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
   }
 
   // Fur pieces come from the fur seam layout (the built-in seams follow the panels).
-  const furSeams = evaluateSeams(model, key, design, design.features.movingJaw ? (lip as UV[]) : null)
+  const furSeams = evaluateSeams(model, key, design.furLayout, lipSeam)
   let faces: FurFace[]
   let danglingSeams: string[] = []
   let furLayoutFailed = false
@@ -619,6 +647,9 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     furSeams,
     danglingSeams,
     furLayoutFailed,
+    foamSeams,
+    foamDangling,
+    foamLayoutFailed,
   }
 }
 
@@ -692,7 +723,15 @@ function applyFills(fur: Region[], fills: FurFill[]): Region[] {
 
 /** The fur seams of a design on a head (what buildRegions uses), for the seam editor. */
 export function evaluateFurSeams(model: HeadModel, design: Design): SeamLayout {
+  return evaluateLayerSeams(model, design, 'fur')
+}
+
+/** The fur or foam seams of a design on a head (what buildRegions uses), for the seam editor. */
+export function evaluateLayerSeams(model: HeadModel, design: Design, layer: SeamLayer): SeamLayout {
   const key = buildSeamKey(model)
   const lip = design.features.movingJaw ? (buildLip(model) as UV[]) : null
-  return evaluateSeams(model, key, design, lip)
+  return evaluateSeams(model, key, layer === 'foam' ? (design.foamLayout ?? defaultFoamLayout()) : design.furLayout, lip)
 }
+
+/** The two seam layouts: the fur's (fur pieces, in colours) and the foam base's. */
+export type SeamLayer = 'fur' | 'foam'
