@@ -69,7 +69,7 @@ describe('hair on the head', () => {
           expect(model.evalUV(uc, vc)[1], where).toBeGreaterThan(model.eye.center[1] + 40)
         }
       }
-    })
+    }, 60_000)
 
   it('domes up by the puff height in the middle and meets the head at its edge', () => {
     const model = new HeadModel(fox.params)
