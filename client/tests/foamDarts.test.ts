@@ -149,6 +149,64 @@ describe('foam darts', () => {
     expect(area(cheek(regInner.foam, 'L'))).toBeCloseTo(area(cheek(regPlain.foam, 'L')), 3)
   })
 
+  it('each copy of a mirrored dart is judged on its own piece: a copy off any edge is not cut, never a closed hole', () => {
+    // a one-sided foam seam across the left cheek, and a mirrored dart started on it: its copy on the right starts
+    // in the middle of the right cheek, which has no such seam
+    const d = raccoon([])
+    const seam = { id: 'one', points: [[0.95, 0.48], [1.0, 0.62]] as [number, number][], closed: false, mirror: false, start: { seam: 'eyeLine', t: 0.5 }, end: { seam: 'jawBack', t: 0.7 } }
+    const model = designHead(d)
+    const layout = { edits: {}, seams: [seam], darts: [] as FoamDart[] }
+    const one = evaluateLayerSeams(model, { ...d, foamLayout: layout }, 'foam').byId.get('one')!
+    const mid = one.pts[Math.floor(one.pts.length / 2)]
+    const dart: FoamDart = { id: 'asym', points: [[mid[0], mid[1]], [mid[0] + 0.25, mid[1] + 0.02]], mirror: true, start: { seam: 'one', t: 0.5 } }
+    const withDart: Design = { ...d, foamLayout: { ...layout, darts: [dart] } }
+    const before = buildRegions(model, { ...d, foamLayout: layout })
+    const r = buildRegions(designHead(withDart), withDart)
+    expect(r.dartCuts.map((c) => [c.mirrored, !!c.regionId, c.problem ?? null])).toEqual([
+      [false, true, null],
+      [true, false, 'edge'],
+    ])
+    // the right cheek is as it was: no closed hole
+    const right = r.foam.filter((x) => x.panelId === 'cheek' && x.side === 'R')
+    expect(right.map((x) => x.geom)).toEqual(before.foam.filter((x) => x.panelId === 'cheek' && x.side === 'R').map((x) => x.geom))
+    const p = buildPattern(withDart, draft)
+    expect(p.darts?.length).toBe(1)
+    expect(p.darts![0].piece).toMatch(/\(left\)/)
+  })
+
+  it('a mirrored dart in a centre piece gives two darts told apart, each labelled on both sides and closed in the guide', () => {
+    const plainStrip = regPlain.foam.find((x) => x.id === 'topStrip-C')!
+    const ring = plainStrip.geom[0][0] as [number, number][]
+    const st = ring.reduce((a, b) => (b[0] > a[0] ? b : a))
+    const cx = ring.reduce((a, b) => a + b[0], 0) / ring.length
+    const cy = ring.reduce((a, b) => a + b[1], 0) / ring.length
+    const d = raccoon([{ id: 'cen', points: [[st[0], st[1]], [st[0] + (cx - st[0]) * 0.5 + 0.02, st[1] + (cy - st[1]) * 0.5]], mirror: true, start: null }])
+    const r = buildRegions(designHead(d), d)
+    expect(r.dartCuts.map((c) => [c.name, c.regionId])).toEqual([
+      ['Dart 1 (left)', 'topStrip-C'],
+      ['Dart 1 (right)', 'topStrip-C'],
+    ])
+    const p = buildPattern(d, draft)
+    const strip = p.pieces.find((x) => x.group === 'foam' && x.name === 'Head top strip')!
+    const labels = strip.labels.filter((l) => l.text.startsWith('Dart')).map((l) => l.text)
+    expect(labels.sort()).toEqual(['Dart 1 (left): glue closed', 'Dart 1 (left): glue closed', 'Dart 1 (right): glue closed', 'Dart 1 (right): glue closed'])
+    expect(p.darts).toHaveLength(1)
+    expect(p.darts![0].darts.map((x) => x.name)).toEqual(['Dart 1 (left)', 'Dart 1 (right)'])
+    for (const x of p.darts![0].darts) expect(x.opening).toBeGreaterThan(0)
+    const step = buildGuide(d, p, 'x').steps.find((s) => s.title === 'Close the darts')!
+    expect(step.text[0]).toContain('Dart 1 (left) and Dart 1 (right) of the Head top strip')
+  })
+
+  it('a dart that runs from its start into no piece is reported as outside, not as cutting its piece in two', () => {
+    // from the eye opening's edge into the opening
+    const eye = regPlain.eyes.L
+    const c: [number, number] = [eye.reduce((a, p) => a + p[0], 0) / eye.length, eye.reduce((a, p) => a + p[1], 0) / eye.length]
+    const e = eye[0] as [number, number]
+    const d = raccoon([cheekDart({ points: [[e[0], e[1]], [e[0] + (c[0] - e[0]) * 0.9, e[1] + (c[1] - e[1]) * 0.9]] })])
+    const r = buildRegions(designHead(d), d)
+    expect(r.dartCuts.map((x) => x.problem)).toEqual(['outside', 'outside'])
+  })
+
   it('load, save and sanitize', () => {
     const layout = sanitizeFoamLayout({
       edits: {},

@@ -26,7 +26,7 @@ export interface EvalDart {
 }
 
 /** Why a dart is not cut. */
-export type DartProblem = 'edge' | 'short' | 'piece'
+export type DartProblem = 'edge' | 'short' | 'piece' | 'outside'
 
 /** One side's dart as cut from a foam piece. */
 export interface DartCut {
@@ -220,7 +220,9 @@ interface Piece {
 /**
  * Cuts the darts from the foam pieces (in place: each piece's geometry loses its darts' wedges). A dart belongs to
  * the piece its first few millimetres lie in; it is cut only when it starts on an edge of that piece, and it ends
- * at its tip or where it would leave the piece. A mirrored dart's other copy is the mirror image of the first.
+ * at its tip or where it would leave the piece. Each copy of a mirrored dart is judged on its own piece; where both
+ * copies run alike, the second wedge is the exact mirror image of the first, so mirrored pieces still pair. Two
+ * copies cut from one piece (a centre piece) are told apart as "Dart N (left)" and "Dart N (right)".
  */
 export function cutDarts(model: HeadModel, pieces: Piece[], darts: readonly EvalDart[]): DartCut[] {
   const cuts: DartCut[] = []
@@ -231,6 +233,7 @@ export function cutDarts(model: HeadModel, pieces: Piece[], darts: readonly Eval
     }
     return null
   }
+  const rings = (g: MultiPolygon) => g.reduce((n, poly) => n + poly.length, 0)
   for (const d of darts) {
     const { q, s } = densify(model, d.pts)
     const total = s[s.length - 1]
@@ -242,55 +245,55 @@ export function cutDarts(model: HeadModel, pieces: Piece[], darts: readonly Eval
     }
     const sides: { mirrored: boolean; map: (p: UV) => UV }[] = [{ mirrored: false, map: (p) => p }]
     if (d.mirror) sides.push({ mirrored: true, map: mirrorUV })
-    // the wedge is worked out on the stored line; its mirror copy is its exact mirror image
-    let first: { qq: UV[]; ring: Ring; tip: number; length: number } | null = null
+    // the stored copy's wedge, when it was cut: a mirror copy that runs alike takes its exact mirror image
+    let first: { end: number; ring: Ring; tip: number } | null = null
+    const own: DartCut[] = []
     for (const side of sides) {
+      const qs = side.mirrored ? q.map(mirrorUV) : q
       const probeAt = s.findIndex((x) => x >= Math.min(2, total / 3))
-      const hit = find(side.map(q[probeAt]))
+      const hit = find(qs[probeAt])
       if (!hit) {
-        cuts.push({ ...base, mirrored: side.mirrored, line: d.pts.map(side.map), length: total, problem: 'piece' })
+        own.push({ ...base, mirrored: side.mirrored, line: d.pts.map(side.map), length: total, problem: 'outside' })
         continue
       }
       const poly = hit.r.geom[hit.k]
-      if (!first) {
-        let end = q.length - 1
-        for (let i = probeAt; i < q.length; i++)
-          if (!pointInPoly(q[i][0], q[i][1], poly)) {
-            end = i - 1
-            const sEnd = s[end]
-            while (end > probeAt && s[end] > sEnd - TIP_GAP) end--
-            break
-          }
-        const qq = q.slice(0, end + 1)
-        const ss = s.slice(0, end + 1)
-        const length = ss[ss.length - 1]
-        if (length < MIN_DART_LENGTH || edgeDistance(model, poly, q[0]) > DART_EDGE_TOL) {
-          const problem: DartProblem = length < MIN_DART_LENGTH ? 'short' : 'edge'
-          cuts.push({ ...base, mirrored: side.mirrored, line: d.pts.map(side.map), length, problem })
-          if (side.mirrored === false && d.mirror)
-            cuts.push({ ...base, mirrored: true, line: d.pts.map(mirrorUV), length, problem })
+      // where this copy leaves its piece (cut short there), and whether it starts on an edge of it
+      let end = q.length - 1
+      for (let i = probeAt; i < q.length; i++)
+        if (!pointInPoly(qs[i][0], qs[i][1], poly)) {
+          end = i - 1
+          const sEnd = s[end]
+          while (end > probeAt && s[end] > sEnd - TIP_GAP) end--
           break
         }
-        const w = wedgeRing(model, qq, ss)
-        first = { qq, ring: w.ring, tip: w.tip, length }
-      }
-      const ring = side.mirrored ? first.ring.map((p) => mirrorUV(p as UV)) : first.ring
-      const line = first.qq.map(side.map)
-      let geom: MultiPolygon
-      try {
-        geom = polygonClipping.difference(hit.r.geom, [ring])
-      } catch {
-        cuts.push({ ...base, mirrored: side.mirrored, line, length: first.length, problem: 'piece' })
+      const length = s[end]
+      const line = qs.slice(0, end + 1)
+      if (length < MIN_DART_LENGTH || edgeDistance(model, poly, qs[0]) > DART_EDGE_TOL) {
+        own.push({ ...base, mirrored: side.mirrored, line: d.pts.map(side.map), length, problem: length < MIN_DART_LENGTH ? 'short' : 'edge' })
         continue
       }
-      if (geom.length !== hit.r.geom.length) {
-        // the wedge would cut the piece in two: leave it whole
-        cuts.push({ ...base, mirrored: side.mirrored, line, length: first.length, problem: 'piece' })
+      let w: { ring: Ring; tip: number }
+      if (side.mirrored && first && first.end === end) w = { ring: first.ring.map((p) => mirrorUV(p as UV)), tip: first.tip }
+      else w = wedgeRing(model, line, s.slice(0, end + 1))
+      if (!side.mirrored) first = { end, ...w }
+      let geom: MultiPolygon
+      try {
+        geom = polygonClipping.difference(hit.r.geom, [w.ring])
+      } catch {
+        own.push({ ...base, mirrored: side.mirrored, line, length, problem: 'piece' })
+        continue
+      }
+      if (geom.length !== hit.r.geom.length || rings(geom) > rings(hit.r.geom)) {
+        // a wedge that would cut the piece in two is left out; one that leaves a closed hole does not open onto an edge
+        own.push({ ...base, mirrored: side.mirrored, line, length, problem: geom.length !== hit.r.geom.length ? 'piece' : 'edge' })
         continue
       }
       hit.r.geom = geom
-      cuts.push({ id: d.id, name: d.name, mirrored: side.mirrored, regionId: hit.r.id, line, wedge: ring, tip: first.tip, length: first.length })
+      own.push({ ...base, mirrored: side.mirrored, regionId: hit.r.id, line, wedge: w.ring, tip: w.tip, length })
     }
+    if (own.length === 2 && own[0].regionId && own[0].regionId === own[1].regionId)
+      for (const c of own) c.name = `${d.name} (${c.line.reduce((a, p) => a + p[0], 0) >= 0 ? 'left' : 'right'})`
+    cuts.push(...own)
   }
   return cuts
 }

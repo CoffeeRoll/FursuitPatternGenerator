@@ -1388,7 +1388,7 @@ function dartSizes(runs: { name: string; L: number; ends: [number, number][] }[]
       }
     out.push({ name, length, opening: Math.round(best.opening * 10) / 10 })
   }
-  return out
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
 }
 
 /** A piece's triangles on the head. Ear pieces are made in the ear's own frame: place them. */

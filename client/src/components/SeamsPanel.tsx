@@ -44,21 +44,22 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   const updateDart = useStore((s) => s.updateDart)
   const removeDart = useStore((s) => s.removeDart)
   const selDart = darts.find((d) => d.id === editor.selected) ?? null
-  /** What became of a dart in the foam: cut from a piece, or why not. */
+  /** What became of a dart in the foam: cut from a piece, or why not (each copy of a mirrored dart on its own). */
   const dartNote = (id: string, long: boolean): string => {
     const cuts = (regions?.dartCuts ?? []).filter((c) => c.id === id)
     const bad = cuts.find((c) => c.problem)?.problem
-    if (bad)
-      return long
-        ? bad === 'edge'
-          ? 'Not cut: a dart must start on a foam seam or an opening. Drag its start onto one.'
-          : bad === 'short'
-            ? 'Not cut: a dart must be at least 6 mm long.'
-            : 'Not cut: it would cut its piece in two. Move its tip back inside the piece.'
-        : 'not cut'
+    const why =
+      bad === 'edge'
+        ? 'a dart must start on a foam seam or an opening. Drag its start onto one.'
+        : bad === 'short'
+          ? 'a dart must be at least 6 mm long.'
+          : bad === 'outside'
+            ? 'from its start it runs outside the foam pieces (into an opening, say). Drag its tip into the piece.'
+            : 'it would cut its piece in two. Move its tip back inside the piece.'
     const cut = cuts.find((c) => c.regionId)
-    if (!cut) return ''
+    if (!cut) return bad ? (long ? `Not cut: ${why}` : 'not cut') : ''
     const piece = regions?.foam.find((r) => r.id === cut.regionId)?.name ?? 'its piece'
+    if (bad) return long ? `Cut from the ${piece} on one side only. The other side is not cut: ${why}` : `${Math.round(cut.length)} mm, one side only`
     return long ? `Cut from the ${piece}, ${Math.round(cut.length)} mm long, and glued closed.` : `${Math.round(cut.length)} mm`
   }
   const selected = editor.selected ? layout.byId.get(editor.selected) : null
