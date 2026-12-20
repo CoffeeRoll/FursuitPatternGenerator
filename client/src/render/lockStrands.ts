@@ -90,7 +90,8 @@ export function placeLockStrands(shapes: readonly LockShape[], budget: number, s
       place[o * 4 + 1] = v
       place[o * 4 + 2] = strandReach(s.lock.tip, u, r)
       place[o * 4 + 3] = r
-      shade[o] = base * (0.7 + 0.3 * v) * (0.86 + 0.14 * random())
+      // (each strand a shade of its own, lighter or darker, so even a dark lock shows its strands)
+      shade[o] = base * (0.7 + 0.3 * v) * (0.72 + 0.4 * random())
     }
   })
   // shuffle (with its own stream, so a lock's strands above do not depend on the order of the shuffle)
