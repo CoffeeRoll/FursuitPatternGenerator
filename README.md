@@ -122,7 +122,8 @@ own colour or pile are listed in Colour & fur › Pieces, where a click on a nam
 **Reset piece** (or ✕ in the list) puts it back to its base or marking colour and pile. Drag to
 orbit as usual; <kbd>Esc</kbd> or a click off the head closes the card, and Undo works as usual.
 
-**Foam base** (or **Printed base**) in the view menu shows the base without fur. **Foam base in
+**Foam base** (or **Printed base**) in the view menu shows the base without fur; a foam base is cut along its
+own seams (Seams › Foam seams). **Foam base in
 colour** paints it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
 the base's own panels and seams, with nothing slow to draw.
 
@@ -332,13 +333,13 @@ Features (in the tabs of the part they belong to):
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.
 
-Fur seams (Seams tab, and the seam and paint tools on the 3D view):
+Fur seams (Seams › Fur seams, and the seam and paint tools on the 3D view from any other tab):
 
 The fur has its own seams, separate from the foam or printed base. They start out matching the
-base panels; the Seams tab and the seam tools show them on the head (with flat colours) and let you
-change them.
+foam base's seams; *Fur seams* and the seam tools show them on the head (with flat colours) and let you
+change them. The Seams tab has three sub-tabs: **Fur seams**, **Foam seams** and **Check**.
 
-The Seams tab shows the fur pattern and nothing else (the view is labelled *Fur pattern: seams and
+*Fur seams* shows the fur pattern and nothing else (the view is labelled *Fur pattern: seams and
 colours*, and the view menu stays on the fur colours there): each outlined area is one piece of fur
 in one colour, and every line is a seam where two pieces are sewn together. A key on the 3D view
 says what the lines are:
@@ -367,8 +368,8 @@ the head's colour on the 3D view; the card shows their own), says which pattern 
 Ear back, Inner ear, Upper neck front, Cheek fluff) and has a button to its settings.
 Move seam and Draw seam act on the head under the hair, the cheek fluff and the fur neck. The stretch tint is off in
 *Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
-the tool, and whenever it shows the key lists what each tint means. The foam or printed base is
-separate: see it with *Foam base* in the view menu, from another tab.
+the tool, and whenever it shows the key lists what each tint means. The foam base has seams of
+its own, edited in *Foam seams* (below); a printed base has none.
 
 * **Move**: click a seam, then drag its handles. Handles in the middle bend the seam; white end
   handles slide along the seam they meet, and seams that end on a moved seam follow it. Moved
@@ -384,6 +385,28 @@ separate: see it with *Foam base* in the view menu, from another tab.
   that the marking shapes do not cover. With the Orbit tool, clicking a piece opens its colour and
   pile card instead.
 
+Foam seams (Seams › Foam seams, foam base only):
+
+The foam base has a seam layout of its own: changing the fur seams never moves a foam seam, and changing the
+foam seams never changes a fur piece. *Foam seams* shows the foam base and nothing else: each foam piece in a
+foam shade (pieces that meet in different shades) and the foam seams in **brown** (seams you draw in a lighter
+brown), with the eye and neck openings cut out; the ears are ghosted and the fur neck, the hair and the cheek
+fluff are hidden. The key on the 3D view reads *Foam base: seams*, the hint under the view starts with *Foam
+seams:* on a brown band (blue for the fur), and the view menu shows *Foam base*. With a moving jaw the jaw cut is
+a fixed foam seam.
+
+* **Move seam** and **Draw seam** work as for the fur (above), on the foam, and **Delete** removes a foam seam.
+  **Paint** is off: foam has no colour.
+* **Copy fur seams to foam** gives the foam the fur's seams, moved and removed built-in seams included (not its
+  colours or marking edges), in one undo step; it is off when the foam already has them. **Reset foam seams**
+  goes back to the built-in foam seams.
+* The foam pieces on the Pattern page, their bevels and letters, and the guide's glue-up steps follow the foam
+  seams: draw a seam to split a foam piece that has to curve too much. A design whose foam seams were never
+  changed (every saved design and preset) cuts exactly as before.
+
+With a printed base *Foam seams* shows a note instead: the shell has no seams, and it is split into parts that
+fit your printer on the 3D print page.
+
 Seams › Check grades every fur piece as you edit: how far it has to stretch to lie on the
 head once flattened, and how narrow it is. Faux fur only gives a little, so a piece over 15 % is
 shown red as *Too curved* (with a red dot where it is worst: put a seam through it), 8–15 % is
@@ -392,7 +415,9 @@ are flagged as hard to sew. A seam with an end that meets nothing is shown red a
 it does not divide the fur there. With a moving jaw the lip line is a fixed seam, since the jaw
 opens there. Piece names come from the panels they cover ("Cheek · front", "Cheek + Brow",
 "Back of head · patch"). The key on the 3D view lists the tints (*Snug*, *Too curved*, *Too
-narrow*), and dashed lines mark the pieces the pattern will split by itself.
+narrow*), and dashed lines mark the pieces the pattern will split by itself. On a foam base *Check* has a
+**Fur pieces** / **Foam pieces** switch and shows the layer you last looked at; *Foam pieces* grades the foam
+pieces with the same measure and limits (the dashed cuts are shown for the fur only).
 
 This version covers the head and face only.
 
