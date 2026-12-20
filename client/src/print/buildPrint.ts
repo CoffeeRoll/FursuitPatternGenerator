@@ -139,6 +139,11 @@ function headSurface(
   return { solid: weld({ positions: m.positions, indices: m.indices }, 1e-3), offset: 4 }
 }
 
+/** How many more inner triangles turned over (beside the openings, and away from them) and how many more flattened
+ * triangles than the unsmoothed shell's a smoothed shell may have (see shellOf). */
+const TURNED_MARGIN = 4
+const DEGENERATE_MARGIN = 4
+
 /**
  * The head (or jaw) shell, thickened. Smoothed, it is checked against the shell built without smoothing, and that
  * one is used instead, with a warning, if the smoothed one is not closed, if its wall is anywhere more than .05 mm
@@ -148,11 +153,6 @@ function headSurface(
  * each other more often (beyond a few pairs where the finer mesh meets the same crossing beside an opening), or if
  * the smoother gives up (a folded model surface): smoothing never exports a worse part.
  */
-/** How many more inner triangles turned over (beside the openings, and away from them) and how many more flattened
- * triangles than the unsmoothed shell's a smoothed shell may have (see shellOf). */
-const TURNED_MARGIN = 4
-const DEGENERATE_MARGIN = 4
-
 function shellOf(
   model: HeadModel,
   geomL: MultiPolygon,
