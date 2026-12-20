@@ -1608,6 +1608,11 @@ input[type='color'] {
   background: rgba(122, 74, 33, 0.92);
 }
 
+/* a printed base's Foam seams sub-tab: nothing to edit, the plain printed shell */
+.tool-hint.shell {
+  background: rgba(70, 76, 88, 0.92);
+}
+
 /* ---- problems along the bottom of the 3D view */
 .status-chips {
   position: absolute;

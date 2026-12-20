@@ -531,6 +531,7 @@ export default function Viewport({
   baseColor,
   paintVersion,
   seamEditor,
+  bareShell,
   wearerSamples,
   vision,
   regions,
@@ -547,6 +548,8 @@ export default function Viewport({
   /** Fur seam editing: the flat fur colours with the seams drawn on top. */
   /** In the Seams tab: the layer shown (the fur's pieces in colours, or the foam base's in foam shades). */
   seamEditor?: { regions: HeadRegions | null; check: FurCheck | null; layer: SeamLayer } | null
+  /** Seams › Foam seams on a printed base: the bare printed shell, with no seams (it has none to edit). */
+  bareShell?: boolean
   /** Fit check gap samples, to colour the wearer mannequin. */
   wearerSamples?: Float32Array | null
   /** Sight lines from the wearer's eyes, shown with the mannequin. */
@@ -559,7 +562,9 @@ export default function Viewport({
   const foamLayer = seamEditor?.layer === 'foam'
   const view = seamEditor
     ? { ...storeView, mode: foamLayer ? ('base' as const) : ('fur' as const), baseColors: false, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false }
-    : storeView
+    : bareShell
+      ? { ...storeView, mode: 'base' as const, baseColors: false, showSeams: false }
+      : storeView
   // Looking out as the wearer: the head is solid and the eyes are see-through, like mesh.
   const pov = useStore((s) => s.camera.view) === 'eyes' && !seamEditor
   const ghost = view.showWearer && !pov

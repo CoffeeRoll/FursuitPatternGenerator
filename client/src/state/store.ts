@@ -75,15 +75,28 @@ export interface SeamEditorState {
   checkLayer: SeamLayer
 }
 
-/**
- * The seam layer the Seams tab shows and edits: Fur seams the fur's, Foam seams the foam base's, and
- * Check the one shown last. Everywhere else (and on a printed base, which has no foam seams) the fur's.
- */
 /** The stored seam check of a layer: the fur's (also what the status chips read) or the foam's. */
 export function storedCheck(st: Pick<State, 'furCheck' | 'foamCheck'>, layer: SeamLayer): State['furCheck'] {
   return layer === 'foam' ? st.foamCheck : st.furCheck
 }
 
+/**
+ * Seams › Foam seams on a printed base: the shell has no seams, so the sub-tab shows only its note and the bare
+ * printed shell, and nothing on the 3D view edits there (Orbit only).
+ */
+export function printedFoamTab(st: { category: string; subTab: { seams?: string }; design: { features: { baseType: string } } }): boolean {
+  return st.category === 'seams' && st.subTab.seams === 'foam' && st.design.features.baseType !== 'foam'
+}
+
+/** The tool working on the 3D view: Orbit on a printed base's Foam seams sub-tab, else the one picked. */
+export function viewTool(st: Pick<State, 'tool' | 'category' | 'subTab' | 'design'>): ViewTool {
+  return printedFoamTab(st) ? 'orbit' : st.tool
+}
+
+/**
+ * The seam layer the Seams tab shows and edits: Fur seams the fur's, Foam seams the foam base's, and
+ * Check the one shown last. Everywhere else (and on a printed base, which has no foam seams) the fur's.
+ */
 export function activeSeamLayer(st: {
   category: string
   subTab: { seams?: string }
@@ -467,6 +480,8 @@ export const useStore = create<State>((set, get) => {
       const after = activeSeamLayer({ ...st, category, subTab, seamEditor: { ...st.seamEditor, checkLayer } })
       // Foam has no colours: Paint gives way to Move seam there.
       if (after === 'foam' && tool === 'paint') tool = 'move'
+      // A printed base's Foam seams sub-tab has nothing to edit: Orbit only.
+      if (printedFoamTab({ category, subTab, design: st.design })) tool = 'orbit'
       const selected = before === after ? st.seamEditor.selected : null
       set({ category, subTab, tool, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], checkLayer, selected } })
     },
@@ -474,6 +489,8 @@ export const useStore = create<State>((set, get) => {
       const st = get()
       // Paint is for the fur colours: the foam layer has none.
       if (tool === 'paint' && activeSeamLayer(st) === 'foam') return
+      // A printed base's Foam seams sub-tab has no seams to move or draw, and the fur is not shown there.
+      if (tool !== 'orbit' && printedFoamTab(st)) return
       set({ tool, pick: null, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], selected: tool === 'move' ? st.seamEditor.selected : null } })
     },
     setView: (v) => set({ view: { ...get().view, ...v } }),

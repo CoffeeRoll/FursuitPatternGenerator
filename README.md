@@ -408,7 +408,8 @@ the moving jaw.
   changed (every saved design and preset) cuts exactly as before.
 
 With a printed base *Foam seams* shows a note instead: the shell has no seams, and it is split into parts that
-fit your printer on the 3D print page.
+fit your printer on the 3D print page. The 3D view there shows the bare printed shell and only Orbit works: the
+seam tools and Paint are off, so nothing on that sub-tab changes the design (the fur seams are in *Fur seams*).
 
 Seams › Check grades every fur piece as you edit: how far it has to stretch to lie on the
 head once flattened, and how narrow it is. Faux fur only gives a little, so a piece over 15 % is

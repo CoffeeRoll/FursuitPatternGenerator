@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { activeSeamLayer, designKey, storedCheck, useStore } from '../src/state/store'
+import { activeSeamLayer, designKey, printedFoamTab, storedCheck, useStore, viewTool } from '../src/state/store'
 import { furCheckKey } from '../src/hooks/useFurCheck'
 import { defaultDesign, emptySeamEdit, sanitizeDesign, type FurSeam } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
@@ -43,10 +43,25 @@ describe('the foam seams layer', () => {
     expect(activeSeamLayer(st())).toBe('fur')
   })
 
-  it('a printed base has no foam seams: its Seams tab edits the fur', () => {
+  it('a printed base has no foam seams: its Foam seams sub-tab edits nothing (Orbit only), Fur seams the fur', () => {
     const st = useStore.getState
-    useStore.setState({ design: { ...st().design, features: { ...st().design.features, baseType: 'printed' } } })
     st().setCategory('seams', 'foam')
+    expect(printedFoamTab(st())).toBe(false)
+    useStore.setState({ design: { ...st().design, features: { ...st().design.features, baseType: 'printed' } } })
+    expect(printedFoamTab(st())).toBe(true)
+    st().setCategory('seams', 'foam')
+    expect(activeSeamLayer(st())).toBe('fur')
+    expect(st().tool).toBe('orbit')
+    for (const t of ['move', 'draw', 'paint'] as const) {
+      st().setTool(t)
+      expect(st().tool).toBe('orbit')
+    }
+    // a tool left on by another way in (an undo that changes the base) still does nothing there
+    useStore.setState({ tool: 'move' })
+    expect(viewTool(st())).toBe('orbit')
+    st().setCategory('seams', 'layout')
+    expect(printedFoamTab(st())).toBe(false)
+    expect(viewTool(st())).toBe('move')
     expect(activeSeamLayer(st())).toBe('fur')
   })
 
