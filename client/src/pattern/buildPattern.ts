@@ -185,6 +185,8 @@ interface Ghost {
 const CUT = '\u0000cut:'
 /** Pseudo-neighbour of an edge along a side of a dart ('Dart 1|a|40': name, side, length). */
 const DART = '\u0000dart:'
+/** Half the width of one character of a 6 pt edge label, in mm (the PDF's Helvetica and the SVG's 2.2 mm text). */
+export const DART_LABEL_HALF_CHAR = 0.55
 
 /** Shared seam runs shorter than this (mm) get no letter or notches. */
 const MIN_LETTERED_SEAM = 15
@@ -1097,6 +1099,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const notches: PatternNotch[] = []
     const labels: PatternLabel[] = []
     const dartRuns: { name: string; L: number; ends: [number, number][] }[] = []
+    const dartLabels: { x: number; y: number; nx: number; ny: number; text: string }[] = []
 
     const rings2D: [number, number][][] = []
     const outerParam = w.pm.rings[0].map((i) => w.pm.param[i] as [number, number])
@@ -1186,7 +1189,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             const pt = at(L * f)
             notches.push({ x: pt.x, y: pt.y, nx: pt.nx, ny: pt.ny })
           }
-          labels.push({ x: mid.x - mid.nx * 7, y: mid.y - mid.ny * 7, text: dartLen > 12 ? `${name}: glue closed` : name, size: 6 })
+          // placed once the piece's turn on the page is known (below)
+          dartLabels.push({ x: mid.x, y: mid.y, nx: mid.nx, ny: mid.ny, text: dartLen > 12 ? `${name}: glue closed` : name })
           const e0 = at(0)
           const e1 = at(L)
           dartRuns.push({ name, L, ends: [[e0.x, e0.y], [e1.x, e1.y]] })
@@ -1273,6 +1277,15 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       const [x, y] = tr(rot(l.x, l.y))
       return { ...l, x, y }
     })
+    // A dart's label is printed level on the page, so it stands off its side by the text's own reach along the side's
+    // normal as the piece lies on the page (at least the 7 mm of the other edge labels): a side running up the page
+    // does not cross its label or its mark.
+    for (const d of dartLabels) {
+      const [rnx, rny] = rot(d.nx, d.ny)
+      const off = Math.max(7, 3.5 + Math.abs(rnx) * d.text.length * DART_LABEL_HALF_CHAR + Math.abs(rny) * 1.2)
+      const [x, y] = tr(rot(d.x - d.nx * off, d.y - d.ny * off))
+      labelsT.push({ x, y, text: d.text, size: 6 })
+    }
     const guidesT: [number, number][][] = []
     ;(w.guidesParam ?? []).forEach((g, gi) => {
       // A line that leaves the piece is broken there, not joined across the gap.

@@ -5,7 +5,7 @@ import { designHead } from '../src/model/designHead'
 import { evaluateDarts } from '../src/model/darts'
 import { buildRegions, evaluateLayerSeams, mirrorPoly, type Region } from '../src/model/regions'
 import { paramArea } from '../src/model/furSeams'
-import { buildPattern, checkFurStaged } from '../src/pattern/buildPattern'
+import { buildPattern, checkFurStaged, DART_LABEL_HALF_CHAR } from '../src/pattern/buildPattern'
 import { buildGuide } from '../src/guide/assembly'
 import { loadStyledPresets } from './presetLoader'
 
@@ -76,7 +76,30 @@ describe('foam darts', () => {
     expect(pd.darts[0].name).toBe('Dart 1')
     expect(pd.darts[0].opening).toBeGreaterThan(20)
     const piece = p1.pieces.find((p) => p.id === pd.pieceId)!
-    expect(piece.labels.filter((l) => l.text === 'Dart 1: glue closed')).toHaveLength(2)
+    const dartLabels = piece.labels.filter((l) => l.text === 'Dart 1: glue closed')
+    expect(dartLabels).toHaveLength(2)
+    // each label's level text box stays clear of the piece's edges, the dart's sides included
+    const ring = [piece.outline, ...piece.holes]
+    for (const l of dartLabels) {
+      const hw = l.text.length * DART_LABEL_HALF_CHAR
+      const box = { x0: l.x - hw, x1: l.x + hw, y0: l.y - 1.2, y1: l.y + 1.2 }
+      // Liang-Barsky: does the segment a-b enter the box?
+      const enters = (a: [number, number], b: [number, number]) => {
+        let t0 = 0
+        let t1 = 1
+        const dx = b[0] - a[0]
+        const dy = b[1] - a[1]
+        for (const [p, q] of [[-dx, a[0] - box.x0], [dx, box.x1 - a[0]], [-dy, a[1] - box.y0], [dy, box.y1 - a[1]]]) {
+          if (p === 0) {
+            if (q < 0) return false
+          } else if (p < 0) t0 = Math.max(t0, q / p)
+          else t1 = Math.min(t1, q / p)
+          if (t0 > t1) return false
+        }
+        return true
+      }
+      for (const r of ring) for (let i = 0; i < r.length; i++) expect(enters(r[i], r[(i + 1) % r.length]), `${l.text} crosses an edge`).toBe(false)
+    }
     const plainPiece = p0.pieces.find((p) => p.group === 'foam' && p.name === 'Cheek')!
     // matching marks: two on each side of the dart
     expect(piece.notches.length - plainPiece.notches.length).toBe(4)
