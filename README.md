@@ -349,7 +349,8 @@ Features (in the tabs of the part they belong to):
   how far each lock strays from its direction, length, lift and curl, a little at first and more
   towards the top, so 0.2 is neat and 0.8 clearly messy. Locks that fall forward over the brow (a fringe) stray
   most, as the front view shows them: uneven lengths, tips that cross, part or flick, though never round toward an
-  ear. About half the locks of loose fur stand up off the head, further the messier the hair, their tips flicking
+  ear, nor further out to the side than set (they turn in, across their neighbours, and never stand out past the
+  side of the forehead). About half the locks of loose fur stand up off the head, further the messier the hair, their tips flicking
   up (locks falling down the back lift half as much, and those over the crown and beside the ears little, so the
   crown stays covered and nothing stands out by the ears); the others lie down. It only ever shortens a lock (at
   most one step, two on a fringe, and never more than half its length), by whole
