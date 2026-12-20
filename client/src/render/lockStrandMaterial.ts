@@ -65,6 +65,10 @@ vec3 spineAt(int i) {
   return frameAt(i, 0).xyz;
 }
 
+uniform vec3 uKeyDir;
+// the lock's own up (off its spine) at the last point strandPoint gave
+vec3 gUp;
+
 // The strand's point at share a of its own length, the lock surface's outward normal there, and how near the lock's
 // (or its prong's) edge it lies (0 in the middle, 1 at the edge).
 vec3 strandPoint(float a, out vec3 nrm, out float edge) {
@@ -86,6 +90,7 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
   vec3 side = normalize(mix(s0.xyz, s1.xyz, f));
   vec3 up = mix(frameAt(i, 2).xyz, frameAt(i + 1, 2).xyz, f);
   up = normalize(up - side * dot(up, side));
+  gUp = up;
 
   bool fork = mod(iLock.y, 2.0) > 0.5;
   bool stuffed = iLock.y > 1.5;
@@ -145,6 +150,7 @@ void main() {
   float a2 = min(aT + 0.04, 1.0);
   float a1 = a2 - 0.04;
   vec3 p = strandPoint(a, nrm, edge);
+  vec3 upA = dot(nrm, gUp) < 0.0 ? -gUp : gUp;
   vec3 n2;
   float e2;
   vec3 q1 = strandPoint(a1, n2, e2);
@@ -171,11 +177,24 @@ void main() {
   float r1 = fract(iPlace.w * 91.7) - 0.5;
   float r2 = fract(iPlace.w * 53.3) - 0.5;
   vTan = normalize(T + bn * (0.5 * r1) + N * (0.4 * r2));
-  vNrm = normalize(N + bn * (0.7 * r2) + T * (0.3 * r1));
+  // and shaded as a loose volume of fur rather than by the lock's own section: half the lens's turn is taken off the
+  // normal, so a lock is not lit like a sculpted shape (bright along its crown, dark down its sides)
+  vec3 Ns = normalize(mat3(modelMatrix) * normalize(nrm + upA));
+  vNrm = normalize(Ns + bn * (0.7 * r2) + T * (0.3 * r1));
   // the edges of a lock darker, so neighbouring locks part even in the head's own colour; each clump a shade of its own
   float ck = min(floor((iPlace.x + 1.0) * 0.5 * CLUMPS), CLUMPS - 1.0);
   float clumpShade = 0.88 + 0.22 * fract(sin(ck * 12.9898 + iLock.x * 78.233) * 43758.5453);
   vCol = iColor * clumpShade * (1.0 - 0.14 * smoothstep(0.4, 0.94, edge));
+  // a dark lock shows its strands as dark fur does: each strand catches a little grey light of its own, the tips most
+  // (a lift that fades out by mid tones, so a light or bright lock is unchanged)
+  float lum = dot(iColor, vec3(0.2126, 0.7152, 0.0722));
+  float dark = 1.0 - smoothstep(0.03, 0.25, lum);
+  float r3 = fract(iPlace.w * 37.9);
+  vCol += vec3(dark * (0.008 + 0.07 * r3 * r3 * r3) * (0.3 + 1.4 * aT * aT));
+  // and the light each strand catches as a fine glint along it, strand by strand at its own angle (not one broad sheen
+  // over the lock, which reads as lacquer)
+  float tl = dot(normalize(uKeyDir + V), vTan);
+  vCol += vec3(dark * 0.08 * (0.3 + aT) * pow(sqrt(max(0.0, 1.0 - tl * tl)), 60.0));
   // deep at the root, where the lock is sewn in, a little darker (less than the head's coat)
   vT = mix(0.6, 1.0, aT);
   gl_Position = projectionMatrix * viewMatrix * world;
