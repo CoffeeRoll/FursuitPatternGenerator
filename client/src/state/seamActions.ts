@@ -92,7 +92,7 @@ export type SeamKeyRow = 'seam' | 'drawn' | 'fixed' | 'colour' | 'cut' | 'dart' 
 /**
  * The rows of the Seams tab's line key, in order: the kinds of line on the head now. Seams and (on
  * the fur) colour edges are always listed; drawn seams, fixed lines (the lip line, centre seams; on
- * the foam the moving jaw's cut), the pattern's own splits (dashed, fur only), hidden seams (dashed,
+ * the foam the moving jaw's cut), the pattern's own splits (dashed, on either layer), hidden seams (dashed,
  * pale) and seams with a loose end (red) only when there are some. The foam layer has no colour edges; it
  * lists its darts (cut, and not cut) when it has some.
  */
@@ -111,13 +111,16 @@ export function seamKeyRows(on: {
   if (has('custom', false)) rows.push('drawn')
   if (has('fixed', false) || (fur && on.centre)) rows.push('fixed')
   if (fur) rows.push('colour')
-  if (fur && on.cuts) rows.push('cut')
+  if (on.cuts) rows.push('cut')
   if (!fur && on.darts?.cut) rows.push('dart')
   if (!fur && on.darts?.bad) rows.push('dartBad')
   if (has('builtin', true) || has('custom', true)) rows.push('hidden')
   if (on.dangling > 0) rows.push('open')
   return rows
 }
+
+/** A selected worst-spot marker of a too-curved piece (the check's red dot) is `hot:<PieceCheck.key>`. */
+export const HOT_PREFIX = 'hot:'
 
 /** A selected part in the Seams tab is `part:<its pick target as JSON>`. */
 export const PART_PREFIX = 'part:'

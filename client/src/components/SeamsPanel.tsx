@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import type { HeadModel } from '../model/headModel'
 import { evaluateFoamDarts, evaluateFurSeams, evaluateLayerSeams, type HeadRegions, type SeamLayer } from '../model/regions'
-import { defaultFoamLayout, foamLayoutEdited } from '../model/design'
-import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
+import { defaultFoamLayout, foamLayoutEdited, newSeamId } from '../model/design'
+import { seamsFromCut } from '../model/furSeams'
+import { dartToSpot } from '../model/darts'
+import { checkLimits, FOAM_STEEP_BEVEL, NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type AutoSplitCut, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
-import { activeSeamLayer, dartStarts, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
+import { activeSeamLayer, dartStarts, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
 import { furCheckKey, furCheckShowsCuts } from '../hooks/useFurCheck'
 import { describePick, type PickTarget } from '../model/picking'
@@ -82,10 +84,62 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
 
   // The pattern's own cuts count only while the check is of the design as it is (as the 3D view draws them).
   const settings = useStore((s) => s.pattern.settings)
-  const check = useStore((s) => s.furCheck)
-  const liveKey = useMemo(() => furCheckKey(design, settings), [design, settings])
+  const check = useStore((s) => storedCheck(s, layer))
+  const liveKey = useMemo(() => furCheckKey(design, settings, layer), [design, settings, layer])
   const cuts = check.key === liveKey ? check.result?.cuts : undefined
   const cutSel = editor.selected?.startsWith('cut:') ? (cuts?.find((c) => `cut:${c.key}` === editor.selected) ?? null) : null
+  // Keep as a seam: the cut becomes a drawn seam of the layer shown, its ends on the seams it meets (one undo step).
+  const keepCut = (c: AutoSplitCut) => {
+    const seams = seamsFromCut(model, layout, c.lines, () => newSeamId())
+    if (!seams.length) return useStore.getState().showToast('This cut cannot be kept as a seam: draw a seam instead.')
+    useStore.getState().addSeams(seams)
+    setEditor({ selected: seams[0].id })
+  }
+  // A selected worst-spot marker of a piece that is too curved, and (foam) the dart that would relieve it there.
+  const hotSel =
+    editor.selected?.startsWith(HOT_PREFIX) && check.result?.layer === layer
+      ? (check.result.pieces.find((p) => `${HOT_PREFIX}${p.key}` === editor.selected && p.status === 'stretch') ?? null)
+      : null
+  const dartHere = useMemo(() => {
+    if (!hotSel || !foam || !regions) return null
+    const at = hotSel.key.lastIndexOf('#')
+    const poly = regions.foam.find((r) => r.id === hotSel.key.slice(0, at))?.geom[Number(hotSel.key.slice(at + 1))]
+    return poly ? dartToSpot(model, layout, poly, hotSel.hotspot, hotSel.pair, newSeamId('dart')) : null
+  }, [hotSel, foam, regions, model, layout])
+  // the selected dart's card (Foam seams, and Check after Add a dart here)
+  const dartCard = selDart && (
+    <Group title={`Selected: ${selDart.name}`}>
+      <Toggle
+        label="Both sides (mirrored)"
+        checked={selDart.mirror}
+        onChange={(mirror) => {
+          checkpoint()
+          updateDart(selDart.id, (t) => ({ ...t, mirror }))
+        }}
+      />
+      <p className="muted small">
+        {dartNote(selDart.id, true)} Drag its start along the edges and its tip anywhere in the piece.
+      </p>
+      <button type="button" className="btn" onClick={() => removeDart(selDart.id)}>
+        Delete dart
+      </button>
+    </Group>
+  )
+  const addDart = useStore((s) => s.addDart)
+  const hotCard = hotSel && (
+    <HotspotCard
+      piece={hotSel}
+      layer={layer}
+      onDart={
+        dartHere
+          ? () => {
+              addDart(dartHere)
+              setEditor({ selected: dartHere.id })
+            }
+          : null
+      }
+    />
+  )
   const partSel = selectedPart(editor.selected)
   const noseSel = !!editor.selected?.startsWith(NOSE_EDGE_PREFIX)
 
@@ -103,7 +157,9 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
     return (
       <>
         {colourSel && <ColourSeamCard seam={colourSel} />}
-        {cutSel && <AutoCutCard name={cutSel.name} />}
+        {cutSel && <AutoCutCard cut={cutSel} layer={layer} onKeep={() => keepCut(cutSel)} />}
+        {hotCard}
+        {dartCard}
         {noseSel && <NoseEdgeCard />}
         {partSel && <PartCard target={partSel} regions={regions} />}
         <CheckPart layout={layout} dangling={dangling} layer={layer} />
@@ -178,27 +234,11 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
       </Group>
 
       {colourSel && <ColourSeamCard seam={colourSel} />}
-      {cutSel && <AutoCutCard name={cutSel.name} />}
+      {cutSel && <AutoCutCard cut={cutSel} layer={layer} onKeep={() => keepCut(cutSel)} />}
+      {hotCard}
       {noseSel && <NoseEdgeCard />}
       {partSel && <PartCard target={partSel} regions={regions} />}
-      {selDart && (
-        <Group title={`Selected: ${selDart.name}`}>
-          <Toggle
-            label="Both sides (mirrored)"
-            checked={selDart.mirror}
-            onChange={(mirror) => {
-              checkpoint()
-              updateDart(selDart.id, (t) => ({ ...t, mirror }))
-            }}
-          />
-          <p className="muted small">
-            {dartNote(selDart.id, true)} Drag its start along the edges and its tip anywhere in the piece.
-          </p>
-          <button type="button" className="btn" onClick={() => removeDart(selDart.id)}>
-            Delete dart
-          </button>
-        </Group>
-      )}
+      {dartCard}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
           {selected.kind === 'fixed' && <p className="muted small">The lip line is where a moving jaw opens, so it always stays a seam.</p>}
@@ -385,16 +425,50 @@ function NoseEdgeCard() {
   )
 }
 
-/** Card for a cut the pattern makes by itself across a piece that is too curved. */
-function AutoCutCard({ name }: { name: string }) {
+/** Card for a cut the pattern makes by itself across a piece that is too curved: keep it as a seam, or choose your own. */
+function AutoCutCard({ cut, layer, onKeep }: { cut: AutoSplitCut; layer: SeamLayer; onKeep: () => void }) {
   const setTool = useStore((s) => s.setTool)
   return (
     <Group title="Selected: Split by the pattern">
-      <p className="muted small">The pattern splits this piece here because it is too curved to lie flat. Add a seam to choose where.</p>
-      <p className="muted small">Piece: {name}.</p>
-      <button type="button" className="btn" onClick={() => setTool('draw')}>
-        Draw a seam
-      </button>
+      <p className="muted small">
+        {layer === 'foam'
+          ? 'The pattern cuts this foam piece here because it is too curved to lie flat. Keep the cut as a seam, or add a dart or a seam to choose where.'
+          : 'The pattern splits this piece here because it is too curved to lie flat. Keep the cut as a seam, or add a seam to choose where.'}
+      </p>
+      <p className="muted small">Piece: {cut.name}.</p>
+      <div className="btn-row">
+        <button type="button" className="btn" onClick={onKeep}>
+          Keep as a seam
+        </button>
+        <button type="button" className="btn" onClick={() => setTool('draw')}>
+          Draw a seam
+        </button>
+      </div>
+    </Group>
+  )
+}
+
+/** Card for the worst spot of a piece that is too curved (the check's red marker). */
+function HotspotCard({ piece, layer, onDart }: { piece: PieceCheck; layer: SeamLayer; onDart: (() => void) | null }) {
+  const setTool = useStore((s) => s.setTool)
+  const limit = Math.round(checkLimits(layer).limit * 100)
+  return (
+    <Group title="Selected: Too curved">
+      <p className="muted small">
+        {piece.name} is too curved to lie flat ({Math.round(piece.stretch * 100)}%, over {limit}%): add {layer === 'foam' ? 'a dart or a seam' : 'a seam'}{' '}
+        here.
+        {layer === 'foam' && !onDart && ' It is too near the edge of the piece for a dart.'}
+      </p>
+      <div className="btn-row">
+        {onDart && (
+          <button type="button" className="btn" onClick={onDart}>
+            Add a dart here
+          </button>
+        )}
+        <button type="button" className="btn" onClick={() => setTool('draw')}>
+          Draw a seam
+        </button>
+      </div>
     </Group>
   )
 }
@@ -423,6 +497,8 @@ function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof eval
   const result = check.result?.layer === layer ? check.result : null
   const pieces = result?.pieces ?? []
   const problems = pieces.filter((p) => p.status === 'stretch' || p.status === 'narrow' || p.status === 'failed')
+  const foamLim = checkLimits('foam')
+  const pct = (x: number) => Math.round(x * 100)
   return (
     <>
     {foamBase && (
@@ -438,8 +514,10 @@ function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof eval
     <Group title={layer === 'foam' ? 'Foam pieces' : 'Fur pieces'} right={check.busy || !result ? <span className="muted small">checking…</span> : undefined}>
         {layer === 'foam' && (
           <p className="muted small">
-            The stretch of each piece of the <b>foam base</b> (glued along the brown seams of Foam seams). Foam bends easily but resists
-            curving two ways at once: split a red piece with a seam.
+            The stretch of each piece of the <b>foam base</b>, measured through the middle of the foam (glued along the brown seams of Foam
+            seams). Foam bends one way easily but resists curving two ways at once, and its glued edges cannot ease in any fullness: a piece
+            over {pct(foamLim.limit)}% will ripple, so add a dart or a seam at its red spot. Yellow pieces ({pct(foamLim.snug)}–
+            {pct(foamLim.limit)}%) fit with care. Pieces narrower than {foamLim.narrow} mm are hard to cut and glue.
           </p>
         )}
         {layer === 'fur' && (
@@ -449,11 +527,19 @@ function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof eval
           the fur's stretch runs the right way. Pieces narrower than {NARROW_PIECE} mm are hard to sew.
         </p>
         )}
-        {layer === 'fur' && furCheckShowsCuts(check) && (
+        {furCheckShowsCuts(check) && (
           <p className="muted small">
-            Dashed lines: the pattern splits a piece there by itself because it is too curved to lie flat. Add a seam to choose where.
+            Dashed lines: the pattern {layer === 'foam' ? 'cuts a foam piece' : 'splits a piece'} there by itself because it is too curved to
+            lie flat. Click one to keep it as a seam, or add {layer === 'foam' ? 'a dart or a seam' : 'a seam'} to choose where.
           </p>
         )}
+        {result?.bevels?.map((b) => (
+          <p key={b.id} className="warn small">
+            Very steep bevel: {b.name}
+            {b.pair ? ' (both sides)' : ''} needs up to {Math.round(b.max)}° on each edge ({FOAM_STEEP_BEVEL}° or more is hard to cut
+            cleanly). Split the corner between two seams.
+          </p>
+        ))}
         {result?.layoutFailed && <p className="warn small">The seams could not be worked out, so the standard seams are used.</p>}
         {dangling.length > 0 && (
           <p className="warn small">

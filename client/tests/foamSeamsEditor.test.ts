@@ -84,10 +84,10 @@ describe('the foam seams layer', () => {
     expect(st().tool).toBe('paint')
   })
 
-  it("the key lists the foam's own lines: no colour edges, no fur splits, no centre seams", () => {
+  it("the key lists the foam's own lines: no colour edges, no centre seams; the pattern's own cuts as on the fur", () => {
     const seam = (kind: EvalSeam['kind'], hidden = false) => ({ kind, hidden }) as EvalSeam
     const all = { seams: [seam('builtin'), seam('custom'), seam('builtin', true)], dangling: 1, centre: true, cuts: true }
-    expect(seamKeyRows({ ...all, layer: 'foam' })).toEqual(['seam', 'drawn', 'hidden', 'open'])
+    expect(seamKeyRows({ ...all, layer: 'foam' })).toEqual(['seam', 'drawn', 'cut', 'hidden', 'open'])
     expect(seamKeyRows({ ...all, layer: 'fur' })).toEqual(['seam', 'drawn', 'fixed', 'colour', 'cut', 'hidden', 'open'])
     // the moving jaw's cut is the foam's one fixed line
     expect(seamKeyRows({ seams: [seam('builtin'), seam('fixed')], dangling: 0, centre: false, cuts: false, layer: 'foam' })).toEqual(['seam', 'fixed'])

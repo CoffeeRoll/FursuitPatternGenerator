@@ -22,7 +22,7 @@ import { storedCheck, useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { activeSeamLayer, blocksSeamTools, FOAM_SEAM_COLORS, layerLayout, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
+import { activeSeamLayer, blocksSeamTools, FOAM_SEAM_COLORS, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 
@@ -30,6 +30,8 @@ import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 const LIFT = 1.4
 const SNAP_PX = 12
 const PICK_PX = 9
+/** How near (px) a click must land to a worst-spot marker to select it. */
+const HOT_PX = 12
 const HANDLE_PX = 12
 
 const COLORS = SEAM_COLORS
@@ -239,12 +241,28 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return out
   }, [regions, model, foam])
 
+  // The worst spot of each piece that is too curved: a red marker shown with the stretch tint, selectable
+  // for its card (`hot:<piece key>`; both markers of a mirrored pair select the same card).
+  const tintShown = useStore(stretchTintShown)
+  const hotspots = useMemo(() => {
+    if (!check || !tintShown || check.layer !== layer) return []
+    const out: { id: string; pos: Vec3; nrm: Vec3 }[] = []
+    const add = (key: string, uv: UV) =>
+      out.push({ id: `${HOT_PREFIX}${key}`, pos: surfacePoint(model, uv, 3), nrm: model.normal(model.zOfV(uv[1]), uv[0]) })
+    for (const p of check.pieces) {
+      if (p.status !== 'stretch') continue
+      add(p.key, p.hotspot)
+      if (p.pair) add(p.key, mirrorUV(p.hotspot))
+    }
+    return out
+  }, [check, tintShown, model, layer])
+
   // latest values for the DOM handlers
   const activeDraft = editor.tool === 'draw' ? draft : null
   const activeDart = editor.tool === 'dart' ? dartDraft : null
-  const live = useRef({ layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls, darts, dart3D, dartDraft: activeDart })
+  const live = useRef({ layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls, darts, dart3D, dartDraft: activeDart, hot3D: hotspots })
   useLayoutEffect(() => {
-    live.current = { layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls, darts, dart3D, dartDraft: activeDart }
+    live.current = { layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls, darts, dart3D, dartDraft: activeDart, hot3D: hotspots }
   })
   const drag = useRef<Drag | null>(null)
   const dartDrag = useRef<DartDrag | null>(null)
@@ -429,6 +447,19 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
         l.sides.map((sd) => ({ seam: l.id, flip: false, uv: sd.uv, xy: sd.pts.map((p, i) => project(p, sd.nrm[i], rect)) })),
       )
       return nearestLine(cursor(e, rect), lines, PICK_PX)?.line.seam ?? null
+    }
+
+    /** The worst-spot marker of a too-curved piece under the pointer (`hot:<piece key>`), if any. */
+    const pickHot = (e: PointerEvent | MouseEvent): string | null => {
+      const rect = el.getBoundingClientRect()
+      const c = cursor(e, rect)
+      let best: string | null = null
+      let bestD = HOT_PX
+      for (const h of live.current.hot3D) {
+        const d = project(h.pos, h.nrm, rect)?.distanceTo(c) ?? Infinity
+        if (d < bestD) [best, bestD] = [h.id, d]
+      }
+      return best
     }
 
     /**
@@ -754,7 +785,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       if (ed.tool === 'draw') clickDraw(e)
       else if (ed.tool === 'fill') clickFill(e)
       else if (ed.tool === 'dart') clickDart(e)
-      else useStore.getState().setSeamEditor({ selected: pickDart(e) ?? pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : pickPart(e)) })
+      else useStore.getState().setSeamEditor({ selected: pickHot(e) ?? pickDart(e) ?? pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : pickPart(e)) })
     }
     const onDouble = (e: MouseEvent) => {
       const { editor: ed, layout: lay, design: des } = live.current
@@ -854,18 +885,6 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return splineThrough(pts, false).map((p) => surfacePoint(model, p, LIFT + 0.3))
   }, [draft_, hover_, model])
 
-  const tintShown = useStore(stretchTintShown)
-  const hotspots = useMemo(() => {
-    if (!check || !tintShown) return []
-    const out: Vec3[] = []
-    for (const p of check.pieces) {
-      if (p.status !== 'stretch') continue
-      out.push(surfacePoint(model, p.hotspot, 3))
-      if (p.pair) out.push(surfacePoint(model, mirrorUV(p.hotspot), 3))
-    }
-    return out
-  }, [check, tintShown, model])
-
   return (
     <group>
       {colour3D.map((l) => {
@@ -960,12 +979,16 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
           <meshStandardMaterial color={hover_.snap ? '#ffffff' : LC.draft} transparent opacity={0.85} />
         </mesh>
       )}
-      {hotspots.map((p, i) => (
-        <mesh key={`x${i}`} position={p}>
-          <sphereGeometry args={[5, 16, 12]} />
-          <meshStandardMaterial color="#e03131" emissive="#e03131" emissiveIntensity={0.5} />
-        </mesh>
-      ))}
+      {hotspots.map((p, i) => {
+        const sel = p.id === editor.selected
+        const c = sel ? LC.selected : '#e03131'
+        return (
+          <mesh key={`x${i}`} position={p.pos}>
+            <sphereGeometry args={[sel ? 6 : 5, 16, 12]} />
+            <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.5} />
+          </mesh>
+        )
+      })}
     </group>
   )
 }

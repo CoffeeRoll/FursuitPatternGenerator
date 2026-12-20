@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
-import { useStore } from '../state/store'
+import { storedCheck, useStore } from '../state/store'
+import { checkLimits } from '../pattern/buildPattern'
 import { activeSeamLayer, CHECK_TINT, FOAM_SEAM_COLORS, SEAM_COLORS, seamKeyRows, stretchTintShown, type SeamKeyRow } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf } from '../model/colourSeams'
@@ -70,11 +71,15 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
   const tint = useStore(stretchTintShown)
   const design = useStore((s) => s.design)
   const settings = useStore((s) => s.pattern.settings)
-  const check = useStore((s) => s.furCheck)
   const layer = useStore(activeSeamLayer)
+  const check = useStore((s) => storedCheck(s, layer))
   const foam = layer === 'foam'
   const key = useMemo(() => furCheckKey(design, settings, layer), [design, settings, layer])
-  const cuts = !foam && check.key === key && !!check.result?.cuts.length
+  const cuts = check.key === key && !!check.result?.cuts.length
+  // the red dots on pieces that are too curved (drawn with the tint, from the check of the layer shown)
+  const worst = check.result?.layer === layer && check.result.pieces.some((p) => p.status === 'stretch')
+  const lim = checkLimits(layer)
+  const pc = (x: number) => Math.round(x * 100)
   const rows = useMemo(
     () =>
       seamKeyRows({
@@ -103,16 +108,22 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
         <div className="seam-legend-row">
           <span>
             <i className="legend-tint" style={{ background: CHECK_TINT.snug }} />
-            Snug
+            Snug {pc(lim.snug)}–{pc(lim.limit)}%
           </span>
           <span>
             <i className="legend-tint" style={{ background: CHECK_TINT.stretch }} />
-            Too curved
+            Too curved, over {pc(lim.limit)}%
           </span>
           <span>
             <i className="legend-tint" style={{ background: CHECK_TINT.narrow }} />
-            Too narrow
+            Too narrow, under {lim.narrow} mm
           </span>
+          {worst && (
+            <span>
+              <i className="legend-dot" />
+              Worst spot: add {foam ? 'a dart or a seam' : 'a seam'} here
+            </span>
+          )}
         </div>
       )}
     </div>
