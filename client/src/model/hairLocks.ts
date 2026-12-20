@@ -307,14 +307,20 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // (a lock lying back over the top of the head lifts much less: it covers the crown, and stood up at the hairline it
   // read as a quiff; its tip flicks instead. A lock falling down the back lifts half as much: lifted further, it stood
   // off the back of the crown and arched into the air like a ribbon or a handle)
+  // (a third of the locks stand right up off the head, far enough that they no longer lie on it, and arc over as gravity
+  // takes them: volume, a ragged outline; another third lift a little, the rest lie flat. Lifted evenly by up to half,
+  // most "lifted" locks still lay on the head, and the hair at high messiness was a flat tangle, not a mop)
+  const high = j(5) > 0.33
   const raise = stuffed
     ? 0.4 * j(1)
-    : (lifted ? 0.14 + 0.46 * u : -0.04) * (1 - 0.4 * fwd * fringeK - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
+    : (high ? 0.42 + 0.26 * u : lifted ? 0.12 + 0.2 * u : -0.04) * (1 - 0.4 * fwd * fringeK - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
   // a lifted lock's tip mostly flicks up and out (bedhead), a lying lock's turns either way, a lock over the crown's
   // either way (flicked up there, it read as a knot between the ears from behind); a lifted lock falling down the back
   // curls a little either way (flicked up, it stuck straight out behind the head like a stick; curled under, it arched
   // off the crown like a ribbon); an outer back lock's tip only turns under
-  const c = lifted && top < 0.5 ? (back > 0.5 ? 0.35 * j(2) : 0.2 + 0.25 * (j(2) + 1)) : j(2)
+  // (a lock standing right up arcs over: its tip curls back down toward the head, so it reads as a lock of hair falling
+  // over, not a plank standing out like a brim or a lid)
+  const c = high && !stuffed && top < 0.5 ? -0.3 - 0.2 * (j(2) + 1) : lifted && top < 0.5 ? (back > 0.5 ? 0.35 * j(2) : 0.2 + 0.25 * (j(2) + 1)) : j(2)
   return {
     direction,
     lift: clamp(lock.lift + hair.lift + raise * m, 0, 1),
@@ -1408,6 +1414,12 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // sides of the forehead, stood out past the head's outline on the far side like wings, and showed as tabs by the ear
       // bases from behind; the top row's outer locks cover the temples)
       const inner = fringe.length > 3 ? fringe.slice(1, -1) : fringe
+      // (its ends, where the forehead has room for five: short and falling straight forward, turned in a little toward the
+      // middle and lying on the head, like the top row's outer locks, so the fringe covers the forehead between the outer
+      // corners of the eyes instead of a small cluster in the middle; not down the temples, where they read as lop ears)
+      if (inner !== fringe)
+        for (const w of [fringe[0], fringe[fringe.length - 1]])
+          add(layer, fringeS, w + side(w) * 2, S, { build: 'double', direction: 180 + side(w) * 12, lift: 0, curl: -0.06, twist: 0, taper: 0.4, tip: 'point' })
       inner.forEach((w, i) => {
         const mid = Math.abs(i - (inner.length - 1) / 2)
         // (counted along the whole row, so the fringe alternates as it did with its temple locks)
