@@ -315,7 +315,7 @@ Features (in the tabs of the part they belong to):
   back rows of broader locks falling down the back of the head, all combed a little the same way,
   those beside the ears turning under; a crown row between the ears where they leave room; a top
   row falling forward over the fringe's roots; a fringe of two-sided locks of two lengths over the
-  brow whose outermost locks fall down the temples to a point; and one or two short locks at the
+  brow whose outermost locks, shorter, fall forward down the temples toward the outer eye corners to a point; and one or two short locks at the
   hairline that lie back over the top to the line of the ears), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
   middle), *Swept* (layered flat locks swept to one side, the hairline row of two widths with
@@ -326,8 +326,10 @@ Features (in the tabs of the part they belong to):
   in front of or behind them instead, and the front row always has room for a fringe of about three
   clumps. Where the ears leave too little room between them for a spike (a rabbit's), *Spiky* and
   *Mohawk* use a slimmer spike there or leave it out. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets
-  how far each lock strays from its direction, length, lift and curl (a stuffed spike holds its
-  shape: it curls half as much); **Shuffle** messes the locks
+  how far each lock strays from its direction, length, lift and curl, a little at first and more
+  towards the top, so 0.2 is neat and 0.8 clearly messy; it only ever shortens a lock, by whole
+  10 mm steps you trim off its tip after sewing, so the pieces keep their sizes (a stuffed spike holds its
+  shape: it curls and shortens half as much); **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways: type a number in to get that
   mess back), and a lock you change leaves the others where they were. Double-click the value of
   *Messiness* or *Pile* to go back to the style's own. *All locks* scales their *Length*, raises or lowers their *Lift* and sets their *Pile*;
