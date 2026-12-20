@@ -6,6 +6,7 @@ import { evaluateDarts } from '../src/model/darts'
 import { buildRegions, evaluateLayerSeams, mirrorPoly, type Region } from '../src/model/regions'
 import { paramArea } from '../src/model/furSeams'
 import { buildPattern, checkFurStaged } from '../src/pattern/buildPattern'
+import { buildGuide } from '../src/guide/assembly'
 import { loadStyledPresets } from './presetLoader'
 
 /**
@@ -86,6 +87,27 @@ describe('foam darts', () => {
     const s1 = checkFurStaged(darted, undefined, undefined, 'foam').check.pieces.find((p) => p.key.startsWith('cheek-L#'))!
     expect(s1.stretch).toBeLessThan(s0.stretch - 0.03)
   }, 120_000)
+
+  it('are glued closed in the guide before any foam piece is joined, and listed in the cutting checklist', () => {
+    const p0 = buildPattern(plain, draft)
+    const p1 = buildPattern(darted, draft)
+    const g0 = buildGuide(plain, p0, 'x')
+    const g1 = buildGuide(darted, p1, 'x')
+    expect(g0.steps.some((s) => s.title === 'Close the darts')).toBe(false)
+    expect(g0.cut.find((c) => c.title === 'Foam')!.note).not.toMatch(/Dart/)
+    const at = g1.steps.findIndex((s) => s.title === 'Close the darts')
+    const first = g1.steps.findIndex((s) => s.title === 'Start the foam base')
+    expect(at).toBeGreaterThanOrEqual(0)
+    expect(at).toBeLessThan(first)
+    const step = g1.steps[at]
+    const cheekPiece = p1.pieces.find((p) => p.group === 'foam' && p.name === 'Cheek')!
+    expect(step.parts).toEqual([cheekPiece.id])
+    expect(step.scene.fresh).toEqual([cheekPiece.id])
+    expect(step.text[0]).toContain('Dart 1 of the Cheek (both pieces)')
+    expect(g1.cut.find((c) => c.title === 'Foam')!.note).toContain('Darts: Cheek: Dart 1.')
+    // the rest of the guide is the plain design's
+    expect(g1.steps.filter((s) => s.title !== 'Close the darts').map((s) => s.title)).toEqual(g0.steps.map((s) => s.title))
+  })
 
   it('a mirrored dart gives a mirrored pair; a one-sided dart gives two different pieces', () => {
     const l = cheek(reg.foam, 'L')

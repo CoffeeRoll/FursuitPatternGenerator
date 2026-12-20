@@ -255,7 +255,7 @@ export interface GuideOptions {
 
 export function buildGuide(
   design: Design,
-  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes' | 'jawFoam'>,
+  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes' | 'jawFoam' | 'darts'>,
   title: string,
   units: Units = 'mm',
   opts: GuideOptions = {},
@@ -321,6 +321,21 @@ export function buildGuide(
     const centre = head.filter((p) => !p.mirrored).sort((a, b) => b.stats.area - a.stats.area)
     const start = (centre.find((p) => /topStrip/.test(p.id)) ?? centre[0] ?? head[0])?.id
     const groups = start ? joinOrder(head.map(unit), seams, start, 6) : []
+    // Darts close before any piece is joined: a piece takes its curve from them.
+    const darted = (pattern.darts ?? []).filter((d) => byId.has(d.pieceId))
+    if (darted.length) {
+      const each = darted.map((d) => `${listNames(d.darts.map((x) => x.name))} of the ${d.piece}${d.quantity > 1 ? ' (both pieces)' : ''}`)
+      steps.push({
+        stage: 'base',
+        title: 'Close the darts',
+        text: [
+          `Before joining any pieces, glue the darts closed: ${listNames(each)}. A dart is the V cut into the edge of a piece, labelled "glue closed" on both sides.`,
+          'Brush contact cement thinly on both sides of the V, let it go tacky, then press them together from the edge to the tip, matching the marks. The piece curves as the dart closes.',
+        ],
+        parts: darted.map((d) => d.pieceId),
+        scene: { done: [], fresh: darted.map((d) => d.pieceId), base: false, eyes: false, nose: false },
+      })
+    }
     groups.forEach((g, i) => {
       const fresh = g
       const ss = seamsBetween(seams, fresh, foamDone, 'foam')
@@ -584,7 +599,9 @@ export function buildGuide(
 
   const cut: CutGroup[] = []
   const add = (t: string, ps: PatternPiece[], note?: string) => ps.length && cut.push({ title: t, pieces: ps, note })
-  add('Foam', foam, 'Trace on the outside face of the foam. No seam allowance: cut on the line.')
+  const dartList = (pattern.darts ?? []).filter((d) => foam.some((p) => p.id === d.pieceId)).map((d) => `${d.piece}: ${listNames(d.darts.map((x) => x.name))}`)
+  const dartNote = dartList.length ? ` Darts: ${dartList.join('; ')}. Cut each V out on its lines; it is glued closed before the pieces are joined.` : ''
+  add('Foam', foam, `Trace on the outside face of the foam. No seam allowance: cut on the line.${dartNote}`)
   for (const [name, ps] of byColor) add(`Fur: ${name}`, ps, 'Cut from the back, nap arrows all pointing the same way. Seam allowance is included.')
   for (const [m, ps] of byMaterial) add(m, ps)
   add('Templates', pieces.filter((p) => p.group === 'template'))
