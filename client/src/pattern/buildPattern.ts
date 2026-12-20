@@ -14,7 +14,7 @@ import { mouthPieces, type FlatPiece } from './mouthPieces'
 import { buildSkirt, skirtPanels } from '../model/neckSkirt'
 import { HairModel, locksOf, puffOf, type HairPuff } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
-import { earObstacles, solveHairLocks, type HairLocks } from '../model/hairLocks'
+import { earObstacles, hairBaseModel, solveHairLocks, type HairBaseModel, type HairLocks } from '../model/hairLocks'
 import {
   MIN_BACKING,
   PILE_OVERHANG,
@@ -1014,7 +1014,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const puff = puffOf(design.hair)
   const lockHair = locksOf(design.hair)
   if (puff) works.push(...hairWorks(model, design, puff, options, flatten, ghosts, works, warnings))
-  else if (lockHair) works.push(...lockWorks(model, design, lockHair, options, flatten, works, warnings))
+  else if (lockHair) works.push(...lockWorks(model, design, lockHair, options, flatten, ghosts, works, warnings))
   // ---------------- cheek fluff
   if (design.cheekFluff.enabled) works.push(...cheekFluffWorks(model, design, options, flatten, ghosts, works, warnings))
 
@@ -2179,11 +2179,40 @@ function hairWorks(
 ): Work[] {
   const hair = new HairModel(model, puff)
   const st = hair.style
+  const info = ['Hair: sew it onto the head fur along the hair line marked on the head pieces']
+  if (puff.puff >= 3) info.push(`Stuff it about ${Math.round(puff.puff)} mm high with fiberfill before closing the last of the edge`)
+  return patchWorks(
+    { patch: hair, symmetric: st.turn === 0, id: 'hair', name: `Hair (${st.name})`, color: puff.color ?? design.colors.base, pile: puff.pile, line: 'Hair line', info, failed: 'The hair could not be flattened into a pattern piece.' },
+    options,
+    flatten,
+    ghosts,
+    headWorks,
+    warnings,
+  )
+}
+
+/** A raised fur patch on the head (the hair puff, or the base patch under hair locks) cut as hairWorks describes. */
+interface PatchCut {
+  patch: HairModel | HairBaseModel
+  symmetric: boolean
+  /** Key and surface id: the pieces are keyed `fur:<id>-...`. */
+  id: string
+  name: string
+  color: string
+  pile: number
+  /** The name of its placement line on the head fur pieces. */
+  line: string
+  info: string[]
+  failed: string
+}
+
+function patchWorks(pc: PatchCut, options: PatternOptions, flatten: Flattener, ghosts: Ghost[], headWorks: Work[], warnings: string[]): Work[] {
+  const hair = pc.patch
   const surface = hair.surface()
   const outline: Ring = [...hair.outlineUV, hair.outlineUV[0]]
   const whole: Polygon = [outline]
   const limit = options.autoSplit ? options.autoSplit : Infinity
-  const symmetric = st.turn === 0
+  const symmetric = pc.symmetric
   const B = 10
   const box = (u0: number, u1: number, v0: number, v1: number): Polygon => [[[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]]]
   const [, vc] = hair.toParam(hair.center[0], 0)
@@ -2210,7 +2239,7 @@ function hairWorks(
 
   let cuts = cutsOf([whole], '', 'C')
   if (!cuts.length) {
-    warnings.push('The hair could not be flattened into a pattern piece.')
+    warnings.push(pc.failed)
     return []
   }
   if (tooCurved(cuts[0])) {
@@ -2225,26 +2254,25 @@ function hairWorks(
   }
   const split = cuts[0].side !== 'C'
 
-  const color = puff.color ?? design.colors.base
+  const color = pc.color
   // A symmetric style is cut as left gores, each a mirror pair.
   const paired = symmetric && split
   const together = split
-  const info = ['Hair: sew it onto the head fur along the hair line marked on the head pieces']
-  if (together) info.push('Sew the hair pieces to each other first, fur side in')
-  if (puff.puff >= 3) info.push(`Stuff it about ${Math.round(puff.puff)} mm high with fiberfill before closing the last of the edge`)
+  const info = [...pc.info]
+  if (together) info.splice(1, 0, `Sew the ${pc.id === 'hair' ? 'hair' : 'base'} pieces to each other first, fur side in`)
   const out: Work[] = []
   const seen = new Map<string, number>()
   for (const c of cuts) {
     const n = (seen.get(c.tag) ?? 0) + 1
     seen.set(c.tag, n)
     const id = (c.tag || (split ? 'half' : 'whole')).replace(/ /g, '-') + (n > 1 ? `-${n}` : '')
-    const key = `fur:hair-${id}`
-    const name = `Hair (${st.name})` + (c.tag ? ` · ${c.tag}` : '') + (n > 1 ? ` (${n})` : '')
+    const key = `fur:${pc.id}-${id}`
+    const name = pc.name + (c.tag ? ` · ${c.tag}` : '') + (n > 1 ? ` (${n})` : '')
     out.push({
       key,
       baseKey: key,
       group: 'fur',
-      surfaceId: 'hair',
+      surfaceId: pc.id,
       name,
       material: 'Fur',
       color,
@@ -2253,8 +2281,8 @@ function hairWorks(
       seamAllowance: options.seamAllowance,
       ...c.res,
       furDir: (p) => hair.combAt(p),
-      pile: puff.pile,
-      opening: () => 'Sew to the head fur · hair line',
+      pile: pc.pile,
+      opening: () => `Sew to the head fur · ${pc.line.toLowerCase()}`,
       side: c.side,
       extraInfo: info,
     })
@@ -2262,7 +2290,7 @@ function hairWorks(
       ghosts.push({
         key: `${key}~mirror`,
         baseKey: key,
-        surfaceId: 'hair',
+        surfaceId: pc.id,
         group: 'fur',
         name,
         rings: c.res.ringPos.map((ring) => ring.map((p) => [-p[0], p[1], p[2]] as Vec3)),
@@ -2276,9 +2304,9 @@ function hairWorks(
     if (!line.some(([u, v]) => paramToFlat(w, u, v) !== null)) continue
     const names = w.guideNames ?? []
     w.guidesParam = [...(w.guidesParam ?? []), line]
-    w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), 'Hair line']
+    w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), pc.line]
     if (w.mirrored && !symmetric)
-      w.extraInfo = [...(w.extraInfo ?? []), 'The hair line is drawn for the left piece; the hair is not symmetric, so mark the right piece from the 3D view']
+      w.extraInfo = [...(w.extraInfo ?? []), `The ${pc.line.toLowerCase()} is drawn for the left piece; the ${pc.id === 'hair' ? 'hair' : 'base'} is not symmetric, so mark the right piece from the 3D view`]
   }
   return out
 }
@@ -2326,7 +2354,8 @@ const LOCK_BUILD_NAME = { flat: 'flat', double: 'two-sided', stuffed: 'stuffed s
  * Hair built from locks (see lockPieces.ts): locks of one size share a piece, cut once per flat lock, as a mirror pair
  * per two-sided lock, and as a mirror pair of halves plus a teardrop base per stuffed spike (with an optional stiffener
  * template). Each piece is flattened from a lock of its group as it lies on the head. Each lock's root is marked on the
- * head fur pieces with its label ("B3").
+ * head fur pieces with its label ("B3"). The base patch under the roots, when on, is cut as the hair puff is (patchWorks),
+ * sewn on first, and the root marks are drawn on it too.
  */
 function lockWorks(
   model: HeadModel,
@@ -2334,9 +2363,23 @@ function lockWorks(
   hair: HairLocks,
   options: PatternOptions,
   flatten: Flattener,
+  ghosts: Ghost[],
   headWorks: Work[],
   warnings: string[],
 ): Work[] {
+  const basePatch = hairBaseModel(model, hair)
+  const baseInfo = ['Hair base: sew it onto the head fur along the base line marked on the head pieces, before the locks', 'Then sew the locks on over it along their marks']
+  if (hair.base.puff >= 3) baseInfo.push(`Stuff it about ${Math.round(hair.base.puff)} mm high with fiberfill before closing the last of the edge`)
+  const base = basePatch
+    ? patchWorks(
+        { patch: basePatch, symmetric: false, id: 'hairbase', name: 'Hair base', color: hair.color ?? design.colors.base, pile: hair.pile, line: 'Base line', info: baseInfo, failed: 'The hair base could not be flattened into a pattern piece.' },
+        options,
+        flatten,
+        ghosts,
+        headWorks,
+        warnings,
+      )
+    : []
   const shapes = solveHairLocks(model, hair, {
     ears: earObstacles(model, earParamsFor(design, 'left'), earParamsFor(design, 'right')),
     furPile: design.fur.pile,
@@ -2423,7 +2466,7 @@ function lockWorks(
   // Each lock's root marked on the head fur pieces it lies on, with its label and a notch at its middle. A head
   // piece cut as a mirror pair is built for the left side only: a root on the right is marked on it mirrored and
   // labelled "(right)", and a mirrored twin's mark that falls on its lock's mark shares it ("A1 · A2 (right)").
-  const head = headWorks.filter((w) => w.group === 'fur' && w.surfaceId === 'head')
+  const head = [...headWorks.filter((w) => w.group === 'fur' && w.surfaceId === 'head'), ...base]
   const pairs = head.filter((w) => w.mirrored)
   const sample = (a: Vec3, b: Vec3, flip: boolean): [number, number][] => {
     const pts: [number, number][] = []
@@ -2462,7 +2505,7 @@ function lockWorks(
       const note = 'Hair lock marks labelled (right) go on the right piece only, the others on the left piece only'
       if (w.mirrored && k.labels.some((t) => t.endsWith('(right)')) && !w.extraInfo?.includes(note)) w.extraInfo = [...(w.extraInfo ?? []), note]
     }
-  return out
+  return [...base, ...out]
 }
 
 /**

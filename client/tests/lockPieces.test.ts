@@ -97,6 +97,24 @@ describe('pattern pieces for hair built from locks', () => {
     expect(groups.map((g) => g.build).sort()).toEqual(expect.arrayContaining(['double', 'flat', 'stuffed']))
   }, 120_000)
 
+  it('cuts the base patch under the roots as the hair puff is, with its line on the head fur and the root marks on it', () => {
+    const d = withLocks(fox, 'messy')
+    const hair = { ...(d.hair as HairLocks), base: { enabled: true, puff: 4 } }
+    const r = buildPattern({ ...d, hair }, draft)
+    const base = r.pieces.filter((p) => p.name.startsWith('Hair base'))
+    expect(base.length).toBeGreaterThan(0)
+    expect(base.every((p) => p.group === 'fur' && p.id.startsWith('fur:hairbase-'))).toBe(true)
+    expect(base[0].info.some((i) => i.startsWith('Hair base: sew it onto the head fur'))).toBe(true)
+    expect(base[0].info.some((i) => i.startsWith('Stuff it about 4 mm'))).toBe(true)
+    const head = r.pieces.filter((p) => p.group === 'fur' && !p.name.startsWith('Hair'))
+    expect(head.some((p) => p.labels.some((l) => l.text === 'Base line'))).toBe(true)
+    expect(base.reduce((n, p) => n + p.guides.length, 0)).toBeGreaterThan(0)
+    // without the base patch: no base pieces
+    expect(buildPattern(d, draft).pieces.some((p) => p.name.startsWith('Hair base'))).toBe(false)
+    // (a big dome may warn about stretch, as a puff does without auto-split; it must always flatten)
+    expect(r.warnings.filter((w) => /could not/.test(w))).toEqual([])
+  }, 120_000)
+
   it('marks each lock root on the head fur pieces with its label', () => {
     const d = withLocks(fox, 'messy')
     const hair = d.hair as HairLocks
