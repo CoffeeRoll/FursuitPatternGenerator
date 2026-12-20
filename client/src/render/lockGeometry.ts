@@ -177,7 +177,7 @@ class Builder {
  * and the gaps between locks read under the fur: the brightness at `arc` mm from the root. */
 export function tubeShade(arc: number, up: number): number {
   const root = Math.min(1, Math.max(0, arc / LOCK_ROOT_SHADE))
-  return (0.62 + 0.19 * (1 + up)) * (0.7 + 0.3 * root * root * (3 - 2 * root))
+  return (0.7 + 0.15 * (1 + up)) * (0.8 + 0.2 * root * root * (3 - 2 * root))
 }
 
 /** Arc length (mm) over which a lock brightens from its root. */
@@ -244,7 +244,7 @@ export function buildLockMeshes(shapes: readonly LockShape[]): LockMesh[] {
  * and each lock a touch different, so neighbouring locks read apart. At most 1. */
 export function lockShade(layer: number, topLayer: number, id: string): number {
   const up = topLayer > 0 ? Math.min(1, Math.max(0, layer / topLayer)) : 1
-  return 0.72 + 0.22 * up + 0.06 * lockJitter(0, id, 9)
+  return 0.9 + 0.07 * up + 0.03 * lockJitter(0, id, 9)
 }
 
 /** A '#rrggbb' colour times k (0..1), as '#rrggbb'. */
