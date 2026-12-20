@@ -143,6 +143,9 @@ describe('hair locks: settings', () => {
     expect(sanitizeHairLocks(h)).toEqual(h)
     const many = sanitizeHairLocks({ kind: 'locks', locks: Array.from({ length: 200 }, (_, i) => ({ id: `x${i}` })) })
     expect(many.locks.length).toBe(MAX_LOCKS)
+    // A valid id keeps its name even after a junk id; junk and repeated ids get new ids that clash with none.
+    const renamed = sanitizeHairLocks({ kind: 'locks', locks: [{ id: 'bad id' }, { id: 'k1' }, { id: 'k1' }, { id: 'z9' }] })
+    expect(renamed.locks.map((l) => l.id)).toEqual(['k2', 'k1', 'k3', 'z9'])
   })
 
   it('every preset is clean as generated, buildable, uses at most three lock sizes and is layered back to front', () => {

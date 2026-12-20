@@ -182,12 +182,21 @@ export function sanitizeHairLocks(input: unknown): HairLocks {
   if (!input || typeof input !== 'object') return d
   const o = input as Record<string, unknown>
   const H = HAIR_LOCKS_LIMITS
-  const locks: HairLock[] = []
-  for (const x of Array.isArray(o.locks) ? o.locks.slice(0, MAX_LOCKS) : []) {
+  const raws: unknown[] = Array.isArray(o.locks) ? o.locks.slice(0, MAX_LOCKS) : []
+  // Valid ids are kept first (the first of each); junk and repeated ids then get new ones that clash with none.
+  const taken = new Set<string>()
+  const kept = raws.map((x) => {
     const raw = x && typeof x === 'object' ? (x as Record<string, unknown>).id : undefined
-    const id = typeof raw === 'string' && ID.test(raw) && !locks.some((l) => l.id === raw) ? raw : newLockId(locks)
-    locks.push(sanitizeLock(x, id))
-  }
+    if (typeof raw !== 'string' || !ID.test(raw) || taken.has(raw)) return null
+    taken.add(raw)
+    return raw
+  })
+  const locks: HairLock[] = raws.map((x, i) => {
+    let id = kept[i]
+    for (let n = 1; !id; n++) if (!taken.has(`k${n}`)) id = `k${n}`
+    taken.add(id)
+    return sanitizeLock(x, id)
+  })
   const base = o.base && typeof o.base === 'object' ? (o.base as Record<string, unknown>) : {}
   return {
     kind: 'locks',

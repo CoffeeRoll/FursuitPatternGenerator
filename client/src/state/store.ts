@@ -192,8 +192,8 @@ interface State {
   setHairLocks: (h: Partial<Omit<HairLocks, 'kind'>>) => void
   /** Replaces the whole hair (a new kind or preset), as one undo step. */
   replaceHair: (h: Hair) => void
-  /** The other kind of hair (locks or a puff), kept while switching between them; not saved. */
-  hairStash: Hair | null
+  /** The hair of each kind last left (locks or a puff), kept while switching between them, also by undo; not saved. */
+  hairStash: HairStash | null
   /** Switches the hair between locks and a puff (one undo step): back to the stashed one of that kind, or `make()`. */
   switchHairKind: (kind: 'locks' | 'puff', make: () => Hair) => void
   setCheekFluff: (c: Partial<CheekFluff>) => void
@@ -259,6 +259,15 @@ function persist(design: Design) {
   }
 }
 
+/** The hair of each kind last left while switching kinds (or undoing across a switch). */
+export type HairStash = { puff?: Hair; locks?: Hair }
+
+/** The stash after the hair changes from `left` to `next`: `left` is kept under its kind when the kind changes. */
+function stashHair(stash: HairStash | null, left: Hair, next: Hair): HairStash | null {
+  const kind = (h: Hair) => (h.kind === 'locks' ? 'locks' : 'puff')
+  return kind(left) === kind(next) ? stash : { ...stash, [kind(left)]: left }
+}
+
 export const useStore = create<State>((set, get) => {
   const edit = (fn: (d: Design) => Design) => {
     const next = fn(get().design)
@@ -315,14 +324,16 @@ export const useStore = create<State>((set, get) => {
       const prev = past[past.length - 1]
       if (!prev) return
       persist(prev)
-      set({ design: prev, past: past.slice(0, -1), future: [structuredClone(design), ...future], dirty: true })
+      const hairStash = stashHair(get().hairStash, design.hair, prev.hair)
+      set({ design: prev, past: past.slice(0, -1), future: [structuredClone(design), ...future], dirty: true, hairStash })
     },
     redo: () => {
       const { past, design, future } = get()
       const next = future[0]
       if (!next) return
       persist(next)
-      set({ design: next, past: [...past, structuredClone(design)], future: future.slice(1), dirty: true })
+      const hairStash = stashHair(get().hairStash, design.hair, next.hair)
+      set({ design: next, past: [...past, structuredClone(design)], future: future.slice(1), dirty: true, hairStash })
     },
     setParam: (key, value) => edit((d) => ({ ...d, params: { ...d.params, [key]: value } })),
     setParams: (params) => edit((d) => ({ ...d, params: { ...d.params, ...params } })),
@@ -353,9 +364,9 @@ export const useStore = create<State>((set, get) => {
       const cur = st.design.hair
       const isLocks = (h: Hair) => h.kind === 'locks'
       if (isLocks(cur) === (kind === 'locks')) return
-      const next = st.hairStash && isLocks(st.hairStash) === (kind === 'locks') ? st.hairStash : make()
+      const next = st.hairStash?.[kind] ?? make()
       st.checkpoint()
-      set({ hairStash: cur })
+      set({ hairStash: stashHair(st.hairStash, cur, next) })
       edit((d) => ({ ...d, hair: next }))
     },
     setCheekFluff: (k) => edit((d) => ({ ...d, cheekFluff: { ...d.cheekFluff, ...k } })),
