@@ -8,7 +8,7 @@ import {
   LOCK_PRESETS,
   MAX_LOCKS,
   FUR_UNDER_LOCK,
-  ROOT_RISE,
+  lockRise,
   SPINE_STEPS,
   baseOutline,
   defaultLock,
@@ -17,6 +17,7 @@ import {
   hairLocksPreset,
   insideEar,
   lockPose,
+  lockRoot,
   lockWidth,
   sanitizeHairLocks,
   scalpFrame,
@@ -84,6 +85,21 @@ function heightOver(model: HeadModel, q: Vec3): number {
 }
 
 const flat = (shapes: LockShape[]) => shapes.map((s) => s.points.flat().map((x) => Math.round(x * 1000) / 1000))
+
+/** Length of segment a (sampled every ~1 mm) lying within tol mm of segment b: where two root seams would be sewn on top of each other. */
+function overlapMm(a: [Vec3, Vec3], b: [Vec3, Vec3], tol = 2): number {
+  const la = dist(a[0], a[1])
+  const n = Math.max(1, Math.round(la))
+  const d = sub(b[1], b[0])
+  const dd = dot(d, d)
+  let c = 0
+  for (let i = 0; i <= n; i++) {
+    const p: Vec3 = [0, 1, 2].map((k) => a[0][k] + ((a[1][k] - a[0][k]) * i) / n) as Vec3
+    const t = Math.max(0, Math.min(1, dot(sub(p, b[0]), d) / dd))
+    if (dist(p, [b[0][0] + d[0] * t, b[0][1] + d[1] * t, b[0][2] + d[2] * t]) <= tol) c++
+  }
+  return (c * la) / (n + 1)
+}
 
 describe('hair locks: settings', () => {
   it('a saved hair without a kind still loads as the same puff, with no kind added', () => {
@@ -202,7 +218,7 @@ describe('hair locks on the head', () => {
               const where = `${name} ${preset} ${messiness} ${s.id}${s.mirrored ? "'" : ''} point ${i}`
               expect(heightOver(model, q), where).toBeGreaterThan(0.5)
               // past its root a lock lies on the head fur, not inside it
-              const rise = Math.max(ROOT_RISE, 1.5 * (s.thicks[i] / 2 + FUR_UNDER_LOCK * opts.furPile + 1))
+              const rise = lockRise(s.thicks[i] / 2 + FUR_UNDER_LOCK * opts.furPile + 1)
               if ((i * s.pose.length) / SPINE_STEPS >= rise) expect(heightOver(model, q), where).toBeGreaterThan(0.9 * FUR_UNDER_LOCK * opts.furPile)
               if (i > 0) for (const e of ears) expect(insideEar(q, e), where).toBe(false)
             })
@@ -257,6 +273,21 @@ describe('hair locks on the head', () => {
             // and the scalp frame ends are the same points
             expect(dist(scalpFrame(model).pointAt(...s.rootSW[0]), s.rootLine[0]), where).toBeLessThan(0.5)
           }
+    }
+  })
+
+  it('the roots of a row sit side by side, not on top of each other, on every head', () => {
+    for (const p of [...toony, ...realistic]) {
+      const model = new HeadModel(p.design.params)
+      const layout = scalpLayout(model)
+      for (const preset of LOCK_PRESETS) {
+        const locks = hairLocksPreset(preset, 1, layout).locks
+        const lines = locks.map((l) => lockRoot(model, l).line)
+        for (let i = 0; i < locks.length; i++)
+          for (let j = i + 1; j < locks.length; j++)
+            if (locks[i].layer === locks[j].layer)
+              expect(Math.max(overlapMm(lines[i], lines[j]), overlapMm(lines[j], lines[i])), `${p.id} ${preset} ${locks[i].id}/${locks[j].id}`).toBeLessThanOrEqual(3)
+      }
     }
   })
 

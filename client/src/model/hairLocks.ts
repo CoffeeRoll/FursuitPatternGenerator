@@ -232,10 +232,10 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   const j = (ch: number) => lockJitter(hair.seed, lock.id, ch)
   const step = Math.round(j(4) * m * 1.49)
   return {
-    direction: lock.direction + 32 * m * j(0),
-    lift: clamp(lock.lift + hair.lift + 0.3 * m * j(1), 0, 1),
-    curl: clamp(lock.curl + 0.55 * m * j(2), -1, 1),
-    twist: clamp(lock.twist + 0.75 * m * j(3), -1, 1),
+    direction: lock.direction + 45 * m * j(0),
+    lift: clamp(lock.lift + hair.lift + 0.4 * m * j(1), 0, 1),
+    curl: clamp(lock.curl + 0.8 * m * j(2), -1, 1),
+    twist: clamp(lock.twist + 0.9 * m * j(3), -1, 1),
     length: Math.max(LOCK_LIMITS.length.min, lock.length * hair.length + step * LENGTH_STEP),
   }
 }
@@ -390,6 +390,8 @@ export interface ScalpLayout {
   crownS: number
   /** Where the back of the head is upright. */
   backS: number
+  /** Millimetres across the head (square to the back direction) per unit of w at s, the least over a row's reach. */
+  wScale?: (s: number) => number
 }
 
 export function scalpLayout(model: HeadModel): ScalpLayout {
@@ -407,7 +409,24 @@ export function scalpLayout(model: HeadModel): ScalpLayout {
   }
   if (Number.isNaN(crownS)) crownS = 120
   if (Number.isNaN(backS)) backS = crownS + 60
-  return { earS, earW: Math.abs(earW), crownS, backS }
+  // the frame is stretched and sheared toward the back of the head: rows are spaced by the distance across the head
+  const ew = Math.abs(earW)
+  const S0 = LOCK_LIMITS.s.min
+  const scales: number[] = []
+  for (let s = S0; s <= LOCK_LIMITS.s.max; s += 10) {
+    let k = Infinity
+    for (const w of [0, 0.45 * ew, 0.9 * ew]) {
+      const { left } = f.at(s, w)
+      k = Math.min(k, dot(sub(f.pointAt(s, w + 1), f.pointAt(s, w - 1)), left) / 2)
+    }
+    scales.push(k)
+  }
+  const wScale = (s: number) => {
+    const x = clamp((s - S0) / 10, 0, scales.length - 1)
+    const i = Math.min(scales.length - 2, Math.floor(x))
+    return scales[i] + (scales[i + 1] - scales[i]) * (x - i)
+  }
+  return { earS, earW: ew, crownS, backS, wScale }
 }
 
 // ---------------------------------------------------------------------------- ears
@@ -476,6 +495,12 @@ const MAX_TURN = (50 * Math.PI) / 180
 const STEP_SLACK = 1.25
 /** Spine steps over which a lock turns from its set direction at the root to its messy direction. */
 const TURN_IN = 3
+
+/**
+ * Arc (mm) over which a lock rises from its sewn root to its clearance over the head fur: a gentle slope, so a lock does
+ * not stand out of the fur on a stalk before it lies down.
+ */
+export const lockRise = (clearance: number) => Math.max(ROOT_RISE, 2.5 * clearance)
 
 /** A lock placed on the head: its spine with a frame along it, and its root line. */
 export interface LockShape {
@@ -569,7 +594,11 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
   const L = pose.length
   const seg = L / SPINE_STEPS
   const stiff = lockStiffness(lock.build, L, pose.lift)
-  const curlStep = (pose.curl * 1.7) / SPINE_STEPS
+  // the curl gathers toward the tip (a lock of fur bends at its end, not round its whole length): more so for flat locks
+  const curlAt = (i: number) => {
+    const t = (i + 0.5) / SPINE_STEPS
+    return ((pose.curl * 1.7) / SPINE_STEPS) * (lock.build === 'stuffed' ? 2 * t : 3 * t * t)
+  }
   const twistStep = (pose.twist * 1.25 * sg) / SPINE_STEPS
   const sag = ((1 - stiff) * 2.2) / SPINE_STEPS
   // a lock that is not styled up lies down on the head (follows its curve), less so toward the tip so a tip can flick out
@@ -592,7 +621,7 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     let { z, theta } = model.paramOf(q)
     let sp = model.point(z, theta)
     let n = model.normal(z, theta)
-    for (let k = 0; k < 3 && Math.abs(n[2]) > 0.5; k++) {
+    for (let k = 0; k < 8 && Math.abs(n[2]) > 0.3; k++) {
       const z0 = clamp(z, model.zBack + 0.5, model.zFront - 0.5)
       const fz = scale(sub(model.point(z0 + 0.5, theta), model.point(z0 - 0.5, theta)), 1)
       const ft = scale(sub(model.point(z, theta + 0.01), model.point(z, theta - 0.01)), 1 / 0.02)
@@ -648,7 +677,7 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
   for (let i = 0; i < SPINE_STEPS; i++) {
     // curl turns the spine toward its up axis, twist toward its side, gravity down; near the root it turns to its messy direction
     if (i < TURN_IN) [t, b, m] = rotFrame([t, b, m], root.n, messTurn)
-    ;[t, b, m] = rotFrame([t, b, m], b, curlStep)
+    ;[t, b, m] = rotFrame([t, b, m], b, curlAt(i))
     ;[t, b, m] = rotFrame([t, b, m], m, -twistStep)
     const g = cross(t, down)
     const gs = Math.hypot(g[0], g[1], g[2])
@@ -658,13 +687,14 @@ export function solveLock(model: HeadModel, hair: Pick<HairLocks, 'messiness' | 
     // keep clear of the head (rising out of the fur over the first ROOT_RISE mm from the sewn root, or longer when the
     // clearance is big, so the rise stays a slope a step can climb) and the ears
     const clrFull = thicks[i + 1] / 2 + furGap
-    const ramp = Math.min(1, ((i + 1) * seg) / Math.max(ROOT_RISE, 1.5 * clrFull))
-    const clr = ramp * clrFull
+    const clr = Math.min(1, ((i + 1) * seg) / lockRise(clrFull)) * clrFull
     const earGap = thicks[i + 1] / 2 + 2
     // (the ribbon's edges are not kept out of the ears yet: a spine margin of half the width folds wide locks by an ear)
     const halfW = 0
+    // (a lock that lies down follows the head at its clearance: without the full pull it overshoots where the head
+    // falls away, at the back of the head, and stands out like a leg before it comes down)
     const pull = hug * (1 - 0.65 * ((i + 1) / SPINE_STEPS) ** 2)
-    if (pull > 0) q = toward(q, clr, pull)
+    if (pull > 0) q = toward(q, clr + 3 + 50 * pose.lift, Math.min(0.75, 1.2 * pull))
     q = keepClear(q, clr, earGap, halfW)
     // a push never turns the spine by more than MAX_TURN in one step (it bends round an obstacle, it does not reverse)
     let tn = normalize(sub(q, p), t)
@@ -815,12 +845,13 @@ const TYPICAL: ScalpLayout = { earS: 75, earW: 70, crownS: 95, backS: 175 }
 
 type Size = { w: number; l: number }
 
+/** Roots of a row are this far apart against their width: side by side, touching. */
+const ROW_GAP = 1.04
+
 /** Locks generated for a preset. Each uses two or three lock sizes, keeps the smallest buildable sizes and is layered back to front. */
 export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL): HairLock[] {
   const out: HairLock[] = []
-  const { earW, backS } = layout
-  // stay between the ears and on the top of the head
-  const span = clamp(earW * 0.78, 35, 120)
+  const { earS, earW, backS } = layout
   // rows sit at fixed shares of the way from the hairline to the back, so they keep their order on any head
   const back = clamp(backS - 15, 90, 260)
   let n = 0
@@ -830,50 +861,80 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
     const l: HairLock = { ...defaultLock(`${preset[0]}${n}`), layer, root: [Math.round(s), Math.round(w)], rootWidth: size.w, length: size.l, ...o }
     out.push({ ...l, direction: wrapDeg(Math.round(l.direction)), lift: r2(l.lift), curl: r2(l.curl), twist: r2(l.twist), taper: r2(l.taper) })
   }
-  /** Positions across a row: count evenly spread over ±half, shifted by stagger (fraction of a gap). */
-  const across = (count: number, half: number, stagger = 0) =>
-    Array.from({ length: count }, (_, i) => (count === 1 ? 0 : -half + ((2 * half) / (count - 1)) * (i + stagger)))
+  /** How far out from the middle a row's roots may go: clear of the ears beside them, round the back of the head behind them. */
+  const reach = (s: number, width: number, share = 1) => {
+    const d = s - earS
+    const lim = d > -40 && d < 55 ? 0.55 * earW - width / 2 : d > 0 ? earW + 24 - width / 2 : earW - 8 - width / 2
+    return Math.max(0, lim * share)
+  }
+  /** Root positions across a row at s: as many locks as fit side by side (touching, not overlapping) within ±half, centred. */
+  const row = (s: number, half: number, width: number, max = 9) => {
+    const step = (width * ROW_GAP) / Math.max(0.5, layout.wScale?.(s) ?? 1)
+    const count = Math.max(1, Math.min(max, Math.floor((2 * half) / step + 1e-6) + 1))
+    return Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * step)
+  }
+  const alt = (i: number, a: number, b: number) => (i % 2 ? a : b)
+  const side = (w: number) => (w > 0 ? 1 : w < 0 ? -1 : 0)
 
   switch (preset) {
     case 'messy': {
-      const S = { w: 25, l: 80 }
-      const M = { w: 30, l: 100 }
-      const L = { w: 35, l: 120 }
-      across(5, span * 0.8).forEach((w, i) => add(0, back * 0.92, w, L, { direction: w * 0.5 + (i % 2 ? 12 : -12), lift: 0.15, curl: i % 2 ? 0.2 : -0.1 }))
-      across(5, span * 0.85, 0.5).slice(0, 4).concat([-span * 0.85]).forEach((w, i) =>
-        add(1, back * 0.62, w, M, { direction: w * 0.9 + (i % 2 ? 25 : -20), lift: 0.3, curl: i % 3 === 0 ? 0.35 : 0, twist: i % 2 ? 0.3 : -0.3 }),
-      )
-      across(4, span * 0.5).forEach((w, i) =>
-        add(2, back * 0.32, w, M, { direction: w > 0 ? 55 + i * 8 : -55 - i * 8, lift: 0.4, curl: 0.25, twist: w > 0 ? 0.2 : -0.2 }),
-      )
-      across(3, span * 0.4, 0.25).forEach((w, i) =>
-        add(3, back * 0.05, w, S, { direction: 180 + (i - 1) * 35, lift: 0.55, curl: 0.4, twist: (i - 1) * 0.3 }),
+      // wide flat locks in overlapping rows, each row between the roots of the one behind; the back rows lie on the head
+      // and only their tips flick, the front ones fall every which way
+      const S = { w: 35, l: 80 }
+      const M = { w: 40, l: 95 }
+      const L = { w: 45, l: 90 }
+      const rows: [number, Size][] = [
+        [back * 0.82, L],
+        [back * 0.66, L],
+        [back * 0.5, M],
+        [back * 0.3, S],
+        [back * 0.06, S],
+      ]
+      rows.forEach(([s, size], layer) =>
+        row(s, reach(s, size.w), size.w).forEach((w, i) => {
+          const o =
+            layer < 2
+              ? { direction: w * (0.45 + 0.2 * layer) + alt(i, 14, -14), lift: 0.05 * layer, curl: alt(i + layer, 0.2, -0.2) }
+              : layer === 2
+                ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.45, -0.2) }
+                : layer === 3
+                  ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.4, -0.2) }
+                  : { direction: 180 - w * 0.9 + alt(i, 18, -18), lift: 0.2, curl: alt(i, 0.45, 0.2) }
+          add(layer, s, w, size, { ...o, twist: alt(i + layer, 0.3, -0.3) })
+        }),
       )
       break
     }
     case 'spiky': {
-      const S = { w: 30, l: 75 }
-      const M = { w: 35, l: 95 }
-      const c = back * 0.42
+      // stuffed spikes: the back ones lie back along the head, the crown ones stand up
+      const S = { w: 35, l: 75 }
+      const M = { w: 40, l: 95 }
+      const c = back * 0.4
       const spike = { build: 'stuffed' as const, tip: 'point' as const, taper: 0.7 }
-      across(5, span * 0.75).forEach((w) => add(0, back * 0.9, w, M, { ...spike, direction: w * 0.6, lift: 0.45 }))
-      across(4, span * 0.7, 0.5).slice(0, 3).concat([span * 0.7, -span * 0.7]).forEach((w) =>
-        add(1, back * 0.64, w, M, { ...spike, direction: Math.atan2(w, back * 0.64 - c) / DEG, lift: 0.6 }),
-      )
-      add(2, c, 0, S, { ...spike, direction: 0, lift: 0.95 })
-      across(4, span * 0.5).forEach((w) => add(3, back * 0.2, w, S, { ...spike, direction: Math.atan2(w, back * 0.2 - c - 25) / DEG, lift: 0.75 }))
+      const s0 = back * 0.74
+      row(s0, reach(s0, M.w, 0.9), M.w).forEach((w) => add(0, s0, w, M, { ...spike, direction: w * 0.6, lift: 0.3, curl: 0.15 }))
+      const s1 = back * 0.52
+      row(s1, reach(s1, M.w, 0.95), M.w).forEach((w) => add(1, s1, w, M, { ...spike, direction: Math.atan2(w, s1 - c + 20) / DEG, lift: 0.55 }))
+      add(2, c - 10, 0, S, { ...spike, direction: 0, lift: 0.95 })
+      const s3 = back * 0.15
+      row(s3, reach(s3, S.w, 0.75), S.w).forEach((w) => add(3, s3, w, S, { ...spike, direction: 180 - Math.atan2(w, c - s3 + 25) / DEG, lift: 0.7 }))
       break
     }
     case 'bangs': {
-      const S = { w: 25, l: 75 }
-      const M = { w: 30, l: 95 }
-      const L = { w: 35, l: 115 }
-      across(4, span * 0.75).forEach((w) => add(0, back * 0.9, w, L, { direction: w * 0.4, lift: 0.1, tip: 'round' }))
-      across(4, span * 0.8, 0.5).slice(0, 3).forEach((w) => add(1, back * 0.6, w, L, { direction: w * 0.5, lift: 0.2, tip: 'round' }))
-      across(4, span * 0.55).forEach((w, i) =>
-        add(2, back * 0.14, w, M, { build: 'double', direction: 180 - w * 0.35, lift: 0.35, curl: -0.15, taper: 0.6, tip: i % 3 === 0 ? 'round' : 'point' }),
+      // flat locks behind; two-sided locks rooted at the hairline that fall forward over the forehead
+      const S = { w: 30, l: 75 }
+      const M = { w: 35, l: 95 }
+      const L = { w: 45, l: 95 }
+      const s0 = back * 0.76
+      row(s0, reach(s0, L.w), L.w).forEach((w) => add(0, s0, w, L, { direction: w * 0.4, lift: 0, curl: 0.2, tip: 'round' }))
+      const s1 = back * 0.5
+      row(s1, reach(s1, L.w), L.w).forEach((w) => add(1, s1, w, L, { direction: w * 0.5, lift: 0.05, curl: 0.2, tip: 'round' }))
+      const s2 = back * 0.1
+      row(s2, reach(s2, M.w), M.w).forEach((w, i) =>
+        add(2, s2, w, M, { build: 'double', direction: 180 - w * 0.3, lift: 0, curl: -0.1, taper: 0.6, tip: i % 3 === 1 ? 'round' : 'point' }),
       )
-      across(3, span * 0.3, 0.3).forEach((w) => add(3, back * 0.03, w, S, { build: 'double', direction: 180 - w * 0.5, lift: 0.3, curl: -0.2, taper: 0.7 }))
+      const s3 = -28
+      row(s3, reach(s3, S.w), S.w).forEach((w) => add(3, s3, w, S, { build: 'double', direction: 180 - w * 0.4, lift: 0, curl: -0.15, taper: 0.7 }))
       break
     }
     case 'mohawk': {
@@ -892,21 +953,30 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       break
     }
     case 'swept': {
-      const M = { w: 30, l: 105 }
-      const L = { w: 35, l: 125 }
-      across(5, span * 0.8).forEach((w) => add(0, back * 0.9, w, L, { direction: 35 + w * 0.3, lift: 0.1, tip: 'point', twist: 0.2 }))
-      across(5, span * 0.8, 0.5).slice(0, 4).forEach((w) => add(1, back * 0.6, w, L, { direction: 70 + w * 0.2, lift: 0.2, twist: 0.25 }))
-      across(4, span * 0.7).forEach((w) => add(2, back * 0.32, w, M, { direction: 110 + w * 0.15, lift: 0.3, twist: 0.3, curl: 0.15 }))
-      across(3, span * 0.5, 0.2).forEach((w) => add(3, back * 0.05, w, M, { direction: 145, lift: 0.35, twist: 0.35, curl: 0.2 }))
+      // overlapping flat locks combed over to the left, the front ones across the forehead
+      const M = { w: 40, l: 100 }
+      const L = { w: 45, l: 110 }
+      const rows: [number, Size, number, number][] = [
+        [back * 0.8, L, 30, 0],
+        [back * 0.6, L, 55, 0.05],
+        [back * 0.4, M, 80, 0.1],
+        [back * 0.21, M, 105, 0.15],
+        [back * 0.03, M, 140, 0.15],
+      ]
+      rows.forEach(([s, size, dir, lift], layer) =>
+        row(s, reach(s, size.w), size.w).forEach((w) =>
+          add(layer, s, w, size, { direction: dir + w * 0.25, lift, twist: 0.2 + 0.03 * layer, curl: 0.15 + 0.03 * layer }),
+        ),
+      )
       break
     }
     case 'tuft': {
       const S = { w: 25, l: 65 }
       const M = { w: 30, l: 85 }
       const c = Math.min(45, back * 0.3)
-      across(3, 22).forEach((w) => add(0, c + 22, w, M, { direction: w * 2, lift: 0.6, curl: 0.2 }))
-      across(2, 16).forEach((w) => add(1, c, w, M, { direction: 180 + w * 3, lift: 0.7, curl: 0.3 }))
-      add(2, c - 14, 0, S, { direction: 180, lift: 0.8, curl: 0.45 })
+      row(c + 22, 32, M.w, 3).forEach((w) => add(0, c + 22, w, M, { direction: w * 1.5, lift: 0.6, curl: 0.2 }))
+      row(c, 16, M.w, 2).forEach((w) => add(1, c, w, M, { direction: 180 + w * 2, lift: 0.7, curl: 0.3 }))
+      add(2, c - 16, 0, S, { direction: 180, lift: 0.8, curl: 0.45 })
       break
     }
   }
