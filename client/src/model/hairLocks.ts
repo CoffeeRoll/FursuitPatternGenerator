@@ -280,7 +280,11 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // a stuffed spike's messy turn never takes it further out to the side than its set direction (turned out, a spike
   // beside an ear stood out like a horn): it turns the other way instead
   const sw = Math.sign(lock.root[1])
-  if ((stuffed || outer > 0) && sw * Math.sin(direction * DEG) > sw * Math.sin(lock.direction * DEG)) direction = 2 * lock.direction - direction
+  // nor does a lock falling down the back off the middle line turn further out than set: it turns in, across its
+  // neighbours (turned out, it ran round the head and hung out behind an ear like a flap, seen from the front three-quarter
+  // view and from behind)
+  const downBack = off > 125 && Math.abs(lock.root[1]) > 15
+  if ((stuffed || outer > 0 || downBack) && sw * Math.sin(direction * DEG) > sw * Math.sin(lock.direction * DEG)) direction = 2 * lock.direction - direction
   if (fwd > 0) {
     const limit = Math.max(40, off) + (1 - fwd) * 90
     const turned = offForward(direction)
@@ -298,7 +302,7 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // off the back of the crown and arched into the air like a ribbon or a handle)
   const raise = stuffed
     ? 0.4 * j(1)
-    : (lifted ? 0.1 + 0.45 * u : -0.04) * (1 - 0.4 * fwd - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.5 * back)
+    : (lifted ? 0.1 + 0.45 * u : -0.04) * (1 - 0.4 * fwd - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
   // a lifted lock's tip mostly flicks up and out (bedhead), a lying lock's turns either way, a lock over the crown's
   // either way (flicked up there, it read as a knot between the ears from behind); a lifted lock falling down the back
   // curls a little either way (flicked up, it stuck straight out behind the head like a stick; curled under, it arched
@@ -1321,7 +1325,8 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
           const byEar = outer && s < earS + EAR_BACK + 10
           add(layer, s, w, byEar ? M : size, {
             direction: byEar ? -side(w) * 8 : clamp(w * 0.3, -15, 15) + 3 + alt(k, 5, -5),
-            lift: 0.04 * layer,
+            // (the outer ones lie on the head: lifted, they stood off its outline beside and behind the ears like flaps)
+            lift: outer ? 0 : 0.04 * layer,
             curl: outer ? -0.1 : alt(k, 0.14, -0.06),
             twist: outer ? 0 : alt(k, 0.15, -0.15),
             // (cut like the crown lock, so the cut list keeps its pieces)
@@ -1349,10 +1354,15 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // the top, in front of the ears: a row falling forward over the fringe's roots, shorter than the fringe, so the
       // fringe is layered (set back over the crown instead, these ran into the ears at high Messiness)
       const topS = earS - EAR_FRONT - 1
-      stag(topS, M.w, false).forEach((w, i) => {
+      const tops = stag(topS, M.w, false)
+      const topEdge = Math.max(...tops.map(Math.abs))
+      tops.forEach((w, i) => {
+        // (its outer locks fall straight forward and lie on the head: fanned out, they stood out past the head's outline
+        // on the far side of the forehead like wings, seen from the three-quarter view)
+        const edge = tops.length > 2 && Math.abs(w) >= topEdge - 1
         // (combed nearly parallel, so the hair at low Messiness is neat: fanned out and twisted either way, the outer ones
         // stood out past the head's outline on the far side like wings, and the hair looked messy at any Messiness)
-        add(layer, topS, w, M, { direction: 180 - w * 0.25 + alt(i, 6, -6), lift: 0.05, curl: alt(i, -0.06, 0.04), twist: alt(i, 0.15, -0.15), taper: 0.55, tip: (i % 2 ? 'fork' : 'point') as LockTip })
+        add(layer, topS, w, M, { direction: edge ? 180 - side(w) * 3 : 180 - w * 0.25 + alt(i, 6, -6), lift: edge ? 0 : 0.05, curl: alt(i, -0.06, 0.04), twist: alt(i, 0.15, -0.15), taper: 0.55, tip: (i % 2 ? 'fork' : 'point') as LockTip })
       })
       layer++
       // the fringe: two-sided locks of two lengths across the forehead, rooted a little behind the hairline, falling forward
