@@ -1683,8 +1683,10 @@ input[type='color'] {
 .seam-legend-title {
   font-weight: 600;
 }
-/* The foam layer's key: a brown edge and title, as its seams are drawn. */
+/* The foam layer's key: a brown edge and title, as its seams are drawn. It sits lower because the tool
+   palette has one more button there (Add dart). */
 .seam-legend.foam {
+  top: 292px;
   border-left: 4px solid #7a4a21;
 }
 .seam-legend.foam .seam-legend-title {

@@ -681,10 +681,13 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       if (e.button !== 0) return
       down = { x: e.clientX, y: e.clientY, id: e.pointerId }
       const { editor: ed, layout: lay } = live.current
-      if (ed.tool === 'select') {
+      // Add dart keeps the new dart selected with its handles, so they drag there too (between darts)
+      const dartHandles = ed.tool === 'dart' && !live.current.dartDraft
+      if (ed.tool === 'select' || dartHandles) {
         const h = pickHandle(e)
         if (h) {
           const dart = live.current.darts.find((d) => d.id === ed.selected)
+          if (!dart && dartHandles) return
           if (dart) {
             useStore.getState().checkpoint()
             dartDrag.current = { dart, handle: h.handle, copy: h.copy }
@@ -717,6 +720,11 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
         el.style.cursor = 'cell'
       } else if (ed.tool === 'dart') {
         // the start snaps to an edge; the tip goes anywhere on the head
+        if (!live.current.dartDraft && live.current.darts.some((d) => d.id === ed.selected) && pickHandle(e)) {
+          setHover(null)
+          el.style.cursor = 'grab'
+          return
+        }
         const P = live.current.dartDraft ? hitHead(e) : null
         const p = live.current.dartDraft ? (P ? { uv: P, end: null } : null) : edgePoint(e)
         setHover(p ? { uv: p.uv, snap: !live.current.dartDraft } : null)
