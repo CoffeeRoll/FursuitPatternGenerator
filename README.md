@@ -315,8 +315,8 @@ Features (in the tabs of the part they belong to):
   back rows of broader locks falling down the back of the head, all combed a little the same way,
   those beside the ears turning under; a crown row between the ears where they leave room; a top
   row falling forward over the fringe's roots; a fringe of two-sided locks of two lengths over the
-  brow whose outermost locks fall down the temples; and a front row at the hairline that lies back
-  over the top), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
+  brow whose outermost locks fall down the temples to a point; and one or two short locks at the
+  hairline that lie back over the top to the line of the ears), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
   middle), *Swept* (layered flat locks swept to one side, the hairline row of two widths with
   pointed ends) or *Tuft* (a small tuft of locks on top).

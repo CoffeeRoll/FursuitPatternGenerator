@@ -1264,8 +1264,9 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // over the brow, ending in points or split tips that turn under a little
       const fringeS = 15
       const fringe = row(fringeS, Math.max(earW, OPEN_FRONT) - S.w / 2, S.w)
-      // its outermost locks fall down the temples in front of the ears, narrowing to split tips that turn under (rooted at
-      // the hairline in front of the fringe instead, their tops showed, like stitched tabs)
+      // its outermost locks fall down the temples in front of the ears, narrowing to points that turn under (rooted at the
+      // hairline in front of the fringe instead, their tops showed, like stitched tabs; with split tips, the groove between
+      // the points read as a slit in the temple from the side)
       fringe.forEach((w, i) => {
         const mid = Math.abs(i - (fringe.length - 1) / 2)
         const temple = fringe.length > 3 && (i === 0 || i === fringe.length - 1)
@@ -1275,7 +1276,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
           w,
           temple ? S : mid % 2 < 0.5 ? M : S,
           temple
-            ? { build: 'double', direction: side(w) * 100, lift: 0, curl: -0.12, twist: 0, taper: 0.75, tip: 'fork' }
+            ? { build: 'double', direction: side(w) * 100, lift: 0, curl: -0.12, twist: 0, taper: 0.75, tip: 'point' }
             : {
                 build: 'double',
                 direction: 180 - w * 0.3 + alt(i, 10, -12),
@@ -1288,13 +1289,15 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         )
       })
       layer++
-      // the front row, rooted at the hairline between the middle of the fringe's roots: back over the top; the fringe
-      // covers their roots and they cover the fringe's
+      // the front row, rooted at the hairline between the middle of the fringe's roots: one lock, or two side by side, back
+      // over the top to the line of the ears; the fringe covers their roots and they cover the fringe's. Short and straight
+      // back, they end on top of the head in front of the ears (longer and fanned out, they ran round the ears and their
+      // tips stood out beside the ear bases from behind, like small wings)
       const frontS = -5
       stag(frontS, L.w, fringe.length % 2 === 0)
         .filter((w) => Math.abs(w) <= 25)
         .forEach((w, i) => {
-          add(layer, frontS, w, L, { direction: w * 0.4 + alt(i, 12, -12), lift: 0.12, curl: alt(i, 0.12, -0.04), twist: alt(i, 0.3, -0.3), taper: 0.4, tip: 'point' })
+          add(layer, frontS, side(w) * 15, S, { direction: -side(w) * 2, lift: 0.12, curl: -0.1, twist: alt(i, 0.3, -0.3), taper: 0.4, tip: 'point' })
         })
       break
     }

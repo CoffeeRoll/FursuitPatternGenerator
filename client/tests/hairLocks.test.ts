@@ -375,6 +375,26 @@ describe('hair locks on the head', () => {
     }
   }, 120_000)
 
+  it("Messy's locks end clear of the ear bases, so no tip stands out beside an ear from behind, on every toony head", () => {
+    // Its front row ran round the ears and its tips ended just outside the ear bases, where from behind they stood out like
+    // small wings. Beside an ear: outside its middle by more than 8 mm, from 35 mm under its base up, within 40 mm of it
+    // front to back. At low messiness (at high messiness a lock may stray anywhere its direction takes it).
+    for (const { id, design } of toony) {
+      const { model, layout, opts } = setup(design)
+      for (const seed of [1, 11]) {
+        const hair = { ...hairLocksPreset('messy', seed, layout), messiness: 0.2 }
+        for (const s of solveHairLocks(model, hair, opts)) {
+          const t = s.points[SPINE_STEPS]
+          for (const e of opts.ears) {
+            if (Math.sign(t[0]) !== Math.sign(e.o[0])) continue
+            const beside = Math.abs(t[0]) - Math.abs(e.o[0]) > 8 && t[1] - e.o[1] > -35 && Math.abs(t[2] - e.o[2]) < 40
+            expect(beside, `${id} seed ${seed} ${s.id}${s.mirrored ? "'" : ''} tip ${t.map((x) => x.toFixed(0))}`).toBe(false)
+          }
+        }
+      }
+    }
+  }, 120_000)
+
   it('a spike between ears that leave it no room is left out or slimmer; one that runs into an ear is shortened, not bent round it', () => {
     const rabbit = toony.find((p) => p.id === 'rabbit')!.design
     const { model, layout, opts } = setup(rabbit)
