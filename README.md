@@ -356,8 +356,10 @@ says what the lines are:
 * **Dashed lines** show where the pattern splits a piece by itself because it is too curved to lie
   flat (with automatic splitting on, once the seam check has run). They come a moment after the
   stretch tint: the check measures every piece first, then looks for these cuts piece by piece.
-  Click one for its card: **Keep as a seam** turns it into a seam you drew (its ends on the seams it
-  meets), in one undo step, so you can move it like any other; or draw a seam to choose where.
+  Click one for its card: **Keep as a seam** turns it into a seam you drew along the cut (its ends on
+  the seams or the head's edge it meets; a cut that crosses an eye or neck opening goes on through it to
+  the seam inside), in one undo step, so you can move it like any other; or draw a seam to choose where.
+  If an end of the cut meets nothing a seam could start from, nothing is added and a note says so.
 * A **thin pale dashed** line is a hidden seam: it is not sewn and divides nothing until you turn
   *Seam in use* back on. A **red** seam has a loose end that meets no other seam, so it divides
   nothing there yet. The key lists only the kinds of line that are on the head.
@@ -416,7 +418,11 @@ the moving jaw.
   Select one (on the head or in the list) to drag its handles: the start slides only along an edge (white
   when it sits on a seam), the tip goes anywhere in the piece. **Delete** (or ✕ in the list) removes it, and
   Undo works as usual. Its card says which piece it is cut from and how long it is, or why it is not cut (it
-  does not start on an edge, it is shorter than 6 mm, or it would split the piece); such a dart is dashed red.
+  does not start on an edge, it runs into an opening rather than a piece, it is shorter than 6 mm, or it would
+  split the piece); such a dart is dashed red. Each side of a mirrored dart is judged on its own piece, so one
+  side can be cut while the other is not (the card says so). The two sides of a mirrored dart in a piece that
+  spans the middle of the head (the head top strip, the muzzle top) are labelled *Dart 1 (left)* and
+  *Dart 1 (right)* on the pattern and in the guide.
 * Darts and seams: removing or hiding the seam a dart starts on lets go of the dart, which keeps its place
   (if that place is no longer on the edge of a piece, the dart is not cut until you drag its start onto an
   edge). **Copy fur seams to foam** keeps the darts, letting go of those whose seam it removes or hides.
