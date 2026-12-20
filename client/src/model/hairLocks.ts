@@ -293,7 +293,7 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   const u = (j(1) + 1) / 2
   // (a lock lying back over the top of the head lifts less: stood up at the hairline it read as a quiff, and the crown
   // behind it showed)
-  const raise = stuffed ? 0.4 * j(1) : (j(5) > -0.1 ? 0.1 + 0.36 * u : -0.1) * (1 - 0.5 * fwd - 0.25 * temple) * (1 - 0.6 * outer) * (1 - 0.5 * top)
+  const raise = stuffed ? 0.4 * j(1) : (j(5) > -0.1 ? 0.12 + 0.5 * u : -0.1) * (1 - 0.5 * fwd - 0.25 * temple) * (1 - 0.6 * outer) * (1 - 0.5 * top)
   // (an outer back lock's tip only turns under)
   const c = j(2)
   return {
