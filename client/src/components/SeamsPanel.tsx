@@ -185,7 +185,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
         </Group>
       )}
 
-      <Group title="All seams">
+      <Group title={foam ? 'Foam seams' : 'Fur seams'}>
         <ul className="seam-edit-list">
           {layout.seams
             .filter((s) => s.kind !== 'fixed')

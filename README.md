@@ -391,9 +391,12 @@ The foam base has a seam layout of its own: changing the fur seams never moves a
 foam seams never changes a fur piece. *Foam seams* shows the foam base and nothing else: each foam piece in a
 foam shade (pieces that meet in different shades) and the foam seams in **brown** (seams you draw in a lighter
 brown), with the eye and neck openings cut out; the ears are ghosted and the fur neck, the hair and the cheek
-fluff are hidden. The key on the 3D view reads *Foam base: seams*, the hint under the view starts with *Foam
-seams:* on a brown band (blue for the fur), and the view menu shows *Foam base*. With a moving jaw the jaw cut is
-a fixed foam seam.
+fluff are hidden. The key on the 3D view reads *Foam base: seams*, the hint under the view names the foam
+(*Foam seams:* with a seam tool, *Foam base:* with Orbit) on a brown band (blue for the fur), and the view menu
+shows *Foam base*. The list in the panel is headed *Foam seams* (*Fur seams* on the fur). With a moving jaw the
+whole jaw cut (the lip line and the jaw back, where it hinges) is a fixed foam seam that cannot be moved or
+removed, so the jaw is always cut free; every foam piece on the jaw, even one a foam seam divides, is built as
+the moving jaw.
 
 * **Move seam** and **Draw seam** work as for the fur (above), on the foam, and **Delete** removes a foam seam.
   **Paint** is off: foam has no colour.
