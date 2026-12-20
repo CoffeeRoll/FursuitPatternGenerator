@@ -38,10 +38,10 @@ export type Page = 'design' | 'pattern' | 'print'
 /** The parts of the editor's side panel, one per part of the head (plus start, colour, seams and fit). */
 export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'color' | 'seams' | 'fit'
 
-export type SeamTool = 'select' | 'draw' | 'fill'
+export type SeamTool = 'select' | 'draw' | 'fill' | 'dart'
 
 /** What a click or drag on the 3D view does: orbit (and click a part to edit it), paint, draw or move seams. */
-export type ViewTool = 'orbit' | 'paint' | 'draw' | 'move'
+export type ViewTool = 'orbit' | 'paint' | 'draw' | 'move' | 'dart'
 
 /** The seam editor's own tool for a view tool. */
 /** The editor tab a click on each kind of part opens (and the sub-tab, when one fits best). */
@@ -55,7 +55,7 @@ export const PICK_CATEGORY: Partial<Record<PickTarget['kind'], [Category, string
   throat: ['hair', 'neck'],
 }
 
-export const SEAM_TOOL: Record<ViewTool, SeamTool> = { orbit: 'select', paint: 'fill', draw: 'draw', move: 'select' }
+export const SEAM_TOOL: Record<ViewTool, SeamTool> = { orbit: 'select', paint: 'fill', draw: 'draw', move: 'select', dart: 'dart' }
 
 /** Fur seam editor state (not saved with the design). */
 export interface SeamEditorState {
@@ -508,6 +508,8 @@ export const useStore = create<State>((set, get) => {
       const after = activeSeamLayer({ ...st, category, subTab, seamEditor: { ...st.seamEditor, checkLayer } })
       // Foam has no colours: Paint gives way to Move seam there.
       if (after === 'foam' && tool === 'paint') tool = 'move'
+      // Darts are cut in the foam only: Add dart gives way to Move seam (or Orbit off the Seams tab) elsewhere.
+      if (after !== 'foam' && tool === 'dart') tool = category === 'seams' ? 'move' : 'orbit'
       // A printed base's Foam seams sub-tab has nothing to edit: Orbit only.
       if (printedFoamTab({ category, subTab, design: st.design })) tool = 'orbit'
       const selected = before === after ? st.seamEditor.selected : null
@@ -517,6 +519,8 @@ export const useStore = create<State>((set, get) => {
       const st = get()
       // Paint is for the fur colours: the foam layer has none.
       if (tool === 'paint' && activeSeamLayer(st) === 'foam') return
+      // Darts are cut in the foam base only.
+      if (tool === 'dart' && activeSeamLayer(st) !== 'foam') return
       // A printed base's Foam seams sub-tab has no seams to move or draw, and the fur is not shown there.
       if (tool !== 'orbit' && printedFoamTab(st)) return
       set({ tool, pick: null, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], selected: tool === 'move' ? st.seamEditor.selected : null } })

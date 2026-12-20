@@ -39,6 +39,26 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   // The foam's darts as they lie now: a dart whose seam goes keeps its place.
   const darts = useMemo(() => (foam ? evaluateFoamDarts(model, design, layout) : []), [foam, model, design, layout])
   const detachDarts = useStore((s) => s.detachDarts)
+  const updateDart = useStore((s) => s.updateDart)
+  const removeDart = useStore((s) => s.removeDart)
+  const selDart = darts.find((d) => d.id === editor.selected) ?? null
+  /** What became of a dart in the foam: cut from a piece, or why not. */
+  const dartNote = (id: string, long: boolean): string => {
+    const cuts = (regions?.dartCuts ?? []).filter((c) => c.id === id)
+    const bad = cuts.find((c) => c.problem)?.problem
+    if (bad)
+      return long
+        ? bad === 'edge'
+          ? 'Not cut: a dart must start on a foam seam or an opening. Drag its start onto one.'
+          : bad === 'short'
+            ? 'Not cut: a dart must be at least 6 mm long.'
+            : 'Not cut: it would cut its piece in two. Move its tip back inside the piece.'
+        : 'not cut'
+    const cut = cuts.find((c) => c.regionId)
+    if (!cut) return ''
+    const piece = regions?.foam.find((r) => r.id === cut.regionId)?.name ?? 'its piece'
+    return long ? `Cut from the ${piece}, ${Math.round(cut.length)} mm long, and glued closed.` : `${Math.round(cut.length)} mm`
+  }
   const selected = editor.selected ? layout.byId.get(editor.selected) : null
   const custom = selected ? layerLayout(design, layer).seams.find((s) => s.id === selected.id) : null
   const dangling = (foam ? regions?.foamDangling : regions?.danglingSeams) ?? []
@@ -117,6 +137,11 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
           <button type="button" className={tool === 'draw' ? 'active' : ''} onClick={() => setTool('draw')}>
             Draw seam
           </button>
+          {foam && (
+            <button type="button" className={tool === 'dart' ? 'active' : ''} onClick={() => setTool('dart')}>
+              Add dart
+            </button>
+          )}
           {!foam && (
             <button type="button" className={tool === 'paint' ? 'active' : ''} onClick={() => setTool('paint')}>
               Paint
@@ -141,12 +166,39 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
           </>
         )}
         {editor.tool === 'fill' && <p className="muted small">Paint: choose the colour and pile above the 3D view, then click pieces to fill them.</p>}
+        {editor.tool === 'dart' && (
+          <>
+            <Toggle label="Both sides (mirrored)" checked={editor.mirror} onChange={(mirror) => setEditor({ mirror })} />
+            <p className="muted small">
+              A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Click a foam seam or an eye or neck
+              opening where it starts, then inside the piece where its tip goes. <kbd>Esc</kbd> cancels.
+            </p>
+          </>
+        )}
       </Group>
 
       {colourSel && <ColourSeamCard seam={colourSel} />}
       {cutSel && <AutoCutCard name={cutSel.name} />}
       {noseSel && <NoseEdgeCard />}
       {partSel && <PartCard target={partSel} regions={regions} />}
+      {selDart && (
+        <Group title={`Selected: ${selDart.name}`}>
+          <Toggle
+            label="Both sides (mirrored)"
+            checked={selDart.mirror}
+            onChange={(mirror) => {
+              checkpoint()
+              updateDart(selDart.id, (t) => ({ ...t, mirror }))
+            }}
+          />
+          <p className="muted small">
+            {dartNote(selDart.id, true)} Drag its start along the edges and its tip anywhere in the piece.
+          </p>
+          <button type="button" className="btn" onClick={() => removeDart(selDart.id)}>
+            Delete dart
+          </button>
+        </Group>
+      )}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
           {selected.kind === 'fixed' && <p className="muted small">The lip line is where a moving jaw opens, so it always stays a seam.</p>}
@@ -221,6 +273,27 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
             ))}
         </ul>
       </Group>
+
+      {foam && darts.length > 0 && (
+        <Group title="Darts">
+          <ul className="seam-edit-list">
+            {darts.map((d) => (
+              <li key={d.id} className={d.id === editor.selected ? 'active' : ''}>
+                <button type="button" className="link" onClick={() => setEditor({ selected: d.id, tool: 'select' })}>
+                  {d.name}
+                </button>
+                <span className="muted small">
+                  {dartNote(d.id, false)}
+                  {d.mirror ? ' · both sides' : ''}
+                </span>
+                <button type="button" className="icon-btn" title="Delete" onClick={() => removeDart(d.id)}>
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Group>
+      )}
 
       {foam ? (
         <>

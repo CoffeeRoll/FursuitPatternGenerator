@@ -149,6 +149,43 @@ function edgeDistance(model: HeadModel, poly: Polygon, p: UV): number {
   return best
 }
 
+/** At point i of a densified line: the direction along it (u, v), its length on the head, and the direction
+ *  across it on the surface, one millimetre long. */
+function acrossAt(model: HeadModel, q: UV[], i: number): { t: UV; tl: number; c: UV } {
+  const n = q.length
+  const a = q[Math.max(0, i - 1)]
+  const b = q[Math.min(n - 1, i + 1)]
+  const t: UV = [b[0] - a[0], b[1] - a[1]]
+  const f = frame(model, q[i][0], q[i][1])
+  const T = [f.pu[0] * t[0] + f.pv[0] * t[1], f.pu[1] * t[0] + f.pv[1] * t[1], f.pu[2] * t[0] + f.pv[2] * t[1]] as Vec3
+  const tl = len(T) || 1
+  let c: UV = [dot(f.pv, T), -dot(f.pu, T)]
+  const N: Vec3 = [f.pu[0] * c[0] + f.pv[0] * c[1], f.pu[1] * c[0] + f.pv[1] * c[1], f.pu[2] * c[0] + f.pv[2] * c[1]]
+  const nl = len(N) || 1
+  c = [c[0] / nl, c[1] / nl]
+  return { t, tl, c }
+}
+
+/**
+ * The two sides of a dart's V as the editor draws it on the head, from the edge to the tip: a quarter of the
+ * dart's length apart at the edge (at most `maxOpen` mm). How far the dart really opens depends on the curve;
+ * the flattened piece shows that.
+ */
+export function dartV(model: HeadModel, line: UV[], maxOpen = 12): [UV[], UV[]] {
+  const { q, s } = densify(model, line)
+  const S = s[q.length - 1] || 1
+  const half = Math.min(maxOpen, S / 4) / 2
+  const left: UV[] = []
+  const right: UV[] = []
+  for (let i = 0; i < q.length; i++) {
+    const { c } = acrossAt(model, q, i)
+    const h = half * (1 - s[i] / S)
+    left.push([q[i][0] + c[0] * h, q[i][1] + c[1] * h])
+    right.push([q[i][0] - c[0] * h, q[i][1] - c[1] * h])
+  }
+  return [left, right]
+}
+
 /** The thin wedge around a dart's centre line: full width at the edge, nothing at the tip. */
 function wedgeRing(model: HeadModel, q: UV[], s: number[]): { ring: Ring; tip: number } {
   const n = q.length
@@ -157,17 +194,8 @@ function wedgeRing(model: HeadModel, q: UV[], s: number[]): { ring: Ring; tip: n
   const right: UV[] = []
   let out0: [UV, UV] | null = null
   for (let i = 0; i < n - 1; i++) {
-    const a = q[Math.max(0, i - 1)]
-    const b = q[Math.min(n - 1, i + 1)]
-    const t: UV = [b[0] - a[0], b[1] - a[1]]
-    const f = frame(model, q[i][0], q[i][1])
-    const T = [f.pu[0] * t[0] + f.pv[0] * t[1], f.pu[1] * t[0] + f.pv[1] * t[1], f.pu[2] * t[0] + f.pv[2] * t[1]] as Vec3
-    const tl = len(T) || 1
     // the direction across the line on the surface, one millimetre long
-    let c: UV = [dot(f.pv, T), -dot(f.pu, T)]
-    const N: Vec3 = [f.pu[0] * c[0] + f.pv[0] * c[1], f.pu[1] * c[0] + f.pv[1] * c[1], f.pu[2] * c[0] + f.pv[2] * c[1]]
-    const nl = len(N) || 1
-    c = [c[0] / nl, c[1] / nl]
+    const { t, tl, c } = acrossAt(model, q, i)
     const h = HALF_WIDTH * (1 - s[i] / S)
     left.push([q[i][0] + c[0] * h, q[i][1] + c[1] * h])
     right.push([q[i][0] - c[0] * h, q[i][1] - c[1] * h])

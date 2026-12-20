@@ -87,13 +87,14 @@ export function blocksSeamTools(userData: Record<string, unknown>): boolean {
 export const NOSE_EDGE_PREFIX = 'nose#'
 
 /** A row of the Seams tab's line key: one kind of line drawn on the head. */
-export type SeamKeyRow = 'seam' | 'drawn' | 'fixed' | 'colour' | 'cut' | 'hidden' | 'open'
+export type SeamKeyRow = 'seam' | 'drawn' | 'fixed' | 'colour' | 'cut' | 'dart' | 'dartBad' | 'hidden' | 'open'
 
 /**
  * The rows of the Seams tab's line key, in order: the kinds of line on the head now. Seams and (on
  * the fur) colour edges are always listed; drawn seams, fixed lines (the lip line, centre seams; on
  * the foam the moving jaw's cut), the pattern's own splits (dashed, fur only), hidden seams (dashed,
- * pale) and seams with a loose end (red) only when there are some. The foam layer has no colour edges.
+ * pale) and seams with a loose end (red) only when there are some. The foam layer has no colour edges; it
+ * lists its darts (cut, and not cut) when it has some.
  */
 export function seamKeyRows(on: {
   seams: Pick<EvalSeam, 'kind' | 'hidden'>[]
@@ -101,6 +102,8 @@ export function seamKeyRows(on: {
   centre: boolean
   cuts: boolean
   layer?: SeamLayer
+  /** The foam's darts: how many are cut, and how many are not (not on an edge, too short, or splitting the piece). */
+  darts?: { cut: number; bad: number }
 }): SeamKeyRow[] {
   const fur = on.layer !== 'foam'
   const has = (kind: EvalSeam['kind'], hidden: boolean) => on.seams.some((s) => s.kind === kind && s.hidden === hidden)
@@ -109,6 +112,8 @@ export function seamKeyRows(on: {
   if (has('fixed', false) || (fur && on.centre)) rows.push('fixed')
   if (fur) rows.push('colour')
   if (fur && on.cuts) rows.push('cut')
+  if (!fur && on.darts?.cut) rows.push('dart')
+  if (!fur && on.darts?.bad) rows.push('dartBad')
   if (has('builtin', true) || has('custom', true)) rows.push('hidden')
   if (on.dangling > 0) rows.push('open')
   return rows

@@ -23,6 +23,15 @@ function PlainChip({ color, dashed, thin }: { color: string; dashed?: boolean; t
   )
 }
 
+/** A dart's swatch: a V, as the 3D view draws a dart. */
+function VChip({ color, dashed }: { color: string; dashed?: boolean }) {
+  return (
+    <svg className="legend-line" width="24" height="10" aria-hidden="true">
+      <path d="M3 1 L12 9 L21 1" fill="none" stroke={color} strokeWidth="2.4" strokeDasharray={dashed ? '4 3' : undefined} />
+    </svg>
+  )
+}
+
 /** Each row of the line key: its swatch, drawn as the 3D view draws that kind of line, and its words. */
 const ROWS: Record<SeamKeyRow, { chip: ReactNode; text: string }> = {
   seam: { chip: <PlainChip color={SEAM_COLORS.builtin} />, text: 'Seam' },
@@ -32,6 +41,16 @@ const ROWS: Record<SeamKeyRow, { chip: ReactNode; text: string }> = {
   cut: { chip: <LineChip dashed />, text: 'Pattern splits it here (too curved)' },
   hidden: { chip: <PlainChip color={SEAM_COLORS.hidden} dashed thin />, text: 'Hidden seam, not sewn' },
   open: { chip: <PlainChip color={SEAM_COLORS.dangling} />, text: 'Loose end: divides nothing' },
+  dart: { chip: <VChip color={FOAM_SEAM_COLORS.builtin} />, text: 'Dart, glued closed' },
+  dartBad: { chip: <VChip color={SEAM_COLORS.dangling} dashed />, text: 'Dart not cut (see its card)' },
+}
+
+/** How many of the foam's darts are cut, and how many are not. */
+function dartCounts(regions: HeadRegions | null): { cut: number; bad: number } {
+  const cuts = regions?.dartCuts ?? []
+  const bad = new Set(cuts.filter((c) => c.problem).map((c) => c.id))
+  const all = new Set(cuts.map((c) => c.id))
+  return { cut: all.size - bad.size, bad: bad.size }
 }
 
 /** The foam layer's rows: brown lines where pieces of foam are glued edge to edge. */
@@ -64,13 +83,14 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
         centre: !foam && !!regions && colourSeamsOf(regions).some((c) => c.kind === 'centre'),
         cuts,
         layer,
+        darts: foam ? dartCounts(regions) : undefined,
       }),
     [regions, cuts, foam, layer],
   )
   const text = foam ? FOAM_ROWS : ROWS
   return (
     <div className={foam ? 'seam-legend foam' : 'seam-legend'} role="note">
-      <div className="seam-legend-title">{foam ? 'Foam base: seams' : 'Fur pattern: seams and colours'}</div>
+      <div className="seam-legend-title">{foam ? 'Foam base: seams and darts' : 'Fur pattern: seams and colours'}</div>
       <div className="seam-legend-row">
         {rows.map((r) => (
           <span key={r}>

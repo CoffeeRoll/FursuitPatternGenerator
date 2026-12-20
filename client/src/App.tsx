@@ -33,6 +33,7 @@ const TOOLS: { id: ViewTool; label: string; icon: IconName; help: string }[] = [
   { id: 'paint', label: 'Paint', icon: 'paint', help: 'Click a fur piece, an ear, the fur neck, the hair or the cheek fluff to fill it with the colour and pile above' },
   { id: 'draw', label: 'Draw seam', icon: 'draw', help: 'Click to place seam points; click the start or another seam to finish' },
   { id: 'move', label: 'Move seam', icon: 'move', help: 'Drag seam handles to move them; click a seam to select it' },
+  { id: 'dart', label: 'Add dart', icon: 'dart', help: 'Click a foam seam or an opening where the dart starts, then where its tip goes' },
 ]
 
 /** Close a popup when the pointer goes down outside it or Escape is pressed. */
@@ -178,7 +179,7 @@ function TopBar() {
 function toolHint(tool: ViewTool, layer: SeamLayer): string {
   if (layer === 'foam')
     return tool === 'orbit'
-      ? 'Foam base: drag to turn the head. Pick Move seam or Draw seam on the left to change the foam seams.'
+      ? 'Foam base: drag to turn the head. Pick Move seam, Draw seam or Add dart on the left to change the foam seams.'
       : `Foam seams: ${TOOLS.find((t) => t.id === tool)!.help.toLowerCase()}`
   return tool === 'orbit'
     ? 'Drag to turn the head. Pick a tool on the left to change the fur seams or paint pieces.'
@@ -194,7 +195,8 @@ function ToolPalette() {
   const shell = useStore(printedFoamTab)
   return (
     <div className="tool-palette" role="toolbar" aria-label="Tools" aria-orientation="vertical">
-      {TOOLS.map((t) => (
+      {/* Add dart is for the foam base only. */}
+      {TOOLS.filter((t) => t.id !== 'dart' || foam).map((t) => (
         <button
           key={t.id}
           type="button"
