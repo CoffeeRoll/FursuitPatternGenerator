@@ -11,7 +11,7 @@ import { activeSeamLayer, dartStarts, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX,
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
 import { furCheckKey, furCheckShowsCuts } from '../hooks/useFurCheck'
 import { describePick, type PickTarget } from '../model/picking'
-import { partLook, partPieces } from '../pattern/partPieces'
+import { partLook, partPieces, pieceList } from '../pattern/partPieces'
 import { pileText } from '../model/fur'
 import { PICK_CATEGORY, storedCheck } from '../state/store'
 
@@ -404,8 +404,9 @@ function PartCard({ target, regions }: { target: PickTarget; regions: HeadRegion
         </p>
       )}
       <p className="muted small">
-        {pieces.note ?? `${pieces.names.length > 1 ? 'Pattern pieces' : 'Pattern piece'}: ${pieces.names.join(', ')}.`}
-        {pieces.mayCut && ' If it is too curved to lie flat, the pattern cuts it into halves or quarters.'} Colour it with Paint.
+        {pieces.names.length > 0 && `${pieces.names.length > 1 ? 'Pattern pieces' : 'Pattern piece'}: ${pieceList(pieces)}. `}
+        {pieces.note && `${pieces.note} `}
+        {pieces.mayCut && 'If it is too curved to lie flat, the pattern cuts it into halves or quarters. '}Colour it with Paint.
       </p>
       {tab && (
         <button type="button" className="btn" onClick={() => setCategory(tab[0], tab[1])}>

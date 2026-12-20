@@ -5,7 +5,7 @@ import { HAIR_LOCKS_LIMITS, hairLocksPreset, LOCK_LIMITS, type HairLocks } from 
 import { buildGuide, lockRanges } from '../src/guide/assembly'
 import { buildPattern } from '../src/pattern/buildPattern'
 import { applyPick, describePick } from '../src/model/picking'
-import { LOCKS_NOT_YET, partPieces } from '../src/pattern/partPieces'
+import { partPieces, pieceList } from '../src/pattern/partPieces'
 import { SEAM_PASS_THROUGH, SEWN_PARTS } from '../src/state/seamActions'
 import { useStore } from '../src/state/store'
 
@@ -85,13 +85,40 @@ describe('picking a hair lock', () => {
     expect(applyPick(d, null, { kind: 'hairLock', id: 'nope' }, null, { color: '#ff0000' })).toBe(d)
   })
 
-  it('in the Seams tab a lock is a sewn part: Paint colours it and its card says the pieces come later', () => {
+  it('in the Seams tab a lock is a sewn part: Paint colours it and its card names its pattern pieces and counts', () => {
     expect(SEWN_PARTS.has('hairLock')).toBe(true)
     expect(SEAM_PASS_THROUGH.has('hairLock')).toBe(true)
-    const d = withLocks()
-    expect(partPieces(d, { kind: 'hairLock', id: locksOf(d)[0].id })).toEqual({ names: [], mayCut: false, note: LOCKS_NOT_YET })
+    const base = withLocks().hair as HairLocks
+    const builds = ['flat', 'double', 'stuffed'] as const
+    const hair = { ...base, enabled: true, locks: base.locks.map((l, i) => ({ ...l, build: builds[i % 3] })) }
+    const d = { ...withLocks(), hair }
+    const pieces = buildPattern(d).pieces
+    const quantity = new Map(pieces.map((q) => [q.name, q.quantity]))
+    // each lock's card names pieces the pattern cuts, with the pattern's quantities, and says which lock it is
+    const seen = new Set<string>()
+    for (const lock of hair.locks) {
+      const pp = partPieces(d, { kind: 'hairLock', id: lock.id })!
+      expect(pp.mayCut).toBe(false)
+      expect(pp.names.length, lock.id).toBeGreaterThan(0)
+      pp.names.forEach((n, i) => {
+        expect(quantity.get(n), n).toBe(pp.counts![i])
+        seen.add(n)
+      })
+      expect(pp.note).toMatch(/^This lock is [A-Z]\d+/)
+      if (lock.mirror) expect(pp.note).toMatch(/its mirror image [A-Z]\d+/)
+      if (lock.build === 'stuffed') expect(pp.names.some((n) => n.endsWith(' · half')) && pp.names.some((n) => n.endsWith(' · base'))).toBe(true)
+    }
+    // between them the cards name every lock piece; a stiffener is named when the pattern has one
+    expect([...seen].sort()).toEqual(pieces.map((q) => q.name).filter((n) => n.startsWith('Hair lock ')).sort())
+    expect([...seen].some((n) => n.endsWith(' · stiffener'))).toBe(true)
+    expect(pieceList({ names: ['Hair lock A', 'Hair lock B · half'], counts: [6, 4], mayCut: false })).toBe('Hair lock A ×6, Hair lock B · half ×4')
+    // the base patch is the hair base piece, which the pattern may cut further; without one the hair names its locks
+    expect(partPieces({ ...d, hair: { ...hair, base: { ...hair.base, enabled: true } } }, { kind: 'hair' })).toEqual({ names: ['Hair base'], mayCut: true })
+    expect(partPieces({ ...d, hair: { ...hair, base: { ...hair.base, enabled: false } } }, { kind: 'hair' })!.names.sort()).toEqual([...seen].sort())
+    // a lock that is not cut says so; a puff design has no lock card
+    expect(partPieces({ ...d, hair: { ...hair, enabled: false } }, { kind: 'hairLock', id: hair.locks[0].id })).toMatchObject({ names: [], note: expect.stringMatching(/not cut/) })
     expect(partPieces(defaultDesign(), { kind: 'hairLock', id: 'm1' })).toBeNull()
-  })
+  }, 60_000)
 })
 
 describe('switching the hair between locks and a puff', () => {

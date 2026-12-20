@@ -1,13 +1,12 @@
 import { earParamsFor, type Design } from '../model/design'
 import { earWrap, innerTipSplits } from '../model/earWrap'
-import { HAIR_STYLES } from '../model/hair'
+import { designHead } from '../model/designHead'
+import { HAIR_STYLES, locksOf } from '../model/hair'
 import { CHEEK_FLUFF_STYLES } from '../model/cheekFluff'
 import { skirtPanels } from '../model/neckSkirt'
 import { describePick, type PickTarget } from '../model/picking'
 import { earTipFor, earTipZone } from '../render/featureGeometry'
-
-/** The Seams tab's card for hair locks until they are in the pattern. */
-export const LOCKS_NOT_YET = 'Hair locks: the pieces come in the next stage.'
+import { groupQuantity, lockCutList, patternLockShapes, stiffenerOutline, type LockGroup } from './lockPieces'
 
 /** A part sewn on as its own pieces, as the Seams tab's card names it. */
 export interface PartPieces {
@@ -15,8 +14,47 @@ export interface PartPieces {
   names: string[]
   /** The pattern may cut it further when it is too curved to lie flat (the hair puff and cheek fluff). */
   mayCut: boolean
-  /** Said instead of the piece names when the part has none in the pattern yet (hair locks). */
+  /** How many of each piece are cut, parallel to `names` (hair locks: "Hair lock B ×4"). */
+  counts?: number[]
+  /** Said after the piece names (which lock this is). */
   note?: string
+}
+
+/** The pieces one size of hair lock is cut as, named as the Pattern page names them, with how many of each. */
+function lockGroupPieces(g: LockGroup): { name: string; count: number }[] {
+  const name = `Hair lock ${g.letter}`
+  if (g.build !== 'stuffed') return [{ name, count: groupQuantity(g) }]
+  const out = [
+    { name: `${name} · half`, count: groupQuantity(g) },
+    { name: `${name} · base`, count: g.members.length },
+  ]
+  if (stiffenerOutline(g)) out.push({ name: `${name} · stiffener`, count: g.members.length })
+  return out
+}
+
+/** The pattern's lock sizes for a design (the same solve and grouping as `buildPattern`), kept per design object
+ *  so a card re-drawn for the same design does not solve the locks again. */
+const lockGroupCache = new WeakMap<Design, LockGroup[]>()
+function lockGroups(design: Design): LockGroup[] {
+  let groups = lockGroupCache.get(design)
+  if (!groups) {
+    const hair = locksOf(design.hair)
+    groups = hair ? lockCutList(hair, patternLockShapes(designHead(design), design, hair), design.colors.base) : []
+    lockGroupCache.set(design, groups)
+  }
+  return groups
+}
+
+const listed = (pieces: { name: string; count: number }[], note?: string): PartPieces => ({
+  names: pieces.map((p) => p.name),
+  counts: pieces.map((p) => p.count),
+  mayCut: false,
+  ...(note ? { note } : {}),
+})
+
+/** The piece names of a card as a sentence part: "Hair lock A ×6, Hair lock B · half ×4". */
+export function pieceList(pieces: PartPieces): string {
+  return pieces.names.map((n, i) => (pieces.counts?.[i] != null ? `${n} ×${pieces.counts[i]}` : n)).join(', ')
 }
 
 /**
@@ -55,13 +93,25 @@ export function partPieces(design: Design, target: PickTarget): PartPieces | nul
     }
     case 'hair': {
       const hair = design.hair
-      // with locks, this is the base patch under the roots
-      if (hair.kind === 'locks') return { names: [], mayCut: false, note: LOCKS_NOT_YET }
+      // with locks, this is the base patch under the roots (without one, the hair as a whole)
+      if (hair.kind === 'locks') return hair.base.enabled ? { names: ['Hair base'], mayCut: true } : listed(lockGroups(design).flatMap(lockGroupPieces))
       const st = HAIR_STYLES.find((s) => s.id === hair.style) ?? HAIR_STYLES[0]
       return { names: [`Hair (${st.name})`], mayCut: true }
     }
-    case 'hairLock':
-      return design.hair.kind === 'locks' ? { names: [], mayCut: false, note: LOCKS_NOT_YET } : null
+    case 'hairLock': {
+      if (design.hair.kind !== 'locks') return null
+      // the lock and its mirror image (same id); a twin an ear shortens may be cut at another size
+      const found = lockGroups(design).flatMap((g) => g.members.filter((m) => m.shape.id === target.id).map((m) => ({ g, m })))
+      if (!found.length) return { names: [], mayCut: false, note: 'This lock is not cut: its layer is hidden or the hair is off.' }
+      const own = found.find((f) => !f.m.shape.mirrored) ?? found[0]
+      const twin = found.find((f) => f !== own)
+      const groups = [...new Set(found.map((f) => f.g))]
+      const n = own.g.members.length
+      const note =
+        `This lock is ${own.m.label}${twin ? ` (its mirror image ${twin.m.label})` : ''}; ` +
+        `the pieces of size ${own.g.letter} are for all ${n} lock${n > 1 ? 's' : ''} of that size.`
+      return listed(groups.flatMap(lockGroupPieces), note)
+    }
     case 'cheekFluff': {
       const st = CHEEK_FLUFF_STYLES.find((s) => s.id === design.cheekFluff.style) ?? CHEEK_FLUFF_STYLES[0]
       return { names: [`Cheek fluff (${st.name})`], mayCut: true }
