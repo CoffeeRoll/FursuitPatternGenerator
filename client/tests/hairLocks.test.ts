@@ -149,7 +149,7 @@ describe('hair locks: settings', () => {
     expect(renamed.locks.map((l) => l.id)).toEqual(['k2', 'k1', 'k3', 'z9'])
   })
 
-  it('every preset is clean as generated, buildable, uses at most three lock sizes and is layered back to front', () => {
+  it('every preset is clean as generated, buildable, uses at most three lock sizes (Messy four) and is layered back to front', () => {
     for (const [, design] of heads) {
       const { layout } = setup(design)
       for (const preset of LOCK_PRESETS) {
@@ -161,7 +161,7 @@ describe('hair locks: settings', () => {
           expect(l.length, preset).toBeGreaterThanOrEqual(30)
         }
         const sizes = new Set(hair.locks.map((l) => `${l.rootWidth}x${l.length}`))
-        expect(sizes.size, preset).toBeLessThanOrEqual(3)
+        expect(sizes.size, preset).toBeLessThanOrEqual(preset === 'messy' ? 4 : 3)
         // later layers sit further forward (smaller s): the back is sewn first
         const layers = [...new Set(hair.locks.map((l) => l.layer))].sort((a, b) => a - b)
         const meanS = layers.map((k) => {

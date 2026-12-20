@@ -703,7 +703,17 @@ export function solveLock(
   // are steep (the back of the head) or q is off the slice point's normal, where the slice point can be far from the
   // nearest one (its height along its normal would then come out too low, and a lock pulled down to its clearance
   // would stand off the head)
+  // the spine loop asks again for the point it has just kept clear (and the next step for the point it ended on): the
+  // last few answers are kept, keyed by the exact point, so the shapes are the same as without them
+  const memo: { q: Vec3; r: [Vec3, Vec3] }[] = []
   const under = (q: Vec3): [Vec3, Vec3] => {
+    for (const e of memo) if (e.q[0] === q[0] && e.q[1] === q[1] && e.q[2] === q[2]) return e.r
+    const r = underAt(q)
+    if (memo.length >= 4) memo.shift()
+    memo.push({ q: [q[0], q[1], q[2]], r })
+    return r
+  }
+  const underAt = (q: Vec3): [Vec3, Vec3] => {
     let { z, theta } = model.paramOf(q)
     // behind the back of the head (or ahead of its front) the slice is clamped to the end cap, whose normal points
     // straight back and whose angle does not move a point: start the search a little inside the head instead (else a
@@ -1021,7 +1031,7 @@ export interface LockPresetDef {
 }
 
 export const LOCK_PRESET_DEFS: readonly LockPresetDef[] = [
-  { id: 'messy', name: 'Messy', description: 'Rows of flat locks going every which way, two-sided locks over the brow', messiness: 0.6, pile: 90 },
+  { id: 'messy', name: 'Messy', description: 'A shaggy mop of long narrow locks in overlapping rows, an uneven fringe over the brow', messiness: 0.6, pile: 90 },
   { id: 'spiky', name: 'Spiky', description: 'Stuffed spikes standing out from the crown', messiness: 0.3, pile: 50 },
   { id: 'bangs', name: 'Bangs', description: 'Two-sided locks falling over the forehead, flat locks behind', messiness: 0.25, pile: 80 },
   { id: 'mohawk', name: 'Mohawk', description: 'A ridge of stuffed spikes down the middle', messiness: 0.15, pile: 50 },
@@ -1100,44 +1110,77 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
 
   switch (preset) {
     case 'messy': {
-      // wide flat locks in overlapping rows, each row between the roots of the one behind; the back rows lie on the head
-      // and only their tips flick, the middle ones go every which way and the front row falls forward over the brow
-      const S = { w: 35, l: 80 }
-      const M = { w: 40, l: 90 }
-      const L = { w: 45, l: 80 }
-      const rows: [number, Size][] = [
-        [back * 0.78, L],
-        [back * 0.66, L],
-        [back * 0.5, M],
-        [back * 0.3, S],
-        // the front row is two-sided, as for bangs: it is seen from below, and wider, longer clumps falling over the brow
-        // read as hair from the front (narrow flat locks there showed only as thin ridges)
-        [-18, M],
+      // a shaggy mop: many narrow locks of long fur in overlapping rows, sewn from the back forward like shingles, each
+      // row lying over the roots of the row behind it. The back rows fall down the back of the head and fan out behind
+      // the ears; a crown row between the ears stands up a little before it falls (volume); at the front a fringe of
+      // two-sided locks of two lengths falls over the brow, and the front row, rooted between the fringe's roots at the
+      // hairline, sweeps back over the top and down the temples, each covering the other's roots. Narrow locks long for
+      // their width read as locks of hair: wide short ones read as flaps, like small ears or a visor.
+      const XL = { w: 32, l: 140 }
+      const L = { w: 30, l: 120 }
+      const M = { w: 28, l: 110 }
+      const S = { w: 28, l: 90 }
+      /** Root positions across a row, with an even or odd count so that the next row's roots fall between them. */
+      const stag = (s: number, width: number, odd: boolean) => {
+        const all = row(s, reach(s, width), width)
+        return all.length > 1 && (all.length % 2 === 1) !== odd ? row(s, reach(s, width), width, all.length - 1) : all
+      }
+      // the back rows, from the bottom up: long locks lying down the back of the head, their tips flicking a little
+      const backRows: [number, Size, boolean][] = [
+        [earS + 120, XL, true],
+        [earS + 88, XL, false],
+        [earS + EAR_BACK + 3, L, true],
       ]
-      rows.forEach(([s0, size], layer) => {
-        const s = offEars(s0, size.w)
-        row(s, reach(s, size.w), size.w).forEach((w, i) => {
-          const o =
-            layer < 2
-              ? { direction: w * (0.45 + 0.2 * layer) + alt(i, 14, -14), lift: 0.05 * layer, curl: alt(i + layer, -0.05, -0.2) }
-              : // the crown rows flick their ends only a little and narrow to them: a wide lock whose whole end curled up
-                // read as a cupped flap, like a small ear, beside the ears and at the hairline
-                layer === 2
-                ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.15, -0.15), taper: 0.7 }
-                : layer === 3
-                  ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.1, -0.15), taper: 0.75 }
-                  : {
-                      // split or pointed tips that narrow to their ends and turn under toward the brow only a little, so
-                      // a clump's end shows as tips (a rounded end flicked out, or tucked under like a hook, read as a
-                      // small ear from the side)
-                      build: 'double' as const,
-                      direction: 180 - w * 0.45 + alt(i, 12, -12),
-                      lift: 0,
-                      curl: alt(i, -0.04, -0.12),
-                      taper: 0.75,
-                      tip: (i % 2 ? 'fork' : 'point') as LockTip,
-                    }
-          add(layer, s, w, size, { ...o, twist: alt(i + layer, 0.3, -0.3) })
+      let layer = 0
+      for (const [s, size, odd] of backRows) {
+        stag(s, size.w, odd).forEach((w, i) => {
+          const k = layer + i
+          add(layer, s, w, size, {
+            direction: w * (0.5 + 0.1 * layer) + alt(k, 12, -14),
+            lift: 0.04 * layer,
+            curl: alt(k, 0.18, -0.06),
+            twist: alt(k, 0.35, -0.3),
+            taper: 0.4,
+            tip: (k % 3 === 2 ? 'fork' : 'point') as LockTip,
+          })
+        })
+        layer++
+      }
+      // the crown between the ears (just in front of them where they sit close together): up a little off the head, fanned
+      // (more lift stood them out like twigs at high Messiness)
+      const crown = 2 * reach(earS + 15, L.w) >= spacing(earS + 15, L.w) ? earS + 15 : earS - EAR_FRONT - 1
+      stag(crown, L.w, false).forEach((w, i) => {
+        add(layer, crown, w, L, { direction: w * 1.2 + alt(i, 24, -24), lift: 0.12, curl: alt(i, 0.15, -0.05), twist: alt(i, -0.3, 0.3), taper: 0.4, tip: 'point' })
+      })
+      layer++
+      // the fringe: two-sided locks of two lengths rooted a little behind the hairline, falling forward over the brow,
+      // fanned, ending in points or split tips that turn under a little
+      const fringeS = 15
+      stag(fringeS, S.w, true).forEach((w, i, all) => {
+        const mid = Math.abs(i - (all.length - 1) / 2)
+        add(layer, fringeS, w, mid % 2 === 0 ? M : S, {
+          build: 'double',
+          direction: 180 - w * 0.3 + alt(i, 10, -12),
+          lift: 0,
+          curl: alt(i, -0.05, -0.12),
+          twist: alt(i, 0.25, -0.25),
+          taper: 0.75,
+          tip: (i % 2 ? 'fork' : 'point') as LockTip,
+        })
+      })
+      layer++
+      // the front row, rooted at the hairline between the fringe's roots: up over the top and back, the outer ones down
+      // the temples in front of the ears
+      const frontS = -5
+      stag(frontS, L.w, false).forEach((w, i) => {
+        const outer = Math.abs(w) > 25
+        add(layer, frontS, w, L, {
+          direction: outer ? side(w) * (60 + 0.3 * Math.abs(w)) + alt(i, 10, -10) : w * 0.4 + alt(i, 12, -12),
+          lift: outer ? 0.05 : 0.12,
+          curl: alt(i, 0.12, -0.04),
+          twist: alt(i, 0.3, -0.3),
+          taper: 0.4,
+          tip: 'point',
         })
       })
       break
