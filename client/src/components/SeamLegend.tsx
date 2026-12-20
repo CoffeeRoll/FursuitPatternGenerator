@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { useStore } from '../state/store'
-import { CHECK_TINT, SEAM_COLORS, seamKeyRows, stretchTintShown, type SeamKeyRow } from '../state/seamActions'
+import { activeSeamLayer, CHECK_TINT, FOAM_SEAM_COLORS, SEAM_COLORS, seamKeyRows, stretchTintShown, type SeamKeyRow } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf } from '../model/colourSeams'
 import type { HeadRegions } from '../model/regions'
@@ -34,35 +34,48 @@ const ROWS: Record<SeamKeyRow, { chip: ReactNode; text: string }> = {
   open: { chip: <PlainChip color={SEAM_COLORS.dangling} />, text: 'Loose end: divides nothing' },
 }
 
+/** The foam layer's rows: brown lines where pieces of foam are glued edge to edge. */
+const FOAM_ROWS: Record<SeamKeyRow, { chip: ReactNode; text: string }> = {
+  ...ROWS,
+  seam: { chip: <PlainChip color={FOAM_SEAM_COLORS.builtin} />, text: 'Foam seam, glued' },
+  drawn: { chip: <PlainChip color={FOAM_SEAM_COLORS.custom} />, text: 'Foam seam you drew' },
+  fixed: { chip: <PlainChip color={FOAM_SEAM_COLORS.fixed} />, text: 'Jaw cut (moving jaw)' },
+  hidden: { chip: <PlainChip color={FOAM_SEAM_COLORS.hidden} dashed thin />, text: 'Hidden seam, not cut' },
+}
+
 /**
- * The Seams tab's key on the 3D view: the layer it shows (the fur pattern), each kind of line on the
- * head, and what the stretch tint means whenever it shows.
+ * The Seams tab's key on the 3D view: the layer it shows (the fur pattern, or the foam base in Foam
+ * seams), each kind of line on the head, and what the stretch tint means whenever it shows.
  */
 export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
   const tint = useStore(stretchTintShown)
   const design = useStore((s) => s.design)
   const settings = useStore((s) => s.pattern.settings)
   const check = useStore((s) => s.furCheck)
-  const key = useMemo(() => furCheckKey(design, settings), [design, settings])
-  const cuts = check.key === key && !!check.result?.cuts.length
+  const layer = useStore(activeSeamLayer)
+  const foam = layer === 'foam'
+  const key = useMemo(() => furCheckKey(design, settings, layer), [design, settings, layer])
+  const cuts = !foam && check.key === key && !!check.result?.cuts.length
   const rows = useMemo(
     () =>
       seamKeyRows({
-        seams: regions?.furSeams.seams ?? [],
-        dangling: regions?.danglingSeams.length ?? 0,
-        centre: !!regions && colourSeamsOf(regions).some((c) => c.kind === 'centre'),
+        seams: (foam ? regions?.foamSeams.seams : regions?.furSeams.seams) ?? [],
+        dangling: (foam ? regions?.foamDangling.length : regions?.danglingSeams.length) ?? 0,
+        centre: !foam && !!regions && colourSeamsOf(regions).some((c) => c.kind === 'centre'),
         cuts,
+        layer,
       }),
-    [regions, cuts],
+    [regions, cuts, foam, layer],
   )
+  const text = foam ? FOAM_ROWS : ROWS
   return (
-    <div className="seam-legend" role="note">
-      <div className="seam-legend-title">Fur pattern: seams and colours</div>
+    <div className={foam ? 'seam-legend foam' : 'seam-legend'} role="note">
+      <div className="seam-legend-title">{foam ? 'Foam base: seams' : 'Fur pattern: seams and colours'}</div>
       <div className="seam-legend-row">
         {rows.map((r) => (
           <span key={r}>
-            {ROWS[r].chip}
-            {ROWS[r].text}
+            {text[r].chip}
+            {text[r].text}
           </span>
         ))}
       </div>

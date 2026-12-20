@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { activeSeamLayer, useStore } from '../src/state/store'
 import { defaultDesign, sanitizeDesign, type FurSeam } from '../src/model/design'
+import { seamKeyRows } from '../src/state/seamActions'
+import type { EvalSeam } from '../src/model/furSeams'
 
 // Seams › Foam seams edits the foam base's own seams; Fur seams and everything else the fur's.
 
@@ -52,6 +54,24 @@ describe('the foam seams layer', () => {
     st().setCategory('seams', 'foam')
     expect(st().tool).toBe('move')
     expect(st().seamEditor.selected).toBeNull()
+    // Paint stays off while the foam is shown, in Foam seams and in Check of the foam pieces
+    st().setTool('paint')
+    expect(st().tool).toBe('move')
+    st().setCategory('seams', 'check')
+    st().setTool('paint')
+    expect(st().tool).toBe('move')
+    st().setCategory('seams', 'layout')
+    st().setTool('paint')
+    expect(st().tool).toBe('paint')
+  })
+
+  it("the key lists the foam's own lines: no colour edges, no fur splits, no centre seams", () => {
+    const seam = (kind: EvalSeam['kind'], hidden = false) => ({ kind, hidden }) as EvalSeam
+    const all = { seams: [seam('builtin'), seam('custom'), seam('builtin', true)], dangling: 1, centre: true, cuts: true }
+    expect(seamKeyRows({ ...all, layer: 'foam' })).toEqual(['seam', 'drawn', 'hidden', 'open'])
+    expect(seamKeyRows({ ...all, layer: 'fur' })).toEqual(['seam', 'drawn', 'fixed', 'colour', 'cut', 'hidden', 'open'])
+    // the moving jaw's cut is the foam's one fixed line
+    expect(seamKeyRows({ seams: [seam('builtin'), seam('fixed')], dangling: 0, centre: false, cuts: false, layer: 'foam' })).toEqual(['seam', 'fixed'])
   })
 
   it('foam edits change only the foam layout, and undoing them gives back the design without one', () => {

@@ -1674,6 +1674,13 @@ input[type='color'] {
 .seam-legend-title {
   font-weight: 600;
 }
+/* The foam layer's key: a brown edge and title, as its seams are drawn. */
+.seam-legend.foam {
+  border-left: 4px solid #7a4a21;
+}
+.seam-legend.foam .seam-legend-title {
+  color: #7a4a21;
+}
 .seam-legend-row {
   display: flex;
   flex-direction: column;

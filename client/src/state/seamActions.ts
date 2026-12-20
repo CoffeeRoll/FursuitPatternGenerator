@@ -1,6 +1,7 @@
 import type { EvalSeam, SeamLayout } from '../model/furSeams'
 import type { PieceCheck } from '../pattern/buildPattern'
 import type { PickTarget } from '../model/picking'
+import type { SeamLayer } from '../model/regions'
 import { useStore } from './store'
 
 export { activeSeamLayer, layerLayout } from './store'
@@ -76,18 +77,25 @@ export const NOSE_EDGE_PREFIX = 'nose#'
 export type SeamKeyRow = 'seam' | 'drawn' | 'fixed' | 'colour' | 'cut' | 'hidden' | 'open'
 
 /**
- * The rows of the Seams tab's line key, in order: the kinds of line on the head now. Blue seams and
- * colour edges are always listed; drawn (orange), fixed (grey: the lip line, centre seams), the
- * pattern's own splits (dashed), hidden seams (dashed, pale) and seams with a loose end (red) only
- * when there are some.
+ * The rows of the Seams tab's line key, in order: the kinds of line on the head now. Seams and (on
+ * the fur) colour edges are always listed; drawn seams, fixed lines (the lip line, centre seams; on
+ * the foam the moving jaw's cut), the pattern's own splits (dashed, fur only), hidden seams (dashed,
+ * pale) and seams with a loose end (red) only when there are some. The foam layer has no colour edges.
  */
-export function seamKeyRows(on: { seams: Pick<EvalSeam, 'kind' | 'hidden'>[]; dangling: number; centre: boolean; cuts: boolean }): SeamKeyRow[] {
+export function seamKeyRows(on: {
+  seams: Pick<EvalSeam, 'kind' | 'hidden'>[]
+  dangling: number
+  centre: boolean
+  cuts: boolean
+  layer?: SeamLayer
+}): SeamKeyRow[] {
+  const fur = on.layer !== 'foam'
   const has = (kind: EvalSeam['kind'], hidden: boolean) => on.seams.some((s) => s.kind === kind && s.hidden === hidden)
   const rows: SeamKeyRow[] = ['seam']
   if (has('custom', false)) rows.push('drawn')
-  if (has('fixed', false) || on.centre) rows.push('fixed')
-  rows.push('colour')
-  if (on.cuts) rows.push('cut')
+  if (has('fixed', false) || (fur && on.centre)) rows.push('fixed')
+  if (fur) rows.push('colour')
+  if (fur && on.cuts) rows.push('cut')
   if (has('builtin', true) || has('custom', true)) rows.push('hidden')
   if (on.dangling > 0) rows.push('open')
   return rows

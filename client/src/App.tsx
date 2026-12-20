@@ -12,6 +12,7 @@ import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
 import { useStore, type CameraView, type Category, type ViewTool } from './state/store'
+import type { SeamLayer } from './model/regions'
 import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
 import type { FitReport } from './model/fit'
@@ -174,9 +175,21 @@ function TopBar() {
 }
 
 /** The tools on the 3D view: they work whichever editor tab is open. */
+/** The hint under the tools, naming the layer the seam tools change: the fur seams or the foam base's seams. */
+function toolHint(tool: ViewTool, layer: SeamLayer): string {
+  if (layer === 'foam')
+    return tool === 'orbit'
+      ? 'Foam base: drag to turn the head. Pick Move seam or Draw seam on the left to change the foam seams.'
+      : `Foam seams: ${TOOLS.find((t) => t.id === tool)!.help.toLowerCase()}`
+  return tool === 'orbit'
+    ? 'Drag to turn the head. Pick a tool on the left to change the fur seams or paint pieces.'
+    : `${tool === 'paint' ? 'Fur colours' : 'Fur seams'}: ${TOOLS.find((t) => t.id === tool)!.help.toLowerCase()}`
+}
+
 function ToolPalette() {
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
+  const foam = useStore(activeSeamLayer) === 'foam'
   return (
     <div className="tool-palette" role="toolbar" aria-label="Tools" aria-orientation="vertical">
       {TOOLS.map((t) => (
@@ -185,7 +198,8 @@ function ToolPalette() {
           type="button"
           className={tool === t.id ? 'active' : ''}
           aria-pressed={tool === t.id}
-          title={`${t.label}: ${t.help}`}
+          disabled={foam && t.id === 'paint'}
+          title={foam && t.id === 'paint' ? 'Paint: the foam has no colours; paint the fur in Fur seams' : `${t.label}: ${t.help}`}
           onClick={() => setTool(t.id)}
         >
           <Icon name={t.icon} />
@@ -298,9 +312,10 @@ function PaintBar() {
 
 type ViewChoice = 'flat' | 'fluffy' | 'realistic' | 'base' | 'baseColors'
 
-/** Why the view menu is locked: the Seams tab edits the fur pattern, the seam and paint tools work on flat fur colours. */
+/** Why the view menu is locked: the Seams tab edits the fur pattern or the foam base, the seam and paint tools work on flat fur colours. */
 const VIEW_LOCK_WHY = {
   seams: 'The Seams tab edits the fur pattern, so it shows the fur colours; open another tab to change the view',
+  foam: 'Foam seams edits the foam base, so it shows the foam pieces in foam shades; open another tab to change the view',
   tool: 'The seam and paint tools show flat fur colours; pick Orbit to change the view',
 }
 
@@ -319,7 +334,7 @@ function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | nu
     { id: 'base', label: base, help: printed ? 'The 3D printed shell' : 'The foam base and its panels', apply: () => setView({ mode: 'base', baseColors: false }) },
     { id: 'baseColors', label: `${base} under the fur colours`, help: 'The base’s panels with the fur colours where they fall: a quick preview without fur', apply: () => setView({ mode: 'base', baseColors: true }) },
   ]
-  const label = locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
+  const label = locked === 'foam' ? 'Foam base' : locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
   return (
     <div className="menu-wrap" ref={ref}>
       <button
@@ -476,7 +491,6 @@ function DesignPage() {
     tint,
     baseColors,
   )
-  const toolHelp = TOOLS.find((t) => t.id === tool)!
 
   return (
     <div className="design-page">
@@ -497,7 +511,7 @@ function DesignPage() {
           regions={regions}
         />
         <div className="view-toolbar">
-          <ViewMenu locked={category === 'seams' ? 'seams' : seamMode ? 'tool' : null} printed={printed} />
+          <ViewMenu locked={category === 'seams' ? (seamLayer === 'foam' ? 'foam' : 'seams') : seamMode ? 'tool' : null} printed={printed} />
           <div className="seg" role="group" aria-label="Show">
             <span className="seg-label">Show</span>
             <button
@@ -533,7 +547,7 @@ function DesignPage() {
         </div>
         <ToolPalette />
         {tool === 'paint' && <PaintBar />}
-        {seamMode && <div className="tool-hint">{tool === 'orbit' ? 'Drag to turn the head. Pick a tool on the left to change the seams or paint pieces.' : toolHelp.help}</div>}
+        {seamMode && <div className="tool-hint">{toolHint(tool, seamLayer)}</div>}
         {!seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
         {!seamMode && view.mode === 'fur' && !view.showWearer && cameraView !== 'eyes' && (
           <PickCard regions={regions} below={view.realistic && !view.wireframe} />

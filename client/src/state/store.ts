@@ -460,6 +460,8 @@ export const useStore = create<State>((set, get) => {
     },
     setTool: (tool) => {
       const st = get()
+      // Paint is for the fur colours: the foam layer has none.
+      if (tool === 'paint' && activeSeamLayer(st) === 'foam') return
       set({ tool, pick: null, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], selected: tool === 'move' ? st.seamEditor.selected : null } })
     },
     setView: (v) => set({ view: { ...get().view, ...v } }),
