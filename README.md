@@ -57,8 +57,9 @@ out on printer pages. You get:
   outward (always joining the piece that shares the most seam with what is already built), or the
   printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
   muzzle, and extras like the hair and cheek fluff go on the coat (hair built from locks: the hair
-  base if there is one, *Make the hair locks* by build, then one *Sew layer N* step per layer in
-  sewing order naming its locks and where their tips point, then *Style the hair*). The coat is glued onto the base like a mask, and
+  base if there is one, *Make the hair locks* by build, pictured as the locks alone, off the head, then one *Sew layer N* step per
+  layer in sewing order naming its locks and where their tips point and listing only the pieces that layer sews (Hair lock A
+  ×1 when it sews one of three), then *Style the hair*). The coat is glued onto the base like a mask, and
   the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
   the pattern, and lists its pieces beside its picture (in smaller rows when there are many, ending
   "and N more" when they do not all fit). Each picture is drawn from the pattern's own 3D pieces, building-block style: the

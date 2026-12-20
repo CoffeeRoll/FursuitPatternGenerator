@@ -711,7 +711,9 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
   if (spike.length)
     make.push(`Stuffed spikes (${listWords(spike)}): sew the two halves of each spike together, fur sides in, leaving the root open, and turn it. Slide in its stiffener if you cut one, stuff it firmly with fiberfill, then sew the teardrop base over the root.`)
   make.push('Pin a scrap of tape with its mark (A1, A2, ...) to each lock as you finish it: the marks on the head say where each one goes.')
-  steps.push({ stage: 'coat', title: 'Make the hair locks', text: make, parts: partsOf(places), scene: { done: [...coatDone], fresh: lockIds(places), base: false, eyes: false, nose: false, fromAbove: true } })
+  // The locks are made off the head: the picture shows them alone (as they will lie), not on the head, where each one is
+  // drawn new again in the step that sews it on.
+  steps.push({ stage: 'coat', title: 'Make the hair locks', text: make, parts: partsOf(places), scene: { done: [], fresh: lockIds(places), base: false, eyes: false, nose: false, fromAbove: true } })
 
   // one step per layer, lower layers first, in the order the locks are sewn
   const layers: LockPlace[][] = []

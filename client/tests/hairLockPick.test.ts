@@ -29,6 +29,10 @@ describe('the guide with hair locks', () => {
     // the backing rule, shaving the root and trimming are said here once (not on every small lock piece)
     expect(makeText).toMatch(/shorter than the lock by about 0\.8 x the pile \(at least 15 mm\)/)
     expect(makeText).toMatch(/Shave the fur off the seam allowance/)
+    // the locks are made off the head: its picture shows every lock alone, nothing of the head
+    expect(guide.steps[make].scene.done).toEqual([])
+    expect([...guide.steps[make].scene.fresh].sort()).toEqual((r.locks ?? []).map((l) => `lock:${l.label}`).sort())
+    expect(guide.steps[make].scene.base || guide.steps[make].scene.eyes || guide.steps[make].scene.nose).toBe(false)
     const layers = guide.steps.filter((s) => /^Sew layer \d+$/.test(s.title))
     expect(layers.length).toBe(new Set(hair.locks.map((l) => l.layer)).size)
     expect(titles.indexOf(layers[0].title)).toBeGreaterThan(make)
