@@ -1690,12 +1690,6 @@ export function checkFurPieces(design: Design, split?: CutSettings): FurCheck {
 export type CutStep = () => AutoSplitCut | null
 
 /**
- * The seam check in two steps: `check` has the stretch and width of every piece (as quick as the
- * check without cuts; `check.cuts` is empty), and `search` finds the cuts the pattern makes by
- * itself, one step per piece that may need one (each flattens a piece at the pattern's quality).
- * `cache` keeps each piece's cuts, so a piece an edit did not change is not flattened again.
- */
-/**
  * Mesh and flatten a piece for the fur check, at draft quality. Where a piece is very narrow the
  * coarse outline can cross itself, and whether it does can hang on the last digits of the maths
  * (the browser's differ from node's), so such a piece is tried again at normal quality before it
@@ -1715,6 +1709,12 @@ export function checkMesh(surface: ParamSurface, poly: Polygon): { pm: PieceMesh
   throw error
 }
 
+/**
+ * The seam check in two steps: `check` has the stretch and width of every piece (as quick as the
+ * check without cuts; `check.cuts` is empty), and `search` finds the cuts the pattern makes by
+ * itself, one step per piece that may need one (each flattens a piece at the pattern's quality).
+ * `cache` keeps each piece's cuts, so a piece an edit did not change is not flattened again.
+ */
 export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutCache): { check: FurCheck; search: CutStep[] } {
   const t0 = performance.now()
   const model = designHead(design)
