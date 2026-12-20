@@ -8,7 +8,8 @@ import { NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamAct
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { describePick, type PickTarget } from '../model/picking'
-import { partPieces } from '../pattern/partPieces'
+import { partLook, partPieces } from '../pattern/partPieces'
+import { pileText } from '../model/fur'
 import { PICK_CATEGORY } from '../state/store'
 
 const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
@@ -207,11 +208,21 @@ function PartCard({ target, regions }: { target: PickTarget; regions: HeadRegion
   const setCategory = useStore((s) => s.setCategory)
   const info = describePick(design, regions, target)
   const pieces = partPieces(design, target)
+  const look = partLook(design, target)
   const tab = PICK_CATEGORY[target.kind]
   if (!info || !pieces) return null
   return (
     <Group title={`Selected: ${info.title}`}>
       <p className="muted small">{info.detail}</p>
+      {look && (
+        <p className="small part-look">
+          <span className="swatch" style={{ background: look.color }} aria-label="Its colour" />
+          <span>
+            Its colour{look.pile != null && `, ${pileText(look.pile)}`}.
+            {look.seeThrough && ' Drawn see-through here so the seams under it show, which mixes in the head’s colour.'}
+          </span>
+        </p>
+      )}
       <p className="muted small">
         {pieces.names.length > 1 ? 'Pattern pieces' : 'Pattern piece'}: {pieces.names.join(', ')}.
         {pieces.mayCut && ' If it is too curved to lie flat, the pattern cuts it into halves or quarters.'} Colour it with Paint.

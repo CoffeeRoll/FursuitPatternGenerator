@@ -355,8 +355,9 @@ says what the lines are:
 The ears (back, front, inner ear, the band of back fur round the front edge, the tip marking and the
 ear fluff tuft, each outlined), the fur neck with its seams, and the hair puff and cheek fluff (half
 see-through, with the lines they are sewn on along) are drawn there too, and Paint colours them. Click one
-with Move seam (or Orbit) and its card says which pattern pieces it becomes (for example Ear back, Inner ear,
-Upper neck front, Cheek fluff), with a button to its settings.
+with Move seam (or Orbit) and its card shows its colour and pile (the see-through hair and cheek fluff mix in
+the head's colour on the 3D view; the card shows their own), says which pattern pieces it becomes (for example
+Ear back, Inner ear, Upper neck front, Cheek fluff) and has a button to its settings.
 Move seam and Draw seam act on the head under the hair, the cheek fluff and the fur neck. The stretch tint is off in
 *Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
 the tool, and whenever it shows the key lists what each tint means. The foam or printed base is
