@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { HeadModel } from '../src/model/headModel'
 import { earParamsFor } from '../src/model/design'
 import { LOCK_PRESETS, earObstacles, hairLocksPreset, scalpLayout, solveHairLocks, type LockShape } from '../src/model/hairLocks'
-import { LOCK_RING, buildLockMesh, buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../src/render/lockGeometry'
+import { LOCK_RING, buildLockMesh, buildLockMeshes, lockShade, lockShellPile, shadeHex, tubeShade } from '../src/render/lockGeometry'
 import type { MeshArrays } from '../src/render/headGeometry'
 import { loadStyledPresets } from './presetLoader'
 
@@ -86,5 +86,19 @@ describe('lock tubes', () => {
     expect(lockShade(1, 3, 'm1')).not.toBe(lockShade(1, 3, 'm2'))
     expect(shadeHex('#804020', 0.5)).toBe('#402010')
     expect(shadeHex('#ffffff', 1)).toBe('#ffffff')
+  })
+})
+
+describe('lock tube shading', () => {
+  it('is darker under a lock and at its sewn root, and every tube vertex has a brightness', () => {
+    expect(tubeShade(60, -1)).toBeLessThan(tubeShade(60, 0))
+    expect(tubeShade(60, 0)).toBeLessThan(tubeShade(60, 1))
+    expect(tubeShade(60, 1)).toBeCloseTo(1)
+    expect(tubeShade(0, 1)).toBeLessThan(tubeShade(30, 1))
+    for (const s of shapes('messy')) {
+      const m = buildLockMesh(s)
+      expect(m.shade!.length).toBe(m.positions.length / 3)
+      expect(m.shade!.every((k) => k > 0.4 && k <= 1)).toBe(true)
+    }
   })
 })

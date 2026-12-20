@@ -7,6 +7,8 @@ export interface MeshArrays {
   indices: Uint32Array
   /** Optional per-vertex fur nap (unit vectors, zero = none), posed with the mesh. */
   flow?: Float32Array
+  /** Optional per-vertex brightness (0..1) that multiplies the colour (hair locks: darker underneath and at the root). */
+  shade?: Float32Array
 }
 
 /**

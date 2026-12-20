@@ -88,10 +88,16 @@ function FurShells({
     if (mesh.normals.length) g.setAttribute('normal', new BufferAttribute(mesh.normals, 3))
     else g.computeVertexNormals()
     g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow, lift, comb), 3))
+    if (mesh.shade) g.setAttribute('color', new BufferAttribute(shadeColors(mesh.shade), 3))
     return g
   }, [mesh, flow, lift, comb])
   useEffect(() => () => geom.dispose(), [geom])
-  const fur = useMemo(() => makeFurMaterial({ map, color, mask }), [map, color, mask])
+  const shaded = !!mesh.shade
+  const fur = useMemo(() => {
+    const f = makeFurMaterial({ map, color, mask })
+    f.material.vertexColors = shaded
+    return f
+  }, [map, color, mask, shaded])
   useEffect(() => () => fur.material.dispose(), [fur])
   const layers = furLayers(pile)
   fur.uniforms.uFurLen.value = length
@@ -115,6 +121,8 @@ function useGeometry(mesh: MeshArrays) {
     geom.setIndex(new BufferAttribute(mesh.indices, 1))
     if (mesh.normals.length) geom.setAttribute('normal', new BufferAttribute(mesh.normals, 3))
     else geom.computeVertexNormals()
+    if (mesh.shade) geom.setAttribute('color', new BufferAttribute(shadeColors(mesh.shade), 3))
+    else geom.deleteAttribute('color')
     geom.computeBoundingSphere()
   }, [geom, mesh])
   useEffect(() => () => geom.dispose(), [geom])
@@ -268,9 +276,10 @@ function Part({
       {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} comb={comb} />}
       <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt, passThrough }}>
         <meshStandardMaterial
-          key={ghost ? 'ghost' : 'solid'}
+          key={(ghost ? 'ghost' : 'solid') + (mesh.shade ? '-shaded' : '')}
           color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
           map={map ?? null}
+          vertexColors={!!mesh.shade}
           side={DoubleSide}
           roughness={roughness}
           wireframe={wireframe}
@@ -308,6 +317,13 @@ function PartOutlines({ meshes }: { meshes: MeshArrays[] }) {
       ))}
     </group>
   )
+}
+
+/** A per-vertex brightness as an RGB colour attribute. */
+function shadeColors(shade: Float32Array): Float32Array {
+  const c = new Float32Array(shade.length * 3)
+  for (let i = 0; i < shade.length; i++) c[3 * i] = c[3 * i + 1] = c[3 * i + 2] = shade[i]
+  return c
 }
 
 function shade(hex: string, k: number): string {

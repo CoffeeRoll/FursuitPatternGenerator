@@ -100,13 +100,15 @@ class Builder {
   normals: number[] = []
   uvs: number[] = []
   flow: number[] = []
+  shade: number[] = []
   indices: number[] = []
 
-  private vertex(p: V, n: V, u: number, v: number, fl: V) {
+  private vertex(p: V, n: V, u: number, v: number, fl: V, sh: number) {
     this.positions.push(p[0], p[1], p[2])
     this.normals.push(n[0], n[1], n[2])
     this.uvs.push(u, v)
     this.flow.push(fl[0], fl[1], fl[2])
+    this.shade.push(sh)
     return this.positions.length / 3 - 1
   }
 
@@ -126,7 +128,7 @@ class Builder {
         const sn = Math.sin(th)
         const p = add(r.c, add(scl(r.b, a * cs), scl(r.m, h * sn)))
         const n = unit(add(scl(r.b, cs / Math.max(a, 0.3)), scl(r.m, sn / Math.max(h, 0.3))), r.m)
-        this.vertex(p, n, r.arc / 100, j / N, r.t)
+        this.vertex(p, n, r.arc / 100, j / N, r.t, tubeShade(r.arc, sn))
       }
     }
     for (let i = 0; i + 1 < rows.length; i++)
@@ -140,11 +142,12 @@ class Builder {
       }
     const cap = (r: Row, out: number) => {
       const n = scl(r.t, out)
-      const centre = this.vertex(r.c, n, r.arc / 100, 0.5, r.t)
+      const centre = this.vertex(r.c, n, r.arc / 100, 0.5, r.t, tubeShade(r.arc, 0))
       const ring: number[] = []
       for (let j = 0; j < N; j++) {
         const th = (2 * Math.PI * j) / N
-        ring.push(this.vertex(add(r.c, add(scl(r.b, Math.max(r.a, 0.05) * Math.cos(th)), scl(r.m, Math.max(r.h, 0.05) * Math.sin(th)))), n, r.arc / 100, j / N, r.t))
+        const p = add(r.c, add(scl(r.b, Math.max(r.a, 0.05) * Math.cos(th)), scl(r.m, Math.max(r.h, 0.05) * Math.sin(th))))
+        ring.push(this.vertex(p, n, r.arc / 100, j / N, r.t, tubeShade(r.arc, Math.sin(th))))
       }
       // facing -t: (centre, j, j+1) when the ring turns clockwise seen along t
       const back = (out < 0) !== flip
@@ -165,9 +168,20 @@ class Builder {
       uvs: new Float32Array(this.uvs),
       indices: new Uint32Array(this.indices),
       flow: new Float32Array(this.flow),
+      shade: new Float32Array(this.shade),
     }
   }
 }
+
+/** Darker under a lock (`up` = -1) than on top (+1) and darker at the sewn root, so each lock shows its own shape
+ * and the gaps between locks read under the fur: the brightness at `arc` mm from the root. */
+export function tubeShade(arc: number, up: number): number {
+  const root = Math.min(1, Math.max(0, arc / LOCK_ROOT_SHADE))
+  return (0.62 + 0.19 * (1 + up)) * (0.7 + 0.3 * root * root * (3 - 2 * root))
+}
+
+/** Arc length (mm) over which a lock brightens from its root. */
+const LOCK_ROOT_SHADE = 25
 
 /** Spine positions (in spine steps) from x0 to x1, SUB per step, ends included. */
 function stations(x0: number, x1: number): number[] {
