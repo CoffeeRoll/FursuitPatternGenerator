@@ -213,7 +213,7 @@ function PartCard({ target, regions }: { target: PickTarget; regions: HeadRegion
     <Group title={`Selected: ${info.title}`}>
       <p className="muted small">{info.detail}</p>
       <p className="muted small">
-        {pieces.names.length > 1 ? 'Pattern pieces' : 'Pattern piece'}: {pieces.names.join(', ')}.
+        {pieces.note ?? `${pieces.names.length > 1 ? 'Pattern pieces' : 'Pattern piece'}: ${pieces.names.join(', ')}.`}
         {pieces.mayCut && ' If it is too curved to lie flat, the pattern cuts it into halves or quarters.'} Colour it with Paint.
       </p>
       {tab && (

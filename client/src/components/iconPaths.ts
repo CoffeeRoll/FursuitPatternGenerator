@@ -11,6 +11,8 @@ export const ICON_PATHS = {
   ears: ['M4 20 6.5 4l5 9', 'M20 20 17.5 4l-5 9'],
   // A tuft of hair.
   hair: ['M6 20c0-6 1-11 6-15', 'M10.5 20c0-5 1.5-9 6.5-12', 'M15 20c0-3 1.5-6 5-8'],
+  // A fur ruff round the neck.
+  neck: ['M8 3v5', 'M16 3v5', 'M4 9c3 2.5 13 2.5 16 0', 'M4 9l2 9 3-3.5 3 4.5 3-4.5 3 3.5 2-9'],
   // A paint drop.
   color: ['M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z', 'M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5'],
   // A dashed seam line between two pieces.

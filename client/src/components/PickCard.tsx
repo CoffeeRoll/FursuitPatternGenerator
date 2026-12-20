@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import type { HeadRegions } from '../model/regions'
 import type { Design } from '../model/design'
 import { pileText } from '../model/fur'
-import { applyPick, describePick, type PickChange } from '../model/picking'
+import { LOCK_BUILDS } from '../model/hairLocks'
+import { applyPick, describePick, LOCK_BUILD_NAMES, type PickChange } from '../model/picking'
 import { useStore } from '../state/store'
 import { Choice, Slider, Toggle } from './Controls'
 
@@ -15,6 +16,7 @@ function palette(d: Design, eye: boolean): string[] {
   out.push(d.colors.earOuter, d.colors.innerEar)
   if (d.earFluff.enabled) out.push(d.earFluff.color)
   if (d.hair.enabled && d.hair.color) out.push(d.hair.color)
+  if (d.hair.kind === 'locks' && d.hair.enabled) for (const l of d.hair.locks) if (l.color) out.push(l.color)
   if (d.cheekFluff.enabled && d.cheekFluff.color) out.push(d.cheekFluff.color)
   if (d.skirt.enabled) {
     if (d.skirt.color) out.push(d.skirt.color)
@@ -31,7 +33,7 @@ function palette(d: Design, eye: boolean): string[] {
 
 /**
  * Colour and pile of the part of the head that was clicked in the 3D view: a fur piece, an
- * ear, the hair, the neck, the nose or an eye.
+ * ear, the hair (or one lock of it, with its length and build), the neck, the nose or an eye.
  */
 export function PickCard({ regions, below }: { regions: HeadRegions | null; below: boolean }) {
   const pick = useStore((s) => s.pick)
@@ -39,6 +41,8 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
   const setPick = useStore((s) => s.setPick)
   const checkpoint = useStore((s) => s.checkpoint)
   const editDesign = useStore((s) => s.editDesign)
+  const category = useStore((s) => s.category)
+  const setCategory = useStore((s) => s.setCategory)
   const info = useMemo(() => (pick ? describePick(design, regions, pick.target, pick.scope) : null), [pick, design, regions])
   const eye = pick?.target.kind === 'eye'
   const swatches = useMemo(() => palette(design, eye), [design, eye])
@@ -123,9 +127,34 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
           )}
         </>
       )}
+      {info.lock && (
+        <>
+          <Slider
+            label="Lock length"
+            value={info.lock.length}
+            min={info.lock.min}
+            max={info.lock.max}
+            step={info.lock.step}
+            display={`${info.lock.length} mm`}
+            onStart={checkpoint}
+            onChange={(v) => change({ length: v })}
+          />
+          <Choice
+            label="Build"
+            value={info.lock.build}
+            options={LOCK_BUILDS.map((b) => ({ value: b, label: LOCK_BUILD_NAMES[b], title: LOCK_BUILD_NAMES[b] }))}
+            onChange={(build) => once({ build })}
+          />
+        </>
+      )}
       {info.reset && (
         <button type="button" className="btn" onClick={() => once({ reset: true })}>
           {info.reset}
+        </button>
+      )}
+      {info.lock && category !== 'hair' && (
+        <button type="button" className="btn" onClick={() => setCategory('hair')}>
+          Open the Hair tab
         </button>
       )}
     </div>

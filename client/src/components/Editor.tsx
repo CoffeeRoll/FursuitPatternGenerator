@@ -150,12 +150,15 @@ const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'hair',
-    label: 'Hair & neck',
+    label: 'Hair',
     icon: 'hair',
-    tabs: [
-      { id: 'hair', label: 'Hair', render: () => <HairTab /> },
-      { id: 'neck', label: 'Fur neck', render: () => <NeckTab /> },
-    ],
+    tabs: [{ id: 'hair', label: 'Hair', render: (c) => <HairTab model={c.model} /> }],
+  },
+  {
+    id: 'neck',
+    label: 'Neck',
+    icon: 'neck',
+    tabs: [{ id: 'neck', label: 'Fur neck', render: () => <NeckTab /> }],
   },
   {
     id: 'color',
@@ -190,7 +193,7 @@ const CATEGORIES: CategoryDef[] = [
 ]
 
 /** Categories after which the rail draws a divider. */
-const DIVIDE_AFTER: Category[] = ['hair', 'seams']
+const DIVIDE_AFTER: Category[] = ['neck', 'seams']
 
 /** Problems to flag on the rail: the fit, and the wearer's view. */
 function railDots(fit: FitReport | null): Partial<Record<Category, 'tight' | 'collision'>> {

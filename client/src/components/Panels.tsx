@@ -22,7 +22,9 @@ import { earFluffNote, earWrapNote } from '../model/earWrapNote'
 import { tint } from '../printout/colors'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
-import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type HairPuff, type HairStyleDef } from '../model/hair'
+import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, sanitizePuff, type HairPuff, type HairStyleDef } from '../model/hair'
+import { HAIR_LOCKS_LIMITS, LOCK_PRESET_DEFS, hairLocksPreset, scalpLayout, type HairLocks } from '../model/hairLocks'
+import type { HeadModel } from '../model/headModel'
 import {
   CHEEK_FLUFF_LIMITS,
   CHEEK_FLUFF_STYLES,
@@ -757,10 +759,156 @@ function HairPreview({ style, hair, head, color }: { style: HairStyleDef; hair: 
 }
 
 /** Hair & neck › Hair. */
-export function HairTab() {
+/** The Hair tab: hair built from locks (a preset, how messy, length, lift, pile, colour, base patch) or a hair puff. */
+export function HairTab({ model }: { model: HeadModel }) {
   const hair = useStore((s) => s.design.hair)
-  if (hair.kind === 'locks') return <p className="hint">This hair is built from locks.</p>
-  return <HairPuffPanel hair={hair} />
+  const switchHairKind = useStore((s) => s.switchHairKind)
+  const kind = hair.kind === 'locks' ? 'locks' : 'puff'
+  const toKind = (k: 'locks' | 'puff') =>
+    switchHairKind(k, () =>
+      k === 'locks'
+        ? { ...hairLocksPreset('messy', 1, scalpLayout(model)), color: hair.color }
+        : { ...sanitizePuff({}), enabled: true, color: hair.color },
+    )
+  return (
+    <>
+      <Choice
+        label="Hair built as"
+        value={kind}
+        options={[
+          { value: 'locks', label: 'Locks', title: 'Separate locks of long fur, each sewn on by its root: messy, spiky, bangs' },
+          { value: 'puff', label: 'Puff', title: 'One patch of long fur sewn on top of the head' },
+        ]}
+        onChange={toKind}
+      />
+      {hair.kind === 'locks' ? <HairLocksPanel hair={hair} model={model} /> : <HairPuffPanel hair={hair} />}
+    </>
+  )
+}
+
+/** Hair built from locks: the preset, how messy, the length, lift and pile of every lock, colour and the base patch. */
+function HairLocksPanel({ hair, model }: { hair: HairLocks; model: HeadModel }) {
+  const base = useStore((s) => s.design.colors.base)
+  const setHairLocks = useStore((s) => s.setHairLocks)
+  const replaceHair = useStore((s) => s.replaceHair)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const change = (k: Partial<Omit<HairLocks, 'kind'>>) => {
+    checkpoint()
+    setHairLocks(k)
+  }
+  const L = HAIR_LOCKS_LIMITS
+  const layers = new Set(hair.locks.map((l) => l.layer)).size
+  const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`
+  return (
+    <>
+      <Group>
+        <Toggle label="Hair locks" checked={hair.enabled} onChange={(v) => change({ enabled: v })} />
+        <p className="muted small">
+          Separate locks of long fur, each sewn into the head fur by its root, in layers from the back of the head to the
+          front. Click a lock in the 3D view to change it on its own.
+        </p>
+      </Group>
+      {hair.enabled && (
+        <>
+          <Group title="Style">
+            <div className="ear-grid">
+              {LOCK_PRESET_DEFS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`ear-card ${hair.preset === p.id ? 'active' : ''}`}
+                  title={p.description}
+                  onClick={() =>
+                    replaceHair({
+                      ...hairLocksPreset(p.id, hair.seed, scalpLayout(model)),
+                      color: hair.color,
+                      length: hair.length,
+                      lift: hair.lift,
+                      base: hair.base,
+                    })
+                  }
+                >
+                  <span>{p.name}</span>
+                </button>
+              ))}
+            </div>
+            <p className="muted small">
+              {hair.preset === 'custom' ? 'Your own locks' : LOCK_PRESET_DEFS.find((p) => p.id === hair.preset)?.description}:{' '}
+              {hair.locks.length} {hair.locks.length === 1 ? 'lock' : 'locks'} in {layers} {layers === 1 ? 'layer' : 'layers'}
+              {hair.locks.some((l) => l.mirror) ? ' (mirrored locks count once)' : ''}. A style also sets the pile and how messy.
+            </p>
+          </Group>
+          <Group title="Messy">
+            <Slider
+              label="Messiness"
+              value={hair.messiness}
+              min={L.messiness.min}
+              max={L.messiness.max}
+              step={L.messiness.step}
+              display={`${Math.round(hair.messiness * 100)}%`}
+              hint="How far each lock strays from its set direction, length, lift and curl"
+              onStart={checkpoint}
+              onChange={(v) => setHairLocks({ messiness: v })}
+            />
+            <div className="fill-row">
+              <span className="muted small">Mess no. {hair.seed}</span>
+              <button
+                type="button"
+                className="btn"
+                title="Mess the locks up another way (the same settings, a new seed)"
+                onClick={() => change({ seed: 1 + Math.floor(Math.random() * L.seed.max) })}
+              >
+                Shuffle
+              </button>
+            </div>
+          </Group>
+          <Group title="All locks">
+            <Slider
+              label="Length"
+              value={hair.length}
+              min={L.length.min}
+              max={L.length.max}
+              step={L.length.step}
+              display={`${Math.round(hair.length * 100)}%`}
+              hint="Makes every lock longer or shorter"
+              onStart={checkpoint}
+              onChange={(v) => setHairLocks({ length: v })}
+              onReset={() => change({ length: 1 })}
+            />
+            <Slider
+              label="Lift"
+              value={hair.lift}
+              min={L.lift.min}
+              max={L.lift.max}
+              step={L.lift.step}
+              display={pct(hair.lift)}
+              hint="Stands every lock up from the head (+) or lays it down (−)"
+              onStart={checkpoint}
+              onChange={(v) => setHairLocks({ lift: v })}
+              onReset={() => change({ lift: 0 })}
+            />
+            <Slider
+              label="Pile"
+              value={hair.pile}
+              min={L.pile.min}
+              max={L.pile.max}
+              step={L.pile.step}
+              display={pileText(hair.pile)}
+              hint="Length of the long fur the locks are cut from"
+              onStart={checkpoint}
+              onChange={(v) => setHairLocks({ pile: v })}
+            />
+            <Toggle label="Same colour as the head" checked={hair.color === null} onChange={(v) => change({ color: v ? null : base })} />
+            {hair.color !== null && <ColorField label="Hair colour" value={hair.color} onStart={checkpoint} onChange={(v) => setHairLocks({ color: v })} />}
+          </Group>
+          <Group title="Base patch">
+            <Toggle label="Fur patch under the roots" checked={hair.base.enabled} onChange={(v) => change({ base: { ...hair.base, enabled: v } })} />
+            <p className="muted small">A patch of the hair fur sewn under the locks, so no head fur shows between their roots.</p>
+          </Group>
+        </>
+      )}
+    </>
+  )
 }
 
 /** The hair puff's settings. */

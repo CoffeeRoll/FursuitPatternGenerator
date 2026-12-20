@@ -25,7 +25,8 @@ import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial
 import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
-import { earObstacles, hairBaseModel, solveHairLocks } from '../model/hairLocks'
+import { earObstacles, hairBaseModel, scalpFrame, solveHairLocks, type LockShape } from '../model/hairLocks'
+import type { HeadModel } from '../model/headModel'
 import { LOCK_COMB, buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
@@ -313,6 +314,33 @@ function PartOutlines({ meshes }: { meshes: MeshArrays[] }) {
         <group key={i}>
           <Line points={l.edge} color={SEAM_COLORS.colourEdge} lineWidth={4.6} renderOrder={1} depthWrite={false} />
           <Line points={l.pts} color={SEAM_COLORS.colour} lineWidth={2} renderOrder={2} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** In the Seams tab: each hair lock's sewn root, drawn on the head as its sew line (a colour seam). */
+function LockRootLines({ model, shapes }: { model: HeadModel; shapes: readonly LockShape[] }) {
+  const lines = useMemo(() => {
+    const frame = scalpFrame(model)
+    return shapes.map((sh) => {
+      const [a, b] = sh.rootSW
+      const pts: Vec3[] = []
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8
+        const q = frame.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        pts.push([q.p[0] + q.n[0] * 0.7, q.p[1] + q.n[1] * 0.7, q.p[2] + q.n[2] * 0.7])
+      }
+      return pts
+    })
+  }, [model, shapes])
+  return (
+    <group>
+      {lines.map((pts, i) => (
+        <group key={i}>
+          <Line points={pts} color={SEAM_COLORS.colourEdge} lineWidth={4.6} renderOrder={1} depthWrite={false} />
+          <Line points={pts} color={SEAM_COLORS.colour} lineWidth={2} renderOrder={2} />
         </group>
       ))}
     </group>
@@ -641,9 +669,10 @@ export default function Viewport({
     () => {
       if (!lockHair || !lockEars) return null
       // locks lie on the head fur where it is drawn (Fluffy, Realistic), on the bare surface in Fur colours
-      const meshes = buildLockMeshes(solveHairLocks(scene.model, lockHair, { ears: lockEars, furPile: lockFurPile }))
+      const shapes = solveHairLocks(scene.model, lockHair, { ears: lockEars, furPile: lockFurPile })
+      const meshes = buildLockMeshes(shapes)
       const base = hairBaseModel(scene.model, lockHair)
-      return { meshes, base: base ? buildPatchMesh(scene.model, base) : null }
+      return { shapes, meshes, base: base ? buildPatchMesh(scene.model, base) : null }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scene.model, hairKey, lockEars, lockFurPile],
@@ -834,8 +863,8 @@ export default function Viewport({
                 comb={LOCK_COMB}
                 ghost={ghost || editingSeams}
                 ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
-                passThrough={through('hair')}
-                pick={{ kind: 'hair' }}
+                passThrough={through('hairLock')}
+                pick={{ kind: 'hairLock', id: l.id }}
               />
             )
           })}
@@ -877,6 +906,7 @@ export default function Viewport({
         {/* In the Seams tab: the outline of each ear zone, and the hair's and cheek fluff's sew lines, drawn as colour seams. */}
         {editingSeams && <PartOutlines meshes={earMeshes} />}
         {editingSeams && sewnOn.length > 0 && <PartOutlines meshes={sewnOn} />}
+        {editingSeams && locks && view.mode === 'fur' && <LockRootLines model={scene.model} shapes={locks.shapes} />}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {ghost && vision && <SightLines vision={vision} />}
         {picking && <PiecePicker regions={regions ?? null} />}

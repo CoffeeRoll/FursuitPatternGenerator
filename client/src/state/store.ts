@@ -33,7 +33,7 @@ import type { PatternLayout } from '../printout'
 
 export type Page = 'design' | 'pattern' | 'print'
 /** The parts of the editor's side panel, one per part of the head (plus start, colour, seams and fit). */
-export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'color' | 'seams' | 'fit'
+export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'neck' | 'color' | 'seams' | 'fit'
 
 export type SeamTool = 'select' | 'draw' | 'fill'
 
@@ -46,10 +46,11 @@ export const PICK_CATEGORY: Partial<Record<PickTarget['kind'], [Category, string
   ear: ['ears'],
   eye: ['eyes', 'look'],
   nose: ['muzzle', 'nose'],
-  hair: ['hair', 'hair'],
+  hair: ['hair'],
+  hairLock: ['hair'],
   cheekFluff: ['head', 'cheeks'],
-  skirt: ['hair', 'neck'],
-  throat: ['hair', 'neck'],
+  skirt: ['neck'],
+  throat: ['neck'],
 }
 
 export const SEAM_TOOL: Record<ViewTool, SeamTool> = { orbit: 'select', paint: 'fill', draw: 'draw', move: 'select' }
@@ -191,6 +192,10 @@ interface State {
   setHairLocks: (h: Partial<Omit<HairLocks, 'kind'>>) => void
   /** Replaces the whole hair (a new kind or preset), as one undo step. */
   replaceHair: (h: Hair) => void
+  /** The other kind of hair (locks or a puff), kept while switching between them; not saved. */
+  hairStash: Hair | null
+  /** Switches the hair between locks and a puff (one undo step): back to the stashed one of that kind, or `make()`. */
+  switchHairKind: (kind: 'locks' | 'puff', make: () => Hair) => void
   setCheekFluff: (c: Partial<CheekFluff>) => void
   setEarFluff: (c: Partial<EarFluff>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
@@ -297,6 +302,7 @@ export const useStore = create<State>((set, get) => {
     seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false },
     furCheck: { result: null, key: null, busy: false },
     pick: null,
+    hairStash: null,
 
     checkpoint: () => {
       const { design, past } = get()
@@ -341,6 +347,16 @@ export const useStore = create<State>((set, get) => {
     replaceHair: (h) => {
       get().checkpoint()
       edit((d) => ({ ...d, hair: h }))
+    },
+    switchHairKind: (kind, make) => {
+      const st = get()
+      const cur = st.design.hair
+      const isLocks = (h: Hair) => h.kind === 'locks'
+      if (isLocks(cur) === (kind === 'locks')) return
+      const next = st.hairStash && isLocks(st.hairStash) === (kind === 'locks') ? st.hairStash : make()
+      st.checkpoint()
+      set({ hairStash: cur })
+      edit((d) => ({ ...d, hair: next }))
     },
     setCheekFluff: (k) => edit((d) => ({ ...d, cheekFluff: { ...d.cheekFluff, ...k } })),
     setEarFluff: (k) => edit((d) => ({ ...d, earFluff: { ...d.earFluff, ...k } })),
@@ -390,7 +406,7 @@ export const useStore = create<State>((set, get) => {
       get().checkpoint()
       const d = sanitizeDesign(raw)
       persist(d)
-      set({ design: d, savedId, dirty: false, pick: null })
+      set({ design: d, savedId, dirty: false, pick: null, hairStash: null })
     },
     editDesign: (fn) => edit(fn),
     setPick: (pick) => set({ pick }),

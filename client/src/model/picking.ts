@@ -1,6 +1,7 @@
 import { newSeamId, PILE_MAX, PILE_MIN, type Design, type FurFill } from './design'
 import { regionPile } from './fur'
 import { HAIR_LIMITS } from './hair'
+import { LOCK_LIMITS, type HairLock, type HairLocks, type LockBuild } from './hairLocks'
 import { CHEEK_FLUFF_LIMITS } from './cheekFluff'
 import { EAR_FLUFF_LIMITS } from './earWrap'
 import { pointInPoly, type HeadRegions, type Region } from './regions'
@@ -8,7 +9,7 @@ import { pointInPoly, type HeadRegions, type Region } from './regions'
 /**
  * Clicking the 3D view picks a part of the head to recolour and set the pile of: a fur piece
  * (found by its point in the head's parameter space), the nose, an eye, an ear surface, the
- * hair puff, the cheek fluff or the neck skirt. These are pure functions over the design; the viewport finds the
+ * hair puff, a hair lock, the cheek fluff or the neck skirt. These are pure functions over the design; the viewport finds the
  * target and the inspector card shows and changes it.
  */
 export type PickTarget =
@@ -17,6 +18,8 @@ export type PickTarget =
   | { kind: 'eye'; side: 'left' | 'right'; part: EyePart }
   | { kind: 'ear'; part: 'outer' | 'inner' | 'rim' | 'tip' | 'fluff'; side: 'left' | 'right' }
   | { kind: 'hair' }
+  /** One lock of hair built from locks (a mirrored lock's twin picks the same id). */
+  | { kind: 'hairLock'; id: string }
   | { kind: 'cheekFluff' }
   | { kind: 'skirt' }
   | { kind: 'throat' }
@@ -63,6 +66,8 @@ export interface PickInfo {
   parts?: { value: EyePart; label: string }[]
   /** For an eye: whether each eye has its own iris colour. */
   perEye?: boolean
+  /** For a hair lock: its length (mm) and build. */
+  lock?: { id: string; length: number; min: number; max: number; step: number; build: LockBuild }
 }
 
 export interface PickChange {
@@ -73,6 +78,20 @@ export interface PickChange {
   reset?: boolean
   /** Eyes: give each eye its own iris colour (both start as the current one) or one for both. */
   perEye?: boolean
+  /** Hair locks: the lock's length (mm) and build. */
+  length?: number
+  build?: LockBuild
+}
+
+/** How each build of hair lock is made, in a few words (the pick card, the Hair tab). */
+export const LOCK_BUILD_NAMES: Record<LockBuild, string> = { flat: 'Flat', double: 'Two-sided', stuffed: 'Stuffed spike' }
+
+/** The lock a pick names, with the hair it belongs to. */
+function pickedLock(design: Design, id: string): { hair: HairLocks; lock: HairLock } | null {
+  const hair = design.hair
+  if (hair.kind !== 'locks' || !hair.enabled) return null
+  const lock = hair.locks.find((l) => l.id === id)
+  return lock ? { hair, lock } : null
 }
 
 const SIDE_NAME = { L: 'left', R: 'right', C: '' } as const
@@ -252,6 +271,34 @@ export function describePick(design: Design, regions: HeadRegions | null, target
         reset: design.hair.color !== null ? 'Use base colour' : null,
       }
     }
+    case 'hairLock': {
+      const found = pickedLock(design, target.id)
+      if (!found) return null
+      const { hair, lock } = found
+      const ownPile = lock.pile !== null
+      const order = [...new Set(hair.locks.map((l) => l.layer))].sort((a, b) => a - b).indexOf(lock.layer) + 1
+      const build = { flat: 'A flat lock', double: 'A two-sided lock', stuffed: 'A stuffed spike' }[lock.build]
+      const tip = { point: 'a pointed tip', round: 'a round tip', blunt: 'a blunt tip', fork: 'a forked tip' }[lock.tip]
+      const where = lock.mirror ? ', one on each side' : ''
+      return {
+        title: `Hair lock ${lock.id}`,
+        detail: `${build} with ${tip}${where}, sewn in layer ${order}.${lock.color === null ? ' Colour: the hair’s.' : ''}`,
+        color: lock.color ?? hair.color ?? design.colors.base,
+        pile: {
+          value: lock.pile ?? hair.pile,
+          min: LOCK_LIMITS.pile.min,
+          max: LOCK_LIMITS.pile.max,
+          step: LOCK_LIMITS.pile.step,
+          inherited: !ownPile,
+          defaultLabel: 'Hair pile',
+        },
+        scopes: [],
+        scope: null,
+        mirror: null,
+        reset: lock.color !== null ? 'Use the hair colour' : null,
+        lock: { id: lock.id, length: lock.length, ...LOCK_LIMITS.length, build: lock.build },
+      }
+    }
     case 'cheekFluff': {
       const h = CHEEK_FLUFF_LIMITS.pile
       const cf = design.cheekFluff
@@ -416,6 +463,22 @@ export function applyPick(design: Design, regions: HeadRegions | null, target: P
       if (change.color !== undefined) hair = { ...hair, color: change.color }
       if (change.pile != null) hair = { ...hair, pile: Math.min(h.max, Math.max(h.min, change.pile)) }
       return hair === design.hair ? design : { ...design, hair }
+    }
+    case 'hairLock': {
+      const found = pickedLock(design, target.id)
+      if (!found) return design
+      const { hair, lock } = found
+      const L = LOCK_LIMITS
+      let next = lock
+      if (change.reset) next = { ...next, color: null }
+      if (change.color !== undefined) next = { ...next, color: change.color }
+      if (change.pile !== undefined) next = { ...next, pile: change.pile === null ? null : Math.min(L.pile.max, Math.max(L.pile.min, Math.round(change.pile))) }
+      if (change.length !== undefined) next = { ...next, length: Math.min(L.length.max, Math.max(L.length.min, Math.round(change.length))) }
+      if (change.build !== undefined) next = { ...next, build: change.build }
+      if (next === lock) return design
+      // a new shape makes the locks the person's own; a colour or pile keeps the preset's name
+      const preset = next.length !== lock.length || next.build !== lock.build ? 'custom' : hair.preset
+      return { ...design, hair: { ...hair, preset, locks: hair.locks.map((l) => (l.id === lock.id ? next : l)) } }
     }
     case 'cheekFluff': {
       const h = CHEEK_FLUFF_LIMITS.pile

@@ -6,12 +6,17 @@ import { skirtPanels } from '../model/neckSkirt'
 import type { PickTarget } from '../model/picking'
 import { earTipFor, earTipZone } from '../render/featureGeometry'
 
+/** The Seams tab's card for hair locks until they are in the pattern. */
+export const LOCKS_NOT_YET = 'Hair locks: the pieces come in the next stage.'
+
 /** A part sewn on as its own pieces, as the Seams tab's card names it. */
 export interface PartPieces {
   /** The pattern pieces it becomes, as the Pattern page names them (without "(left)", "(right)" or a count). */
   names: string[]
   /** The pattern may cut it further when it is too curved to lie flat (the hair puff and cheek fluff). */
   mayCut: boolean
+  /** Said instead of the piece names when the part has none in the pattern yet (hair locks). */
+  note?: string
 }
 
 /**
@@ -50,10 +55,13 @@ export function partPieces(design: Design, target: PickTarget): PartPieces | nul
     }
     case 'hair': {
       const hair = design.hair
-      if (hair.kind === 'locks') return { names: ['Hair locks (not in the pattern yet)'], mayCut: false }
+      // with locks, this is the base patch under the roots
+      if (hair.kind === 'locks') return { names: [], mayCut: false, note: LOCKS_NOT_YET }
       const st = HAIR_STYLES.find((s) => s.id === hair.style) ?? HAIR_STYLES[0]
       return { names: [`Hair (${st.name})`], mayCut: true }
     }
+    case 'hairLock':
+      return design.hair.kind === 'locks' ? { names: [], mayCut: false, note: LOCKS_NOT_YET } : null
     case 'cheekFluff': {
       const st = CHEEK_FLUFF_STYLES.find((s) => s.id === design.cheekFluff.style) ?? CHEEK_FLUFF_STYLES[0]
       return { names: [`Cheek fluff (${st.name})`], mayCut: true }

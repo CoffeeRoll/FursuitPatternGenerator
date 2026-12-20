@@ -50,14 +50,14 @@ export const CHECK_TINT: Partial<Record<PieceCheck['status'], string>> = {
 }
 
 /** The parts sewn on as their own pieces: Paint colours them and a click in the Seams tab shows their card. */
-export const SEWN_PARTS: ReadonlySet<PickTarget['kind']> = new Set(['ear', 'skirt', 'throat', 'hair', 'cheekFluff'])
+export const SEWN_PARTS: ReadonlySet<PickTarget['kind']> = new Set(['ear', 'skirt', 'throat', 'hair', 'hairLock', 'cheekFluff'])
 
 /**
  * The parts in front of the head that Move seam and Draw seam reach through, to the head underneath:
  * the hair puff and cheek fluff (half see-through on the head) and the fur neck (sewn to its opening).
  * Paint and a click for a part's card still hit them.
  */
-export const SEAM_PASS_THROUGH: ReadonlySet<PickTarget['kind']> = new Set(['hair', 'cheekFluff', 'skirt', 'throat'])
+export const SEAM_PASS_THROUGH: ReadonlySet<PickTarget['kind']> = new Set(['hair', 'hairLock', 'cheekFluff', 'skirt', 'throat'])
 
 /** Whether a 3D object stops Move seam's and Draw seam's ray before it reaches the head. */
 export function blocksSeamTools(userData: Record<string, unknown>): boolean {
