@@ -32,6 +32,8 @@ export interface StepScene {
   nose: boolean
   /** Seen from the front three-quarter, not turned toward what the step adds (to show the ears' fronts). */
   frontView?: boolean
+  /** Seen from higher up, to show the top of the head (hair locks). */
+  fromAbove?: boolean
 }
 
 export type GuideStage = 'base' | 'coat' | 'finish'
@@ -670,14 +672,15 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
         `${base.length > 1 ? 'Sew the hair base pieces together, fur sides in. ' : ''}Pin the hair base to the coat along the base line marked on the head top pieces and sew it on by hand, fur sides together. Copy the lock marks from its pattern piece onto its backing with a pin through each end.`,
       ],
       parts: base,
-      scene: { done: [...coatDone], fresh: base, base: false, eyes: false, nose: false },
+      scene: { done: [...coatDone], fresh: base, base: false, eyes: false, nose: false, fromAbove: true },
     })
     coatDone.push(...base)
   }
   if (!places.length) return steps
   const lockIds = (ls: LockPlace[]) => ls.map((l) => `lock:${l.label}`)
   const partsOf = (ls: LockPlace[]) => [...new Set(ls.flatMap((l) => l.pieces))].filter((id) => have.has(id))
-  const letters = (b: LockPlace['build']) => [...new Set(places.filter((l) => l.build === b).map((l) => l.letter))]
+  const letters = (b: LockPlace['build']) =>
+    [...new Set(places.filter((l) => l.build === b).map((l) => l.letter))].sort((x, y) => x.length - y.length || x.localeCompare(y))
   const flat = letters('flat')
   const two = letters('double')
   const spike = letters('stuffed')
@@ -689,7 +692,7 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
   if (spike.length)
     make.push(`Stuffed spikes (${listWords(spike)}): sew the two halves of each spike together, fur sides in, leaving the root open, and turn it. Slide in its stiffener if you cut one, stuff it firmly with fiberfill, then sew the teardrop base over the root.`)
   make.push('Pin a scrap of tape with its mark (A1, A2, ...) to each lock as you finish it: the marks on the head say where each one goes.')
-  steps.push({ stage: 'coat', title: 'Make the hair locks', text: make, parts: partsOf(places), scene: { done: [...coatDone], fresh: lockIds(places), base: false, eyes: false, nose: false } })
+  steps.push({ stage: 'coat', title: 'Make the hair locks', text: make, parts: partsOf(places), scene: { done: [...coatDone], fresh: lockIds(places), base: false, eyes: false, nose: false, fromAbove: true } })
 
   // one step per layer, lower layers first, in the order the locks are sewn
   const layers: LockPlace[][] = []
@@ -714,7 +717,7 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
       title: `Sew layer ${i + 1}`,
       text,
       parts: partsOf(ls),
-      scene: { done: [...coatDone], fresh: lockIds(ls), base: false, eyes: false, nose: false },
+      scene: { done: [...coatDone], fresh: lockIds(ls), base: false, eyes: false, nose: false, fromAbove: true },
     })
     coatDone.push(...lockIds(ls))
   })
@@ -726,7 +729,7 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
       ...(spike.length ? ['Shape the spikes with your fingers; a little fabric stiffener keeps them standing.'] : []),
     ],
     parts: [],
-    scene: { done: [...coatDone], fresh: [], base: false, eyes: false, nose: false },
+    scene: { done: [...coatDone], fresh: [], base: false, eyes: false, nose: false, fromAbove: true },
   })
   return steps
 }

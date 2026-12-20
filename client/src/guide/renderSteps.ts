@@ -415,13 +415,13 @@ class GuideWorld {
     this.freshMat.resolution.set(W, H)
     this.edgeMat.resolution.set(W, H)
 
-    this.frame(shown, fresh, W / H, hero || !!s.frontView, !!s.freshJaw)
+    this.frame(shown, fresh, W / H, hero || !!s.frontView, !!s.freshJaw, !!s.fromAbove)
     renderer.render(this.scene, this.camera)
     return jpeg(renderer.domElement)
   }
 
   /** Aim the camera: a three-quarter view, turned toward what this step adds (not for the cover or a step seen from the front). */
-  private frame(shown: Part[], fresh: Part[], aspect: number, hero: boolean, sideOn = false) {
+  private frame(shown: Part[], fresh: Part[], aspect: number, hero: boolean, sideOn = false, above = false) {
     const box = new Box3()
     for (const p of shown) box.union(posedBox(p))
     const c = box.getCenter(new Vector3())
@@ -436,8 +436,10 @@ class GuideWorld {
       to.y *= 0.6
       if (to.length() > 0.12 * radius) dir.add(to.normalize().multiplyScalar(1.4)).normalize()
     }
-    if (!sideOn && dir.y < 0.12) {
-      dir.y = 0.12
+    // hair locks lie over the top of the head: look down on them
+    const minY = above ? 0.75 : 0.12
+    if (!sideOn && dir.y < minY) {
+      dir.y = minY
       dir.normalize()
     }
     const cam = this.camera
