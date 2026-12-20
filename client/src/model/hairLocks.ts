@@ -243,7 +243,8 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   return {
     direction: lock.direction + 45 * m * j(0),
     lift: clamp(lock.lift + hair.lift + 0.4 * m * j(1), 0, 1),
-    curl: clamp(lock.curl + 0.8 * m * j(2), -1, 1),
+    // (a stuffed spike holds its shape: messiness curls it half as much as a lock of loose fur)
+    curl: clamp(lock.curl + (lock.build === 'stuffed' ? 0.4 : 0.8) * m * j(2), -1, 1),
     twist: clamp(lock.twist + 0.9 * m * j(3), -1, 1),
     length: Math.max(LOCK_LIMITS.length.min, lock.length * hair.length + step * LENGTH_STEP),
   }
@@ -448,6 +449,8 @@ export interface ScalpLayout {
   wScale?: (s: number) => number
   /** How far the head's normal on its middle line at s leans back from straight up (degrees; negative leans forward). */
   tilt?: (s: number) => number
+  /** Free width (mm) between the ears across the middle line at s, where a spike's base stands (Infinity clear of them). */
+  earRoom?: (s: number) => number
 }
 
 export function scalpLayout(model: HeadModel): ScalpLayout {
@@ -470,6 +473,10 @@ export function scalpLayout(model: HeadModel): ScalpLayout {
   const S0 = LOCK_LIMITS.s.min
   const scales: number[] = []
   const tilts: number[] = []
+  // the ears as the spines meet them (both as the head's own ear, the right one mirrored), probed 8 and 25 mm over the
+  // scalp: how wide a spike standing between them may be
+  const ears = earObstacles(model, model.p, model.p)
+  const rooms: number[] = []
   for (let s = S0; s <= LOCK_LIMITS.s.max; s += 10) {
     const { n } = f.at(s, 0)
     tilts.push(Math.atan2(-n[2], n[1]) / DEG)
@@ -479,13 +486,18 @@ export function scalpLayout(model: HeadModel): ScalpLayout {
       k = Math.min(k, dot(sub(f.pointAt(s, w + 1), f.pointAt(s, w - 1)), left) / 2)
     }
     scales.push(k)
+    let w0 = 0
+    const hit = (w: number) => [8, 25].some((h) => ears.some((e) => insideEar(add(f.pointAt(s, w), scale(f.at(s, w).n, h)), e, 2)))
+    while (w0 < 150 && !hit(w0) && !hit(-w0)) w0 += 2
+    rooms.push(w0 >= 150 ? 1e6 : 2 * w0 * k)
   }
   const lerp = (v: number[]) => (s: number) => {
     const x = clamp((s - S0) / 10, 0, v.length - 1)
     const i = Math.min(v.length - 2, Math.floor(x))
     return v[i] + (v[i + 1] - v[i]) * (x - i)
   }
-  return { earS, earW: ew, crownS, backS, wScale: lerp(scales), tilt: lerp(tilts) }
+  const room = lerp(rooms)
+  return { earS, earW: ew, crownS, backS, wScale: lerp(scales), tilt: lerp(tilts), earRoom: (s: number) => (room(s) >= 1e5 ? Infinity : room(s)) }
 }
 
 // ---------------------------------------------------------------------------- ears
@@ -659,8 +671,42 @@ export function solveLock(
   mirrored = false,
   opts: SolveOptions = {},
 ): LockShape {
+  if (lock.build !== 'stuffed' || !opts.ears?.length) return solveLockAt(model, hair, lock, mirrored, opts, 1, false).shape
+  // a stuffed spike is neither squeezed by an ear into a wire nor bent round one into a hook: a section that touches an
+  // ear moves aside a little where that clears it, else the whole spike is shortened to end before the ear (to no less
+  // than SPIKE_MIN_SHARE of its length; a spike blocked even then is squeezed as a lock is, so it never enters the ear)
+  let share = 1
+  for (let k = 0; k < 4; k++) {
+    const r = solveLockAt(model, hair, lock, mirrored, opts, share, true)
+    if (r.blocked < 0) return r.shape
+    const next = (share * (r.blocked - 1)) / SPINE_STEPS
+    if (next < SPIKE_MIN_SHARE) break
+    share = next
+  }
+  return solveLockAt(model, hair, lock, mirrored, opts, share, false).shape
+}
+
+/** A spike's spine pushed further than this (mm) by an ear has run into it. */
+const SPIKE_EAR_TOUCH = 1
+/** Least share of its length a stuffed spike is shortened to, to end before an ear. */
+export const SPIKE_MIN_SHARE = 0.45
+/** Most a spike's section moves aside to clear an ear, against its half width. */
+const SPIKE_SHIFT = 0.6
+
+/** One solve of a lock at `share` of its posed length. With `spike`, a section that touches an ear moves aside or, where
+ * that does not clear it, ends the solve: `blocked` is the first spine point that ran into an ear (-1: none). */
+function solveLockAt(
+  model: HeadModel,
+  hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'> & Partial<Pick<HairLocks, 'pile'>>,
+  lock: HairLock,
+  mirrored: boolean,
+  opts: SolveOptions,
+  share: number,
+  spike: boolean,
+): { shape: LockShape; blocked: number } {
   const sg = mirrored ? -1 : 1
-  const pose = lockPose(hair, lock)
+  const posed = lockPose(hair, lock)
+  const pose = share === 1 ? posed : { ...posed, length: posed.length * share }
   // the root ring lies on the root line (set direction); past the root the lock turns to its messy direction
   const rl = lockRoot(model, lock, mirrored)
   const root = rl.root
@@ -765,10 +811,17 @@ export function solveLock(
 
   // out of the head, then the ears (the ribbon's half width across the ear included), then the head again (an ear push
   // near the ear's base can nudge toward the head)
+  // (a spike notes the first spine point an ear pushed)
+  let earPushed = false
+  let blocked = -1
   const keepClear = (q: Vec3, clr: number, earGap: number, halfW: number): Vec3 => {
     q = outOfHead(q, clr)
     if (!ears.length) return q
-    for (const e of ears) q = pushOutOfEar(q, e, earGap + halfW * Math.abs(dot(b, e.ex)))
+    for (const e of ears) {
+      const pq = pushOutOfEar(q, e, earGap + halfW * Math.abs(dot(b, e.ex)))
+      if (spike && Math.hypot(pq[0] - q[0], pq[1] - q[1], pq[2] - q[2]) > SPIKE_EAR_TOUCH) earPushed = true
+      q = pq
+    }
     return outOfHead(q, clr)
   }
 
@@ -778,6 +831,7 @@ export function solveLock(
   const sides: Vec3[] = [b]
   const ups: Vec3[] = [m]
   for (let i = 0; i < SPINE_STEPS; i++) {
+    earPushed = false
     // near the root it turns to its messy direction
     if (i < TURN_IN) [t, b, m] = rotFrame([t, b, m], root.n, messTurn)
     // a lying lock drapes: where the head under it faces up or is upright (gravity holds the lock on it) it lies along the
@@ -870,6 +924,7 @@ export function solveLock(
     tangents.push(t)
     sides.push(b)
     ups.push(m)
+    if (earPushed && blocked < 0) blocked = i + 1
   }
 
   // the ribbon's edges, not only its spine, stay out of the ears and the head (the sewn root ring stays on its root line):
@@ -910,7 +965,24 @@ export function solveLock(
       // the stretch of the side line through the spine point that is clear of the ears (in twentieths of the half width):
       // where an edge or the spine is in an ear, the section is squeezed into the longest clear stretch
       const clear = (k: number) => !ears.some((e) => insideEar(add(c, scale(side, hw * k)), e, 1))
-      if (!clear(1) || !clear(-1) || !clear(0)) {
+      if (spike && (!clear(1) || !clear(-1) || !clear(0))) {
+        // a spike keeps its section: it moves aside (away from the ear it touches) where that clears the ear, else the
+        // spike is blocked here
+        let shift = NaN
+        const away = clear(1) ? 1 : -1
+        for (let j = 1; j <= 6 && Number.isNaN(shift); j++)
+          for (const d of [away, -away].map((g) => (g * j * SPIKE_SHIFT) / 6))
+            if ([-1, -0.5, 0, 0.5, 1].every((k) => clear(d + k))) {
+              shift = d
+              break
+            }
+        if (Number.isNaN(shift)) {
+          if (blocked < 0 || i < blocked) blocked = i
+          break
+        }
+        c = add(c, scale(side, hw * shift))
+        moved = !high
+      } else if (!clear(1) || !clear(-1) || !clear(0)) {
         let best: [number, number] | null = null
         let start = NaN
         for (let j = -20; j <= 21; j++) {
@@ -943,7 +1015,10 @@ export function solveLock(
     widths[i] = 2 * hw
   }
 
-  return { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, pile, rootSW: rl.sw, rootLine: rl.line }
+  return {
+    shape: { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, pile, rootSW: rl.sw, rootLine: rl.line },
+    blocked,
+  }
 }
 
 /** Every lock of the hair on the head, mirror images included, in sewing order (back and bottom first). */
@@ -1055,6 +1130,9 @@ const EAR_BACK = 55
  * behind them (the back of the head): a head whose ears sit close together (a rabbit's) is as wide there as any other. */
 const OPEN_FRONT = 75
 const OPEN_BACK = 61
+/** Least share of its width a spike rooted between the ears needs as room between them (its base may be pinched a
+ * little where it stands up between them, never to a wire): a spike with less room takes a slimmer size or is left out. */
+const SPIKE_EAR_ROOM = 0.6
 
 /** Locks generated for a preset. Each uses two or three lock sizes, keeps the smallest buildable sizes and is layered back to front. */
 export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL): HairLock[] {
@@ -1096,6 +1174,12 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
     return s - earS < (EAR_BACK - EAR_FRONT) / 2 ? earS - EAR_FRONT - 1 : earS + EAR_BACK + 1
   }
   const alt = (i: number, a: number, b: number) => (i % 2 ? a : b)
+  /** The largest of the sizes (widest first) no wider than `size` that a spike rooted at s has room for between the ears
+   * (any, in front of or behind them); null where none fits (a head whose ears sit close together, a rabbit's). */
+  const spikeFit = (s: number, size: Size, sizes: Size[]) => {
+    const room = layout.earRoom?.(s) ?? Infinity
+    return room >= size.w * SPIKE_EAR_ROOM ? size : (sizes.find((z) => z.w <= size.w && z.w * SPIKE_EAR_ROOM <= room) ?? null)
+  }
   const side = (w: number) => (w > 0 ? 1 : w < 0 ? -1 : 0)
   // how far the head leans back at s (from the head, or roughly from the landmarks): 0 on top, 90 at the upright back
   const tilt = (s: number) => layout.tilt?.(s) ?? clamp(-30 + (120 * s) / Math.max(60, backS), -40, 100)
@@ -1116,8 +1200,8 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // two-sided locks of two lengths falls over the brow, and the front row, rooted between the fringe's roots at the
       // hairline, sweeps back over the top and down the temples, each covering the other's roots. Narrow locks long for
       // their width read as locks of hair: wide short ones read as flaps, like small ears or a visor.
-      const XL = { w: 32, l: 140 }
-      const L = { w: 32, l: 120 }
+      const XL = { w: 40, l: 140 }
+      const L = { w: 36, l: 120 }
       const M = { w: 30, l: 105 }
       const S = { w: 28, l: 90 }
       /** Root positions across a row, with an even or odd count so that the next row's roots fall between them. */
@@ -1132,14 +1216,20 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         [earS + EAR_BACK + 3, L, true],
       ]
       let layer = 0
+      // all leaning one way a little and fanned out only a little, so the back reads as one combed mass (fanned out from
+      // the crown they crossed and splayed like legs); the outer ones, beside the ears, turn under instead of flicking
+      // out (flicked, they stood out from the ears like small wings)
       for (const [s, size, odd] of backRows) {
-        stag(s, size.w, odd).forEach((w, i) => {
+        const ws = stag(s, size.w, odd)
+        const edge = Math.max(...ws.map(Math.abs))
+        ws.forEach((w, i) => {
           const k = layer + i
+          const outer = ws.length > 2 && Math.abs(w) >= edge - 1
           add(layer, s, w, size, {
-            direction: w * (0.5 + 0.1 * layer) + alt(k, 12, -14),
+            direction: w * 0.25 + 8 + alt(k, 5, -5),
             lift: 0.04 * layer,
-            curl: alt(k, 0.18, -0.06),
-            twist: alt(k, 0.35, -0.3),
+            curl: outer ? -0.1 : alt(k, 0.14, -0.06),
+            twist: outer ? 0 : alt(k, 0.15, -0.15),
             taper: 0.4,
             tip: (k % 3 === 2 ? 'fork' : 'point') as LockTip,
           })
@@ -1166,48 +1256,55 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // over the brow, ending in points or split tips that turn under a little
       const fringeS = 15
       const fringe = row(fringeS, Math.max(earW, OPEN_FRONT) - S.w / 2, S.w)
+      // its outermost locks fall down the temples in front of the ears, narrowing to split tips that turn under (rooted at
+      // the hairline in front of the fringe instead, their tops showed, like stitched tabs)
       fringe.forEach((w, i) => {
         const mid = Math.abs(i - (fringe.length - 1) / 2)
-        add(layer, fringeS, w, mid % 2 < 0.5 ? M : S, {
-          build: 'double',
-          direction: 180 - w * 0.3 + alt(i, 10, -12),
-          lift: 0,
-          curl: alt(i, -0.05, -0.12),
-          twist: alt(i, 0.25, -0.25),
-          taper: 0.55,
-          tip: (i % 2 ? 'fork' : 'point') as LockTip,
-        })
-      })
-      layer++
-      // the front row, rooted at the hairline between the fringe's roots: back over the top, the outer ones down the
-      // temples in front of the ears, shorter, narrowing to split tips that turn under (a full-width lock hanging there
-      // read as a flap); the fringe covers their roots and they cover the fringe's
-      const frontS = -5
-      stag(frontS, L.w, fringe.length % 2 === 0).forEach((w, i) => {
-        const outer = Math.abs(w) > 25
+        const temple = fringe.length > 3 && (i === 0 || i === fringe.length - 1)
         add(
           layer,
-          frontS,
+          fringeS,
           w,
-          outer ? M : L,
-          outer
-            ? { direction: side(w) * (75 + 0.3 * Math.abs(w)) + alt(i, 8, -8), lift: 0, curl: -0.1, twist: alt(i, 0.2, -0.2), taper: 0.75, tip: 'fork' }
-            : { direction: w * 0.4 + alt(i, 12, -12), lift: 0.12, curl: alt(i, 0.12, -0.04), twist: alt(i, 0.3, -0.3), taper: 0.4, tip: 'point' },
+          temple ? M : mid % 2 < 0.5 ? M : S,
+          temple
+            ? { build: 'double', direction: side(w) * 118, lift: 0, curl: -0.1, twist: 0, taper: 0.65, tip: 'fork' }
+            : {
+                build: 'double',
+                direction: 180 - w * 0.3 + alt(i, 10, -12),
+                lift: 0,
+                curl: alt(i, -0.05, -0.12),
+                twist: alt(i, 0.25, -0.25),
+                taper: 0.55,
+                tip: (i % 2 ? 'fork' : 'point') as LockTip,
+              },
         )
       })
+      layer++
+      // the front row, rooted at the hairline between the middle of the fringe's roots: back over the top; the fringe
+      // covers their roots and they cover the fringe's
+      const frontS = -5
+      stag(frontS, L.w, fringe.length % 2 === 0)
+        .filter((w) => Math.abs(w) <= 25)
+        .forEach((w, i) => {
+          add(layer, frontS, w, L, { direction: w * 0.4 + alt(i, 12, -12), lift: 0.12, curl: alt(i, 0.12, -0.04), twist: alt(i, 0.3, -0.3), taper: 0.4, tip: 'point' })
+        })
       break
     }
     case 'spiky': {
       // stuffed spikes: the back ones lean back and up from the back of the head, the crown ones stand up
       const S = { w: 35, l: 75 }
       const M = { w: 40, l: 95 }
+      // (between close-set ears: a slimmer, shorter spike)
+      const XS = { w: 30, l: 65 }
       const c = back * 0.4
       const spike = { build: 'stuffed' as const, tip: 'point' as const, taper: 0.7 }
       const s0 = back * 0.74
       row(s0, reach(s0, M.w, 0.9), M.w).forEach((w) => add(0, s0, w, M, { ...spike, ...stand(s0, 50, w * 0.6), curl: -0.1 }))
       const s1 = back * 0.52
-      row(s1, reach(s1, M.w, 0.95), M.w).forEach((w) => add(1, s1, w, M, { ...spike, direction: Math.atan2(w, s1 - c + 20) / DEG, lift: 0.55 }))
-      add(2, c - 10, 0, S, { ...spike, direction: 0, lift: 0.95 })
+      const m1 = spikeFit(s1, M, [M, S, XS])
+      if (m1) row(s1, reach(s1, m1.w, 0.95), m1.w).forEach((w) => add(1, s1, w, m1, { ...spike, direction: Math.atan2(w, s1 - c + 20) / DEG, lift: 0.55 }))
+      const s2 = spikeFit(c - 10, S, [S, XS])
+      if (s2) add(2, c - 10, 0, s2, { ...spike, direction: 0, lift: 0.95 })
       const s3 = back * 0.15
       row(s3, reach(s3, S.w, 0.75), S.w).forEach((w) => add(3, s3, w, S, { ...spike, direction: 180 - Math.atan2(w, c - s3 + 25) / DEG, lift: 0.7 }))
       break
@@ -1238,9 +1335,11 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       for (let i = 0; i < rows; i++) {
         const f = i / (rows - 1)
         const s = back - 5 - f * (back - 15)
-        const size = f < 0.2 || f > 0.85 ? S : f > 0.35 && f < 0.7 ? L : M
+        // between the ears a spike stands in the middle, as wide as they leave room for, or is left out
+        const size = spikeFit(s, f < 0.2 || f > 0.85 ? S : f > 0.35 && f < 0.7 ? L : M, [L, M, S])
+        if (!size) continue
         // back to front, sewn in that order; each leans from straight up (whatever the slope of the head under it), the back ones back, the front one forward
-        add(i, s, i % 2 ? 6 : -6, size, { ...spike, ...stand(s, 40 - 70 * f) })
+        add(i, s, besideEars(s) ? 0 : i % 2 ? 6 : -6, size, { ...spike, ...stand(s, 40 - 70 * f) })
       }
       break
     }
@@ -1248,6 +1347,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // overlapping flat locks combed over to the left, the front ones across the forehead
       const M = { w: 40, l: 100 }
       const L = { w: 45, l: 90 }
+      const N = { w: 32, l: 100 }
       const rows: [number, Size, number, number][] = [
         [back * 0.76, L, 30, 0],
         [back * 0.6, L, 55, 0.05],
@@ -1257,8 +1357,17 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       ]
       rows.forEach(([s0, size, dir, lift], layer) => {
         const s = offEars(s0, size.w)
-        row(s, reach(s, size.w), size.w).forEach((w) =>
-          add(layer, s, w, size, { direction: dir + w * 0.25, lift, twist: 0.2 + 0.03 * layer, curl: layer < 2 ? -0.1 : 0.15 + 0.03 * layer }),
+        // the hairline row, seen from the front: locks of two widths whose ends taper to points (even, rounded ones read
+        // as a row of tubes)
+        const front = layer === rows.length - 1
+        row(s, reach(s, size.w), size.w).forEach((w, i) =>
+          add(layer, s, w, front && i % 2 ? N : size, {
+            direction: dir + w * 0.25,
+            lift,
+            twist: 0.2 + 0.03 * layer,
+            curl: layer < 2 ? -0.1 : 0.15 + 0.03 * layer,
+            ...(front ? { taper: alt(i, 0.8, 0.65) } : {}),
+          }),
         )
       })
       break

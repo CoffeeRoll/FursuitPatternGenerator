@@ -352,6 +352,52 @@ describe('hair locks on the head', () => {
     }
   }, 120_000)
 
+  it('no lock is squeezed thin: every section keeps at least 60% of its own width, on every toony head, for every style', () => {
+    // An ear or the head may press a lock's section narrower than its own width (a lock pressed against an ear), but never
+    // to a wire: on the toony rabbit a Mohawk spike between the close-set ears was squeezed to 13% of its width at its base
+    // and a Spiky one curled into a hook. A spike that meets an ear now moves aside, is shortened to end before it, or is
+    // left out by the style where the ears leave it no room. Checked where the lock's own profile is at least 12 mm wide.
+    const MIN_SHARE = 0.6
+    for (const { id, design } of toony) {
+      const { model, layout, opts } = setup(design)
+      for (const preset of LOCK_PRESETS)
+        for (const seed of [1, 11])
+          for (const messiness of [0.2, 0.8]) {
+            const hair = { ...hairLocksPreset(preset, seed, layout), messiness }
+            for (const s of solveHairLocks(model, hair, opts))
+              for (let i = 1; i <= SPINE_STEPS; i++) {
+                const own = lockWidth(s.lock, i / SPINE_STEPS)
+                if (own < 12) continue
+                const where = `${id} ${preset} seed ${seed} ${messiness} ${s.id}${s.mirrored ? "'" : ''} point ${i}: ${s.widths[i].toFixed(1)} of ${own.toFixed(1)} mm`
+                expect(s.widths[i] / own, where).toBeGreaterThanOrEqual(MIN_SHARE)
+              }
+          }
+    }
+  }, 120_000)
+
+  it('a spike between ears that leave it no room is left out or slimmer; one that runs into an ear is shortened, not bent round it', () => {
+    const rabbit = toony.find((p) => p.id === 'rabbit')!.design
+    const { model, layout, opts } = setup(rabbit)
+    // the rabbit's ears leave about 8 mm between them over the crown: no Mohawk spike stands there
+    expect(layout.earRoom!(108)).toBeLessThan(18)
+    const mohawk = hairLocksPreset('mohawk', 1, layout)
+    expect(mohawk.locks.some((l) => Math.abs(l.root[0] - 108) < 20)).toBe(false)
+    // spikes set leaning toward an ear, from in front of it: those that run into it end before it, and none is squeezed
+    // to a wire or bent round it
+    let shortened = 0
+    for (const w of [-25, 25])
+      for (let direction = -90; direction <= 90; direction += 30) {
+        const lock = { ...defaultLock('x1'), build: 'stuffed' as const, root: [layout.earS - 30, w] as [number, number], rootWidth: 30, length: 120, direction, lift: 0.4 }
+        const [s] = solveHairLocks(model, { ...mohawk, messiness: 0, locks: [lock] }, opts)
+        if (s.pose.length < 120) shortened++
+        for (let i = 1; i <= SPINE_STEPS; i++) {
+          const own = lockWidth(lock, i / SPINE_STEPS)
+          if (own >= 12) expect(s.widths[i] / own, `${w} ${direction} point ${i}`).toBeGreaterThanOrEqual(0.6)
+        }
+      }
+    expect(shortened).toBeGreaterThan(0)
+  })
+
   it('mirrored locks of a preset are mirror images, edges included', () => {
     const { model, layout, opts } = setup(fox)
     const swept = hairLocksPreset('swept', 5, layout)
