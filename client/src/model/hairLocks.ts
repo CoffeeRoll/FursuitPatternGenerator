@@ -486,8 +486,13 @@ export function scalpLayout(model: HeadModel): ScalpLayout {
       k = Math.min(k, dot(sub(f.pointAt(s, w + 1), f.pointAt(s, w - 1)), left) / 2)
     }
     scales.push(k)
-    let w0 = 0
-    const hit = (w: number) => [8, 25].some((h) => ears.some((e) => insideEar(add(f.pointAt(s, w), scale(f.at(s, w).n, h)), e, 2)))
+    // (only beside the ears: the rows in front of and behind them are clear)
+    let w0 = s > earS - 60 && s < earS + 80 ? 0 : 150
+    const hit = (w: number) => {
+      const p = f.pointAt(s, w)
+      const { n } = f.at(s, w)
+      return [8, 25].some((h) => ears.some((e) => insideEar(add(p, scale(n, h)), e, 2)))
+    }
     while (w0 < 150 && !hit(w0) && !hit(-w0)) w0 += 2
     rooms.push(w0 >= 150 ? 1e6 : 2 * w0 * k)
   }
@@ -1265,9 +1270,9 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
           layer,
           fringeS,
           w,
-          temple ? M : mid % 2 < 0.5 ? M : S,
+          temple ? S : mid % 2 < 0.5 ? M : S,
           temple
-            ? { build: 'double', direction: side(w) * 118, lift: 0, curl: -0.1, twist: 0, taper: 0.65, tip: 'fork' }
+            ? { build: 'double', direction: side(w) * 100, lift: 0, curl: -0.12, twist: 0, taper: 0.75, tip: 'fork' }
             : {
                 build: 'double',
                 direction: 180 - w * 0.3 + alt(i, 10, -12),

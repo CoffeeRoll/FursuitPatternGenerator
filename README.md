@@ -311,17 +311,23 @@ Features (in the tabs of the part they belong to):
 * **Hair.** The **Hair** tab builds the hair from **Locks** or as a **Puff** (*Hair built as*).
   Locks are separate locks of long fur, each sewn on by its root, so the hair reads as a made
   feature rather than one patch of fur. Pick a *Style*: *Messy* (a shaggy mop: about two dozen
-  long narrow locks in overlapping rows, each row lying over the roots of the row behind it, the
-  back rows falling down the back of the head, a fringe of two-sided locks of two lengths over the
-  brow and a front row that lies back over the top and down the temples), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
+  long narrow locks in overlapping rows, each row lying over the roots of the row behind it: three
+  back rows of broader locks falling down the back of the head, all combed a little the same way,
+  those beside the ears turning under; a crown row between the ears where they leave room; a top
+  row falling forward over the fringe's roots; a fringe of two-sided locks of two lengths over the
+  brow whose outermost locks fall down the temples; and a front row at the hairline that lies back
+  over the top), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
-  middle), *Swept* (layered flat locks swept to one side) or *Tuft* (a small tuft of locks on top).
+  middle), *Swept* (layered flat locks swept to one side, the hairline row of two widths with
+  pointed ends) or *Tuft* (a small tuft of locks on top).
   A style lays its locks out in layers from the back of the head to the front, with a few lock
   sizes (at most four) so the cut list stays short and no lock narrower than 15 mm at its root. On a head with
   close-set ears (a rabbit's) a row that would hold a single lock squeezed between the ears starts
   in front of or behind them instead, and the front row always has room for a fringe of about three
-  clumps. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets
-  how far each lock strays from its direction, length, lift and curl; **Shuffle** messes the locks
+  clumps. Where the ears leave too little room between them for a spike (a rabbit's), *Spiky* and
+  *Mohawk* use a slimmer spike there or leave it out. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets
+  how far each lock strays from its direction, length, lift and curl (a stuffed spike holds its
+  shape: it curls half as much); **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways: type a number in to get that
   mess back), and a lock you change leaves the others where they were. Double-click the value of
   *Messiness* or *Pile* to go back to the style's own. *All locks* scales their *Length*, raises or lowers their *Lift* and sets their *Pile*;
@@ -339,7 +345,9 @@ Features (in the tabs of the part they belong to):
   where the head turns away under it; an outward curl flicks its tip up. Lifted locks and spikes
   stand out and sag under their own weight. A lock's edges, not only its middle, stay out of the
   head and, roughly, out of the ears: a lock beside an ear is pushed aside and squeezed (at extreme
-  settings it can still touch an ear). Each lock darkens from the middle of its top to a soft rim at
+  settings it can still touch an ear). A stuffed spike is not squeezed or bent round an ear: it
+  moves aside a little, or is drawn shorter so it ends before the ear (down to about half its
+  length); only a spike rooted against an ear is still squeezed. Each lock darkens from the middle of its top to a soft rim at
   its edges, like a rounded clump, and lower layers and the undersides of locks are a little darker,
   so locks in the head's own colour still stand apart. The Realistic view draws the same locks (no separate hair
   strands yet). Click a lock for its card: its colour, pile, length (and the length it is drawn at after
