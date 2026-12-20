@@ -270,7 +270,7 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   const set = lock.length * hair.length
   const steps = Math.min(
     Math.floor(((j(4) + 1) / 2) * m * (stuffed ? 1.6 : 2 + 1.05 * fwd)),
-    stuffed || fwd < 1 ? 1 : 2,
+    1,
     Math.max(0, Math.floor((0.5 * set) / LENGTH_STEP)),
   )
   // a lock rooted on the top of the head that lies back over it (the crown, between the ears) turns less: turned far, it
@@ -299,7 +299,7 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // the messiness (volume, a ragged outline), and the others lie down flat; a fringe lifts half as much (lifted, it read
   // as a visor), a temple lock and an outer back lock less still
   const u = (j(1) + 1) / 2
-  const lifted = !stuffed && j(5) > -0.1
+  const lifted = !stuffed && j(5) > -0.35
   const back = clamp((off - 110) / 30, 0, 1)
   // (a lock falling forward from behind the fringe's roots, the top row, lifts as much as any: at high messiness it
   // stands up before it falls, so the front view gains volume and a ragged outline instead of lying flatter)
@@ -309,7 +309,7 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // off the back of the crown and arched into the air like a ribbon or a handle)
   const raise = stuffed
     ? 0.4 * j(1)
-    : (lifted ? 0.1 + 0.45 * u : -0.04) * (1 - 0.4 * fwd * fringeK - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
+    : (lifted ? 0.14 + 0.46 * u : -0.04) * (1 - 0.4 * fwd * fringeK - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
   // a lifted lock's tip mostly flicks up and out (bedhead), a lying lock's turns either way, a lock over the crown's
   // either way (flicked up there, it read as a knot between the ears from behind); a lifted lock falling down the back
   // curls a little either way (flicked up, it stuck straight out behind the head like a stick; curled under, it arched
@@ -319,7 +319,9 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
     direction,
     lift: clamp(lock.lift + hair.lift + raise * m, 0, 1),
     // (a stuffed spike holds its shape: messiness curls it half as much as a lock of loose fur)
-    curl: clamp(lock.curl + (stuffed ? 0.4 : 0.8 + 0.25 * mid - 0.4 * temple) * m * (c - outer * (c + Math.abs(c))), -1, 1),
+    // (a lock falling forward curls less: curled far, a fringe at high messiness ended high on the forehead in a tangle
+    // instead of falling over it with its tips turned different ways)
+    curl: clamp(lock.curl + (stuffed ? 0.4 : 0.8 + 0.25 * mid - 0.4 * temple - 0.45 * fwd) * m * (c - outer * (c + Math.abs(c))), -1, 1),
     // (twisted much, a flat lock showed its edge: a wire, and the head fur beside it)
     twist: clamp(lock.twist + 0.4 * m * j(3), -1, 1),
     length: Math.max(LOCK_LIMITS.length.min, set - steps * LENGTH_STEP),
@@ -654,6 +656,11 @@ const EDGE_OVER_FUR = 0.25
 const EDGE_CLEAR = 1
 /** Spine steps over which a lock turns from its set direction at the root to its messy direction. */
 const TURN_IN = 3
+/** Share of a lock of loose fur's messy turn taken at its root; the rest bends it along its middle, over BEND_IN spine
+ * steps from step BEND_FROM. */
+const MESS_ROOT_SHARE = 0.35
+const BEND_FROM = 4
+const BEND_IN = 4
 
 /**
  * Arc (mm) over which a lock rises from its sewn root to its clearance over the head fur: a gentle slope, so a lock does
@@ -798,7 +805,14 @@ function solveLockAt(
   let t = normalize(add(scale(rl.heading, Math.cos(elev)), scale(root.n, Math.sin(elev))))
   let b = normalize(sub(rl.axis, scale(t, dot(rl.axis, t))), rl.axis)
   let m = normalize(cross(b, t))
-  const messTurn = (-wrapDeg(pose.direction - lock.direction) * DEG * sg) / TURN_IN
+  // a lock of loose fur leaves its root near its set direction, beside its row's neighbours (so the row over it still
+  // covers the roots), and bends to its messy direction along its middle: at high messiness its outer half crosses its
+  // neighbours and its tip points its own way (turned all at the root, a row's locks crossed at their roots and the
+  // fringe and top row radiated from one point like a starfish, roots showing). A stuffed spike turns at its root
+  const turnAll = -wrapDeg(pose.direction - lock.direction) * DEG * sg
+  const rootShare = lock.build === 'stuffed' ? 1 : MESS_ROOT_SHARE
+  const messTurn = (turnAll * rootShare) / TURN_IN
+  const bendTurn = (turnAll * (1 - rootShare)) / BEND_IN
 
   const L = pose.length
   const seg = L / SPINE_STEPS
@@ -925,6 +939,7 @@ function solveLockAt(
     earPushed = false
     // near the root it turns to its messy direction
     if (i < TURN_IN) [t, b, m] = rotFrame([t, b, m], root.n, messTurn)
+    else if (bendTurn !== 0 && i >= BEND_FROM && i < BEND_FROM + BEND_IN) [t, b, m] = rotFrame([t, b, m], root.n, bendTurn)
     // a stuffed spike stands up and back from the head, not out along the head's side (from beside the crown it stood
     // out past an ear base like a horn): each step takes a share of an outward lean off it
     if (lock.build === 'stuffed' && t[0] * root.p[0] > 0) [t, b, m] = alignFrame([t, b, m], t, normalize([t[0] * SPIKE_OUT, t[1], t[2]], t))
@@ -1301,16 +1316,28 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       /** Root positions across a row, with an even or odd count so that the next row's roots fall between them: one lock
        * fewer, or with `more` (the back rows, round the back of the head behind the ears) one more, half a step further
        * out on each side (one fewer left the broad back locks three to a row and half the back bare). */
-      const stag = (s: number, width: number, odd: boolean, more = false) => {
-        const all = row(s, reach(s, width), width)
+      const stag = (s: number, width: number, odd: boolean, more = false, half = reach(s, width)) => {
+        const all = row(s, half, width)
         if (all.length < 2 || (all.length % 2 === 1) === odd) return all
-        return more ? row(s, reach(s, width) + (spacing(s, width) / 2) * 1.01, width, all.length + 1) : row(s, reach(s, width), width, all.length - 1)
+        return more ? row(s, half + (spacing(s, width) / 2) * 1.01, width, all.length + 1) : row(s, half, width, all.length - 1)
+      }
+      // the row just behind the ears is rooted where the ears end (clear of them 8 and 25 mm over the scalp), not a fixed
+      // 58 mm behind their bases: there the head behind the ears was bare, seen from behind and from the side
+      let behind = earS + EAR_BACK + 3
+      const roomAt = layout.earRoom
+      if (roomAt) {
+        for (let s = earS + 16; s < behind - 6; s += 3) {
+          if ([0, 6, 12].every((d) => roomAt(s + d) === Infinity)) {
+            behind = s + 6
+            break
+          }
+        }
       }
       // the back rows, from the bottom up: long locks lying down the back of the head, their tips flicking a little
       const backRows: [number, Size, boolean][] = [
         [earS + 120, XL, true],
         [earS + 88, XL, false],
-        [earS + EAR_BACK + 3, L, true],
+        [behind, L, true],
       ]
       let layer = 0
       // all leaning one way a little and fanned out only a little (at most 15 degrees), so the back reads as one combed
@@ -1319,8 +1346,9 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       for (const [s, size, odd] of backRows) {
         // (the row just behind the ears keeps its extra lock but draws its roots in to its reach, overlapping a little:
         // set out half a step further, its outer lock hung down behind an ear like a floppy ear)
-        let ws = stag(s, size.w, odd, true)
-        const lim = reach(s, size.w)
+        // (clear of the ears, the row behind them reaches round the back of the head like the rows below it)
+        const lim = s === behind && behind < earS + EAR_BACK + 3 ? Math.max(earW, OPEN_BACK) + 24 - size.w / 2 : reach(s, size.w)
+        let ws = stag(s, size.w, odd, true, lim)
         const far = Math.max(...ws.map(Math.abs))
         if (s < earS + EAR_BACK + 10 && far > lim) ws = ws.map((w) => (w * lim) / far)
         const edge = Math.max(...ws.map(Math.abs))

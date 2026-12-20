@@ -222,7 +222,8 @@ describe('hair locks: messiness', () => {
         const short = (m: number) => poses(m).map(([l, p]) => Math.round((l.length * base.length - p.length) / LENGTH_STEP))
         expect(short(0.2).every((k) => k === 0)).toBe(true)
         const messy = short(0.8)
-        expect(Math.max(...messy) - Math.min(...messy)).toBeGreaterThanOrEqual(2)
+        // (trimmed by at most one step: shorter is not messier, and a fringe trimmed two steps no longer reached the brow)
+        expect(Math.max(...messy) - Math.min(...messy)).toBe(1)
         const turn = poses(0.8).map(([l, p]) => Math.abs(p.direction - l.direction))
         expect(Math.max(...turn)).toBeGreaterThan(15)
         for (const m of [0.2, 0.8, 1])
@@ -248,7 +249,7 @@ describe('hair locks: messiness', () => {
       expect(messy.dir).toBeGreaterThan(8 * neat.dir)
       expect(messy.curl).toBeGreaterThan(8 * neat.curl)
       expect(messy.short.filter((k) => k > 0).length).toBeGreaterThanOrEqual(messy.short.length / 3)
-      expect(messy.short.some((k) => k >= 2)).toBe(true)
+      expect(Math.max(...messy.short)).toBe(1)
     }
   })
 })
