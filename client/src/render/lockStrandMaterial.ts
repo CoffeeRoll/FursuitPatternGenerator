@@ -165,9 +165,9 @@ void main() {
   // the edges of a lock darker, so neighbouring locks part even in the head's own colour; each clump a shade of its own
   float ck = min(floor((iPlace.x + 1.0) * 0.5 * CLUMPS), CLUMPS - 1.0);
   float clumpShade = 0.92 + 0.14 * fract(sin(ck * 12.9898 + iLock.x * 78.233) * 43758.5453);
-  vCol = iColor * clumpShade * (1.0 - 0.36 * smoothstep(0.4, 0.94, edge));
+  vCol = iColor * clumpShade * (1.0 - 0.28 * smoothstep(0.4, 0.94, edge));
   // deep at the root, where the lock is sewn in, a little darker (less than the head's coat)
-  vT = mix(0.45, 1.0, aT);
+  vT = mix(0.6, 1.0, aT);
   gl_Position = projectionMatrix * viewMatrix * world;
 }
 `

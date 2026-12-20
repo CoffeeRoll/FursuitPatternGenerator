@@ -279,7 +279,7 @@ function Part({
       <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt, passThrough }}>
         <meshStandardMaterial
           key={(ghost ? 'ghost' : 'solid') + (mesh.shade ? '-shaded' : '')}
-          color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
+          color={strands ? shade(color ?? '#888888', 0.55) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
           map={map ?? null}
           vertexColors={!!mesh.shade}
           side={DoubleSide}

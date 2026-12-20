@@ -102,11 +102,15 @@ const float TAU = 6.2831853;
 
 void main() {
   float L = iParams.x;
+  float pressed = 0.0;
   // sewn hair locks press the fur under them: there the head's strands are short (the cover map, see lockCover)
   if (uCoverOn > 0.5) {
     vec3 d = iRoot - uCoverCentre;
     vec4 cv = texture2D(uCover, vec2(atan(d.y, d.z) / TAU, atan(d.x, length(d.yz)) / 3.1415927 + 0.5));
-    if (cv.r > 0.02 && length(d) < cv.g / cv.r * 400.0 + 3.0) L *= 1.0 - 0.8 * cv.r;
+    if (cv.r > 0.02 && length(d) < cv.g / cv.r * 400.0 + 3.0) {
+      L *= 1.0 - 0.8 * cv.r;
+      pressed = cv.r;
+    }
   }
   float rnd = iParams.w;
   vec3 N = normalize(iNormal);
@@ -173,7 +177,8 @@ void main() {
   vTan = T;
   vNrm = normalize(mat3(modelMatrix) * N);
   vCol = iColor;
-  vT = aT;
+  // a strand pressed short under a lock is all root: darken it less, so the fur beside the locks shows no dark blotches
+  vT = mix(aT, 1.0, 0.6 * pressed);
   gl_Position = projectionMatrix * viewMatrix * world;
 }
 `
