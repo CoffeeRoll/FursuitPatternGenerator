@@ -284,7 +284,11 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   // neighbours (turned out, it ran round the head and hung out behind an ear like a flap, seen from the front three-quarter
   // view and from behind)
   const downBack = off > 125 && Math.abs(lock.root[1]) > 15
-  if ((stuffed || outer > 0 || downBack) && sw * Math.sin(direction * DEG) > sw * Math.sin(lock.direction * DEG)) direction = 2 * lock.direction - direction
+  // nor does a lock falling forward off the middle line (a fringe, the top row): turned out, it ran past the side of the
+  // forehead and stood out past the head's outline on the far side like a wing, seen from the three-quarter view; turned
+  // in, it crosses its neighbours
+  const sideFwd = off < 20 && Math.abs(lock.root[1]) > 10
+  if ((stuffed || outer > 0 || downBack || sideFwd) && sw * Math.sin(direction * DEG) > sw * Math.sin(lock.direction * DEG)) direction = 2 * lock.direction - direction
   if (fwd > 0) {
     const limit = Math.max(40, off) + (1 - fwd) * 90
     const turned = offForward(direction)
@@ -297,12 +301,15 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
   const u = (j(1) + 1) / 2
   const lifted = !stuffed && j(5) > -0.1
   const back = clamp((off - 110) / 30, 0, 1)
+  // (a lock falling forward from behind the fringe's roots, the top row, lifts as much as any: at high messiness it
+  // stands up before it falls, so the front view gains volume and a ragged outline instead of lying flatter)
+  const fringeK = clamp((35 - lock.root[0]) / 15, 0, 1)
   // (a lock lying back over the top of the head lifts much less: it covers the crown, and stood up at the hairline it
   // read as a quiff; its tip flicks instead. A lock falling down the back lifts half as much: lifted further, it stood
   // off the back of the crown and arched into the air like a ribbon or a handle)
   const raise = stuffed
     ? 0.4 * j(1)
-    : (lifted ? 0.1 + 0.45 * u : -0.04) * (1 - 0.4 * fwd - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
+    : (lifted ? 0.1 + 0.45 * u : -0.04) * (1 - 0.4 * fwd * fringeK - 0.3 * temple) * (1 - 0.8 * outer) * (1 - 0.75 * top) * (1 - 0.35 * back)
   // a lifted lock's tip mostly flicks up and out (bedhead), a lying lock's turns either way, a lock over the crown's
   // either way (flicked up there, it read as a knot between the ears from behind); a lifted lock falling down the back
   // curls a little either way (flicked up, it stuck straight out behind the head like a stick; curled under, it arched
@@ -1362,7 +1369,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         const edge = tops.length > 2 && Math.abs(w) >= topEdge - 1
         // (combed nearly parallel, so the hair at low Messiness is neat: fanned out and twisted either way, the outer ones
         // stood out past the head's outline on the far side like wings, and the hair looked messy at any Messiness)
-        add(layer, topS, w, M, { direction: edge ? 180 - side(w) * 3 : 180 - w * 0.25 + alt(i, 6, -6), lift: edge ? 0 : 0.05, curl: alt(i, -0.06, 0.04), twist: alt(i, 0.15, -0.15), taper: 0.55, tip: (i % 2 ? 'fork' : 'point') as LockTip })
+        add(layer, topS, w, edge ? S : M, { direction: edge ? 180 + side(w) * 12 : 180 - w * 0.1 + alt(i, 6, -6), lift: edge ? 0 : 0.05, curl: alt(i, -0.06, 0.04), twist: alt(i, 0.15, -0.15), taper: edge ? 0.4 : 0.55, tip: (i % 2 && !edge ? 'fork' : 'point') as LockTip })
       })
       layer++
       // the fringe: two-sided locks of two lengths across the forehead, rooted a little behind the hairline, falling forward
@@ -1379,7 +1386,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         const k = i + (inner === fringe ? 0 : 1)
         add(layer, fringeS, w, mid % 2 < 0.5 ? M : S, {
           build: 'double',
-          direction: 180 - w * 0.3 + alt(k, 5, -6),
+          direction: 180 - w * 0.1 + alt(k, 4, -4),
           lift: 0,
           curl: alt(k, -0.05, -0.12),
           twist: alt(k, 0.12, -0.12),
@@ -1396,7 +1403,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       stag(frontS, L.w, fringe.length % 2 === 0)
         .filter((w) => Math.abs(w) <= 25)
         .forEach((w, i) => {
-          add(layer, frontS, side(w) * 15, S, { direction: -side(w) * 2, lift: 0.12, curl: -0.1, twist: alt(i, 0.3, -0.3), taper: 0.4, tip: 'point' })
+          add(layer, frontS, side(w) * 15, S, { direction: -side(w) * 2, lift: 0.12, curl: -0.1, twist: alt(i, 0.15, -0.15), taper: 0.4, tip: 'point' })
         })
       break
     }
