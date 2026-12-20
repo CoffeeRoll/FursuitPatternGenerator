@@ -377,7 +377,7 @@ Features (in the tabs of the part they belong to):
   stay side by side in a blunt one or part into a fork's prongs. Lower rows and the edges of locks are darker, and the
   head's fur lies down under each lock (as sewn locks press it) instead of standing up through it, so the locks read
   as separate locks even in the head's own colour. A hair edit only moves the hair's strands: the head's strands are
-  never grown again for it. Click a lock for its card: its colour, pile, length (and the length it is drawn at after
+  never grown again for it. Click a lock for its card, titled with the lock's pattern label (*Hair lock B3*): its colour, pile, length (and the length it is drawn at after
   *All locks* and the messiness) and build, with a button to the Hair tab. The pattern cuts each lock by its build (see the hair pieces
   at the top) and the assembly guide makes the locks and sews them on layer by layer.
   A **Puff** is a patch of long fur sewn on top of the head fur. Pick a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
