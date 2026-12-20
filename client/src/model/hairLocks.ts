@@ -4,6 +4,7 @@ import type { Hair } from './hair'
 import type { HeadParams } from './params'
 import { EarModel } from './earModel'
 import { FurPatch, PATCH_BASE_OFFSET, type PatchAnchor } from './furPatch'
+import { gridNormal, surfaceGrid } from './surfaceGrid'
 
 /**
  * Hair built from locks: separate tufts of long fur, each sewn to the head fur along a short root
@@ -772,6 +773,10 @@ function solveLockAt(
     memo.push({ q: [q[0], q[1], q[2]], r })
     return r
   }
+  // (the surface and its derivatives come from the head's sampled grid: one interpolation per step instead of eight
+  // evaluations of the head, which a slider drag re-solving every lock would otherwise spend most of its time on)
+  const grid = surfaceGrid(model)
+  const ev = new Float64Array(9)
   const underAt = (q: Vec3): [Vec3, Vec3] => {
     let { z, theta } = model.paramOf(q)
     // behind the back of the head (or ahead of its front) the slice is clamped to the end cap, whose normal points
@@ -779,14 +784,14 @@ function solveLockAt(
     // lock is held at a plane behind the head, runs out past it and droops into a hook)
     if (z < model.zBack + 1) z = model.zBack + 12
     else if (z > model.zFront - 1) z = model.zFront - 12
-    let sp = model.point(z, theta)
-    let n = model.normal(z, theta)
+    grid.eval(z, theta, ev)
+    let sp: Vec3 = [ev[0], ev[1], ev[2]]
+    let n = gridNormal(ev, z)
     const r0 = sub(q, sp)
     const refine = Math.abs(n[2]) > 0.3 || Math.abs(dot(r0, n)) < 0.97 * Math.hypot(r0[0], r0[1], r0[2])
     for (let k = 0; k < 8 && refine; k++) {
-      const z0 = clamp(z, model.zBack + 0.5, model.zFront - 0.5)
-      const fz = scale(sub(model.point(z0 + 0.5, theta), model.point(z0 - 0.5, theta)), 1)
-      const ft = scale(sub(model.point(z, theta + 0.01), model.point(z, theta - 0.01)), 1 / 0.02)
+      const fz: Vec3 = [ev[3], ev[4], ev[5]]
+      const ft: Vec3 = [ev[6], ev[7], ev[8]]
       const r = sub(q, sp)
       const a = dot(fz, fz)
       const bb = dot(fz, ft)
@@ -797,8 +802,9 @@ function solveLockAt(
       const dt = (a * dot(ft, r) - bb * dot(fz, r)) / det
       z = clamp(z + clamp(dz, -20, 20), model.zBack, model.zFront)
       theta += clamp(dt, -0.5, 0.5)
-      sp = model.point(z, theta)
-      n = model.normal(z, theta)
+      grid.eval(z, theta, ev)
+      sp = [ev[0], ev[1], ev[2]]
+      n = gridNormal(ev, z)
       if (Math.abs(dz) < 0.05 && Math.abs(dt) < 1e-3) break
     }
     return [sp, n]
