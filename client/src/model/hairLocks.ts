@@ -548,6 +548,10 @@ const HANG_PULL = 0.85
 const MAX_TURN = (50 * Math.PI) / 180
 /** Most a spine step may grow where a push does not settle. */
 const STEP_SLACK = 1.25
+/** A lock's edges keep at least EDGE_CLEAR mm plus this share of the head fur's pile off the head (they may sink into the
+ * fur, not into the head). */
+const EDGE_OVER_FUR = 0.25
+const EDGE_CLEAR = 1
 /** Spine steps over which a lock turns from its set direction at the root to its messy direction. */
 const TURN_IN = 3
 
@@ -795,7 +799,7 @@ export function solveLock(
     const clrFull = lockClearance(lock.build, thicks[i + 1], headPile)
     const clr = Math.min(1, ((i + 1) * seg) / lockRise(clrFull, L)) * clrFull
     const earGap = thicks[i + 1] / 2 + 2
-    // (the ribbon's edges are not kept out of the ears yet: a spine margin of half the width folds wide locks by an ear)
+    // (a spine margin of half the width folds wide locks by an ear: the edges are kept clear once the spine is solved)
     const halfW = 0
     // a lock styled partly up is still pulled toward the head, less so toward its tip, so it does not stand out like a
     // leg; a lock the head holds lies at its clearance
@@ -849,6 +853,65 @@ export function solveLock(
     tangents.push(t)
     sides.push(b)
     ups.push(m)
+  }
+
+  // the ribbon's edges, not only its spine, stay out of the ears and the head (the sewn root ring stays on its root line):
+  // an edge inside an ear pushes the lock aside by half the overlap and squeezes it by the other half, so its far edge
+  // stays put, as a lock pressed against an ear would be; an edge that dips into the head lifts the section a little (less
+  // than half a step, so the spine keeps its length) and, where that is not enough, narrows it
+  const edgeMin = EDGE_CLEAR + EDGE_OVER_FUR * headPile
+  const over = (q: Vec3): [number, Vec3] => {
+    const [sp, n] = under(q)
+    return [dot(sub(q, sp), n), n]
+  }
+  const lowest = (c: Vec3, side: Vec3, hw: number): [number, Vec3] => {
+    const a = over(add(c, scale(side, hw)))
+    const z = over(sub(c, scale(side, hw)))
+    return a[0] <= z[0] ? a : z
+  }
+  for (let i = 1; i <= SPINE_STEPS; i++) {
+    let c = points[i]
+    const side = sides[i]
+    let hw = widths[i] / 2
+    if (hw < 0.5) continue
+    // near the sewn root the edges come up out of the fur as the spine does
+    const rise = Math.min(1, (i * seg) / lockRise(lockClearance(lock.build, thicks[i], headPile), L))
+    const emin = Math.max(EDGE_CLEAR, rise * edgeMin)
+    const [h, n] = lowest(c, side, hw)
+    if (h < emin) c = add(c, scale(n, Math.min(emin - h, 0.35 * seg)))
+    if (ears.length) {
+      // the stretch of the side line through the spine point that is clear of the ears (in twentieths of the half width):
+      // where an edge or the spine is in an ear, the section is squeezed into the longest clear stretch
+      const clear = (k: number) => !ears.some((e) => insideEar(add(c, scale(side, hw * k)), e, 1))
+      if (!clear(1) || !clear(-1) || !clear(0)) {
+        let best: [number, number] | null = null
+        let start = NaN
+        for (let j = -20; j <= 21; j++) {
+          const ok = j <= 20 && clear(j / 20)
+          if (ok && Number.isNaN(start)) start = j
+          if (!ok && !Number.isNaN(start)) {
+            if (!best || j - 1 - start > best[1] - best[0]) best = [start, j - 1]
+            start = NaN
+          }
+        }
+        if (best) {
+          c = add(c, scale(side, (hw * (best[0] + best[1])) / 40))
+          hw *= Math.max(0.02, (best[1] - best[0]) / 40)
+        }
+      }
+    }
+    if (lowest(c, side, hw)[0] < emin) {
+      let lo = 0.05
+      let hi = 1
+      for (let j = 0; j < 7; j++) {
+        const mid = (lo + hi) / 2
+        if (lowest(c, side, hw * mid)[0] < emin) hi = mid
+        else lo = mid
+      }
+      hw *= lo
+    }
+    points[i] = c
+    widths[i] = 2 * hw
   }
 
   return { id: lock.id, mirrored, lock, pose, layer: lock.layer, points, tangents, sides, ups, widths, thicks, pile, rootSW: rl.sw, rootLine: rl.line }
