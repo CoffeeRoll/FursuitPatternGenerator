@@ -354,8 +354,9 @@ Features (in the tabs of the part they belong to):
   side of the forehead). A lock of loose fur leaves its root in its set direction, beside its row's neighbours, and bends
   its own way along its middle, so the rows still cover each other's roots and only the outer halves cross. About a third
   of the locks of loose fur stand right up off the head, further the messier the hair, and arc over, their tips
-  curling back down; another third lift a little, their tips flicking up; the rest lie flat (locks falling down the back lift half as much, and those over the crown and beside the ears little, so the
-  crown stays covered and nothing stands out by the ears). It only ever shortens a lock (at
+  curling back down; another third lift a little, their tips flicking up; the rest lie flat (locks falling down the back lift half as much; the row just behind the fringe and the locks beside the ears a little; the
+  locks lying back over the crown barely lift, turn, curl or twist and are never trimmed, so the crown stays covered and
+  nothing stands out by the ears; a fringe lock that stands up falls on over the brow). It only ever shortens a lock (at
   most one step, and never more than half its length), by whole
   10 mm steps you trim off its tip after sewing, so a loose lock's pieces keep their sizes (a stuffed spike
   holds its shape: it curls and shortens half as much, and is cut at the length drawn); **Shuffle** messes the locks
