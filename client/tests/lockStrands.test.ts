@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import { HeadModel } from '../src/model/headModel'
+import { earParamsFor, type Design } from '../src/model/design'
+import { FORK_AT, SPINE_STEPS, earObstacles, hairLocksPreset, scalpLayout, solveHairLocks, type HairLocks } from '../src/model/hairLocks'
+import { FRAME_TEXELS, LOCK_STRAND_BUDGET, MIN_LOCK_STRANDS, lockFrames, placeLockStrands, strandReach } from '../src/render/lockStrands'
+import { loadStyledPresets } from './presetLoader'
+
+const design = loadStyledPresets('toony').find((p) => p.id.includes('fox'))!.design as Design
+const model = new HeadModel(design.params)
+const opts = { ears: earObstacles(model, earParamsFor(design, 'left'), earParamsFor(design, 'right')), furPile: design.fur.pile }
+const solve = (h: HairLocks) => solveHairLocks(model, h, opts)
+
+describe("the hair's own Realistic strands", () => {
+  it('keep to the quality budget for a typical hair, with enough strands in every lock', () => {
+    for (const preset of ['messy', 'bangs', 'tuft'] as const) {
+      const shapes = solve(hairLocksPreset(preset, 1, scalpLayout(model)))
+      for (const q of ['draft', 'standard', 'high'] as const) {
+        const set = placeLockStrands(shapes, LOCK_STRAND_BUDGET[q])
+        const per = new Array(shapes.length).fill(0)
+        for (let i = 0; i < set.count; i++) per[set.lock[i]]++
+        expect(Math.min(...per)).toBeGreaterThanOrEqual(MIN_LOCK_STRANDS)
+        expect(set.count).toBeLessThanOrEqual(2 * LOCK_STRAND_BUDGET[q])
+        if (preset === 'messy') expect(set.count).toBeGreaterThan(0.6 * LOCK_STRAND_BUDGET[q])
+      }
+    }
+  })
+
+  it('are the same for the same locks, and an edit to one lock leaves the others alone', () => {
+    const hair = hairLocksPreset('messy', 1, scalpLayout(model))
+    const shapes = solve(hair)
+    expect(placeLockStrands(shapes, 12000)).toEqual(placeLockStrands(shapes, 12000))
+    const edited = solve({ ...hair, locks: hair.locks.map((l, i) => (i === 0 ? { ...l, length: l.length * 0.7 } : l)) })
+    const of = (set: ReturnType<typeof placeLockStrands>, li: number) => {
+      const out: number[] = []
+      for (let i = 0; i < set.count; i++) if (set.lock[i] === li) out.push(set.place[i * 4], set.place[i * 4 + 1], set.place[i * 4 + 2])
+      return out.sort((a, b) => a - b)
+    }
+    const a = placeLockStrands(shapes, 12000)
+    const b = placeLockStrands(edited, 12000)
+    const other = shapes.findIndex((s) => s.id !== hair.locks[0].id)
+    expect(edited[other].id).toBe(shapes[other].id)
+    expect(of(b, other)).toEqual(of(a, other))
+  })
+
+  it('end as the tip is shaped: shorter at the edges of a point, level when blunt, split at a fork', () => {
+    expect(strandReach('point', 0.95, 0.5)).toBeLessThan(strandReach('point', 0.05, 0.5) - 0.2)
+    for (const u of [-1, -0.5, 0, 0.5, 1]) expect(strandReach('blunt', u, 1)).toBeGreaterThanOrEqual(0.97)
+    expect(strandReach('fork', 0, 0)).toBeCloseTo(FORK_AT, 5)
+    expect(strandReach('fork', 0.8, 0)).toBe(1)
+    expect(strandReach('round', 1, 0)).toBeGreaterThan(0.85)
+  })
+
+  it('are darker in lower layers and inside a lock', () => {
+    const shapes = solve(hairLocksPreset('messy', 1, scalpLayout(model)))
+    const set = placeLockStrands(shapes, 12000)
+    const top = Math.max(...shapes.map((s) => s.layer))
+    const mean = (f: (i: number) => boolean) => {
+      let s = 0
+      let n = 0
+      for (let i = 0; i < set.count; i++) {
+        if (!f(i)) continue
+        s += set.shade[i]
+        n++
+      }
+      return s / n
+    }
+    expect(mean((i) => shapes[set.lock[i]].layer === 0)).toBeLessThan(mean((i) => shapes[set.lock[i]].layer === top))
+    expect(mean((i) => set.place[i * 4 + 1] < 0.2)).toBeLessThan(mean((i) => set.place[i * 4 + 1] > 0.8) - 0.1)
+  })
+
+  it('read each lock spine and frames from one row of texels', () => {
+    const shapes = solve(hairLocksPreset('spiky', 1, scalpLayout(model)))
+    const f = lockFrames(shapes)
+    expect(f.width).toBe((SPINE_STEPS + 1) * FRAME_TEXELS)
+    expect(f.height).toBe(shapes.length)
+    const s = shapes[2]
+    const o = (2 * f.width + 5 * FRAME_TEXELS) * 4
+    expect(f.data[o]).toBeCloseTo(s.points[5][0], 3)
+    expect(f.data[o + 3]).toBeCloseTo(s.widths[5], 3)
+    expect(f.data[o + 7]).toBeCloseTo(s.thicks[5], 3)
+    expect(f.data[o + 10]).toBeCloseTo(s.ups[5][2], 5)
+  })
+})
