@@ -60,7 +60,7 @@ Settings that are rarely needed fold away under **More…**.
 | **Ears** | *Shape* (styles and shape editor) · *Placement* · *Colour & fur* |
 | **Hair & neck** | *Hair* · *Fur neck* |
 | **Colour & fur** | *Base fur* (colour, pile, trim) · *Markings* · *Pieces* (pieces with their own colour or pile) · *All colours* |
-| **Seams** | *Fur seams* (the fur pattern: seams and colours) · *Check* (stretch check) |
+| **Seams** | *Fur seams* (the fur pattern: seams and colours) · *Foam seams* (the foam base: seams and darts) · *Check* (stretch check of the fur or the foam pieces) |
 | **Fit** | *Wearer* · *Scale to fit* · *Fit check* |
 
 The tools on the left of the 3D view work from any tab:
@@ -71,12 +71,13 @@ The tools on the left of the 3D view work from any tab:
   swatches), the pile (*Keep* the piece's own, or *Set* one), *Both sides* or *One side*, and
   *Clear*. Click fur pieces or an ear to fill them. This is the quickest way to colour pieces one
   after another.
-* **Draw seam** and **Move seam**: change the fur seams (see *Fur seams* below).
+* **Draw seam** and **Move seam**: change the fur seams (see *Fur seams* below), or the foam base's in Seams ›
+  Foam seams, where **Add dart** joins them (see *Foam seams* below).
 
 The paint and seam tools show the head in flat fur colours with its seams. Above the head, the view
 menu picks how the head is drawn (*Fur colours*, *Fluffy fur*, *Realistic fur*, the foam or
-printed base, or *Foam base under the fur colours*: the base's panels with its seams in brown and the
-fur colours where they fall, a quick preview without fur, with a one-line key on the view), **Show** turns on the seams, the wearer and the wireframe,
+printed base, or *Foam base under the fur colours*: the base's pieces (a foam base's cut along its own foam
+seams and darts) with its seams in brown and the fur colours where they fall, a quick preview without fur, with a one-line key on the view), **Show** turns on the seams, the wearer and the wireframe,
 and the camera buttons turn to a fixed view. Problems show as chips along the bottom of the 3D view
 (the fit, the wearer's view out of the eyes, fur over the eyes, and fur pieces that won't lie flat
 once the seam check has run); click one to open the tab that fixes it. The design's size sits next
@@ -123,7 +124,7 @@ own colour or pile are listed in Colour & fur › Pieces, where a click on a nam
 orbit as usual; <kbd>Esc</kbd> or a click off the head closes the card, and Undo works as usual.
 
 **Foam base** (or **Printed base**) in the view menu shows the base without fur; a foam base is cut along its
-own seams (Seams › Foam seams). **Foam base in
+own seams and darts (Seams › Foam seams). **Foam base in
 colour** paints it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
 the base's own panels and seams, with nothing slow to draw.
 
@@ -355,7 +356,8 @@ says what the lines are:
 * **Dashed lines** show where the pattern splits a piece by itself because it is too curved to lie
   flat (with automatic splitting on, once the seam check has run). They come a moment after the
   stretch tint: the check measures every piece first, then looks for these cuts piece by piece.
-  Add a seam to choose where.
+  Click one for its card: **Keep as a seam** turns it into a seam you drew (its ends on the seams it
+  meets), in one undo step, so you can move it like any other; or draw a seam to choose where.
 * A **thin pale dashed** line is a hidden seam: it is not sewn and divides nothing until you turn
   *Seam in use* back on. A **red** seam has a loose end that meets no other seam, so it divides
   nothing there yet. The key lists only the kinds of line that are on the head.
@@ -369,7 +371,10 @@ Ear back, Inner ear, Upper neck front, Cheek fluff) and has a button to its sett
 Move seam and Draw seam act on the head under the hair, the cheek fluff and the fur neck. The stretch tint is off in
 *Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
 the tool, and whenever it shows the key lists what each tint means. The foam base has seams of
-its own, edited in *Foam seams* (below); a printed base has none.
+its own, edited in *Foam seams* (below); a printed base has none. On a foam base **Show foam seams faintly**
+draws the foam's seams (and darts) thin and pale under the fur seams, to line the two up or keep them apart;
+they cannot be selected or moved there, and the key adds a row for them. It is off at first and stays as you
+left it while the page is open (it is not saved with the design).
 
 * **Move**: click a seam, then drag its handles. Handles in the middle bend the seam; white end
   handles slide along the seam they meet, and seams that end on a moved seam follow it. Moved
@@ -391,7 +396,7 @@ The foam base has a seam layout of its own: changing the fur seams never moves a
 foam seams never changes a fur piece. *Foam seams* shows the foam base and nothing else: each foam piece in a
 foam shade (pieces that meet in different shades) and the foam seams in **brown** (seams you draw in a lighter
 brown), with the eye and neck openings cut out; the ears are ghosted and the fur neck, the hair and the cheek
-fluff are hidden. The key on the 3D view reads *Foam base: seams*, the hint under the view names the foam
+fluff are hidden. The key on the 3D view reads *Foam base: seams and darts*, the hint under the view names the foam
 (*Foam seams:* with a seam tool, *Foam base:* with Orbit) on a brown band (blue for the fur), and the view menu
 shows *Foam base*. The list in the panel is headed *Foam seams* (*Fur seams* on the fur). With a moving jaw the
 whole jaw cut (the lip line and the jaw back, where it hinges) is a fixed foam seam that cannot be moved or
@@ -403,9 +408,28 @@ the moving jaw.
 * **Copy fur seams to foam** gives the foam the fur's seams, moved and removed built-in seams included (not its
   colours or marking edges), in one undo step; it is off when the foam already has them. **Reset foam seams**
   goes back to the built-in foam seams.
+* **Add dart** (on the tool bar and in the panel, foam only): a dart is a narrow V cut into a foam piece from
+  its edge and glued closed, so the flat foam can curve two ways at once, as makers do over a dome. Click a foam
+  seam or the edge of an eye or neck opening where the dart starts (it snaps when close), then inside the piece
+  where its tip goes; *Both sides (mirrored)* adds the matching dart on the other side. <kbd>Esc</kbd> cancels.
+  Each dart is drawn as a brown V from its edge to its tip and listed under **Darts** below the foam seams.
+  Select one (on the head or in the list) to drag its handles: the start slides only along an edge (white
+  when it sits on a seam), the tip goes anywhere in the piece. **Delete** (or ✕ in the list) removes it, and
+  Undo works as usual. Its card says which piece it is cut from and how long it is, or why it is not cut (it
+  does not start on an edge, it is shorter than 6 mm, or it would split the piece); such a dart is dashed red.
+* Darts and seams: removing or hiding the seam a dart starts on lets go of the dart, which keeps its place
+  (if that place is no longer on the edge of a piece, the dart is not cut until you drag its start onto an
+  edge). **Copy fur seams to foam** keeps the darts, letting go of those whose seam it removes or hides.
+  **Reset foam seams** removes the darts too: it goes back to the built-in foam.
 * The foam pieces on the Pattern page, their bevels and letters, and the guide's glue-up steps follow the foam
-  seams: draw a seam to split a foam piece that has to curve too much. A design whose foam seams were never
-  changed (every saved design and preset) cuts exactly as before.
+  seams: draw a seam to split a foam piece that has to curve too much, or add a dart. A dart is cut out open in
+  its flattened piece, as wide as the curve needs; both of its edges are labelled "Dart 1: glue closed" (just
+  "Dart 1" on a short dart) with matching marks, and they get no letter or bevel. The guide glues every dart
+  closed in a step of its own, *Close the darts*, before any foam pieces are joined, and the cutting checklist
+  lists each piece's darts. A design whose foam seams were never changed (every saved design and preset) cuts
+  exactly as before.
+* **Show fur seams faintly** draws the fur's seams thin and pale under the foam seams (not editable there), as
+  *Show foam seams faintly* does on *Fur seams*.
 
 With a printed base *Foam seams* shows a note instead: the shell has no seams, and it is split into parts that
 fit your printer on the 3D print page. The 3D view there shows the bare printed shell and only Orbit works: the
@@ -419,9 +443,21 @@ are flagged as hard to sew. A seam with an end that meets nothing is shown red a
 it does not divide the fur there. With a moving jaw the lip line is a fixed seam, since the jaw
 opens there. Piece names come from the panels they cover ("Cheek · front", "Cheek + Brow",
 "Back of head · patch"). The key on the 3D view lists the tints (*Snug*, *Too curved*, *Too
-narrow*), and dashed lines mark the pieces the pattern will split by itself. On a foam base *Check* has a
-**Fur pieces** / **Foam pieces** switch and shows the layer you last looked at; *Foam pieces* grades the foam
-pieces with the same measure and limits (the dashed cuts are shown for the fur only).
+narrow*, with the limits of the layer shown), and dashed lines mark the cuts the pattern will make by itself
+(click one: **Keep as a seam** turns it into a seam you drew, in one undo step). Click a red dot to select it:
+its card says how curved the piece is and offers **Draw a seam** there.
+
+On a foam base *Check* has a **Fur pieces** / **Foam pieces** switch and shows the layer you last looked at (the
+status chips under the 3D view always read the fur). *Foam pieces* measures each foam piece where the pattern
+flattens it, half the foam's thickness inside the head, with the foam's own limits. Foam bends one way easily
+but does not stretch, and it is glued edge to edge with no seam allowance to ease in fullness, so it ripples
+sooner than fur puckers: a foam piece over 12 % is *Too curved* (red; at the pattern's default split limit it is
+a piece the pattern cuts by itself, and the dashed line shows where), 6–12 % is *Snug* (yellow), and a piece
+narrower than 20 mm is hard to cut and glue along both edges. A red dot marks the worst spot: add a dart or a
+seam there; its card's **Add a dart here** adds a dart from the nearest edge of the piece to that spot. A foam
+seam that needs a bevel of 40° or more on each edge is listed as a *very steep bevel* (it leaves a thin lip of
+foam that is hard to cut evenly): split the corner between two seams. The dashed foam cuts and *Keep as a seam*
+work as on the fur, and the foam's darts can be selected and changed on *Check* too.
 
 This version covers the head and face only.
 
