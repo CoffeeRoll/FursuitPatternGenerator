@@ -14,7 +14,11 @@ const FORK_OVERLAP = 0.04
  * Pile of the short shell fur drawn on a lock (mm). The lock itself stands for the long fur sewn into it; the shells
  * give it a fur surface that still shows the lock's shape. Longer hair pile gives a slightly fuzzier lock.
  */
-export const lockShellPile = (pile: number) => Math.min(12, Math.max(4, 0.08 * pile))
+export const lockShellPile = (pile: number) => Math.min(14, Math.max(5, 0.12 * pile))
+
+/** How hard a lock's shell fur is combed along its spine (the head's fur uses 1): the strands lie along the lock, so
+ * it reads as long fur combed to its tip rather than a fuzzy tube. */
+export const LOCK_COMB = 2.5
 
 /** One lock (or its mirror image) as a render mesh: its tube, the pick proxy and the guide-render geometry. */
 export interface LockMesh {
@@ -226,7 +230,7 @@ export function buildLockMeshes(shapes: readonly LockShape[]): LockMesh[] {
  * and each lock a touch different, so neighbouring locks read apart. At most 1. */
 export function lockShade(layer: number, topLayer: number, id: string): number {
   const up = topLayer > 0 ? Math.min(1, Math.max(0, layer / topLayer)) : 1
-  return 0.82 + 0.13 * up + 0.05 * lockJitter(0, id, 9)
+  return 0.72 + 0.22 * up + 0.06 * lockJitter(0, id, 9)
 }
 
 /** A '#rrggbb' colour times k (0..1), as '#rrggbb'. */

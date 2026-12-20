@@ -26,7 +26,7 @@ import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
 import { earObstacles, hairBaseModel, solveHairLocks } from '../model/hairLocks'
-import { buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../render/lockGeometry'
+import { LOCK_COMB, buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
@@ -66,6 +66,7 @@ function FurShells({
   length,
   pile,
   lift = 0,
+  comb = 1,
 }: {
   mesh: MeshArrays
   map?: Texture
@@ -76,6 +77,8 @@ function FurShells({
   pile: number
   /** Fur that stands up (0..1). */
   lift?: number
+  /** How hard the fur is combed along the flow (1 = as the head's fur). */
+  comb?: number
 }) {
   const geom = useMemo(() => {
     const g = new BufferGeometry()
@@ -84,9 +87,9 @@ function FurShells({
     g.setIndex(new BufferAttribute(mesh.indices, 1))
     if (mesh.normals.length) g.setAttribute('normal', new BufferAttribute(mesh.normals, 3))
     else g.computeVertexNormals()
-    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow, lift), 3))
+    g.setAttribute('furDir', new BufferAttribute(furDirections(g.getAttribute('normal').array, flow, mesh.flow, lift, comb), 3))
     return g
-  }, [mesh, flow, lift])
+  }, [mesh, flow, lift, comb])
   useEffect(() => () => geom.dispose(), [geom])
   const fur = useMemo(() => makeFurMaterial({ map, color, mask }), [map, color, mask])
   useEffect(() => () => fur.material.dispose(), [fur])
@@ -227,6 +230,7 @@ function Part({
   ghost = false,
   ghostOpacity = 0.38,
   lift,
+  comb,
   pick,
   eyeArt,
   passThrough = false,
@@ -248,6 +252,8 @@ function Part({
   ghostOpacity?: number
   /** Fur that stands up (0..1). */
   lift?: number
+  /** How hard the fur is combed along the flow (hair locks; default 1). */
+  comb?: number
   /** What a click on this part picks for the colour and pile card. */
   pick?: PickTarget
   /** Eye artwork (texture half-extent and iris radius, mm): a click finds the iris or pupil. */
@@ -259,7 +265,7 @@ function Part({
   const furry = !!furPile && !wireframe
   return (
     <>
-      {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} />}
+      {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} comb={comb} />}
       <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt, passThrough }}>
         <meshStandardMaterial
           key={ghost ? 'ghost' : 'solid'}
@@ -809,6 +815,7 @@ export default function Viewport({
                 furPile={(fur || realistic) && !ghost ? lockShellPile(lock?.pile ?? lockHair.pile) : undefined}
                 flow={HAIR_FLOW}
                 lift={0}
+                comb={LOCK_COMB}
                 ghost={ghost || editingSeams}
                 ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
                 passThrough={through('hair')}

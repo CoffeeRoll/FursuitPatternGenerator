@@ -75,9 +75,9 @@ describe('lock tubes', () => {
   })
 
   it('draws a short shell pile that still follows the hair pile', () => {
-    expect(lockShellPile(10)).toBe(4)
-    expect(lockShellPile(100)).toBeCloseTo(8)
-    expect(lockShellPile(150)).toBe(12)
+    expect(lockShellPile(10)).toBe(5)
+    expect(lockShellPile(100)).toBeCloseTo(12)
+    expect(lockShellPile(150)).toBe(14)
   })
 
   it('shades lower layers darker and each lock a little apart, never brighter than the hair colour', () => {
