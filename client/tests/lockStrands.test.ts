@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { HeadModel } from '../src/model/headModel'
 import { earParamsFor, type Design } from '../src/model/design'
 import { FORK_AT, SPINE_STEPS, earObstacles, hairLocksPreset, scalpLayout, solveHairLocks, type HairLocks } from '../src/model/hairLocks'
-import { FRAME_TEXELS, LOCK_STRAND_BUDGET, MIN_LOCK_STRANDS, lockFrames, placeLockStrands, strandReach } from '../src/render/lockStrands'
+import {
+  COVER_R,
+  COVER_W,
+  FRAME_TEXELS,
+  LOCK_STRAND_BUDGET,
+  MIN_LOCK_STRANDS,
+  coverTexel,
+  lockCover,
+  lockFrames,
+  placeLockStrands,
+  strandReach,
+} from '../src/render/lockStrands'
 import { loadStyledPresets } from './presetLoader'
 
 const design = loadStyledPresets('toony').find((p) => p.id.includes('fox'))!.design as Design
@@ -64,7 +75,8 @@ describe("the hair's own Realistic strands", () => {
       }
       return s / n
     }
-    expect(mean((i) => shapes[set.lock[i]].layer === 0)).toBeLessThan(mean((i) => shapes[set.lock[i]].layer === top))
+    // clearly: rows of locks in the head's own colour must still part
+    expect(mean((i) => shapes[set.lock[i]].layer === 0)).toBeLessThan(0.9 * mean((i) => shapes[set.lock[i]].layer === top))
     expect(mean((i) => set.place[i * 4 + 1] < 0.2)).toBeLessThan(mean((i) => set.place[i * 4 + 1] > 0.8) - 0.1)
   })
 
@@ -79,5 +91,28 @@ describe("the hair's own Realistic strands", () => {
     expect(f.data[o + 3]).toBeCloseTo(s.widths[5], 3)
     expect(f.data[o + 7]).toBeCloseTo(s.thicks[5], 3)
     expect(f.data[o + 10]).toBeCloseTo(s.ups[5][2], 5)
+  })
+
+  it('map where the locks lie on the head, so the head fur under them lies down', () => {
+    for (const style of ['messy', 'spiky'] as const) {
+      const shapes = solve(hairLocksPreset(style, 1, scalpLayout(model)))
+      const c = lockCover(shapes)
+      const at = (q: readonly number[]) => {
+        const [ix, iy] = coverTexel(c.centre, q as [number, number, number])
+        const k = (iy * COVER_W + ix) * 4
+        return { cover: c.data[k] / 255, far: (c.data[k + 1] / Math.max(1, c.data[k])) * COVER_R }
+      }
+      // at every root, and a third of the way along each lock that lies along the head
+      for (const s of shapes) {
+        const root = at(s.points[0])
+        expect(root.cover).toBe(1)
+        // the fur at the root is pressed (rooted no further out than the lock)
+        const rootDist = Math.hypot(...s.points[0].map((x, r) => x - c.centre[r]))
+        expect(root.far).toBeGreaterThan(rootDist - 3)
+        if (s.lock.build !== 'stuffed') expect(at(s.points[4]).cover).toBeGreaterThan(0.5)
+      }
+      // the face (in front of and below the centre) is clear
+      expect(at([c.centre[0], c.centre[1] - 60, c.centre[2] + 150]).cover).toBe(0)
+    }
   })
 })

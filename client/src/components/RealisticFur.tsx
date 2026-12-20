@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import {
   Box3,
   Color,
+  type DataTexture,
   DoubleSide,
   DepthTexture,
   Group,
@@ -31,7 +32,7 @@ import { generateStrandsAsync } from '../render/runStrands'
 import { buildStrandChunks, makeStrandMaterial, type StrandLights } from '../render/strandMaterial'
 import type { LockShape } from '../model/hairLocks'
 import { LOCK_STRAND_BUDGET, placeLockStrands } from '../render/lockStrands'
-import { buildLockStrandChunks, framesTexture, makeLockStrandMaterial, type LockStrandUniforms } from '../render/lockStrandMaterial'
+import { buildLockStrandChunks, coverTexture, framesTexture, makeLockStrandMaterial, type LockStrandUniforms } from '../render/lockStrandMaterial'
 import { useStore, type RealisticQuality, type RenderStatus } from '../state/store'
 import { PILE_MAX } from '../model/design'
 
@@ -259,6 +260,7 @@ export function RealisticFur({
   const hairMess = hair?.messiness ?? 0
   useLayoutEffect(() => {
     if (hairShapes && hairShapes.length) setHairUniforms(lockMat.uniforms, hairShapes, HAIR_STRAND_WIDTH[quality], hairMess)
+    else clearHairCover(lockMat.uniforms)
   }, [hairShapes, hairMess, quality, lockMat])
   useEffect(() => {
     if (group) setRender({ strands: (group.userData.strands as number) + ((hairGroup?.userData.strands as number) ?? 0) })
@@ -285,6 +287,19 @@ function setHairUniforms(u: LockStrandUniforms, shapes: readonly LockShape[], wi
   }
   u.uStrandWidth.value = width
   u.uMess.value = messiness
+  // the head's strands lie down under the locks (the uniforms are the head material's own objects)
+  const cover = coverTexture(u.uCover.value as DataTexture | null, shapes)
+  if (cover.texture !== u.uCover.value) {
+    u.uCover.value?.dispose()
+    u.uCover.value = cover.texture
+  }
+  u.uCoverCentre.value.set(...cover.centre)
+  u.uCoverOn.value = 1
+}
+
+/** No hair locks: the head's strands stand as grown. */
+function clearHairCover(u: LockStrandUniforms) {
+  u.uCoverOn.value = 0
 }
 
 function halton(i: number, b: number): number {

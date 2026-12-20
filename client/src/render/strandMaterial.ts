@@ -6,6 +6,7 @@ import {
   InstancedBufferGeometry,
   Matrix4,
   ShaderMaterial,
+  type Texture,
   Vector2,
   Vector3,
 } from 'three'
@@ -82,6 +83,10 @@ uniform float uCurl;
 uniform float uLift;
 uniform float uMinPx;
 uniform float uPixel;
+// hair locks over the fur (lockCover): off for a head without them
+uniform sampler2D uCover;
+uniform float uCoverOn;
+uniform vec3 uCoverCentre;
 
 // centroid: a strand is thinner than a pixel, so with multisampling the pixel centre is
 // usually outside it, and plain interpolation would extrapolate (vT below 0, tangents
@@ -97,6 +102,12 @@ const float TAU = 6.2831853;
 
 void main() {
   float L = iParams.x;
+  // sewn hair locks press the fur under them: there the head's strands are short (the cover map, see lockCover)
+  if (uCoverOn > 0.5) {
+    vec3 d = iRoot - uCoverCentre;
+    vec4 cv = texture2D(uCover, vec2(atan(d.y, d.z) / TAU, atan(d.x, length(d.yz)) / 3.1415927 + 0.5));
+    if (cv.r > 0.02 && length(d) < cv.g / cv.r * 400.0 + 3.0) L *= 1.0 - 0.8 * cv.r;
+  }
   float rnd = iParams.w;
   vec3 N = normalize(iNormal);
   vec3 C = iComb - N * dot(iComb, N);
@@ -258,6 +269,9 @@ export interface StrandUniforms {
   uGravity: { value: number }
   uCurl: { value: number }
   uLift: { value: number }
+  uCover: { value: Texture | null }
+  uCoverOn: { value: number }
+  uCoverCentre: { value: Vector3 }
   uMinPx: { value: number }
   uPixel: { value: number }
   uKeyDir: { value: Vector3 }
@@ -289,6 +303,9 @@ export function makeStrandMaterial(lights: StrandLights): { material: ShaderMate
     uGravity: { value: 0.45 },
     uCurl: { value: 1 },
     uLift: { value: 1 },
+    uCover: { value: null },
+    uCoverOn: { value: 0 },
+    uCoverCentre: { value: new Vector3() },
     uMinPx: { value: 0.35 },
     uPixel: { value: 0.001 },
     uKeyDir: { value: lights.key.dir.clone().normalize() },

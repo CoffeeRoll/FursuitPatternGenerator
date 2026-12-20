@@ -4,13 +4,16 @@ import {
   FloatType,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
+  LinearFilter,
   NearestFilter,
+  RepeatWrapping,
   RGBAFormat,
   ShaderMaterial,
+  UnsignedByteType,
 } from 'three'
 import { FORK_AT, LENS_UNDER, SPINE_STEPS, type LockShape } from '../model/hairLocks'
 import { LENS_EDGE } from './lockGeometry'
-import { FRAME_TEXELS, lockFrames, type LockStrandSet } from './lockStrands'
+import { FRAME_TEXELS, lockCover, lockFrames, type LockStrandSet } from './lockStrands'
 import { ribbonTemplate, strandFragmentShader, type StrandUniforms } from './strandMaterial'
 
 /**
@@ -50,6 +53,7 @@ const float FORK_AT = ${FORK_AT.toFixed(4)};
 const float UNDER = ${LENS_UNDER.toFixed(4)};
 const float EDGE = ${LENS_EDGE.toFixed(4)};
 const float TAU = 6.2831853;
+const float CLUMPS = 4.0;
 
 vec4 frameAt(int i, int k) {
   return texelFetch(uFrames, ivec2(clamp(i, 0, STEPS) * TEXELS + k, int(iLock.x + 0.5)), 0);
@@ -86,7 +90,11 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
   bool fork = mod(iLock.y, 2.0) > 0.5;
   bool stuffed = iLock.y > 1.5;
   // across the lock; past a fork's split each half of the strands follows its own prong
-  float uu = u;
+  // toward the tip the strands gather into a few clumps (more with messiness), so a lock reads as a lock of long fur
+  // with partings and points of its own rather than as a smooth ribbon; the edges stay where the lock's edges are
+  float ck = min(floor((u + 1.0) * 0.5 * CLUMPS), CLUMPS - 1.0);
+  float uc = -1.0 + (2.0 * ck + 1.0) / CLUMPS;
+  float uu = mix(u, uc, (0.3 + 0.35 * uMess) * smoothstep(0.2, 0.95, t) * (1.0 - 0.6 * abs(uc)));
   float halfW = 0.5 * width;
   float centre = 0.0;
   if (fork && t > FORK_AT) {
@@ -99,7 +107,7 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
     thick = min(0.5 * width * taper, thick * taper);
   }
   uu *= 0.94;
-  edge = abs(uu);
+  edge = 0.94 * abs(u);
   // the lock's section: a lens (rounder on top, flatter underneath) or a stuffed spike's ellipse
   float e = stuffed ? 1.0 : EDGE;
   float under = stuffed ? 0.5 : UNDER;
@@ -111,14 +119,17 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
   nrm = length(nrm) > 1e-5 ? normalize(nrm) : up;
   // a shallow pile over the surface: the outer strands lie further out (and are lighter)
   float depth = top ? (v - 0.25) / 0.75 : v / 0.25;
-  float pile = 0.15 + depth * min(1.6, 0.25 * thick + 0.4);
+  float pile = 0.2 + depth * min(2.8, 0.4 * thick + 0.6);
   vec3 p = c + side * (centre + uu * halfW) + up * hgt + nrm * pile;
   // a slight wave, and with messiness a few strays toward the tip
   float rnd = iPlace.w;
   float ph = rnd * TAU * 7.0;
   float amp = (0.25 + 0.9 * uMess) * (0.5 + rnd);
   p += side * (amp * a * sin(TAU * (0.8 + rnd) * a + ph));
-  float stray = smoothstep(0.93, 1.0, fract(rnd * 13.7)) * uMess;
+  // and fuzz: each strand wanders a little on its own, so a lock reads as fur rather than a sculpted ribbon
+  float fz = (0.3 + 0.35 * uMess) * a;
+  p += side * (fz * sin(TAU * (2.6 + rnd) * a + ph * 1.7)) + nrm * (0.6 * fz * sin(TAU * (2.1 + 0.7 * rnd) * a + ph * 2.9));
+  float stray = smoothstep(0.93, 1.0, fract(rnd * 13.7)) * (0.3 + uMess);
   p += (nrm * 0.7 + side * (u < 0.0 ? -0.7 : 0.7)) * (stray * 5.0 * a * a);
   return p;
 }
@@ -151,8 +162,10 @@ void main() {
   vPos = world.xyz;
   vTan = T;
   vNrm = N;
-  // the edges of a lock a little darker, so neighbouring locks part
-  vCol = iColor * (1.0 - 0.22 * pow(edge, 3.0));
+  // the edges of a lock darker, so neighbouring locks part even in the head's own colour; each clump a shade of its own
+  float ck = min(floor((iPlace.x + 1.0) * 0.5 * CLUMPS), CLUMPS - 1.0);
+  float clumpShade = 0.92 + 0.14 * fract(sin(ck * 12.9898 + iLock.x * 78.233) * 43758.5453);
+  vCol = iColor * clumpShade * (1.0 - 0.36 * smoothstep(0.4, 0.94, edge));
   // deep at the root, where the lock is sewn in, a little darker (less than the head's coat)
   vT = mix(0.45, 1.0, aT);
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -232,4 +245,20 @@ export function buildLockStrandChunks(set: LockStrandSet, shapes: readonly LockS
     out.push(g)
   }
   return out
+}
+
+/** The cover map (`lockCover`) as a texture for the head's strands, its data replaced in place when there is one. */
+export function coverTexture(old: DataTexture | null, shapes: readonly LockShape[]): { texture: DataTexture; centre: [number, number, number] } {
+  const c = lockCover(shapes)
+  if (old && old.image.width === c.width && old.image.height === c.height) {
+    ;(old.image.data as Uint8Array).set(c.data)
+    old.needsUpdate = true
+    return { texture: old, centre: c.centre }
+  }
+  const t = new DataTexture(c.data, c.width, c.height, RGBAFormat, UnsignedByteType)
+  t.wrapS = RepeatWrapping
+  t.magFilter = LinearFilter
+  t.minFilter = LinearFilter
+  t.needsUpdate = true
+  return { texture: t, centre: c.centre }
 }
