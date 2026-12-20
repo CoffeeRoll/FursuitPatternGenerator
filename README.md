@@ -454,7 +454,8 @@ narrow*, with the limits of the layer shown), and dashed lines mark the cuts the
 its card says how curved the piece is and offers **Draw a seam** there.
 
 On a foam base *Check* has a **Fur pieces** / **Foam pieces** switch and shows the layer you last looked at (the
-status chips under the 3D view always read the fur). *Foam pieces* measures each foam piece where the pattern
+status chips under the 3D view always read the fur: on a foam base the chip says *fur pieces* and opens *Check* on
+the fur pieces). *Foam pieces* measures each foam piece where the pattern
 flattens it, half the foam's thickness inside the head, with the foam's own limits. Foam bends one way easily
 but does not stretch, and it is glued edge to edge with no seam allowance to ease in fullness, so it ripples
 sooner than fur puckers: a foam piece over 12 % is *Too curved* (red; at the pattern's default split limit it is
@@ -463,7 +464,10 @@ narrower than 20 mm is hard to cut and glue along both edges. A red dot marks th
 seam there; its card's **Add a dart here** adds a dart from the nearest edge of the piece to that spot. A foam
 seam that needs a bevel of 40° or more on each edge is listed as a *very steep bevel* (it leaves a thin lip of
 foam that is hard to cut evenly): split the corner between two seams. The dashed foam cuts and *Keep as a seam*
-work as on the fur, and the foam's darts can be selected and changed on *Check* too.
+work as on the fur, and the foam's darts can be selected and changed on *Check* too. A piece over the limit never
+reads as the limit itself (12.3 % shows as 13 %). The untouched foam uses the built-in foam panels; once the foam
+seams are edited the pieces are traced from them, so a piece you did not touch can read a point or so differently
+(the *Check* panel says so).
 
 This version covers the head and face only.
 

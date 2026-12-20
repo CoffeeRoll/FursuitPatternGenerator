@@ -4,7 +4,7 @@ import { evaluateFoamDarts, evaluateFurSeams, evaluateLayerSeams, openingPolys, 
 import { defaultFoamLayout, foamLayoutEdited, newSeamId } from '../model/design'
 import { seamsFromCut } from '../model/furSeams'
 import { dartToSpot } from '../model/darts'
-import { checkLimits, FOAM_STEEP_BEVEL, NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type AutoSplitCut, type PieceCheck } from '../pattern/buildPattern'
+import { checkLimits, stretchPct, FOAM_STEEP_BEVEL, NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type AutoSplitCut, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
 import { activeSeamLayer, dartStarts, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
@@ -463,7 +463,7 @@ function HotspotCard({ piece, layer, onDart }: { piece: PieceCheck; layer: SeamL
   return (
     <Group title="Selected: Too curved">
       <p className="muted small">
-        {piece.name} is too curved to lie flat ({Math.round(piece.stretch * 100)}%, over {limit}%): add {layer === 'foam' ? 'a dart or a seam' : 'a seam'}{' '}
+        {piece.name} is too curved to lie flat ({stretchPct(piece, layer)}%, over {limit}%): add {layer === 'foam' ? 'a dart or a seam' : 'a seam'}{' '}
         here.
         {layer === 'foam' && !onDart && ' It is too near the edge of the piece for a dart.'}
       </p>
@@ -501,6 +501,7 @@ function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof eval
   const check = useStore((s) => storedCheck(s, layer))
   const foamBase = useStore((s) => s.design.features.baseType === 'foam')
   const setEditor = useStore((s) => s.setSeamEditor)
+  const foamEdited = useStore((s) => foamLayoutEdited(s.design.foamLayout))
   // Only a check of the layer shown counts (the other layer's stays out while this one's is worked out).
   const result = check.result?.layer === layer ? check.result : null
   const pieces = result?.pieces ?? []
@@ -526,6 +527,8 @@ function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof eval
             seams). Foam bends one way easily but resists curving two ways at once, and its glued edges cannot ease in any fullness: a piece
             over {pct(foamLim.limit)}% will ripple, so add a dart or a seam at its red spot. Yellow pieces ({pct(foamLim.snug)}–
             {pct(foamLim.limit)}%) fit with care. Pieces narrower than {foamLim.narrow} mm are hard to cut and glue.
+            {foamEdited &&
+              ' Once the foam seams are edited, the pieces are traced from them, so a piece you did not touch can read a point or so differently from the built-in foam.'}
           </p>
         )}
         {layer === 'fur' && (
@@ -567,7 +570,7 @@ function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof eval
                   {p.name}
                   {p.side === 'C' ? '' : p.pair ? ' ×2' : p.side === 'L' ? ' (left)' : ' (right)'}
                 </td>
-                <td className="num">{Math.round(p.stretch * 100)}%</td>
+                <td className="num">{stretchPct(p, layer)}%</td>
                 <td>
                   <span className={`check-badge ${STATUS[p.status].cls}`}>{STATUS[p.status].label}</span>
                 </td>

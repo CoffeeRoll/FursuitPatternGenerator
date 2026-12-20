@@ -1738,6 +1738,15 @@ export function checkLimits(layer: SeamLayer): { snug: number; limit: number; na
     : { snug: STRETCH_SNUG, limit: STRETCH_LIMIT, narrow: NARROW_PIECE }
 }
 
+/**
+ * A checked piece's stretch in whole percent, as the Check list and the worst-spot card show it. A piece over the limit
+ * never reads as the limit itself (12.3% over a 12% limit shows 13%), so the number always agrees with the key's bands.
+ */
+export function stretchPct(piece: { stretch: number; status: PieceStatus }, layer: SeamLayer): number {
+  const n = Math.round(piece.stretch * 100)
+  return piece.status === 'stretch' ? Math.max(n, Math.round(checkLimits(layer).limit * 100) + 1) : n
+}
+
 /** A foam seam whose edges must be cut at a very steep bevel (foam check). */
 export interface SteepBevel {
   /** The seam's id in the foam layout. */

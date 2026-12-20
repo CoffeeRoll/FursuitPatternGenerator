@@ -396,7 +396,7 @@ interface Chip {
 const BAD_PIECE: FurCheck['pieces'][number]['status'][] = ['stretch', 'narrow', 'failed']
 
 /** Problems with the design, each pointing at the tab that fixes it. */
-function problemChips(fit: FitReport | null, check: FurCheck | null): Chip[] {
+function problemChips(fit: FitReport | null, check: FurCheck | null, foamBase = false): Chip[] {
   const out: Chip[] = []
   if (fit && fit.status !== 'ok')
     out.push({
@@ -422,9 +422,10 @@ function problemChips(fit: FitReport | null, check: FurCheck | null): Chip[] {
     if (bad || open)
       out.push({
         id: 'seams',
-        text: [bad ? `${bad} piece${bad === 1 ? '' : 's'} won’t lie flat` : '', open ? `${open} open seam${open === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
+        // On a foam base the foam has a check of its own: say this one counts fur pieces.
+        text: [bad ? `${bad} ${foamBase ? 'fur ' : ''}piece${bad === 1 ? '' : 's'} won’t lie flat` : '', open ? `${open} open seam${open === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
         level: 'warn',
-        title: 'Some fur pieces stretch too much or are too narrow; see Seams › Check',
+        title: `Some fur pieces stretch too much or are too narrow; see Seams › Check${foamBase ? ' › Fur pieces' : ''}`,
         go: ['seams', 'check'],
       })
   }
@@ -437,7 +438,13 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
   const furCheck = useStore((s) => s.furCheck)
   const patternSettings = useStore((s) => s.pattern.settings)
   const check = furCheck.result && furCheck.key === furCheckKey(design, patternSettings) ? furCheck.result : null
-  const chips = problemChips(fit, check)
+  const setSeamEditor = useStore((s) => s.setSeamEditor)
+  const chips = problemChips(fit, check, design.features.baseType === 'foam')
+  // The seams chip counts fur pieces, so it opens Check on the fur pieces (set before the tab, so the tools follow the layer).
+  const go = (c: Chip) => {
+    if (c.id === 'seams') setSeamEditor({ checkLayer: 'fur', selected: null })
+    setCategory(c.go[0], c.go[1])
+  }
   if (!fit) return null
   const size = `${Math.round(fit.head.width)} × ${Math.round(fit.head.height)} × ${Math.round(fit.head.length)} mm`
   const furSize = fit.fur ? `with fur ${Math.round(fit.fur.finished.width)} × ${Math.round(fit.fur.finished.height)} × ${Math.round(fit.fur.finished.length)} mm` : ''
@@ -449,7 +456,7 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
         </button>
       ) : (
         chips.map((c) => (
-          <button key={c.id} type="button" className={`chip ${c.level}`} onClick={() => setCategory(c.go[0], c.go[1])} title={c.title}>
+          <button key={c.id} type="button" className={`chip ${c.level}`} onClick={() => go(c)} title={c.title}>
             {c.level === 'bad' ? '✕' : '!'} {c.text}
           </button>
         ))
