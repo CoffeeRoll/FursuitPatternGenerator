@@ -609,10 +609,11 @@ export default function Viewport({
   const lockHair = design.hair.kind === 'locks' && design.hair.enabled ? design.hair : null
   const lockFurPile = view.mode === 'fur' && (view.fluffy || view.realistic) ? design.fur.pile : 0
   const topLockLayer = lockHair ? Math.max(0, ...lockHair.locks.map((k) => k.layer)) : 0
+  const hasLocks = !!lockHair
   const lockEars = useMemo(
-    () => (lockHair ? earObstacles(scene.model, earParamsFor(design, 'left'), earParamsFor(design, 'right')) : null),
+    () => (hasLocks ? earObstacles(scene.model, earParamsFor(design, 'left'), earParamsFor(design, 'right')) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, !!lockHair, design.params, design.earRight],
+    [scene.model, hasLocks, design.params, design.earRight],
   )
   const locks = useMemo(
     () => {
