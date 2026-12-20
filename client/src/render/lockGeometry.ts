@@ -1,5 +1,5 @@
 import type { MeshArrays } from './headGeometry'
-import { FORK_AT, SPINE_STEPS, lockThickness, lockWidth, type LockShape } from '../model/hairLocks'
+import { FORK_AT, SPINE_STEPS, lockJitter, lockThickness, lockWidth, type LockShape } from '../model/hairLocks'
 
 type V = [number, number, number]
 
@@ -220,4 +220,18 @@ export function buildLockMesh(s: LockShape): MeshArrays {
 /** Every lock of the hair as a render mesh, in the order given (sewing order from `solveHairLocks`). */
 export function buildLockMeshes(shapes: readonly LockShape[]): LockMesh[] {
   return shapes.map((s) => ({ id: s.id, mirrored: s.mirrored, layer: s.layer, mesh: buildLockMesh(s) }))
+}
+
+/** Brightness of a lock's colour (times the hair colour): lower layers (sewn first, under the others) a little darker
+ * and each lock a touch different, so neighbouring locks read apart. At most 1. */
+export function lockShade(layer: number, topLayer: number, id: string): number {
+  const up = topLayer > 0 ? Math.min(1, Math.max(0, layer / topLayer)) : 1
+  return 0.82 + 0.13 * up + 0.05 * lockJitter(0, id, 9)
+}
+
+/** A '#rrggbb' colour times k (0..1), as '#rrggbb'. */
+export function shadeHex(hex: string, k: number): string {
+  const n = parseInt(hex.slice(1), 16)
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v * k))))
+  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('')
 }

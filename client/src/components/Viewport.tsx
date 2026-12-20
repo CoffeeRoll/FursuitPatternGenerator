@@ -26,7 +26,7 @@ import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
 import { earObstacles, hairBaseModel, solveHairLocks } from '../model/hairLocks'
-import { buildLockMeshes, lockShellPile } from '../render/lockGeometry'
+import { buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
@@ -608,6 +608,7 @@ export default function Viewport({
   // Hair built from locks: each lock a lofted tube with short shell fur (also its pick proxy), and the optional base patch.
   const lockHair = design.hair.kind === 'locks' && design.hair.enabled ? design.hair : null
   const lockFurPile = view.mode === 'fur' && (view.fluffy || view.realistic) ? design.fur.pile : 0
+  const topLockLayer = lockHair ? Math.max(0, ...lockHair.locks.map((k) => k.layer)) : 0
   const lockEars = useMemo(
     () => (lockHair ? earObstacles(scene.model, earParamsFor(design, 'left'), earParamsFor(design, 'right')) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -802,7 +803,7 @@ export default function Viewport({
               <Part
                 key={l.mirrored ? `${l.id}'` : l.id}
                 mesh={l.mesh}
-                color={lock?.color ?? hairColor}
+                color={shadeHex(lock?.color ?? hairColor, lockShade(lock?.layer ?? 0, topLockLayer, l.id))}
                 wireframe={view.wireframe}
                 furPile={(fur || realistic) && !ghost ? lockShellPile(lock?.pile ?? lockHair.pile) : undefined}
                 flow={HAIR_FLOW}

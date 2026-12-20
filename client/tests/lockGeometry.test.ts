@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { HeadModel } from '../src/model/headModel'
 import { earParamsFor } from '../src/model/design'
 import { LOCK_PRESETS, earObstacles, hairLocksPreset, scalpLayout, solveHairLocks, type LockShape } from '../src/model/hairLocks'
-import { LOCK_RING, buildLockMesh, buildLockMeshes, lockShellPile } from '../src/render/lockGeometry'
+import { LOCK_RING, buildLockMesh, buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../src/render/lockGeometry'
 import type { MeshArrays } from '../src/render/headGeometry'
 import { loadStyledPresets } from './presetLoader'
 
@@ -78,5 +78,13 @@ describe('lock tubes', () => {
     expect(lockShellPile(10)).toBe(4)
     expect(lockShellPile(100)).toBeCloseTo(8)
     expect(lockShellPile(150)).toBe(12)
+  })
+
+  it('shades lower layers darker and each lock a little apart, never brighter than the hair colour', () => {
+    expect(lockShade(0, 3, 'm1')).toBeLessThan(lockShade(3, 3, 'm1'))
+    for (const id of ['m1', 'm2', 's7', 'b12']) for (const layer of [0, 1, 2, 3]) expect(lockShade(layer, 3, id)).toBeLessThanOrEqual(1)
+    expect(lockShade(1, 3, 'm1')).not.toBe(lockShade(1, 3, 'm2'))
+    expect(shadeHex('#804020', 0.5)).toBe('#402010')
+    expect(shadeHex('#ffffff', 1)).toBe('#ffffff')
   })
 })
