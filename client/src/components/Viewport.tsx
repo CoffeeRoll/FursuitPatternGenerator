@@ -24,7 +24,9 @@ import { DEG, type Vec3, cross, normalize, sub } from '../geometry/vec'
 import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
 import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
-import { PILE_MAX } from '../model/design'
+import { PILE_MAX, earParamsFor } from '../model/design'
+import { earObstacles, hairBaseModel, solveHairLocks } from '../model/hairLocks'
+import { buildLockMeshes, lockShellPile } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
@@ -33,7 +35,7 @@ import type { PickTarget } from '../model/picking'
 import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
-import { buildCheekFluffMesh, buildHairMesh } from '../render/hairGeometry'
+import { buildCheekFluffMesh, buildHairMesh, buildPatchMesh } from '../render/hairGeometry'
 import { puffOf } from '../model/hair'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
@@ -603,6 +605,23 @@ export default function Viewport({
     [scene.model, hairKey],
   )
   const hairColor = design.hair.color ?? design.colors.base
+  // Hair built from locks: each lock a lofted tube with short shell fur (also its pick proxy), and the optional base patch.
+  const lockHair = design.hair.kind === 'locks' && design.hair.enabled ? design.hair : null
+  const lockEars = useMemo(
+    () => (lockHair ? earObstacles(scene.model, earParamsFor(design, 'left'), earParamsFor(design, 'right')) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, !!lockHair, design.params, design.earRight],
+  )
+  const locks = useMemo(
+    () => {
+      if (!lockHair || !lockEars) return null
+      const meshes = buildLockMeshes(solveHairLocks(scene.model, lockHair, { ears: lockEars, furPile: design.fur.pile }))
+      const base = hairBaseModel(scene.model, lockHair)
+      return { meshes, base: base ? buildPatchMesh(scene.model, base) : null }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, hairKey, lockEars, design.fur.pile],
+  )
   const cheekKey = JSON.stringify(design.cheekFluff)
   const cheekFluff = useMemo(
     () => (design.cheekFluff.enabled ? buildCheekFluffMesh(scene.model, design.cheekFluff) : null),
@@ -611,7 +630,10 @@ export default function Viewport({
   )
   const cheekColor = design.cheekFluff.color ?? design.colors.base
   const earMeshes = useMemo(() => [...scene.earsL, ...scene.earsR].map((e) => e.mesh), [scene.earsL, scene.earsR])
-  const sewnOn = useMemo(() => [...(hair ? [hair.mesh] : []), ...(cheekFluff ? [cheekFluff.left, cheekFluff.right] : [])], [hair, cheekFluff])
+  const sewnOn = useMemo(
+    () => [...(hair ? [hair.mesh] : []), ...(locks?.base ? [locks.base] : []), ...(cheekFluff ? [cheekFluff.left, cheekFluff.right] : [])],
+    [hair, locks, cheekFluff],
+  )
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -638,8 +660,12 @@ export default function Viewport({
       const up = design.hair.pile * (0.3 + 0.7 * design.hair.lift)
       for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i] + up)
     }
+    for (const l of locks?.meshes ?? []) {
+      const pos = l.mesh.positions
+      for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i] + 6)
+    }
     return top
-  }, [scene.earsL, scene.earsR, hair, design.hair.pile, design.hair.lift])
+  }, [scene.earsL, scene.earsR, hair, locks, design.hair.pile, design.hair.lift])
   const framing = useMemo<Framing>(() => {
     // The Seams tab frames the head as it always has (the fur neck was not drawn there before): the
     // top of the neck shows under the chin, the rest when zoomed out, and the head stays as large as
@@ -759,6 +785,41 @@ export default function Viewport({
             strands={realistic}
             flow={HAIR_FLOW}
             lift={design.hair.lift}
+            ghost={ghost || editingSeams}
+            ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
+            passThrough={through('hair')}
+            pick={{ kind: 'hair' }}
+          />
+        )}
+        {lockHair &&
+          locks &&
+          view.mode === 'fur' &&
+          locks.meshes.map((l) => {
+            const lock = lockHair.locks.find((k) => k.id === l.id)
+            return (
+              <Part
+                key={l.mirrored ? `${l.id}'` : l.id}
+                mesh={l.mesh}
+                color={lock?.color ?? hairColor}
+                wireframe={view.wireframe}
+                furPile={(fur || realistic) && !ghost ? lockShellPile(lock?.pile ?? lockHair.pile) : undefined}
+                flow={HAIR_FLOW}
+                lift={0}
+                ghost={ghost || editingSeams}
+                ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
+                passThrough={through('hair')}
+                pick={{ kind: 'hair' }}
+              />
+            )
+          })}
+        {lockHair && locks?.base && view.mode === 'fur' && (
+          <Part
+            mesh={locks.base}
+            color={hairColor}
+            wireframe={view.wireframe}
+            furPile={(fur || realistic) && !ghost ? lockHair.pile : undefined}
+            flow={HAIR_FLOW}
+            lift={0}
             ghost={ghost || editingSeams}
             ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
             passThrough={through('hair')}
