@@ -94,7 +94,7 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
   // with partings and points of its own rather than as a smooth ribbon; the edges stay where the lock's edges are
   float ck = min(floor((u + 1.0) * 0.5 * CLUMPS), CLUMPS - 1.0);
   float uc = -1.0 + (2.0 * ck + 1.0) / CLUMPS;
-  float uu = mix(u, uc, (0.3 + 0.35 * uMess) * smoothstep(0.2, 0.95, t) * (1.0 - 0.6 * abs(uc)));
+  float uu = mix(u, uc, (0.42 + 0.3 * uMess) * smoothstep(0.08, 0.8, t) * (1.0 - 0.5 * abs(uc)));
   float halfW = 0.5 * width;
   float centre = 0.0;
   if (fork && t > FORK_AT) {
@@ -129,8 +129,11 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
   // and fuzz: each strand wanders a little on its own, so a lock reads as fur rather than a sculpted ribbon
   float fz = (0.3 + 0.35 * uMess) * a;
   p += side * (fz * sin(TAU * (2.6 + rnd) * a + ph * 1.7)) + nrm * (0.6 * fz * sin(TAU * (2.1 + 0.7 * rnd) * a + ph * 2.9));
-  float stray = smoothstep(0.93, 1.0, fract(rnd * 13.7)) * (0.3 + uMess);
-  p += (nrm * 0.7 + side * (u < 0.0 ? -0.7 : 0.7)) * (stray * 5.0 * a * a);
+  float stray = smoothstep(0.86, 1.0, fract(rnd * 13.7)) * (0.5 + uMess);
+  p += (nrm * 0.7 + side * (u < 0.0 ? -0.7 : 0.7)) * (stray * 4.0 * a);
+  // a fuzzy outline: the strands at a lock's edges straggle out past it, as long fur does
+  float straggle = smoothstep(0.6, 1.0, abs(u)) * fract(rnd * 31.3);
+  p += side * ((u < 0.0 ? -1.0 : 1.0) * straggle * (0.6 + 1.6 * a)) + nrm * (straggle * 0.8 * a * sin(ph));
   return p;
 }
 
@@ -155,7 +158,7 @@ void main() {
   float sl = length(side);
   vec3 N = normalize(mat3(modelMatrix) * nrm);
   side = sl > 1e-4 ? side / sl : normalize(cross(N, V) + vec3(1e-4));
-  float w = uStrandWidth * (0.75 + 0.5 * iPlace.w) * mix(1.0, 0.15, pow(aT, 1.6));
+  float w = uStrandWidth * (0.6 + 0.8 * fract(iPlace.w * 7.31)) * mix(1.0, 0.15, pow(aT, 1.6));
   w = max(w, uMinPx * dist * uPixel);
   world.xyz += side * (aSide * 0.5 * w);
 
@@ -164,7 +167,7 @@ void main() {
   vNrm = N;
   // the edges of a lock darker, so neighbouring locks part even in the head's own colour; each clump a shade of its own
   float ck = min(floor((iPlace.x + 1.0) * 0.5 * CLUMPS), CLUMPS - 1.0);
-  float clumpShade = 0.92 + 0.14 * fract(sin(ck * 12.9898 + iLock.x * 78.233) * 43758.5453);
+  float clumpShade = 0.88 + 0.22 * fract(sin(ck * 12.9898 + iLock.x * 78.233) * 43758.5453);
   vCol = iColor * clumpShade * (1.0 - 0.28 * smoothstep(0.4, 0.94, edge));
   // deep at the root, where the lock is sewn in, a little darker (less than the head's coat)
   vT = mix(0.6, 1.0, aT);
@@ -178,11 +181,20 @@ export interface LockStrandUniforms extends StrandUniforms {
   uMess: { value: number }
 }
 
+/** The locks' sheen against the head coat's: a lock is long fur, not a glossy ribbon. */
+export const LOCK_SHEEN = 0.35
+
 /** The hair strands' material. It shares the head strands' uniform objects (lights, shadow, pixel size), so whatever
  * the progressive render sets for the head's strands holds for the hair's as well. */
 export function makeLockStrandMaterial(shared: StrandUniforms): { material: ShaderMaterial; uniforms: LockStrandUniforms } {
   const uniforms: LockStrandUniforms = {
     ...shared,
+    // fur fabric, not lacquer: far less sheen on the locks than on the head's coat (follows the head's setting)
+    uSheen: {
+      get value() {
+        return shared.uSheen.value * LOCK_SHEEN
+      },
+    },
     uFrames: { value: null },
     uStrandWidth: { value: 0.55 },
     uMess: { value: 0 },
