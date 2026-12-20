@@ -376,7 +376,7 @@ Features (in the tabs of the part they belong to):
   its edges, like a rounded clump, and lower layers and the undersides of locks are a little darker,
   so locks in the head's own colour still stand apart. In the Realistic view the locks get strands of their own: each lock is
   filled from its root with strands that follow it, gather into a few clumps toward the tip and meet in a pointed tip,
-  stay side by side in a blunt one or part into a fork's prongs. Lower rows and the edges of locks are darker, and the
+  stay side by side in a blunt one or part into a fork's prongs. A dark lock shows its strands as dark fur does (each strand catches a little grey light of its own, most at the tips, and a fine glint along it), and every lock is lit as a loose volume of fur rather than as a sculpted shape. Lower rows and the edges of locks are darker, and the
   head's fur lies down under each lock (as sewn locks press it) instead of standing up through it, so the locks read
   as separate locks even in the head's own colour. A hair edit only moves the hair's strands: the head's strands are
   never grown again for it. Click a lock for its card, titled with the lock's pattern label (*Hair lock B3*): its colour, pile, length (and the length it is drawn at after
