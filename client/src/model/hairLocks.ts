@@ -302,10 +302,13 @@ export function lockThickness(lock: Pick<HairLock, 'rootWidth' | 'tip' | 'taper'
   const thin = Math.min(w, Math.max(2.5, BUILD_THICKNESS[lock.build] * w))
   if (lock.build === 'stuffed' || pile <= 0) return thin
   const u = clamp(t, 0, 1)
-  // a two-sided lock is sewn shut along its root and turned: flat there, full only past a third of its length, so where
-  // a fringe bends over the hairline it lies low instead of bulging like a small ear
-  const ramp = lock.build === 'double' ? 0.35 + 0.65 * smooth01(u / 0.45) : 0.5 + 0.5 * smooth01(u / 0.15)
-  const loft = LOCK_LOFT * pile * (lock.build === 'double' ? 1.2 : 1) * (1 - 0.5 * u) * ramp
+  // a two-sided lock is sewn shut along its root and turned: flat there and full only past the middle of its length, and
+  // thin again at its end, so where a fringe bends over the hairline it lies low and its end shows as a tip; thick there
+  // and at the end, it read from the side as a rounded flap, like a small ear
+  const double = lock.build === 'double'
+  const ramp = double ? 0.3 + 0.7 * smooth01((u - 0.05) / 0.5) : 0.5 + 0.5 * smooth01(u / 0.15)
+  const end = 1 - 0.5 * u - (double ? 0.3 * smooth01((u - 0.5) / 0.5) : 0)
+  const loft = LOCK_LOFT * pile * (double ? 1.2 : 1) * end * ramp
   return Math.max(thin, Math.min(LOFT_MAX * w, loft))
 }
 
@@ -1124,13 +1127,14 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
                 : layer === 3
                   ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.1, -0.15), taper: 0.75 }
                   : {
-                      // tips tucked under toward the brow and split or pointed, so a clump's end shows as tips (a rounded
-                      // end flicked out read as a small ear from the side)
+                      // split or pointed tips that narrow to their ends and turn under toward the brow only a little, so
+                      // a clump's end shows as tips (a rounded end flicked out, or tucked under like a hook, read as a
+                      // small ear from the side)
                       build: 'double' as const,
                       direction: 180 - w * 0.45 + alt(i, 12, -12),
                       lift: 0,
-                      curl: alt(i, -0.08, -0.2),
-                      taper: 0.6,
+                      curl: alt(i, -0.04, -0.12),
+                      taper: 0.75,
                       tip: (i % 2 ? 'fork' : 'point') as LockTip,
                     }
           add(layer, s, w, size, { ...o, twist: alt(i + layer, 0.3, -0.3) })
