@@ -877,8 +877,18 @@ export function solveLock(
     // near the sewn root the edges come up out of the fur as the spine does
     const rise = Math.min(1, (i * seg) / lockRise(lockClearance(lock.build, thicks[i], headPile), L))
     const emin = Math.max(EDGE_CLEAR, rise * edgeMin)
-    const [h, n] = lowest(c, side, hw)
-    if (h < emin) c = add(c, scale(n, Math.min(emin - h, 0.35 * seg)))
+    // an edge is at most hw from the spine point, so a spine point that high over the head has both edges clear of it
+    // (spikes, lifted locks): one height instead of two edges' (this pass is most of a solve's time)
+    const high = over(c)[0] - 1.1 * hw >= emin + 2
+    // the section only needs checking again after it moved
+    let moved = false
+    if (!high) {
+      const [h, n] = lowest(c, side, hw)
+      if (h < emin) {
+        c = add(c, scale(n, Math.min(emin - h, 0.35 * seg)))
+        moved = true
+      }
+    }
     if (ears.length) {
       // the stretch of the side line through the spine point that is clear of the ears (in twentieths of the half width):
       // where an edge or the spine is in an ear, the section is squeezed into the longest clear stretch
@@ -897,10 +907,12 @@ export function solveLock(
         if (best) {
           c = add(c, scale(side, (hw * (best[0] + best[1])) / 40))
           hw *= Math.max(0.02, (best[1] - best[0]) / 40)
+          // squeezed within its old side line: a high section stays clear of the head
+          moved = !high
         }
       }
     }
-    if (lowest(c, side, hw)[0] < emin) {
+    if (moved && lowest(c, side, hw)[0] < emin) {
       let lo = 0.05
       let hi = 1
       for (let j = 0; j < 7; j++) {
