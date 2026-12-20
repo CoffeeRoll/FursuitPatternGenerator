@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, Line, OrbitControls } from '@react-three/drei'
 import {
@@ -25,9 +25,9 @@ import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial
 import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX, earParamsFor } from '../model/design'
-import { earObstacles, hairBaseModel, solveHairLocks, type LockShape } from '../model/hairLocks'
+import { earObstacles, hairBaseModel, type LockShape } from '../model/hairLocks'
 import type { HeadModel } from '../model/headModel'
-import { LOCK_COMB, buildLockMeshes, lockShade, lockShellPile, shadeHex } from '../render/lockGeometry'
+import { LOCK_COMB, buildLocksCached, lockShade, lockShellPile, newLockCache, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
@@ -666,16 +666,20 @@ export default function Viewport({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scene.model, hasLocks, design.params, design.earRight],
   )
+  // Shapes and tubes are kept per lock: a step of a slider or a one-lock edit re-solves only the locks it changes, and a
+  // colour or pile edit none (they only change how the locks are drawn).
+  const [lockCache] = useState(newLockCache)
+  const lockShapeKey = lockHair
+    ? JSON.stringify([lockHair.messiness, lockHair.seed, lockHair.length, lockHair.lift, lockHair.locks.map(({ color: _c, pile: _p, ...k }) => k)])
+    : ''
   const locks = useMemo(
     () => {
       if (!lockHair || !lockEars) return null
       // locks lie on the head fur where it is drawn (Fluffy, Realistic), on the bare surface in Fur colours
-      const shapes = solveHairLocks(scene.model, lockHair, { ears: lockEars, furPile: lockFurPile })
-      const meshes = buildLockMeshes(shapes)
-      return { shapes, meshes }
+      return buildLocksCached(lockCache, scene.model, lockHair, { ears: lockEars, furPile: lockFurPile })
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, hairKey, lockEars, lockFurPile],
+    [scene.model, lockShapeKey, lockEars, lockFurPile],
   )
   // the base patch follows the roots only (as sewn), so the messiness, length and lift sliders do not rebuild it
   const lockBaseKey = lockHair?.base.enabled
@@ -701,6 +705,10 @@ export default function Viewport({
     () => [...(hair ? [hair.mesh] : []), ...(lockBase ? [lockBase] : []), ...(cheekFluff ? [cheekFluff.left, cheekFluff.right] : [])],
     [hair, lockBase, cheekFluff],
   )
+  // the hair's colour, pile and lift reach the strands only for a puff: lock edits do not regrow the head's strands
+  const puffColor = hair ? hairColor : ''
+  const puffPile = hair ? design.hair.pile : 0
+  const puffLift = hair ? design.hair.lift : 0
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -709,12 +717,12 @@ export default function Viewport({
       ...[...scene.earsL, ...scene.earsR].map((e) => ({ mesh: e.mesh, flow: EAR_FLOW, color: e.color, pile: e.pile * earScale, lift: e.lift })),
       ...(skirt ? [{ mesh: skirt.mesh, flow: SKIRT_FLOW, color: skirtColor, pile: design.fur.pile }] : []),
       ...(skirt?.throat ? [{ mesh: skirt.throat, flow: SKIRT_FLOW, color: throatColor, pile: design.fur.pile }] : []),
-      ...(hair ? [{ mesh: hair.mesh, flow: HAIR_FLOW, color: hairColor, pile: design.hair.pile, lift: design.hair.lift }] : []),
+      ...(hair ? [{ mesh: hair.mesh, flow: HAIR_FLOW, color: puffColor, pile: puffPile, lift: puffLift }] : []),
       ...(cheekFluff
         ? [cheekFluff.left, cheekFluff.right].map((mesh) => ({ mesh, flow: CHEEK_FLOW, color: cheekColor, pile: design.cheekFluff.pile, lift: design.cheekFluff.lift }))
         : []),
     ]
-  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile, hair, hairColor, design.hair.pile, design.hair.lift, cheekFluff, cheekColor, design.cheekFluff.pile, design.cheekFluff.lift])
+  }, [realistic, posed, headRest, scene.earsL, scene.earsR, earScale, skirt, skirtColor, throatColor, design.fur.pile, hair, puffColor, puffPile, puffLift, cheekFluff, cheekColor, design.cheekFluff.pile, design.cheekFluff.lift])
   // Frame the skirt and tall ears too: shift the view and stand back (rounded so small edits do not move the camera).
   const earTop = useMemo(() => {
     let top = -Infinity

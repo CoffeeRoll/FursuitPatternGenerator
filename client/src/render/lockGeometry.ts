@@ -1,5 +1,16 @@
 import type { MeshArrays } from './headGeometry'
-import { FORK_AT, SPINE_STEPS, lockJitter, lockThickness, lockWidth, type LockShape } from '../model/hairLocks'
+import type { HeadModel } from '../model/headModel'
+import {
+  FORK_AT,
+  SPINE_STEPS,
+  lockJitter,
+  lockThickness,
+  lockWidth,
+  solveLock,
+  type HairLocks,
+  type LockShape,
+  type SolveOptions,
+} from '../model/hairLocks'
 
 type V = [number, number, number]
 
@@ -238,6 +249,48 @@ export function buildLockMesh(s: LockShape): MeshArrays {
 /** Every lock of the hair as a render mesh, in the order given (sewing order from `solveHairLocks`). */
 export function buildLockMeshes(shapes: readonly LockShape[]): LockMesh[] {
   return shapes.map((s) => ({ id: s.id, mirrored: s.mirrored, layer: s.layer, mesh: buildLockMesh(s) }))
+}
+
+/** Solved shapes and tubes kept per lock between edits (`buildLocksCached`). */
+export interface LockCache {
+  /** What the entries were solved against: the head, the ears and the fur pile under the locks. */
+  model: HeadModel | null
+  ears: SolveOptions['ears']
+  furPile: number
+  entries: Map<string, { key: string; shapes: LockShape[]; meshes: LockMesh[] }>
+}
+
+export const newLockCache = (): LockCache => ({ model: null, ears: undefined, furPile: 0, entries: new Map() })
+
+/** Every lock's shape and tube in sewing order, as `solveHairLocks` + `buildLockMeshes` give them, re-solving only the
+ * locks whose shape can have changed since the last call: a colour or pile edit re-solves none, a one-lock edit that
+ * lock alone (its tube object stays the same otherwise, so the view keeps its buffers). A new head, new ears or a new
+ * fur pile start afresh. */
+export function buildLocksCached(cache: LockCache, model: HeadModel, hair: HairLocks, opts: SolveOptions = {}): { shapes: LockShape[]; meshes: LockMesh[] } {
+  const furPile = opts.furPile ?? 0
+  if (cache.model !== model || cache.ears !== opts.ears || cache.furPile !== furPile) {
+    Object.assign(cache, { model, ears: opts.ears, furPile, entries: new Map() })
+  }
+  const pose = [hair.messiness, hair.seed, hair.length, hair.lift]
+  const entries: LockCache['entries'] = new Map()
+  const shapes: LockShape[] = []
+  const meshes: LockMesh[] = []
+  const order = hair.locks.map((l, i) => [l, i] as const).sort((x, y) => x[0].layer - y[0].layer || x[1] - y[1])
+  for (const [lock] of order) {
+    // colour and pile only change how a lock is drawn, not its shape
+    const { color: _c, pile: _p, ...shapeOf } = lock
+    const key = JSON.stringify([shapeOf, pose])
+    let e = cache.entries.get(lock.id)
+    if (!e || e.key !== key) {
+      const ss = (lock.mirror ? [false, true] : [false]).map((m) => solveLock(model, hair, lock, m, opts))
+      e = { key, shapes: ss, meshes: buildLockMeshes(ss) }
+    }
+    entries.set(lock.id, e)
+    shapes.push(...e.shapes)
+    meshes.push(...e.meshes)
+  }
+  cache.entries = entries
+  return { shapes, meshes }
 }
 
 /** Brightness of a lock's colour (times the hair colour): lower layers (sewn first, under the others) a little darker
