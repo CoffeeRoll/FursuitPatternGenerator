@@ -17,7 +17,7 @@ describe('part colour under fur', () => {
   })
 
   it('draws only the hair lock cores lighter', () => {
-    expect(partColor('#ff8040', { strands: true, strandShade: LOCK_CORE })).toBe('rgb(140,70,35)')
+    expect(partColor('#ff8040', { strands: true, strandShade: LOCK_CORE })).toBe('rgb(179,90,45)')
     // the viewport passes a strand shade to one Part only: the lock tubes (pick kind hairLock)
     const src = readFileSync(resolve(__dirname, '../src/components/Viewport.tsx'), 'utf8')
     const uses = src.split('strandShade={')

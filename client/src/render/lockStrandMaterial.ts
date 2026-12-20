@@ -119,7 +119,8 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
   nrm = length(nrm) > 1e-5 ? normalize(nrm) : up;
   // a shallow pile over the surface: the outer strands lie further out (and are lighter)
   float depth = top ? (v - 0.25) / 0.75 : v / 0.25;
-  float pile = 0.2 + depth * min(2.8, 0.4 * thick + 0.6);
+  // (each strand at a depth of its own, so the top of a lock is a loose pile rather than a smooth shell)
+  float pile = (0.2 + depth * min(2.8, 0.4 * thick + 0.6)) * (0.55 + 0.9 * fract(iPlace.w * 17.1));
   vec3 p = c + side * (centre + uu * halfW) + up * hgt + nrm * pile;
   // a slight wave, and with messiness a few strays toward the tip
   float rnd = iPlace.w;
@@ -127,13 +128,13 @@ vec3 strandPoint(float a, out vec3 nrm, out float edge) {
   float amp = (0.25 + 0.9 * uMess) * (0.5 + rnd);
   p += side * (amp * a * sin(TAU * (0.8 + rnd) * a + ph));
   // and fuzz: each strand wanders a little on its own, so a lock reads as fur rather than a sculpted ribbon
-  float fz = (0.3 + 0.35 * uMess) * a;
+  float fz = (0.6 + 0.5 * uMess) * a;
   p += side * (fz * sin(TAU * (2.6 + rnd) * a + ph * 1.7)) + nrm * (0.6 * fz * sin(TAU * (2.1 + 0.7 * rnd) * a + ph * 2.9));
   float stray = smoothstep(0.86, 1.0, fract(rnd * 13.7)) * (0.5 + uMess);
   p += (nrm * 0.7 + side * (u < 0.0 ? -0.7 : 0.7)) * (stray * 4.0 * a);
   // a fuzzy outline: the strands at a lock's edges straggle out past it, as long fur does
-  float straggle = smoothstep(0.6, 1.0, abs(u)) * fract(rnd * 31.3);
-  p += side * ((u < 0.0 ? -1.0 : 1.0) * straggle * (0.6 + 1.6 * a)) + nrm * (straggle * 0.8 * a * sin(ph));
+  float straggle = smoothstep(0.5, 1.0, abs(u)) * fract(rnd * 31.3);
+  p += side * ((u < 0.0 ? -1.0 : 1.0) * straggle * (1.0 + 4.0 * a)) + nrm * (straggle * 1.5 * a * sin(ph));
   return p;
 }
 
@@ -163,12 +164,18 @@ void main() {
   world.xyz += side * (aSide * 0.5 * w);
 
   vPos = world.xyz;
-  vTan = T;
-  vNrm = N;
+  // each strand shaded a little off its neighbours' line and facing, so the highlight and the shading break up into
+  // fur rather than running in long smooth streaks over a sculpted shape
+  vec3 bn = cross(T, N);
+  bn = length(bn) > 1e-5 ? normalize(bn) : side;
+  float r1 = fract(iPlace.w * 91.7) - 0.5;
+  float r2 = fract(iPlace.w * 53.3) - 0.5;
+  vTan = normalize(T + bn * (0.5 * r1) + N * (0.4 * r2));
+  vNrm = normalize(N + bn * (0.7 * r2) + T * (0.3 * r1));
   // the edges of a lock darker, so neighbouring locks part even in the head's own colour; each clump a shade of its own
   float ck = min(floor((iPlace.x + 1.0) * 0.5 * CLUMPS), CLUMPS - 1.0);
   float clumpShade = 0.88 + 0.22 * fract(sin(ck * 12.9898 + iLock.x * 78.233) * 43758.5453);
-  vCol = iColor * clumpShade * (1.0 - 0.28 * smoothstep(0.4, 0.94, edge));
+  vCol = iColor * clumpShade * (1.0 - 0.14 * smoothstep(0.4, 0.94, edge));
   // deep at the root, where the lock is sewn in, a little darker (less than the head's coat)
   vT = mix(0.6, 1.0, aT);
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -182,7 +189,7 @@ export interface LockStrandUniforms extends StrandUniforms {
 }
 
 /** The locks' sheen against the head coat's: a lock is long fur, not a glossy ribbon. */
-export const LOCK_SHEEN = 0.35
+export const LOCK_SHEEN = 0.2
 
 /** The hair strands' material. It shares the head strands' uniform objects (lights, shadow, pixel size), so whatever
  * the progressive render sets for the head's strands holds for the hair's as well. */

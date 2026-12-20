@@ -346,7 +346,9 @@ Features (in the tabs of the part they belong to):
   clumps. Where the ears leave too little room between them for a spike (a rabbit's), *Spiky* and
   *Mohawk* use a slimmer spike there or leave it out. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets
   how far each lock strays from its direction, length, lift and curl, a little at first and more
-  towards the top, so 0.2 is neat and 0.8 clearly messy; it only ever shortens a lock, by whole
+  towards the top, so 0.2 is neat and 0.8 clearly messy. Locks that fall forward over the brow (a fringe) stray
+  most, as the front view shows them: uneven lengths, tips that cross, part or flick, though never round toward an
+  ear (a temple lock flicks less). It only ever shortens a lock (at most four steps, or half its length), by whole
   10 mm steps you trim off its tip after sewing, so a loose lock's pieces keep their sizes (a stuffed spike
   holds its shape: it curls and shortens half as much, and is cut at the length drawn); **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways: type a number in to get that

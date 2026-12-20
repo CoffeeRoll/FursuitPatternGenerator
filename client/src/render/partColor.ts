@@ -5,7 +5,7 @@ export const UNDER_STRANDS = 0.4
 /** Under shell fur (Fluffy). */
 export const UNDER_SHELLS = 0.55
 /** A hair lock's core under its own Realistic strands: lighter, so the lock's colour carries. Hair locks only. */
-export const LOCK_CORE = 0.55
+export const LOCK_CORE = 0.7
 
 /** `hex` (#rrggbb) with each channel times `k`, as a CSS rgb() colour. */
 export function shadeRgb(hex: string, k: number): string {

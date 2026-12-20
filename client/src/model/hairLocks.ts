@@ -243,19 +243,46 @@ export function messAmount(messiness: number): number {
   return 0.12 * messiness + 1.4 * messiness * messiness
 }
 
+/** How far a lock set in `direction` (degrees) points from straight forward (0 forward over the brow, 180 back). */
+export function offForward(direction: number): number {
+  return Math.abs((((direction % 360) + 360) % 360) - 180)
+}
+
 export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' | 'lift'>, lock: HairLock): LockPose {
   const m = messAmount(hair.messiness)
   const j = (ch: number) => lockJitter(hair.seed, lock.id, ch)
+  // a lock that falls forward over the brow (a fringe and its temple locks) is what the front view shows, so messiness
+  // moves it more: its lengths more uneven, its tips turned further (crossing, parting) and flicking more; but it never
+  // swings round toward an ear (more than 40 degrees, or its own set turn, from straight forward)
+  const off = offForward(lock.direction)
+  const fwd = clamp((60 - off) / 30, 0, 1)
+  // (the middle of a fringe flicks more; its temple locks, beside the ears, less: flicked, they stood out like wings)
+  const mid = clamp((25 - off) / 10, 0, 1)
+  const temple = fwd * (1 - mid)
+  const stuffed = lock.build === 'stuffed'
   // messiness only ever shortens a lock, by whole steps that are trimmed off its tip after sewing, so the cut list keeps
-  // the set sizes: none at 0.2, up to three steps at 0.8 (uneven lengths); a stuffed spike, cut to its shape, half as many
-  const steps = Math.floor(((j(4) + 1) / 2) * m * (lock.build === 'stuffed' ? 1.6 : 3.2))
+  // the set sizes: none at 0.2, up to three steps at 0.8 (four on a fringe; uneven lengths), never more than four or half
+  // the lock; a stuffed spike, cut to its shape, half as many
+  const set = lock.length * hair.length
+  const steps = Math.min(
+    Math.floor(((j(4) + 1) / 2) * m * (stuffed ? 1.6 : 3.2 + 1.8 * fwd)),
+    4,
+    Math.max(0, Math.floor((0.5 * set) / LENGTH_STEP)),
+  )
+  let direction = lock.direction + (45 + 20 * fwd) * m * j(0)
+  if (fwd > 0) {
+    const limit = Math.max(40, off) + (1 - fwd) * 90
+    const turned = offForward(direction)
+    // (turned back toward straight forward, which way round that is)
+    if (turned > limit) direction += (offForward(direction + 1) > turned ? -1 : 1) * (turned - limit)
+  }
   return {
-    direction: lock.direction + 45 * m * j(0),
-    lift: clamp(lock.lift + hair.lift + 0.4 * m * j(1), 0, 1),
+    direction,
+    lift: clamp(lock.lift + hair.lift + (0.4 + 0.15 * mid - 0.2 * temple) * m * j(1), 0, 1),
     // (a stuffed spike holds its shape: messiness curls it half as much as a lock of loose fur)
-    curl: clamp(lock.curl + (lock.build === 'stuffed' ? 0.4 : 0.8) * m * j(2), -1, 1),
+    curl: clamp(lock.curl + (stuffed ? 0.4 : 0.8 + 0.25 * mid - 0.4 * temple) * m * j(2), -1, 1),
     twist: clamp(lock.twist + 0.9 * m * j(3), -1, 1),
-    length: Math.max(LOCK_LIMITS.length.min, lock.length * hair.length - steps * LENGTH_STEP),
+    length: Math.max(LOCK_LIMITS.length.min, set - steps * LENGTH_STEP),
   }
 }
 

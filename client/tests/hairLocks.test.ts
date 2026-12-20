@@ -18,6 +18,7 @@ import {
   hairLocksPreset,
   insideEar,
   lockPose,
+  offForward,
   lockRoot,
   lockWidth,
   sanitizeHairLocks,
@@ -209,6 +210,24 @@ describe('hair locks: messiness', () => {
         expect(Number.isInteger(short) && short >= 0 && short <= (l.build === 'stuffed' ? 2 : 4)).toBe(true)
       }
     }
+  })
+
+  it('messiness shows most on a fringe: at 0.8 its lengths are uneven and its tips turn, never round toward an ear', () => {
+    for (const preset of ['messy', 'bangs'] as const)
+      for (const seed of [1, 11]) {
+        const base = hairLocksPreset(preset, seed)
+        const fringe = base.locks.filter((l) => offForward(l.direction) <= 30)
+        expect(fringe.length).toBeGreaterThanOrEqual(3)
+        const poses = (m: number) => fringe.map((l) => [l, lockPose({ ...base, messiness: m }, l)] as const)
+        const short = (m: number) => poses(m).map(([l, p]) => Math.round((l.length * base.length - p.length) / LENGTH_STEP))
+        expect(short(0.2).every((k) => k === 0)).toBe(true)
+        const messy = short(0.8)
+        expect(Math.max(...messy) - Math.min(...messy)).toBeGreaterThanOrEqual(2)
+        const turn = poses(0.8).map(([l, p]) => Math.abs(p.direction - l.direction))
+        expect(Math.max(...turn)).toBeGreaterThan(15)
+        for (const m of [0.2, 0.8, 1])
+          for (const [l, p] of poses(m)) expect(offForward(p.direction)).toBeLessThanOrEqual(Math.max(40, offForward(l.direction)) + 1e-6)
+      }
   })
 
   it('a little messiness keeps the hair neat and a lot makes it clearly messier (uneven lengths, turned tips)', () => {
