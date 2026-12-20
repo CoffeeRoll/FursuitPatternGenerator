@@ -135,7 +135,7 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
             min={info.lock.min}
             max={info.lock.max}
             step={info.lock.step}
-            display={`${info.lock.length} mm`}
+            display={info.lock.shown !== info.lock.length ? `${info.lock.length} mm (${info.lock.shown} mm as shown)` : `${info.lock.length} mm`}
             onStart={checkpoint}
             onChange={(v) => change({ length: v })}
           />

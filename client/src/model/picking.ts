@@ -1,7 +1,7 @@
 import { newSeamId, PILE_MAX, PILE_MIN, type Design, type FurFill } from './design'
 import { regionPile } from './fur'
 import { HAIR_LIMITS } from './hair'
-import { LOCK_LIMITS, type HairLock, type HairLocks, type LockBuild } from './hairLocks'
+import { LOCK_LIMITS, lockPose, type HairLock, type HairLocks, type LockBuild } from './hairLocks'
 import { CHEEK_FLUFF_LIMITS } from './cheekFluff'
 import { EAR_FLUFF_LIMITS } from './earWrap'
 import { pointInPoly, type HeadRegions, type Region } from './regions'
@@ -67,7 +67,8 @@ export interface PickInfo {
   /** For an eye: whether each eye has its own iris colour. */
   perEye?: boolean
   /** For a hair lock: its length (mm) and build. */
-  lock?: { id: string; length: number; min: number; max: number; step: number; build: LockBuild }
+  /** `length` as set; `shown` as drawn, after the hair's *Length* and its messiness. */
+  lock?: { id: string; length: number; shown: number; min: number; max: number; step: number; build: LockBuild }
 }
 
 export interface PickChange {
@@ -301,7 +302,7 @@ export function describePick(design: Design, regions: HeadRegions | null, target
         scope: null,
         mirror: null,
         reset: lock.color !== null ? 'Use the hair colour' : null,
-        lock: { id: lock.id, length: lock.length, ...LOCK_LIMITS.length, build: lock.build },
+        lock: { id: lock.id, length: lock.length, shown: Math.round(lockPose(hair, lock).length), ...LOCK_LIMITS.length, build: lock.build },
       }
     }
     case 'cheekFluff': {

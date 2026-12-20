@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { defaultDesign, sanitizeDesign, type Design } from '../src/model/design'
 import { sanitizePuff } from '../src/model/hair'
-import { hairLocksPreset, LOCK_LIMITS } from '../src/model/hairLocks'
+import { HAIR_LOCKS_LIMITS, hairLocksPreset, LOCK_LIMITS, type HairLocks } from '../src/model/hairLocks'
+import { buildGuide } from '../src/guide/assembly'
+import { buildPattern } from '../src/pattern/buildPattern'
 import { applyPick, describePick } from '../src/model/picking'
 import { LOCKS_NOT_YET, partPieces } from '../src/pattern/partPieces'
 import { SEAM_PASS_THROUGH, SEWN_PARTS } from '../src/state/seamActions'
@@ -9,6 +11,16 @@ import { useStore } from '../src/state/store'
 
 const withLocks = (): Design => ({ ...defaultDesign(), hair: hairLocksPreset('messy', 3) })
 const locksOf = (d: Design) => (d.hair.kind === 'locks' ? d.hair.locks : [])
+
+describe('the guide with hair locks', () => {
+  it('says in its materials that the locks are not in the pattern or the guide yet', () => {
+    const d = { ...withLocks(), hair: { ...(withLocks().hair as HairLocks), enabled: true } }
+    const guide = buildGuide(d, buildPattern(d), 'Test')
+    expect(guide.materials.find((m) => m.what === 'Hair locks')?.amount).toBe('not in the pattern yet')
+    const plain = defaultDesign()
+    expect(buildGuide(plain, buildPattern(plain), 'Test').materials.some((m) => m.what === 'Hair locks')).toBe(false)
+  }, 60_000)
+})
 
 describe('picking a hair lock', () => {
   it('describes the lock: its colour and pile follow the hair until it has its own', () => {
@@ -20,6 +32,9 @@ describe('picking a hair lock', () => {
     expect(info.pile).toMatchObject({ value: d.hair.pile, inherited: true, defaultLabel: 'Hair pile' })
     expect(info.lock).toMatchObject({ id: lock.id, length: lock.length, build: lock.build })
     expect(info.reset).toBeNull()
+    // the card also says how long the lock is drawn, after the hair's Length and its messiness
+    const long: Design = { ...d, hair: { ...(d.hair as HairLocks), length: HAIR_LOCKS_LIMITS.length.max, messiness: 0 } }
+    expect(describePick(long, null, { kind: 'hairLock', id: lock.id })!.lock!.shown).toBeGreaterThan(lock.length)
     expect(describePick(d, null, { kind: 'hairLock', id: 'nope' })).toBeNull()
   })
 

@@ -1,4 +1,5 @@
 import type { Design } from '../model/design'
+import { locksOf } from '../model/hair'
 import type { PatternPiece, PatternResult, PieceShape, SeamInfo } from '../pattern/buildPattern'
 import { foamThicknessText } from '../pattern/buildPattern'
 
@@ -571,6 +572,8 @@ export function buildGuide(
   const templateMaterials = new Map<string, PatternPiece[]>()
   for (const p of pieces.filter((x) => x.group === 'template')) templateMaterials.set(p.material, [...(templateMaterials.get(p.material) ?? []), p])
   for (const [m, ps] of templateMaterials) materials.push({ what: m, amount: sheetAmount(ps, units), note: listNames(ps.map((p) => p.name)) })
+  // stage 1 of the hair locks: they are drawn in the 3D view but not cut or sewn by this guide yet
+  if (locksOf(design.hair)) materials.push({ what: 'Hair locks', amount: 'not in the pattern yet', note: 'Not in this guide yet: make and sew them on by hand for now' })
 
   const tools = [
     ...(foam.length ? ['Contact cement and a brush', 'A sharp craft knife and spare blades'] : []),

@@ -309,17 +309,17 @@ Features (in the tabs of the part they belong to):
   sizes so the cut list stays short and no lock narrower than 15 mm at its root. *Messiness* sets
   how far each lock strays from its direction, length, lift and curl; **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways), and a lock you change leaves
-  the others where they were. *All locks* scales their *Length* and *Lift* and sets their *Pile*;
+  the others where they were. *All locks* scales their *Length*, raises or lowers their *Lift* and sets their *Pile*;
   the hair takes the head's colour or its own. The head fur shows between the locks unless the
   *Base patch* is on: a flat patch of short hair fur sewn under the roots, close round them. A lock is built one of three
   ways: *Flat* (one layer of long fur sewn by its root), *Two-sided* (a mirrored pair sewn fur-in
   and turned, so it looks right from below, as for bangs) or a *Stuffed spike*. In the 3D view each
   lock is a tapered ribbon (flat), a thicker ribbon (two-sided) or a round spike (stuffed) of short
   combed fur that follows its direction, lift, curl and twist, sags under its own weight and stays
-  clear of the head, its fur and the ears; lower layers and the undersides of locks are a little
+  clear of the head and its fur and, roughly, of the ears (a wide lock's edge can still touch an ear); lower layers and the undersides of locks are a little
   darker so the locks stand apart. The Realistic view draws the same locks (no separate hair
-  strands yet). Click a lock for its card: its colour, pile, length and build, with a button to the
-  Hair tab. The locks are not in the pattern or the assembly guide yet.
+  strands yet). Click a lock for its card: its colour, pile, length (and the length it is drawn at after
+  *All locks* and the messiness) and build, with a button to the Hair tab. The locks are not in the pattern or the assembly guide yet.
   A **Puff** is a patch of long fur sewn on top of the head fur. Pick a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
   the forehead, a *Mohawk* crest to the back of the head, a swept-back *Pompadour*, or a *Swept*
   fringe that falls to the left or right. A style sets its outline, which way the fur is combed and
