@@ -1,5 +1,6 @@
-import type { SeamLayout } from '../model/furSeams'
+import type { EvalSeam, SeamLayout } from '../model/furSeams'
 import type { PieceCheck } from '../pattern/buildPattern'
+import type { PickTarget } from '../model/picking'
 import { useStore } from './store'
 
 /** Remove a drawn seam (seams ending on it keep their place) or hide a built-in one. */
@@ -21,10 +22,82 @@ export function removeSeamById(id: string, layout: SeamLayout) {
   st.removeSeam(id, detach)
 }
 
+/** How the Seams tab draws its lines (3D view and legend). */
+export const SEAM_COLORS = {
+  builtin: '#2f6fd6',
+  custom: '#e8590c',
+  fixed: '#555555',
+  hidden: '#9aa3b2',
+  dangling: '#e03131',
+  selected: '#f5b400',
+  draft: '#e8590c',
+  /** Colour seams (marking edges) and the pattern's own cuts: a dark line with a light edge. */
+  colour: '#2b2622',
+  colourEdge: '#f6f1e7',
+}
+
+/** The stretch tint shows in the Seams tab only: always in Check, in Fur seams when "Show stretch" is on. */
+export function stretchTintShown(st: { category: string; subTab: { seams?: string }; seamEditor: { showCheck: boolean } }): boolean {
+  return st.category === 'seams' && (st.subTab.seams === 'check' || st.seamEditor.showCheck)
+}
+
 /** Overlay colours for the seam check, by status. */
 export const CHECK_TINT: Partial<Record<PieceCheck['status'], string>> = {
   snug: 'rgba(255, 196, 0, 0.42)',
   stretch: 'rgba(226, 38, 38, 0.6)',
   narrow: 'rgba(140, 70, 220, 0.5)',
   failed: 'rgba(226, 38, 38, 0.6)',
+}
+
+/** The parts sewn on as their own pieces: Paint colours them and a click in the Seams tab shows their card. */
+export const SEWN_PARTS: ReadonlySet<PickTarget['kind']> = new Set(['ear', 'skirt', 'throat', 'hair', 'cheekFluff'])
+
+/**
+ * The parts in front of the head that Move seam and Draw seam reach through, to the head underneath:
+ * the hair puff and cheek fluff (half see-through on the head) and the fur neck (sewn to its opening).
+ * Paint and a click for a part's card still hit them.
+ */
+export const SEAM_PASS_THROUGH: ReadonlySet<PickTarget['kind']> = new Set(['hair', 'cheekFluff', 'skirt', 'throat'])
+
+/** Whether a 3D object stops Move seam's and Draw seam's ray before it reaches the head. */
+export function blocksSeamTools(userData: Record<string, unknown>): boolean {
+  return !!userData.skin && !userData.passThrough
+}
+
+/** A selected edge of the fur round the nose is `nose#<index>`. */
+export const NOSE_EDGE_PREFIX = 'nose#'
+
+/** A row of the Seams tab's line key: one kind of line drawn on the head. */
+export type SeamKeyRow = 'seam' | 'drawn' | 'fixed' | 'colour' | 'cut' | 'hidden' | 'open'
+
+/**
+ * The rows of the Seams tab's line key, in order: the kinds of line on the head now. Blue seams and
+ * colour edges are always listed; drawn (orange), fixed (grey: the lip line, centre seams), the
+ * pattern's own splits (dashed), hidden seams (dashed, pale) and seams with a loose end (red) only
+ * when there are some.
+ */
+export function seamKeyRows(on: { seams: Pick<EvalSeam, 'kind' | 'hidden'>[]; dangling: number; centre: boolean; cuts: boolean }): SeamKeyRow[] {
+  const has = (kind: EvalSeam['kind'], hidden: boolean) => on.seams.some((s) => s.kind === kind && s.hidden === hidden)
+  const rows: SeamKeyRow[] = ['seam']
+  if (has('custom', false)) rows.push('drawn')
+  if (has('fixed', false) || on.centre) rows.push('fixed')
+  rows.push('colour')
+  if (on.cuts) rows.push('cut')
+  if (has('builtin', true) || has('custom', true)) rows.push('hidden')
+  if (on.dangling > 0) rows.push('open')
+  return rows
+}
+
+/** A selected part in the Seams tab is `part:<its pick target as JSON>`. */
+export const PART_PREFIX = 'part:'
+
+/** The part a Seams tab selection names, if it names one. */
+export function selectedPart(selected: string | null): PickTarget | null {
+  if (!selected?.startsWith(PART_PREFIX)) return null
+  try {
+    const t = JSON.parse(selected.slice(PART_PREFIX.length)) as PickTarget
+    return SEWN_PARTS.has(t.kind) ? t : null
+  } catch {
+    return null
+  }
 }

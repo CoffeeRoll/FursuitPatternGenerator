@@ -15,6 +15,8 @@ import {
 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { MeshArrays } from '../render/headGeometry'
+import { meshOutline } from '../render/meshOutline'
+import { SEAM_COLORS, SEAM_PASS_THROUGH } from '../state/seamActions'
 import { useStore, type CameraView } from '../state/store'
 import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
 import { poseMesh } from '../render/splitHead'
@@ -224,6 +226,7 @@ function Part({
   lift,
   pick,
   eyeArt,
+  passThrough = false,
 }: {
   mesh: MeshArrays
   color?: string
@@ -246,13 +249,15 @@ function Part({
   pick?: PickTarget
   /** Eye artwork (texture half-extent and iris radius, mm): a click finds the iris or pupil. */
   eyeArt?: { R: number; iris: number }
+  /** Move seam and Draw seam reach the head through this part (the hair and cheek fluff in the Seams tab). */
+  passThrough?: boolean
 }) {
   const geom = useGeometry(mesh)
   const furry = !!furPile && !wireframe
   return (
     <>
       {furry && <FurShells mesh={mesh} color={color} flow={flow} length={furPile} pile={furPile} lift={lift} />}
-      <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt }}>
+      <mesh geometry={geom} castShadow userData={{ skin: true, pick, eyeArt, passThrough }}>
         <meshStandardMaterial
           key={ghost ? 'ghost' : 'solid'}
           color={strands ? shade(color ?? '#888888', 0.4) : furry ? shade(color ?? '#888888', 0.55) : map ? '#ffffff' : color}
@@ -269,6 +274,33 @@ function Part({
   )
 }
 
+/** Opacity of the hair puff and cheek fluff in the Seams tab: faint, so the head's seams show through. */
+const SEAMS_FAINT = 0.5
+
+/** The open edges of parts that are their own pieces of fur, drawn like the colour seams: dark with a light edge. */
+function PartOutlines({ meshes }: { meshes: MeshArrays[] }) {
+  const lines = useMemo(
+    () =>
+      meshes.flatMap((m) => {
+        const pts = meshOutline(m, 0.7)
+        return meshOutline(m, 0.4)
+          .map((edge, i) => ({ edge, pts: pts[i] }))
+          .filter((l) => l.pts.length > 1)
+      }),
+    [meshes],
+  )
+  return (
+    <group>
+      {lines.map((l, i) => (
+        <group key={i}>
+          <Line points={l.edge} color={SEAM_COLORS.colourEdge} lineWidth={4.6} renderOrder={1} depthWrite={false} />
+          <Line points={l.pts} color={SEAM_COLORS.colour} lineWidth={2} renderOrder={2} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
 function shade(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16)
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k))
@@ -276,7 +308,8 @@ function shade(hex: string, k: number): string {
 }
 
 /** Seam lines between the neck skirt pieces, just off the surface. */
-function SkirtSeams({ surface, skirt }: { surface: SkirtSurface; skirt: NeckSkirt }) {
+/** The fur neck's seams; `sewn`: drawn like the colour seams (the Seams tab), else as fine dashes. */
+function SkirtSeams({ surface, skirt, sewn = false }: { surface: SkirtSurface; skirt: NeckSkirt; sewn?: boolean }) {
   const lines = useMemo(() => {
     const off = (u: number, v: number): Vec3 => {
       const p = surface.eval(u, v)
@@ -327,7 +360,14 @@ function SkirtSeams({ surface, skirt }: { surface: SkirtSurface; skirt: NeckSkir
   return (
     <>
       {lines.map((pts, i) => (
-        <Line key={i} points={pts} color="#2b2b33" lineWidth={1.2} dashed dashSize={4} gapSize={3} />
+        sewn ? (
+          <group key={i}>
+            <Line points={pts} color={SEAM_COLORS.colourEdge} lineWidth={4.6} renderOrder={1} depthWrite={false} />
+            <Line points={pts} color={SEAM_COLORS.colour} lineWidth={2} renderOrder={2} />
+          </group>
+        ) : (
+          <Line key={i} points={pts} color="#2b2b33" lineWidth={1.2} dashed dashSize={4} gapSize={3} />
+        )
       ))}
     </>
   )
@@ -534,8 +574,10 @@ export default function Viewport({
   const headRest = useMemo(() => (realistic ? withFlow(scene.head, field) : null), [realistic, scene.head, field])
   const skirtKey = JSON.stringify(design.skirt)
   const editingSeams = !!seamEditor
+  // In the Seams tab, Move seam and Draw seam reach the head through these parts (Paint still hits them).
+  const through = (kind: PickTarget['kind']) => editingSeams && SEAM_PASS_THROUGH.has(kind)
   const skirt = useMemo(() => {
-    if (!design.skirt.enabled || editingSeams) return null
+    if (!design.skirt.enabled) return null
     const surface = buildSkirt(scene.model, design.skirt)
     if (!surface) return null
     // With a throat colour the front is its own mesh.
@@ -547,23 +589,25 @@ export default function Viewport({
       hemY: surface.hemY,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene.model, skirtKey, editingSeams])
+  }, [scene.model, skirtKey])
   const skirtColor = design.skirt.color ?? design.colors.base
   const throatColor = design.skirt.throat ?? skirtColor
   const hairKey = JSON.stringify(design.hair)
   const hair = useMemo(
-    () => (design.hair.enabled && !editingSeams ? buildHairMesh(scene.model, design.hair) : null),
+    () => (design.hair.enabled ? buildHairMesh(scene.model, design.hair) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, hairKey, editingSeams],
+    [scene.model, hairKey],
   )
   const hairColor = design.hair.color ?? design.colors.base
   const cheekKey = JSON.stringify(design.cheekFluff)
   const cheekFluff = useMemo(
-    () => (design.cheekFluff.enabled && !editingSeams ? buildCheekFluffMesh(scene.model, design.cheekFluff) : null),
+    () => (design.cheekFluff.enabled ? buildCheekFluffMesh(scene.model, design.cheekFluff) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.model, cheekKey, editingSeams],
+    [scene.model, cheekKey],
   )
   const cheekColor = design.cheekFluff.color ?? design.colors.base
+  const earMeshes = useMemo(() => [...scene.earsL, ...scene.earsR].map((e) => e.mesh), [scene.earsL, scene.earsR])
+  const sewnOn = useMemo(() => [...(hair ? [hair.mesh] : []), ...(cheekFluff ? [cheekFluff.left, cheekFluff.right] : [])], [hair, cheekFluff])
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []
@@ -593,12 +637,15 @@ export default function Viewport({
     return top
   }, [scene.earsL, scene.earsR, hair, design.hair.pile, design.hair.lift])
   const framing = useMemo<Framing>(() => {
-    const below = skirt ? Math.max(0, -scene.model.B - skirt.hemY) : 0
+    // The Seams tab frames the head as it always has (the fur neck was not drawn there before): the
+    // top of the neck shows under the chin, the rest when zoomed out, and the head stays as large as
+    // in the other views without the neck, with the ears clear of the paint bar.
+    const below = skirt && !editingSeams ? Math.max(0, -scene.model.B - skirt.hemY) : 0
     const above = Math.max(0, earTop - EAR_ROOM)
     if (!below && !above) return { drop: 0, zoom: 1 }
     const zoom = 1 + below / 600 + above / 400
     return { drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }
-  }, [skirt, scene.model.B, earTop])
+  }, [skirt, editingSeams, scene.model.B, earTop])
   // Click a part of the head to set its colour and pile (not while editing seams or looking out).
   const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
   const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize
@@ -682,6 +729,7 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            passThrough={through('skirt')}
             pick={{ kind: 'skirt' }}
           />
         )}
@@ -694,6 +742,7 @@ export default function Viewport({
             strands={realistic}
             flow={SKIRT_FLOW}
             ghost={ghost}
+            passThrough={through('throat')}
             pick={{ kind: 'throat' }}
           />
         )}
@@ -706,7 +755,9 @@ export default function Viewport({
             strands={realistic}
             flow={HAIR_FLOW}
             lift={design.hair.lift}
-            ghost={ghost}
+            ghost={ghost || editingSeams}
+            ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
+            passThrough={through('hair')}
             pick={{ kind: 'hair' }}
           />
         )}
@@ -722,13 +773,18 @@ export default function Viewport({
               strands={realistic}
               flow={CHEEK_FLOW}
               lift={design.cheekFluff.lift}
-              ghost={ghost}
+              ghost={ghost || editingSeams}
+              ghostOpacity={editingSeams ? SEAMS_FAINT : undefined}
+              passThrough={through('cheekFluff')}
               pick={{ kind: 'cheekFluff' }}
             />
           ))}
-        {skirt && view.mode === 'fur' && view.showSeams && !fur && !realistic && !ghost && (
-          <SkirtSeams surface={skirt.surface} skirt={design.skirt} />
+        {skirt && view.mode === 'fur' && (view.showSeams || editingSeams) && !fur && !realistic && !ghost && (
+          <SkirtSeams surface={skirt.surface} skirt={design.skirt} sewn={editingSeams} />
         )}
+        {/* In the Seams tab: the outline of each ear zone, and the hair's and cheek fluff's sew lines, drawn as colour seams. */}
+        {editingSeams && <PartOutlines meshes={earMeshes} />}
+        {editingSeams && sewnOn.length > 0 && <PartOutlines meshes={sewnOn} />}
         {ghost && <Mannequin model={scene.model} samples={wearerSamples ?? null} />}
         {ghost && vision && <SightLines vision={vision} />}
         {picking && <PiecePicker regions={regions ?? null} />}

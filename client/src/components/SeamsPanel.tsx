@@ -4,7 +4,13 @@ import { evaluateFurSeams, type HeadRegions } from '../model/regions'
 import { NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
 import { Group, Toggle } from './Controls'
-import { removeSeamById } from '../state/seamActions'
+import { NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
+import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
+import { furCheckKey, furCheckShowsCuts } from '../hooks/useFurCheck'
+import { describePick, type PickTarget } from '../model/picking'
+import { partLook, partPieces } from '../pattern/partPieces'
+import { pileText } from '../model/fur'
+import { PICK_CATEGORY } from '../state/store'
 
 const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   ok: { label: 'OK', cls: 'ok' },
@@ -31,16 +37,42 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   const edited = Object.keys(design.furLayout.edits).length + design.furLayout.seams.length + design.furLayout.fills.length > 0
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
+  const colourSel = useMemo(
+    () =>
+      editor.selected && regions && !layout.byId.has(editor.selected)
+        ? (colourSeamsOf(regions).find((c) => c.id === editor.selected) ?? null)
+        : null,
+    [editor.selected, regions, layout],
+  )
 
-  if (part === 'check') return <CheckPart layout={layout} dangling={dangling} />
+  // The pattern's own cuts count only while the check is of the design as it is (as the 3D view draws them).
+  const settings = useStore((s) => s.pattern.settings)
+  const check = useStore((s) => s.furCheck)
+  const liveKey = useMemo(() => furCheckKey(design, settings), [design, settings])
+  const cuts = check.key === liveKey ? check.result?.cuts : undefined
+  const cutSel = editor.selected?.startsWith('cut:') ? (cuts?.find((c) => `cut:${c.key}` === editor.selected) ?? null) : null
+  const partSel = selectedPart(editor.selected)
+  const noseSel = !!editor.selected?.startsWith(NOSE_EDGE_PREFIX)
+
+  if (part === 'check')
+    return (
+      <>
+        {colourSel && <ColourSeamCard seam={colourSel} />}
+        {cutSel && <AutoCutCard name={cutSel.name} />}
+        {noseSel && <NoseEdgeCard />}
+        {partSel && <PartCard target={partSel} regions={regions} />}
+        <CheckPart layout={layout} dangling={dangling} />
+      </>
+    )
 
   return (
     <div className="seams-panel">
       <Group>
         <p className="muted small">
-          These are the seams of the <b>fur</b> only; the foam or printed base keeps its own panels. Move or remove seams, or draw new ones
-          to split pieces for more colours. Pick a tool on the left of the 3D view.
+          Each outlined area is one piece of <b>fur</b> in one colour, and every line is a seam where two pieces are sewn together. The foam
+          or printed base is separate: see it with Foam base in the view menu, from another tab.
         </p>
+        <p className="muted small">Move or remove seams, or draw new ones to split pieces for more colours. Pick a tool on the left of the 3D view.</p>
         <div className="seg tool-seg">
           <button type="button" className={tool === 'move' ? 'active' : ''} onClick={() => setTool('move')}>
             Move seams
@@ -52,6 +84,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
             Paint
           </button>
         </div>
+        <Toggle label="Show stretch" checked={editor.showCheck} onChange={(showCheck) => setEditor({ showCheck })} />
         {editor.tool === 'select' && (
           <p className="muted small">
             Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add
@@ -71,6 +104,10 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
         {editor.tool === 'fill' && <p className="muted small">Paint: choose the colour and pile above the 3D view, then click pieces to fill them.</p>}
       </Group>
 
+      {colourSel && <ColourSeamCard seam={colourSel} />}
+      {cutSel && <AutoCutCard name={cutSel.name} />}
+      {noseSel && <NoseEdgeCard />}
+      {partSel && <PartCard target={partSel} regions={regions} />}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
           {selected.kind === 'fixed' && <p className="muted small">The lip line is where a moving jaw opens, so it always stays a seam.</p>}
@@ -152,21 +189,118 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   )
 }
 
+/** Opens Colour & fur › Markings at the given marking, and lights its card up for a moment. */
+function openMarking(id: string) {
+  useStore.getState().setCategory('color', 'markings')
+  window.setTimeout(() => {
+    const el = document.querySelector(`[data-marking="${id}"]`)
+    if (!el) return
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    el.classList.add('flash')
+    window.setTimeout(() => el.classList.remove('flash'), 1600)
+  }, 60)
+}
+
+/** Card for a part sewn on as its own pieces (an ear zone, the fur neck, the hair, the cheek fluff): which
+ *  pattern pieces it becomes. */
+function PartCard({ target, regions }: { target: PickTarget; regions: HeadRegions | null }) {
+  const design = useStore((s) => s.design)
+  const setCategory = useStore((s) => s.setCategory)
+  const info = describePick(design, regions, target)
+  const pieces = partPieces(design, target)
+  const look = partLook(design, target)
+  const tab = PICK_CATEGORY[target.kind]
+  if (!info || !pieces) return null
+  return (
+    <Group title={`Selected: ${info.title}`}>
+      <p className="muted small">{info.detail}</p>
+      {look && (
+        <p className="small part-look">
+          <span className="swatch" style={{ background: look.color }} aria-label="Its colour" />
+          <span>
+            Its colour, {look.pile != null ? pileText(look.pile) : `${pileText(design.fur.pile)} (the head’s base pile)`}.
+            {look.seeThrough && ' Drawn see-through here so the seams under it show, which mixes in the head’s colour.'}
+          </span>
+        </p>
+      )}
+      <p className="muted small">
+        {pieces.names.length > 1 ? 'Pattern pieces' : 'Pattern piece'}: {pieces.names.join(', ')}.
+        {pieces.mayCut && ' If it is too curved to lie flat, the pattern cuts it into halves or quarters.'} Colour it with Paint.
+      </p>
+      {tab && (
+        <button type="button" className="btn" onClick={() => setCategory(tab[0], tab[1])}>
+          Open its settings
+        </button>
+      )}
+    </Group>
+  )
+}
+
+/** Card for the edge of the fur round the nose: cut there and glued to the nose, not sewn. */
+function NoseEdgeCard() {
+  const setCategory = useStore((s) => s.setCategory)
+  const tab = PICK_CATEGORY.nose
+  return (
+    <Group title="Selected: Edge of the nose">
+      <p className="muted small">
+        The fur is cut round the nose here and glued to it (the pattern marks this edge “Nose · glue to nose”). Shape the nose in
+        its settings.
+      </p>
+      {tab && (
+        <button type="button" className="btn" onClick={() => setCategory(tab[0], tab[1])}>
+          Open the nose settings
+        </button>
+      )}
+    </Group>
+  )
+}
+
+/** Card for a cut the pattern makes by itself across a piece that is too curved. */
+function AutoCutCard({ name }: { name: string }) {
+  const setTool = useStore((s) => s.setTool)
+  return (
+    <Group title="Selected: Split by the pattern">
+      <p className="muted small">The pattern splits this piece here because it is too curved to lie flat. Add a seam to choose where.</p>
+      <p className="muted small">Piece: {name}.</p>
+      <button type="button" className="btn" onClick={() => setTool('draw')}>
+        Draw a seam
+      </button>
+    </Group>
+  )
+}
+
+/** The card for a selected colour or centre seam: it is sewn like any seam, but shaped elsewhere. */
+function ColourSeamCard({ seam }: { seam: ColourSeam }) {
+  const info = describeColourSeam(seam)
+  return (
+    <Group title={`Selected: ${info.title}`}>
+      <p className="muted small">{info.text}</p>
+      {info.marking && (
+        <button type="button" className="btn" onClick={() => openMarking(info.marking!.id)}>
+          Open the marking's settings
+        </button>
+      )}
+    </Group>
+  )
+}
+
 /** Seams › Check: how far each fur piece has to stretch. */
 function CheckPart({ layout, dangling }: { layout: ReturnType<typeof evaluateFurSeams>; dangling: string[] }) {
-  const editor = useStore((s) => s.seamEditor)
-  const setEditor = useStore((s) => s.setSeamEditor)
   const check = useStore((s) => s.furCheck)
   const pieces = check.result?.pieces ?? []
   const problems = pieces.filter((p) => p.status === 'stretch' || p.status === 'narrow' || p.status === 'failed')
   return (
     <Group title="Stretch check" right={check.busy ? <span className="muted small">checking…</span> : undefined}>
-        <Toggle label="Colour pieces by fit" checked={editor.showCheck} onChange={(showCheck) => setEditor({ showCheck })} />
         <p className="muted small">
           Fur only stretches so far. A piece that has to curve too much (over {Math.round(STRETCH_LIMIT * 100)}% stretch) will pucker or
           pull: add a seam through the red spot. Yellow pieces ({Math.round(STRETCH_SNUG * 100)}–{Math.round(STRETCH_LIMIT * 100)}%) fit if
           the fur's stretch runs the right way. Pieces narrower than {NARROW_PIECE} mm are hard to sew.
         </p>
+        {furCheckShowsCuts(check) && (
+          <p className="muted small">
+            Dashed lines: the pattern splits a piece there by itself because it is too curved to lie flat. Add a seam to choose where.
+          </p>
+        )}
         {check.result?.layoutFailed && <p className="warn small">The seams could not be worked out, so the standard seams are used.</p>}
         {dangling.length > 0 && (
           <p className="warn small">

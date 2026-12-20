@@ -70,6 +70,8 @@ export function paintHeadTexture(
   // Seams drawn: the fur pieces' or the foam panels'.
   const list: Region[] = opts.mode === 'fur' ? regions.fur : opts.mode === 'foam' ? regions.foam : []
   const colored = opts.mode === 'fur' || !!opts.colors
+  // Only the coloured foam view draws its panel lines wider (in the foam's brown); the fur view keeps its width.
+  const foamColored = opts.mode !== 'fur' && !!opts.colors
   const baseFill = colored ? design.colors.base : opts.mode === 'foam' ? '#e3cf6a' : '#c3c8d1'
   ctx.fillStyle = baseFill
   ctx.fillRect(0, 0, W, H)
@@ -120,8 +122,10 @@ export function paintHeadTexture(
   ctx.restore()
 
   if (opts.showSeams) {
-    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : colored ? 'rgba(25,20,18,0.8)' : 'rgba(120,60,10,0.85)'
-    ctx.lineWidth = Math.max(1.5, W / 900)
+    // The foam under the fur colours keeps the foam's brown panel lines (a little brighter and wider to
+    // show on dark colours), so it never looks like the fur pattern's seams.
+    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : colored ? 'rgba(170,95,30,0.95)' : 'rgba(120,60,10,0.85)'
+    ctx.lineWidth = Math.max(foamColored ? 2.5 : 1.5, W / (foamColored ? 600 : 900))
     ctx.setLineDash(opts.mode === 'fur' ? [W / 260, W / 400] : [])
     for (const r of list) strokeGeom(ctx, r.geom, W, H)
     ctx.setLineDash([])

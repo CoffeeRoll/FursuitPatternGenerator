@@ -21,7 +21,9 @@ import { useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { removeSeamById } from '../state/seamActions'
+import { blocksSeamTools, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
+import { furCheckKey } from '../hooks/useFurCheck'
+import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
 const LIFT = 1.4
@@ -29,15 +31,7 @@ const SNAP_PX = 12
 const PICK_PX = 9
 const HANDLE_PX = 12
 
-const COLORS = {
-  builtin: '#2f6fd6',
-  custom: '#e8590c',
-  fixed: '#555555',
-  hidden: '#9aa3b2',
-  dangling: '#e03131',
-  selected: '#f5b400',
-  draft: '#e8590c',
-}
+const COLORS = SEAM_COLORS
 
 const mirrorUV = (p: UV): UV => [-p[0], p[1]]
 
@@ -134,11 +128,80 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return out
   }, [layout, model, regions, editor.selected, editor.tool])
 
+  // 3D polylines for the colour and centre seams: seams of the pattern that are in no layout seam.
+  // They can be selected (for their card) but not moved.
+  const colour3D = useMemo(() => {
+    const out: { seam: ColourSeam; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
+    if (!regions) return out
+    for (const seam of colourSeamsOf(regions)) {
+      const pts: Vec3[] = []
+      const edge: Vec3[] = []
+      const nrm: Vec3[] = []
+      for (const p of seam.pts) {
+        const z = model.zOfV(p[1])
+        const n = model.normal(z, p[0])
+        const q = model.point(z, p[0])
+        pts.push([q[0] + n[0] * (LIFT + 0.3), q[1] + n[1] * (LIFT + 0.3), q[2] + n[2] * (LIFT + 0.3)])
+        edge.push([q[0] + n[0] * LIFT, q[1] + n[1] * LIFT, q[2] + n[2] * LIFT])
+        nrm.push(n)
+      }
+      out.push({ seam, pts, edge, nrm })
+    }
+    return out
+  }, [regions, model])
+
+  // The cuts the pattern makes by itself across pieces that are too curved (from a check of the
+  // design as it is now): dashed, selectable for their card, never moved.
+  const settings = useStore((s) => s.pattern.settings)
+  const checkKey = useStore((s) => s.furCheck.key)
+  const liveKey = useMemo(() => furCheckKey(design, settings), [design, settings])
+  const cuts = check && checkKey === liveKey ? check.cuts : null
+  const cut3D = useMemo(() => {
+    const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
+    for (const c of cuts ?? [])
+      for (const line of c.lines) {
+        const pts: Vec3[] = []
+        const edge: Vec3[] = []
+        const nrm: Vec3[] = []
+        for (const p of line) {
+          const z = model.zOfV(p[1])
+          const n = model.normal(z, p[0])
+          const q = model.point(z, p[0])
+          pts.push([q[0] + n[0] * (LIFT + 0.3), q[1] + n[1] * (LIFT + 0.3), q[2] + n[2] * (LIFT + 0.3)])
+          edge.push([q[0] + n[0] * LIFT, q[1] + n[1] * LIFT, q[2] + n[2] * LIFT])
+          nrm.push(n)
+        }
+        out.push({ id: `cut:${c.key}`, uv: line, pts, edge, nrm })
+      }
+    return out
+  }, [cuts, model])
+
+  // The edge of the fur round the nose: drawn like a colour seam, selectable for its card, never moved.
+  const nose3D = useMemo(() => {
+    const out: { id: string; uv: UV[]; pts: Vec3[]; edge: Vec3[]; nrm: Vec3[] }[] = []
+    if (!regions) return out
+    noseEdges(regions).forEach((line, i) => {
+      const pts: Vec3[] = []
+      const edge: Vec3[] = []
+      const nrm: Vec3[] = []
+      for (const p of line) {
+        const z = model.zOfV(p[1])
+        const n = model.normal(z, p[0])
+        const q = model.point(z, p[0])
+        pts.push([q[0] + n[0] * (LIFT + 0.3), q[1] + n[1] * (LIFT + 0.3), q[2] + n[2] * (LIFT + 0.3)])
+        edge.push([q[0] + n[0] * LIFT, q[1] + n[1] * LIFT, q[2] + n[2] * LIFT])
+        nrm.push(n)
+      }
+      out.push({ id: `${NOSE_EDGE_PREFIX}${i}`, uv: line, pts, edge, nrm })
+    })
+    return out
+  }, [regions, model])
+
   // latest values for the DOM handlers
   const activeDraft = editor.tool === 'draw' ? draft : null
-  const live = useRef({ layout, lines3D, design, editor, draft: activeDraft, regions, model, controls })
+  const live = useRef({ layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls })
   useLayoutEffect(() => {
-    live.current = { layout, lines3D, design, editor, draft: activeDraft, regions, model, controls }
+    live.current = { layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls }
   })
   const drag = useRef<Drag | null>(null)
 
@@ -174,8 +237,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       toNdc(e)
       ray.setFromCamera(ndc, camera)
       const targets: Object3D[] = []
+      // The hair puff, cheek fluff and fur neck let the seam tools through to the head underneath.
       scene.traverse((o) => {
-        if (o.userData.skin) targets.push(o)
+        if (blocksSeamTools(o.userData)) targets.push(o)
       })
       const hit = ray.intersectObjects(targets, false)[0]
       if (!hit || !hit.object.userData.headSurface || !hit.uv) return null
@@ -293,14 +357,24 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     const pickSeam = (e: PointerEvent | MouseEvent): string | null => {
       const rect = el.getBoundingClientRect()
       const c = cursor(e, rect)
-      const { lines3D: L } = live.current
+      const { lines3D: L, colour3D: C, cut3D: K, nose3D: N } = live.current
       const lines: ScreenLine[] = L.map((l) => ({
         seam: l.seam.id,
         flip: l.flip,
         uv: l.uv,
         xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)),
       }))
+      for (const l of C) lines.push({ seam: l.seam.id, flip: false, uv: l.seam.pts, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
+      for (const l of K) lines.push({ seam: l.id, flip: false, uv: l.uv, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
+      for (const l of N) lines.push({ seam: l.id, flip: false, uv: l.uv, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
       return nearestLine(c, lines, PICK_PX)?.line.seam ?? null
+    }
+
+    /** A part sewn on by itself under the pointer (an ear zone, the fur neck, the hair, the cheek fluff), as a
+     *  selection id `part:<pick target>` for its card, which names its pattern pieces. */
+    const pickPart = (e: PointerEvent | MouseEvent): string | null => {
+      const part = hitPart(e)
+      return part && SEWN_PARTS.has(part.kind) ? `${PART_PREFIX}${JSON.stringify(part)}` : null
     }
 
     // ---- dragging a handle
@@ -448,9 +522,10 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     const clickFill = (e: PointerEvent) => {
       const { regions: rg, editor: ed, design: des } = live.current
       const st = useStore.getState()
-      // An ear takes the paint too (both ears share their colours).
+      // The parts sewn on as their own pieces take the paint too: the ears (both share their colours),
+      // the fur neck and throat, the hair puff and the cheek fluff.
       const part = hitPart(e)
-      if (part && part.kind === 'ear') {
+      if (part && SEWN_PARTS.has(part.kind)) {
         if (ed.erase) return
         st.checkpoint()
         st.editDesign((d) => applyPick(d, rg, part, null, { color: ed.fillColor, ...(ed.fillPile !== null ? { pile: ed.fillPile } : {}) }))
@@ -524,7 +599,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       const { editor: ed } = live.current
       if (ed.tool === 'draw') clickDraw(e)
       else if (ed.tool === 'fill') clickFill(e)
-      else useStore.getState().setSeamEditor({ selected: pickSeam(e) })
+      else useStore.getState().setSeamEditor({ selected: pickSeam(e) ?? pickPart(e) })
     }
     const onDouble = (e: MouseEvent) => {
       const { editor: ed, layout: lay, design: des } = live.current
@@ -612,8 +687,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
     return splineThrough(pts, false).map((p) => surfacePoint(model, p, LIFT + 0.3))
   }, [draft_, hover_, model])
 
+  const tintShown = useStore(stretchTintShown)
   const hotspots = useMemo(() => {
-    if (!check || !editor.showCheck) return []
+    if (!check || !tintShown) return []
     const out: Vec3[] = []
     for (const p of check.pieces) {
       if (p.status !== 'stretch') continue
@@ -621,10 +697,43 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
       if (p.pair) out.push(surfacePoint(model, mirrorUV(p.hotspot), 3))
     }
     return out
-  }, [check, editor.showCheck, model])
+  }, [check, tintShown, model])
 
   return (
     <group>
+      {colour3D.map((l) => {
+        const isSel = l.seam.id === editor.selected
+        const width = isSel ? 4 : hoverSeam === l.seam.id ? 3.4 : 2.2
+        if (l.seam.kind === 'centre')
+          return <Line key={l.seam.id} points={l.pts} color={isSel ? COLORS.selected : COLORS.fixed} lineWidth={width} />
+        return (
+          <group key={l.seam.id}>
+            {/* the light edge writes no depth, so the dark line drawn after it is never hidden by it */}
+            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} depthWrite={false} />
+            <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} renderOrder={2} />
+          </group>
+        )
+      })}
+      {nose3D.map((l) => {
+        const isSel = l.id === editor.selected
+        const width = isSel ? 4 : hoverSeam === l.id ? 3.4 : 2.2
+        return (
+          <group key={l.id}>
+            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} renderOrder={1} depthWrite={false} />
+            <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} renderOrder={2} />
+          </group>
+        )
+      })}
+      {cut3D.map((l, i) => {
+        const isSel = l.id === editor.selected
+        const width = isSel ? 3.6 : hoverSeam === l.id ? 3 : 2
+        return (
+          <group key={`${l.id}-${i}`}>
+            <Line points={l.edge} color={COLORS.colourEdge} lineWidth={width + 2.6} dashed dashSize={5} gapSize={4} renderOrder={1} depthWrite={false} />
+            <Line points={l.pts} color={isSel ? COLORS.selected : COLORS.colour} lineWidth={width} dashed dashSize={5} gapSize={4} renderOrder={2} />
+          </group>
+        )
+      })}
       {lines3D.map((l, i) => {
         const s = l.seam
         const isSel = s.id === editor.selected
