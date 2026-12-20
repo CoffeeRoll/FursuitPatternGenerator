@@ -1695,12 +1695,31 @@ export type CutStep = () => AutoSplitCut | null
  * itself, one step per piece that may need one (each flattens a piece at the pattern's quality).
  * `cache` keeps each piece's cuts, so a piece an edit did not change is not flattened again.
  */
+/**
+ * Mesh and flatten a piece for the fur check, at draft quality. Where a piece is very narrow the
+ * coarse outline can cross itself, and whether it does can hang on the last digits of the maths
+ * (the browser's differ from node's), so such a piece is tried again at normal quality before it
+ * counts as failed.
+ */
+export function checkMesh(surface: ParamSurface, poly: Polygon): { pm: PieceMesh; flat: FlattenResult } {
+  let error: unknown = new Error('empty')
+  for (const q of [QUALITY.draft, QUALITY.normal]) {
+    try {
+      const pm = meshPolygon(surface, poly, { boundary: q.boundary, interior: q.interior })
+      if (pm.mesh.triangles.length < 4 || !pm.rings.length) continue
+      return { pm, flat: flattenMesh(pm.mesh, pm.rings[0], q.arap) }
+    } catch (e) {
+      error = e
+    }
+  }
+  throw error
+}
+
 export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutCache): { check: FurCheck; search: CutStep[] } {
   const t0 = performance.now()
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const hs = headSurface(model)
-  const q = QUALITY.draft
   const pieces: PieceCheck[] = []
   for (const r of regions.fur) {
     let pair = false
@@ -1722,9 +1741,7 @@ export function checkFurStaged(design: Design, split?: CutSettings, cache?: CutC
       const key = `${r.id}#${i}`
       const base = { key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), side: r.side, color: r.color, pair }
       try {
-        const pm = meshPolygon(hs, poly, { boundary: q.boundary, interior: q.interior })
-        if (pm.mesh.triangles.length < 4 || !pm.rings.length) throw new Error('empty')
-        const flat = flattenMesh(pm.mesh, pm.rings[0], q.arap)
+        const { pm, flat } = checkMesh(hs, poly)
         const stretch = stretchOf(pm, flat)
         const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
         const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))

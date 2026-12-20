@@ -5,6 +5,8 @@ import { buildRegions, buildSeamKey, buildPanels } from '../src/model/regions'
 import { defaultDesign, sanitizeDesign, type Design } from '../src/model/design'
 import { evaluateSeams, paramArea, polyAt, samplePoly, seamFaces } from '../src/model/furSeams'
 import { loadPresets } from './presetLoader'
+import { checkMesh } from '../src/pattern/buildPattern'
+import { meshPolygon } from '../src/pattern/meshPiece'
 
 function area(g: MultiPolygon): number {
   return g.reduce((a, p) => a + paramArea(p), 0)
@@ -202,6 +204,20 @@ describe('fur seam check', () => {
       worst.name,
       (worst.stretch * 100).toFixed(0),
     )
+  })
+})
+
+describe('fur seam check meshing', () => {
+  it('tries a piece again at normal quality when it does not mesh at draft quality', () => {
+    // A small piece: at draft spacing its outline keeps only its three corners, one triangle.
+    const plane = { eval: (u: number, v: number): [number, number, number] => [u, v, 0], orientation: 1 as const }
+    const small: [number, number][] = [[0, 0], [5, 0], [2.5, 4.33], [0, 0]]
+    expect(meshPolygon(plane, [small], { boundary: 6, interior: 12 }).mesh.triangles.length).toBeLessThan(4)
+    const { pm, flat } = checkMesh(plane, [small])
+    expect(pm.mesh.triangles.length).toBeGreaterThanOrEqual(4)
+    expect(flat.uv.length).toBe(2 * pm.mesh.positions.length)
+    // A piece that meshes at neither quality still fails.
+    expect(() => checkMesh(plane, [[[0, 0], [10, 0], [20, 0], [0, 0]]])).toThrow()
   })
 })
 
