@@ -3,6 +3,7 @@ import { defaultDesign, sanitizeDesign, type Design } from '../src/model/design'
 import { sanitizePuff } from '../src/model/hair'
 import { HAIR_LOCKS_LIMITS, hairLocksPreset, LOCK_LIMITS, type HairLocks } from '../src/model/hairLocks'
 import { buildGuide, lockRanges } from '../src/guide/assembly'
+import { partQuantity } from '../src/guide/guidePdf'
 import { buildPattern } from '../src/pattern/buildPattern'
 import { applyPick, describePick } from '../src/model/picking'
 import { lockLabel, partPieces, pieceList } from '../src/pattern/partPieces'
@@ -46,6 +47,33 @@ describe('the guide with hair locks', () => {
     expect(guide.materials.some((m) => m.what === 'Hair locks')).toBe(false)
     const plain = defaultDesign()
     expect(buildGuide(plain, buildPattern(plain), 'Test').steps.some((s) => s.title === 'Make the hair locks')).toBe(false)
+  }, 120_000)
+
+  it('lists in each layer step only the pieces that layer sews, and how many', () => {
+    const base = withLocks().hair as HairLocks
+    const builds = ['flat', 'flat', 'double', 'flat', 'stuffed'] as const
+    const hair = { ...base, enabled: true, locks: base.locks.map((l, i) => ({ ...l, build: builds[i % 5] })) }
+    const d = { ...withLocks(), hair }
+    const r = buildPattern(d)
+    const layers = buildGuide(d, r, 'Test').steps.filter((s) => /^Sew layer \d+$/.test(s.title))
+    const byId = new Map(r.pieces.map((p) => [p.id, p]))
+    const used = new Map<string, number>()
+    let fewer = 0
+    for (const s of layers)
+      for (const id of s.parts) {
+        const n = s.counts?.[id] ?? 0
+        expect(n, `${s.title} ${id}`).toBeGreaterThan(0)
+        used.set(id, (used.get(id) ?? 0) + n)
+        if (n < byId.get(id)!.quantity) fewer++
+      }
+    // the layers between them sew every piece cut, and a layer that sews some of a group's locks lists only those
+    for (const [id, n] of used) expect(n, id).toBe(byId.get(id)!.quantity)
+    expect(fewer).toBeGreaterThan(0)
+    // the YOU NEED line beside the step's picture
+    expect(partQuantity({ quantity: 3, mirrored: false }, 1)).toBe('×1')
+    expect(partQuantity({ quantity: 6, mirrored: true }, 2)).toBe('×2, one flipped')
+    expect(partQuantity({ quantity: 6, mirrored: true })).toBe('×6, half flipped')
+    expect(partQuantity({ quantity: 2, mirrored: true })).toBe('×2, one flipped')
   }, 120_000)
 
   it('names lock ranges compactly', () => {

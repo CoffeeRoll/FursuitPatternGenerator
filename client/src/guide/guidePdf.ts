@@ -174,7 +174,9 @@ function thumbnail(w: Writer, p: PatternPiece, x: number, y: number, bw: number,
   page.fillStrokePath(true)
 }
 
-const qty = (p: PatternPiece) => (p.mirrored ? `×${p.quantity}, one flipped` : p.quantity > 1 ? `×${p.quantity}` : '×1')
+/** "×3", or for a mirror pair "×2, one flipped" ("×6, half flipped"): all of a piece, or the `n` of it a step uses. */
+export const partQuantity = (p: Pick<PatternPiece, 'quantity' | 'mirrored'>, n = p.quantity): string =>
+  p.mirrored ? `×${n}, ${n > 2 ? 'half' : 'one'} flipped` : `×${n}`
 
 // ------------------------------------------------------------------ pages
 
@@ -262,7 +264,7 @@ function cutting(w: Writer, g: Guide) {
       w.text(w.left + 66, y + 13, p.name, 10, 'Helvetica-Bold')
       const sub = [p.colorName, p.material].filter(Boolean).join(' · ')
       w.text(w.left + 66, y + 25, sub, 8, 'Helvetica', GREY)
-      const q = qty(p)
+      const q = partQuantity(p)
       w.text(w.right - textWidth(q, 10), y + 16, q, 10)
       w.y += ROW
       w.page.stroke(...RULE)
@@ -363,7 +365,7 @@ function drawStep(w: Writer, n: number, s: GuideStep, img: PdfJpeg | null, parts
     for (const p of shown) {
       thumbnail(w, p, x, py + 3, tight ? 30 : 36, tight ? 24 : 30)
       w.text(x + tx, py + (tight ? 13 : 16), clip(p.name, L.partsW - tx, 9, 'Helvetica-Bold'), 9, 'Helvetica-Bold')
-      w.text(x + tx, py + (tight ? 24 : 28), qty(p), 8.5, 'Helvetica', GREY)
+      w.text(x + tx, py + (tight ? 24 : 28), partQuantity(p, s.counts?.[p.id]), 8.5, 'Helvetica', GREY)
       py += list.row
     }
     if (shown.length < parts.length) w.text(x + tx, py + 10, `and ${parts.length - shown.length} more`, 9, 'Helvetica', GREY)

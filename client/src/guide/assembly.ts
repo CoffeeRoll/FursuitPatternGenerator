@@ -45,6 +45,8 @@ export interface GuideStep {
   text: string[]
   /** Pattern pieces this step uses (shown as small outlines next to the picture). */
   parts: string[]
+  /** How many of a part this step uses where that is fewer than are cut (a hair layer sews some of a group's locks). */
+  counts?: Record<string, number>
   scene: StepScene
 }
 
@@ -679,6 +681,19 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
   if (!places.length) return steps
   const lockIds = (ls: LockPlace[]) => ls.map((l) => `lock:${l.label}`)
   const partsOf = (ls: LockPlace[]) => [...new Set(ls.flatMap((l) => l.pieces))].filter((id) => have.has(id))
+  // A group's pieces are cut in proportion to its locks (one or a pair per lock, a base and a stiffener per spike), so a
+  // layer that sews k of a group's n locks uses k/n of each of its pieces.
+  const quantity = new Map(pieces.map((p) => [p.id, p.quantity]))
+  const groupSize = new Map<string, number>()
+  for (const l of places) groupSize.set(l.letter, (groupSize.get(l.letter) ?? 0) + 1)
+  const countsOf = (ls: LockPlace[]) => {
+    const out: Record<string, number> = {}
+    for (const l of ls)
+      for (const id of l.pieces)
+        if (have.has(id)) out[id] = (out[id] ?? 0) + (quantity.get(id) ?? 1) / (groupSize.get(l.letter) ?? 1)
+    for (const id of Object.keys(out)) out[id] = Math.round(out[id])
+    return out
+  }
   const letters = (b: LockPlace['build']) =>
     [...new Set(places.filter((l) => l.build === b).map((l) => l.letter))].sort((x, y) => x.length - y.length || x.localeCompare(y))
   const flat = letters('flat')
@@ -721,6 +736,7 @@ function lockSteps(pieces: PatternPiece[], places: LockPlace[], coatDone: string
       title: `Sew layer ${i + 1}`,
       text,
       parts: partsOf(ls),
+      counts: countsOf(ls),
       scene: { done: [...coatDone], fresh: lockIds(ls), base: false, eyes: false, nose: false, fromAbove: true },
     })
     coatDone.push(...lockIds(ls))
