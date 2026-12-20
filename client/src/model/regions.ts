@@ -1,9 +1,9 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import { THETA_MOUTH, type HeadModel, type SurfaceParam } from './headModel'
 import { defaultFoamLayout, foamLayoutEdited, type Design, type FurFill, type Marking } from './design'
-import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type FurFace, type SeamLayout, type UV } from './furSeams'
+import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type BuiltinSeamId, type FurFace, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
-import { PathBuilder, mirrorPoly, mirrorRing, panelGeometry, pointInPoly, ringArea } from './paramPath'
+import { PathBuilder, mirrorPoly, mirrorRing, panelGeometry, pointInPoly, ringArea, type SeamKeyLike } from './paramPath'
 
 export { mirrorPoly, mirrorRing, pointInPoly, pointInRing, ringArea } from './paramPath'
 
@@ -489,9 +489,9 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
 
   // Foam pieces: the panels themselves until the foam seams are edited (so a design whose foam seams were never
   // edited keeps exactly its foam pieces from before the foam layout), then the faces between the foam seams,
-  // traced and named like the fur's. With a moving jaw the hinge cut (the lip line) is a fixed foam seam.
+  // traced and named like the fur's. With a moving jaw the jaw cut (the lip line and the jaw back) is fixed.
   const lipSeam = design.features.movingJaw ? (lip as UV[]) : null
-  const foamSeams = evaluateSeams(model, key, design.foamLayout ?? defaultFoamLayout(), lipSeam)
+  const foamSeams = evaluateFoamSeams(model, key, design, lipSeam)
   let foamFaces: FurFace[] = panels.map((p) => ({ id: p.id, name: p.name, side: p.side, poly: p.poly }))
   let foamDangling: string[] = []
   let foamLayoutFailed = false
@@ -538,21 +538,7 @@ export function buildRegions(model: HeadModel, design: Design): HeadRegions {
     furLayoutFailed = true
     faces = panels.map((p) => ({ id: p.id, name: p.name, side: p.side, poly: p.poly }))
   }
-  // Mostly on the jaw, by area (points on the piece's edge can all lie on the jaw's edge
-  // when a marking covers the whole jaw).
-  const inJaw = (poly: Polygon) => {
-    if (!jaw) return false
-    const total = paramArea(poly)
-    if (total <= 0) return false
-    let on = 0
-    try {
-      for (const q of polygonClipping.intersection(poly, [jaw.L, jaw.R])) on += paramArea(q)
-    } catch {
-      const pts = samplePoly(poly, 8)
-      return pts.filter(([u, v]) => pointInPoly(u, v, u >= 0 ? jaw!.L : jaw!.R)).length > pts.length / 2
-    }
-    return on > 0.5 * total
-  }
+  const inJaw = (poly: Polygon) => onLowerJaw(jaw, [poly])
   let fur: Region[] = []
   for (const f of faces) {
     let furGeom: MultiPolygon
@@ -730,7 +716,38 @@ export function evaluateFurSeams(model: HeadModel, design: Design): SeamLayout {
 export function evaluateLayerSeams(model: HeadModel, design: Design, layer: SeamLayer): SeamLayout {
   const key = buildSeamKey(model)
   const lip = design.features.movingJaw ? (buildLip(model) as UV[]) : null
-  return evaluateSeams(model, key, layer === 'foam' ? (design.foamLayout ?? defaultFoamLayout()) : design.furLayout, lip)
+  return layer === 'foam' ? evaluateFoamSeams(model, key, design, lip) : evaluateSeams(model, key, design.furLayout, lip)
+}
+
+/**
+ * The built-in foam seams that the foam layout cannot move or hide with a moving jaw: the jaw back, the hinge
+ * side of the jaw cut (the lip line, its top, is fixed in both layers). The jaw is a part of its own, so the
+ * foam must be cut all the way round it.
+ */
+export const FOAM_JAW_FIXED: readonly BuiltinSeamId[] = ['jawBack']
+
+/** The foam seams of a design (its foam layout, or the built-in seams), with the jaw cut fixed for a moving jaw. */
+function evaluateFoamSeams(model: HeadModel, key: SeamKeyLike, design: Design, lip: UV[] | null): SeamLayout {
+  return evaluateSeams(model, key, design.foamLayout ?? defaultFoamLayout(), lip, lip ? FOAM_JAW_FIXED : [])
+}
+
+/**
+ * Whether a piece lies mostly on the moving jaw (`jaw` null: there is none), by area: points on the piece's
+ * edge can all lie on the jaw's edge when a marking covers the whole jaw.
+ */
+export function onLowerJaw(jaw: HeadRegions['jaw'] | undefined, geom: MultiPolygon): boolean {
+  if (!jaw) return false
+  let total = 0
+  for (const poly of geom) total += paramArea(poly)
+  if (total <= 0) return false
+  let on = 0
+  try {
+    for (const q of polygonClipping.intersection(geom, [jaw.L, jaw.R])) on += paramArea(q)
+  } catch {
+    const pts = geom.flatMap((poly) => samplePoly(poly, 8))
+    return pts.filter(([u, v]) => pointInPoly(u, v, u >= 0 ? jaw.L : jaw.R)).length > pts.length / 2
+  }
+  return on > 0.5 * total
 }
 
 /** The two seam layouts: the fur's (fur pieces, in colours) and the foam base's. */

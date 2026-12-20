@@ -6,7 +6,7 @@ import type { HeadModel } from '../model/headModel'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
-import { buildRegions, mirrorPoly, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side, type SeamLayer } from '../model/regions'
+import { buildRegions, mirrorPoly, onLowerJaw, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side, type SeamLayer } from '../model/regions'
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
@@ -102,6 +102,8 @@ export interface PatternResult {
   dimensions: { width: number; height: number; length: number }
   /** Foam thickness (mm) the foam pieces were made for, when there are any. */
   foamThickness?: number
+  /** Moving jaw: the ids of the foam pieces on the lower jaw (by area), which is built as a part of its own. */
+  jawFoam?: string[]
   millis: number
   /**
    * Nap direction of the sewn fur on the head, for the 3D preview (only with
@@ -690,7 +692,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
             opening: headOpening,
             side: r.side,
             panelId: r.panelId,
-            lowerJaw: group === 'fur' ? !!r.lowerJaw : r.panelId === 'jaw',
+            // foam: by area, as the fur's regions are, so every piece between the jaw cuts goes with the jaw
+            lowerJaw: group === 'fur' ? !!r.lowerJaw : onLowerJaw(regions.jaw, r.geom),
           }
           works.push(w)
           if (paired) {
@@ -1259,6 +1262,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     warnings,
     dimensions: model.dimensions(),
     foamThickness: pieces.some((p) => p.group === 'foam') ? foamT : undefined,
+    jawFoam: jawCut ? works.filter((w) => w.group === 'foam' && w.lowerJaw).map((w) => w.key) : undefined,
     millis: performance.now() - t0,
     flow,
     shapes,

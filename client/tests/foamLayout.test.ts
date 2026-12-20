@@ -100,13 +100,17 @@ describe('the foam layout in a saved design', () => {
     })
   })
 
-  it('starts from the same built-in seams as the fur, the moving jaw\'s lip line fixed in both', () => {
+  it('starts from the same built-in seams as the fur, the moving jaw\'s lip line fixed in both and its jaw back in the foam', () => {
     for (const { name, design } of all().slice(0, 4)) {
       const model = designHead(design)
       const fur = evaluateLayerSeams(model, design, 'fur')
       const foam = evaluateLayerSeams(model, design, 'foam')
-      expect(foam.seams.map((s) => [s.id, s.kind, s.pts]), name).toEqual(fur.seams.map((s) => [s.id, s.kind, s.pts]))
-      expect(foam.byId.get('lip')?.kind ?? null, name).toBe(design.features.movingJaw ? 'fixed' : null)
+      const jaw = design.features.movingJaw
+      // with a moving jaw the foam's jaw back (the hinge side of the jaw cut) is fixed too; the fur's stays editable
+      const furKinds = fur.seams.map((s) => [s.id, jaw && s.id === 'jawBack' ? 'fixed' : s.kind, s.pts])
+      expect(foam.seams.map((s) => [s.id, s.kind, s.pts]), name).toEqual(furKinds)
+      expect(foam.byId.get('lip')?.kind ?? null, name).toBe(jaw ? 'fixed' : null)
+      expect(foam.byId.get('jawBack')?.kind, name).toBe(jaw ? 'fixed' : 'builtin')
     }
   })
 })
@@ -152,14 +156,61 @@ describe('foam pieces from the foam layout', () => {
     }
   }, 300_000)
 
-  it('the moving jaw\'s hinge cut stays a foam seam whatever the foam layout says', () => {
-    for (const { name, design } of all().filter((x) => x.design.features.movingJaw).slice(0, 6)) {
-      const base = regionsOf(design)
-      const d = sanitizeDesign({ ...design, foamLayout: { edits: { lip: { ...emptySeamEdit(), hidden: true, offsets: [[0.2, 0.1]] } }, seams: [], darts: [] } })
-      const r = regionsOf(d)
-      expect(r.foamSeams.byId.get('lip')!.pts, name).toEqual(base.foamSeams.byId.get('lip')!.pts)
-      expect(r.foam.map((x) => x.id).sort(), name).toEqual(base.foam.map((x) => x.id).sort())
+  it('the moving jaw\'s cut (lip line and hinge) stays a foam seam whatever the foam layout says', () => {
+    const jawEdits = (hidden: boolean) => ({
+      lip: { ...emptySeamEdit(), hidden, offsets: [[0.2, 0.1]] as [number, number][] },
+      jawBack: { ...emptySeamEdit(), hidden, offsets: [[0, 0.05], [0, 0.06], [0, 0.05]] as [number, number][] },
+    })
+    for (const { name, design } of all().filter((x) => x.design.features.movingJaw).slice(0, 6))
+      for (const hidden of [true, false]) {
+        const base = regionsOf(design)
+        const d = sanitizeDesign({ ...design, foamLayout: { edits: jawEdits(hidden), seams: [], darts: [] } })
+        const r = regionsOf(d)
+        for (const id of ['lip', 'jawBack']) {
+          const s = r.foamSeams.byId.get(id)!
+          expect(s.pts, `${name} ${id}`).toEqual(base.foamSeams.byId.get(id)!.pts)
+          expect([s.kind, s.hidden], `${name} ${id}`).toEqual(['fixed', false])
+          // the editor shows the same fixed seam
+          expect(evaluateLayerSeams(designHead(d), d, 'foam').byId.get(id)!.kind, `${name} ${id}`).toBe('fixed')
+        }
+        expect(r.foam.map((x) => x.id).sort(), name).toEqual(base.foam.map((x) => x.id).sort())
+      }
+    // The fur keeps its editable jaw back.
+    const jawed = all().find((x) => x.design.features.movingJaw)!.design
+    expect(evaluateLayerSeams(designHead(jawed), jawed, 'fur').byId.get('jawBack')!.kind).toBe('builtin')
+    // In the pattern and the guide the jaw is still cut off at its hinge and built on its own.
+    const pick = all().find((x) => x.name === 'toony/raccoon+jaw')!.design
+    const d = sanitizeDesign({ ...pick, foamLayout: { edits: jawEdits(true), seams: [], darts: [] } })
+    const r = buildPattern(d, draft)
+    expect(JSON.stringify(r.pieces.filter((p) => p.group === 'foam'))).toContain('Jaw back · hinge')
+    const steps = buildGuide(d, r, 'x').steps
+    expect(steps.find((s) => s.title === 'Build the moving jaw')?.parts.length).toBeGreaterThan(0)
+  }, 180_000)
+
+  it('a foam seam across the moving jaw leaves both halves on the jaw, cut at the hinge and built on their own', () => {
+    const design = all().find((x) => x.name === 'toony/raccoon+jaw')!.design
+    const lay = evaluateLayerSeams(designHead(design), design, 'foam')
+    const a = polyAt(lay.byId.get('lip')!.pts, 0.75)
+    const b = polyAt(lay.byId.get('jawBack')!.pts, 0.5)
+    const cross = {
+      id: 'cross',
+      points: [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b] as [number, number][],
+      mirror: true,
+      closed: false,
+      start: { seam: 'lip', t: 0.75 },
+      end: { seam: 'jawBack', t: 0.5 },
     }
+    const d = sanitizeDesign({ ...design, foamLayout: { edits: {}, seams: [cross], darts: [] } })
+    const r = buildPattern(d, draft)
+    const jawPieces = r.pieces.filter((p) => p.group === 'foam' && p.name.startsWith('Lower jaw'))
+    expect(jawPieces.length).toBeGreaterThanOrEqual(2)
+    expect(r.jawFoam?.slice().sort()).toEqual(jawPieces.map((p) => p.id).sort())
+    expect(JSON.stringify(jawPieces)).toContain('Jaw back · hinge')
+    expect(JSON.stringify(jawPieces)).not.toContain('Jaw opening')
+    const steps = buildGuide(d, r, 'x').steps
+    expect(steps.find((s) => s.title === 'Build the moving jaw')?.parts.slice().sort()).toEqual(jawPieces.map((p) => p.id).sort())
+    for (const s of steps.filter((s) => s.title === 'Build up the foam base' || s.title === 'Start the foam base'))
+      for (const p of jawPieces) expect(s.parts, s.title).not.toContain(p.id)
   }, 120_000)
 
   it('the pattern and the guide follow the foam layout, and the fur pattern stays as it was', () => {

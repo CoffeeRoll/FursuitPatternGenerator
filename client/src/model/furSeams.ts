@@ -267,10 +267,17 @@ export type SeamLayoutInput = Pick<FurLayout, 'edits' | 'seams'>
 /**
  * Evaluates every seam (built-in plus the user's) of a layout (the fur's or the foam's) for a head. `lip` is
  * the moving jaw's lip line (left side), which then replaces the mouth seam: a fixed seam, the lip line in the
- * fur and the hinge cut in the foam.
+ * fur and the top of the jaw cut in the foam. `fixed` names more built-in seams that the layout cannot move or
+ * hide (the foam's jaw back, the hinge side of the jaw cut, with a moving jaw).
  */
-export function evaluateSeams(model: HeadModel, key: SeamKeyLike, layout: SeamLayoutInput, lip: UV[] | null): SeamLayout {
-  const defs = builtinDefs(model, key, lip)
+export function evaluateSeams(
+  model: HeadModel,
+  key: SeamKeyLike,
+  layout: SeamLayoutInput,
+  lip: UV[] | null,
+  fixed: readonly BuiltinSeamId[] = [],
+): SeamLayout {
+  const defs = builtinDefs(model, key, lip).map((d) => (fixed.includes(d.id) ? { ...d, fixed: true } : d))
   const defMap = new Map(defs.map((d) => [d.id as string, d]))
   const customMap = new Map(layout.seams.map((s) => [s.id, s]))
   const done = new Map<string, EvalSeam>()

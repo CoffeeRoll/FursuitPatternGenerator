@@ -94,8 +94,6 @@ export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   return 'other'
 }
 
-/** Foam pieces of a moving jaw, built as their own part. */
-const isJawFoam = (p: PatternPiece) => p.group === 'foam' && /^foam:jaw-/.test(p.id)
 
 // ------------------------------------------------------------------ build order
 
@@ -257,7 +255,7 @@ export interface GuideOptions {
 
 export function buildGuide(
   design: Design,
-  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes'>,
+  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes' | 'jawFoam'>,
   title: string,
   units: Units = 'mm',
   opts: GuideOptions = {},
@@ -315,8 +313,10 @@ export function buildGuide(
       })
     }
   } else if (foam.length) {
-    const head = foam.filter((p) => !(f.movingJaw && isJawFoam(p)))
-    const jaw = foam.filter((p) => f.movingJaw && isJawFoam(p))
+    // The foam pieces of a moving jaw (by area, whatever the foam seams on it), built as their own part.
+    const onJaw = new Set(f.movingJaw ? (pattern.jawFoam ?? []) : [])
+    const head = foam.filter((p) => !onJaw.has(p.id))
+    const jaw = foam.filter((p) => onJaw.has(p.id))
     // Start at the top of the head: the biggest piece on the centre line.
     const centre = head.filter((p) => !p.mirrored).sort((a, b) => b.stats.area - a.stats.area)
     const start = (centre.find((p) => /topStrip/.test(p.id)) ?? centre[0] ?? head[0])?.id
