@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { HeadModel } from '../model/headModel'
-import { evaluateFoamDarts, evaluateFurSeams, evaluateLayerSeams, type HeadRegions, type SeamLayer } from '../model/regions'
+import { evaluateFoamDarts, evaluateFurSeams, evaluateLayerSeams, openingPolys, type HeadRegions, type SeamLayer } from '../model/regions'
 import { defaultFoamLayout, foamLayoutEdited, newSeamId } from '../model/design'
 import { seamsFromCut } from '../model/furSeams'
 import { dartToSpot } from '../model/darts'
@@ -90,7 +90,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
   const cutSel = editor.selected?.startsWith('cut:') ? (cuts?.find((c) => `cut:${c.key}` === editor.selected) ?? null) : null
   // Keep as a seam: the cut becomes a drawn seam of the layer shown, its ends on the seams it meets (one undo step).
   const keepCut = (c: AutoSplitCut) => {
-    const seams = seamsFromCut(model, layout, c.lines, () => newSeamId())
+    const seams = seamsFromCut(model, layout, c.lines, () => newSeamId(), regions ? openingPolys(regions) : [])
     if (!seams.length) return useStore.getState().showToast('This cut cannot be kept as a seam: draw a seam instead.')
     useStore.getState().addSeams(seams)
     setEditor({ selected: seams[0].id })

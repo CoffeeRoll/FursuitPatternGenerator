@@ -747,6 +747,11 @@ function evaluateFoamSeams(model: HeadModel, key: SeamKeyLike, design: Design, l
   return evaluateSeams(model, key, design.foamLayout ?? defaultFoamLayout(), lip, lip ? FOAM_JAW_FIXED : [])
 }
 
+/** The eye and neck openings as polygons in (u, v): the holes cut from the foam and fur pieces. */
+export function openingPolys(regions: Pick<HeadRegions, 'eyes' | 'neck'>): Polygon[] {
+  return [[regions.eyes.L], [regions.eyes.R], ...regions.neck]
+}
+
 /**
  * Whether a piece lies mostly on the moving jaw (`jaw` null: there is none), by area: points on the piece's
  * edge can all lie on the jaw's edge when a marking covers the whole jaw.
