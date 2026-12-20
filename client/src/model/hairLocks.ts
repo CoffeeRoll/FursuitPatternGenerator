@@ -904,11 +904,11 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         row(s, reach(s, size.w), size.w).forEach((w, i) => {
           const o =
             layer < 2
-              ? { direction: w * (0.45 + 0.2 * layer) + alt(i, 14, -14), lift: 0.05 * layer, curl: alt(i + layer, 0.2, -0.2) }
+              ? { direction: w * (0.45 + 0.2 * layer) + alt(i, 14, -14), lift: 0.05 * layer, curl: alt(i + layer, -0.05, -0.2) }
               : layer === 2
-                ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.45, -0.2) }
+                ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.25, -0.15) }
                 : layer === 3
-                  ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.4, -0.2) }
+                  ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.3, -0.15) }
                   : { direction: 180 - w * 0.9 + alt(i, 18, -18), lift: 0.2, curl: alt(i, 0.45, 0.2) }
           add(layer, s, w, size, { ...o, twist: alt(i + layer, 0.3, -0.3) })
         }),
@@ -936,9 +936,9 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       const M = { w: 35, l: 95 }
       const L = { w: 45, l: 95 }
       const s0 = back * 0.76
-      row(s0, reach(s0, L.w), L.w).forEach((w) => add(0, s0, w, L, { direction: w * 0.4, lift: 0, curl: 0.2, tip: 'round' }))
+      row(s0, reach(s0, L.w), L.w).forEach((w) => add(0, s0, w, L, { direction: w * 0.4, lift: 0, curl: -0.15, tip: 'round' }))
       const s1 = back * 0.5
-      row(s1, reach(s1, L.w), L.w).forEach((w) => add(1, s1, w, L, { direction: w * 0.5, lift: 0.05, curl: 0.2, tip: 'round' }))
+      row(s1, reach(s1, L.w), L.w).forEach((w) => add(1, s1, w, L, { direction: w * 0.5, lift: 0.05, curl: -0.1, tip: 'round' }))
       const s2 = back * 0.1
       row(s2, reach(s2, M.w), M.w).forEach((w, i) =>
         add(2, s2, w, M, { build: 'double', direction: 180 - w * 0.3, lift: 0, curl: -0.1, taper: 0.6, tip: i % 3 === 1 ? 'round' : 'point' }),
@@ -975,7 +975,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       ]
       rows.forEach(([s, size, dir, lift], layer) =>
         row(s, reach(s, size.w), size.w).forEach((w) =>
-          add(layer, s, w, size, { direction: dir + w * 0.25, lift, twist: 0.2 + 0.03 * layer, curl: 0.15 + 0.03 * layer }),
+          add(layer, s, w, size, { direction: dir + w * 0.25, lift, twist: 0.2 + 0.03 * layer, curl: layer < 2 ? -0.1 : 0.15 + 0.03 * layer }),
         ),
       )
       break
