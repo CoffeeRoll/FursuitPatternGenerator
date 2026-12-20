@@ -4,6 +4,7 @@ import type { Design } from '../model/design'
 import { pileText } from '../model/fur'
 import { LOCK_BUILDS } from '../model/hairLocks'
 import { applyPick, describePick, LOCK_BUILD_NAMES, type PickChange } from '../model/picking'
+import { lockLabel } from '../pattern/partPieces'
 import { drawnLengths, subscribeDrawnLengths } from '../render/lockGeometry'
 import { useStore } from '../state/store'
 import { Choice, Slider, Toggle } from './Controls'
@@ -46,7 +47,7 @@ export function PickCard({ regions, below }: { regions: HeadRegions | null; belo
   const setCategory = useStore((s) => s.setCategory)
   const drawn = useSyncExternalStore(subscribeDrawnLengths, drawnLengths)
   const info = useMemo(
-    () => (pick ? describePick(design, regions, pick.target, pick.scope, (id) => drawn.get(id)) : null),
+    () => (pick ? describePick(design, regions, pick.target, pick.scope, (id) => drawn.get(id), (id) => lockLabel(design, id)) : null),
     [pick, design, regions, drawn],
   )
   const eye = pick?.target.kind === 'eye'

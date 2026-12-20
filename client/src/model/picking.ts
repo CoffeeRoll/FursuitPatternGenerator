@@ -155,6 +155,8 @@ export function describePick(
   scope?: PickScope | null,
   /** A lock's length as drawn in the 3D view, where known. */
   drawnLength?: (id: string) => number | undefined,
+  /** The pattern's label of a hair lock (A1, B3 ...), so the card names it as the pattern and the guide do. */
+  lockLabel?: (id: string) => string | null,
 ): PickInfo | null {
   const base = design.fur.pile
   switch (target.kind) {
@@ -297,7 +299,7 @@ export function describePick(
       const posed = Math.round(lockPose(hair, lock).length)
       const drawn = drawnLength?.(lock.id)
       return {
-        title: `Hair lock ${lock.id}`,
+        title: `Hair lock ${lockLabel?.(lock.id) ?? lock.id}`,
         detail: `${build} with ${tip}${where}, sewn in layer ${order}.${lock.color === null ? ' Colour: the hair’s.' : ''}`,
         color: lock.color ?? hair.color ?? design.colors.base,
         pile: {

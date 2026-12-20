@@ -35,6 +35,13 @@ function lockGroupPieces(g: LockGroup): { name: string; count: number }[] {
 /** The pattern's lock sizes for a design (the same solve and grouping as `buildPattern`), kept per design object
  *  so a card re-drawn for the same design does not solve the locks again. */
 const lockGroupCache = new WeakMap<Design, LockGroup[]>()
+/** The pattern's label of a hair lock (its own, not its mirror image's), or null when it is not cut. */
+export function lockLabel(design: Design, id: string): string | null {
+  if (design.hair.kind !== 'locks') return null
+  const found = lockGroups(design).flatMap((g) => g.members.filter((m) => m.shape.id === id))
+  return (found.find((m) => !m.shape.mirrored) ?? found[0])?.label ?? null
+}
+
 function lockGroups(design: Design): LockGroup[] {
   let groups = lockGroupCache.get(design)
   if (!groups) {
@@ -109,7 +116,7 @@ export function partPieces(design: Design, target: PickTarget): PartPieces | nul
       const n = own.g.members.length
       const note =
         `This lock is ${own.m.label}${twin ? ` (its mirror image ${twin.m.label})` : ''}; ` +
-        `the pieces of size ${own.g.letter} are for all ${n} lock${n > 1 ? 's' : ''} of that size.`
+        (n > 1 ? `the pieces of size ${own.g.letter} are for all ${n} locks of that size.` : `the pieces of size ${own.g.letter} are for this lock only.`)
       return listed(groups.flatMap(lockGroupPieces), note)
     }
     case 'cheekFluff': {

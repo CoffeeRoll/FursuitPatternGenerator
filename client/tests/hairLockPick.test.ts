@@ -5,7 +5,7 @@ import { HAIR_LOCKS_LIMITS, hairLocksPreset, LOCK_LIMITS, type HairLocks } from 
 import { buildGuide, lockRanges } from '../src/guide/assembly'
 import { buildPattern } from '../src/pattern/buildPattern'
 import { applyPick, describePick } from '../src/model/picking'
-import { partPieces, pieceList } from '../src/pattern/partPieces'
+import { lockLabel, partPieces, pieceList } from '../src/pattern/partPieces'
 import { SEAM_PASS_THROUGH, SEWN_PARTS } from '../src/state/seamActions'
 import { useStore } from '../src/state/store'
 
@@ -57,6 +57,10 @@ describe('picking a hair lock', () => {
     const lock = locksOf(d)[0]
     const info = describePick(d, null, { kind: 'hairLock', id: lock.id })!
     expect(info.title).toBe(`Hair lock ${lock.id}`)
+    // with the pattern's labels (as the card is shown) it is named as the pattern and the guide name it
+    const named = describePick(d, null, { kind: 'hairLock', id: lock.id }, undefined, undefined, (id) => lockLabel(d, id))!
+    expect(named.title).toMatch(/^Hair lock [A-Z]+\d+$/)
+    expect(named.title).toBe(`Hair lock ${lockLabel(d, lock.id)}`)
     expect(info.color).toBe(d.colors.base)
     expect(info.pile).toMatchObject({ value: d.hair.pile, inherited: true, defaultLabel: 'Hair pile' })
     expect(info.lock).toMatchObject({ id: lock.id, length: lock.length, build: lock.build })
