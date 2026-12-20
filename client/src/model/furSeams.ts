@@ -785,3 +785,86 @@ export function paramArea(poly: Polygon): number {
   for (let i = 1; i < poly.length; i++) a -= Math.abs(ringArea(poly[i]))
   return a
 }
+
+/**
+ * Where a point that lies on a seam attaches to it: the nearest seam line (a mirrored seam's copy on
+ * the other side included, as `flip`), or the head's bottom or centre line, within `tol` mm on the
+ * head. Null when no seam is that near (the point is on an opening, say).
+ */
+export function seamEndAt(model: HeadModel, layout: SeamLayout, uv: UV, tol: number): { end: SeamEnd; uv: UV } | null {
+  const at = (p: UV) => model.point(model.zOfV(p[1]), p[0])
+  const P = at(uv)
+  const dist = (q: UV) => {
+    const Q = at(q)
+    return Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2])
+  }
+  let best: { end: SeamEnd; uv: UV; d: number } | null = null
+  const consider = (seam: string, pts: UV[], flip: boolean) => {
+    const pr = polyProject(pts, flip ? mirrorUV(uv) : uv)
+    const q = flip ? mirrorUV(pr.uv) : pr.uv
+    const d = dist(q)
+    if (d <= tol && (!best || d < best.d)) best = { end: flip ? { seam, t: pr.t, flip: true } : { seam, t: pr.t }, uv: q, d }
+  }
+  for (const s of layout.seams) {
+    if (s.hidden || s.pts.length < 2) continue
+    const pts = s.closed ? [...s.pts, s.pts[0]] : s.pts
+    consider(s.id, pts, false)
+    if (s.mirror) consider(s.id, pts, true)
+  }
+  consider('@bottom', BOUNDARY_SEAMS['@bottom'].pts, uv[0] < 0)
+  consider('@centre', BOUNDARY_SEAMS['@centre'].pts, false)
+  if (!best) return null
+  const { end, uv: q } = best
+  return { end, uv: q }
+}
+
+/**
+ * The pattern's own cut across a piece (Check: the dashed lines) as drawn seams, so you keep it: each
+ * end attaches to the seam it lies on. `lines` holds both sides of a mirrored pair's cut (the second
+ * half mirrors the first): such a pair becomes one mirrored seam, stored for the character's left.
+ */
+export function seamsFromCut(model: HeadModel, layout: SeamLayout, lines: UV[][], newId: () => string, tol = 3): FurSeam[] {
+  const n = lines.length
+  const mirrors = (a: UV[], b: UV[]) => a.length === b.length && a.every((p, i) => Math.abs(p[0] + b[i][0]) < 1e-9 && Math.abs(p[1] - b[i][1]) < 1e-9)
+  const paired = n % 2 === 0 && n > 0 && lines.slice(0, n / 2).every((l, i) => mirrors(l, lines[i + n / 2]))
+  const out: FurSeam[] = []
+  for (const line of paired ? lines.slice(0, n / 2) : lines) {
+    if (line.length < 2) continue
+    // a handful of points along the cut: the seam's spline through them follows it
+    const k = Math.min(line.length, 5)
+    let points: UV[] = Array.from({ length: k }, (_, i) => line[Math.round((i * (line.length - 1)) / (k - 1))])
+    const a = reachSeam(model, layout, points[0], points[1], tol)
+    const b = reachSeam(model, layout, points[k - 1], points[k - 2], tol)
+    let start: SeamEnd | null = a?.end ?? null
+    let end: SeamEnd | null = b?.end ?? null
+    if (a) points[0] = a.uv
+    if (b) points[k - 1] = b.uv
+    if (paired && points.reduce((s, p) => s + p[0], 0) < 0) {
+      const flip = (x: SeamEnd | null): SeamEnd | null => (x ? (x.flip ? { seam: x.seam, t: x.t } : { ...x, flip: true }) : null)
+      points = points.map(mirrorUV)
+      start = flip(start)
+      end = flip(end)
+    }
+    out.push({ id: newId(), points: points.map((p) => [p[0], p[1]] as [number, number]), mirror: paired, closed: false, start, end })
+  }
+  return out
+}
+
+/**
+ * The seam an end of a cut reaches: the one it lies on, or else, for an end on an opening (the neck
+ * or an eye, which are not seams), the first one met going on the same way across the opening, so
+ * the kept seam still divides the piece (the part in the opening is cut away with it).
+ */
+function reachSeam(model: HeadModel, layout: SeamLayout, end: UV, prev: UV, tol: number): { end: SeamEnd; uv: UV } | null {
+  const on = seamEndAt(model, layout, end, tol)
+  if (on) return on
+  const d: UV = [end[0] - prev[0], end[1] - prev[1]]
+  const l = Math.hypot(d[0], d[1])
+  if (!(l > 0)) return null
+  for (let i = 1; i <= 80; i++) {
+    const p: UV = [end[0] + (d[0] / l) * 0.01 * i, Math.min(1, Math.max(0, end[1] + (d[1] / l) * 0.01 * i))]
+    const hit = seamEndAt(model, layout, p, tol)
+    if (hit) return hit
+  }
+  return null
+}

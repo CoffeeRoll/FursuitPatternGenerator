@@ -7,6 +7,7 @@ import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
 import { buildRegions, mirrorPoly, onLowerJaw, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side, type SeamLayer } from '../model/regions'
+import type { SeamLayout } from '../model/furSeams'
 import { buildMouth } from '../model/mouth'
 import { type Vec3, cross, dot, normalize, sub } from '../geometry/vec'
 import { mouthPieces, type FlatPiece } from './mouthPieces'
@@ -249,6 +250,21 @@ const BEVEL_STEP = 5
  * at half of it.
  */
 function measureBevel(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): SeamBevel | undefined {
+  const { creases, inside } = bevelCreases(model, thickness, samples)
+  if (!creases.length) return undefined
+  creases.sort((a, b) => a - b)
+  const at = (q: number) => creases[Math.min(creases.length - 1, Math.floor(q * creases.length))]
+  const max = toBevel(at(0.8))
+  // A seam is beveled when most of it turns a real corner (10° or more), or a good part of it a sharp one.
+  if (toBevel(at(0.5)) < BEVEL_STEP && max < 2 * BEVEL_STEP) return undefined
+  return { min: toBevel(at(0.2)), max, inside: inside * 2 > samples.length }
+}
+
+/** A crease (radians) as the bevel of each edge: half of it, in degrees, rounded to BEVEL_STEP. */
+const toBevel = (crease: number) => Math.round((crease * 90) / Math.PI / BEVEL_STEP) * BEVEL_STEP
+
+/** The corner the seam has to make at each sample (radians), and how many samples make an inside corner. */
+function bevelCreases(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): { creases: number[]; inside: number } {
   const D = Math.max(8, 1.5 * thickness)
   const angle = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))))
   const walk = (start: { z: number; theta: number }, dir: Vec3, dist: number) => {
@@ -281,14 +297,45 @@ function measureBevel(model: HeadModel, thickness: number, samples: { u: number;
     // Normals that turn toward each other across the seam make an inside corner.
     if (dot(sub(p1.n, m1.n), across) < 0) inside++
   }
-  if (!creases.length) return undefined
-  creases.sort((a, b) => a - b)
-  const at = (q: number) => creases[Math.min(creases.length - 1, Math.floor(q * creases.length))]
-  const toBevel = (crease: number) => Math.round((crease * 90) / Math.PI / BEVEL_STEP) * BEVEL_STEP // half, in degrees
-  const max = toBevel(at(0.8))
-  // A seam is beveled when most of it turns a real corner (10° or more), or a good part of it a sharp one.
-  if (toBevel(at(0.5)) < BEVEL_STEP && max < 2 * BEVEL_STEP) return undefined
-  return { min: toBevel(at(0.2)), max, inside: inside * 2 > samples.length }
+  return { creases, inside }
+}
+
+/**
+ * Foam seams whose edges must be cut at a very steep bevel (the foam check): each glued seam of the
+ * foam layout (not the moving jaw's cut, which is not glued), sampled about every 15 mm as the
+ * pattern samples its seams, with the bevel the pattern would print ("bevel up to N°").
+ */
+function steepBevels(model: HeadModel, thickness: number, layout: SeamLayout): SteepBevel[] {
+  const out: SteepBevel[] = []
+  for (const seam of layout.seams) {
+    if (seam.hidden || seam.kind === 'fixed' || seam.pts.length < 2) continue
+    const pts = seam.closed ? [...seam.pts, seam.pts[0]] : seam.pts
+    const pos = pts.map(([u, v]) => model.point(model.zOfV(v), u))
+    const seg = pos.slice(1).map((p, i) => Math.hypot(p[0] - pos[i][0], p[1] - pos[i][1], p[2] - pos[i][2]))
+    const L = seg.reduce((a, b) => a + b, 0)
+    if (L < 10) continue
+    const count = Math.max(3, Math.round(L / 15))
+    const samples: { u: number; v: number; along: Vec3 }[] = []
+    let acc = 0
+    let next = 0
+    seg.forEach((l, i) => {
+      while (next < count && acc + l >= (L * (next + 0.5)) / count) {
+        const f = l > 0 ? ((L * (next + 0.5)) / count - acc) / l : 0
+        const [u0, v0] = pts[i]
+        const [u1, v1] = pts[i + 1]
+        samples.push({ u: u0 + (u1 - u0) * f, v: v0 + (v1 - v0) * f, along: normalize(sub(pos[i + 1], pos[i]), [0, 0, 1]) })
+        next++
+      }
+      acc += l
+    })
+    const bevel = measureBevel(model, thickness, samples)
+    if (!bevel || bevel.max < FOAM_STEEP_BEVEL) continue
+    const { creases } = bevelCreases(model, thickness, samples)
+    const worst = creases.indexOf(Math.max(...creases))
+    const at = samples[Math.max(0, worst)]
+    out.push({ id: seam.id, name: seam.name, max: bevel.max, at: [at.u, at.v], pair: seam.mirror })
+  }
+  return out
 }
 
 function tangentProject(d: Vec3, n: Vec3): Vec3 {
@@ -1671,6 +1718,39 @@ export const STRETCH_LIMIT = 0.15
 /** Pieces narrower than this (widest inscribed circle, mm) are hard to sew. */
 export const NARROW_PIECE = 14
 
+/**
+ * The foam's limits. Foam is glued edge to edge with no seam allowance to ease in fullness, so a flat
+ * piece forced over a dome ripples along its glued edges sooner than fur puckers: it takes less.
+ * Too curved = the pattern's own split limit at its default setting, so a red foam piece is one the
+ * pattern cuts by itself (dashed) unless you add a dart or a seam.
+ */
+export const FOAM_STRETCH_SNUG = 0.06
+export const FOAM_STRETCH_LIMIT = 0.12
+/** Foam pieces narrower than this (mm) are hard to cut cleanly and to glue along both edges. */
+export const FOAM_NARROW_PIECE = 20
+/** A foam seam whose edges need this bevel or more (degrees, each edge) is flagged as very steep. */
+export const FOAM_STEEP_BEVEL = 40
+
+/** The check's limits for the pieces of one layer. */
+export function checkLimits(layer: SeamLayer): { snug: number; limit: number; narrow: number } {
+  return layer === 'foam'
+    ? { snug: FOAM_STRETCH_SNUG, limit: FOAM_STRETCH_LIMIT, narrow: FOAM_NARROW_PIECE }
+    : { snug: STRETCH_SNUG, limit: STRETCH_LIMIT, narrow: NARROW_PIECE }
+}
+
+/** A foam seam whose edges must be cut at a very steep bevel (foam check). */
+export interface SteepBevel {
+  /** The seam's id in the foam layout. */
+  id: string
+  name: string
+  /** Bevel of each edge in degrees, as the pattern prints it ("bevel up to N°"). */
+  max: number
+  /** Where it is steepest, in head parameter space (the stored side of a mirrored seam). */
+  at: [number, number]
+  /** A mirrored seam: the same on the other side. */
+  pair: boolean
+}
+
 export type PieceStatus = 'ok' | 'snug' | 'stretch' | 'narrow' | 'failed'
 
 export interface PieceCheck {
@@ -1742,6 +1822,8 @@ export interface FurCheck {
   millis: number
   /** The pieces checked: the fur's or the foam base's. */
   layer: SeamLayer
+  /** Foam: the seams that need a very steep bevel. */
+  bevels?: SteepBevel[]
 }
 
 /** The pattern settings the cut search follows: Pattern › Quality and Split pieces that stretch. */
@@ -1806,8 +1888,10 @@ export function checkFurStaged(
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const hs = headSurface(model)
+  // Foam pieces are measured on the middle of the foam wall, where the pattern flattens them.
+  const surface = layer === 'foam' ? foamMidSurface(model, design.params.foamThickness) : hs
+  const lim = checkLimits(layer)
   const pieces: PieceCheck[] = []
-  // The foam pieces are checked as they are (the pattern's own cuts across them come later).
   const list = layer === 'foam' ? regions.foam : regions.fur
   for (const r of list) {
     let pair = false
@@ -1829,24 +1913,26 @@ export function checkFurStaged(
       const key = `${r.id}#${i}`
       const base = { key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), side: r.side, color: r.color, pair }
       try {
-        const { pm, flat } = checkMesh(hs, poly)
+        const { pm, flat } = checkMesh(surface, poly)
         const stretch = stretchOf(pm, flat)
         const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
         const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))
         const width = 2 * (polylabel([ring, ...holes], 0.5) as unknown as { distance: number }).distance
-        const status: PieceStatus = stretch > STRETCH_LIMIT ? 'stretch' : width < NARROW_PIECE ? 'narrow' : stretch > STRETCH_SNUG ? 'snug' : 'ok'
+        const status: PieceStatus = stretch > lim.limit ? 'stretch' : width < lim.narrow ? 'narrow' : stretch > lim.snug ? 'snug' : 'ok'
         pieces.push({ ...base, area: meshArea(pm), stretch, width, status, hotspot: stretchHotspot(pm, flat) })
       } catch {
         pieces.push({ ...base, area: 0, stretch: 0, width: 0, status: 'failed', hotspot: polyCentroid(poly) })
       }
     })
   }
+  const cached = cache && split ? { cache, scope: cutScope(design, split), tag: layer } : undefined
   if (layer === 'foam') {
-    const check: FurCheck = { pieces, cuts: [], dangling: regions.foamDangling, layoutFailed: regions.foamLayoutFailed, millis: performance.now() - t0, layer }
-    return { check, search: [] }
+    const bevels = steepBevels(model, design.params.foamThickness, regions.foamSeams)
+    const check: FurCheck = { pieces, cuts: [], dangling: regions.foamDangling, layoutFailed: regions.foamLayoutFailed, millis: performance.now() - t0, layer, bevels }
+    return { check, search: cutSearch(regions.foam, surface, pieces, split, cached) }
   }
   const check: FurCheck = { pieces, cuts: [], dangling: regions.danglingSeams, layoutFailed: regions.furLayoutFailed, millis: performance.now() - t0, layer }
-  return { check, search: cutSearch(regions, hs, pieces, split, cache && split ? { cache, scope: cutScope(design, split) } : undefined) }
+  return { check, search: cutSearch(regions.fur, hs, pieces, split, cached) }
 }
 
 /** What a piece's cuts depend on besides its outline: the head's shape, the quality and the split limit. */
@@ -1869,13 +1955,13 @@ export class CutCache {
     this.size = size
   }
 
-  /** The cut lines of `poly` (null: not cut), from the cache or else from `find`. */
-  get(scope: string, poly: Polygon, find: () => [number, number][][] | null): [number, number][][] | null {
+  /** The cut lines of `poly` (null: not cut), from the cache or else from `find`; `tag` keeps the layers apart. */
+  get(scope: string, poly: Polygon, find: () => [number, number][][] | null, tag = ''): [number, number][][] | null {
     if (scope !== this.scope) {
       this.scope = scope
       this.lines.clear()
     }
-    const k = JSON.stringify(poly)
+    const k = tag + JSON.stringify(poly)
     if (this.lines.has(k)) {
       this.hits++
       return this.lines.get(k)!
@@ -1909,11 +1995,11 @@ export async function runCutSearch(search: CutStep[], pause: () => Promise<void>
  * limit: one step per piece, in the order of the pieces.
  */
 function cutSearch(
-  regions: HeadRegions,
+  list: Region[],
   hs: ParamSurface,
   checked: PieceCheck[],
   split: CutSettings | undefined,
-  cached?: { cache: CutCache; scope: string },
+  cached?: { cache: CutCache; scope: string; tag: string },
 ): CutStep[] {
   const limit = split?.autoSplit ?? 0
   if (!split || !(limit > 0)) return []
@@ -1929,7 +2015,7 @@ function cutSearch(
   }
   const draft = new Map(checked.map((c) => [c.key, c]))
   const steps: CutStep[] = []
-  for (const r of regions.fur) {
+  for (const r of list) {
     // a piece the draft check could not flatten is looked at too: the pattern's quality may manage it
     const near = r.geom.flatMap((poly, i) => {
       const c = draft.get(`${r.id}#${i}`)
@@ -1937,7 +2023,7 @@ function cutSearch(
     })
     if (!near.length) continue
     // as the pattern pairs them: a mirror-image right piece is cut as the left one, mirrored
-    const twin = r.side === 'C' ? undefined : mirrorTwinOf(regions.fur, r)
+    const twin = r.side === 'C' ? undefined : mirrorTwinOf(list, r)
     if (r.side === 'R' && twin) continue
     for (const { poly, i } of near) {
       const key = `${r.id}#${i}`
@@ -1948,7 +2034,7 @@ function cutSearch(
         return cuts.length ? cuts.flatMap((c) => autoCutLines(c)) : null
       }
       steps.push(() => {
-        const found = cached ? cached.cache.get(cached.scope, poly, find) : find()
+        const found = cached ? cached.cache.get(cached.scope, poly, find, cached.tag) : find()
         if (!found) return null
         const lines = twin ? [...found, ...found.map((l) => l.map(([u, v]) => [-u, v] as [number, number]))] : [...found]
         return { key, name, lines }

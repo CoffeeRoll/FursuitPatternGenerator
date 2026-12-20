@@ -302,6 +302,8 @@ interface State {
   editBuiltinSeam: (id: string, fn: (e: SeamEdit) => SeamEdit) => void
   resetBuiltinSeam: (id: string) => void
   addSeam: (seam: FurSeam) => void
+  /** Adds several drawn seams to the active layer in one undo step (Check › Keep as a seam). */
+  addSeams: (seams: FurSeam[]) => void
   /** Change a drawn seam (callers checkpoint before a drag). */
   updateSeam: (id: string, fn: (s: FurSeam) => FurSeam) => void
   /** Remove drawn seams; `detach` gives seams whose ends sat on them their current end points. */
@@ -557,6 +559,11 @@ export const useStore = create<State>((set, get) => {
     addSeam: (seam) => {
       get().checkpoint()
       edit((d) => withLayerLayout(d, activeSeamLayer(get()), (l) => ({ ...l, seams: [...l.seams, seam] })))
+    },
+    addSeams: (seams) => {
+      if (!seams.length) return
+      get().checkpoint()
+      edit((d) => withLayerLayout(d, activeSeamLayer(get()), (l) => ({ ...l, seams: [...l.seams, ...seams] })))
     },
     updateSeam: (id, fn) =>
       edit((d) => withLayerLayout(d, activeSeamLayer(get()), (l) => ({ ...l, seams: l.seams.map((s) => (s.id === id ? fn(structuredClone(s)) : s)) }))),

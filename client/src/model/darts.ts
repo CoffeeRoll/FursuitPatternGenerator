@@ -1,7 +1,7 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import type { FoamDart, SeamEnd } from './design'
 import type { HeadModel } from './headModel'
-import { BOUNDARY_SEAMS, clampUV, polyAt, splineThrough, type SeamHandle, type SeamLayout, type UV } from './furSeams'
+import { BOUNDARY_SEAMS, clampUV, polyAt, seamEndAt, splineThrough, type SeamHandle, type SeamLayout, type UV } from './furSeams'
 import { pointInPoly } from './paramPath'
 import { type Vec3, dot, len, scale, sub } from '../geometry/vec'
 
@@ -318,3 +318,35 @@ export function dartSideAt(cuts: readonly DartCut[], u: number, v: number, tol =
   return null
 }
 
+
+/**
+ * A dart from the nearest edge of a piece to a spot inside it (the foam check's worst spot): its
+ * start on the nearest point of the piece's outline or openings, attached to the seam there when one
+ * is within DART_EDGE_TOL; mirrored darts are stored for the character's left, as the Add dart tool
+ * stores them. Null when the spot is too near the edge for a dart.
+ */
+export function dartToSpot(model: HeadModel, layout: SeamLayout, poly: Polygon, spot: UV, mirror: boolean, id: string): FoamDart | null {
+  const at = (p: UV) => model.point(model.zOfV(p[1]), p[0])
+  const S = at(spot)
+  const d3 = (p: UV) => len(sub(at(p), S))
+  let best: { uv: UV; d: number } | null = null
+  for (const ring of poly)
+    for (let i = 0; i + 1 < ring.length; i++) {
+      const a = ring[i] as UV
+      const b = ring[i + 1] as UV
+      for (let k = 0; k <= 8; k++) {
+        const q: UV = [a[0] + ((b[0] - a[0]) * k) / 8, a[1] + ((b[1] - a[1]) * k) / 8]
+        const d = d3(q)
+        if (!best || d < best.d) best = { uv: q, d }
+      }
+    }
+  if (!best || best.d < MIN_DART_LENGTH) return null
+  const snap = seamEndAt(model, layout, best.uv, DART_EDGE_TOL)
+  let points: [number, number][] = [snap ? [snap.uv[0], snap.uv[1]] : [best.uv[0], best.uv[1]], [spot[0], spot[1]]]
+  let start: SeamEnd | null = snap?.end ?? null
+  if (mirror && points[0][0] < 0) {
+    points = points.map(([u, v]) => [-u, v])
+    start = start ? (start.flip ? { seam: start.seam, t: start.t } : { ...start, flip: true }) : null
+  }
+  return { id, points, mirror, start }
+}
