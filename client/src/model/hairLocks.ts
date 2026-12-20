@@ -1038,9 +1038,10 @@ const ROW_GAP = 1.04
 /** The stretch of the scalp beside the ears (mm in front of and behind the ear's base, along the head). */
 const EAR_FRONT = 40
 const EAR_BACK = 55
-/** Least half width (mm) of the scalp in front of and behind the ears: a head whose ears sit close together (a rabbit's)
- * is still about this wide there. */
-const OPEN_W = 70
+/** Least half widths (mm) a row may use in front of the ears (the forehead: room for a fringe of three clumps) and
+ * behind them (the back of the head): a head whose ears sit close together (a rabbit's) is as wide there as any other. */
+const OPEN_FRONT = 75
+const OPEN_BACK = 61
 
 /** Locks generated for a preset. Each uses two or three lock sizes, keeps the smallest buildable sizes and is layered back to front. */
 export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL): HairLock[] {
@@ -1057,11 +1058,14 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
   }
   // in front of the ears and behind them a head whose ears sit close together is as wide as any other: only the rows
   // beside the ears are held in by them
-  const wide = Math.max(earW, OPEN_W)
   const besideEars = (s: number) => s - earS > -EAR_FRONT && s - earS < EAR_BACK
   /** How far out from the middle a row's roots may go: clear of the ears beside them, round the back of the head behind them. */
   const reach = (s: number, width: number, share = 1) => {
-    const lim = besideEars(s) ? 0.55 * earW - width / 2 : s > earS ? wide + 24 - width / 2 : wide - 8 - width / 2
+    const lim = besideEars(s)
+      ? 0.55 * earW - width / 2
+      : s > earS
+        ? Math.max(earW, OPEN_BACK) + 24 - width / 2
+        : Math.max(earW, OPEN_FRONT) - 8 - width / 2
     return Math.max(0, lim * share)
   }
   const spacing = (s: number, width: number) => (width * ROW_GAP) / Math.max(0.5, layout.wScale?.(s) ?? 1)
@@ -1076,7 +1080,7 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
    * squeezed between the ears read as a crease or a stitch, and the head as bare. */
   const offEars = (s: number, width: number) => {
     if (!besideEars(s) || 2 * reach(s, width) >= spacing(s, width)) return s
-    return s - earS < (EAR_BACK - EAR_FRONT) / 2 ? earS - EAR_FRONT : earS + EAR_BACK
+    return s - earS < (EAR_BACK - EAR_FRONT) / 2 ? earS - EAR_FRONT - 1 : earS + EAR_BACK + 1
   }
   const alt = (i: number, a: number, b: number) => (i % 2 ? a : b)
   const side = (w: number) => (w > 0 ? 1 : w < 0 ? -1 : 0)
@@ -1113,10 +1117,12 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
           const o =
             layer < 2
               ? { direction: w * (0.45 + 0.2 * layer) + alt(i, 14, -14), lift: 0.05 * layer, curl: alt(i + layer, -0.05, -0.2) }
-              : layer === 2
-                ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.25, -0.15) }
+              : // the crown rows flick their ends only a little and narrow to them: a wide lock whose whole end curled up
+                // read as a cupped flap, like a small ear, beside the ears and at the hairline
+                layer === 2
+                ? { direction: w * 0.9 + alt(i, 28, -24), lift: 0.1, curl: alt(i, 0.15, -0.15), taper: 0.7 }
                 : layer === 3
-                  ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.3, -0.15) }
+                  ? { direction: side(w) * (50 + Math.abs(w) * 0.6) + alt(i, 15, -15), lift: 0.15, curl: alt(i, 0.1, -0.15), taper: 0.75 }
                   : {
                       // tips tucked under toward the brow and split or pointed, so a clump's end shows as tips (a rounded
                       // end flicked out read as a small ear from the side)
