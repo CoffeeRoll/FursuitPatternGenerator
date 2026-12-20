@@ -4,7 +4,7 @@ import { furCheckKey } from '../src/hooks/useFurCheck'
 import { defaultDesign, emptySeamEdit, sanitizeDesign, type FurSeam } from '../src/model/design'
 import { designHead } from '../src/model/designHead'
 import { buildRegions } from '../src/model/regions'
-import { foamPieceShades } from '../src/render/paintTexture'
+import { foamPieceShades, shadeLightness } from '../src/render/paintTexture'
 import { seamKeyRows } from '../src/state/seamActions'
 import type { EvalSeam } from '../src/model/furSeams'
 
@@ -165,6 +165,28 @@ describe('the foam seams layer', () => {
           else if ([...verts[a]].some((k) => verts[b].has(k))) expect(shades.get(foam[a].id), `${foam[a].id} / ${foam[b].id}`).not.toBe(shades.get(foam[b].id))
         }
     }
+  })
+
+  it('a closed foam seam (a patch) stands out from the piece around it', () => {
+    const d0 = defaultDesign()
+    const cheek = buildRegions(designHead(d0), d0).foam.find((r) => r.id === 'cheek-L')!
+    const ring = cheek.geom[0][0]
+    const [cu, cv] = [0, 1].map((k) => ring.reduce((a, p) => a + p[k], 0) / ring.length)
+    const loop: FurSeam = {
+      id: 'loop',
+      points: Array.from({ length: 6 }, (_, i) => [cu + 0.06 * Math.cos((i * Math.PI) / 3), cv + 0.03 * Math.sin((i * Math.PI) / 3)] as [number, number]),
+      closed: true,
+      mirror: true,
+      start: null,
+      end: null,
+    }
+    const d = sanitizeDesign({ ...defaultDesign(), foamLayout: { edits: {}, seams: [loop], darts: [] } })
+    const foam = buildRegions(designHead(d), d).foam
+    expect(foam.find((r) => r.id === 'cheek-L')!.geom[0].length).toBe(2) // the cheek has the patch as a hole
+    const shades = foamPieceShades(foam)
+    const gap = Math.abs(shadeLightness(shades.get('cheek.patch-L')!) - shadeLightness(shades.get('cheek-L')!))
+    expect(gap).toBeGreaterThan(10)
+    expect(shades.get('cheek.patch-R')).toBe(shades.get('cheek.patch-L'))
   })
 })
 
