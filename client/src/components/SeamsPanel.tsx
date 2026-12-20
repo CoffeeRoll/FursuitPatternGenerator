@@ -205,6 +205,13 @@ export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions
           )}
         </div>
         {!foam && <Toggle label="Show stretch" checked={editor.showCheck} onChange={(showCheck) => setEditor({ showCheck })} />}
+        {design.features.baseType === 'foam' && (
+          <Toggle
+            label={foam ? 'Show fur seams faintly' : 'Show foam seams faintly'}
+            checked={editor.showOther}
+            onChange={(showOther) => setEditor({ showOther })}
+          />
+        )}
         {editor.tool === 'select' && (
           <p className="muted small">
             Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add

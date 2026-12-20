@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { storedCheck, useStore } from '../state/store'
 import { checkLimits } from '../pattern/buildPattern'
-import { activeSeamLayer, CHECK_TINT, FOAM_SEAM_COLORS, SEAM_COLORS, seamKeyRows, stretchTintShown, type SeamKeyRow } from '../state/seamActions'
+import { activeSeamLayer, CHECK_TINT, FAINT_SEAM_COLORS, FOAM_SEAM_COLORS, otherLayerShown, SEAM_COLORS, seamKeyRows, stretchTintShown, type SeamKeyRow } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf } from '../model/colourSeams'
 import type { HeadRegions } from '../model/regions'
@@ -44,6 +44,7 @@ const ROWS: Record<SeamKeyRow, { chip: ReactNode; text: string }> = {
   open: { chip: <PlainChip color={SEAM_COLORS.dangling} />, text: 'Loose end: divides nothing' },
   dart: { chip: <VChip color={FOAM_SEAM_COLORS.builtin} />, text: 'Dart, glued closed' },
   dartBad: { chip: <VChip color={SEAM_COLORS.dangling} dashed />, text: 'Dart not cut (see its card)' },
+  other: { chip: <PlainChip color={FAINT_SEAM_COLORS.foam} thin />, text: 'Foam seams, faint (edit them in Foam seams)' },
 }
 
 /** How many of the foam's darts are cut, and how many are not. */
@@ -61,6 +62,7 @@ const FOAM_ROWS: Record<SeamKeyRow, { chip: ReactNode; text: string }> = {
   drawn: { chip: <PlainChip color={FOAM_SEAM_COLORS.custom} />, text: 'Foam seam you drew' },
   fixed: { chip: <PlainChip color={FOAM_SEAM_COLORS.fixed} />, text: 'Jaw cut (moving jaw)' },
   hidden: { chip: <PlainChip color={FOAM_SEAM_COLORS.hidden} dashed thin />, text: 'Hidden seam, not cut' },
+  other: { chip: <PlainChip color={FAINT_SEAM_COLORS.fur} thin />, text: 'Fur seams, faint (edit them in Fur seams)' },
 }
 
 /**
@@ -73,6 +75,7 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
   const settings = useStore((s) => s.pattern.settings)
   const layer = useStore(activeSeamLayer)
   const check = useStore((s) => storedCheck(s, layer))
+  const other = useStore(otherLayerShown) !== null
   const foam = layer === 'foam'
   const key = useMemo(() => furCheckKey(design, settings, layer), [design, settings, layer])
   const cuts = check.key === key && !!check.result?.cuts.length
@@ -89,8 +92,9 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
         cuts,
         layer,
         darts: foam ? dartCounts(regions) : undefined,
+        other,
       }),
-    [regions, cuts, foam, layer],
+    [regions, cuts, foam, layer, other],
   )
   const text = foam ? FOAM_ROWS : ROWS
   return (

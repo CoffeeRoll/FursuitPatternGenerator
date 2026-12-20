@@ -74,6 +74,11 @@ export interface SeamEditorState {
   showCheck: boolean
   /** The layer Seams › Check shows: the one shown last (Fur seams or Foam seams), or the one picked there. */
   checkLayer: SeamLayer
+  /**
+   * Fur seams and Foam seams also draw the other layer's seams thin and pale, not editable (foam base only).
+   * Off at first; kept for the session (not in the design).
+   */
+  showOther: boolean
 }
 
 /** The stored seam check of a layer: the fur's (also what the status chips read) or the foam's. */
@@ -394,7 +399,7 @@ export const useStore = create<State>((set, get) => {
     print: { wall: 2.4, bed: [220, 220, 250], split: true, resolution: 'normal', inset: 0, includeEars: true, includeEyes: true, jawHinge: 'bolt', smoothing: 'smooth' },
     printJob: { result: null, designKey: null, busy: false, error: null },
     toast: null,
-    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false, checkLayer: 'fur' },
+    seamEditor: { tool: 'select', selected: null, mirror: true, fillColor: '#f4efe6', fillMirror: true, fillPile: null, erase: false, showCheck: false, checkLayer: 'fur', showOther: false },
     furCheck: { result: null, key: null, busy: false, cutsPending: false, hadCuts: false },
     foamCheck: { result: null, key: null, busy: false, cutsPending: false, hadCuts: false },
     pick: null,

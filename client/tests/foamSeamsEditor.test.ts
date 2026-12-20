@@ -5,7 +5,7 @@ import { defaultDesign, emptySeamEdit, sanitizeDesign, type FoamDart, type FurSe
 import { designHead } from '../src/model/designHead'
 import { buildRegions, evaluateFoamDarts, evaluateLayerSeams } from '../src/model/regions'
 import { foamPieceShades, shadeLightness } from '../src/render/paintTexture'
-import { dartStarts, removeSeamById, seamKeyRows } from '../src/state/seamActions'
+import { dartStarts, otherLayerShown, removeSeamById, seamKeyRows } from '../src/state/seamActions'
 import type { EvalSeam } from '../src/model/furSeams'
 
 // Seams › Foam seams edits the foam base's own seams; Fur seams and everything else the fur's.
@@ -24,7 +24,7 @@ const seam = (id: string): FurSeam => ({
 
 beforeEach(() => {
   useStore.setState({ design: defaultDesign(), category: 'start', subTab: {}, past: [], future: [] } as never)
-  useStore.getState().setSeamEditor({ selected: null, checkLayer: 'fur' })
+  useStore.getState().setSeamEditor({ selected: null, checkLayer: 'fur', showOther: false })
 })
 
 describe('the foam seams layer', () => {
@@ -91,6 +91,33 @@ describe('the foam seams layer', () => {
     expect(seamKeyRows({ ...all, layer: 'fur' })).toEqual(['seam', 'drawn', 'fixed', 'colour', 'cut', 'hidden', 'open'])
     // the moving jaw's cut is the foam's one fixed line
     expect(seamKeyRows({ seams: [seam('builtin'), seam('fixed')], dangling: 0, centre: false, cuts: false, layer: 'foam' })).toEqual(['seam', 'fixed'])
+  })
+
+  it('the other layer shows faintly on Fur seams and Foam seams only when asked, on a foam base, and stays on for the session', () => {
+    const st = useStore.getState
+    const before = st().design
+    st().setCategory('seams', 'layout')
+    expect(st().seamEditor.showOther).toBe(false)
+    expect(otherLayerShown(st())).toBeNull()
+    st().setSeamEditor({ showOther: true })
+    expect(otherLayerShown(st())).toBe('foam')
+    st().setCategory('seams', 'foam')
+    expect(otherLayerShown(st())).toBe('fur')
+    // Check, the other tabs and a printed base show one layer
+    st().setCategory('seams', 'check')
+    expect(otherLayerShown(st())).toBeNull()
+    st().setCategory('color')
+    expect(otherLayerShown(st())).toBeNull()
+    st().setCategory('seams', 'layout')
+    expect(otherLayerShown(st())).toBe('foam')
+    useStore.setState({ design: { ...st().design, features: { ...st().design.features, baseType: 'printed' } } })
+    expect(otherLayerShown(st())).toBeNull()
+    useStore.setState({ design: before })
+    // a view setting, not part of the design: no undo step, no design change
+    expect(st().design).toBe(before)
+    expect(st().past).toHaveLength(0)
+    // the key names the faint layer last
+    expect(seamKeyRows({ seams: [], dangling: 1, centre: false, cuts: false, layer: 'foam', other: true })).toEqual(['seam', 'open', 'other'])
   })
 
   it('foam edits change only the foam layout, and undoing them gives back the design without one', () => {

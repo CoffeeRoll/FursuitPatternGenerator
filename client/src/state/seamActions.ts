@@ -55,9 +55,27 @@ export const SEAM_COLORS = {
 /** The foam layer draws its seams in browns (never the fur's blue), so the two layers are told apart at a glance. */
 export const FOAM_SEAM_COLORS = { ...SEAM_COLORS, builtin: '#7a4a21', custom: '#c26a1e', draft: '#c26a1e' }
 
+/** The other layer drawn faintly under the one edited: its own colour (fur blue, foam brown), pale, and thin. */
+export const FAINT_SEAM_COLORS: Record<SeamLayer, string> = { fur: '#8aaee6', foam: '#b8916b' }
+
 /** The stretch tint shows in the Seams tab only: always in Check, in Fur seams when "Show stretch" is on. */
 export function stretchTintShown(st: { category: string; subTab: { seams?: string }; seamEditor: { showCheck: boolean } }): boolean {
   return st.category === 'seams' && (st.subTab.seams === 'check' || st.seamEditor.showCheck)
+}
+
+/**
+ * The layer drawn faintly under the one edited (thin, pale, not editable): the foam's on Fur seams and the fur's on
+ * Foam seams, when "Show … faintly" is on. Only a foam base has two layers; Check and the other tabs show one.
+ */
+export function otherLayerShown(st: {
+  category: string
+  subTab: { seams?: string }
+  seamEditor: { showOther: boolean }
+  design: { features: { baseType: string } }
+}): SeamLayer | null {
+  if (!st.seamEditor.showOther || st.category !== 'seams' || st.design.features.baseType !== 'foam') return null
+  const sub = st.subTab.seams ?? 'layout'
+  return sub === 'foam' ? 'fur' : sub === 'layout' ? 'foam' : null
 }
 
 /** Overlay colours for the seam check, by status. */
@@ -87,14 +105,14 @@ export function blocksSeamTools(userData: Record<string, unknown>): boolean {
 export const NOSE_EDGE_PREFIX = 'nose#'
 
 /** A row of the Seams tab's line key: one kind of line drawn on the head. */
-export type SeamKeyRow = 'seam' | 'drawn' | 'fixed' | 'colour' | 'cut' | 'dart' | 'dartBad' | 'hidden' | 'open'
+export type SeamKeyRow = 'seam' | 'drawn' | 'fixed' | 'colour' | 'cut' | 'dart' | 'dartBad' | 'hidden' | 'open' | 'other'
 
 /**
  * The rows of the Seams tab's line key, in order: the kinds of line on the head now. Seams and (on
  * the fur) colour edges are always listed; drawn seams, fixed lines (the lip line, centre seams; on
  * the foam the moving jaw's cut), the pattern's own splits (dashed, on either layer), hidden seams (dashed,
  * pale) and seams with a loose end (red) only when there are some. The foam layer has no colour edges; it
- * lists its darts (cut, and not cut) when it has some.
+ * lists its darts (cut, and not cut) when it has some. The other layer, when drawn faintly, comes last.
  */
 export function seamKeyRows(on: {
   seams: Pick<EvalSeam, 'kind' | 'hidden'>[]
@@ -104,6 +122,8 @@ export function seamKeyRows(on: {
   layer?: SeamLayer
   /** The foam's darts: how many are cut, and how many are not (not on an edge, too short, or splitting the piece). */
   darts?: { cut: number; bad: number }
+  /** The other layer is drawn faintly underneath (last row). */
+  other?: boolean
 }): SeamKeyRow[] {
   const fur = on.layer !== 'foam'
   const has = (kind: EvalSeam['kind'], hidden: boolean) => on.seams.some((s) => s.kind === kind && s.hidden === hidden)
@@ -116,6 +136,7 @@ export function seamKeyRows(on: {
   if (!fur && on.darts?.bad) rows.push('dartBad')
   if (has('builtin', true) || has('custom', true)) rows.push('hidden')
   if (on.dangling > 0) rows.push('open')
+  if (on.other) rows.push('other')
   return rows
 }
 

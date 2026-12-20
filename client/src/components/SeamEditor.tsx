@@ -22,12 +22,28 @@ import { storedCheck, useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
 import type { FurCheck } from '../pattern/buildPattern'
-import { activeSeamLayer, blocksSeamTools, FOAM_SEAM_COLORS, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX, PART_PREFIX, removeSeamById, SEAM_COLORS, SEWN_PARTS, stretchTintShown } from '../state/seamActions'
+import {
+  activeSeamLayer,
+  blocksSeamTools,
+  FAINT_SEAM_COLORS,
+  FOAM_SEAM_COLORS,
+  HOT_PREFIX,
+  layerLayout,
+  NOSE_EDGE_PREFIX,
+  otherLayerShown,
+  PART_PREFIX,
+  removeSeamById,
+  SEAM_COLORS,
+  SEWN_PARTS,
+  stretchTintShown,
+} from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
 const LIFT = 1.4
+/** The other layer, drawn faintly, lies under the edited layer's lines. */
+const FAINT_LIFT = 0.9
 const SNAP_PX = 12
 const PICK_PX = 9
 /** How near (px) a click must land to a worst-spot marker to select it. */
@@ -145,6 +161,20 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
   }, [darts, model, regions])
   const [hover, setHover] = useState<{ uv: UV; snap: boolean } | null>(null)
   const [hoverSeam, setHoverSeam] = useState<string | null>(null)
+
+  // The other layer, when shown faintly: its seams in use (and the foam's darts as a V), thin and pale, a little
+  // below the edited layer's lines so those stay on top where the two share a seam. Never picked, no handles.
+  const other = useStore(otherLayerShown)
+  const faint3D = useMemo(() => {
+    if (!other) return []
+    const lay = evaluateLayerSeams(model, design, other)
+    const out: Vec3[][] = []
+    const add = (uv: UV[]) => out.push(uv.map((p) => surfacePoint(model, p, FAINT_LIFT)))
+    for (const s of lay.seams) if (!s.hidden) for (const line of seamLines(s)) splitAtOpenings(line, regions).forEach(add)
+    if (other === 'foam')
+      for (const d of evaluateFoamDarts(model, design, lay)) for (const line of dartLines(d)) if (line.length >= 2) dartV(model, line).forEach(add)
+    return out
+  }, [other, model, design, regions])
 
   // 3D polylines for every seam (both sides)
   const lines3D = useMemo(() => {
@@ -887,6 +917,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadModel; region
 
   return (
     <group>
+      {other && faint3D.map((pts, i) => <Line key={`faint${i}`} points={pts} color={FAINT_SEAM_COLORS[other]} lineWidth={1.4} />)}
       {colour3D.map((l) => {
         const isSel = l.seam.id === editor.selected
         const width = isSel ? 4 : hoverSeam === l.seam.id ? 3.4 : 2.2
