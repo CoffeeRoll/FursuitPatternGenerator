@@ -310,12 +310,14 @@ Features (in the tabs of the part they belong to):
   "sew fur neck here") and the bottom edge "Hem".
 * **Hair.** The **Hair** tab builds the hair from **Locks** or as a **Puff** (*Hair built as*).
   Locks are separate locks of long fur, each sewn on by its root, so the hair reads as a made
-  feature rather than one patch of fur. Pick a *Style*: *Messy* (rows of flat locks going
-  every which way, with two-sided locks falling over the brow at the front), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
+  feature rather than one patch of fur. Pick a *Style*: *Messy* (a shaggy mop: about two dozen
+  long narrow locks in overlapping rows, each row lying over the roots of the row behind it, the
+  back rows falling down the back of the head, a fringe of two-sided locks of two lengths over the
+  brow and a front row that lies back over the top and down the temples), *Spiky* (stuffed spikes standing out from the crown), *Bangs* (two-sided locks
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
   middle), *Swept* (layered flat locks swept to one side) or *Tuft* (a small tuft of locks on top).
   A style lays its locks out in layers from the back of the head to the front, with a few lock
-  sizes so the cut list stays short and no lock narrower than 15 mm at its root. On a head with
+  sizes (at most four) so the cut list stays short and no lock narrower than 15 mm at its root. On a head with
   close-set ears (a rabbit's) a row that would hold a single lock squeezed between the ears starts
   in front of or behind them instead, and the front row always has room for a fringe of about three
   clumps. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets

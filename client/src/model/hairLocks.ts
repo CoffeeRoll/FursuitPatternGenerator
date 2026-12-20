@@ -1117,8 +1117,8 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
       // hairline, sweeps back over the top and down the temples, each covering the other's roots. Narrow locks long for
       // their width read as locks of hair: wide short ones read as flaps, like small ears or a visor.
       const XL = { w: 32, l: 140 }
-      const L = { w: 30, l: 120 }
-      const M = { w: 28, l: 110 }
+      const L = { w: 32, l: 120 }
+      const M = { w: 30, l: 105 }
       const S = { w: 28, l: 90 }
       /** Root positions across a row, with an even or odd count so that the next row's roots fall between them. */
       const stag = (s: number, width: number, odd: boolean) => {
@@ -1146,42 +1146,54 @@ export function generateLocks(preset: LockPreset, layout: ScalpLayout = TYPICAL)
         })
         layer++
       }
-      // the crown between the ears (just in front of them where they sit close together): up a little off the head, fanned
-      // (more lift stood them out like twigs at high Messiness)
-      const crown = 2 * reach(earS + 15, L.w) >= spacing(earS + 15, L.w) ? earS + 15 : earS - EAR_FRONT - 1
-      stag(crown, L.w, false).forEach((w, i) => {
-        add(layer, crown, w, L, { direction: w * 1.2 + alt(i, 24, -24), lift: 0.12, curl: alt(i, 0.15, -0.05), twist: alt(i, -0.3, 0.3), taper: 0.4, tip: 'point' })
+      // the crown between the ears, up a little off the head and fanned (more lift stood them out like twigs at high
+      // Messiness); where the ears sit too close together for it, the top row's locks lie back between them instead
+      const crownS = earS + 15
+      if (2 * reach(crownS, L.w) >= spacing(crownS, L.w)) {
+        stag(crownS, L.w, false).forEach((w, i) => {
+          add(layer, crownS, w, L, { direction: w * 1.1 + alt(i, 20, -20), lift: 0.1, curl: alt(i, 0.15, -0.05), twist: alt(i, -0.3, 0.3), taper: 0.4, tip: 'point' })
+        })
+        layer++
+      }
+      // the top, in front of the ears: a row falling forward over the fringe's roots, shorter than the fringe, so the
+      // fringe is layered (set back over the crown instead, these ran into the ears at high Messiness)
+      const topS = earS - EAR_FRONT - 1
+      stag(topS, M.w, false).forEach((w, i) => {
+        add(layer, topS, w, M, { direction: 180 - w * 0.4 + alt(i, 12, -12), lift: 0.05, curl: alt(i, -0.06, 0.1), twist: alt(i, 0.3, -0.3), taper: 0.55, tip: (i % 2 ? 'fork' : 'point') as LockTip })
       })
       layer++
-      // the fringe: two-sided locks of two lengths rooted a little behind the hairline, falling forward over the brow,
-      // fanned, ending in points or split tips that turn under a little
+      // the fringe: two-sided locks of two lengths across the forehead, rooted a little behind the hairline, falling forward
+      // over the brow, ending in points or split tips that turn under a little
       const fringeS = 15
-      stag(fringeS, S.w, true).forEach((w, i, all) => {
-        const mid = Math.abs(i - (all.length - 1) / 2)
-        add(layer, fringeS, w, mid % 2 === 0 ? M : S, {
+      const fringe = row(fringeS, Math.max(earW, OPEN_FRONT) - S.w / 2, S.w)
+      fringe.forEach((w, i) => {
+        const mid = Math.abs(i - (fringe.length - 1) / 2)
+        add(layer, fringeS, w, mid % 2 < 0.5 ? M : S, {
           build: 'double',
           direction: 180 - w * 0.3 + alt(i, 10, -12),
           lift: 0,
           curl: alt(i, -0.05, -0.12),
           twist: alt(i, 0.25, -0.25),
-          taper: 0.75,
+          taper: 0.55,
           tip: (i % 2 ? 'fork' : 'point') as LockTip,
         })
       })
       layer++
-      // the front row, rooted at the hairline between the fringe's roots: up over the top and back, the outer ones down
-      // the temples in front of the ears
+      // the front row, rooted at the hairline between the fringe's roots: back over the top, the outer ones down the
+      // temples in front of the ears, shorter, narrowing to split tips that turn under (a full-width lock hanging there
+      // read as a flap); the fringe covers their roots and they cover the fringe's
       const frontS = -5
-      stag(frontS, L.w, false).forEach((w, i) => {
+      stag(frontS, L.w, fringe.length % 2 === 0).forEach((w, i) => {
         const outer = Math.abs(w) > 25
-        add(layer, frontS, w, L, {
-          direction: outer ? side(w) * (60 + 0.3 * Math.abs(w)) + alt(i, 10, -10) : w * 0.4 + alt(i, 12, -12),
-          lift: outer ? 0.05 : 0.12,
-          curl: alt(i, 0.12, -0.04),
-          twist: alt(i, 0.3, -0.3),
-          taper: 0.4,
-          tip: 'point',
-        })
+        add(
+          layer,
+          frontS,
+          w,
+          outer ? M : L,
+          outer
+            ? { direction: side(w) * (75 + 0.3 * Math.abs(w)) + alt(i, 8, -8), lift: 0, curl: -0.1, twist: alt(i, 0.2, -0.2), taper: 0.75, tip: 'fork' }
+            : { direction: w * 0.4 + alt(i, 12, -12), lift: 0.12, curl: alt(i, 0.12, -0.04), twist: alt(i, 0.3, -0.3), taper: 0.4, tip: 'point' },
+        )
       })
       break
     }
