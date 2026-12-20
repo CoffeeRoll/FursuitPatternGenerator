@@ -2,8 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sanitizeDesign, type Design } from '../src/model/design'
 import { HeadModel } from '../src/model/headModel'
-import { HairModel, puffOf } from '../src/model/hair'
+import { HairModel, puffFurLook, puffOf } from '../src/model/hair'
 import { buildHairMesh } from '../src/render/hairGeometry'
+import { generateStrands } from '../src/render/strands'
 import { buildPattern } from '../src/pattern/buildPattern'
 import { buildGuide } from '../src/guide/assembly'
 import { loadStyledPresets } from './presetLoader'
@@ -16,6 +17,8 @@ import { loadStyledPresets } from './presetLoader'
  * - the puff's render mesh (positions, triangles, texture coordinates, comb) and the head fur it
  *   hides, for every preset in both base sets with each of the five puff styles;
  * - the saved design, the pattern pieces and the guide steps for three heads with each style.
+ * The Realistic strands of those puffs (`strands`: the puff surface the 3D view grows them on, with its colour, pile and
+ * lift) were taken from 92745df, the code before the hair work with every other change in, with the same functions.
  * To take them again (only ever from that code):
  *   HAIR_BASELINE_WRITE=1 npx vitest run tests/hairBaseline.test.ts
  */
@@ -97,6 +100,19 @@ function meshPrint(design: Design): Record<string, string | null> {
   }
 }
 
+/** The puff's Realistic strands as the 3D view grows them (its surface, colour, pile and lift), on a small budget. */
+function strandPrint(design: Design): string | null {
+  const puff = puffOf(design.hair)
+  const look = puffFurLook(design)
+  if (!puff || !look) throw new Error('a saved hair without a kind must load as a puff')
+  const hm = buildHairMesh(new HeadModel(design.params), puff)
+  if (!hm) return null
+  const n = parseInt(look.color.slice(1), 16)
+  const color: [number, number, number] = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+  const set = generateStrands([{ mesh: hm.mesh, flow: [0, 0, -1], color, pile: look.pile, lift: look.lift }], { maxStrands: 3000, density: 12, seed: 7 })
+  return hash([set.count, ...[set.root, set.normal, set.comb, set.color, set.clump, set.params].map((a) => rounded(a, 1e3))].join('|'))
+}
+
 function patternPrint(design: Design): Record<string, unknown> {
   const n = idNamer(design)
   const saved = hash(n(JSON.stringify(sanitizeDesign(structuredClone(design)), num)))
@@ -139,8 +155,8 @@ function patternCases(): [string, Design][] {
 }
 
 describe('saved hair puffs look, cut and guide as before hair locks', () => {
-  const stored: { mesh: Record<string, unknown>; pattern: Record<string, unknown> } = WRITE
-    ? { mesh: {}, pattern: {} }
+  const stored: { mesh: Record<string, unknown>; pattern: Record<string, unknown>; strands: Record<string, unknown> } = WRITE
+    ? { mesh: {}, pattern: {}, strands: {} }
     : JSON.parse(readFileSync(FILE, 'utf8'))
   const meshes = meshCases()
   const patterns = patternCases()
@@ -159,9 +175,16 @@ describe('saved hair puffs look, cut and guide as before hair locks', () => {
     else expect(fp).toEqual(stored.pattern[name])
   }, 180_000)
 
+  it.each(patterns)('%s keeps the Realistic strands of its puff', (name, design) => {
+    const fp = strandPrint(design)
+    if (WRITE) stored.strands[name] = fp
+    else expect(fp).toEqual(stored.strands[name])
+  }, 60_000)
+
   it('covers every case in the stored fingerprints', () => {
     if (WRITE) writeFileSync(FILE, JSON.stringify(stored, null, 1) + '\n')
     expect(Object.keys(stored.mesh).sort()).toEqual(meshes.map((x) => x[0]).sort())
     expect(Object.keys(stored.pattern).sort()).toEqual(patterns.map((x) => x[0]).sort())
+    expect(Object.keys(stored.strands).sort()).toEqual(patterns.map((x) => x[0]).sort())
   })
 })

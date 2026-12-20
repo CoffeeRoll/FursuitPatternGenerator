@@ -42,6 +42,15 @@ export type Hair = HairPuff | HairLocks
 /** The hair puff, when the hair is a puff and it is on. */
 export const puffOf = (hair: Hair): HairPuff | null => (hair.kind !== 'locks' && hair.enabled ? hair : null)
 
+/**
+ * What a hair puff's Realistic strands grow with: its colour (the head's base colour unless it has its own), pile and
+ * lift. Null without a puff (hair locks have strands of their own and never regrow the head's).
+ */
+export function puffFurLook(design: { hair: Hair; colors: { base: string } }): { color: string; pile: number; lift: number } | null {
+  const puff = puffOf(design.hair)
+  return puff ? { color: puff.color ?? design.colors.base, pile: puff.pile, lift: puff.lift } : null
+}
+
 /** The hair locks, when the hair is built from locks and it is on. */
 export const locksOf = (hair: Hair): HairLocks | null => (hair.kind === 'locks' && hair.enabled ? hair : null)
 

@@ -38,7 +38,7 @@ import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
 import { buildCheekFluffMesh, buildHairMesh, buildPatchMesh } from '../render/hairGeometry'
-import { puffOf } from '../model/hair'
+import { puffFurLook, puffOf } from '../model/hair'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
@@ -738,9 +738,10 @@ export default function Viewport({
     [hair, lockBase, cheekFluff],
   )
   // the hair's colour, pile and lift reach the strands only for a puff: lock edits do not regrow the head's strands
-  const puffColor = hair ? hairColor : ''
-  const puffPile = hair ? design.hair.pile : 0
-  const puffLift = hair ? design.hair.lift : 0
+  const puffLook = hair ? puffFurLook(design) : null
+  const puffColor = puffLook?.color ?? ''
+  const puffPile = puffLook?.pile ?? 0
+  const puffLift = puffLook?.lift ?? 0
   const surfaces = useMemo<FurSurface[]>(() => {
     if (!realistic) return []
     const heads = posed ? [posed.upper, posed.jaw] : headRest ? [headRest] : []

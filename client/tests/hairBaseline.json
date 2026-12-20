@@ -3867,5 +3867,22 @@
     }
    ]
   }
+ },
+ "strands": {
+  "toony/fox/tuft": "f898b0cf6e1d60c1",
+  "toony/fox/fringe": "82046665c3441ba6",
+  "toony/fox/mohawk": "3e4066336adb7342",
+  "toony/fox/pompadour": "12021a7b0b7d1311",
+  "toony/fox/swept": "41543714f68cf1f7",
+  "toony/husky/tuft": "a685daf9d1fc3805",
+  "toony/husky/fringe": "337af417c5234871",
+  "toony/husky/mohawk": "3f01531a220247fb",
+  "toony/husky/pompadour": "059eee855976ca08",
+  "toony/husky/swept": "bb034ee46c492d0a",
+  "realistic/base/tuft": "6406b2c795448f14",
+  "realistic/base/fringe": "9ddcb2c1b412a685",
+  "realistic/base/mohawk": "2a4f5b2c00bff93b",
+  "realistic/base/pompadour": "92212df5156efa74",
+  "realistic/base/swept": "d3725e9a149847e1"
  }
 }
