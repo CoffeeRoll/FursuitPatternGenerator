@@ -313,7 +313,10 @@ Features (in the tabs of the part they belong to):
   falling over the forehead, flat locks behind), *Mohawk* (a ridge of stuffed spikes down the
   middle), *Swept* (layered flat locks swept to one side) or *Tuft* (a small tuft of locks on top).
   A style lays its locks out in layers from the back of the head to the front, with a few lock
-  sizes so the cut list stays short and no lock narrower than 15 mm at its root. *Messiness* sets
+  sizes so the cut list stays short and no lock narrower than 15 mm at its root. On a head with
+  close-set ears (a rabbit's) a row that would hold a single lock squeezed between the ears starts
+  in front of or behind them instead, and the front row always has room for a fringe of about three
+  clumps. *Messy*'s fringe ends in split or pointed tips that turn under a little toward the brow. *Messiness* sets
   how far each lock strays from its direction, length, lift and curl; **Shuffle** messes the locks
   up another way with the same settings (*Mess no.* counts the ways: type a number in to get that
   mess back), and a lock you change leaves the others where they were. Double-click the value of
@@ -323,7 +326,8 @@ Features (in the tabs of the part they belong to):
   ways: *Flat* (one layer of long fur sewn by its root), *Two-sided* (a mirrored pair sewn fur-in
   and turned, so it looks right from below, as for bangs) or a *Stuffed spike*. In the 3D view a
   flat or two-sided lock is a soft clump as thick as its long fur lofts (about half to two-thirds as
-  thick as it is wide near the root, thinning to the tip; two-sided a little thicker), rounded on top
+  thick as it is wide near the root, thinning to the tip; a two-sided lock is a little thicker in its
+  middle but thin at its sewn root, where it bends over the hairline, and at its end), rounded on top
   and flatter underneath; a stuffed spike is a round spike. Each is covered in short combed fur and
   follows its direction, lift, curl and twist. A lock that is not lifted lies on the head: it rests
   on the head fur under its root (a marking's own pile there) with its underside pressed a little
