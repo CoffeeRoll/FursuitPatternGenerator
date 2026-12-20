@@ -19,7 +19,20 @@ out on printer pages. You get:
   the neck opening over the neck and shoulders, with an optional throat panel.
 * **Hair pieces** (optional): the hair puff, cut as one piece or in gores when it is stuffed high,
   with its nap and pile, and the hair line to sew it along marked on the head fur pieces under it.
-  Hair built from locks is not in the pattern yet (the Pattern page says so in its warnings).
+  Hair built from locks is cut lock by lock, by its build: a *flat* lock is one piece of long fur
+  whose backing is shorter than the lock by about 0.8 x the pile (the fur hanging past its end),
+  at least 15 mm; a *two-sided* lock is a mirror pair sewn fur-in round its sides and turned, the
+  root left open; a *stuffed spike* is a mirror pair of halves (each as wide as half the spike's
+  round) and a teardrop base, cut at the length it is drawn, with an optional stiffener template
+  (thin foam or plastic) in the templates group. Sizes are rounded to 5 mm and the locks of one
+  size share a lettered piece with the number to cut (*Hair lock A*, *Hair lock B · half*,
+  *Hair lock B · base*), each lock numbered in sewing order (A1, A2, ...). Each piece has its nap
+  arrow from root to tip, its root edge says where it goes ("Sew to the head fur · marks B1-B4"),
+  and its notes say to shave the seam allowance at the root and trim the tip after sewing. Each
+  lock's root is marked on the head fur pieces under it as a short labelled line with a notch at its
+  middle; a head piece cut as a mirror pair carries the right side's marks too, labelled
+  "(right)". The base patch under the roots, when on, is cut as a puff is (*Hair base*), sewn on
+  first along the base line marked on the head fur pieces, and carries the root marks too.
 * **Cheek fluff pieces** (optional): a mirror pair of long-fur patches, one per cheek, with the
   cheek fluff line marked on the head fur pieces under them.
 * **Ear pieces**: per ear an **Ear back**, an **Ear front** cut from the back fur with the **inner ear
@@ -39,7 +52,9 @@ out on printer pages. You get:
   piece, and the build step by step. The base comes first: the foam panels glued up from one piece
   outward (always joining the piece that shares the most seam with what is already built), or the
   printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
-  muzzle, and extras like the hair and cheek fluff go on the coat. The coat is glued onto the base like a mask, and
+  muzzle, and extras like the hair and cheek fluff go on the coat (hair built from locks: the hair
+  base if there is one, *Make the hair locks* by build, then one *Sew layer N* step per layer in
+  sewing order naming its locks and where their tips point, then *Style the hair*). The coat is glued onto the base like a mask, and
   the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
   the pattern, and lists its pieces beside its picture (in smaller rows when there are many, ending
   "and N more" when they do not all fit). Each picture is drawn from the pattern's own 3D pieces, building-block style: the
@@ -357,7 +372,8 @@ Features (in the tabs of the part they belong to):
   head's fur lies down under each lock (as sewn locks press it) instead of standing up through it, so the locks read
   as separate locks even in the head's own colour. A hair edit only moves the hair's strands: the head's strands are
   never grown again for it. Click a lock for its card: its colour, pile, length (and the length it is drawn at after
-  *All locks* and the messiness) and build, with a button to the Hair tab. The locks are not in the pattern or the assembly guide yet.
+  *All locks* and the messiness) and build, with a button to the Hair tab. The pattern cuts each lock by its build (see the hair pieces
+  at the top) and the assembly guide makes the locks and sews them on layer by layer.
   A **Puff** is a patch of long fur sewn on top of the head fur. Pick a style: a *Tuft* standing up at the front of the head, a *Fringe* of bangs combed forward over
   the forehead, a *Mohawk* crest to the back of the head, a swept-back *Pompadour*, or a *Swept*
   fringe that falls to the left or right. A style sets its outline, which way the fur is combed and
@@ -420,8 +436,9 @@ ear fluff tuft, each outlined), the fur neck with its seams, and the hair puff o
 fluff (half see-through, with the lines they are sewn on along: for locks, each lock's root) are drawn there
 too, and Paint colours them. Click one with Move seam (or Orbit) and its card shows its colour and pile (the
 see-through hair and cheek fluff mix in the head's colour on the 3D view; the card shows their own), says
-which pattern pieces it becomes (for example Ear back, Inner ear, Upper neck front, Cheek fluff; hair locks
-are not in the pattern yet) and has a button to its settings.
+which pattern pieces it becomes (for example Ear back, Inner ear, Upper neck front, Cheek fluff; a hair lock
+names its pieces with how many are cut, "Hair lock B · half ×4", and which lock it is, "B3 (its mirror image B4)")
+and has a button to its settings.
 Move seam and Draw seam act on the head under the hair, the cheek fluff and the fur neck. The stretch tint is off in
 *Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
 the tool, and whenever it shows the key lists what each tint means. The foam base has seams of
