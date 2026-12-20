@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Design } from '../src/model/design'
 import { HeadModel } from '../src/model/headModel'
 import { hairLocksPreset, scalpLayout, solveHairLocks, type HairLocks, type LockBuild, type LockPreset } from '../src/model/hairLocks'
-import { buildPattern, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
+import { buildPattern, notesBox, type PatternPiece, type PatternResult } from '../src/pattern/buildPattern'
+import { textWidth } from '../src/printout/fontMetrics'
 import { MIN_BACKING, groupQuantity, lockCutLength, lockCutList, lockOutline, patternLockShapes, spikeHalfOutline, teardropOutline } from '../src/pattern/lockPieces'
 import { loadStyledPresets } from './presetLoader'
 
@@ -231,6 +232,43 @@ describe('pattern pieces for hair built from locks', () => {
     for (const p of pieces.filter((q) => q.name.startsWith('Hair lock') && !q.name.includes('·')))
       expect(p.info.join(' ')).toMatch(/^.*(Flat|Two-sided): \d+ mm at the root, \d+ mm backing .*\d locks?, marks? [A-Z]+\d/)
   }, 120_000)
+
+  it('keeps the notes block of a piece with root marks clear of its marks and labels', () => {
+    const PT = 25.4 / 72
+    const hits = (b: { x0: number; x1: number; y0: number; y1: number }, line: [number, number][]) => {
+      for (let i = 1; i < line.length; i++) {
+        const n = Math.max(1, Math.ceil(Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]) / 0.25))
+        for (let k = 0; k <= n; k++) {
+          const x = line[i - 1][0] + ((line[i][0] - line[i - 1][0]) * k) / n
+          const y = line[i - 1][1] + ((line[i][1] - line[i - 1][1]) * k) / n
+          if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) return true
+        }
+      }
+      return false
+    }
+    const clashes: string[] = []
+    let marked = 0
+    const designs: [string, Design][] = [
+      ['fox messy', withLocks(fox, 'messy', (h) => ({ ...mixed(h), messiness: 0.8, base: { enabled: true, puff: 4 } }))],
+      ['fox bangs', withLocks(fox, 'bangs', (h) => ({ ...h, base: { enabled: true, puff: 4 } }))],
+      ['husky mohawk', withLocks(husky, 'mohawk', (h) => ({ ...h, base: { enabled: true, puff: 4 } }))],
+      ['husky swept', withLocks(husky, 'swept', (h) => ({ ...h, messiness: 0.8, base: { enabled: true, puff: 4 } }))],
+    ]
+    for (const [name, d] of designs) {
+      for (const p of buildPattern(d, draft).pieces) {
+        if (!p.labels.some((l) => /^[A-Z]\d/.test(l.text))) continue
+        marked++
+        const b = notesBox(p.name, p.info, p.anchor)
+        if (p.guides.some((g) => hits(b, g))) clashes.push(`${name} ${p.name}: a mark line`)
+        for (const l of p.labels) {
+          const w = (textWidth(l.text, l.size, l.text.length <= 3 ? 'Helvetica-Bold' : 'Helvetica') * PT) / 2
+          if (l.x + w > b.x0 && l.x - w < b.x1 && l.y + 1.2 > b.y0 && l.y - 1.2 < b.y1) clashes.push(`${name} ${p.name}: label ${l.text}`)
+        }
+      }
+    }
+    expect(marked).toBeGreaterThan(8)
+    expect(clashes).toEqual([])
+  }, 60000)
 
   it('marks a root across the middle to its full length, with one notch where its middle goes', () => {
     const realistic = loadStyledPresets('realistic').find((p) => p.id === 'wolf')!.design

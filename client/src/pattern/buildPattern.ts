@@ -31,6 +31,7 @@ import { flattenMesh, type FlattenResult } from './flatten'
 import { meshPolygon, type ParamSurface, type PieceMesh } from './meshPiece'
 import { dartSideAt } from '../model/darts'
 import { colorName } from './colorNames'
+import { textWidth } from '../printout/fontMetrics'
 import { RHO_HOLE, RHO_PLATE, SOCKET_SEGMENTS, eyeFrameToWorld, eyeOutlineXY } from '../model/followMe'
 import { HEAD_FUR_FLOW, pileText, regionPile } from '../model/fur'
 
@@ -1391,16 +1392,6 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
         labelsT.push({ x, y: y - (mark ? MARK_NOTCH + 2.5 : 3), text: name, size: 6 })
       }
     })
-    const anchor = polylabel([outlineT, ...holesT], 0.5)
-    let arrow: PatternPiece['arrow'] = null
-    if (dir) {
-      const xs = outlineT.map((p) => p[0])
-      const ys = outlineT.map((p) => p[1])
-      const span = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
-      const length = Math.max(18, Math.min(70, span * 0.45))
-      arrow = { x: anchor[0], y: anchor[1] - 8, dx: 0, dy: -1, length }
-    }
-
     const triAreas = w.pm.mesh.triangles.map(([i, j, k]) => {
       const P = w.pm.mesh.positions
       return 0.5 * Math.hypot(...cross(sub(P[j], P[i]), sub(P[k], P[i])))
@@ -1415,6 +1406,17 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const fits = w.surfaceId !== 'hairLocks'
     if (fits && maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
     if (w.extraInfo) info.push(...w.extraInfo)
+    // a piece with lock root marks keeps its name and notes clear of them (the pole of the outline when that is clear)
+    const pole = polylabel([outlineT, ...holesT], 0.5)
+    const anchor = w.guideMarks?.some(Boolean) ? clearNotesSpot(w.name, info, outlineT, holesT, guidesT, labelsT, [pole[0], pole[1]]) : pole
+    let arrow: PatternPiece['arrow'] = null
+    if (dir) {
+      const xs = outlineT.map((p) => p[0])
+      const ys = outlineT.map((p) => p[1])
+      const span = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+      const length = Math.max(18, Math.min(70, span * 0.45))
+      arrow = { x: anchor[0], y: anchor[1] - 8, dx: 0, dy: -1, length }
+    }
     if (dartRuns.length) pieceDarts.push({ pieceId: w.key, piece: w.name, quantity: w.quantity, darts: dartSizes(dartRuns) })
 
     pieces.push({
@@ -2177,7 +2179,73 @@ function polylineAt(line: [number, number][], f: number): [number, number] {
 }
 
 /** Half the length (mm) of the notch across a hair lock's root mark on a head fur piece. */
+/** Whether a segment (x0, y0, x1, y1) touches the box (Liang-Barsky clipping). */
+function segHitsBox([ax, ay, bx, by]: readonly number[], x0: number, x1: number, y0: number, y1: number): boolean {
+  let t0 = 0
+  let t1 = 1
+  const p = [ax - bx, bx - ax, ay - by, by - ay]
+  const q = [ax - x0, x1 - ax, ay - y0, y1 - ay]
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) {
+      if (q[i] < 0) return false
+      continue
+    }
+    const r = q[i] / p[i]
+    if (p[i] < 0) {
+      if (r > t1) return false
+      t0 = Math.max(t0, r)
+    } else {
+      if (r < t0) return false
+      t1 = Math.min(t1, r)
+    }
+  }
+  return true
+}
+
+/** Where a piece's name and notes go so that they cover none of its guide lines (root marks) and labels and stay inside
+ *  it: the pole when that is clear, else the clear spot nearest to it on a 2.5 mm grid, else the pole. */
+function clearNotesSpot(name: string, info: readonly string[], outline: [number, number][], holes: [number, number][][], guides: [number, number][][], labels: readonly PatternLabel[], pole: [number, number]): [number, number] {
+  const box = notesBox(name, info, [0, 0])
+  const pad = 1
+  const segs: number[][] = []
+  for (const line of [...guides, [...outline, outline[0]], ...holes.map((h) => [...h, h[0]])])
+    for (let i = 1; i < line.length; i++) segs.push([line[i - 1][0], line[i - 1][1], line[i][0], line[i][1]])
+  const marks = labels.map((l) => {
+    const w = (textWidth(l.text, l.size, l.text.length <= 3 ? 'Helvetica-Bold' : 'Helvetica') * PT_MM) / 2
+    return [l.x - w, l.x + w, l.y - 1.2, l.y + 1.2]
+  })
+  const clear = (ax: number, ay: number) => {
+    const x0 = ax + box.x0 - pad
+    const x1 = ax + box.x1 + pad
+    const y0 = ay + box.y0 - pad
+    const y1 = ay + box.y1 + pad
+    if (!pointInRing(x0, y0, outline)) return false
+    for (const [a0, a1, b0, b1] of marks) if (a1 > x0 && a0 < x1 && b1 > y0 && b0 < y1) return false
+    // one corner inside and no edge of the piece across the box: the box is inside the piece
+    return !segs.some((sg) => segHitsBox(sg, x0, x1, y0, y1))
+  }
+  if (clear(pole[0], pole[1])) return pole
+  const xs = outline.map((p) => p[0])
+  const ys = outline.map((p) => p[1])
+  const spots: [number, number, number][] = []
+  for (let x = Math.min(...xs); x <= Math.max(...xs); x += 2.5)
+    for (let y = Math.min(...ys); y <= Math.max(...ys); y += 2.5) spots.push([x, y, Math.hypot(x - pole[0], y - pole[1])])
+  spots.sort((a, b) => a[2] - b[2])
+  for (const [x, y] of spots) if (clear(x, y)) return [x, y]
+  return pole
+}
+
 const MARK_NOTCH = 3
+const PT_MM = 25.4 / 72
+
+/** The box (piece millimetres, y up) of a piece's name and notes as the tiled PDF draws them round the anchor: the name in
+ *  9 pt bold, each note line in 6.5 pt, lines 1.25 apart, the block centred 6 mm below the anchor on the sheet. */
+export function notesBox(name: string, info: readonly string[], anchor: readonly [number, number]): { x0: number; x1: number; y0: number; y1: number } {
+  const lines: [string, number, 'Helvetica' | 'Helvetica-Bold'][] = [[name, 9, 'Helvetica-Bold'], ...info.map((t): [string, number, 'Helvetica'] => [t, 6.5, 'Helvetica'])]
+  const total = lines.reduce((a, [, size]) => a + size * PT_MM * 1.25, 0)
+  const half = Math.max(...lines.map(([t, size, font]) => textWidth(t, size, font) * PT_MM)) / 2
+  return { x0: anchor[0] - half, x1: anchor[0] + half, y0: anchor[1] - 6 - total / 2 - 0.6, y1: anchor[1] - 6 + total / 2 - 1.6 }
+}
 
 type Flattener = (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null
 
