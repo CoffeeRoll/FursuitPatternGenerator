@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   Box3,
@@ -29,6 +29,9 @@ import type { MeshArrays } from '../render/headGeometry'
 import type { ImageLike, StrandSet, StrandSource } from '../render/strands'
 import { generateStrandsAsync } from '../render/runStrands'
 import { buildStrandChunks, makeStrandMaterial, type StrandLights } from '../render/strandMaterial'
+import type { LockShape } from '../model/hairLocks'
+import { LOCK_STRAND_BUDGET, placeLockStrands } from '../render/lockStrands'
+import { buildLockStrandChunks, framesTexture, makeLockStrandMaterial } from '../render/lockStrandMaterial'
 import { useStore, type RealisticQuality, type RenderStatus } from '../state/store'
 import { PILE_MAX } from '../model/design'
 
@@ -44,6 +47,8 @@ export const QUALITY: Record<RealisticQuality, { strands: number; samples: numbe
 }
 /** Strands drawn while the camera moves or the design is being edited. */
 const PREVIEW_STRANDS = 40_000
+/** Chunks of the hair's own strands drawn in the preview. */
+const HAIR_PREVIEW_CHUNKS = 1
 /** Strands per draw call: a frame draws as many chunks as its time budget allows. */
 const CHUNK = 10_000
 /** Milliseconds the view must rest before refining starts. */
@@ -127,12 +132,25 @@ const hexToRgb = (hex: string): [number, number, number] => {
  * frames once the view settles (a progressive render). Moving the camera shows
  * a lighter, single-frame preview.
  */
+/** Hair built from locks, for its own strands: the solved lock shapes (sewing order), each shape's colour (hex), the
+ * hair's messiness and seed. */
+export interface HairStrands {
+  shapes: readonly LockShape[]
+  colors: readonly string[]
+  messiness: number
+  seed: number
+}
+
+/** Width of the hair's strands per quality (mm): fewer strands are a little wider, so a lock looks as full. */
+const HAIR_STRAND_WIDTH: Record<RealisticQuality, number> = { draft: 0.7, standard: 0.55, high: 0.45 }
+
 export function RealisticFur({
   surfaces,
   texture,
   furMask,
   version,
   quality,
+  hair = null,
 }: {
   surfaces: FurSurface[]
   texture: Texture
@@ -140,6 +158,8 @@ export function RealisticFur({
   /** Changes whenever the painted textures were redrawn. */
   version: number
   quality: RealisticQuality
+  /** Hair built from locks: its own strands, placed in the locks and following them (never regrows the head's). */
+  hair?: HairStrands | null
 }) {
   const setRender = useStore((s) => s.setRender)
   const q = QUALITY[quality]
@@ -198,14 +218,68 @@ export function RealisticFur({
     return g
   }, [set, strand])
   useEffect(() => () => group?.children.forEach((m) => (m as Mesh).geometry.dispose()), [group])
+  // The hair's own strands: placed once per set of locks (which locks, their sizes, tips, layers and colours); an edit
+  // that only moves or bends locks re-sends their frames below and keeps the strands.
+  const lockMat = useMemo(() => makeLockStrandMaterial(strand.uniforms), [strand])
+  useEffect(
+    () => () => {
+      lockMat.material.dispose()
+      lockMat.uniforms.uFrames.value?.dispose()
+    },
+    [lockMat],
+  )
+  const hairBudget = LOCK_STRAND_BUDGET[quality]
+  const hairKey = hair
+    ? JSON.stringify([
+        hairBudget,
+        hair.seed,
+        hair.shapes.map((s, i) => [s.id, s.mirrored, s.lock.rootWidth, Math.round(s.pose.length), s.lock.tip, s.lock.build, s.layer, hair.colors[i]]),
+      ])
+    : ''
+  const hairGroup = useMemo(
+    () => {
+      if (!hair || !hair.shapes.length) return null
+      const set = placeLockStrands(hair.shapes, hairBudget, hair.seed)
+      const g = new Group()
+      for (const geom of buildLockStrandChunks(set, hair.shapes, hair.colors, CHUNK)) {
+        const m = new Mesh(geom, lockMat.material)
+        m.frustumCulled = false
+        m.layers.set(STRAND_LAYER)
+        m.visible = false
+        g.add(m)
+      }
+      g.userData.strands = set.count
+      return g
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hairKey, lockMat],
+  )
+  useEffect(() => () => hairGroup?.children.forEach((m) => (m as Mesh).geometry.dispose()), [hairGroup])
+  const hairShapes = hair?.shapes ?? null
+  const hairMess = hair?.messiness ?? 0
+  useLayoutEffect(() => {
+    const u = lockMat.uniforms
+    if (!hairShapes || !hairShapes.length) return
+    const old = u.uFrames.value
+    const tex = framesTexture(old, hairShapes)
+    if (tex !== old) {
+      old?.dispose()
+      u.uFrames.value = tex
+    }
+    u.uStrandWidth.value = HAIR_STRAND_WIDTH[quality]
+    u.uMess.value = hairMess
+  }, [hairShapes, hairMess, quality, lockMat])
   useEffect(() => {
-    if (group) setRender({ strands: group.userData.strands as number })
-  }, [group, setRender])
+    if (group) setRender({ strands: (group.userData.strands as number) + ((hairGroup?.userData.strands as number) ?? 0) })
+  }, [group, hairGroup, setRender])
 
   return (
     <>
       {group && <primitive object={group} />}
-      {group && <Accumulator strands={group} uniforms={strand.uniforms} samples={q.samples} stale={stale} />}
+      {hairGroup && <primitive object={hairGroup} />}
+      {group && (
+        <Accumulator strands={group} hair={hairGroup} hairShapes={hairShapes} uniforms={strand.uniforms} samples={q.samples} stale={stale} />
+      )}
     </>
   )
 }
@@ -272,11 +346,17 @@ export const STRAND_LAYER = 1
  */
 function Accumulator({
   strands,
+  hair,
+  hairShapes,
   uniforms,
   samples,
   stale,
 }: {
   strands: Group
+  /** The hair's own strands (hair built from locks), drawn after the head's in each pass. */
+  hair: Group | null
+  /** The locks they follow: a new set moves the hair strands (and its shadow), so the average starts again. */
+  hairShapes: readonly LockShape[] | null
   uniforms: ReturnType<typeof makeStrandMaterial>['uniforms']
   samples: number
   /** The strands are out of date and new ones are being grown: preview only. */
@@ -374,6 +454,7 @@ function Accumulator({
     h: 0,
     changedAt: 0,
     shadowFor: null as Group | null,
+    shadowHair: null as readonly LockShape[] | null,
     statusAt: 0,
     wake: 0,
   })
@@ -382,7 +463,7 @@ function Accumulator({
     st.current.n = 0
     st.current.c = 0
     invalidate()
-  }, [strands, samples, stale, invalidate])
+  }, [strands, hair, hairShapes, samples, stale, invalidate])
   useEffect(() => () => window.clearTimeout(st.current.wake), [])
 
   useFrame(({ scene, camera }) => {
@@ -405,7 +486,8 @@ function Accumulator({
       // Compare frame to frame, so the last of the damping cannot add up to a restart.
       s.view.copy(camera.matrixWorld)
     }
-    const chunks = strands.children as Mesh[]
+    const hairChunks = (hair?.children ?? []) as Mesh[]
+    const chunks = hairChunks.length ? [...(strands.children as Mesh[]), ...hairChunks] : (strands.children as Mesh[])
     const show = (from: number, to: number) => chunks.forEach((m, i) => (m.visible = i >= from && i < to))
     uniforms.uPixel.value = 2 / (camera.projectionMatrix.elements[5] * h)
     const status = (phase: RenderStatus['phase'], force = false) => {
@@ -420,9 +502,10 @@ function Accumulator({
     }
 
     // key-light shadow of the head, ears and muzzle, redrawn for new strands
-    if (s.shadowFor !== strands) {
+    if (s.shadowFor !== strands || s.shadowHair !== hairShapes) {
       renderShadow(gl, scene, tools.shadowTarget, tools.shadowCam, tools.shadowMat, uniforms)
       s.shadowFor = strands
+      s.shadowHair = hairShapes
     }
 
     const moving = now - s.changedAt < SETTLE_MS
@@ -430,6 +513,8 @@ function Accumulator({
     if (moving || editing || stale) {
       // A light preview straight to the screen; refining starts again once things settle.
       show(0, Math.ceil(PREVIEW_STRANDS / CHUNK))
+      // the hair's strands follow every step of a hair edit: show a light share of them too
+      hairChunks.forEach((m, i) => (m.visible = i < HAIR_PREVIEW_CHUNKS))
       uniforms.uMinPx.value = 1
       gl.setRenderTarget(null)
       gl.render(scene, camera)
@@ -483,6 +568,7 @@ function Accumulator({
         const auto = gl.autoClear
         gl.autoClear = false
         gl.render(strands, camera)
+        if (hair) gl.render(hair, camera)
         gl.autoClear = auto
       }
       show(0, 0)

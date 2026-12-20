@@ -23,7 +23,7 @@ const SUB = 2
 /** The prongs of a forked tip start this far (fraction of the length) inside the lock, so the split looks closed. */
 const FORK_OVERLAP = 0.04
 /** Edge exponent of a lofted lock's lens-shaped section (1 would be an ellipse): its edges thin out softly. */
-const LENS_EDGE = 1.4
+export const LENS_EDGE = 1.4
 
 /**
  * Pile of the short shell fur drawn on a lock (mm). The lock itself stands for the long fur sewn into it; the shells

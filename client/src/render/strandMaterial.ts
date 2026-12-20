@@ -15,7 +15,7 @@ import type { StrandSet } from './strands'
 export const STRAND_SEGMENTS = 10
 
 /** The ribbon template shared by every strand chunk: a strip of STRAND_SEGMENTS quads. */
-function ribbonTemplate() {
+export function ribbonTemplate() {
   const rows = STRAND_SEGMENTS + 1
   const t = new Float32Array(rows * 2)
   const side = new Float32Array(rows * 2)
@@ -167,7 +167,8 @@ void main() {
 }
 `
 
-const fragmentShader = /* glsl */ `
+/** The strands' hair shading (also used for the hair's own strands, so both are lit alike). */
+export const strandFragmentShader = /* glsl */ `
 uniform vec3 uKeyDir;
 uniform vec3 uKeyCol;
 uniform vec3 uFillDir;
@@ -308,7 +309,7 @@ export function makeStrandMaterial(lights: StrandLights): { material: ShaderMate
   const material = new ShaderMaterial({
     uniforms: uniforms as unknown as Record<string, { value: unknown }>,
     vertexShader,
-    fragmentShader,
+    fragmentShader: strandFragmentShader,
   })
   return { material, uniforms }
 }

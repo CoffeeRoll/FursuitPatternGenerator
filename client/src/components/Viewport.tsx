@@ -29,7 +29,7 @@ import { earObstacles, hairBaseModel, type LockShape } from '../model/hairLocks'
 import type { HeadModel } from '../model/headModel'
 import { LOCK_COMB, buildLocksCached, lockShade, lockShellPile, newLockCache, publishDrawnLengths, shadeHex } from '../render/lockGeometry'
 import { useFurFlow } from '../hooks/useFurFlow'
-import { RealisticFur, type FurSurface } from './RealisticFur'
+import { RealisticFur, type FurSurface, type HairStrands } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
 import type { SeamLayer } from '../model/regions'
 import { PickOutline, PiecePicker } from './PiecePicker'
@@ -707,6 +707,12 @@ export default function Viewport({
   )
   // the pick card shows a lock's length as drawn
   useEffect(() => publishDrawnLengths(locks?.shapes ?? []), [locks])
+  // Realistic: the hair's own strands follow the solved locks (the head's strands are never regrown for the hair)
+  const hairStrands = useMemo<HairStrands | null>(() => {
+    if (!realistic || !lockHair || !locks) return null
+    const color = new Map(lockHair.locks.map((k) => [k.id, k.color ?? hairColor]))
+    return { shapes: locks.shapes, colors: locks.shapes.map((s) => color.get(s.id) ?? hairColor), messiness: lockHair.messiness, seed: lockHair.seed }
+  }, [realistic, lockHair, locks, hairColor])
   // the base patch follows the roots only (as sewn), so the messiness, length and lift sliders do not rebuild it
   const lockBaseKey = lockHair?.base.enabled
     ? JSON.stringify([lockHair.base, lockHair.locks.map((k) => [k.root, k.rootWidth, k.rootTurn, k.direction, k.mirror])])
@@ -810,7 +816,9 @@ export default function Viewport({
         ) : (
           <Head mesh={scene.head} texture={texture} furMask={furMask} wireframe={view.wireframe} ghost={ghost} fur={fur} strands={realistic} />
         )}
-        {realistic && <RealisticFur surfaces={surfaces} texture={texture} furMask={furMask} version={paintVersion} quality={view.realisticQuality} />}
+        {realistic && (
+          <RealisticFur surfaces={surfaces} texture={texture} furMask={furMask} version={paintVersion} quality={view.realisticQuality} hair={hairStrands} />
+        )}
         {(view.mode === 'fur' || view.baseColors) && (
           <>
             {/* Follow-me eyes are printed artwork (matte); domed and flat eyes are glossy. */}
@@ -907,7 +915,9 @@ export default function Viewport({
                 mesh={l.mesh}
                 color={shadeHex(lock?.color ?? hairColor, lockShade(lock?.layer ?? 0, topLockLayer, l.id))}
                 wireframe={view.wireframe}
-                furPile={(fur || realistic) && !ghost ? lockShellPile(lock?.pile ?? lockHair.pile) : undefined}
+                // in Realistic the lock is a dark core under its own strands
+                furPile={fur && !realistic && !ghost ? lockShellPile(lock?.pile ?? lockHair.pile) : undefined}
+                strands={realistic && !ghost}
                 flow={HAIR_FLOW}
                 lift={0}
                 comb={LOCK_COMB}
