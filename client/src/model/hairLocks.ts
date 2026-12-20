@@ -270,6 +270,10 @@ export function lockPose(hair: Pick<HairLocks, 'messiness' | 'seed' | 'length' |
     Math.max(0, Math.floor((0.5 * set) / LENGTH_STEP)),
   )
   let direction = lock.direction + (45 + 20 * fwd) * m * j(0)
+  // a stuffed spike's messy turn never takes it further out to the side than its set direction (turned out, a spike
+  // beside an ear stood out like a horn): it turns the other way instead
+  const sw = Math.sign(lock.root[1])
+  if (stuffed && sw * Math.sin(direction * DEG) > sw * Math.sin(lock.direction * DEG)) direction = 2 * lock.direction - direction
   if (fwd > 0) {
     const limit = Math.max(40, off) + (1 - fwd) * 90
     const turned = offForward(direction)
@@ -731,6 +735,9 @@ export function solveLock(
 const SPIKE_EAR_TOUCH = 1
 /** Least share of its length a stuffed spike is shortened to, to end before an ear. */
 export const SPIKE_MIN_SHARE = 0.45
+/** Share of its outward (sideways, away from the middle line) lean a stuffed spike keeps from one spine step to the
+ * next. */
+export const SPIKE_OUT = 0.8
 /** Most a spike's section moves aside to clear an ear, against its half width. */
 const SPIKE_SHIFT = 0.6
 
@@ -880,6 +887,9 @@ function solveLockAt(
     earPushed = false
     // near the root it turns to its messy direction
     if (i < TURN_IN) [t, b, m] = rotFrame([t, b, m], root.n, messTurn)
+    // a stuffed spike stands up and back from the head, not out along the head's side (from beside the crown it stood
+    // out past an ear base like a horn): each step takes a share of an outward lean off it
+    if (lock.build === 'stuffed' && t[0] * root.p[0] > 0) [t, b, m] = alignFrame([t, b, m], t, normalize([t[0] * SPIKE_OUT, t[1], t[2]], t))
     // a lying lock drapes: where the head under it faces up or is upright (gravity holds the lock on it) it lies along the
     // head and gravity draws it downhill along it; where the head turns away under it, it hangs down close to it
     let hold = 0

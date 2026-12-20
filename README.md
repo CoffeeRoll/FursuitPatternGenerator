@@ -370,7 +370,9 @@ Features (in the tabs of the part they belong to):
   head and, roughly, out of the ears: a lock beside an ear is pushed aside and squeezed (at extreme
   settings it can still touch an ear). A stuffed spike is not squeezed or bent round an ear: it
   moves aside a little, or is drawn shorter so it ends before the ear (down to about half its
-  length); only a spike rooted against an ear is still squeezed. Each lock darkens from the middle of its top to a soft rim at
+  length); only a spike rooted against an ear is still squeezed. A stuffed spike stands up and back from the head
+  rather than out along its side, and messiness never turns one further out to the side than it is set, so no spike
+  sticks out past an ear base like a horn. Each lock darkens from the middle of its top to a soft rim at
   its edges, like a rounded clump, and lower layers and the undersides of locks are a little darker,
   so locks in the head's own colour still stand apart. In the Realistic view the locks get strands of their own: each lock is
   filled from its root with strands that follow it, gather into a few clumps toward the tip and meet in a pointed tip,
