@@ -30,6 +30,12 @@ export interface BaseDef {
   mainSliders: Partial<Record<ParamGroup, { main: ParamKey[]; more: string }>>
   /** Sliders that other features move. */
   roles: BaseRoles
+  /**
+   * The Toony presets on this base, by preset id (`base` = the generic base, also used for a
+   * preset without its own entry): values for this base's own sliders, and for any shared slider
+   * it wants to differ from the classic Toony preset. Unused while the base is not the Toony base.
+   */
+  toony: Partial<Record<string, Partial<HeadParams>>>
 }
 
 /** Sliders that features outside the head model move (lining up the eyes with the wearer's). */
@@ -61,6 +67,7 @@ export interface BaseSpec {
   shapeDefs: ParamDef[]
   mainSliders?: BaseDef['mainSliders']
   roles?: BaseRoles
+  toony?: BaseDef['toony']
   build: BaseDef['build']
 }
 
@@ -86,6 +93,7 @@ export function defineBase(spec: BaseSpec): BaseDef {
     paramDefMap: defMap(paramDefs),
     mainSliders: spec.mainSliders ?? {},
     roles: spec.roles ?? CLASSIC_ROLES,
+    toony: spec.toony ?? {},
   }
 }
 
@@ -114,6 +122,7 @@ const classic: BaseDef = {
     },
   },
   roles: CLASSIC_ROLES,
+  toony: {},
 }
 
 /** Every base, by id. Adding a base: one line here. */
@@ -157,6 +166,44 @@ export function sanitizeBaseParams(id: BaseId | undefined, input: Partial<Record
     if (typeof raw === 'number' && Number.isFinite(raw)) out[d.key] = Math.min(d.max, Math.max(d.min, raw))
   }
   return out
+}
+
+/** Presets whose Toony version loads on the Toony base: the mammals and the generic base (not the dragon). */
+export const TOONY_BASE_PRESETS = ['base', 'fox', 'wolf', 'husky', 'cat', 'bear', 'deer', 'rabbit', 'raccoon', 'otter', 'ferret']
+
+/** The base the Toony presets of `TOONY_BASE_PRESETS` load on. Realistic presets always load on classic. */
+export const TOONY_BASE: BaseId = 'classic'
+
+let toonyOverride: BaseId | null = null
+
+/**
+ * Overrides `TOONY_BASE` for comparing bases: the app's `?toonyBase=<id>` URL parameter, and the
+ * `TOONY_BASE` environment variable in tests and tools. A missing or unknown id clears it.
+ */
+export function setToonyBase(id: string | null | undefined): void {
+  toonyOverride = isBaseId(id) ? id : null
+}
+
+/** The base the Toony presets load on (the override, else `TOONY_BASE`). */
+export function toonyBase(): BaseId {
+  return toonyOverride ?? TOONY_BASE
+}
+
+/** The base a preset loads on in a style. */
+export function presetBase(presetId: string | undefined, style: 'toony' | 'realistic'): BaseId {
+  return style === 'toony' && presetId !== undefined && TOONY_BASE_PRESETS.includes(presetId) ? toonyBase() : 'classic'
+}
+
+/**
+ * A Toony preset's parameters on a base: the base's defaults, the classic Toony values of the
+ * shared sliders, then the base's own Toony values for that preset; clamped to the base.
+ */
+export function toonyPresetParams(id: BaseId, presetId: string | undefined, classicToony: HeadParams): HeadParams {
+  const def = baseDef(id)
+  const out: Partial<Record<string, number>> = { ...baseDefaults(id) }
+  for (const d of SHARED_PARAM_DEFS) out[d.key] = classicToony[d.key]
+  Object.assign(out, def.toony[presetId ?? ''] ?? def.toony.base ?? {})
+  return sanitizeBaseParams(id, out)
 }
 
 /** Shape options a design adds to its head: flat eyes get a flat bed in the head around them. */

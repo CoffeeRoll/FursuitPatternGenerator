@@ -96,6 +96,12 @@ cheeks so its tufts don't turn into jowls). The style only sets the starting sli
 can still be changed afterwards. **Lower taper** (Head) and **Definition** (Cheeks) are the two
 sliders that make the most difference between them.
 
+Every head is built on a **head base** (`client/src/model/bases.ts`). Today every design uses the
+original base (*classic*); a design saved on another base remembers it, and designs without one
+stay classic. For comparing new bases while they are being made, adding `?toonyBase=<id>` to the
+page address loads the mammals' Toony presets on that base (the dragon and the Realistic presets
+stay classic), and the status chips under the 3D view then name the base.
+
 The 3D view renders the head with fur: **Fluffy fur** (the default view) is a quick preview
 that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over
 a few passes while the view is still. Moving the camera or editing the design shows a lighter

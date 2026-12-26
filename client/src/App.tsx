@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { baseDef } from './model/bases'
 import Viewport from './components/Viewport'
 import { RenderPanel } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
@@ -460,6 +461,11 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
             {c.level === 'bad' ? '✕' : '!'} {c.text}
           </button>
         ))
+      )}
+      {design.base && design.base !== 'classic' && (
+        <span className="chip-size" title={baseDef(design.base).hint}>
+          Base: {baseDef(design.base).label}
+        </span>
       )}
       <span className="chip-size" title={furSize ? `Finished size ${furSize}` : undefined}>
         {size}
