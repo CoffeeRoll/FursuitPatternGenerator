@@ -77,19 +77,20 @@ export class ProfileHead extends TableSurface {
     // The snout reaches out of the face by its length; even at length 0 it caps the face so
     // that the nose stays the frontmost point.
     const zT = Math.max(this.zFace + p.muzzleLength, this.C + 0.3 * p.noseHeight)
-    const zR = this.zFace - 0.9 * hh
+    const zR = this.zFace - 1.2 * hh
     // The front pole sits on the rounded top-front edge, about 0.4 nose heights below the top
     // line, so that the nose outline's top edge is the top of the snout from the front.
     const rTop = clamp(0.45 * p.noseHeight, 8, 0.8 * hh)
-    const rChin = lerp(0.35, 0.9, p.chinRecede) * hh
-    this.sn = { yT, yB, zR, zT, slope: lerp(0.1, 0.55, p.chinRecede), rTop, rChin, hwR, hwT: hwR * p.muzzleTaper }
+    const rChin = lerp(0.6, 1.2, p.chinRecede) * hh
+    this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT: hwR * p.muzzleTaper }
     this.sk = {
       bulge: p.foreheadBulge,
       fz: 0.72 * this.C,
       fy: 0.55 * this.B,
       fr: 0.95 * this.C,
-      kStop: lerp(70, 18, p.stopSharpness),
-      kSide: 60,
+      // The stop's blend shrinks on short snouts, so that a short snout still stands out.
+      kStop: lerp(130, 35, p.stopSharpness) * clamp((p.muzzleLength + 25) / 120, 0.3, 1),
+      kSide: 95,
       nFace: 2.35,
     }
 
@@ -115,7 +116,7 @@ export class ProfileHead extends TableSurface {
     const s = this.sn
     const k = this.sk
     const dome = ellipse(z, y, this.C, this.B) - k.bulge * bump(Math.hypot(z - k.fz, y - k.fy) / k.fr, 2)
-    const top = y - s.yT
+    const top = (y - s.yT - Math.max(0, s.zT - z) * 0.18) / Math.hypot(1, 0.18)
     const bottom = s.yB - y
     const back = s.zR - z
     const front = (z - s.zT + (s.yT - y) * s.slope) / Math.hypot(1, s.slope)
@@ -260,7 +261,9 @@ export class ProfileHead extends TableSurface {
     const topF = this.sideExtreme(this.zFront - 0.05, 1)
     const botF = this.sideExtreme(this.zFront - 0.05, -1)
     this.yPole = topF !== null && botF !== null ? (topF + botF) / 2 : this.sn.yT - this.sn.rTop
-    this.noseY = Math.min(this.yPole - 0.1 * p.noseHeight, this.sn.yT - 0.55 * p.noseHeight)
+    // The nose's top edge stays just under the snout's top line a little behind the tip.
+    const topNear = this.sideExtreme(this.zFront - 0.6 * p.noseHeight, 1) ?? this.sn.yT
+    this.noseY = Math.min(this.yPole - 0.1 * p.noseHeight, topNear - 2 - 0.5 * p.noseHeight)
   }
 
   /** Cross-section exponent at z: 2 (round) on the skull, a softer box on the snout. */
@@ -271,13 +274,14 @@ export class ProfileHead extends TableSurface {
   /** Cheek bump: centre on the side of the base shape (from the slice guides), size, falloff. */
   private computeCheek(): void {
     const p = this.p
-    const zc = this.zFace + lerp(-75, 15, p.cheekForward)
+    const zc = this.zFace + lerp(-60, 30, p.cheekForward)
     const gi = clamp(Math.round(this.wOfZ(zc) * (NW - 1)), 1, NW - 2)
     const n = this.exponent(zc)
     const v = clamp((p.cheekHeight - this.cyT[gi]) / this.ghT[gi], -0.95, 0.95)
-    const xc = this.gwT[gi] * Math.pow(1 - Math.pow(Math.abs(v), n), 1 / n)
-    const h = 0.85 * p.cheekSize
-    const rho = 0.5 * p.cheekSpread + 0.9 * h + 12
+    const xSide = this.gwT[gi] * Math.pow(1 - Math.pow(Math.abs(v), n), 1 / n)
+    const xc = Math.max(0.5 * xSide, Math.min(xSide, this.sn.hwR + 0.35 * (xSide - this.sn.hwR)))
+    const h = 0.8 * p.cheekSize
+    const rho = 0.5 * p.cheekSpread + 0.9 * h + 15
     this.cheek = { c: [xc, p.cheekHeight, zc], h, rho, m: 2 + 2 * p.cheekDefinition }
   }
 
@@ -285,8 +289,8 @@ export class ProfileHead extends TableSurface {
   private bumps(q: [number, number, number]): number {
     const c = this.cheek
     const dx = Math.abs(q[0]) - c.c[0]
-    const dy = (q[1] - c.c[1]) / 0.8
-    const dz = (q[2] - c.c[2]) / 1.15
+    const dy = (q[1] - c.c[1]) / 0.85
+    const dz = (q[2] - c.c[2]) / 1.3
     return c.h * bump(Math.hypot(dx, dy, dz) / c.rho, c.m)
   }
 

@@ -28,7 +28,7 @@ const shapeDefs: ParamDef[] = [
   def('stopSharpness', 'Stop sharpness', 'head', 0, 1, 0.35, 0.01, undefined, 'How sharply the forehead meets the snout'),
   def('muzzleLength', 'Length', 'muzzle', 0, 200, 70, 1, 'mm', 'How far the snout comes out of the face'),
   def('muzzleWidth', 'Width', 'muzzle', 60, 210, 125, 1, 'mm'),
-  def('muzzleHeight', 'Height', 'muzzle', 50, 180, 95, 1, 'mm'),
+  def('muzzleHeight', 'Height', 'muzzle', 50, 180, 105, 1, 'mm'),
   def('muzzleTaper', 'Taper', 'muzzle', 0.5, 1.1, 0.85, 0.01, undefined, 'Width at the tip relative to the root'),
   def('muzzleVertical', 'Height on the face', 'muzzle', -110, 30, -45, 1, 'mm'),
   def('muzzleBoxiness', 'Boxiness', 'muzzle', 0, 1, 0.3, 0.01, undefined, 'Round or boxy cross-section of the snout'),
