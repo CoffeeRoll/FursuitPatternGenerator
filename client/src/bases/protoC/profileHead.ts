@@ -64,10 +64,12 @@ export class ProfileHead extends TableSurface {
   /** Skull: dome bump (forehead) and blend widths. */
   private readonly sk: { bulge: number; fz: number; fy: number; fr: number; kStop: number; kSide: number; nFace: number }
   /** Cheek bump: centre (left side), height, radius, falloff exponent. */
-  cheek!: { c: [number, number, number]; h: number; rho: number; m: number }
+  cheek!: { c: [number, number, number]; h: number; rho: number; up: number; m: number }
   /** Front pole height (the nose). */
   yPole = 0
   noseY = 0
+  /** Nose width used for the outline: the slider, softly kept within the snout's front. */
+  noseW = 0
 
   constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables) {
     super(p, opts)
@@ -91,6 +93,7 @@ export class ProfileHead extends TableSurface {
     // line, so that the nose outline's top edge is the top of the snout from the front.
     const rTop = clamp(0.45 * p.noseHeight, 8, 0.8 * hh)
     const rChin = lerp(0.6, 1.2, p.chinRecede) * hh
+    this.noseW = smin(p.noseWidth, 1.5 * hwR * p.muzzleTaper, 20)
     this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT: hwR * p.muzzleTaper }
     this.sk = {
       bulge: p.foreheadBulge,
@@ -214,7 +217,8 @@ export class ProfileHead extends TableSurface {
     const cyT = new Float64Array(NW)
     const gwT = new Float64Array(NW)
     const ghT = new Float64Array(NW)
-    const aFront = (0.9 * p.noseWidth) / p.noseHeight
+    // The front cap is never narrower than 0.9 x its height (a narrow nose does not pinch the tip).
+    const aFront = Math.max(0.9, (0.9 * this.noseW) / p.noseHeight)
     const aBack = (1.1 * this.A) / this.B
     for (let i = 1; i < NW - 1; i++) {
       const z = this.zOfW(i / (NW - 1))
@@ -250,6 +254,8 @@ export class ProfileHead extends TableSurface {
       const gw = gwT[i]
       const gh = ghT[i]
       const n = this.exponent(z)
+      // Features fade out just behind the nose, so the front pole and the nose cap stay clean.
+      const fade = 1 - step2(this.zFront - 1.2 * p.noseHeight, this.zFront - 0.3 * p.noseHeight, z)
       for (let j = 0; j < NT; j++) {
         const th = (Math.PI * j) / (NT - 1)
         let dx = gw * Math.sin(th)
@@ -259,7 +265,7 @@ export class ProfileHead extends TableSurface {
         dy /= l
         const r0 = 1 / Math.pow(Math.pow(Math.abs(dx) / gw, n) + Math.pow(Math.abs(dy) / gh, n), 1 / n)
         const q: [number, number, number] = [r0 * dx, cyT[i] + r0 * dy, z]
-        rT[i * NT + j] = r0 + this.bumps(q)
+        rT[i * NT + j] = r0 + fade * this.bumps(q)
       }
     }
     this.useTables({ zFront: this.zFront, zBack: this.zBack, rT, cyT, gwT, ghT })
@@ -295,7 +301,10 @@ export class ProfileHead extends TableSurface {
     const xc = Math.max(0.5 * xSide, Math.min(xSide, this.sn.hwR + 0.35 * (xSide - this.sn.hwR)))
     const h = 0.8 * p.cheekSize
     const rho = 0.5 * p.cheekSpread + 0.9 * h + 15
-    this.cheek = { c: [xc, p.cheekHeight, zc], h, rho, m: 2 + 2 * p.cheekDefinition }
+    // Above its centre the cheek reaches less far (it stays under the eyes), but that reach grows
+    // with the height too, and the centre settles a little as it fills, so the upper flank stays
+    // soft (slope about 1.3 at most) on a chubby cheek.
+    this.cheek = { c: [xc, p.cheekHeight - 0.25 * h, zc], h, rho, up: CHEEK_UP * rho + 0.6 * h, m: 2 + 2 * p.cheekDefinition }
   }
 
   /** Radial bumps (mm) at a point of the base shape. */
@@ -303,13 +312,13 @@ export class ProfileHead extends TableSurface {
     const c = this.cheek
     const dx = Math.abs(q[0]) - c.c[0]
     // Shorter above the centre than below: the cheek stays under the eyes.
-    const dy = (q[1] - c.c[1]) / (q[1] > c.c[1] ? CHEEK_UP : 0.9)
+    const dy = ((q[1] - c.c[1]) * c.rho) / (q[1] > c.c[1] ? c.up : 0.9 * c.rho)
     const dz = (q[2] - c.c[2]) / 1.3
     return c.h * bump(Math.hypot(dx, dy, dz) / c.rho, c.m)
   }
 
   noseOutline(): [number, number][] {
     const p = this.p
-    return this.noseOutlineAround(this.noseY, p.noseWidth / 2, p.noseHeight / 2, p.noseShape)
+    return this.noseOutlineAround(this.noseY, this.noseW / 2, p.noseHeight / 2, p.noseShape)
   }
 }
