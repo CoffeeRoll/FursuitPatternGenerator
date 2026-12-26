@@ -127,7 +127,7 @@ export class ProfileHead extends TableSurface {
     // the nose outline). Letting a wide nose widen the tip instead was tried: on short snouts
     // (rabbit) the wide outline then wraps off the tip's front and the pole falls outside it.
     this.noseW = smin(p.noseWidth, 1.5 * hwT, 20)
-    this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT }
+    this.sn = { yT, yB, zR, zT, slope: lerp(0.15, 0.4, p.chinRecede), rTop, rChin, hwR, hwT }
 
     if (tables) {
       this.useTables(tables)
