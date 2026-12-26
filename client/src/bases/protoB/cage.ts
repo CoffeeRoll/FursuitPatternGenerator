@@ -77,8 +77,8 @@ const RINGS: Ring[] = [
       [96, 104, 54],
       [124, 57, 46],
       [132, 2, 40],
-      [129, -54, 40],
-      [106, -103, 44],
+      [132, -60, 40],
+      [112, -106, 44],
       [57, -133, 50],
       [0, -141, 52],
     ],
@@ -94,8 +94,8 @@ const RINGS: Ring[] = [
       [84, 70, 95],
       [120, 28, 80],
       [134, -22, 72],
-      [132, -70, 70],
-      [109, -112, 72],
+      [138, -75, 72],
+      [118, -112, 74],
       [58, -134, 80],
       [0, -140, 84],
     ],
@@ -169,10 +169,10 @@ const RINGS: Ring[] = [
       [40, -8, 205],
       [46, -30, 205],
       [43, -54, 204],
-      [34, -72, 205],
-      [20, -82, 207],
-      [8, -80, 209],
-      [0, -76, 209],
+      [35, -70, 205],
+      [21, -80, 207],
+      [9, -82, 208],
+      [0, -82, 208],
     ],
     part: SNOUT,
   },
@@ -345,6 +345,9 @@ export interface CageLayout {
   cheek: V3
 }
 
+/** Share of the cage normal's forward part that the cheek push keeps. */
+const CHEEK_FORWARD_PUSH = 0.35
+
 /** The snout length that keeps the snout rings apart (a short snout never folds the cage). */
 const SNOUT_MIN = 18
 
@@ -404,12 +407,12 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
   // reach grows with the fullness, so the cheek's outline grows with its height.
   const size = p.cheekSize
   const spread = p.cheekSpread
-  const zCheek = zFace - 0.62 * C + 0.62 * C * p.cheekForward
+  const zCheek = zFace - 0.5 * C + 0.55 * C * p.cheekForward
   const cheek: V3 = [A * 1.02, p.cheekHeight, zCheek]
   if (size > 0) {
     const nrm = cageNormals(v)
-    const reach = spread * (0.75 + 0.25 * Math.min(1, size / 70))
-    const lift = 1.25 * size
+    const reach = spread * (0.7 + 0.45 * Math.min(1, size / 70))
+    const lift = 1.3 * size
     for (let i = 0; i < pts.length; i++) {
       const x = v[i * 3]
       if (x <= 0) continue
@@ -417,8 +420,11 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
       const side = Math.min(1, Math.max(0, (x / A - 0.25) / 0.5))
       const w = bump(d) * side * side * (3 - 2 * side)
       if (w <= 0) continue
-      for (let c = 0; c < 3; c++) v[i * 3 + c] += lift * w * nrm[i * 3 + c]
-      // The mirror point gets the same push, mirrored.
+      // Out and down along the normal, little forward: a cheek pushed forward would stand in
+      // front of a short snout and break the constant-z cuts (cat at full Fullness).
+      v[i * 3] += lift * w * nrm[i * 3]
+      v[i * 3 + 1] += lift * w * nrm[i * 3 + 1]
+      v[i * 3 + 2] += lift * w * nrm[i * 3 + 2] * CHEEK_FORWARD_PUSH
     }
     mirrorRight(v)
   }
