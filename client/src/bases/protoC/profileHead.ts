@@ -77,7 +77,7 @@ export class ProfileHead extends TableSurface {
   /** Front pole height (the nose). */
   yPole = 0
   noseY = 0
-  /** Nose width used for the outline: the slider, softly kept within the snout's front. */
+  /** Nose width used for the outline (the slider; the snout's tip widens to hold it). */
   noseW = 0
 
   constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables) {
@@ -89,7 +89,11 @@ export class ProfileHead extends TableSurface {
     this.zFace = this.C * Math.sqrt(Math.max(0.05, 1 - (yMuz / this.B) ** 2))
 
     const hh = p.muzzleHeight / 2
-    const hwR = p.muzzleWidth / 2
+    // A nose wider than the snout's tip widens the tip (the nose takes at most 3/4 of the tip's
+    // width), and the root with it, so Nose width moves the nose over its whole range (it used to be
+    // capped at the tip's width: a dead top end on narrow snouts).
+    const hwT = smax(0.5 * p.muzzleWidth * p.muzzleTaper, p.noseWidth / 1.5, 10)
+    const hwR = smax(p.muzzleWidth / 2, hwT, 10)
     const yT = yMuz + hh
     const yB = yMuz - hh
     // The snout reaches out of the face by its length, counted from a minimum snout: at length 0
@@ -120,8 +124,8 @@ export class ProfileHead extends TableSurface {
     // line, so that the nose outline's top edge is the top of the snout from the front.
     const rTop = clamp(0.45 * p.noseHeight, 8, 0.8 * hh)
     const rChin = lerp(0.6, 1.2, p.chinRecede) * hh
-    this.noseW = smin(p.noseWidth, 1.5 * hwR * p.muzzleTaper, 20)
-    this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT: hwR * p.muzzleTaper }
+    this.noseW = p.noseWidth
+    this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT }
 
     if (tables) {
       this.useTables(tables)
@@ -278,7 +282,10 @@ export class ProfileHead extends TableSurface {
     // narrower than 0.9 x its height (a narrow nose does not pinch the tip). Each cap fades out (C2)
     // away from its pole, so neither narrows the skull: a switch between the two caps at z = 0 made
     // a step ring around the head when the front one reached the skull (a narrow or tall nose).
-    const aFront = Math.max(0.9, (0.9 * this.noseW) / p.noseHeight)
+    // The cap's width ratio follows the nose's (a wide flat nose on a wide flat tip), measured
+    // against a blend of the nose's and the snout's height so that it changes evenly with Nose
+    // height (1 / height alone made big steps at short noses and none at tall ones), floored softly.
+    const aFront = smax(0.9, (0.9 * this.noseW) / (0.5 * p.noseHeight + 0.2 * p.muzzleHeight), 0.3)
     const aBack = (1.1 * this.A) / this.B
     const fOff = Math.max(0.15 * this.C, this.zFace - CAP_FADE)
     const fOn = Math.max(fOff + 0.6 * CAP_FADE, this.zFace)
