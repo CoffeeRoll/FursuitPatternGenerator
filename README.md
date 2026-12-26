@@ -96,11 +96,31 @@ cheeks so its tufts don't turn into jowls). The style only sets the starting sli
 can still be changed afterwards. **Lower taper** (Head) and **Definition** (Cheeks) are the two
 sliders that make the most difference between them.
 
-Every head is built on a **head base** (`client/src/model/bases.ts`). Today every design uses the
-original base (*classic*); a design saved on another base remembers it, and designs without one
-stay classic. For comparing new bases while they are being made, adding `?toonyBase=<id>` to the
-page address loads the mammals' Toony presets on that base (the dragon and the Realistic presets
-stay classic), and the status chips under the 3D view then name the base.
+Every head is built on a **head base** (`client/src/model/bases.ts`). The original base is
+*classic*; a design saved on another base remembers it, and designs without one stay classic.
+
+**Toony head shapes (experimental).** When the base style is Toony, Start › Presets also has a
+**Head shape** choice: **Classic** (the default, the toony heads described above), **B · Cage** and
+**C · Profiles**. B and C are two new toony heads being tried out as a base made for toony
+characters, rather than the realistic one reshaped:
+
+* **B · Cage** is a smooth control cage (a coarse net of points around the head, smoothed into a
+  round surface) that the sliders reshape.
+* **C · Profiles** is drawn from smooth side, top and front profile curves of the head.
+
+The mammals' Toony presets and the generic base load on the chosen shape; the dragon and every
+Realistic preset stay classic. Switching the shape while the design is one of those presets
+reloads it on the new shape at once (Undo goes back); otherwise the choice applies to the next
+preset you load. The choice is remembered in this browser, and the status chips under the 3D view
+name the shape a design is on (for example "Base: B · Cage"). Designs saved on B or C keep their
+shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
+the assembly guide, the 3D print with or without the moving jaw) works on B and C, but they may
+still change, so a design saved on them may look different later. With the moving jaw, some
+presets on B and C have shallow jaw sides at the hinge, and the 3D print page says so.
+
+For comparing bases while they are being made, adding `?toonyBase=<id>` to the page address loads
+the mammals' Toony presets on that base (`protoA` and `stub` are reachable only this way); it wins
+over the stored choice while it is in the address, and picking a shape removes it.
 
 The 3D view renders the head with fur: **Fluffy fur** (the default view) is a quick preview
 that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over
