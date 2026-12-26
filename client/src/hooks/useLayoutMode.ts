@@ -21,6 +21,8 @@ export const TABLET_NARROW = '(min-width: 600px) and (max-width: 767.98px) and (
 export const COMPACT_BAR = `${PHONE_PORTRAIT}, ${PHONE_LANDSCAPE}, ${TABLET_NARROW}`
 /** The stacked layouts (3D view on top, the rail as a tab strip, the panel below): phone and tablet portrait. */
 export const STACKED = `${PHONE_PORTRAIT}, ${TABLET_PORTRAIT}`
+/** Phones, portrait or landscape (= `isPhoneMode`): the compact view bar, its sheets and the view's bottom dock. */
+export const PHONE = `${PHONE_PORTRAIT}, ${PHONE_LANDSCAPE}`
 /** Every layout but the desktop one (mirrors `layoutModeFor(...) !== 'desktop'`). */
 export const NOT_DESKTOP = `${PHONE_PORTRAIT}, ${PHONE_LANDSCAPE}, ${TABLET_PORTRAIT}`
 /** Very narrow screens (320 px phones): the step names get a smaller font so the top bar keeps to one row. */

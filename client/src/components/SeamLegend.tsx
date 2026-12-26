@@ -1,4 +1,5 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode, useState } from 'react'
+import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
 import { storedCheck, useStore } from '../state/store'
 import { checkLimits } from '../pattern/buildPattern'
 import { activeSeamLayer, CHECK_TINT, FAINT_SEAM_COLORS, FOAM_SEAM_COLORS, otherLayerShown, SEAM_COLORS, seamKeyRows, stretchTintShown, type SeamKeyRow } from '../state/seamActions'
@@ -97,8 +98,22 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
     [regions, cuts, foam, layer, other],
   )
   const text = foam ? FOAM_ROWS : ROWS
+  // Phones: the key folds into a button at the view's top right, so it does not cover the small view.
+  const phone = isPhoneMode(useLayoutMode())
+  const [open, setOpen] = useState(false)
+  if (phone && !open)
+    return (
+      <button type="button" className="cvb-btn legend-key" aria-expanded={false} onClick={() => setOpen(true)}>
+        Key
+      </button>
+    )
   return (
     <div className={foam ? 'seam-legend foam' : 'seam-legend'} role="note">
+      {phone && (
+        <button type="button" className="sheet-close legend-close" aria-label="Hide the key" onClick={() => setOpen(false)}>
+          ✕
+        </button>
+      )}
       <div className="seam-legend-title">{foam ? 'Foam base: seams and darts' : 'Fur pattern: seams and colours'}</div>
       <div className="seam-legend-row">
         {rows.map((r) => (

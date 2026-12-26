@@ -6,6 +6,7 @@ import { seamsFromCut } from '../model/furSeams'
 import { dartToSpot } from '../model/darts'
 import { checkLimits, stretchPct, FOAM_STEEP_BEVEL, NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type AutoSplitCut, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
+import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
 import { Group, Toggle } from './Controls'
 import { activeSeamLayer, dartStarts, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
@@ -25,6 +26,8 @@ const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
 
 /** Seams › Fur seams (`part` 'layout'), Seams › Foam seams ('foam') or Seams › Check ('check'). */
 export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions: HeadRegions | null; part: 'layout' | 'foam' | 'check' }) {
+  // Phones fold the tool palette into the Tool button at the top of the 3D view.
+  const pickTool = isPhoneMode(useLayoutMode()) ? 'Pick a tool with the Tool button at the top of the 3D view.' : 'Pick a tool on the left of the 3D view.'
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
   const setEditor = useStore((s) => s.setSeamEditor)
@@ -176,7 +179,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
               <b>Foam base</b>: each shaded area is one piece of foam, and every brown line is a seam where two pieces are glued edge to
               edge. The fur seams are separate (Fur seams): changing one layer never changes the other.
             </p>
-            <p className="muted small">Move or remove seams, or draw new ones to split a piece that has to curve too much. Pick a tool on the left of the 3D view.</p>
+            <p className="muted small">Move or remove seams, or draw new ones to split a piece that has to curve too much. {pickTool}</p>
           </>
         ) : (
           <>
@@ -184,7 +187,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
               Each outlined area is one piece of <b>fur</b> in one colour, and every line is a seam where two pieces are sewn together. The
               foam base has seams of its own (Foam seams).
             </p>
-            <p className="muted small">Move or remove seams, or draw new ones to split pieces for more colours. Pick a tool on the left of the 3D view.</p>
+            <p className="muted small">Move or remove seams, or draw new ones to split pieces for more colours. {pickTool}</p>
           </>
         )}
         <div className="seg tool-seg">

@@ -8,6 +8,8 @@ import {
   compactBarFor,
   createLayoutStore,
   isStackedMode,
+  isPhoneMode,
+  PHONE,
   isTextField,
   NOT_DESKTOP,
   layoutModeFor,
@@ -117,6 +119,7 @@ describe('layout mode', () => {
         const mode = layoutModeFor(w, h)
         expect(matches(STACKED, { w, h, coarse: true }), `${w}x${h}`).toBe(isStackedMode(mode))
         expect(matches(NOT_DESKTOP, { w, h, coarse: false }), `${w}x${h}`).toBe(mode !== 'desktop')
+        expect(matches(PHONE, { w, h, coarse: true }), `${w}x${h}`).toBe(isPhoneMode(mode))
       }
     }
     expect(isStackedMode('phone-landscape')).toBe(false)
@@ -137,7 +140,7 @@ describe('layout mode', () => {
 
   it('mobile.css uses the same queries as the code', () => {
     const css = readFileSync(join(here, '../src/mobile.css'), 'utf8')
-    for (const q of [PHONE_PORTRAIT, PHONE_LANDSCAPE, TABLET_PORTRAIT, TABLET_NARROW, STACKED, NOT_DESKTOP, COMPACT_BAR, NARROW_BAR, COARSE]) {
+    for (const q of [PHONE, PHONE_PORTRAIT, PHONE_LANDSCAPE, TABLET_PORTRAIT, TABLET_NARROW, STACKED, NOT_DESKTOP, COMPACT_BAR, NARROW_BAR, COARSE]) {
       expect(css.includes(`@media ${q} {`), q).toBe(true)
     }
     // every rule sits inside a media block: nothing at the top level but comments and @media blocks

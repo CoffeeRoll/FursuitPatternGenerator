@@ -423,3 +423,384 @@
     max-height: calc(100dvh - 56px);
   }
 }
+
+/* ------------------------------------------------------------------ full-screen view toggle (step 5) */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .cvb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(20, 24, 40, 0.08);
+  }
+  .cvb-btn[aria-expanded='true'],
+  .cvb-btn[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cvb-full {
+    width: 40px;
+    padding: 0;
+    font-size: 20px;
+  }
+  .design-page.view-full .editor {
+    display: none;
+  }
+  .design-page.view-full > .viewport {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .viewport > .cvb-full {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+  .view-toolbar {
+    right: 64px;
+  }
+}
+
+/* ------------------------------------------------------------------ phones: compact view bar, sheets, bottom dock (step 5) */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px) {
+  .cvb {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .cvb > * {
+    pointer-events: auto;
+  }
+  .cvb-full {
+    margin-left: auto;
+  }
+
+  /* the Tool menu and the View sheet: sheets over the panel, so the head stays in sight */
+  .cvb-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 60vh;
+    max-height: 60dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 20px rgba(20, 24, 40, 0.16);
+    z-index: 15;
+  }
+  .tool-menu > button,
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .sheet-item {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+  }
+  .tool-menu > button.active,
+  .sheet-item.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .tool-menu > button:disabled,
+  .sheet-item:disabled {
+    opacity: 0.55;
+  }
+  .tool-menu-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .tool-menu-text > span,
+  .sheet-item > span {
+    font-weight: 600;
+  }
+  .tool-menu small,
+  .sheet-item small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-close {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  .sheet-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sheet-label {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .sheet-note {
+    margin: 2px 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .view-sheet .seg {
+    flex-wrap: wrap;
+    align-self: stretch;
+  }
+  .view-sheet .seg button {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+  .sheet-jaw {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .sheet-jaw input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Paint options: one row under the compact bar that scrolls sideways */
+  .paint-bar {
+    left: 8px;
+    right: 8px;
+    top: 54px;
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 14px;
+    padding: 5px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .paint-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .paint-group {
+    flex: 0 0 auto;
+  }
+
+  /* the seam key: a button at the top right, opened as a popover */
+  .legend-key {
+    position: absolute;
+    top: 54px;
+    right: 8px;
+  }
+  .seam-legend {
+    top: 54px;
+    left: auto;
+    right: 8px;
+    max-width: calc(100% - 16px);
+    max-height: calc(100% - 120px);
+    overflow-y: auto;
+    padding-right: 40px;
+    z-index: 5;
+  }
+  .paint-bar ~ .legend-key,
+  .paint-bar ~ .seam-legend {
+    top: 106px;
+  }
+  .legend-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  /* the bottom dock: the hint or the Realistic line, then the chips (one row that scrolls sideways) */
+  .view-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0 8px 8px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .dock-hint {
+    align-self: center;
+    max-width: 100%;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(29, 34, 48, 0.82);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 28px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dock-hint.foam {
+    background: rgba(122, 74, 33, 0.92);
+  }
+  .view-dock .status-chips {
+    position: static;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  .view-dock .status-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .view-dock .chip,
+  .view-dock .chip-size {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+  .render-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.94);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    pointer-events: auto;
+  }
+  .render-line-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .render-line-bar {
+    flex: 0 0 56px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  .render-line-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+  .view-dock .render-panel.compact {
+    position: static;
+    width: auto;
+    max-height: 60%;
+    overflow-y: auto;
+    pointer-events: auto;
+  }
+  .render-panel.compact .render-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .render-panel.compact .render-head select {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px;
+  }
+}
+
+/* phone portrait: the toast sits over the head, just above the dock */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px) {
+  .toast {
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 45vh) - 56px);
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 45dvh) - 56px);
+    transform: translate(-50%, -100%);
+  }
+}
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 640px) {
+  .toast {
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 40vh) - 56px);
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 40dvh) - 56px);
+  }
+}
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 560px) {
+  .toast {
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 36vh) - 56px);
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 36dvh) - 56px);
+  }
+}
+
+/* phone landscape: sheets dock over the rail and panel; the toast sits over the view, above the dock */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px) {
+  .cvb-sheet {
+    left: env(safe-area-inset-left);
+    right: auto;
+    top: 44px;
+    width: calc(56px + clamp(220px, 40vw, 340px));
+    max-height: none;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: 4px 0 20px rgba(20, 24, 40, 0.16);
+  }
+  .toast {
+    top: auto;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    left: calc(56px + clamp(220px, 40vw, 340px) + env(safe-area-inset-left) + 8px);
+    right: calc(8px + env(safe-area-inset-right));
+    max-width: none;
+    transform: none;
+    text-align: center;
+  }
+}

@@ -517,8 +517,18 @@ The designer works in a phone's browser (iOS 15 or later, or a current Android b
 - **Design page, phone held sideways:** a slim rail on the left (it scrolls), the panel next to it and the 3D view on
   the right. **Make pattern →** is at the end of the panel here too. Tapping a piece opens its card over the panel
   side, so the head stays in sight.
-- **Tablet held upright:** like a phone held upright, with a bigger 3D view; the rail's tabs share the width. A tablet
-  held sideways gets the desktop layout.
+- **3D view on a phone:** two buttons at its top. **Tool** (it shows the tool in use) opens a list of the tools, Orbit,
+  Paint, Draw seam, Move seam and, in Foam seams, Add dart, each with what it does or why it is off. **View** opens a
+  sheet with the look (Fur colours, Fluffy fur, Realistic fur, the base), *Show* (Seams, Wearer, Wire), the camera views
+  (¾, Front, Side, Top, Back, Eyes), the jaw preview of a moving jaw, and the note on the base under the fur colours.
+  With Paint, its options (colour, pile, both sides, Clear) sit in one row under the buttons that scrolls sideways. At
+  the bottom of the view, one line says what a finger does with the tool, or shows the Realistic render's progress
+  (tap it for the quality and *Save image*), and the status chips sit in one row under it. In the Seams tab the seam
+  key is folded into a **Key** button.
+- **Full screen:** the **⤢** button at the top right of the 3D view (phones and tablets held upright) hides the panel;
+  **⤡** brings it back.
+- **Tablet held upright:** like a phone held upright, with a bigger 3D view; the rail's tabs share the width, and the
+  3D view keeps the desktop's tool bars. A tablet held sideways gets the desktop layout.
 - **Pattern and 3D print pages** (phones, and tablets held upright): the settings come first, then the results, in one
   page that scrolls.
 
