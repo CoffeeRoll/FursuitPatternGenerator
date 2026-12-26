@@ -19,6 +19,11 @@ import { clamp, lerp } from '../../geometry/vec'
 const NW = 220
 const NT = 121
 
+/** Cross-section exponent of the face (front half of the skull). */
+const FACE_EXP = 2.5
+/** Vertical reach of the cheek above its centre, relative to its radius. */
+const CHEEK_UP = 0.45
+
 /** C2 smooth minimum (cubic): blends a and b over about k. */
 function smin(a: number, b: number, k: number): number {
   const h = Math.max(k - Math.abs(a - b), 0) / k
@@ -91,7 +96,7 @@ export class ProfileHead extends TableSurface {
       // The stop's blend shrinks on short snouts, so that a short snout still stands out.
       kStop: lerp(130, 35, p.stopSharpness) * clamp((p.muzzleLength + 25) / 120, 0.3, 1),
       kSide: 95,
-      nFace: 2.35,
+      nFace: 3,
     }
 
     if (tables) {
@@ -268,7 +273,10 @@ export class ProfileHead extends TableSurface {
 
   /** Cross-section exponent at z: 2 (round) on the skull, a softer box on the snout. */
   private exponent(z: number): number {
-    return lerp(2, 2 + 0.9 * this.p.muzzleBoxiness, step2(this.zFace - 50, this.zFace + 20, z))
+    // Round (2) at the back, a squarer face in front (broad, flat enough for big eyes, full jowls),
+    // then the snout's own box.
+    const face = lerp(2, FACE_EXP, step2(-0.4 * this.C, 0.4 * this.C, z))
+    return lerp(face, 2 + 0.9 * this.p.muzzleBoxiness, step2(this.zFace - 30, this.zFace + 20, z))
   }
 
   /** Cheek bump: centre on the side of the base shape (from the slice guides), size, falloff. */
@@ -289,7 +297,8 @@ export class ProfileHead extends TableSurface {
   private bumps(q: [number, number, number]): number {
     const c = this.cheek
     const dx = Math.abs(q[0]) - c.c[0]
-    const dy = (q[1] - c.c[1]) / 0.85
+    // Shorter above the centre than below: the cheek stays under the eyes.
+    const dy = (q[1] - c.c[1]) / (q[1] > c.c[1] ? CHEEK_UP : 0.9)
     const dz = (q[2] - c.c[2]) / 1.3
     return c.h * bump(Math.hypot(dx, dy, dz) / c.rho, c.m)
   }
