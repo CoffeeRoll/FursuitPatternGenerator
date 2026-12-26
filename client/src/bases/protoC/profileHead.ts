@@ -77,7 +77,7 @@ export class ProfileHead extends TableSurface {
   /** Front pole height (the nose). */
   yPole = 0
   noseY = 0
-  /** Nose width used for the outline (the slider; the snout's tip widens to hold it). */
+  /** Nose width used for the outline: the slider, softly kept within the snout's tip. */
   noseW = 0
 
   constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables) {
@@ -89,11 +89,8 @@ export class ProfileHead extends TableSurface {
     this.zFace = this.C * Math.sqrt(Math.max(0.05, 1 - (yMuz / this.B) ** 2))
 
     const hh = p.muzzleHeight / 2
-    // A nose wider than the snout's tip widens the tip (the nose takes at most 3/4 of the tip's
-    // width), and the root with it, so Nose width moves the nose over its whole range (it used to be
-    // capped at the tip's width: a dead top end on narrow snouts).
-    const hwT = smax(0.5 * p.muzzleWidth * p.muzzleTaper, p.noseWidth / 1.5, 10)
-    const hwR = smax(p.muzzleWidth / 2, hwT, 10)
+    const hwR = p.muzzleWidth / 2
+    const hwT = hwR * p.muzzleTaper
     const yT = yMuz + hh
     const yB = yMuz - hh
     // The snout reaches out of the face by its length, counted from a minimum snout: at length 0
@@ -124,7 +121,10 @@ export class ProfileHead extends TableSurface {
     // line, so that the nose outline's top edge is the top of the snout from the front.
     const rTop = clamp(0.45 * p.noseHeight, 8, 0.8 * hh)
     const rChin = lerp(0.6, 1.2, p.chinRecede) * hh
-    this.noseW = p.noseWidth
+    // The nose stays within the snout's tip (a nose wider than the tip put the front pole outside
+    // the nose outline). Letting a wide nose widen the tip instead was tried: on short snouts
+    // (rabbit) the wide outline then wraps off the tip's front and the pole falls outside it.
+    this.noseW = smin(p.noseWidth, 1.5 * hwT, 20)
     this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT }
 
     if (tables) {
