@@ -1,6 +1,7 @@
 import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Design } from './design'
-import { presetBase, toonyPresetParams } from './bases'
+import { isToonyHeadShape, presetBase, toonyPresetParams } from './bases'
+import type { BaseId } from './headBase'
 
 /**
  * Two sets of base models from one set of species presets:
@@ -102,6 +103,29 @@ export function loadBaseStyle(): BaseStyle {
 export function saveBaseStyle(style: BaseStyle) {
   try {
     localStorage.setItem(STYLE_KEY, style)
+  } catch {
+    /* ignore */
+  }
+}
+
+const HEAD_SHAPE_KEY = 'fursuit-designer:toony-head-shape'
+
+/**
+ * The head shape the Toony presets load on (Start › Presets), remembered between visits:
+ * classic unless a stored value names one of `TOONY_HEAD_SHAPES`.
+ */
+export function loadToonyHeadShape(): BaseId {
+  try {
+    const v = localStorage.getItem(HEAD_SHAPE_KEY)
+    return isToonyHeadShape(v) ? v : 'classic'
+  } catch {
+    return 'classic'
+  }
+}
+
+export function saveToonyHeadShape(id: BaseId) {
+  try {
+    localStorage.setItem(HEAD_SHAPE_KEY, id)
   } catch {
     /* ignore */
   }

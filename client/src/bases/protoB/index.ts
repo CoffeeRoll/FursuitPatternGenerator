@@ -50,8 +50,8 @@ const shapeDefs: ParamDef[] = [
 
 export const protoBBase = defineBase({
   id: 'protoB',
-  label: 'Cage (B)',
-  hint: 'Prototype toony head: a control cage with smooth morphs.',
+  label: 'B · Cage',
+  hint: 'Experimental toony head: a smooth control cage that the sliders reshape.',
   shapeDefs,
   mainSliders: {
     head: { main: ['headWidth', 'headHeight', 'headLength'], more: 'More: jowl width' },

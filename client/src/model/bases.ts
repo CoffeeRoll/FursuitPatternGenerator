@@ -93,19 +93,50 @@ export const TOONY_BASE_PRESETS = ['base', 'fox', 'wolf', 'husky', 'cat', 'bear'
 /** The base the Toony presets of `TOONY_BASE_PRESETS` load on. Realistic presets always load on classic. */
 export const TOONY_BASE: BaseId = 'classic'
 
+/**
+ * The head shapes offered for the Toony presets in Start › Presets, in order. B and C are
+ * experimental prototypes; other bases (protoA, stub) stay reachable only by `?toonyBase=<id>`.
+ */
+export const TOONY_HEAD_SHAPES: { id: BaseId; label: string; hint: string }[] = [
+  { id: 'classic', label: 'Classic', hint: 'Today\'s toony heads.' },
+  { id: protoBBase.id, label: protoBBase.label, hint: protoBBase.hint },
+  { id: protoCBase.id, label: protoCBase.label, hint: protoCBase.hint },
+]
+
+/** Whether a base is one of the head shapes offered for the Toony presets. */
+export function isToonyHeadShape(id: unknown): id is BaseId {
+  return TOONY_HEAD_SHAPES.some((s) => s.id === id)
+}
+
+/** The offered head shape of that id (classic for any other). */
+export function toonyHeadShape(id: BaseId | undefined): { id: BaseId; label: string; hint: string } {
+  return TOONY_HEAD_SHAPES.find((s) => s.id === id) ?? TOONY_HEAD_SHAPES[0]
+}
+
 let toonyOverride: BaseId | null = null
+let toonyChoice: BaseId = TOONY_BASE
 
 /**
- * Overrides `TOONY_BASE` for comparing bases: the app's `?toonyBase=<id>` URL parameter, and the
- * `TOONY_BASE` environment variable in tests and tools. A missing or unknown id clears it.
+ * Overrides the chosen head shape for comparing bases: the app's `?toonyBase=<id>` URL parameter,
+ * and the `TOONY_BASE` environment variable in tests and tools. A missing or unknown id clears it.
  */
 export function setToonyBase(id: string | null | undefined): void {
   toonyOverride = isBaseId(id) ? id : null
 }
 
-/** The base the Toony presets load on (the override, else `TOONY_BASE`). */
+/** The `?toonyBase=` / `TOONY_BASE` override in effect, if any. */
+export function toonyBaseOverride(): BaseId | null {
+  return toonyOverride
+}
+
+/** The head shape chosen in Start › Presets (one of `TOONY_HEAD_SHAPES`; anything else means classic). */
+export function setToonyChoice(id: string | null | undefined): void {
+  toonyChoice = isToonyHeadShape(id) ? id : TOONY_BASE
+}
+
+/** The base the Toony presets load on: the override, else the chosen head shape (classic by default). */
 export function toonyBase(): BaseId {
-  return toonyOverride ?? TOONY_BASE
+  return toonyOverride ?? toonyChoice
 }
 
 /** The base a preset loads on in a style. */
