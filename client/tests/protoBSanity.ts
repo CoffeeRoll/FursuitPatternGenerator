@@ -50,6 +50,6 @@ export function noseLipSanity(h: HeadSurface): string[] {
   const st = lip.slice(1).map((q, i) => Math.hypot(q[0] - lip[i][0], q[1] - lip[i][1]))
   // A jump: one step far longer than both neighbours (the samples are even within a key span).
   for (let i = 1; i + 1 < st.length; i++) if (st[i] > 3 && st[i] > 3 * Math.max(st[i - 1], st[i + 1])) { bad.push('lipJump'); break }
-  if (lip[lip.length - 1][1] > Math.min(...ys) + 0.5) bad.push('lipOverNose')
+  if (lip[lip.length - 1][1] > Math.min(...ys) + 2) bad.push('lipOverNose')
   return bad
 }

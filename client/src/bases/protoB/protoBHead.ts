@@ -53,8 +53,12 @@ export class ProtoBHead extends TableSurface {
     // Each lip pad about as wide as half the nose (lipWidth scales it), within the snout's front.
     const xLobe = Math.min(0.55 * layout.hw, 0.9 * layout.noseW * p.lipWidth)
     const xJoin = Math.max(xLobe + 5, Math.min(layout.hw - 5, 1.7 * xLobe))
-    // The philtrum starts at the nose outline's apex (the rim's bottom limit point).
-    this.lip = this.lipLine(Math.min(layout.noseBottom, this.noseRim[8][1]) - p.philtrumLength, p.lipCurve, xLobe, xJoin)
+    // The philtrum starts at the nose outline's apex: the lowest point of the outline as drawn
+    // (its bottom end lies on the surface a little under the rim's bottom limit point; from the
+    // limit point the split sat inside the drawn nose at philtrum 0, review leg 2).
+    let yApex = Math.min(layout.noseBottom, this.noseRim[8][1])
+    for (const [t, v] of this.noseOutline()) yApex = Math.min(yApex, this.evalUV(t, v)[1])
+    this.lip = this.lipLine(yApex - p.philtrumLength, p.lipCurve, xLobe, xJoin)
   }
 
   /**

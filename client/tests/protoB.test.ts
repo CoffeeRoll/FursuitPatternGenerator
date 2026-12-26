@@ -6,12 +6,13 @@ import { buildRegions } from '../src/model/regions'
 import type { TableSurface } from '../src/model/tableSurface'
 import { checkBaseInvariants, formatInvariants, type InvariantReport } from './baseInvariants'
 import { loadStyledPresets } from './presetLoader'
+import { noseLipSanity } from './protoBSanity'
 
 // Prototype B (the cage base): the contract invariants on every Toony mammal and at every end
 // of its own sliders, cheeks that inflate softly, and a build that is a pure function of the
 // sliders (the worker's tables give the same head as the main thread's own build).
 
-const SHAPE_GROUPS = ['head', 'muzzle', 'nose', 'cheeks']
+const SHAPE_GROUPS = ['head', 'muzzle', 'nose', 'cheeks', 'mouth']
 
 describe('the cage base (protoB)', () => {
   let designs: { id: string; design: Design }[] = []
@@ -46,6 +47,23 @@ describe('the cage base (protoB)', () => {
         for (const v of [d.min, d.max]) check(checkBaseInvariants(buildHead({ ...design, params: { ...design.params, [d.key]: v } }), 24, 40), `${id} ${d.key}=${v}`)
       }
     }
+  }, 240_000)
+
+  it('keeps a clean nose outline and lip line at both ends of every snout, nose and mouth slider', () => {
+    // Review: muzzleHeight, muzzleVertical and noseWidth broke the nose (bow-tie, islands) and the
+    // lip line (spikes, a tall arch) on short snouts while the invariants still held.
+    const defs = BASES.protoB.paramDefs.filter((d) => ['muzzle', 'nose', 'mouth'].includes(d.group))
+    const bad: string[] = []
+    for (const { id, design } of designs) {
+      const s0 = noseLipSanity(buildHead(design))
+      if (s0.length) bad.push(`${id}: ${s0.join(',')}`)
+      for (const d of defs)
+        for (const v of [d.min, d.max]) {
+          const s = noseLipSanity(buildHead({ ...design, params: { ...design.params, [d.key]: v } }))
+          if (s.length) bad.push(`${id} ${d.key}=${v}: ${s.join(',')}`)
+        }
+    }
+    expect(bad).toEqual([])
   }, 240_000)
 
   it('inflates the cheeks softly: height and outline grow together, the rim stays soft', () => {
