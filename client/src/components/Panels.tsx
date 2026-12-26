@@ -475,7 +475,7 @@ export function PresetsTab() {
         <p className="muted small">{BASE_STYLES.find((b) => b.id === style)?.hint}.</p>
         {style === 'toony' && (
           <>
-            <div className="base-style">
+            <div className="base-style stacked">
               <span className="choice-label">Head shape</span>
               <div className="seg">
                 {TOONY_HEAD_SHAPES.map((h) => (

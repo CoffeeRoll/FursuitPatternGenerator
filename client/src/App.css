@@ -1161,6 +1161,15 @@ input[type='color'] {
   gap: 8px;
   margin-bottom: 4px;
 }
+.base-style.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.base-style.stacked .seg button {
+  flex: 1;
+  white-space: nowrap;
+}
 
 /* ---- colour and pile of the clicked part */
 .pick-card {
