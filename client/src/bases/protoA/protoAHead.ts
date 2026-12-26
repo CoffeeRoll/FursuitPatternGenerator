@@ -247,6 +247,11 @@ export class ProtoAHead extends TableSurface {
     const r2 = 0.9 * rn
     const k = h * lerp(1.8, 0.6, def)
     const seed: V3 = [side * x - n[0] * D, y - n[1] * D, z - n[2] * D]
+    // Short snouts: keep the cheek's front (ellipsoid support in +z plus its blend bulge) behind
+    // the nose's rim, so the nose stays a cap on the front (frontmost point, clean outline).
+    const reach = Math.hypot(r1 * t1f[2], r2 * t2u[2], rn * n[2]) + k / 6
+    const limit = this.nose.z + 0.1 * this.nose.d - 4
+    if (seed[2] + reach > limit) seed[2] = limit - reach
     return { seed, n, t1: t1f, t2: t2u, rn, r1, r2, k, bound: Math.max(rn, r1, r2) + k }
   }
 
