@@ -1,3 +1,4 @@
+import type { BaseId } from './headBase'
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
 import { defaultHair, sanitizeHair, type Hair } from './hair'
@@ -255,6 +256,8 @@ export interface Design {
   presetId?: string
   /** Which set of base models the preset came from (toony or realistic). */
   baseStyle?: 'toony' | 'realistic'
+  /** Which head base builds the head (see `model/bases.ts`); missing means `classic`. */
+  base?: BaseId
   params: HeadParams
   colors: DesignColors
   features: DesignFeatures

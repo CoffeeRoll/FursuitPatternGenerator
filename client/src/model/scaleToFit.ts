@@ -2,7 +2,8 @@
  * "Scale to fit": grow or shrink the whole head evenly until the wearer has a
  * chosen amount of room inside the foam.
  */
-import { HeadModel } from './headModel'
+import { baseDef } from './bases'
+import type { BaseId } from './headBase'
 import { PARAM_DEFS, type HeadParams, type ParamDef, type ParamKey } from './params'
 import { buildEyeRing, buildNeck } from './regions'
 import { mirrorRing } from './paramPath'
@@ -41,9 +42,9 @@ export function scaleSizes<T extends Partial<HeadParams>>(values: T, s: number):
   return out
 }
 
-/** Smallest gap between the foam and the wearer for these params (no fur or design needed). */
-export function clearanceFor(params: HeadParams): number {
-  const model = new HeadModel(params)
+/** Smallest gap between the foam and the wearer for these params on that base (no fur or design needed). */
+export function clearanceFor(params: HeadParams, base?: BaseId): number {
+  const model = baseDef(base).build(params, {})
   const eye = buildEyeRing(model)
   return measureClearance(model, [[eye], [mirrorRing(eye)], ...buildNeck(model)], 60, 48).min
 }
@@ -67,11 +68,11 @@ export interface ScaleToFit {
  * so the room there does not grow with the head; a target above it cannot be
  * reached and the head is grown only as far as still helps.
  */
-export function scaleToFit(params: HeadParams, target: number): ScaleToFit {
-  const at = (s: number) => clearanceFor(scaleParams(params, s).params)
+export function scaleToFit(params: HeadParams, target: number, base?: BaseId): ScaleToFit {
+  const at = (s: number) => clearanceFor(scaleParams(params, s).params, base)
   const result = (s: number, reached: boolean): ScaleToFit => {
     const { params: p, limited } = scaleParams(params, s)
-    return { scale: s, params: p, clearance: clearanceFor(p), reached, limited }
+    return { scale: s, params: p, clearance: clearanceFor(p, base), reached, limited }
   }
   let lo = SCALE_MIN
   let hi = SCALE_MAX

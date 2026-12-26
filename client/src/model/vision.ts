@@ -11,8 +11,8 @@
  */
 import type { Ring } from 'polygon-clipping'
 import { DEG, clamp, dot, sub, type Vec3 } from '../geometry/vec'
-import { HeadModel } from './headModel'
-import type { HeadBase } from './headBase'
+import { baseDef } from './bases'
+import type { BaseId, HeadBase } from './headBase'
 import { pointInRing } from './paramPath'
 import { wearerFrame } from './mannequin'
 import { PARAM_DEF_MAP, type HeadParams } from './params'
@@ -366,10 +366,10 @@ export interface DesignAlignment extends EyeAlignment {
 }
 
 /** `alignEyes` for a design: also keeps a blaze in proportion to the eyes' new spacing. */
-export function alignDesignEyes(design: { params: HeadParams; markings: Marking[] }, mode: AlignMode = 'face'): DesignAlignment {
-  const r = alignEyes(design.params, mode)
+export function alignDesignEyes(design: { base?: BaseId; params: HeadParams; markings: Marking[] }, mode: AlignMode = 'face'): DesignAlignment {
+  const r = alignEyes(design.params, mode, design.base)
   const moved = r.moved !== 0 || r.spacing !== 0
-  return { ...r, blaze: moved ? blazeFollowingEyes(design.markings, design.params, r.params) : [] }
+  return { ...r, blaze: moved ? blazeFollowingEyes(design.markings, design.params, r.params, design.base) : [] }
 }
 
 /** The inner corner of the eye opening seen from the front: its distance from the centre line and height (mm). */
@@ -419,11 +419,11 @@ function stripeHalfWidth(model: HeadBase, width: number, y: number): number {
  * come closer together, never narrows when they move apart, and never changes by more than the
  * distance between the inner corners of the eyes does. Only stripes that change are returned.
  */
-export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: HeadParams): MarkingResize[] {
+export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: HeadParams, base?: BaseId): MarkingResize[] {
   const stripes = markings.filter((m) => m.enabled && m.type === 'stripe')
   if (!stripes.length) return []
-  const a = new HeadModel(from)
-  const b = new HeadModel(to)
+  const a = baseDef(base).build(from, {})
+  const b = baseDef(base).build(to, {})
   const ca = eyeInnerCorner(a)
   const cb = eyeInnerCorner(b)
   const ratio = cb.x / ca.x
@@ -451,20 +451,22 @@ export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: He
  * so the wearer's eyes look out through them: the change that gives the widest clear fan of
  * sight around straight ahead, the smallest change among equals.
  */
-export function alignEyes(params: HeadParams, mode: AlignMode = 'face'): EyeAlignment {
-  const r = searchAlignment(params, mode)
+export function alignEyes(params: HeadParams, mode: AlignMode = 'face', base?: BaseId): EyeAlignment {
+  const r = searchAlignment(params, mode, base)
   if (r.reached || mode !== 'face') return r
   // Moving the whole face can crowd large eyes onto a small muzzle; the eyes alone may still go.
-  const eyes = searchAlignment(params, 'eyes')
+  const eyes = searchAlignment(params, 'eyes', base)
   return eyes.reached ? eyes : r
 }
 
 /** With more head room, a fan of sight this share of the best one is good enough to keep the eye spacing. */
 const NEAR_BEST = 0.8
 
-function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
-  const start = sightScore(new HeadModel(params))
-  const g = firstGuess(new HeadModel(params))
+function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): EyeAlignment {
+  // No flat-eye option here (as before): the line-up is measured on the plain head.
+  const build = (q: HeadParams) => baseDef(base).build(q, {})
+  const start = sightScore(build(params))
+  const g = firstGuess(build(params))
   type Try = { dy: number; ds: number; score: number; ahead: boolean; clean: boolean; params: HeadParams; limited: boolean }
   const tried = new Map<string, Try>()
   const attempt = (dy: number, ds: number): Try => {
@@ -475,7 +477,7 @@ function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
     const seen = tried.get(key)
     if (seen) return seen
     const m = moveFace(params, mode, dy, ds)
-    const r = dy === 0 && ds === 0 ? start : sightScore(new HeadModel(m.params))
+    const r = dy === 0 && ds === 0 ? start : sightScore(build(m.params))
     const t = { dy, ds, ...r, ...m }
     tried.set(key, t)
     return t

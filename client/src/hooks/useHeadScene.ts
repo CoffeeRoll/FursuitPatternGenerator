@@ -39,7 +39,7 @@ interface BuiltHead {
   head: MeshArrays
 }
 
-function buildHeadNow(key: string, head: Pick<Design, 'params' | 'features'>): BuiltHead {
+function buildHeadNow(key: string, head: Pick<Design, 'base' | 'params' | 'features'>): BuiltHead {
   const model = designHead(head)
   return { key, model, head: buildHeadMesh(model) }
 }
@@ -52,8 +52,8 @@ function buildHeadNow(key: string, head: Pick<Design, 'params' | 'features'>): B
  */
 export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null, colors = false, shades = false) {
   const deferred = useDeferredValue(design)
-  // The head's shape: its parameters, and flat eyes (which flatten the head around them).
-  const paramsKey = JSON.stringify([deferred.params, headOptions(deferred)])
+  // The head's shape: its base, its parameters, and flat eyes (which flatten the head around them).
+  const paramsKey = JSON.stringify([deferred.base ?? null, deferred.params, headOptions(deferred)])
   const markingsKey = JSON.stringify(deferred.markings)
   const featuresKey = JSON.stringify(deferred.features)
   const furKey = JSON.stringify(deferred.fur)
@@ -73,7 +73,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   useEffect(() => {
     wanted.current = paramsKey
     if (built.key === paramsKey) return
-    const head = { params: deferred.params, features: deferred.features }
+    const head = { base: deferred.base, params: deferred.params, features: deferred.features }
     const fallback = () => {
       if (wanted.current === paramsKey) setBuilt(buildHeadNow(paramsKey, head))
     }
@@ -81,7 +81,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
       fallback()
       return
     }
-    buildHeadAsync(head.params, headOptions(head)).then(
+    buildHeadAsync(head.base, head.params, headOptions(head)).then(
       (r) => r && wanted.current === paramsKey && setBuilt({ key: paramsKey, model: designHead(head, r.tables), head: r.head }),
       (e) => {
         console.error('Head worker failed, building here', e)

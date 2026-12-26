@@ -9,7 +9,7 @@ self.onmessage = (e: MessageEvent<{ id: number; design: unknown; fitTarget?: num
   const { id, design } = e.data
   try {
     const d = sanitizeDesign(design)
-    const result = e.data.align ? alignDesignEyes(d, e.data.align) : scaleToFit(d.params, e.data.fitTarget ?? 0)
+    const result = e.data.align ? alignDesignEyes(d, e.data.align) : scaleToFit(d.params, e.data.fitTarget ?? 0, d.base)
     ;(self as unknown as Worker).postMessage({ id, result })
   } catch (err) {
     ;(self as unknown as Worker).postMessage({ id, error: (err as Error).message ?? String(err) })
