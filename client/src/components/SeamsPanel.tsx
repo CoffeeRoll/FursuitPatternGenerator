@@ -179,7 +179,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
               <b>Foam base</b>: each shaded area is one piece of foam, and every brown line is a seam where two pieces are glued edge to
               edge. The fur seams are separate (Fur seams): changing one layer never changes the other.
             </p>
-            <p className="muted small">Move or remove seams, or draw new ones to split a piece that has to curve too much. {pickTool}</p>
+            <p className="muted small">{`Move or remove seams, or draw new ones to split a piece that has to curve too much. ${pickTool}`}</p>
           </>
         ) : (
           <>
@@ -187,7 +187,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
               Each outlined area is one piece of <b>fur</b> in one colour, and every line is a seam where two pieces are sewn together. The
               foam base has seams of its own (Foam seams).
             </p>
-            <p className="muted small">Move or remove seams, or draw new ones to split pieces for more colours. {pickTool}</p>
+            <p className="muted small">{`Move or remove seams, or draw new ones to split pieces for more colours. ${pickTool}`}</p>
           </>
         )}
         <div className="seg tool-seg">
