@@ -23,6 +23,8 @@ const NT = 121
 const FACE_EXP = 2.5
 /** Vertical reach of the cheek above its centre, relative to its radius. */
 const CHEEK_UP = 0.45
+/** Snout length at muzzleLength 0, in snout heights (in front of the skull at the snout's top). */
+const MIN_SNOUT = 0.3
 
 /** C2 smooth minimum (cubic): blends a and b over about k. */
 function smin(a: number, b: number, k: number): number {
@@ -79,9 +81,11 @@ export class ProfileHead extends TableSurface {
     const hwR = p.muzzleWidth / 2
     const yT = yMuz + hh
     const yB = yMuz - hh
-    // The snout reaches out of the face by its length; even at length 0 it caps the face so
-    // that the nose stays the frontmost point.
-    const zT = Math.max(this.zFace + p.muzzleLength, this.C + 0.3 * p.noseHeight)
+    // The snout reaches out of the face by its length, counted from a minimum snout: at length 0
+    // the snout still stands MIN_SNOUT snout heights in front of the skull's front at the snout's
+    // top line, so the nose stays in front of the eye areas (no dead zone: linear in the length).
+    const zDomeTop = this.C * Math.sqrt(Math.max(0.05, 1 - (yT / this.B) ** 2))
+    const zT = Math.max(this.zFace, zDomeTop) + MIN_SNOUT * p.muzzleHeight + p.muzzleLength
     const zR = this.zFace - 1.2 * hh
     // The front pole sits on the rounded top-front edge, about 0.4 nose heights below the top
     // line, so that the nose outline's top edge is the top of the snout from the front.
@@ -93,8 +97,9 @@ export class ProfileHead extends TableSurface {
       fz: 0.72 * this.C,
       fy: 0.55 * this.B,
       fr: 0.95 * this.C,
-      // The stop's blend shrinks on short snouts, so that a short snout still stands out.
-      kStop: lerp(130, 35, p.stopSharpness) * clamp((p.muzzleLength + 25) / 120, 0.3, 1),
+      // The stop's blend shrinks a little on short snouts (they stand out by MIN_SNOUT anyway); it
+      // stays wide enough to fill the pocket under the forehead's front, so the top line has no jump.
+      kStop: lerp(130, 35, p.stopSharpness) * clamp((p.muzzleLength + 85) / 120, 0.7, 1),
       kSide: 95,
       nFace: 3,
     }
@@ -109,7 +114,7 @@ export class ProfileHead extends TableSurface {
     this.placeCheek(this.cheek.c[2], p.cheekHeight)
     this.placeEyes()
     this.placeEar()
-    this.placeMouth(zT - 0.45 * p.muzzleLength)
+    this.placeMouth(zT - 0.45 * (zT - this.zFace))
     const xLobe = 0.2 * p.muzzleWidth * p.lipWidth
     const xJoin = Math.max(xLobe + 5, Math.min(hwR - 5, 2 * xLobe))
     this.lip = this.traceLip(this.noseY - p.noseHeight / 2 - p.philtrumLength, p.lipCurve, xLobe, xJoin)
