@@ -10,7 +10,7 @@ import { clamp, lerp } from '../../geometry/vec'
 //    C2 smooth union). Per slice z they give the top and bottom line and the half width.
 // 2. Cross-section: in each slice a superellipse around the slice centre, its exponent going
 //    smoothly from the round skull (2) to the softer box of the snout.
-// 3. Features (cheeks, ...) are smooth bumps added to the slice radii, with a compact C2 falloff
+// 3. Features (cheeks, brow, eye sockets) are smooth bumps added to the slice radii, with a compact C2 falloff
 //    whose width grows with their height.
 // The radii are written straight into the slice tables, so every slice is star-shaped by
 // construction, the front pole is the one frontmost point, and the build is fast.
@@ -74,6 +74,8 @@ export class ProfileHead extends TableSurface {
   private readonly sk: { bulge: number; fz: number; fy: number; fr: number; kStop: number; kSide: number; nFace: number; zF: number; yF: number; yLow: number }
   /** Cheek bump: centre (left side), height, radius, falloff exponent. */
   cheek!: { c: [number, number, number]; h: number; rho: number; up: number; m: number }
+  /** Brow and eye-socket bumps (right side; mirrored): centres and radii. */
+  eyeBumps!: { brow: [number, number, number]; socket: [number, number, number]; browR: [number, number, number]; socketR: [number, number, number] }
   /** Front pole height (the nose). */
   yPole = 0
   noseY = 0
@@ -378,6 +380,31 @@ export class ProfileHead extends TableSurface {
     // with the height too, and the centre settles a little as it fills, so the upper flank stays
     // soft (slope about 1.3 at most) on a chubby cheek.
     this.cheek = { c: [xc, p.cheekHeight - 0.25 * h, zc], h, rho, up: CHEEK_UP * rho + 0.6 * h, m: 2 + 2 * p.cheekDefinition }
+
+    // Brow ridge and eye socket (as on classic): bumps around where the eye meets the bare shape,
+    // the frontmost slice whose cross-section holds the eye's (x, y).
+    const ex = p.eyeSpacing / 2
+    const ey = p.eyeHeight
+    const outside = (i: number) => {
+      const n = this.exponent(this.zOfW(i / (NW - 1)))
+      return Math.pow(ex / Math.max(0.01, this.gwT[i]), n) + Math.pow(Math.abs(ey - this.cyT[i]) / Math.max(0.01, this.ghT[i]), n) - 1
+    }
+    let ez = this.zFace
+    for (let i = NW - 3; i >= 1; i--) {
+      const f0 = outside(i)
+      if (f0 > 0) continue
+      const f1 = outside(i + 1)
+      ez = lerp(this.zOfW(i / (NW - 1)), this.zOfW((i + 1) / (NW - 1)), f0 / (f0 - f1))
+      break
+    }
+    const es = p.eyeSize
+    const eh = (es * p.eyeAspect) / 2
+    this.eyeBumps = {
+      brow: [ex, ey + eh + 0.14 * es, ez - 0.12 * es],
+      browR: [0.78 * es, 0.4 * es, 0.6 * es],
+      socket: [ex, ey, ez],
+      socketR: [0.8 * es, Math.max(1.5 * eh, 0.3 * es), 0.6 * es],
+    }
   }
 
   /** Radial bumps (mm) at a point of the base shape. */
@@ -387,7 +414,14 @@ export class ProfileHead extends TableSurface {
     // Shorter above the centre than below: the cheek stays under the eyes.
     const dy = ((q[1] - c.c[1]) * c.rho) / (q[1] > c.c[1] ? c.up : 0.9 * c.rho)
     const dz = (q[2] - c.c[2]) / 1.3
-    return c.h * bump(Math.hypot(dx, dy, dz) / c.rho, c.m)
+    const e = this.eyeBumps
+    // A mirrored pair (a sum, so smooth across the middle where the two overlap).
+    const pair = (c: [number, number, number], r: [number, number, number]) => {
+      const sy = (q[1] - c[1]) / r[1]
+      const sz = (q[2] - c[2]) / r[2]
+      return bump(Math.hypot((q[0] - c[0]) / r[0], sy, sz), 2) + bump(Math.hypot((q[0] + c[0]) / r[0], sy, sz), 2)
+    }
+    return c.h * bump(Math.hypot(dx, dy, dz) / c.rho, c.m) + this.p.browRidge * pair(e.brow, e.browR) - this.p.eyeDepth * pair(e.socket, e.socketR)
   }
 
   noseOutline(): [number, number][] {
