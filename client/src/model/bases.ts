@@ -5,6 +5,7 @@ import { PARAM_DEFS, defaultParams, sanitizeParams, type HeadParams } from './pa
 
 export { CLASSIC_ROLES, SHARED_PARAM_DEFS, defineBase, defMap, lipSliderKeys, ownKey, type BaseDef, type BaseRoles, type BaseSpec } from './baseDef'
 import { CLASSIC_ROLES, SHARED_PARAM_DEFS, defMap, type BaseDef } from './baseDef'
+import { protoBBase } from '../bases/protoB'
 import { stubBase } from '../bases/stub'
 
 // The registry of head bases (`BASES`) and the one construction path, `buildHead`.
@@ -41,6 +42,7 @@ const classic: BaseDef = {
 export const BASES: Record<BaseId, BaseDef> = {
   classic,
   stub: stubBase,
+  protoB: protoBBase,
 }
 
 export function isBaseId(id: unknown): id is BaseId {

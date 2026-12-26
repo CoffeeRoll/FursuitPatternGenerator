@@ -1,0 +1,507 @@
+import type { HeadParams } from '../../model/params'
+import type { QuadMesh } from './subdiv'
+
+// The control cage of the toony head. Sphere topology: 10 rings of 16 points around the head's
+// long axis, from the back of the skull to the nose, closed at both ends by a 4 x 4 grid of
+// quads (a cap). The front cap is the nose; its centre point is the frontmost point of the cage.
+// The cage is mirror-symmetric, so only the right half of each ring is written (9 points from
+// the top centre line down to the bottom centre line, 22.5 degrees apart).
+//
+// Coordinates: mm, x to the head's left (mirrored), y up, z forward; the generic toony head at
+// the default sliders. Every slider moves the cage points (a morph): the size sliders scale the
+// part of the head each point belongs to (skull, snout or nose, smooth weights per ring), the
+// feature sliders (cheeks, ...) push points along the cage's normals with smooth weights.
+
+export type V3 = [number, number, number]
+
+/** The generic toony head the cage below is written for (default slider values). */
+export const REF = {
+  /** Skull half width, half height, half length (headWidth, headHeight, headLength / 2). */
+  A: 125,
+  B: 142.5,
+  C: 137.5,
+  /** Depth of the face line (snout root) and the snout length beyond it. */
+  zFace: 124,
+  L: 80,
+  /** Snout half width, half height, centre height (muzzleWidth, muzzleHeight / 2, muzzleVertical). */
+  hw: 62.5,
+  hh: 52.5,
+  ys: -45,
+  /** Nose: half width and half height of the cage's nose ring, its top edge height and its depth. */
+  nw: 30,
+  nh: 24.5,
+  yNoseTop: 8,
+  zNose: 214,
+}
+
+/** A ring of the cage written as an ellipse: depth z, centre height yc, radii rx, ry. */
+function ellipse(z: number, yc: number, rx: number, ry: number): V3[] {
+  const pts: V3[] = []
+  for (let k = 0; k <= 8; k++) {
+    const a = (Math.PI * k) / 8
+    pts.push([rx * Math.sin(a), yc + ry * Math.cos(a), z])
+  }
+  return pts
+}
+
+/**
+ * Which part of the head a ring's points ride on: weights of the skull, snout and nose frames
+ * (summing to 1). A point moves with the size sliders of its part.
+ */
+type Part = [number, number, number]
+const SKULL: Part = [1, 0, 0]
+const SNOUT: Part = [0, 1, 0]
+const NOSE: Part = [0, 0, 1]
+
+interface Ring {
+  name: string
+  /** Half ring, top centre line first, bottom centre line last. */
+  pts: V3[]
+  /** Part per point (one entry: the whole ring). */
+  part: Part | Part[]
+}
+
+/** The rings, back to front. */
+const RINGS: Ring[] = [
+  // The back of the skull, around the back cap.
+  { name: 'occiput', pts: ellipse(-118, 0, 75, 86), part: SKULL },
+  { name: 'back', pts: ellipse(-62, 2, 119, 136), part: SKULL },
+  // The widest ring: over the crown, where the ears sit.
+  { name: 'crown', pts: ellipse(8, 4, 131, 150), part: SKULL },
+  // Over the top of the dome and down the sides to under the jaw; tilted back at the sides.
+  {
+    name: 'temple',
+    pts: [
+      [0, 140, 62],
+      [52, 131, 60],
+      [96, 104, 54],
+      [124, 57, 46],
+      [132, 2, 40],
+      [129, -54, 40],
+      [106, -103, 44],
+      [57, -133, 50],
+      [0, -141, 52],
+    ],
+    part: SKULL,
+  },
+  // The face: over the forehead, round the outer side of the eye area, down the cheeks (the
+  // widest points) and under the jaw.
+  {
+    name: 'face',
+    pts: [
+      [0, 102, 108],
+      [42, 94, 104],
+      [84, 70, 95],
+      [120, 28, 80],
+      [134, -22, 72],
+      [132, -70, 70],
+      [109, -112, 72],
+      [58, -134, 80],
+      [0, -140, 84],
+    ],
+    part: SKULL,
+  },
+  // The snout root: the stop between the eyes, under the eyes, the front of the cheeks, under
+  // the chin. Between the face ring and this one lies the flat eye area.
+  {
+    name: 'root',
+    pts: [
+      [0, 20, 136],
+      [30, 17, 135],
+      [68, -3, 127],
+      [98, -30, 118],
+      [106, -62, 112],
+      [94, -94, 114],
+      [64, -114, 122],
+      [32, -122, 128],
+      [0, -124, 130],
+    ],
+    part: [
+      [0.3, 0.7, 0],
+      [0.3, 0.7, 0],
+      [0.6, 0.4, 0],
+      [0.7, 0.3, 0],
+      [0.7, 0.3, 0],
+      [0.6, 0.4, 0],
+      [0.3, 0.7, 0],
+      [0.3, 0.7, 0],
+      [0.3, 0.7, 0],
+    ],
+  },
+  // The snout: halfway along, then its front rim (where the sides turn into the front face).
+  {
+    name: 'snoutMid',
+    pts: [
+      [0, 10, 166],
+      [30, 8, 166],
+      [56, -8, 163],
+      [68, -32, 160],
+      [69, -58, 158],
+      [60, -84, 158],
+      [42, -100, 160],
+      [21, -106, 160],
+      [0, -107, 160],
+    ],
+    part: SNOUT,
+  },
+  {
+    name: 'snoutFront',
+    pts: [
+      [0, 7, 194],
+      [26, 5, 193],
+      [47, -9, 191],
+      [57, -32, 189],
+      [57, -58, 187],
+      [49, -80, 187],
+      [33, -94, 188],
+      [16, -99, 188],
+      [0, -100, 187],
+    ],
+    part: SNOUT,
+  },
+  // Round the nose on the snout's front face: the bridge just behind the nose, the whisker
+  // pads, the two lip pads under the nose and the cleft between them.
+  {
+    name: 'noseBase',
+    pts: [
+      [0, 5, 206],
+      [22, 4, 206],
+      [40, -8, 205],
+      [46, -30, 205],
+      [43, -54, 204],
+      [34, -72, 205],
+      [20, -82, 207],
+      [8, -80, 209],
+      [0, -76, 209],
+    ],
+    part: SNOUT,
+  },
+  // The nose's rim: a rounded triangle, its wide top edge at the snout's top front edge (the
+  // two top corners are cap corners), the sides converging to a narrow apex at the bottom.
+  {
+    name: 'nose',
+    pts: [
+      [0, 8, 214],
+      [13, 8, 214],
+      [27, 3, 213],
+      [30, -8, 213],
+      [25, -21, 214],
+      [16, -32, 215],
+      [7, -39, 215],
+      [3, -41, 215],
+      [0, -41, 215],
+    ],
+    part: NOSE,
+  },
+]
+
+/**
+ * The caps' inner points (a 3 x 3 grid; right half: the centre column top to bottom, then the
+ * right column top to bottom). Front cap: the nose, its centre the frontmost point (nose tip).
+ */
+const FRONT_CAP: V3[] = [
+  [0, -1, 224],
+  [0, -13, 228],
+  [0, -27, 225],
+  [14, -1, 222],
+  [17, -16, 224],
+  [8, -30, 223],
+]
+const BACK_CAP: V3[] = [
+  [0, 40, -136],
+  [0, 0, -142],
+  [0, -40, -136],
+  [36, 40, -132],
+  [36, 0, -136],
+  [36, -40, -132],
+]
+
+/** Grid (row, column) of a cap's boundary point k (ring index 0..15, 0 = top centre). */
+const CAP_RIM: [number, number][] = [
+  [0, 2],
+  [0, 3],
+  [0, 4],
+  [1, 4],
+  [2, 4],
+  [3, 4],
+  [4, 4],
+  [4, 3],
+  [4, 2],
+  [4, 1],
+  [4, 0],
+  [3, 0],
+  [2, 0],
+  [1, 0],
+  [0, 0],
+  [0, 1],
+]
+
+/** The cage's topology (fixed): faces as vertex indices; vertex i of ring r is r * 16 + i. */
+interface Topology {
+  faces: Int32Array
+  nVerts: number
+  /** Index of the front cap's centre point (the nose tip). */
+  tip: number
+}
+
+function topology(): Topology {
+  const nr = RINGS.length
+  const faces: number[] = []
+  for (let r = 0; r + 1 < nr; r++) {
+    for (let k = 0; k < 16; k++) {
+      const k1 = (k + 1) % 16
+      faces.push(r * 16 + k, r * 16 + k1, (r + 1) * 16 + k1, (r + 1) * 16 + k)
+    }
+  }
+  let next = nr * 16
+  const cap = (ring: number, front: boolean) => {
+    const g: number[][] = []
+    for (let i = 0; i < 5; i++) g.push([0, 0, 0, 0, 0])
+    CAP_RIM.forEach(([i, j], k) => (g[i][j] = ring * 16 + k))
+    for (let i = 1; i <= 3; i++) for (let j = 1; j <= 3; j++) g[i][j] = next++
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        const q = [g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]]
+        faces.push(...(front ? q : [q[0], q[3], q[2], q[1]]))
+      }
+    }
+    return g
+  }
+  cap(0, false)
+  const gf = cap(nr - 1, true)
+  return { faces: Int32Array.from(faces), nVerts: next, tip: gf[2][2] }
+}
+
+const TOPO = topology()
+
+/** The full cage at the reference shape, with each point's part weights. */
+function referenceCage(): { pts: V3[]; part: Part[] } {
+  const pts: V3[] = []
+  const part: Part[] = []
+  const mirror = (q: V3): V3 => [-q[0], q[1], q[2]]
+  for (const ring of RINGS) {
+    const pp = Array.isArray(ring.part[0]) ? (ring.part as Part[]) : (Array(9).fill(ring.part) as Part[])
+    for (let k = 0; k < 16; k++) {
+      const h = k <= 8 ? k : 16 - k
+      pts.push(k <= 8 ? ring.pts[h] : mirror(ring.pts[h]))
+      part.push(pp[h])
+    }
+  }
+  // Cap inner points in the order `topology` numbers them: rows 1..3, columns 1..3.
+  for (const [capPts, p] of [
+    [BACK_CAP, SKULL],
+    [FRONT_CAP, NOSE],
+  ] as [V3[], Part][]) {
+    for (let i = 1; i <= 3; i++) {
+      for (let j = 1; j <= 3; j++) {
+        const half = j === 2 ? capPts[i - 1] : capPts[3 + i - 1]
+        pts.push(j === 1 ? mirror(half) : half)
+        part.push(p)
+      }
+    }
+  }
+  return { pts, part }
+}
+
+const REF_CAGE = referenceCage()
+
+/** Reads a slider of this base that has no classic key (see `ownKey`), with its default. */
+export function own(p: HeadParams, key: string, fallback: number): number {
+  const v = (p as unknown as Record<string, number | undefined>)[key]
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback
+}
+
+/** A smooth floor: about x for x well above m, m at x = 0, never below. */
+function softFloor(x: number, m: number): number {
+  return 0.5 * (x + Math.sqrt(x * x + 4 * m * m))
+}
+
+/** Compact, curvature-continuous bump: 1 at d = 0, 0 from d = 1 (Wendland C4). */
+export function bump(d: number): number {
+  if (d >= 1) return 0
+  const u = 1 - d
+  return u * u * u * u * u * u * (1 + 6 * d + (35 / 3) * d * d)
+}
+
+/** What the head class needs from the cage besides the mesh. */
+export interface CageLayout {
+  A: number
+  B: number
+  C: number
+  zFace: number
+  /** The snout: front (tip) depth, length used, centre height, half sizes. */
+  zSnoutTip: number
+  snoutLength: number
+  ys: number
+  hw: number
+  hh: number
+  /** Nose: centre height, top and bottom edge heights, half width and half height. */
+  noseY: number
+  noseTop: number
+  noseBottom: number
+  noseW: number
+  noseH: number
+  /** Cheek centre (on the right side). */
+  cheek: V3
+}
+
+/** The snout length that keeps the snout rings apart (a short snout never folds the cage). */
+const SNOUT_MIN = 18
+
+/** The cage for these sliders, and the layout of its features. */
+export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout } {
+  const A = p.headWidth / 2
+  const B = p.headHeight / 2
+  const C = p.headLength / 2
+  const sx = A / REF.A
+  const sy = B / REF.B
+  const sz = C / REF.C
+  const zFace = REF.zFace * sz
+  const hw = p.muzzleWidth / 2
+  const hh = p.muzzleHeight / 2
+  const ys = p.muzzleVertical
+  const sL = softFloor(p.muzzleLength, SNOUT_MIN) / softFloor(REF.L, SNOUT_MIN)
+  // Nose: hangs from its top edge, which stays on the snout's top line at the tip.
+  const nw = p.noseWidth / 2
+  const nh = p.noseHeight / 2
+  const nsx = nw / REF.nw
+  const nsy = nh / REF.nh
+  const yTop = ys + ((REF.yNoseTop - REF.ys) * hh) / REF.hh
+  const zNose = zFace + (REF.zNose - REF.zFace) * sL
+  const nsz = Math.sqrt(nsx * nsy)
+
+  const { pts, part } = REF_CAGE
+  const v = new Float64Array(TOPO.nVerts * 3)
+  for (let i = 0; i < pts.length; i++) {
+    const [x, y, z] = pts[i]
+    const [ws, wm, wn] = part[i]
+    let X = 0
+    let Y = 0
+    let Z = 0
+    if (ws) {
+      X += ws * x * sx
+      Y += ws * y * sy
+      Z += ws * z * sz
+    }
+    if (wm) {
+      X += wm * x * (hw / REF.hw)
+      Y += wm * (ys + ((y - REF.ys) * hh) / REF.hh)
+      Z += wm * (zFace + (z - REF.zFace) * sL)
+    }
+    if (wn) {
+      X += wn * x * nsx
+      Y += wn * (yTop + (y - REF.yNoseTop) * nsy)
+      Z += wn * (zNose + (z - REF.zNose) * nsz)
+    }
+    v[i * 3] = X
+    v[i * 3 + 1] = Y
+    v[i * 3 + 2] = Z
+  }
+  const zSnoutTip = zFace + (REF.zNose - REF.zFace) * sL
+
+  // Cheeks: the cage points round the cheek centre move out along the cage's normal, by
+  // Fullness times a smooth bump of their distance from the centre (side view). The bump's
+  // reach grows with the fullness, so the cheek's outline grows with its height.
+  const size = p.cheekSize
+  const spread = p.cheekSpread
+  const zCheek = zFace - 0.62 * C + 0.62 * C * p.cheekForward
+  const cheek: V3 = [A * 1.02, p.cheekHeight, zCheek]
+  if (size > 0) {
+    const nrm = cageNormals(v)
+    const reach = spread * (0.75 + 0.25 * Math.min(1, size / 70))
+    const lift = 1.25 * size
+    for (let i = 0; i < pts.length; i++) {
+      const x = v[i * 3]
+      if (x <= 0) continue
+      const d = Math.hypot(v[i * 3 + 1] - cheek[1], v[i * 3 + 2] - cheek[2]) / reach
+      const side = Math.min(1, Math.max(0, (x / A - 0.25) / 0.5))
+      const w = bump(d) * side * side * (3 - 2 * side)
+      if (w <= 0) continue
+      for (let c = 0; c < 3; c++) v[i * 3 + c] += lift * w * nrm[i * 3 + c]
+      // The mirror point gets the same push, mirrored.
+    }
+    mirrorRight(v)
+  }
+
+  return {
+    mesh: { v, f: TOPO.faces },
+    layout: {
+      A,
+      B,
+      C,
+      zFace,
+      zSnoutTip,
+      snoutLength: zSnoutTip - zFace,
+      ys,
+      hw,
+      hh,
+      noseY: yTop - 0.9 * nh,
+      noseTop: yTop - 0.1 * nh,
+      noseBottom: yTop - 1.8 * nh,
+      noseW: nw,
+      noseH: nh,
+      cheek,
+    },
+  }
+}
+
+/** Unit outward normals of the cage's points (mean of the faces around each point). */
+function cageNormals(v: Float64Array): Float64Array {
+  const F = TOPO.faces
+  const n = new Float64Array(v.length)
+  for (let f = 0; f < F.length / 4; f++) {
+    const [a, b, c, d] = [F[f * 4], F[f * 4 + 1], F[f * 4 + 2], F[f * 4 + 3]]
+    const ux = v[c * 3] - v[a * 3]
+    const uy = v[c * 3 + 1] - v[a * 3 + 1]
+    const uz = v[c * 3 + 2] - v[a * 3 + 2]
+    const wx = v[d * 3] - v[b * 3]
+    const wy = v[d * 3 + 1] - v[b * 3 + 1]
+    const wz = v[d * 3 + 2] - v[b * 3 + 2]
+    const nx = uy * wz - uz * wy
+    const ny = uz * wx - ux * wz
+    const nz = ux * wy - uy * wx
+    for (const q of [a, b, c, d]) {
+      n[q * 3] += nx
+      n[q * 3 + 1] += ny
+      n[q * 3 + 2] += nz
+    }
+  }
+  // Orient outward: the mean normal of the cage points away from the centre.
+  let dot = 0
+  for (let i = 0; i < v.length; i++) dot += n[i] * v[i]
+  const sgn = dot < 0 ? -1 : 1
+  for (let i = 0; i < v.length; i += 3) {
+    const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1
+    n[i] *= sgn / l
+    n[i + 1] *= sgn / l
+    n[i + 2] *= sgn / l
+  }
+  return n
+}
+
+/** Copies the right half (x > 0) onto the left half, so the cage stays exactly mirrored. */
+function mirrorRight(v: Float64Array): void {
+  for (let r = 0; r < RINGS.length; r++) {
+    for (let k = 9; k < 16; k++) {
+      const a = (r * 16 + (16 - k)) * 3
+      const b = (r * 16 + k) * 3
+      v[b] = -v[a]
+      v[b + 1] = v[a + 1]
+      v[b + 2] = v[a + 2]
+    }
+  }
+  // Cap inner points: column 1 mirrors column 3 (stored rows 1..3 x columns 1..3).
+  for (let c = 0; c < 2; c++) {
+    const base = RINGS.length * 16 + c * 9
+    for (let i = 0; i < 3; i++) {
+      const a = (base + i * 3 + 2) * 3
+      const b = (base + i * 3) * 3
+      v[b] = -v[a]
+      v[b + 1] = v[a + 1]
+      v[b + 2] = v[a + 2]
+    }
+  }
+}
+
+/** Index of the nose tip in the cage (front cap centre). */
+export const TIP_INDEX = TOPO.tip
