@@ -1,4 +1,4 @@
-import type { HeadOptions, HeadTables } from '../../model/headModel'
+import { THETA_MOUTH, type HeadOptions, type HeadTables, type LipLine, type SurfaceParam } from '../../model/headModel'
 import type { HeadParams } from '../../model/params'
 import { TableSurface } from '../../model/tableSurface'
 import { buildCage, NOSE_RING, type CageLayout } from './cage'
@@ -46,9 +46,57 @@ export class ProtoBHead extends TableSurface {
     this.placeEyes()
     this.placeEar()
     this.placeMouth(layout.zSnoutTip - 0.5 * layout.snoutLength)
-    const xLobe = 0.6 * layout.noseW * p.lipWidth
-    const xJoin = Math.max(xLobe + 5, Math.min(layout.hw - 5, 2 * xLobe))
-    this.lip = this.traceLip(layout.noseBottom - p.philtrumLength, p.lipCurve, xLobe, xJoin)
+    // Each lip pad about as wide as half the nose (lipWidth scales it), within the snout's front.
+    const xLobe = Math.min(0.55 * layout.hw, 0.9 * layout.noseW * p.lipWidth)
+    const xJoin = Math.max(xLobe + 5, Math.min(layout.hw - 5, 1.7 * xLobe))
+    this.lip = this.lipLine(layout.noseBottom - p.philtrumLength, p.lipCurve, xLobe, xJoin)
+  }
+
+  /**
+   * The :3 lip line: one smooth curve per side through a few key points, from the mouth corner
+   * forward along the side of the snout, up round the outer side of the lip pad, down under it
+   * to its lowest point and up into the split under the philtrum (a clean point where the two
+   * sides meet). Catmull-Rom in (z, theta), so there is no corner where the side meets the front.
+   * Seen from the front: the split at height ySplit, the pad's lowest point `drop` below it at
+   * xLobe, its outer side rising to xJoin.
+   */
+  private lipLine(ySplit: number, drop: number, xLobe: number, xJoin: number): LipLine {
+    const thetaMouth = this.layout?.thetaMouth ?? THETA_MOUTH
+    const at = (x: number, y: number): SurfaceParam => {
+      const loc = this.frontLocate(Math.max(0.01, x), y)
+      return { z: loc.z, theta: Math.abs(loc.theta) }
+    }
+    const join = at(xJoin, ySplit - 0.6 * drop)
+    // From the pad back to the corner the line only goes down (theta grows): no bump where the
+    // front turns into the side.
+    const corner: SurfaceParam = { z: this.zMouthCorner, theta: Math.max(thetaMouth, join.theta + 0.1) }
+    const keys: SurfaceParam[] = [
+      corner,
+      { z: corner.z + 0.55 * (join.z - corner.z), theta: corner.theta + 0.45 * (join.theta - corner.theta) },
+      join,
+      at(0.5 * (xLobe + xJoin), ySplit - 0.9 * drop),
+      at(xLobe, ySplit - drop),
+      at(0.45 * xLobe, ySplit - 0.7 * drop),
+      { z: this.frontLocate(0.01, ySplit).z, theta: Math.PI },
+    ]
+    const n = keys.length - 1
+    // Before the corner: straight on; past the split: straight on too, so the mirrored halves
+    // meet in a clean point.
+    const key = (i: number): SurfaceParam =>
+      i < 0 ? { z: 2 * keys[0].z - keys[1].z, theta: 2 * keys[0].theta - keys[1].theta } : i > n ? { z: 2 * keys[n].z - keys[n - 1].z, theta: 2 * keys[n].theta - keys[n - 1].theta } : keys[i]
+    const steps = 6
+    const params: SurfaceParam[] = []
+    const cr = (a: number, b: number, c: number, d: number, t: number) =>
+      0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
+    for (let i = 0; i < n; i++) {
+      const [k0, k1, k2, k3] = [key(i - 1), key(i), key(i + 1), key(i + 2)]
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps
+        params.push({ z: cr(k0.z, k1.z, k2.z, k3.z, t), theta: Math.min(Math.PI, cr(k0.theta, k1.theta, k2.theta, k3.theta, t)) })
+      }
+    }
+    params.push(keys[n])
+    return { params, frontStart: 2 * steps, lobe: 4 * steps }
   }
 
   /**

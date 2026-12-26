@@ -170,9 +170,9 @@ const RINGS: Ring[] = [
       [46, -30, 205],
       [43, -54, 204],
       [35, -70, 205],
-      [21, -80, 207],
-      [9, -82, 208],
-      [0, -82, 208],
+      [22, -82, 208],
+      [10, -85, 209],
+      [0, -81, 207],
     ],
     part: SNOUT,
   },
@@ -352,6 +352,8 @@ export interface CageLayout {
 
 /** How much quicker the cheek lift starts (see buildCage). */
 const CHEEK_EASE_IN = 0.3
+/** The root ring's points (skull share 0.3 to 0.7) follow the cheek this much more: no groove. */
+const CHEEK_ROOT = 1.4
 /** Upward distances from the cheek centre count this much more (the cheek stays under the eyes). */
 const CHEEK_UP = 1.6
 /** Share of the cage normal's forward part that the cheek push keeps. */
@@ -439,7 +441,7 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
       const side = Math.min(1, Math.max(0, (x / A - 0.25) / 0.5))
       // Only the skull's share of a point moves: the snout (and the mouth corner on it) keeps
       // its shape, the cheek flows into it through the blended root ring.
-      const w = bump(d) * side * side * (3 - 2 * side) * part[i][0]
+      const w = bump(d) * side * side * (3 - 2 * side) * Math.min(1, CHEEK_ROOT * part[i][0])
       if (w <= 0) continue
       // Out and down along the normal, little forward: a cheek pushed forward would stand in
       // front of a short snout and break the constant-z cuts (cat at full Fullness).
