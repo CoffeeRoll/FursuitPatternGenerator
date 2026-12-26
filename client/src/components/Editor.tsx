@@ -6,7 +6,8 @@ import type { ReactNode } from 'react'
 import type { HeadBase } from '../model/headBase'
 import type { HeadRegions } from '../model/regions'
 import type { FitReport } from '../model/fit'
-import type { ParamGroup, ParamKey } from '../model/params'
+import { useBaseDef } from '../hooks/useBaseDef'
+import type { ParamGroup } from '../model/params'
 import { useStore, type Category } from '../state/store'
 import { Group, More } from './Controls'
 import { SeamsPanel } from './SeamsPanel'
@@ -55,8 +56,11 @@ interface CategoryDef {
   tabs: SubTab[]
 }
 
-/** Sliders shown at once; the rest of the group folds under "More". */
-function Split({ group, main, more }: { group: ParamGroup; main: ParamKey[]; more: string }) {
+/** The base's main sliders of a group shown at once; the rest of the group folds under "More". */
+function Split({ group }: { group: ParamGroup }) {
+  const def = useBaseDef()
+  if (!def.paramDefs.some((d) => d.group === group)) return null
+  const { main, more } = def.mainSliders[group] ?? { main: [], more: 'More' }
   return (
     <>
       <Group>
@@ -88,11 +92,7 @@ const CATEGORIES: CategoryDef[] = [
         id: 'shape',
         label: 'Shape',
         render: () => (
-          <Split
-            group="head"
-            main={['headWidth', 'headHeight', 'headLength', 'craniumRoundness', 'upperHeadWidth', 'lowerHeadWidth']}
-            more="More: lower taper, forehead, stop"
-          />
+          <Split group="head" />
         ),
       },
       {
@@ -100,7 +100,7 @@ const CATEGORIES: CategoryDef[] = [
         label: 'Cheeks',
         render: () => (
           <>
-            <Split group="cheeks" main={['cheekSize', 'cheekSpread', 'cheekHeight', 'cheekForward']} more="More: tufts, definition" />
+            <Split group="cheeks" />
             <CheekFluffGroup />
           </>
         ),
@@ -117,11 +117,7 @@ const CATEGORIES: CategoryDef[] = [
         id: 'muzzle',
         label: 'Muzzle',
         render: () => (
-          <Split
-            group="muzzle"
-            main={['muzzleLength', 'muzzleWidth', 'muzzleHeight', 'muzzleTaper', 'muzzleVertical']}
-            more="More: slope, boxiness, tip, chin, jaw, whisker pads"
-          />
+          <Split group="muzzle" />
         ),
       },
       { id: 'nose', label: 'Nose', render: () => <NoseTab /> },

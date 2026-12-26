@@ -11,11 +11,11 @@
  */
 import type { Ring } from 'polygon-clipping'
 import { DEG, clamp, dot, sub, type Vec3 } from '../geometry/vec'
-import { baseDef } from './bases'
+import { baseDef, type BaseDef } from './bases'
 import type { BaseId, HeadBase } from './headBase'
 import { pointInRing } from './paramPath'
 import { wearerFrame } from './mannequin'
-import { PARAM_DEF_MAP, type HeadParams } from './params'
+import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Marking } from './design'
 import { buildEyeRing, stripeSize, stripeWidth } from './regions'
 
@@ -235,9 +235,6 @@ export function computeVision(model: HeadBase, step = VISION_STEP): VisionReport
  */
 export type AlignMode = 'headroom' | 'face' | 'eyes'
 
-/** The sliders that move with the face, all heights in the front view. */
-const FACE_KEYS = ['eyeHeight', 'muzzleVertical', 'cheekHeight'] as const
-
 export interface EyeAlignment {
   /** What was moved: 'face' can fall back to 'eyes' when moving the whole face cannot do it cleanly. */
   mode: AlignMode
@@ -261,12 +258,14 @@ export interface EyeAlignment {
   crowded: boolean
 }
 
-function bounded(key: keyof HeadParams, v: number): number {
-  const d = PARAM_DEF_MAP[key]
-  return clamp(v, d.min, d.max)
-}
-
-function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number): { params: HeadParams; limited: boolean } {
+function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number, base: BaseDef): { params: HeadParams; limited: boolean } {
+  const bounded = (key: ParamKey, v: number) => {
+    const d = base.paramDefMap[key] ?? PARAM_DEF_MAP[key]
+    return clamp(v, d.min, d.max)
+  }
+  // The sliders that move with the face (heights in the front view) and the one for headroom.
+  const FACE_KEYS = base.roles.faceMove
+  const tall = base.roles.headroom
   const p = { ...params }
   let limited = false
   if (mode === 'headroom') {
@@ -274,15 +273,15 @@ function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number): 
     // the chin and jaw where they were on the face and puts all of it above the eyes, where it
     // lifts the wearer (who sits under the top). Only ever more room, never less.
     const want = 2 * Math.round(Math.max(0, -dy) / 2)
-    p.headHeight = bounded('headHeight', params.headHeight + want)
-    const grew = p.headHeight - params.headHeight
+    if (tall) p[tall] = bounded(tall, params[tall] + want)
+    const grew = tall ? p[tall] - params[tall] : 0
     if (Math.abs(grew - want) > 0.01) limited = true
     for (const k of FACE_KEYS) {
       p[k] = bounded(k, params[k] - grew / 2)
       if (Math.abs(p[k] - (params[k] - grew / 2)) > 0.01) limited = true
     }
   } else {
-    for (const k of mode === 'face' ? FACE_KEYS : (['eyeHeight'] as const)) {
+    for (const k of mode === 'face' ? FACE_KEYS : (['eyeHeight'] as ParamKey[])) {
       p[k] = bounded(k, params[k] + dy)
       if (Math.abs(p[k] - (params[k] + dy)) > 0.01) limited = true
     }
@@ -476,7 +475,7 @@ function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): Ey
     const key = `${dy},${ds}`
     const seen = tried.get(key)
     if (seen) return seen
-    const m = moveFace(params, mode, dy, ds)
+    const m = moveFace(params, mode, dy, ds, baseDef(base))
     const r = dy === 0 && ds === 0 ? start : sightScore(build(m.params))
     const t = { dy, ds, ...r, ...m }
     tried.set(key, t)
@@ -512,12 +511,13 @@ function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): Ey
   // No clean way to do it: leave the head as it is.
   const crowded = !best.clean
   if (crowded) best = start0
+  const tallKey = baseDef(base).roles.headroom
   return {
     mode,
     params: best.params,
     moved: best.dy,
     spacing: best.ds,
-    taller: best.params.headHeight - params.headHeight,
+    taller: tallKey ? best.params[tallKey] - params[tallKey] : 0,
     reached: best.ahead && best.clean,
     limited: best.limited,
     crowded,

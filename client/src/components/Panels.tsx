@@ -2,7 +2,9 @@ import { memo, useMemo, useState, type ReactNode } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
-import { PARAM_DEFS, PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
+import { PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
+import { baseDef } from '../model/bases'
+import { useBaseDef } from '../hooks/useBaseDef'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
 import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
@@ -33,8 +35,9 @@ import {
   type CheekFluffStyleDef,
 } from '../model/cheekFluff'
 
+/** One slider; nothing when the design's base has no such slider. */
 export function ParamSlider({ k }: { k: ParamKey }) {
-  const def = PARAM_DEF_MAP[k]
+  const def = useBaseDef().paramDefMap[k]
   // An ear's shape and angles edit the ear chosen in the ear controls while the ears differ.
   const ear = isEarSideKey(k)
   const side = useStore((s) => (ear && s.design.earRight ? s.earEdit : 'left'))
@@ -43,6 +46,7 @@ export function ParamSlider({ k }: { k: ParamKey }) {
   const setEarParams = useStore((s) => s.setEarParams)
   const setParam = (key: ParamKey, v: number) => (ear ? setEarParams(side, { [key]: v }) : setParamRaw(key, v))
   const checkpoint = useStore((s) => s.checkpoint)
+  if (!def) return null
   return (
     <Slider
       label={def.label}
@@ -69,9 +73,10 @@ const HANDLE_KEYS: ParamKey[] = [...EYE_HANDLE_KEYS, ...EAR_HANDLE_KEYS]
 
 /** A group's sliders (handle values and `skip` left out; `only` lists the ones to show). */
 export function GroupSliders({ group, only, skip = [] }: { group: ParamGroup; only?: ParamKey[]; skip?: ParamKey[] }) {
+  const defs = useBaseDef().paramDefs
   return (
     <>
-      {PARAM_DEFS.filter(
+      {defs.filter(
         (d) => d.group === group && d.key !== 'followMeDepth' && !HANDLE_KEYS.includes(d.key) && !skip.includes(d.key) && (!only || only.includes(d.key)),
       ).map((d) => (
         <ParamSlider key={d.key} k={d.key} />
@@ -1141,10 +1146,10 @@ export function ScaleTab({ fit }: { fit: FitReport | null }) {
       }
       checkpoint()
       // The right ear's own sizes (when it has them) scale with the head.
-      editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale) }))
+      editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale, d.base) }))
       const parts = [`${pct > 0 ? 'Enlarged' : 'Shrunk'} the head by ${Math.abs(pct)}%: ${mmText(r.clearance)} of room now.`]
       if (!r.reached) parts.push(`${mmText(target)} is not reachable by scaling.`)
-      if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => PARAM_DEF_MAP[k].label.toLowerCase()).join(', ')}.`)
+      if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => (baseDef(useStore.getState().design.base).paramDefMap[k] ?? PARAM_DEF_MAP[k]).label.toLowerCase()).join(', ')}.`)
       showToast(parts.join(' '))
     } catch (e) {
       showToast(`Could not size the head: ${(e as Error).message}`)

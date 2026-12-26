@@ -1,5 +1,5 @@
 import type { BaseId } from './headBase'
-import { isBaseId } from './bases'
+import { isBaseId, sanitizeBaseParams } from './bases'
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
 import { defaultHair, sanitizeHair, type Hair } from './hair'
@@ -537,9 +537,12 @@ export function sanitizeDesign(input: unknown): Design {
           }
         })
     : base.markings
-  const params = sanitizeDesignParams(src)
-  const foamLayout = sanitizeFoamLayout(src.foamLayout)
   const headBase = designBase(src)
+  const params =
+    headBase === 'classic'
+      ? sanitizeDesignParams(src)
+      : sanitizeBaseParams(headBase, src.params && typeof src.params === 'object' ? (src.params as Record<string, unknown>) : undefined)
+  const foamLayout = sanitizeFoamLayout(src.foamLayout)
   return {
     version: DESIGN_VERSION,
     name: typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 80) : base.name,

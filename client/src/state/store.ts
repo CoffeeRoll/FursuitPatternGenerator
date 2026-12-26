@@ -27,7 +27,8 @@ import {
   type FoamLayout,
 } from '../model/design'
 import { FOAM_JAW_FIXED, type SeamLayer } from '../model/regions'
-import { type HeadParams, type ParamKey, PARAM_DEFS } from '../model/params'
+import { type HeadParams, type ParamKey } from '../model/params'
+import { baseDef } from '../model/bases'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
 import type { PickScope, PickTarget } from '../model/picking'
@@ -491,7 +492,7 @@ export const useStore = create<State>((set, get) => {
       get().checkpoint()
       edit((d) => {
         const params = { ...d.params }
-        for (const def of PARAM_DEFS) {
+        for (const def of baseDef(d.base).paramDefs) {
           if (def.group === 'fit' || def.key === 'earNotch') continue
           const span = def.max - def.min
           const centre = (params[def.key] as number) ?? def.default
