@@ -1,18 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { BASES, SHARED_PARAM_DEFS, baseDef, baseDefaults, defineBase, ownKey, sanitizeBaseParams } from '../src/model/bases'
+import { BASES, SHARED_PARAM_DEFS, baseDef, baseDefaults, defineBase, lipSliderKeys, ownKey, sanitizeBaseParams } from '../src/model/bases'
 import { sanitizeDesign } from '../src/model/design'
 import { PARAM_DEFS, PARAM_DEF_MAP, defaultParams, sanitizeParams, type ParamDef } from '../src/model/params'
 import { scaleParams } from '../src/model/scaleToFit'
 
 const puff = ownKey('cheekPuff')
+const lipPad = ownKey('lipPad')
 const own: ParamDef[] = [
   { ...PARAM_DEF_MAP.headWidth, min: 150, max: 200, default: 180 },
   { key: puff, label: 'Cheek puff', group: 'cheeks', min: 0, max: 1, step: 0.01, default: 0.3 },
+  { key: lipPad, label: 'Lip pads', group: 'mouth', min: 0, max: 1, step: 0.01, default: 0.5 },
 ]
+const roles = { faceMove: ['eyeHeight' as const], headroom: null }
 
 describe('sliders per base', () => {
   beforeAll(() => {
-    BASES.sliderTest = defineBase({ id: 'sliderTest', label: 'Test', hint: '', shapeDefs: own, build: BASES.classic.build })
+    BASES.sliderTest = defineBase({ id: 'sliderTest', label: 'Test', hint: '', shapeDefs: own, roles, build: BASES.classic.build })
   })
   afterAll(() => {
     delete BASES.sliderTest
@@ -37,6 +40,20 @@ describe('sliders per base', () => {
     expect(() =>
       defineBase({ id: 'bad', label: '', hint: '', shapeDefs: [PARAM_DEF_MAP.eyeSize], build: BASES.classic.build }),
     ).toThrow(/shared/)
+  })
+
+  it('refuses roles and main sliders the base does not have', () => {
+    const spec = { id: 'bad', label: '', hint: '', shapeDefs: own, build: BASES.classic.build }
+    // The classic roles move muzzleVertical, cheekHeight and headHeight, which this base lacks.
+    expect(() => defineBase(spec)).toThrow(/muzzleVertical/)
+    expect(() => defineBase({ ...spec, roles: { faceMove: ['eyeHeight'], headroom: 'headHeight' } })).toThrow(/headHeight/)
+    expect(() => defineBase({ ...spec, roles, mainSliders: { head: { main: ['headWidth', 'headLength'], more: 'More' } } })).toThrow(/headLength/)
+    expect(() => defineBase({ ...spec, roles, mainSliders: { head: { main: ['headWidth'], more: 'More' } } })).not.toThrow()
+  })
+
+  it('shows a base own lip sliders in the Mouth tab', () => {
+    expect(lipSliderKeys(baseDef('classic').paramDefs)).toEqual(['mouthCornerOffset', 'philtrumLength', 'lipCurve', 'lipWidth', 'lipPuff'])
+    expect(lipSliderKeys(baseDef('sliderTest').paramDefs)).toEqual([lipPad])
   })
 
   it('sanitizes a design against its base: own ranges, own keys, classic defaults for the rest', () => {

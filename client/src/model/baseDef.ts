@@ -55,6 +55,11 @@ const SHARED_GROUPS: ParamGroup[] = ['eyes', 'ears', 'fit']
 /** The sliders every base has, with one definition: eyes, ears, the inside of the mouth and fit. */
 export const SHARED_PARAM_DEFS: ParamDef[] = PARAM_DEFS.filter((d) => SHARED_GROUPS.includes(d.group) || SHARED_MOUTH.includes(d.key))
 
+/** The base's own sliders in the mouth group (its lip sliders, shown first in the Mouth tab), in panel order. */
+export function lipSliderKeys(defs: ParamDef[]): ParamKey[] {
+  return defs.filter((d) => d.group === 'mouth' && !SHARED_MOUTH.includes(d.key)).map((d) => d.key)
+}
+
 /** A key for a slider that only one base has (typed as a slider key so the panels can show it). */
 export function ownKey(key: string): ParamKey {
   return key as ParamKey
@@ -86,6 +91,13 @@ export function defineBase(spec: BaseSpec): BaseDef {
     if (shared.has(d.key)) throw new Error(`Base ${spec.id}: ${d.key} is a shared slider`)
   }
   const paramDefs = [...SHARED_PARAM_DEFS, ...spec.shapeDefs]
+  // A role or main slider the base lacks would quietly do nothing (or move a hidden classic value).
+  const keys = new Set(paramDefs.map((d) => d.key))
+  const roles = spec.roles ?? CLASSIC_ROLES
+  const used = [...roles.faceMove, ...(roles.headroom ? [roles.headroom] : []), ...Object.values(spec.mainSliders ?? {}).flatMap((g) => g.main)]
+  for (const k of used) {
+    if (!keys.has(k)) throw new Error(`Base ${spec.id}: ${k} is used in roles or mainSliders but is not one of its sliders`)
+  }
   return {
     id: spec.id,
     label: spec.label,
@@ -94,7 +106,7 @@ export function defineBase(spec: BaseSpec): BaseDef {
     paramDefs,
     paramDefMap: defMap(paramDefs),
     mainSliders: spec.mainSliders ?? {},
-    roles: spec.roles ?? CLASSIC_ROLES,
+    roles,
     toony: spec.toony ?? {},
   }
 }

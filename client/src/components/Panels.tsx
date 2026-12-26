@@ -4,6 +4,7 @@ import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../sta
 import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
 import { baseDef } from '../model/bases'
+import { lipSliderKeys } from '../model/baseDef'
 import { useBaseDef } from '../hooks/useBaseDef'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
@@ -588,7 +589,8 @@ export function MouthTab() {
   const setFeatures = useStore((s) => s.setFeatures)
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
-  const show: ParamKey[] = ['mouthCornerOffset', 'philtrumLength', 'lipCurve', 'lipWidth', 'lipPuff']
+  // The base's own lip sliders (classic: mouth corner, philtrum, lip curve, width, puff), then the mouth interior ones in use.
+  const show = lipSliderKeys(useBaseDef().paramDefs)
   if (f.movingJaw) show.push('mouthDepth', 'jawHingeBack')
   if (f.teeth === 'full') show.push('toothSize')
   if (f.teeth !== 'none') show.push('fangSize')

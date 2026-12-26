@@ -3,7 +3,7 @@ import type { Design } from './design'
 import { HeadModel, type HeadOptions, type HeadTables } from './headModel'
 import { PARAM_DEFS, defaultParams, sanitizeParams, type HeadParams } from './params'
 
-export { CLASSIC_ROLES, SHARED_PARAM_DEFS, defineBase, defMap, ownKey, type BaseDef, type BaseRoles, type BaseSpec } from './baseDef'
+export { CLASSIC_ROLES, SHARED_PARAM_DEFS, defineBase, defMap, lipSliderKeys, ownKey, type BaseDef, type BaseRoles, type BaseSpec } from './baseDef'
 import { CLASSIC_ROLES, SHARED_PARAM_DEFS, defMap, type BaseDef } from './baseDef'
 import { stubBase } from '../bases/stub'
 

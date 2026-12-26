@@ -13,6 +13,7 @@ describe('the base of the Toony presets', () => {
       hint: '',
       shapeDefs: [{ ...PARAM_DEF_MAP.headWidth, min: 150, max: 260, default: 180 }],
       toony: { base: { headWidth: 200 }, fox: { headWidth: 222, eyeSize: PARAM_DEF_MAP.eyeSize.min } },
+      roles: { faceMove: ['eyeHeight'], headroom: null },
       build: BASES.classic.build,
     })
   })
