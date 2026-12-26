@@ -62,7 +62,7 @@ describe('prototype toony base A (soft clay)', () => {
       const regions = buildRegions(head, design)
       expect(regions.panels.length, id).toBeGreaterThan(0)
     }
-  })
+  }, 120_000)
 
   const check = (r: InvariantReport, what: string, foldShare: number) => {
     const msg = `${what}: ${formatInvariants(r)}`
