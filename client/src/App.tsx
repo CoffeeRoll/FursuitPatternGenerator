@@ -18,7 +18,7 @@ import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
 import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
-import { useCompactBar } from './hooks/useLayoutMode'
+import { isPhoneMode, useCompactBar, useLayoutMode } from './hooks/useLayoutMode'
 import './App.css'
 import './mobile.css'
 
@@ -571,6 +571,8 @@ function DesignPage() {
   const setView = useStore((s) => s.setView)
   const setCamera = useStore((s) => s.setCamera)
   const setPage = useStore((s) => s.setPage)
+  // On phones "Make pattern" sits at the end of the panel instead of floating over the small 3D view.
+  const phone = isPhoneMode(useLayoutMode())
   const printed = design.features.baseType === 'printed'
   // The seam and paint tools work on the flat fur colours; the Seams tab shows them too.
   const seamMode = tool !== 'orbit' || (category === 'seams' && !printedFoam)
@@ -693,9 +695,11 @@ function DesignPage() {
           </div>
         )}
         <StatusChips fit={fit} />
-        <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
-          Make pattern →
-        </button>
+        {!phone && (
+          <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
+            Make pattern →
+          </button>
+        )}
       </main>
     </div>
   )

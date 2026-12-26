@@ -512,7 +512,15 @@ The designer works in a phone's browser (iOS 15 or later, or a current Android b
   *Save as a new design*, *Import a design file…* and *Export the design (.json)*. An orange dot on ⋯ means there are
   unsaved changes.
 - **Design page, phone held upright:** the 3D view is at the top, the rail's tabs run across under it as a strip that
-  scrolls sideways, and the panel scrolls below them.
+  scrolls sideways, and the panel scrolls below them. **Make pattern →** is the last button of every panel. A piece's
+  card opens as a sheet from the bottom, over the panel.
+- **Design page, phone held sideways:** a slim rail on the left (it scrolls), the panel next to it and the 3D view on
+  the right. **Make pattern →** is at the end of the panel here too. Tapping a piece opens its card over the panel
+  side, so the head stays in sight.
+- **Tablet held upright:** like a phone held upright, with a bigger 3D view; the rail's tabs share the width. A tablet
+  held sideways gets the desktop layout.
+- **Pattern and 3D print pages** (phones, and tablets held upright): the settings come first, then the results, in one
+  page that scrolls.
 
 ## Running it
 

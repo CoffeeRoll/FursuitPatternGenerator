@@ -7,12 +7,15 @@ import {
   COMPACT_BAR,
   compactBarFor,
   createLayoutStore,
+  isStackedMode,
   isTextField,
+  NOT_DESKTOP,
   layoutModeFor,
   NARROW_BAR,
   nextMode,
   PHONE_LANDSCAPE,
   PHONE_PORTRAIT,
+  STACKED,
   TABLET_NARROW,
   TABLET_PORTRAIT,
   type LayoutMode,
@@ -106,6 +109,20 @@ describe('layout mode', () => {
     for (const w of ws) for (const h of hs) expect(matches(COMPACT_BAR, { w, h, coarse: true }), `${w}x${h}`).toBe(compactBarFor(layoutModeFor(w, h), w))
   })
 
+  it('the stacked and not-desktop queries agree with the modes at the edges', () => {
+    const ws = [300, 320, 599.98, 600, 767.98, 768, 863, 1023.98, 1024, 1280]
+    const hs = [300, 320, 499, 500, 500.02, 568, 664, 768, 841, 1024]
+    for (const w of ws) {
+      for (const h of hs) {
+        const mode = layoutModeFor(w, h)
+        expect(matches(STACKED, { w, h, coarse: true }), `${w}x${h}`).toBe(isStackedMode(mode))
+        expect(matches(NOT_DESKTOP, { w, h, coarse: false }), `${w}x${h}`).toBe(mode !== 'desktop')
+      }
+    }
+    expect(isStackedMode('phone-landscape')).toBe(false)
+    expect(isStackedMode('desktop')).toBe(false)
+  })
+
   it('keeps the mode while the person types', () => {
     expect(nextMode('phone-portrait', 'phone-landscape', true)).toBe('phone-portrait')
     expect(nextMode('phone-portrait', 'phone-landscape', false)).toBe('phone-landscape')
@@ -120,7 +137,7 @@ describe('layout mode', () => {
 
   it('mobile.css uses the same queries as the code', () => {
     const css = readFileSync(join(here, '../src/mobile.css'), 'utf8')
-    for (const q of [PHONE_PORTRAIT, PHONE_LANDSCAPE, TABLET_PORTRAIT, TABLET_NARROW, COMPACT_BAR, NARROW_BAR, COARSE]) {
+    for (const q of [PHONE_PORTRAIT, PHONE_LANDSCAPE, TABLET_PORTRAIT, TABLET_NARROW, STACKED, NOT_DESKTOP, COMPACT_BAR, NARROW_BAR, COARSE]) {
       expect(css.includes(`@media ${q} {`), q).toBe(true)
     }
     // every rule sits inside a media block: nothing at the top level but comments and @media blocks

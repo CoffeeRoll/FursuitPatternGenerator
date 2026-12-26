@@ -2,11 +2,12 @@
  * The design page's side editor: a rail of categories, one per part of the head (plus start,
  * colour, seams and fit), each with a few short sub-tabs.
  */
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { HeadBase } from '../model/headBase'
 import type { HeadRegions } from '../model/regions'
 import type { FitReport } from '../model/fit'
 import { useBaseDef } from '../hooks/useBaseDef'
+import { isPhoneMode, isStackedMode, useLayoutMode } from '../hooks/useLayoutMode'
 import type { ParamGroup } from '../model/params'
 import { useStore, type Category } from '../state/store'
 import { Group, More } from './Controls'
@@ -204,9 +205,23 @@ export function Editor({ model, regions, fit }: Ctx) {
   const cat = CATEGORIES.find((c) => c.id === category) ?? CATEGORIES[0]
   const tab = cat.tabs.find((t) => t.id === subTab[cat.id]) ?? cat.tabs[0]
   const dots = railDots(fit)
+  const mode = useLayoutMode()
+  const setPage = useStore((s) => s.setPage)
+  const railRef = useRef<HTMLElement>(null)
+  // phones and tablets: keep the chosen tab in sight in the scrolling tab strip (or the slim rail)
+  useEffect(() => {
+    if (mode === 'desktop') return
+    railRef.current?.querySelector('.rail-btn.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+  }, [mode, cat.id])
   return (
     <aside className="editor">
-      <nav className="rail" role="tablist" aria-orientation="vertical" aria-label="Parts of the head">
+      <nav
+        ref={railRef}
+        className="rail"
+        role="tablist"
+        aria-orientation={isStackedMode(mode) ? 'horizontal' : 'vertical'}
+        aria-label="Parts of the head"
+      >
         {CATEGORIES.map((c) => (
           <div key={c.id} className="rail-slot">
             <button
@@ -247,6 +262,11 @@ export function Editor({ model, regions, fit }: Ctx) {
         </header>
         <div className="editor-scroll" key={`${cat.id}/${tab.id}`}>
           {tab.render({ model, regions, fit })}
+          {isPhoneMode(mode) && (
+            <button type="button" className="btn primary wide panel-next" onClick={() => setPage('pattern')}>
+              Make pattern →
+            </button>
+          )}
         </div>
       </section>
     </aside>

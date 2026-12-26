@@ -19,6 +19,10 @@ export const TABLET_PORTRAIT = '(min-width: 600px) and (max-width: 1023.98px) an
 export const TABLET_NARROW = '(min-width: 600px) and (max-width: 767.98px) and (orientation: portrait)'
 /** Where the top bar is the compact one: phones, and tablets under 768 px wide (mirrors `compactBarFor`). */
 export const COMPACT_BAR = `${PHONE_PORTRAIT}, ${PHONE_LANDSCAPE}, ${TABLET_NARROW}`
+/** The stacked layouts (3D view on top, the rail as a tab strip, the panel below): phone and tablet portrait. */
+export const STACKED = `${PHONE_PORTRAIT}, ${TABLET_PORTRAIT}`
+/** Every layout but the desktop one (mirrors `layoutModeFor(...) !== 'desktop'`). */
+export const NOT_DESKTOP = `${PHONE_PORTRAIT}, ${PHONE_LANDSCAPE}, ${TABLET_PORTRAIT}`
 /** Very narrow screens (320 px phones): the step names get a smaller font so the top bar keeps to one row. */
 export const NARROW_BAR = '(max-width: 339.98px)'
 export const COARSE = '(pointer: coarse)'
@@ -40,6 +44,11 @@ export function compactBarFor(mode: LayoutMode, width: number): boolean {
 /** A phone layout (portrait or landscape): the modes that fold the view's tool bars into compact controls. */
 export function isPhoneMode(mode: LayoutMode): boolean {
   return mode === 'phone-portrait' || mode === 'phone-landscape'
+}
+
+/** A stacked layout (phone or tablet portrait): the rail is a tab strip between the 3D view and the panel. */
+export function isStackedMode(mode: LayoutMode): boolean {
+  return mode === 'phone-portrait' || mode === 'tablet'
 }
 
 /**
