@@ -1,4 +1,4 @@
-import type { HeadOptions, HeadTables } from '../../model/headModel'
+import type { HeadOptions, HeadTables, LipLine } from '../../model/headModel'
 import type { HeadParams } from '../../model/params'
 import { TableSurface, type Field } from '../../model/tableSurface'
 import { clamp, lerp } from '../../geometry/vec'
@@ -17,10 +17,12 @@ import { clamp, lerp } from '../../geometry/vec'
 export const FACE_Z = 140
 
 /** The face shell: radius, width and height factors, centre height, rim blend (mm). */
-const FACE_SHELL = { r: 280, sx: 1, sy: 1.15, y: 10, k: 45 }
+const FACE_SHELL = { r: 320, sx: 1.25, sy: 1.35, y: 20, k: 60 }
 
 /** Length factor of the skull ellipsoid before the face shell cuts its front. */
-const SKULL_STRETCH = 1.3
+const SKULL_STRETCH = 1.5
+/** How much the snout root widens into the face (share of the snout's width and height). */
+const SNOUT_FLARE = 0.4
 
 /** The base's own sliders (see index.ts), read from the params by name. */
 export function own(p: HeadParams, key: string, fallback: number): number {
@@ -83,7 +85,7 @@ export class ProtoAHead extends TableSurface {
   private readonly jowl: number
   private readonly dome: { y: number; z: number; rx: number; ry: number; rz: number; k: number } | null
   /** Snout: centre height, half sizes at the root, length, tip, exponent, taper, recede. */
-  private readonly sn: { y: number; hw: number; hh: number; zSc: number; hl: number; zTip: number; zRoot: number; n: number; taper: number; recede: number; kStop: number; bound: number }
+  private readonly sn: { y: number; hw: number; hh: number; zSc: number; hl: number; zTip: number; zRoot: number; n: number; taper: number; flare: number; zF0: number; recede: number; kStop: number; bound: number }
   private readonly nose: { y: number; z: number; w: number; h: number; d: number; tri: number; k: number }
   private readonly pad: { x: number; y: number; z: number; rx: number; ry: number; rz: number; k: number; kPair: number }
   private readonly cheekL: Cheek | null
@@ -107,7 +109,7 @@ export class ProtoAHead extends TableSurface {
     if (domeH > 0.01) {
       const D = 0.32 * this.B
       const rn = D + domeH
-      this.dome = { y: 0.55 * this.B, z: FACE_Z - 0.55 * this.C, rx: 1.5 * rn, ry: rn, rz: 1.3 * rn, k: 1.2 * domeH + 4 }
+      this.dome = { y: 0.6 * this.B, z: FACE_Z - 0.75 * this.C, rx: 1.5 * rn, ry: rn, rz: 1.3 * rn, k: 1.2 * domeH + 4 }
     } else this.dome = null
 
     // Snout: a soft box (superellipsoid) from deep in the face to the tip; its lower front
@@ -117,11 +119,15 @@ export class ProtoAHead extends TableSurface {
     const zTip = FACE_Z - 8 + p.muzzleLength
     const zRoot = FACE_Z - 60 - 0.5 * hh
     const n = 2 + 1.1 * clamp(p.muzzleBoxiness, 0, 1)
-    const kStop = lerp(0.95, 0.3, clamp(p.stopSharpness, 0, 1)) * hh
-    this.sn = { y: yM, hw, hh, zSc: (zTip + zRoot) / 2, hl: (zTip - zRoot) / 2, zTip, zRoot, n, taper: p.muzzleTaper, recede: clamp(p.chinRecede, 0, 1), kStop, bound: Math.hypot(hw, hh, (zTip - zRoot) / 2) + kStop }
+    const kStop = lerp(2.0, 0.45, clamp(p.stopSharpness, 0, 1)) * hh
+    // The root flares (sideways and downwards) like a cone into the face, so the snout reads as a
+    // soft, full muzzle flowing into the cheeks rather than a tube stuck on a flat face.
+    const flare = SNOUT_FLARE
+    this.sn = { y: yM, hw, hh, zSc: (zTip + zRoot) / 2, hl: (zTip - zRoot) / 2, zTip, zRoot, n, taper: p.muzzleTaper, flare, zF0: FACE_Z - 30, recede: clamp(p.chinRecede, 0, 1), kStop, bound: Math.hypot(hw * (1 + flare), hh * (1 + flare), (zTip - zRoot) / 2) + kStop }
     this.zTip = zTip
     const tipTau = p.muzzleTaper
-    const yTopTip = this.snoutCentreY(zTip) + hh * tipTau
+    const secTip = this.snoutSection(zTip)
+    const yTopTip = secTip.c + secTip.hh
 
     // Nose: a rounded triangle (wide top, narrower rounded apex) sitting on the snout's top
     // front edge, its top a little above the bridge, its front the frontmost point of the head.
@@ -161,19 +167,43 @@ export class ProtoAHead extends TableSurface {
     this.placeMouthA(p)
     const xLobe = this.pad.x
     const xJoin = Math.min(this.pad.x + 0.9 * rp, hwTip - 4)
-    this.lip = this.traceLip(ySplit, p.lipCurve, xLobe, Math.max(xLobe + 4, xJoin), noCheeks)
+    this.lip = this.levelSideRun(this.traceLip(ySplit, p.lipCurve, xLobe, Math.max(xLobe + 4, xJoin), noCheeks))
   }
 
-  /** Snout centre height at z: the top line descends towards the tip as the snout tapers. */
-  private snoutCentreY(z: number): number {
-    const s = this.sn
-    const tau = this.taperAt(z)
-    return s.y - s.hh * (1 - tau) * 0.55
+  /**
+   * The lip's side run (from the end of the :3 back to the mouth corner) at a steady height,
+   * descending gently, instead of straight in (z, theta): on short snouts the mouth corner is on
+   * the face, where a fixed theta lies far up the cheek and the straight run zig-zags.
+   */
+  private levelSideRun(lip: LipLine): LipLine {
+    const join = lip.params[lip.frontStart]
+    const yJoin = this.point(join.z, join.theta)[1]
+    const side = lip.params.slice(0, lip.frontStart).map((q) => {
+      const yT = yJoin - Math.min(12, 0.1 * Math.max(0, join.z - q.z))
+      let lo = 0.05
+      let hi = Math.PI - 0.05
+      for (let i = 0; i < 40; i++) {
+        const m = (lo + hi) / 2
+        if (this.point(q.z, m)[1] > yT) lo = m
+        else hi = m
+      }
+      return { z: q.z, theta: (lo + hi) / 2 }
+    })
+    return { ...lip, params: [...side, ...lip.params.slice(lip.frontStart)] }
   }
 
-  private taperAt(z: number): number {
+  /**
+   * Snout cross-section at z: centre height, half width and half height. Towards the tip it
+   * scales by Taper and its top line descends; towards the face it flares (sideways and mostly
+   * downwards) into the face and cheeks. Both profiles are C2 (smootherstep).
+   */
+  private snoutSection(z: number): { c: number; hw: number; hh: number } {
     const s = this.sn
-    return 1 + (s.taper - 1) * step5((z - s.zRoot) / (s.zTip - s.zRoot))
+    const tau = 1 + (s.taper - 1) * step5((z - s.zRoot) / (s.zTip - s.zRoot))
+    const f = s.flare * (1 - step5((z - s.zF0) / Math.max(20, s.zTip - s.zF0)))
+    const top = s.y + s.hh * (tau - 0.55 * (1 - tau)) + 0.2 * f * s.hh
+    const bot = s.y - s.hh * (tau + 0.55 * (1 - tau)) - 1.1 * f * s.hh
+    return { c: (top + bot) / 2, hw: s.hw * tau * (1 + 0.9 * f), hh: (top - bot) / 2 }
   }
 
   /** z of the snout's front surface at height y on the centre line (bisection on the snout alone). */
@@ -197,12 +227,15 @@ export class ProtoAHead extends TableSurface {
     const y = p.cheekHeight
     // The seed sits under the face, beside the snout (Forward = 1) or out towards the side of
     // the head (0), on the face's outward normal tilted outwards.
-    const xs = 0.75 * this.sn.hw + 0.35 * s + (1 - clamp(p.cheekForward, 0, 1)) * 0.3 * this.A
+    const fwd = clamp(p.cheekForward, 0, 1)
+    // Seeded on the head without cheeks (so beside the snout's flared root), just outside it.
+    const xs = this.snoutSection(FACE_Z).hw + 0.2 * s + (1 - fwd) * 0.3 * this.A
     const x = Math.min(xs, 0.92 * this.A * this.jowlAt(y))
-    const z = this.faceZ(x, y)
-    const g = this.faceNormal(x, y, z)
-    const nn = norm([g[0] + 0.5, g[1] - 0.1, g[2]])
-    const D = 0.45 * s
+    const head: Field = (a, b, c) => this.headField(a, b, c)
+    const z = this.faceZ(x, y, head)
+    const g = this.faceNormal(x, y, z, head)
+    const nn = norm([g[0] + 0.15 + 0.4 * (1 - fwd), g[1] - 0.05, g[2]])
+    const D = 0.35 * s
     const rn = D + h
     const def = clamp(p.cheekDefinition, 0, 1)
     const n: V3 = [side * nn[0], nn[1], nn[2]]
@@ -210,38 +243,34 @@ export class ProtoAHead extends TableSurface {
     const t1f: V3 = t1[2] < 0 ? [-t1[0], -t1[1], -t1[2]] : t1
     const t2 = norm([n[1] * t1f[2] - n[2] * t1f[1], n[2] * t1f[0] - n[0] * t1f[2], n[0] * t1f[1] - n[1] * t1f[0]])
     const t2u: V3 = t2[1] < 0 ? [-t2[0], -t2[1], -t2[2]] : t2
-    const r1 = 1.35 * rn
-    const r2 = 0.8 * rn
-    const k = h * lerp(1.3, 0.45, def)
+    const r1 = 1.25 * rn
+    const r2 = 0.9 * rn
+    const k = h * lerp(1.8, 0.6, def)
     const seed: V3 = [side * x - n[0] * D, y - n[1] * D, z - n[2] * D]
     return { seed, n, t1: t1f, t2: t2u, rn, r1, r2, k, bound: Math.max(rn, r1, r2) + k }
   }
 
   /** z of the face (skull) surface seen from the front at (x, y): march back, then bisect. */
-  private faceZ(x: number, y: number): number {
+  private faceZ(x: number, y: number, f: Field = (a, b, c) => this.face(a, b, c)): number {
     let hi = FACE_Z + 200
     let lo = hi
     const zEnd = FACE_Z - 2 * this.C
-    while (lo > zEnd && this.face(x, y, lo) > 0) {
+    while (lo > zEnd && f(x, y, lo) > 0) {
       hi = lo
       lo -= 4
     }
     if (lo <= zEnd) return FACE_Z - this.C
     for (let i = 0; i < 30; i++) {
       const m = (lo + hi) / 2
-      if (this.face(x, y, m) > 0) hi = m
+      if (f(x, y, m) > 0) hi = m
       else lo = m
     }
     return lo
   }
 
-  private faceNormal(x: number, y: number, z: number): V3 {
+  private faceNormal(x: number, y: number, z: number, f: Field = (a, b, c) => this.face(a, b, c)): V3 {
     const e = 0.5
-    return norm([
-      this.face(x + e, y, z) - this.face(x - e, y, z),
-      this.face(x, y + e, z) - this.face(x, y - e, z),
-      this.face(x, y, z + e) - this.face(x, y, z - e),
-    ])
+    return norm([f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)])
   }
 
   private jowlAt(y: number): number {
@@ -271,16 +300,16 @@ export class ProtoAHead extends TableSurface {
 
   private snout(x: number, y: number, z: number): number {
     const s = this.sn
-    const tau = this.taperAt(z)
-    const hw = s.hw * tau
-    const hh = s.hh * tau
-    const Y = (y - this.snoutCentreY(z)) / hh
+    const sec = this.snoutSection(z)
+    const hw = sec.hw
+    const hh = sec.hh
+    const Y = (y - sec.c) / hh
     // The lower front recedes into the chin.
     const back = s.recede * (0.35 * s.hh + 0.12 * (s.zTip - s.zRoot)) * step5(0.5 - 0.6 * Y)
     const X = Math.abs(x) / hw
     const Z = Math.abs(z + back - s.zSc) / s.hl
     const q = Math.pow(Math.pow(X, s.n) + Math.pow(Math.abs(Y), s.n) + Math.pow(Z, s.n), 1 / s.n)
-    return ((q - 1) * Math.min(hw, hh, s.hl)) / (1 + s.recede * 0.6)
+    return ((q - 1) * Math.min(hw, hh, s.hl)) / (1 + s.recede * 0.6 + 0.8 * s.flare)
   }
 
   private noseField(x: number, y: number, z: number): number {
@@ -334,7 +363,7 @@ export class ProtoAHead extends TableSurface {
    */
   private placeMouthA(p: HeadParams): void {
     this.zStop = this.findStop()
-    const zLow = this.zBack + 0.35 * (this.zFront - this.zBack)
+    const zLow = Math.max(this.zBack + 0.35 * (this.zFront - this.zBack), Math.min(FACE_Z - 10, this.zTip - 30))
     const zHigh = this.zTip - 8
     const visible = this.zTip - FACE_Z + 45
     this.zMouthCorner = clamp(this.zTip - 0.55 * visible + p.mouthCornerOffset, zLow, zHigh)
@@ -342,10 +371,35 @@ export class ProtoAHead extends TableSurface {
     this.zSeamCorner = Math.min(clamp(zSeam + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
   }
 
+  /**
+   * The nose outline (left half, theta 0 at the top to pi at the bottom): points on the nose's
+   * own silhouette (the rounded triangle, a little inside its rim), each located on the head
+   * without cheeks and pulled towards the nose centre until it lands on the nose itself and not
+   * on the snout or a lip pad around it.
+   */
   noseOutline(): [number, number][] {
-    const p = this.p
     const n = this.nose
-    const part: Field = (x, y, z) => this.headField(x, y, z)
-    return this.noseOutlineAround(n.y, 0.92 * n.w, 0.92 * n.h, p.noseShape, part)
+    const head: Field = (x, y, z) => this.headField(x, y, z)
+    const zMin = n.z - 0.15 * n.d
+    const N = 48
+    const pts: [number, number][] = []
+    for (let i = 0; i <= N; i++) {
+      const phi = (Math.PI * i) / N
+      const t = Math.cos(phi)
+      const g = 1 + 0.42 * n.tri * ((t * Math.SQRT2) / Math.sqrt(1 + t * t))
+      let f = 0.92
+      let loc = this.frontLocate(0.01, n.y, head)
+      for (let k = 0; k < 10; k++) {
+        loc = this.frontLocate(Math.max(0.01, f * n.w * g * Math.sin(phi)), n.y + f * n.h * t, head)
+        if (loc.z >= zMin) break
+        f *= 0.9
+      }
+      const theta = i === 0 ? 0 : i === N ? Math.PI : Math.abs(loc.theta)
+      pts.push([theta, this.vOfZ(loc.z)])
+    }
+    pts.sort((u, w) => u[0] - w[0])
+    const clean: [number, number][] = []
+    for (const q of pts) if (!clean.length || q[0] - clean[clean.length - 1][0] > 1e-6) clean.push(q)
+    return clean
   }
 }

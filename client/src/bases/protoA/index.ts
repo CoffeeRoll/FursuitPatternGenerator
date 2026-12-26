@@ -43,7 +43,7 @@ const shapeDefs: ParamDef[] = [
 
   def('cheekSize', 'Fullness', 'cheeks', 0, 60, 26, 1, 'mm', 'How far the cheeks swell out: from flat to chubby'),
   def('cheekSpread', 'Spread', 'cheeks', 40, 120, 75, 1, 'mm', 'How broad the cheeks are'),
-  def('cheekHeight', 'Height', 'cheeks', -100, -10, -60, 1, 'mm'),
+  def('cheekHeight', 'Height', 'cheeks', -100, -10, -45, 1, 'mm'),
   def('cheekForward', 'Forward position', 'cheeks', 0, 1, 0.6, 0.01, undefined, 'Back on the side of the head (0) or forward beside the snout (1)'),
   def('cheekDefinition', 'Definition', 'cheeks', 0, 1, 0.4, 0.01, undefined, 'Low = cheeks blend softly into the head, high = a clearer rim'),
 
@@ -71,7 +71,7 @@ export const protoABase = defineBase({
     fox: { muzzleLength: 105, muzzleWidth: 100, muzzleHeight: 85, muzzleTaper: 0.78, noseWidth: 46, noseHeight: 32, cheekSize: 24, cheekSpread: 70 },
     wolf: { headWidth: 260, muzzleLength: 115, muzzleWidth: 120, muzzleHeight: 98, noseWidth: 62, noseHeight: 42, cheekSize: 24 },
     husky: { headWidth: 258, muzzleLength: 105, muzzleWidth: 122, muzzleHeight: 96, noseWidth: 60, noseHeight: 40, cheekSize: 28 },
-    cat: { muzzleLength: 45, muzzleWidth: 110, muzzleHeight: 78, muzzleVertical: -50, noseWidth: 38, noseHeight: 27, cheekSize: 32, cheekSpread: 80, cheekHeight: -52, philtrumLength: 5 },
+    cat: { muzzleLength: 45, muzzleWidth: 110, muzzleHeight: 78, muzzleVertical: -50, noseWidth: 38, noseHeight: 27, cheekSize: 32, cheekSpread: 80, cheekHeight: -40, philtrumLength: 5 },
     bear: { headWidth: 280, muzzleLength: 75, muzzleWidth: 140, muzzleHeight: 108, muzzleTaper: 0.92, muzzleBoxiness: 0.5, noseWidth: 68, noseHeight: 46, cheekSize: 30, cheekSpread: 90 },
     deer: { muzzleLength: 112, muzzleWidth: 95, muzzleHeight: 92, muzzleTaper: 0.8, muzzleVertical: -52, noseWidth: 52, noseHeight: 36, cheekSize: 18 },
     rabbit: { muzzleLength: 40, muzzleWidth: 104, muzzleHeight: 78, noseWidth: 30, noseHeight: 22, cheekSize: 38, cheekSpread: 88, philtrumLength: 4 },
