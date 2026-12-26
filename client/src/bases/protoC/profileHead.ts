@@ -197,7 +197,9 @@ export class ProfileHead extends TableSurface {
     const hw = lerp(s.hwR, s.hwT, t)
     const sideD = x - hw
     const front = z - (zFront + 0.6 * s.hwT)
-    let snout = smax(sideD, front, Math.max(8, this.p.muzzleTipRound * s.hwT))
+    // A fixed front corner: the width near the tip is set by the nose cap (W = smin(topWidth, aFront H)),
+    // so a tip-roundness slider here moved nothing; it was dropped.
+    let snout = smax(sideD, front, Math.max(8, 0.5 * s.hwT))
     snout = smax(snout, s.zR - z, 20)
     return smin(skull, snout, this.sk.kSide)
   }

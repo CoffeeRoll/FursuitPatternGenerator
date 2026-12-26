@@ -32,7 +32,6 @@ const shapeDefs: ParamDef[] = [
   def('muzzleTaper', 'Taper', 'muzzle', 0.5, 1.1, 0.85, 0.01, undefined, 'Width at the tip relative to the root'),
   def('muzzleVertical', 'Height on the face', 'muzzle', -110, 30, -45, 1, 'mm'),
   def('muzzleBoxiness', 'Boxiness', 'muzzle', 0, 1, 0.3, 0.01, undefined, 'Round or boxy cross-section of the snout'),
-  def('muzzleTipRound', 'Tip roundness', 'muzzle', 0, 1, 0.5, 0.01, undefined, 'Blunt or rounded front of the snout, seen from above'),
   def('chinRecede', 'Chin recede', 'muzzle', 0, 1, 0.55, 0.01, undefined, 'How far the chin sits behind the nose'),
   def('noseWidth', 'Width', 'nose', 20, 120, 60, 1, 'mm'),
   def('noseHeight', 'Height', 'nose', 15, 90, 40, 1, 'mm'),
