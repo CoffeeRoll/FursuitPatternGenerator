@@ -1,6 +1,6 @@
 import type { HeadOptions, HeadTables } from '../../model/headModel'
 import type { HeadParams } from '../../model/params'
-import { type Field, TableSurface } from '../../model/tableSurface'
+import { TableSurface } from '../../model/tableSurface'
 import { clamp, lerp } from '../../geometry/vec'
 
 // The stand-in head: a template for a base built on TableSurface, not a design. The volume is
@@ -63,9 +63,9 @@ export class StubHead extends TableSurface {
     const zTip = Math.max(this.zFace + p.muzzleLength, this.C + 0.25 * p.noseHeight)
     const zBack = this.zFace - 0.5 * this.C
     this.snout = { y: yMuzzle, hw, hh, zTip, zBack, r: 0.8 * Math.min(hw, hh, (zTip - zBack) / 2) }
-    // The cheeks stay behind the snout tip, so that the snout leads the face. (The nose outline
-    // and the lip line are found on the snout and nose alone, see `front`; the eyes on the
-    // first hit from the front.)
+    // The cheeks stay behind the snout tip: seen from the front, the nose and the lips must lie
+    // on the snout, not on a cheek in front of it (the generic locators take the first hit; a
+    // base whose cheeks stand in front can pass them a part of its volume to search instead).
     const rCheek = 0.3 * p.cheekSpread + p.cheekSize
     const zCheek = Math.min(lerp(this.zFace - 0.6 * this.C, this.zFace + 0.05 * this.C, p.cheekForward), zTip - rCheek - 10)
     this.cheek = { x: 0.55 * this.A, y: p.cheekHeight, z: zCheek, r: rCheek }
@@ -85,36 +85,23 @@ export class StubHead extends TableSurface {
     this.placeMouth(zTip - 0.45 * p.muzzleLength)
     const xLobe = 0.2 * p.muzzleWidth * p.lipWidth
     const xJoin = Math.max(xLobe + 5, Math.min(hw - 5, 2 * xLobe))
-    this.lip = this.traceLip(noseY - p.noseHeight / 2 - p.philtrumLength, p.lipCurve, xLobe, xJoin, this.front)
-  }
-
-  /**
-   * The snout and nose alone. The generic locators take the first hit from the front, which on
-   * a short snout can be the skull or a cheek; searching this part instead keeps the nose
-   * outline and the lip line on the snout.
-   */
-  private readonly front: Field = (x, y, z) => smin(this.snoutAt(x, y, z), this.noseAt(x, y, z), 8)
-
-  private snoutAt(x: number, y: number, z: number): number {
-    const s = this.snout
-    return roundBox(x, y - s.y, z - (s.zTip + s.zBack) / 2, s.hw, s.hh, (s.zTip - s.zBack) / 2, s.r)
-  }
-
-  private noseAt(x: number, y: number, z: number): number {
-    const n = this.nose
-    return ellipsoid(x, y - n.y, z - n.z, n.rx, n.ry, n.rz)
+    this.lip = this.traceLip(noseY - p.noseHeight / 2 - p.philtrumLength, p.lipCurve, xLobe, xJoin)
   }
 
   field(x: number, y: number, z: number): number {
     const k = clamp(blendOf(this.p), 1, 200)
+    const s = this.snout
     const c = this.cheek
+    const n = this.nose
     const skull = ellipsoid(x, y, z, this.A, this.B, this.C)
+    const snout = roundBox(x, y - s.y, z - (s.zTip + s.zBack) / 2, s.hw, s.hh, (s.zTip - s.zBack) / 2, s.r)
     const cheeks = ellipsoid(Math.abs(x) - c.x, y - c.y, z - c.z, c.r, c.r, c.r)
-    return smin(smin(smin(skull, this.snoutAt(x, y, z), k), cheeks, k), this.noseAt(x, y, z), 8)
+    const nose = ellipsoid(x, y - n.y, z - n.z, n.rx, n.ry, n.rz)
+    return smin(smin(smin(skull, snout, k), cheeks, k), nose, 8)
   }
 
   noseOutline(): [number, number][] {
     const p = this.p
-    return this.noseOutlineAround(this.nose.y, p.noseWidth / 2, p.noseHeight / 2, p.noseShape, this.front)
+    return this.noseOutlineAround(this.nose.y, p.noseWidth / 2, p.noseHeight / 2, p.noseShape)
   }
 }
