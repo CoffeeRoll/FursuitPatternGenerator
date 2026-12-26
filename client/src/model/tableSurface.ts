@@ -31,6 +31,11 @@ import { type Vec3, DEG, add, clamp, cross, dot, lerp, normalize, scale, smooths
  *   the stop, the mouth corner and a simple lip line (`placeEyes`, `placeEar`, `placeMouth`,
  *   `traceLip`, `noseOutlineAround`, `placeCheek`).
  *
+ * The eye, nose and lip defaults find their points with `frontLocate`, which takes the first
+ * surface hit seen from the front. Where a part stands in front of the snout or the eye line
+ * (chubby cheeks seen from the front), they land on that part: pass them a `field` holding only
+ * the part to search (for example the snout and nose), keep that part behind, or write your own.
+ *
  * Construction order inside a subclass constructor (see `bases/stub/stubHead.ts`):
  *   super(params, opts); shape constants, A/B/C, zFace; tables (useTables or marchTables);
  *   buildArcLength(); switch on any displacement that depends on landmarks; placeCheek;
@@ -98,7 +103,8 @@ const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
 const NW = 220
 const NT = 121
 
-type Field = (x: number, y: number, z: number) => number
+/** A signed distance function (negative inside), as `field` and the locators use it. */
+export type Field = (x: number, y: number, z: number) => number
 
 export abstract class TableSurface implements HeadBase {
   abstract readonly base: BaseId
@@ -232,11 +238,14 @@ export abstract class TableSurface implements HeadBase {
     this.cheekParam = this.paramOf(q)
   }
 
-  /** Eye frames from the eye sliders, on a flat bed when the options ask for flat eyes. */
-  protected placeEyes(): void {
+  /**
+   * Eye frames from the eye sliders, on a flat bed when the options ask for flat eyes. The eye
+   * centre is found by `frontLocate`, on `field` when given (see there).
+   */
+  protected placeEyes(field?: Field): void {
     const p = this.p
     this.eyeOutline = new EyeOutline(p)
-    this.eye = this.computeEyeFrame(this.frontLocate(p.eyeSpacing / 2, p.eyeHeight))
+    this.eye = this.computeEyeFrame(this.frontLocate(p.eyeSpacing / 2, p.eyeHeight, field))
     if (this.opts.flatEyes) this.eye = this.makeEyeBed(this.eye)
   }
 
@@ -272,14 +281,16 @@ export abstract class TableSurface implements HeadBase {
    * A simple lip line. Seen from the front, one curve of the :3 from the split (on the centre
    * line at height ySplit) down by `drop` to its lowest point at xLobe and up again to xJoin;
    * from there straight back (in z and theta) along the side of the muzzle to the mouth corner.
+   * The front curve is found by `frontLocate`, on `field` when given (for example the snout
+   * alone, so that a cheek in front of the snout does not catch the lip).
    */
-  protected traceLip(ySplit: number, drop: number, xLobe: number, xJoin: number): LipLine {
+  protected traceLip(ySplit: number, drop: number, xLobe: number, xJoin: number, field?: Field): LipLine {
     const thetaMouth = this.layout?.thetaMouth ?? THETA_MOUTH
     const n = 24
     const front: SurfaceParam[] = []
     for (let i = n; i >= 0; i--) {
       const x = (xJoin * i) / n
-      const loc = this.frontLocate(Math.max(0.01, x), lipCurveY(x, ySplit, drop, xLobe, xJoin))
+      const loc = this.frontLocate(Math.max(0.01, x), lipCurveY(x, ySplit, drop, xLobe, xJoin), field)
       front.push({ z: loc.z, theta: i === 0 ? Math.PI : Math.abs(loc.theta) })
     }
     const join = front[0]
@@ -295,15 +306,17 @@ export abstract class TableSurface implements HeadBase {
   /**
    * A nose outline (left half, theta strictly increasing 0..pi) around height noseY, W wide and
    * H high (half sizes), rounded-triangle by s (the Nose shape slider), as classic draws it.
+   * Its points are found by `frontLocate`, on `field` when given (for example the snout and
+   * nose alone, so that the outline cannot land on a cheek in front of them).
    */
-  protected noseOutlineAround(noseY: number, W: number, H: number, s: number): [number, number][] {
+  protected noseOutlineAround(noseY: number, W: number, H: number, s: number, field?: Field): [number, number][] {
     const pts: [number, number][] = []
     const n = 48
     for (let i = 0; i <= n; i++) {
       const phi = (Math.PI * i) / n
       const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
       const y = noseY + H * Math.cos(phi) - H * 0.08 * s
-      const loc = i === 0 ? { theta: 0, z: this.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: this.frontLocate(0.01, y).z } : this.frontLocate(x, y)
+      const loc = i === 0 ? { theta: 0, z: this.frontLocate(0.01, y, field).z } : i === n ? { theta: Math.PI, z: this.frontLocate(0.01, y, field).z } : this.frontLocate(x, y, field)
       const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
       pts.push([theta, this.vOfZ(loc.z)])
     }
@@ -968,11 +981,21 @@ export abstract class TableSurface implements HeadBase {
   /**
    * Front-most surface point whose front-view projection is (x, y).
    * Falls back to the closest silhouette point when (x, y) misses the head.
+   *
+   * This is the first hit from the front: where a cheek (or any part) stands in front of the
+   * snout or the eye line seen from the front, the point lands on it. `field`, when given, is
+   * searched instead of the whole volume: a part of the base's volume such as the snout and
+   * nose alone (it should lie inside the head). The result is then the (z, theta) of that part's
+   * first hit; where the part is covered by another, `point(z, theta)` is the head's surface at
+   * that depth in that direction. When (x, y) misses the part, the whole head is searched as
+   * without `field`. Without `field` this is classic's arithmetic.
    */
-  frontLocate(x: number, y: number): SurfaceParam {
+  frontLocate(x: number, y: number, field?: Field): SurfaceParam {
     const z0 = this.zFront + 40
-    const t = this.march((a, b, c) => this.field(a, b, c), x, y, z0, 0, 0, -1, z0 - this.zBack + 40)
+    const f: Field = field ?? ((a, b, c) => this.field(a, b, c))
+    const t = this.march(f, x, y, z0, 0, 0, -1, z0 - this.zBack + 40)
     if (t !== null) return this.paramOf([x, y, z0 - t])
+    if (field) return this.frontLocate(x, y)
     // Missed: closest point of the front half in the front view.
     let best = { z: this.zFront, theta: 0, d: Infinity }
     for (let i = 1; i < 60; i++) {

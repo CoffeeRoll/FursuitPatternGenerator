@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { loadStyledPresets } from './presetLoader'
 import { designHead, headOptions } from '../src/model/designHead'
 import type { HeadModel, HeadOptions, SurfaceParam } from '../src/model/headModel'
-import { TableSurface } from '../src/model/tableSurface'
+import { type Field, TableSurface } from '../src/model/tableSurface'
+import { defaultParams } from '../src/model/params'
 import type { Vec3 } from '../src/geometry/vec'
 import { lerp } from '../src/geometry/vec'
 
@@ -156,4 +157,70 @@ describe('TableSurface reproduces the classic head from its own tables', () => {
       expect(compare(m, t)).toBeGreaterThan(4500)
     })
   }
+})
+
+/**
+ * A ball of a head with a cheek ball standing in front of it where the eyes, the nose outline
+ * and the lip line are looked for: the generic locators find the cheek unless given a part of
+ * the volume to search.
+ */
+class Cheeky extends TableSurface {
+  readonly base = 'cheeky'
+  /** The skull alone (the part to search). */
+  readonly skull: Field = (x, y, z) => Math.hypot(x, y, z) - 100
+
+  constructor() {
+    super({ ...defaultParams(), eyeSpacing: 100, eyeHeight: -10 }, {})
+    this.A = 100
+    this.B = 100
+    this.C = 100
+    this.zFace = 80
+    this.marchTables(200, -200, 0, 260)
+    this.buildArcLength()
+    this.zMouthCorner = 40
+  }
+
+  field(x: number, y: number, z: number): number {
+    return Math.min(this.skull(x, y, z), Math.hypot(Math.abs(x) - 50, y + 10, z - 65) - 32)
+  }
+
+  noseOutline(): [number, number][] {
+    return this.noseOutlineAround(0, 10, 8, 0)
+  }
+
+  eyesOn(f?: Field): SurfaceParam {
+    this.placeEyes(f)
+    return this.eye.param
+  }
+
+  noseOn(f?: Field): [number, number][] {
+    return this.noseOutlineAround(-10, 60, 8, 0, f)
+  }
+
+  lipOn(f?: Field): SurfaceParam[] {
+    const lip = this.traceLip(-10, 6, 30, 60, f)
+    return lip.params.slice(lip.frontStart)
+  }
+}
+
+describe('Generic locators on a part of the volume', () => {
+  const h = new Cheeky()
+  const skullZ = Math.sqrt(100 * 100 - 50 * 50 - 10 * 10)
+  const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+
+  it('frontLocate takes the first hit, or the first hit on the part it is given', () => {
+    expect(Math.abs(h.frontLocate(50, -10).z - 97)).toBeLessThan(0.1)
+    expect(Math.abs(h.frontLocate(50, -10, h.skull).z - skullZ)).toBeLessThan(0.1)
+    // The whole field passed explicitly, or a part the ray misses: the same as without.
+    expect(h.frontLocate(50, -10, (x, y, z) => h.field(x, y, z))).toEqual(h.frontLocate(50, -10))
+    expect(h.frontLocate(50, -10, (x, y, z) => Math.hypot(x - 500, y, z) - 10)).toEqual(h.frontLocate(50, -10))
+  })
+
+  it('placeEyes, noseOutlineAround and traceLip pass the part on', () => {
+    expect(Math.abs(h.eyesOn().z - 97)).toBeLessThan(0.1)
+    expect(Math.abs(h.eyesOn(h.skull).z - skullZ)).toBeLessThan(0.1)
+    // Off the cheek the skull is further back: larger v on the outline, smaller z on the lip.
+    expect(mean(h.noseOn(h.skull).map((q) => q[1]))).toBeGreaterThan(mean(h.noseOn().map((q) => q[1])) + 0.01)
+    expect(mean(h.lipOn(h.skull).map((q) => q.z))).toBeLessThan(mean(h.lipOn().map((q) => q.z)) - 3)
+  })
 })
