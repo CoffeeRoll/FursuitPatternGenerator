@@ -78,6 +78,15 @@ interface Cheek {
   k: number
   /** Bounding radius around the seed, for skipping the cheek far away. */
   bound: number
+  /**
+   * Guard over the nose and lip pads: in front of zG0..zG1 and inside |x| < xG0..xG1 the
+   * cheek's blend width fades to 0 (C2), so a full cheek cannot swell the nose, the pads or
+   * the centre line (whose top and bottom set the slice centres the nose outline is read in).
+   */
+  xG0: number
+  xG1: number
+  zG0: number
+  zG1: number
 }
 
 export class ProtoAHead extends TableSurface {
@@ -276,10 +285,29 @@ export class ProtoAHead extends TableSurface {
     // outline): the seed moves back just enough. Tried instead (leg 4): shrinking the forward
     // radius and sliding the seed outwards, which keeps the height growing, but the cheek's
     // rounder front then stood apart from the snout in the slices just behind the nose (folds).
-    const limit = this.nose.z + 0.1 * this.nose.d - 4
+    // Review fix: also behind the backs of the lip pads, so the :3 and the nose stand clear of
+    // the cheeks at every Fullness (before, a full cheek reached the pads and swallowed them).
+    const g = this.guard()
+    const limit = Math.min(this.nose.z + 0.1 * this.nose.d - 4, g.zG0)
     const over = f.seed[2] + reach(f, 2) - limit
     if (over > 0) f.seed[2] -= over
-    return { seed: f.seed, n: f.n, t1: f.t1, t2: f.t2, rn, r1, r2, k, bound: Math.max(rn, r1, r2) + k }
+    return { seed: f.seed, n: f.n, t1: f.t1, t2: f.t2, rn, r1, r2, k, bound: Math.max(rn, r1, r2) + k, ...g }
+  }
+
+  /** The cheek guard zone (see `Cheek.xG0`): the nose and the pads, with a soft margin. */
+  private guard(): { xG0: number; xG1: number; zG0: number; zG1: number } {
+    const pd = this.pad
+    const n = this.nose
+    const xG0 = Math.max(pd.x + pd.rx, n.w * (1 + 0.42 * n.tri)) + 2
+    const zG0 = Math.min(pd.z - pd.rz, n.z - 0.3 * n.d)
+    return { xG0, xG1: xG0 + 26, zG0, zG1: zG0 + 22 }
+  }
+
+  /** Blend width of a cheek at (x, z): full outside the guard zone, 0 inside it (C2). */
+  private cheekK(c: Cheek, x: number, z: number): number {
+    const inX = 1 - step5((Math.abs(x) - c.xG0) / (c.xG1 - c.xG0))
+    const inZ = step5((z - c.zG0) / (c.zG1 - c.zG0))
+    return c.k * (1 - inX * inZ)
   }
 
   /** z of the face (skull) surface seen from the front at (x, y): march back, then bisect. */
@@ -383,7 +411,7 @@ export class ProtoAHead extends TableSurface {
     for (const c of [this.cheekL, this.cheekR]) {
       if (!c) continue
       const b = Math.hypot(x - c.seed[0], y - c.seed[1], z - c.seed[2]) - c.bound
-      if (b < d + c.k) d = smin3(d, this.cheekField(c, x, y, z), c.k)
+      if (b < d + c.k) d = smin3(d, this.cheekField(c, x, y, z), this.cheekK(c, x, z))
     }
     return d
   }
