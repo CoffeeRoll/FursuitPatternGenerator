@@ -1,5 +1,5 @@
 import type { Ring } from 'polygon-clipping'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { pointInPoly, type HeadRegions } from '../model/regions'
 import { buildMouth, rotateJaw } from '../model/mouth'
 import type { Vec3 } from '../geometry/vec'
@@ -75,7 +75,7 @@ export interface JawHinge {
   bond: number
 }
 
-export function buildJawHinge(model: HeadModel, regions: HeadRegions, wall: number, inset: number): JawHinge {
+export function buildJawHinge(model: HeadBase, regions: HeadRegions, wall: number, inset: number): JawHinge {
   const mouth = buildMouth(model, regions)
   const H = mouth.hinge
   const zc = model.zMouthCorner
@@ -267,7 +267,7 @@ export function buildJawHinge(model: HeadModel, regions: HeadRegions, wall: numb
 }
 
 /** Where the line along x through (y, z) meets the left side of the head, by Newton's method. */
-export function surfaceAt(model: HeadModel, y: number, z: number): { x: number; nx: number; z: number; th: number } | null {
+export function surfaceAt(model: HeadBase, y: number, z: number): { x: number; nx: number; z: number; th: number } | null {
   const clampZ = (v: number) => Math.min(model.zFront, Math.max(model.zBack, v))
   let sz = clampZ(z)
   let th = model.sideLocate(sz, y)

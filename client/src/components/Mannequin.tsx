@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { BufferAttribute, BufferGeometry } from 'three'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { TIGHT } from '../model/fit'
 import { mannequinMesh, wearerFrame } from '../model/mannequin'
 
@@ -30,7 +30,7 @@ function gapColor(gap: number): [number, number, number] {
  * fit check's samples on the inside of the foam: the gap to the plane of the
  * nearby samples, so it works for overlaps too.
  */
-function paintGaps(colors: Float32Array, model: HeadModel, samples: Float32Array | null): void {
+function paintGaps(colors: Float32Array, model: HeadBase, samples: Float32Array | null): void {
   const mesh = mannequinMesh()
   const { center, scale } = wearerFrame(model)
   const grid = new Map<string, number[]>()
@@ -88,7 +88,7 @@ function paintGaps(colors: Float32Array, model: HeadModel, samples: Float32Array
  * turns amber where the foam is closer than the tight limit and red where it
  * would press in.
  */
-export function Mannequin({ model, samples }: { model: HeadModel; samples: Float32Array | null }) {
+export function Mannequin({ model, samples }: { model: HeadBase; samples: Float32Array | null }) {
   const geometry = useMemo(() => {
     const mesh = mannequinMesh()
     const g = new BufferGeometry()

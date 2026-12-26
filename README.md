@@ -19,6 +19,15 @@ out on printer pages. You get:
   the neck opening over the neck and shoulders, with an optional throat panel.
 * **Hair pieces** (optional): the hair puff, cut as one piece or in gores when it is stuffed high,
   with its nap and pile, and the hair line to sew it along marked on the head fur pieces under it.
+* **Cheek fluff pieces** (optional): a mirror pair of long-fur patches, one per cheek, with the
+  cheek fluff line marked on the head fur pieces under them.
+* **Ear pieces**: per ear an **Ear back**, an **Ear front** cut from the back fur with the **inner ear
+  line** drawn on it, and the smaller **Inner ear**, cut on that line (no seam allowance) and glued or
+  zigzagged inside it. An ear tip marking splits the back, the front (and with *Inner too* the inner
+  ear) at the marking's start. With the ear fluff on, an **Ear fluff** piece is sewn on along the ear
+  fluff line drawn on the inner ear. Matching ears are cut as mirror pairs, different ears as left
+  and right pieces. With no wrap (designs saved before it existed) the front is one Inner ear
+  piece, as it always was.
 * A **tiled PDF** for home printers (Letter, Legal, Tabloid, A4, A3) or a single A0/plotter sheet.
   It has a cover page with a 2" test square, a ruler, the cut list, a seam key and a page map, and
   alignment diamonds on every page. Blank pages are skipped.
@@ -29,9 +38,10 @@ out on printer pages. You get:
   piece, and the build step by step. The base comes first: the foam panels glued up from one piece
   outward (always joining the piece that shares the most seam with what is already built), or the
   printed parts joined. Then the eyes go in. Next the fur is sewn into one coat starting at the
-  muzzle, and extras like the hair go on the coat. The coat is glued onto the base like a mask, and
+  muzzle, and extras like the hair and cheek fluff go on the coat. The coat is glued onto the base like a mask, and
   the ears, neck, mouth and nose follow. Each step names its pieces and the seam letters printed on
-  the pattern. Each picture is drawn from the pattern's own 3D pieces, building-block style: the
+  the pattern, and lists its pieces beside its picture (in smaller rows when there are many, ending
+  "and N more" when they do not all fit). Each picture is drawn from the pattern's own 3D pieces, building-block style: the
   parts already in place in their colours and the step's new parts outlined in orange, with the
   camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
   Letter otherwise.
@@ -50,22 +60,24 @@ Settings that are rarely needed fold away under **More…**.
 | **Ears** | *Shape* (styles and shape editor) · *Placement* · *Colour & fur* |
 | **Hair & neck** | *Hair* · *Fur neck* |
 | **Colour & fur** | *Base fur* (colour, pile, trim) · *Markings* · *Pieces* (pieces with their own colour or pile) · *All colours* |
-| **Seams** | *Layout* (the fur seams) · *Check* (stretch check) |
+| **Seams** | *Fur seams* (the fur pattern: seams and colours) · *Foam seams* (the foam base: seams and darts) · *Check* (stretch check of the fur or the foam pieces) |
 | **Fit** | *Wearer* · *Scale to fit* · *Fit check* |
 
 The tools on the left of the 3D view work from any tab:
 
 * **Orbit** (the default): drag to turn the head. Click a part to set its colour and pile (see
-  below); clicking an ear, eye, the nose, the hair or the fur neck also opens that part's tab.
+  below); clicking an ear, eye, the nose, the hair, the cheek fluff or the fur neck also opens that part's tab.
 * **Paint**: a bar opens above the head with a colour (and the colours already on the head as
   swatches), the pile (*Keep* the piece's own, or *Set* one), *Both sides* or *One side*, and
   *Clear*. Click fur pieces or an ear to fill them. This is the quickest way to colour pieces one
   after another.
-* **Draw seam** and **Move seam**: change the fur seams (see *Fur seams* below).
+* **Draw seam** and **Move seam**: change the fur seams (see *Fur seams* below), or the foam base's in Seams ›
+  Foam seams, where **Add dart** joins them (see *Foam seams* below).
 
 The paint and seam tools show the head in flat fur colours with its seams. Above the head, the view
 menu picks how the head is drawn (*Fur colours*, *Fluffy fur*, *Realistic fur*, the foam or
-printed base, or the base in colour), **Show** turns on the seams, the wearer and the wireframe,
+printed base, or *Foam base under the fur colours*: the base's pieces (a foam base's cut along its own foam
+seams and darts) with its seams in brown and the fur colours where they fall, a quick preview without fur, with a one-line key on the view), **Show** turns on the seams, the wearer and the wireframe,
 and the camera buttons turn to a fixed view. Problems show as chips along the bottom of the 3D view
 (the fit, the wearer's view out of the eyes, fur over the eyes, and fur pieces that won't lie flat
 once the seam check has run); click one to open the tab that fixes it. The design's size sits next
@@ -84,6 +96,34 @@ cheeks so its tufts don't turn into jowls). The style only sets the starting sli
 can still be changed afterwards. **Lower taper** (Head) and **Definition** (Cheeks) are the two
 sliders that make the most difference between them.
 
+Every head is built on a **head base** (`client/src/model/bases.ts`). The original base is
+*classic*; a design saved on another base remembers it, and designs without one stay classic.
+
+**Toony head shapes (experimental).** When the base style is Toony, Start › Presets also has a
+**Head shape** choice: **Classic** (the default, the toony heads described above), **B · Cage** and
+**C · Profiles**. B and C are two new toony heads being tried out as a base made for toony
+characters, rather than the realistic one reshaped:
+
+* **B · Cage** is a smooth control cage (a coarse net of points around the head, smoothed into a
+  round surface) that the sliders reshape.
+* **C · Profiles** is drawn from smooth side, top and front profile curves of the head.
+
+The mammals' Toony presets and the generic base load on the chosen shape; the dragon and every
+Realistic preset stay classic. Switching the shape while the design is one of those presets,
+unedited, reloads it on the new shape at once (Undo goes back). Any other design (edited, opened
+from Saved, imported, Realistic or the dragon) stays as it is, and the choice applies to the next
+preset you load; a line under the choice says when the open design is on another shape. The
+choice is remembered in this browser, and the status chips under the 3D view show
+"Base: B · Cage" or "Base: C · Profiles" when a design is on one of them (Start › Saved names
+the shape too). Designs saved on B or C keep their shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
+the assembly guide, the 3D print with or without the moving jaw) works on B and C, but they may
+still change, so a design saved on them may look different later. With the moving jaw, some
+presets on B and C have shallow jaw sides at the hinge, and the 3D print page says so.
+
+For comparing bases while they are being made, adding `?toonyBase=<id>` to the page address loads
+the mammals' Toony presets on that base (`protoA` and `stub` are reachable only this way); it wins
+over the stored choice while it is in the address, and picking a shape removes it.
+
 The 3D view renders the head with fur: **Fluffy fur** (the default view) is a quick preview
 that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over
 a few passes while the view is still. Moving the camera or editing the design shows a lighter
@@ -100,8 +140,8 @@ piece has one nap direction, so you can see where the nap changes at the seams. 
 in the view menu to see the flat colours and seam lines.
 
 **Click to set colour and pile.** With the Orbit tool in a fur view, click any part of the head to set its colour
-and pile right there: a fur piece, the nose, an ear (back, inner ear or tip), the hair or the
-neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
+and pile right there: a fur piece, the nose, an ear (back, the border of back fur on its front, inner ear, tip or ear fluff), the hair, the cheek
+fluff or the neck. Clicking an eye outlines it and sets the colour of the part you clicked (white, iris or pupil,
 and the socket wall of follow-me eyes; switch parts in the card). Turn on *Different colour per
 eye* right there to give the clicked eye its own iris colour. A card opens with a colour picker, the colours already on the head as swatches, and a pile
 slider; the piece is outlined on the head. For a fur piece choose what the change applies to:
@@ -111,7 +151,8 @@ own colour or pile are listed in Colour & fur › Pieces, where a click on a nam
 **Reset piece** (or ✕ in the list) puts it back to its base or marking colour and pile. Drag to
 orbit as usual; <kbd>Esc</kbd> or a click off the head closes the card, and Undo works as usual.
 
-**Foam base** (or **Printed base**) in the view menu shows the base without fur. **Foam base in
+**Foam base** (or **Printed base**) in the view menu shows the base without fur; a foam base is cut along its
+own seams and darts (Seams › Foam seams). **Foam base in
 colour** paints it in the design's colours, with the eyes, nose and ears: a quick look at the finished colours on
 the base's own panels and seams, with nothing slow to draw.
 
@@ -177,12 +218,25 @@ Features (in the tabs of the part they belong to):
   printed heads come out smooth instead of faceted or bumpy. The outlines of the openings (as seen
   from outside), the flat eye beds and the centre line stay as they are and the wall is nowhere
   thinner, so lenses, sockets, ears and hinge parts fit as before (the inner edge of an opening can
-  sit up to about 0.8 mm deeper); Off gives the shell exactly as meshed at the chosen detail. Where
-  smoothing would make the head or jaw worse (on extreme shapes, such as cheeks at the maximum),
-  that part is printed without smoothing and a warning says so. Smoothed parts have about ten times
-  as many triangles (a ZIP about 10-15 times larger, a few seconds to build); the ears are meshed
-  three times finer, their base still fitted to the head. Everything downloads as binary STL files in a compressed ZIP.
+  sit deeper: on the presets up to about 0.4 mm at Normal detail with the default 2.4 mm wall, up to
+  about 0.2 mm at Fine detail and up to about 1.1 mm at Draft detail or with a thick wall; on a jaw
+  with the lip sliders at their maximum, up to about 1.8 mm); Off gives the shell exactly as meshed
+  at the chosen detail. Where smoothing would make the head or jaw worse (on extreme shapes at any
+  detail, such as cheeks or lips at the maximum, on about one head or jaw in six at Draft detail, on
+  a few at Fine detail with an inset and on a few with a thick wall and an inset), that part is
+  printed without smoothing and a warning says so (so does the README in the ZIP). Smoothed parts
+  have about ten times as many triangles (a ZIP about 10-15 times larger, about 5-15 seconds to build
+  at Normal detail, up to about half a minute on extreme shapes; at Fine detail with a 5 mm wall an
+  extreme shape took up to about 100 seconds and was then printed without smoothing; times measured
+  on a busy 4-core machine); the ears are meshed three times finer, their base still fitted to the
+  head. Everything downloads as binary STL files in a compressed ZIP.
   The sewing pattern then leaves out the foam pieces.
+* **Mouth shape** (Muzzle › Mouth). The mouth is its own line, not part of the nose: below the
+  nose a short *Philtrum* runs straight down, then the upper lip splits into two curves (the
+  ω, or :3) that dip by *Lip curve* and sweep back to the mouth corners. *Lip width* sets how far
+  the curves reach out next to the nose, and *Lip puff* how much the two upper lip pads bulge
+  over the lower lip, with a soft crease along the line. The snout keeps room for this below
+  the nose and a small chin under it, on every base; the dragon presets use a flatter lip.
 * **Moving jaw.** The lower jaw becomes its own region below the lip line, hinged behind the mouth
   corners. The viewport has a jaw slider to preview it open. The pattern leaves the lip line open
   and adds the mouth lining and tongue. On a printed base the jaw prints with a hinge: an arm on
@@ -221,9 +275,9 @@ Features (in the tabs of the part they belong to):
 * **Ear styles.** Ears › Shape opens with a gallery of ear styles to start
   from, smallest to largest: *Nubs*, *Round*, *Soft point*, *Feline*, *Canine*, *Tall & sharp*,
   *Big & wide* and *Long*, then two fluffy ones, *Fluffy round* and *Big fluffy*, with long fur on
-  the back and long inner-ear fluff. A style sets the ears' height, width, pointiness and cup, and
+  the back and a long inner ear pile. A style sets the ears' height, width, pointiness and cup, and
   their fur; where the ears sit and how they tilt (Ears › Placement) stay as they are. The sliders
-  below fine-tune it, and *Ear fur* and *Inner ear fluff* (Ears › Colour & fur) set the ears' pile (reset either to use the head's pile). The
+  below fine-tune it, and *Ear fur* and *Inner ear pile* (Ears › Colour & fur) set the ears' pile (reset either to use the head's pile). The
   ear pieces carry that pile on the pattern.
 * **Ear shapes.** Below the styles, an ear shape editor shows both ears flat, as seen from the
   front, with handles to drag: the tip sideways to lean it toward the outer edge or the middle of
@@ -231,12 +285,41 @@ Features (in the tabs of the part they belong to):
   and up or down for where it curves most, and a diamond to drag into either edge to cut a notch
   (*Exact values* has the same as sliders). The base never changes, so the ear still sits flush on
   the head. A style resets the lean and curves but keeps a notch.
+  The editor and the style pictures draw each ear's front as the 3D view has it: the border of
+  back fur, the inner ear inside it, a tip marking and the ear fluff.
 * **Different ears.** Set *Ears* to *Different* to give the right ear its own shape and angles
   (a shorter ear, a drooping one, a notch on one side only). *Editing* picks the ear the styles and
   sliders change; in the editor each ear has its own handles. Spread and front/back stay shared.
   The 3D view, the printed ears and the pattern follow each ear: different ears are cut as
-  separate left and right pieces (ear backs, inner ears and ear inserts), and Scale to fit scales
+  separate left and right pieces (ear backs, ear fronts, inner ears, ear fluff and ear inserts; each
+  ear's border and inner ear come from its own shape), and Scale to fit scales
   both. *Matching* goes back to mirrored ears, keeping the ear you were editing.
+* **Back fur on the front and ear fluff.** Under *Back fur on the front* (Ears › Colour & fur),
+  *Wrap at the base* and *Wrap near the tip* set how far the back fur wraps round the edge onto
+  the front of the ears, in mm measured from the nearest point of the edge, so the border curls
+  round a round ear's top as it does round the sides (10 and 20 mm on presets and new designs,
+  except the raccoon, whose ear fronts stay light to the edge as on a real raccoon; designs saved
+  before keep 0, so they look and cut as before). The front becomes a border of back
+  fur (the back colour and pile, combed over the edge) round a smaller inner ear, which ends where
+  the borders from the sides and over the top meet; an ear tip marking wraps onto the border too, and over the
+  inner ear with *Inner too* (which splits the inner ear only when the inner ear reaches above the
+  marking's start). On small ears both widths are narrowed so an inner ear is left (a
+  note says so, and which ear when the ears differ), and Scale to fit scales them. *Ear fur* sets the pile of the backs and the border,
+  *Inner ear pile* that of the inner ear. **Ear fluff** adds a tuft of long fur with its own colour
+  (white when turned on; a note under the colour says when that is nearly the inner ear's, as on
+  the fox's cream inner ear, where the tuft shows only as longer fur) and pile, growing from the lower inner ear and spilling forward over it and the border (white
+  fluff on a pink inner ear, say); *Size* sets how far up the inner ear it reaches (a third of the
+  way when turned on, so the upper inner ear stays clear, like real ear fluff). It is off on
+  new designs and the presets except the cat (white over its pink inner ear), and picking an ear
+  style leaves it as it is. Click the
+  border for its card (*Ear front border*: the same fur as the ear backs) or the tuft for *Ear
+  fluff*; Paint fills either. The assembly guide's ear step sews any tip pieces of the backs and
+  fronts first, then: shave the fur inside the inner ear line on each Ear front, glue or zigzag the
+  Inner ear inside the line (with *Inner too* its tip part as well, edges butted; these patches are
+  cut on the line, so the Inner ear's base is glued down along the base seam line) and pull the
+  front's fur over its edge, sew each Ear front to its Ear back, and add the ear
+  fluff last. Its picture shows the ears from the front three-quarter, and its list of pieces starts
+  with the Ear front, Inner ear and Ear fluff.
 * **Fur neck.** Fur sewn to the head's neck opening that hides the wearer's neck and runs down
   onto the shoulders, chest and back. It is shaped to the wearer from Fit › Wearer: from the edge of
   the neck opening it runs taut, like cloth, around the mannequin plus the chosen *Ease* (room to
@@ -265,15 +348,63 @@ Features (in the tabs of the part they belong to):
   then front and back. The pieces carry the hair's pile and nap arrow, their free edge is marked
   "Sew to the head fur · hair line", and that hair line is drawn on the head fur pieces under it.
   The head fur under the hair is hidden in the 3D view so it does not poke through.
+* **Cheek fluff.** Long fur on both cheeks (Head › Cheeks, under *Cheek fluff*). Pick a style: a
+  *Soft* round tuft, fur *Swept back* to two points toward the ears, *Spiky* tufts with three
+  points, or a big *Ruff* that frames the lower face. Like the hair, a style sets the outline, the
+  comb (back and a little outward) and the pile, puff and stand-out; *Size*, *Length*, *Up / down*
+  and *Forward / back* move and scale it, and *Puff* stuffs it into a dome. Both cheeks always
+  match: the right patch is the left one mirrored. It takes the head's colour or its own (white by
+  default when you turn the colour off). The pattern cuts one piece per cheek as a mirror pair; a
+  patch too curved to lie flat is cut into upper and lower halves. The free edge is marked "Sew to
+  the head fur · fluff line" and the cheek fluff line is drawn on the head fur pieces. The assembly
+  guide adds a step for it after the hair, and the head fur under it is hidden in the 3D view.
 * **Automatic splitting.** A piece that would need more than the chosen stretch (default 12 %) is
   cut in two where the stretch is worst, as long as that clearly helps. The new seam is lettered
   like any other.
 
-Fur seams (Seams tab, and the seam and paint tools on the 3D view):
+Fur seams (Seams › Fur seams, and the seam and paint tools on the 3D view from any other tab):
 
 The fur has its own seams, separate from the foam or printed base. They start out matching the
-base panels; the Seams tab and the seam tools show them on the head (with flat colours) and let you
-change them:
+foam base's seams; *Fur seams* and the seam tools show them on the head (with flat colours) and let you
+change them. The Seams tab has three sub-tabs: **Fur seams**, **Foam seams** and **Check**.
+
+*Fur seams* shows the fur pattern and nothing else (the view is labelled *Fur pattern: seams and
+colours*, and the view menu stays on the fur colours there): each outlined area is one piece of fur
+in one colour, and every line is a seam where two pieces are sewn together. A key on the 3D view
+says what the lines are:
+
+* **Blue lines** are the fur seams you move and delete (below); seams you draw are **orange**, and
+  the lip line is **grey** (fixed).
+* **Dark lines with a light edge** are *colour edges*: the edges of markings, the ear zones and so
+  on. The pattern cuts the fur there and they are sewn like any seam. Click one to see what it is; a
+  marking's edge has a button that opens the marking's settings, which is where it is shaped (colour
+  edges cannot be dragged). Where the left and right pieces meet on the centre line (under the chin,
+  at the back of the neck) the line is grey. The edge of the fur round the nose is drawn the same
+  way: the fur is cut there and glued to the nose (its card opens the nose settings).
+* **Dashed lines** show where the pattern splits a piece by itself because it is too curved to lie
+  flat (with automatic splitting on, once the seam check has run). They come a moment after the
+  stretch tint: the check measures every piece first, then looks for these cuts piece by piece.
+  Click one for its card: **Keep as a seam** turns it into a seam you drew along the cut (its ends on
+  the seams or the head's edge it meets; a cut that crosses an eye or neck opening goes on through it to
+  the seam inside), in one undo step, so you can move it like any other; or draw a seam to choose where.
+  If an end of the cut meets nothing a seam could start from, nothing is added and a note says so.
+* A **thin pale dashed** line is a hidden seam: it is not sewn and divides nothing until you turn
+  *Seam in use* back on. A **red** seam has a loose end that meets no other seam, so it divides
+  nothing there yet. The key lists only the kinds of line that are on the head.
+
+The ears (back, front, inner ear, the band of back fur round the front edge, the tip marking and the
+ear fluff tuft, each outlined), the fur neck with its seams, and the hair puff and cheek fluff (half
+see-through, with the lines they are sewn on along) are drawn there too, and Paint colours them. Click one
+with Move seam (or Orbit) and its card shows its colour and pile (the see-through hair and cheek fluff mix in
+the head's colour on the 3D view; the card shows their own), says which pattern pieces it becomes (for example
+Ear back, Inner ear, Upper neck front, Cheek fluff) and has a button to its settings.
+Move seam and Draw seam act on the head under the hair, the cheek fluff and the fur neck. The stretch tint is off in
+*Fur seams* until you turn on **Show stretch**, and always on in *Check*; it does not change with
+the tool, and whenever it shows the key lists what each tint means. The foam base has seams of
+its own, edited in *Foam seams* (below); a printed base has none. On a foam base **Show foam seams faintly**
+draws the foam's seams (and darts) thin and pale under the fur seams, to line the two up or keep them apart;
+they cannot be selected or moved there, and the key adds a row for them. It is off at first and stays as you
+left it while the page is open (it is not saved with the design).
 
 * **Move**: click a seam, then drag its handles. Handles in the middle bend the seam; white end
   handles slide along the seam they meet, and seams that end on a moved seam follow it. Moved
@@ -289,6 +420,58 @@ change them:
   that the marking shapes do not cover. With the Orbit tool, clicking a piece opens its colour and
   pile card instead.
 
+Foam seams (Seams › Foam seams, foam base only):
+
+The foam base has a seam layout of its own: changing the fur seams never moves a foam seam, and changing the
+foam seams never changes a fur piece. *Foam seams* shows the foam base and nothing else: each foam piece in a
+foam shade (pieces that meet in different shades) and the foam seams in **brown** (seams you draw in a lighter
+brown), with the eye and neck openings cut out; the ears are ghosted and the fur neck, the hair and the cheek
+fluff are hidden. The key on the 3D view reads *Foam base: seams and darts*, the hint under the view names the foam
+(*Foam seams:* with a seam tool, *Foam base:* with Orbit) on a brown band (blue for the fur), and the view menu
+shows *Foam base*. The list in the panel is headed *Foam seams* (*Fur seams* on the fur). With a moving jaw the
+whole jaw cut (the lip line and the jaw back, where it hinges) is a fixed foam seam that cannot be moved or
+removed, so the jaw is always cut free; every foam piece on the jaw, even one a foam seam divides, is built as
+the moving jaw.
+
+* **Move seam** and **Draw seam** work as for the fur (above), on the foam, and **Delete** removes a foam seam.
+  **Paint** is off: foam has no colour.
+* **Copy fur seams to foam** gives the foam the fur's seams, moved and removed built-in seams included (not its
+  colours or marking edges), in one undo step; it is off when the foam already has them. **Reset foam seams**
+  goes back to the built-in foam seams.
+* **Add dart** (on the tool bar and in the panel, foam only): a dart is a narrow V cut into a foam piece from
+  its edge and glued closed, so the flat foam can curve two ways at once, as makers do over a dome. Click a foam
+  seam or the edge of an eye or neck opening where the dart starts (it snaps when close; a line that runs
+  through a piece, such as the centre line across the Head top strip, is not an edge), then inside the piece
+  where its tip goes; *New darts on both sides* adds the matching dart on the other side. <kbd>Esc</kbd> cancels.
+  Each dart is drawn as a brown V from its edge to its tip and listed under **Darts** below the foam seams.
+  Select one (on the head or in the list) to drag its handles: the start slides only along an edge (white
+  when it sits on a seam), the tip goes anywhere in the piece. **Delete** (or ✕ in the list) removes it, and
+  Undo works as usual. Its card says which piece it is cut from and how long it is, or why it is not cut (it
+  does not start on an edge, it runs into an opening rather than a piece, it is shorter than 6 mm, or it would
+  split the piece); such a dart is dashed red. Each side of a mirrored dart is judged on its own piece, so one
+  side can be cut while the other is not (the card says so). The two sides of a mirrored dart in a piece that
+  spans the middle of the head (the head top strip, the muzzle top) are labelled *Dart 1 (left)* and
+  *Dart 1 (right)* on the pattern and in the guide.
+* Darts and seams: removing or hiding the seam a dart starts on lets go of the dart, which keeps its place
+  (if that place is no longer on the edge of a piece, the dart is not cut until you drag its start onto an
+  edge); so does turning off *Both sides (mirrored)* on a drawn seam for a dart that starts on its mirrored
+  copy. **Copy fur seams to foam** keeps the darts, letting go of those whose seam it removes or hides (with a
+  moving jaw the foam's jaw cut stays, and so do the darts on it).
+  **Reset foam seams** removes the darts too: it goes back to the built-in foam.
+* The foam pieces on the Pattern page, their bevels and letters, and the guide's glue-up steps follow the foam
+  seams: draw a seam to split a foam piece that has to curve too much, or add a dart. A dart is cut out open in
+  its flattened piece, as wide as the curve needs; both of its edges are labelled "Dart 1: glue closed" (just
+  "Dart 1" on a short dart) with matching marks, and they get no letter or bevel. The guide glues every dart
+  closed in a step of its own, *Close the darts*, before any foam pieces are joined, and the cutting checklist
+  lists each piece's darts. A design whose foam seams were never changed (every saved design and preset) cuts
+  exactly as before.
+* **Show fur seams faintly** draws the fur's seams thin and pale under the foam seams (not editable there), as
+  *Show foam seams faintly* does on *Fur seams*.
+
+With a printed base *Foam seams* shows a note instead: the shell has no seams, and it is split into parts that
+fit your printer on the 3D print page. The 3D view there shows the bare printed shell and only Orbit works: the
+seam tools and Paint are off, so nothing on that sub-tab changes the design (the fur seams are in *Fur seams*).
+
 Seams › Check grades every fur piece as you edit: how far it has to stretch to lie on the
 head once flattened, and how narrow it is. Faux fur only gives a little, so a piece over 15 % is
 shown red as *Too curved* (with a red dot where it is worst: put a seam through it), 8–15 % is
@@ -296,7 +479,27 @@ yellow (*Snug*: it fits if the fur's stretch runs the right way) and pieces narr
 are flagged as hard to sew. A seam with an end that meets nothing is shown red and listed, because
 it does not divide the fur there. With a moving jaw the lip line is a fixed seam, since the jaw
 opens there. Piece names come from the panels they cover ("Cheek · front", "Cheek + Brow",
-"Back of head · patch").
+"Back of head · patch"). The key on the 3D view lists the tints (*Snug*, *Too curved*, *Too
+narrow*, with the limits of the layer shown), and dashed lines mark the cuts the pattern will make by itself
+(click one: **Keep as a seam** turns it into a seam you drew, in one undo step). Click a red dot to select it:
+its card says how curved the piece is and offers **Draw a seam** there.
+
+On a foam base *Check* has a **Fur pieces** / **Foam pieces** switch and shows the layer you last looked at (the
+status chips under the 3D view always read the fur: on a foam base the chip says *fur pieces* and opens *Check* on
+the fur pieces). *Foam pieces* measures each foam piece where the pattern
+flattens it, half the foam's thickness inside the head, with the foam's own limits. Foam bends one way easily
+but does not stretch, and it is glued edge to edge with no seam allowance to ease in fullness, so it ripples
+sooner than fur puckers: a foam piece over 12 % is *Too curved* (red; at the pattern's default split limit it is
+a piece the pattern cuts by itself, and the dashed line shows where), 6–12 % is *Snug* (yellow), and a piece
+narrower than 20 mm is hard to cut and glue along both edges. A red dot marks the worst spot: add a dart or a
+seam there; its card's **Add a dart here** adds a dart from the nearest edge of the piece (never another dart's slit) to
+that spot. A foam
+seam that needs a bevel of 40° or more on each edge is listed as a *very steep bevel* (it leaves a thin lip of
+foam that is hard to cut evenly): split the corner between two seams. The dashed foam cuts and *Keep as a seam*
+work as on the fur, and the foam's darts can be selected and changed on *Check* too. A piece over the limit never
+reads as the limit itself (12.3 % shows as 13 %). The untouched foam uses the built-in foam panels; once the foam
+seams are edited the pieces are traced from them, so a piece you did not touch can read a point or so differently
+(the *Check* panel says so).
 
 This version covers the head and face only.
 
@@ -374,7 +577,10 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    surface is smooth everywhere. Ray-marching that table is most of the work, so in the editor a
    web worker does it (only the newest slider value counts) and the page rebuilds the model from
    the finished table. Brow, forehead dome, eye sockets and whisker pads are smooth bumps
-   along the surface normal on top of that. All slider values are in millimetres of the finished
+   along the surface normal on top of that. The lip line is traced on the surface (philtrum,
+   then the two lip curves found from the front, then back along the side to the mouth corner);
+   the upper lip pads are a displacement that rises above that line and fades out toward the
+   cheeks, with a soft crease on the line itself. All slider values are in millimetres of the finished
    head. Defaults follow modern toony heads: big, wide-set eyes (each about a third of the head's
    width), a rounded cranium and ears high on the top corners of the head.
    Ears are shells (a cupped inner surface and a rounded back) placed by spread, position and tilt.
@@ -459,16 +665,35 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    until its triangles face the same way as the surface's. Where the finer outer surface then comes
    nearer the inside than the unsmoothed wall at the same spot (between the unsmoothed mesh's points,
    at grooves and mouth corners), those inner points are pushed deeper along the same directions, so
-   the wall is nowhere thinner than without smoothing, at every Detail and wall thickness (the rim
-   faces of the openings can get up to about 0.8 mm deeper there, so their inner edge moves that far
-   along the wall while the outline seen from outside stays; this adds about half a second to the
-   build). Zero-area triangles
+   the wall is nowhere thinner than without smoothing, at every Detail and wall thickness (where the
+   pushes cannot reach that, on some heads and jaws at Draft detail and on extreme shapes at any detail,
+   the safety net below prints the part without smoothing), and the
+   inner points beside them follow them down gently, so that a push does not stand out as a step (the
+   rim faces of the openings can get deeper there, so their inner edge moves along the wall while the
+   outline seen from outside stays: as measured on the presets, up to about 0.4 mm at Normal detail
+   with the default 2.4 mm wall (all 24, insets 0, 3 and 6), up to about 0.2 mm at Fine detail (0.13 mm
+   on the 12 toony ones, 0.16 mm on the realistic dragon's head, 0.18 mm on a few with a 5 mm wall)
+   and up to about 1.1 mm at Draft detail or with a thick wall; with the lip sliders at their
+   maximum, up to 1.7 mm on the realistic dragon's jaw at Normal detail with the 2.4 mm wall and 1.8 mm
+   with a 5 mm wall; this adds about half a second to the build). Zero-area triangles
    the cuts leave in a smoothed part are flipped away where a flip makes none. The ears are meshed on
    a grid three times finer, with the base fitted to the head at every base vertex. As a safety net the shell is also built
    without smoothing, and used instead (with a warning) if the smoothed shell does not close, has
-   a wall more than 0.05 mm thinner than the plain one's anywhere, crosses itself in more places
-   than the plain one (beyond a few), or leaves a cut part open where
-   the plain one does not.
+   a wall more than 0.05 mm thinner than the plain one's anywhere, has more inner triangles turned
+   inside out (beside the openings or away from them) or more flattened triangles than the plain one
+   (beyond two mirrored pairs), crosses itself in more places than the plain one (beyond a few), or
+   leaves a cut part open where the plain one does not. At Normal detail with the 2.4 mm wall this never
+   happens on the presets, with or without an inset; at Draft detail about one head or jaw in six falls
+   back (with the 2.4 mm wall mostly because the wall could not be kept as thick, with a 5 mm wall
+   mostly with an inset), and at Normal detail with a 5 mm wall a few do with a 6 mm inset. At Fine
+   detail with the 2.4 mm wall, of the 12 toony presets and the realistic cat and dragon measured,
+   only the two dragons' jaws (their shells do not close without smoothing either) and, with a 6 mm
+   inset, the realistic dragon's head fall back. With sliders at their extremes it happens at
+   every detail, more often with an inset or a thick wall: with the lip sliders at their maximum, on 28
+   of 192 heads and jaws at Normal detail with the 2.4 mm wall (the 24 presets, insets 0 and 3, both
+   levels; mostly heads whose wall could not be kept as thick). At Extra
+   smooth without an inset a few heads keep one or two tiny pleats in the outer surface 1-2 mm from
+   an opening, within that margin.
    For follow-me eyes it also builds an **eye socket** and a flat **eye plate** per eye. The flat
    eye lies in the eye's own plane, *Follow-me depth* below the shallowest point of the socket's
    rim (on a curved face the rim is 4-15 mm higher at the inner corner than at the outer corner,
@@ -526,6 +751,11 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
 * Pieces are drawn fur side up. "Cut 2 (mirror pair)" means one as drawn and one flipped.
 * Ears are built separately (outer back, inner ear and an insert template). They are not part of
   the head shell pattern. Their base edge is shaped to the head's curve where they are sewn on.
+* The mouth line starts at the bottom of the nose: the philtrum runs down the centre seam, and
+  the seam then follows the two lip curves and runs back along the side to the mouth corner.
+  The muzzle side piece ends on that line and the lower jaw piece starts on it, so the :3 is
+  sewn into the fur. If the snout is too short for the philtrum and lip curve, both shrink to
+  fit below the nose.
 * The mouth ends about under the centre of the eye, seen from the front: the mouth corner is
   the first point along the mouth line, from where the muzzle meets the cheek, that is no further
   out than the eye's centre (on very wide muzzles it stops 45% of the muzzle length behind the
@@ -542,4 +772,5 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   bosses with 4 or more perimeters and 30%+ infill: they take the load (PLA is fine).
 * Printed parts are exported in their assembled position. Lay each one on a flat cut face in
   your slicer. The README in the ZIP lists the parts, their sizes, a rough PLA weight
-  and the smoothing level they were built with.
+  and the smoothing level they were built with, and says which of the head and jaw the safety net
+  printed without smoothing, and why.

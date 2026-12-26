@@ -359,7 +359,17 @@ function split(H: Half, surf: Surf, h: number, tol: number): number[] {
   const a = H.tri[h],
     b = H.tri[hn],
     c = H.tri[hp]
+  // where the parameter lines bunch up, the point on the surface can land beside a short edge, beyond a
+  // neighbouring vertex: a new triangle that would turn over gets the straight midpoint instead
+  const d0 = t >= 0 ? H.tri[pv(t)] : -1
+  const nf = cross(sub(H, a, b), sub(H, a, c))
+  const ng = t >= 0 ? cross(sub(H, b, a), sub(H, b, d0)) : nf
   const m = midpoint(H, surf, a, b, t < 0, tol)
+  const turns = (x: number, y: number, z: number, n: Vec3) => dot(cross(sub(H, x, y), sub(H, x, z)), n) <= 0
+  if (turns(a, m, c, nf) || turns(m, b, c, nf) || (t >= 0 && (turns(b, m, d0, ng) || turns(m, a, d0, ng)))) {
+    for (let k = 0; k < 3; k++) H.pos[3 * m + k] = (H.pos[3 * a + k] + H.pos[3 * b + k]) / 2
+    H.fallbacks = (H.fallbacks ?? 0) + 1
+  }
   const Tb = H.twin[hn],
     Tc = H.twin[hp]
   const f2 = H.tri.length / 3
@@ -618,6 +628,31 @@ function smoothedAt(surf: Surf, u: number, v: number, sigma: number): Vec3 {
   const t2r: Vec3 = [Jv[0] - c * t1[0], Jv[1] - c * t1[1], Jv[2] - c * t1[2]]
   const l2 = len(t2r)
   const t2: Vec3 = [t2r[0] / l2, t2r[1] / l2, t2r[2] / l2]
+  // Where the parameter lines bunch up or spread out within a few mm (the rays graze the surface, as under the
+  // upper lip pads), the linear chart lands a sample far from the distance it aims at (up to 10x): such a sample
+  // is walked along the same parameter direction to the point at that distance instead.
+  const dist = (q: Vec3) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])
+  const sample = (du: number, dv: number, r: number): Vec3 => {
+    const q = ev(u + du, v + dv)
+    const d1 = dist(q)
+    if (d1 >= 0.5 * r && d1 <= 1.5 * r) return q
+    let lo = 0,
+      hi = 1
+    if (d1 < r) {
+      lo = 1
+      hi = 2
+      while (hi < 16 && dist(ev(u + hi * du, v + hi * dv)) < r) {
+        lo = hi
+        hi *= 2
+      }
+    }
+    for (let it = 0; it < 12; it++) {
+      const m = (lo + hi) / 2
+      if (dist(ev(u + m * du, v + m * dv)) < r) lo = m
+      else hi = m
+    }
+    return ev(u + ((lo + hi) / 2) * du, v + ((lo + hi) / 2) * dv)
+  }
   let sx = p[0],
     sy = p[1],
     sz = p[2],
@@ -631,7 +666,7 @@ function smoothedAt(surf: Surf, u: number, v: number, sigma: number): Vec3 {
       const d: Vec3 = [0, 1, 2].map((m) => r * (Math.cos(a) * t1[m] + Math.sin(a) * t2[m])) as Vec3
       const a1 = dot(Ju, d),
         a2 = dot(Jv, d)
-      const q = ev(u + (g22 * a1 - g12 * a2) / det, v + (g11 * a2 - g12 * a1) / det)
+      const q = sample((g22 * a1 - g12 * a2) / det, (g11 * a2 - g12 * a1) / det, r)
       sx += w * q[0]
       sy += w * q[1]
       sz += w * q[2]
@@ -700,13 +735,47 @@ function roundCreases(H: Half, surf: Surf, p: NonNullable<SmoothParams['round']>
   const wgt: number[] = []
   for (let i = 0; i < nv; i++) wgt.push(dCrease[i] < p.width ? smooth01(1 - dCrease[i] / p.width) * smooth01(dOpen[i] / fade) : 0)
   let moved = 0
+  const P0 = H.pos.slice()
+  const movedV = new Uint8Array(nv)
   for (let i = 0; i < nv; i++) {
     if (!wgt[i]) continue
     const q = smoothedAt(surf, H.uv[2 * i], H.uv[2 * i + 1], p.sigma)
     if (!Number.isFinite(q[0] + q[1] + q[2])) continue // never move a vertex onto a non-finite point
     for (let k = 0; k < 3; k++) H.pos[3 * i + k] += wgt[i] * (q[k] - H.pos[3 * i + k])
     if (H.centre[i]) H.pos[3 * i] = 0
+    movedV[i] = 1
     moved++
+  }
+  // (a move that folds the mesh is undone: under a tight crease, such as the lip pads', the rounded points of
+  // neighbouring vertices can land past each other, so that a triangle turns over or folds against its neighbour;
+  // the vertices of such triangles keep their place on the true surface)
+  const fn = (P: ArrayLike<number>, f: number): Vec3 => {
+    const a = 3 * H.tri[3 * f],
+      b = 3 * H.tri[3 * f + 1],
+      c = 3 * H.tri[3 * f + 2]
+    return cross([P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]])
+  }
+  const movedIn = (f: number) => movedV[H.tri[3 * f]] || movedV[H.tri[3 * f + 1]] || movedV[H.tri[3 * f + 2]]
+  for (let pass = 0; pass < 10 && moved; pass++) {
+    const undo: number[] = []
+    for (let h = 0; h < H.tri.length; h++) {
+      const f = (h / 3) | 0
+      const t = H.twin[h]
+      const g = t > h ? (t / 3) | 0 : -1
+      if (!movedIn(f) && !(g >= 0 && movedIn(g))) continue
+      // (turned more than a right angle, or folded sharper than a right angle and than before)
+      let bad = h % 3 === 0 && angle(fn(P0, f), fn(H.pos, f)) > Math.PI / 2
+      if (!bad && g >= 0) bad = angle(fn(H.pos, f), fn(H.pos, g)) > Math.max(Math.PI / 2, angle(fn(P0, f), fn(P0, g)) + 1e-9)
+      if (!bad) continue
+      for (const x of g >= 0 ? [f, g] : [f]) for (let k = 0; k < 3; k++) if (movedV[H.tri[3 * x + k]]) undo.push(H.tri[3 * x + k])
+    }
+    if (!undo.length) break
+    for (const v of undo) {
+      if (!movedV[v]) continue
+      movedV[v] = 0
+      moved--
+      for (let k = 0; k < 3; k++) H.pos[3 * v + k] = P0[3 * v + k]
+    }
   }
   // split band edges, new points on the same blend of the rounded and the true surface
   let wm = 0

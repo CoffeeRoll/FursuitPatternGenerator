@@ -1,11 +1,18 @@
+import type { BaseId } from './headBase'
+import { isBaseId, sanitizeBaseParams } from './bases'
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
 import { defaultHair, sanitizeHair, type Hair } from './hair'
+import { defaultCheekFluff, sanitizeCheekFluff, type CheekFluff } from './cheekFluff'
+import { defaultEarFluff, sanitizeEarFluff, type EarFluff } from './earWrap'
+import { EAR_MODEL_KEYS } from './earModel'
 
 export type { Hair } from './hair'
+export type { CheekFluff } from './cheekFluff'
+export type { EarFluff } from './earWrap'
 
 /** Version 2 added the lower taper and cheek definition shape parameters. */
-export const DESIGN_VERSION = 2
+export const DESIGN_VERSION = 3
 
 export type MarkingType =
   | 'muzzle'
@@ -80,30 +87,16 @@ export const PILE_MAX = 80
 export interface EarFur {
   /** Back of the ears (mm). */
   back: number | null
-  /** Inner ear fluff (mm). */
+  /** The inner ear's own pile (mm). */
   inner: number | null
 }
 
 /**
  * What can differ between the two ears: the shape and the angles. Where the ears sit on the
- * head (spread, front/back) is always the same on both sides.
+ * head (spread, front/back) is always the same on both sides. These are all the parameters an
+ * EarModel reads, so each ear is built from its own side's values.
  */
-export const EAR_SIDE_KEYS = [
-  'earHeight',
-  'earWidth',
-  'earPointiness',
-  'earCup',
-  'earTipLean',
-  'earInnerCurve',
-  'earOuterCurve',
-  'earInnerPeak',
-  'earOuterPeak',
-  'earNotch',
-  'earNotchAt',
-  'earTiltOut',
-  'earTiltBack',
-  'earRotation',
-] as const satisfies readonly (keyof HeadParams)[]
+export const EAR_SIDE_KEYS = EAR_MODEL_KEYS
 
 export type EarSideKey = (typeof EAR_SIDE_KEYS)[number]
 export type EarSideShape = Pick<HeadParams, EarSideKey>
@@ -191,6 +184,30 @@ export interface FurLayout {
 }
 
 /**
+ * A dart in the foam: a V cut from an edge of a piece (a seam, an opening or the outline) to a tip inside the
+ * piece, glued closed so the flat foam can curve two ways. Control points in (u, v), from the edge to the tip.
+ */
+export interface FoamDart {
+  id: string
+  points: [number, number][]
+  /** Also on the other side of the head (stored for the character's left, u >= 0). */
+  mirror: boolean
+  /** The seam the dart starts on (null: it starts on an opening or the outline, at its first point). */
+  start: SeamEnd | null
+}
+
+/**
+ * How the foam base is divided into pieces, on top of the built-in seams: its own seams, edited apart from the
+ * fur's (the same kinds of edits to the built-in seams and drawn seams), and darts. Foam has no colour, so no
+ * fills. A design without one has the built-in foam seams: exactly the foam pieces from before the foam layout.
+ */
+export interface FoamLayout {
+  edits: Record<string, SeamEdit>
+  seams: FurSeam[]
+  darts: FoamDart[]
+}
+
+/**
  * How the fur neck is cut. 'tiered': the usual fursuit neck, an upper neck
  * band sewn to the head and a flared lower neck below it, both split at the
  * centre front, the centre back and the sides (four pieces, each cut twice,
@@ -240,18 +257,26 @@ export interface Design {
   presetId?: string
   /** Which set of base models the preset came from (toony or realistic). */
   baseStyle?: 'toony' | 'realistic'
+  /** Which head base builds the head (see `model/bases.ts`); missing means `classic`. */
+  base?: BaseId
   params: HeadParams
   colors: DesignColors
   features: DesignFeatures
   fur: DesignFur
   markings: Marking[]
   furLayout: FurLayout
+  /** The foam base's own seams and darts; missing = the built-in foam seams (never edited, or reset). */
+  foamLayout?: FoamLayout
   skirt: NeckSkirt
   earFur: EarFur
   /** The right ear's own shape and angles; null = the mirror image of the left ear (the head's params). */
   earRight: EarSideShape | null
   /** A hair puff sewn on top of the head. */
   hair: Hair
+  /** Long-fur patches sewn over the cheeks. */
+  cheekFluff: CheekFluff
+  /** A long-fur tuft in each inner ear. */
+  earFluff: EarFluff
 }
 
 export const MARKING_INFO: Record<
@@ -353,12 +378,31 @@ export function isSymmetric(design: Design): boolean {
     design.markings.every((m) => !m.enabled || m.side === 'both') &&
     design.furLayout.seams.every((s) => s.mirror) &&
     design.furLayout.fills.every((f) => f.mirror) &&
+    (design.foamLayout?.seams ?? []).every((s) => s.mirror) &&
+    (design.foamLayout?.darts ?? []).every((d) => d.mirror) &&
     !earsDiffer(design)
   )
 }
 
 export function defaultFurLayout(): FurLayout {
   return { edits: {}, seams: [], fills: [] }
+}
+
+export function defaultFoamLayout(): FoamLayout {
+  return { edits: {}, seams: [], darts: [] }
+}
+
+/** True when the foam seams differ from the built-in ones (a missing layout is the built-in one). */
+export function foamLayoutEdited(layout: FoamLayout | undefined): layout is FoamLayout {
+  return !!layout && (Object.keys(layout.edits).length > 0 || layout.seams.length > 0 || layout.darts.length > 0)
+}
+
+/**
+ * The foam layout to store: undefined when it is the built-in one, so a design whose foam seams were reset (or
+ * never edited) saves and builds exactly as one from before the foam layout.
+ */
+export function storedFoamLayout(layout: FoamLayout | undefined): FoamLayout | undefined {
+  return foamLayoutEdited(layout) ? layout : undefined
 }
 
 export function emptySeamEdit(): SeamEdit {
@@ -388,6 +432,8 @@ export function defaultDesign(): Design {
     earFur: defaultEarFur(),
     earRight: null,
     hair: defaultHair(),
+    cheekFluff: defaultCheekFluff(),
+    earFluff: defaultEarFluff(),
   }
 }
 
@@ -399,11 +445,20 @@ const HEX = /^#[0-9a-fA-F]{6}$/
  */
 const V1_PARAMS: Partial<HeadParams> = { lowerTaper: 0, cheekDefinition: 0 }
 
+/**
+ * Parameters added in version 3, with the value that keeps the older ears: designs saved before
+ * then have no wrap band (the inner ear covers the whole front of each ear).
+ */
+const V2_PARAMS: Partial<HeadParams> = { earWrap: 0, earWrapTip: 0 }
+
 function sanitizeDesignParams(src: Record<string, unknown>): HeadParams {
   const raw = src.params && typeof src.params === 'object' ? (src.params as Record<string, unknown>) : undefined
   const params = sanitizeParams(raw)
   if (src.version === 1 && raw) {
     for (const [k, v] of Object.entries(V1_PARAMS) as [keyof HeadParams, number][]) if (!(k in raw)) params[k] = v
+  }
+  if (src.version === 1 || src.version === 2) {
+    for (const [k, v] of Object.entries(V2_PARAMS) as [keyof HeadParams, number][]) if (!raw || !(k in raw)) params[k] = v
   }
   return params
 }
@@ -413,6 +468,15 @@ function color(value: unknown, fallback: string): string {
 }
 
 const MARKING_TYPES = Object.keys(MARKING_INFO) as MarkingType[]
+
+/**
+ * The head base a design is built on: its own `base` if that names a known base, else classic.
+ * Never taken from the default design (designs saved before bases existed have no `base` and must
+ * stay classic). Classic is stored as no `base` key at all, so classic designs save as before.
+ */
+export function designBase(src: { base?: unknown }): BaseId {
+  return isBaseId(src.base) ? src.base : 'classic'
+}
 
 /** Accepts arbitrary JSON (presets, saved designs, imports) and returns a valid design. */
 export function sanitizeDesign(input: unknown): Design {
@@ -473,22 +537,31 @@ export function sanitizeDesign(input: unknown): Design {
           }
         })
     : base.markings
-  const params = sanitizeDesignParams(src)
+  const headBase = designBase(src)
+  const params =
+    headBase === 'classic'
+      ? sanitizeDesignParams(src)
+      : sanitizeBaseParams(headBase, src.params && typeof src.params === 'object' ? (src.params as Record<string, unknown>) : undefined)
+  const foamLayout = sanitizeFoamLayout(src.foamLayout)
   return {
     version: DESIGN_VERSION,
     name: typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 80) : base.name,
     presetId: typeof src.presetId === 'string' ? src.presetId : undefined,
     baseStyle: src.baseStyle === 'toony' || src.baseStyle === 'realistic' ? src.baseStyle : undefined,
+    ...(headBase !== 'classic' ? { base: headBase } : {}),
     params,
     colors,
     features,
     fur,
     markings,
     furLayout: sanitizeFurLayout(src.furLayout),
+    ...(foamLayout ? { foamLayout } : {}),
     skirt: sanitizeSkirt(src.skirt),
     earFur: sanitizeEarFur(src.earFur),
     earRight: sanitizeEarRight(src.earRight, params),
     hair: sanitizeHair(src.hair),
+    cheekFluff: sanitizeCheekFluff(src.cheekFluff),
+    earFluff: sanitizeEarFluff(src.earFluff),
   }
 }
 
@@ -591,6 +664,32 @@ export function sanitizeFurLayout(input: unknown): FurLayout {
     }
   }
   return out
+}
+
+/** The foam layout of a saved design, or undefined when it has none or only the built-in seams. */
+export function sanitizeFoamLayout(input: unknown): FoamLayout | undefined {
+  if (!input || typeof input !== 'object') return undefined
+  const src = input as Record<string, unknown>
+  // The edits and seams take the same shape as the fur's (a foam layout has no fills).
+  const { edits, seams } = sanitizeFurLayout({ edits: src.edits, seams: src.seams })
+  const darts: FoamDart[] = []
+  if (Array.isArray(src.darts)) {
+    for (const raw of src.darts.slice(0, 100)) {
+      if (!raw || typeof raw !== 'object') continue
+      const d = raw as Record<string, unknown>
+      const points = Array.isArray(d.points) ? d.points.slice(0, 50).map(pt).filter((p): p is [number, number] => !!p) : []
+      if (points.length < 2) continue
+      // a repeated id gets a new one, so deleting or changing one dart never acts on another
+      const id = typeof d.id === 'string' && d.id ? d.id.slice(0, 40) : ''
+      darts.push({
+        id: id && !darts.some((t) => t.id === id) ? id : newSeamId('d'),
+        points,
+        mirror: d.mirror !== false,
+        start: seamEnd(d.start),
+      })
+    }
+  }
+  return storedFoamLayout({ edits, seams, darts })
 }
 
 export function sanitizeEarFur(input: unknown): EarFur {

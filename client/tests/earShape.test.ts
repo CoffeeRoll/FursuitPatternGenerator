@@ -136,12 +136,13 @@ describe('left and right ears', () => {
   it('give left and right pattern pieces, ear inserts and guide text', () => {
     const same = buildPattern(defaultDesign(), draft)
     const earsOf = (r: typeof same) => r.pieces.filter((p) => /^(Ear|Inner ear)/.test(p.name))
-    expect(earsOf(same).map((p) => p.quantity)).toEqual([2, 2, 2])
+    // A new design's ears have the wrap band: Ear back, Ear front, Inner ear and Ear insert, a pair of each.
+    expect(earsOf(same).map((p) => p.quantity)).toEqual([2, 2, 2, 2])
 
     const a = asymmetric()
     const r = buildPattern(a, draft)
     const named = (n: string) => r.pieces.find((p) => p.name === n)!
-    for (const n of ['Ear back', 'Inner ear', 'Ear insert'])
+    for (const n of ['Ear back', 'Ear front', 'Inner ear', 'Ear insert'])
       for (const side of ['left', 'right']) {
         const p = named(`${n} (${side})`)
         expect(p, `${n} (${side})`).toBeTruthy()

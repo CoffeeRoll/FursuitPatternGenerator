@@ -1,8 +1,13 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { memo, useMemo, useState, type ReactNode } from 'react'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
-import { PARAM_DEFS, PARAM_DEF_MAP, type ParamGroup, type ParamKey } from '../model/params'
+import { PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
+import { TOONY_HEAD_SHAPES, baseDef, isBaseId, presetBase, toonyBase, toonyBaseOverride, toonyHeadShape } from '../model/bases'
+import { chooseHeadShape } from '../model/headShapeChoice'
+import type { BaseId } from '../model/headBase'
+import { lipSliderKeys } from '../model/baseDef'
+import { useBaseDef } from '../hooks/useBaseDef'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
 import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
@@ -10,18 +15,32 @@ import { scaleSizes } from '../model/scaleToFit'
 import { wearerOffsetForEyes, type AlignMode, type VisionMap, type VisionReport } from '../model/vision'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
-import { EAR_STYLES, activeEarStyle, applyEarStyle, earOutline, type EarStyle } from '../model/earStyles'
+import { EAR_STYLES, activeEarStyle, applyEarStyle, type EarStyle } from '../model/earStyles'
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Group, More, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
 import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
-import { EAR_HANDLE_KEYS } from '../model/earModel'
+import { EAR_HANDLE_KEYS, EarModel } from '../model/earModel'
+import { EAR_FLUFF_LIMITS, defaultEarFluff, earWrap, flatFrontLayers, flatPoint, fluffSpan, fluffTop, type EarFluff, type FrontLook } from '../model/earWrap'
+import { earTipLook } from '../render/featureGeometry'
+import { earFluffNote, earWrapNote } from '../model/earWrapNote'
+import { tint } from '../printout/colors'
 import { PieceColors } from './PieceColors'
 import type { HeadRegions } from '../model/regions'
 import { HAIR_LIMITS, HAIR_STYLES, hairComb, hairOutline, hairStyleSettings, type Hair, type HairStyleDef } from '../model/hair'
+import {
+  CHEEK_FLUFF_LIMITS,
+  CHEEK_FLUFF_STYLES,
+  cheekFluffComb,
+  cheekFluffOutline,
+  cheekFluffStyleSettings,
+  type CheekFluff,
+  type CheekFluffStyleDef,
+} from '../model/cheekFluff'
 
+/** One slider; nothing when the design's base has no such slider. */
 export function ParamSlider({ k }: { k: ParamKey }) {
-  const def = PARAM_DEF_MAP[k]
+  const def = useBaseDef().paramDefMap[k]
   // An ear's shape and angles edit the ear chosen in the ear controls while the ears differ.
   const ear = isEarSideKey(k)
   const side = useStore((s) => (ear && s.design.earRight ? s.earEdit : 'left'))
@@ -30,6 +49,7 @@ export function ParamSlider({ k }: { k: ParamKey }) {
   const setEarParams = useStore((s) => s.setEarParams)
   const setParam = (key: ParamKey, v: number) => (ear ? setEarParams(side, { [key]: v }) : setParamRaw(key, v))
   const checkpoint = useStore((s) => s.checkpoint)
+  if (!def) return null
   return (
     <Slider
       label={def.label}
@@ -56,9 +76,10 @@ const HANDLE_KEYS: ParamKey[] = [...EYE_HANDLE_KEYS, ...EAR_HANDLE_KEYS]
 
 /** A group's sliders (handle values and `skip` left out; `only` lists the ones to show). */
 export function GroupSliders({ group, only, skip = [] }: { group: ParamGroup; only?: ParamKey[]; skip?: ParamKey[] }) {
+  const defs = useBaseDef().paramDefs
   return (
     <>
-      {PARAM_DEFS.filter(
+      {defs.filter(
         (d) => d.group === group && d.key !== 'followMeDepth' && !HANDLE_KEYS.includes(d.key) && !skip.includes(d.key) && (!only || only.includes(d.key)),
       ).map((d) => (
         <ParamSlider key={d.key} k={d.key} />
@@ -86,6 +107,8 @@ export function EyeShapeTab() {
 }
 
 const EAR_SIZE_KEYS: ParamKey[] = ['earHeight', 'earWidth', 'earPointiness', 'earCup']
+/** The back fur's wrap onto the front of the ears (Ears › Colour & fur). */
+const EAR_WRAP_KEYS: ParamKey[] = ['earWrap', 'earWrapTip']
 
 /** Ears › Shape: matching or different ears, styles, the shape editor and the size sliders. */
 export function EarShapeTab() {
@@ -112,10 +135,18 @@ export function EarPlacementTab() {
     <>
       <EarSidePicker />
       <Group>
-        <GroupSliders group="ears" skip={EAR_SIZE_KEYS} />
+        <GroupSliders group="ears" skip={[...EAR_SIZE_KEYS, ...EAR_WRAP_KEYS]} />
       </Group>
     </>
   )
+}
+
+/** Says when the wrap band is narrower than asked on an ear (so it keeps an inner ear). */
+function EarWrapNote() {
+  const params = useStore((s) => s.design.params)
+  const earRight = useStore((s) => s.design.earRight)
+  const note = useMemo(() => earWrapNote({ params, earRight }), [params, earRight])
+  return note ? <p className="muted small">{note}</p> : null
 }
 
 /** Ears › Colour & fur. */
@@ -125,11 +156,62 @@ export function EarColourTab() {
       <Group title="Colours">
         <ColorFields keys={['earOuter', 'innerEar']} />
       </Group>
+      <Group title="Back fur on the front">
+        {EAR_WRAP_KEYS.map((k) => (
+          <ParamSlider key={k} k={k} />
+        ))}
+        <EarWrapNote />
+      </Group>
       <Group title="Fur">
         <EarFurSliders />
       </Group>
+      <EarFluffGroup />
       <ClickTip>Click an ear in the 3D view to change its colour and pile there, or paint it with the Paint tool.</ClickTip>
     </>
+  )
+}
+
+/** Ears › Colour & fur › Ear fluff: an optional tuft of long fur in each ear. */
+function EarFluffGroup() {
+  const fluff = useStore((s) => s.design.earFluff)
+  const innerEar = useStore((s) => s.design.colors.innerEar)
+  const setEarFluff = useStore((s) => s.setEarFluff)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const def = defaultEarFluff()
+  const change = (k: Partial<EarFluff>) => {
+    checkpoint()
+    setEarFluff(k)
+  }
+  const slider = (key: 'pile' | 'size', label: string, display: string, hint: string) => (
+    <Slider
+      label={label}
+      value={fluff[key]}
+      min={EAR_FLUFF_LIMITS[key].min}
+      max={EAR_FLUFF_LIMITS[key].max}
+      step={EAR_FLUFF_LIMITS[key].step}
+      display={display}
+      hint={hint}
+      onStart={checkpoint}
+      onChange={(v) => setEarFluff({ [key]: v })}
+      onReset={() => change({ [key]: def[key] })}
+    />
+  )
+  return (
+    <Group title="Ear fluff">
+      <Toggle label="Ear fluff" checked={fluff.enabled} onChange={(v) => change({ enabled: v })} />
+      <p className="muted small">
+        A tuft of long fur in each ear, in its own colour, growing from the base of the inner ear and spilling forward over it. It
+        gets its own pattern pieces, and its line is marked on the inner ear.
+      </p>
+      {fluff.enabled && (
+        <>
+          <ColorField label="Fluff colour" value={fluff.color} onStart={checkpoint} onChange={(v) => setEarFluff({ color: v })} />
+          {earFluffNote(fluff, innerEar) && <p className="muted small">{earFluffNote(fluff, innerEar)}</p>}
+          {slider('pile', 'Pile', pileText(fluff.pile), 'Length of the fluff; it can be longer than the ear fur')}
+          {slider('size', 'Size', `${Math.round(fluff.size * 100)}%`, 'How far up the inner ear the tuft reaches')}
+        </>
+      )}
+    </Group>
   )
 }
 
@@ -155,27 +237,84 @@ export function ClickTip({ children }: { children: ReactNode }) {
 
 /**
  * Ear previews: bigger ears draw bigger, on a softened scale (so nubs are still
- * readable next to rabbit ears). Long fur draws as a fringe of hairs around the
- * edge, inner fluff as a tuft of pale hairs.
+ * readable next to rabbit ears). The front is drawn as the 3D ear shows it: the
+ * border of back fur round the inner ear, the tip marking and the ear fluff tuft.
+ * Long fur draws as a fringe of hairs around the edge, a long inner ear pile as
+ * hairs rising out of the inner ear, and the tuft's long fur as hairs spilling up.
  */
-function EarPreview({ style, back, inner }: { style: EarStyle; back: string; inner: string }) {
-  const outline = earOutline(style.shape)
+function EarPreviewDrawing({ style, look, wrap }: EarPreviewProps) {
+  const params = { ...defaultParams(), ...style.shape, ...wrap }
+  const ear = new EarModel(params)
+  const zones = earWrap(params)
+  const outline = ear.outline(32)
   const H = style.shape.earHeight
   const size = 50 * Math.pow(H / 240, 0.6)
   const k = size / H
-  const X = (x: number, scale = 1) => 40 + x * k * scale
-  const Y = (y: number, scale = 1, lift = 0) => 62 - lift - y * k * scale
-  const pts = (scale: number, lift = 0) => outline.map(([x, y]) => `${X(x, scale).toFixed(1)},${Y(y, scale, lift).toFixed(1)}`).join(' ')
+  const X = (x: number) => 40 + x * k
+  const Y = (y: number) => 62 - y * k
+  const pts = (ring: [number, number][]) => ring.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')
+  const screen = (w: number, s: number): [number, number] => {
+    const [x, y] = flatPoint(ear, w, s)
+    return [X(x), Y(y)]
+  }
+  const back = look.back
   const fluff = (style.fur.back ?? 0) * k
   const floof = (style.fur.inner ?? 0) * k
+  const tuft = look.fluff?.enabled ? look.fluff : null
+  // Roots spread over the lower inner ear (or the tuft), between `from` and `to` of its height.
+  const roots = (span: (s: number) => [number, number], from: number, to: number, n: number) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const s = from + (to - from) * ((i * 0.618) % 1)
+      const [l, r] = span(s)
+      return screen(l + (r - l) * (0.12 + (0.76 * i) / n), s)
+    })
+  const tuftTop = tuft ? fluffTop(zones, tuft) : 0
   return (
     <svg viewBox="0 0 80 66" className="ear-preview" aria-hidden="true">
       {fluff > 0 && <path d={fringe(outline, X, Y, fluff)} stroke={back} strokeWidth="1.1" strokeLinecap="round" />}
-      <polygon points={pts(1)} fill={back} stroke={fluff > 0 ? back : 'rgba(0,0,0,0.25)'} strokeWidth="0.8" strokeLinejoin="round" />
-      <polygon points={pts(0.68, 2)} fill={inner} />
-      {floof > 0 && <path d={tuft(outline, X, Y, floof)} stroke="#fbf8f2" strokeWidth="1" strokeLinecap="round" opacity="0.95" />}
+      <polygon points={pts(outline)} fill={back} stroke={fluff > 0 ? back : 'rgba(0,0,0,0.25)'} strokeWidth="0.8" strokeLinejoin="round" />
+      {flatFrontLayers(ear, zones, look)
+        .filter((l) => l.zone !== 'back')
+        .map((l, i) => (
+          <polygon key={i} points={pts(l.ring)} fill={l.color} stroke={l.zone === 'fluff' ? 'rgba(0,0,0,0.2)' : 'none'} strokeWidth="0.5" />
+        ))}
+      {floof > 0 && (
+        <path d={rising(roots((s) => zones.span(s), 0.05, 0.35 * zones.top, 10), floof)} stroke={lighter(look.inner, 0.35)} strokeWidth="1" strokeLinecap="round" opacity="0.95" />
+      )}
+      {tuft && tuftTop > 0.02 && (
+        <path d={rising(roots((s) => fluffSpan(zones, tuft, s), 0.1 * tuftTop, 0.7 * tuftTop, 12), tuft.pile * k * 0.6)} stroke={tuft.color} strokeWidth="1.1" strokeLinecap="round" />
+      )}
     </svg>
   )
+}
+
+type EarPreviewProps = { style: EarStyle; look: FrontLook; wrap: Pick<HeadParams, 'earWrap' | 'earWrapTip'> }
+
+/** The picture only changes with the style, the band widths and the colours, not while other sliders move. */
+const EarPreview = memo(
+  EarPreviewDrawing,
+  (a: EarPreviewProps, b: EarPreviewProps) =>
+    a.style === b.style &&
+    a.wrap.earWrap === b.wrap.earWrap &&
+    a.wrap.earWrapTip === b.wrap.earWrapTip &&
+    JSON.stringify(a.look) === JSON.stringify(b.look),
+)
+
+/** A hex colour blended toward white, as a CSS colour. */
+function lighter(hex: string, amount: number): string {
+  const [r, g, b] = tint(hex, amount)
+  return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`
+}
+
+/** Hairs rising from their roots (screen points), fanning out from the ear's middle. */
+function rising(roots: [number, number][], len: number): string {
+  return roots
+    .map(([x, y], i) => {
+      const L = len * (0.7 + 0.3 * Math.abs(Math.cos(i * 1.7)))
+      const lean = Math.max(-0.45, Math.min(0.45, (x - 40) / 12))
+      return `M${x.toFixed(1)},${y.toFixed(1)}l${(lean * L).toFixed(1)},${(-L).toFixed(1)}`
+    })
+    .join('')
 }
 
 /** Hairs standing out from the ear's edge (not along its base), as one path. */
@@ -205,23 +344,6 @@ function fringe(outline: [number, number][], X: (x: number) => number, Y: (y: nu
   return d
 }
 
-/** Pale hairs rising out of the inner ear. */
-function tuft(outline: [number, number][], X: (x: number, s?: number) => number, Y: (y: number, s?: number, l?: number) => number, len: number): string {
-  let d = ''
-  const half = Math.floor(outline.length / 2)
-  for (let i = 0; i <= 10; i++) {
-    const t = i / 10
-    // roots across the lower inner ear, fanning out and up
-    const [ox, oy] = outline[Math.round(t * half * 0.35)]
-    const side = i % 2 ? 1 : -1
-    const rx = X(side * ox * 0.45, 0.68)
-    const ry = Y(oy + 0.15 * (1 - t) * 40, 0.68, 2)
-    const L = len * (0.7 + 0.3 * Math.abs(Math.cos(i * 1.7)))
-    d += `M${rx.toFixed(1)},${ry.toFixed(1)}l${(side * 0.35 * L).toFixed(1)},${(-L).toFixed(1)}`
-  }
-  return d
-}
-
 function EarStylePicker() {
   const design = useStore((s) => s.design)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -229,6 +351,8 @@ function EarStylePicker() {
   const earEdit = useStore((s) => s.earEdit)
   const side = design.earRight ? earEdit : 'left'
   const active = activeEarStyle(design, side)
+  const look: FrontLook = { back: design.colors.earOuter, inner: design.colors.innerEar, tip: earTipLook(design, side), fluff: design.earFluff }
+  const wrap = { earWrap: design.params.earWrap, earWrapTip: design.params.earWrapTip }
   return (
     <div className="ear-styles">
       <span className="choice-label">Ear style</span>
@@ -244,7 +368,7 @@ function EarStylePicker() {
               editDesign((d) => applyEarStyle(d, st, side))
             }}
           >
-            <EarPreview style={st} back={design.colors.earOuter} inner={design.colors.innerEar} />
+            <EarPreview style={st} look={look} wrap={wrap} />
             <span>{st.name}</span>
           </button>
         ))}
@@ -284,8 +408,8 @@ function EarFurSliders() {
   }
   return (
     <>
-      {slider('back', 'Ear fur', 'Pile on the back of the ears (reset: same as the head)')}
-      {slider('inner', 'Inner ear fluff', 'Pile inside the ears (reset: same as the head)')}
+      {slider('back', 'Ear fur', 'Pile on the back of the ears and the border of back fur on the front (reset: same as the head)')}
+      {slider('inner', 'Inner ear pile', 'Pile of the inner ear (reset: same as the head)')}
     </>
   )
 }
@@ -305,10 +429,30 @@ export function PresetsTab() {
   const currentStyle = useStore((s) => s.design.baseStyle)
   const showToast = useStore((s) => s.showToast)
   const randomize = useStore((s) => s.randomize)
+  const currentBase = useStore((s) => s.design.base ?? 'classic')
   const [style, setStyleState] = useState<BaseStyle>(loadBaseStyle)
   const setStyle = (s: BaseStyle) => {
     setStyleState(s)
     saveBaseStyle(s)
+  }
+  // The head shape the Toony presets load on: the stored choice, or ?toonyBase=<id> while it is in the address.
+  const [shape, setShapeState] = useState(toonyBase)
+  const [override, setOverride] = useState(toonyBaseOverride)
+  const setShape = (id: BaseId) => {
+    const { design, savedId } = useStore.getState()
+    // Work out the switch even when the shape is already picked: after Undo the design can be on another shape.
+    const pick = chooseHeadShape(id, design, savedId)
+    if (!pick) return
+    if (override) {
+      // The pick replaced the address override: take it out of the address so the picker and the presets agree.
+      const url = new URL(window.location.href)
+      url.searchParams.delete('toonyBase')
+      window.history.replaceState(window.history.state, '', url)
+      setOverride(null)
+    }
+    setShapeState(toonyBase())
+    if (pick.load) loadDesign(pick.load)
+    showToast(pick.toast)
   }
 
   return (
@@ -325,15 +469,42 @@ export function PresetsTab() {
           </div>
         </div>
         <p className="muted small">{BASE_STYLES.find((b) => b.id === style)?.hint}.</p>
+        {style === 'toony' && (
+          <>
+            <div className="base-style stacked">
+              <span className="choice-label">Head shape</span>
+              <div className="seg">
+                {TOONY_HEAD_SHAPES.map((h) => (
+                  <button key={h.id} type="button" className={shape === h.id ? 'active' : ''} title={h.hint} onClick={() => setShape(h.id)}>
+                    {h.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="muted small">
+              {override
+                ? `Set by the address (?toonyBase=${override}): ${baseDef(override).label}. Pick a shape to use one of these instead.`
+                : toonyHeadShape(shape).hint}{' '}
+              Experimental: B and C may still change, and designs saved on them may look different later.
+            </p>
+            {currentBase !== shape && (
+              <p className="muted small">
+                The open design is on <span className="nowrap">{baseDef(currentBase).label}</span>; presets load on{' '}
+                <span className="nowrap">{baseDef(shape).label}</span>.
+              </p>
+            )}
+          </>
+        )}
         <div className="preset-grid">
           {PRESETS.map((p) => (
             <button
               key={p.id}
               type="button"
-              className={`preset-card ${currentPreset === p.id && (currentStyle ?? 'realistic') === style ? 'active' : ''}`}
+              className={`preset-card ${currentPreset === p.id && (currentStyle ?? 'realistic') === style && currentBase === presetBase(p.id, style) ? 'active' : ''}`}
               onClick={() => {
+                const onBase = presetBase(p.id, style)
                 loadDesign(styledPreset(sanitizeDesign(p.design), style, p.variants))
-                showToast(`Loaded preset: ${p.name} (${style})`)
+                showToast(`Loaded preset: ${p.name} (${style}${onBase === 'classic' ? '' : `, ${baseDef(onBase).label}`})`)
               }}
               title={p.description}
             >
@@ -387,6 +558,7 @@ export function SavedTab() {
                 }}
               >
                 {d.name}
+                {isBaseId(d.base) && d.base !== 'classic' ? ` (${baseDef(d.base).label})` : ''}
               </button>
               <span className="muted small">{new Date(d.updatedAt).toLocaleString()}</span>
               <button
@@ -467,7 +639,8 @@ export function MouthTab() {
   const setFeatures = useStore((s) => s.setFeatures)
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
-  const show: ParamKey[] = ['mouthCornerOffset']
+  // The base's own lip sliders (classic: mouth corner, philtrum, lip curve, width, puff), then the mouth interior ones in use.
+  const show = lipSliderKeys(useBaseDef().paramDefs)
   if (f.movingJaw) show.push('mouthDepth', 'jawHingeBack')
   if (f.teeth === 'full') show.push('toothSize')
   if (f.teeth !== 'none') show.push('fangSize')
@@ -716,6 +889,104 @@ export function HairTab() {
   )
 }
 
+/** Side view of the head (face to the left) with a cheek fluff style's outline and comb. */
+function CheekFluffPreview({ style, fluff, head, color }: { style: CheekFluffStyleDef; fluff: CheekFluff; head: string; color: string }) {
+  const f: CheekFluff = { ...fluff, ...cheekFluffStyleSettings(style.id), size: 1, length: 1, height: 0, offset: 0 }
+  const pts = cheekFluffOutline(f)
+  const outline = pts.map(([s, w], i) => `${i ? 'L' : 'M'}${s.toFixed(1)},${w.toFixed(1)}`).join('') + 'Z'
+  let strokes = ''
+  const cs = style.center[0]
+  const cw = style.center[1]
+  for (const k of [0.35, 0.75])
+    for (let i = 0; i < pts.length; i += 10) {
+      const s = cs + (pts[i][0] - cs) * k
+      const w = cw + (pts[i][1] - cw) * k
+      const [ds, dw] = cheekFluffComb(f, s, w)
+      const L = 7 + 14 * (1 - style.lift)
+      strokes += `M${s.toFixed(1)},${w.toFixed(1)}l${(ds * L).toFixed(1)},${(dw * L).toFixed(1)}`
+    }
+  return (
+    <svg className="ear-preview" viewBox="-105 -100 245 190" aria-hidden="true">
+      <ellipse cx="60" cy="-40" rx="150" ry="125" fill={head} stroke="#0003" />
+      <path d="M-86,-30 Q-140,-10 -120,40 L-60,62 Q20,90 60,85 L60,120 L-140,120 L-140,-30 Z" fill="#0000" />
+      <path d="M-86,-40 Q-150,-25 -132,20 Q-110,48 -70,52" fill={head} stroke="#0003" />
+      <circle cx="-45" cy="-58" r="17" fill="#fff" stroke="#0005" strokeWidth={2} />
+      <path d={outline} fill={color} stroke="#0006" strokeWidth={2} />
+      <path d={strokes} stroke="#0008" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+    </svg>
+  )
+}
+
+/** Head › Cheeks: long-fur patches sewn over the cheeks. */
+export function CheekFluffGroup() {
+  const fluff = useStore((s) => s.design.cheekFluff)
+  const base = useStore((s) => s.design.colors.base)
+  const setCheekFluff = useStore((s) => s.setCheekFluff)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const change = (k: Partial<CheekFluff>) => {
+    checkpoint()
+    setCheekFluff(k)
+  }
+  const color = fluff.color ?? base
+  type Key = 'size' | 'length' | 'height' | 'offset' | 'pile' | 'puff' | 'lift'
+  const slider = (key: Key, label: string, display: string, hint: string, reset: number) => (
+    <Slider
+      label={label}
+      value={fluff[key]}
+      min={CHEEK_FLUFF_LIMITS[key].min}
+      max={CHEEK_FLUFF_LIMITS[key].max}
+      step={CHEEK_FLUFF_LIMITS[key].step}
+      display={display}
+      hint={hint}
+      onStart={checkpoint}
+      onChange={(v) => setCheekFluff({ [key]: v })}
+      onReset={() => change({ [key]: reset })}
+    />
+  )
+  const preset = cheekFluffStyleSettings(fluff.style)
+  const mm = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v)} mm`
+  return (
+    <Group title="Cheek fluff">
+      <Toggle label="Cheek fluff" checked={fluff.enabled} onChange={(v) => change({ enabled: v })} />
+      <p className="muted small">
+        Long fur sewn over both cheeks, on top of the head fur. It gets its own pattern pieces (a mirror pair), and the fluff
+        line is marked on the head pieces under it.
+      </p>
+      {fluff.enabled && (
+        <>
+          <span className="choice-label">Style</span>
+          <div className="ear-grid">
+            {CHEEK_FLUFF_STYLES.map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                className={`ear-card ${fluff.style === st.id ? 'active' : ''}`}
+                title={st.description}
+                onClick={() => change(cheekFluffStyleSettings(st.id))}
+              >
+                <CheekFluffPreview style={st} fluff={fluff} head={base} color={color} />
+                <span>{st.name}</span>
+              </button>
+            ))}
+          </div>
+          <p className="muted small">A style also sets the pile, puff and stand-out below.</p>
+          {slider('pile', 'Pile', pileText(fluff.pile), 'Length of the fluff; it can be longer than the head fur', preset.pile)}
+          {slider('size', 'Size', `${Math.round(fluff.size * 100)}%`, 'Scales both patches', 1)}
+          {slider('length', 'Length', `${Math.round(fluff.length * 100)}%`, 'Stretches the patches toward the back of the head', 1)}
+          {slider('lift', 'Stand out', `${Math.round(fluff.lift * 100)}%`, 'How much the fur stands out from the head instead of lying back (brush it out when sewn)', preset.lift)}
+          <More label="More: position, puff">
+            {slider('height', 'Up / down', mm(fluff.height), 'Moves the patches up toward the eyes (+) or down toward the jaw (−)', 0)}
+            {slider('offset', 'Forward / back', mm(fluff.offset), 'Moves the patches toward the muzzle (−) or the ears (+)', 0)}
+            {slider('puff', 'Puff', fluff.puff < 1 ? 'Flat' : `${Math.round(fluff.puff)} mm`, 'Height of the stuffing under the fluff; a puffy patch is cut bigger and may be cut in two', preset.puff)}
+          </More>
+          <Toggle label="Same colour as the head" checked={fluff.color === null} onChange={(v) => change({ color: v ? null : '#f4efe6' })} />
+          {fluff.color !== null && <ColorField label="Fluff colour" value={fluff.color} onStart={checkpoint} onChange={(v) => setCheekFluff({ color: v })} />}
+        </>
+      )}
+    </Group>
+  )
+}
+
 /** Colour & fur › Base fur: the head's main colour, pile and trim. */
 export function BaseFurTab() {
   const checkpoint = useStore((s) => s.checkpoint)
@@ -781,7 +1052,7 @@ export function MarkingsTab() {
         {markings.map((m, i) => {
           const info = MARKING_INFO[m.type]
           return (
-            <div key={m.id} className={`marking ${m.enabled ? '' : 'disabled'}`}>
+            <div key={m.id} data-marking={m.id} className={`marking ${m.enabled ? '' : 'disabled'}`}>
               <div className="marking-head">
                 <Toggle
                   label=""
@@ -927,10 +1198,10 @@ export function ScaleTab({ fit }: { fit: FitReport | null }) {
       }
       checkpoint()
       // The right ear's own sizes (when it has them) scale with the head.
-      editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale) }))
+      editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale, d.base) }))
       const parts = [`${pct > 0 ? 'Enlarged' : 'Shrunk'} the head by ${Math.abs(pct)}%: ${mmText(r.clearance)} of room now.`]
       if (!r.reached) parts.push(`${mmText(target)} is not reachable by scaling.`)
-      if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => PARAM_DEF_MAP[k].label.toLowerCase()).join(', ')}.`)
+      if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => (baseDef(useStore.getState().design.base).paramDefMap[k] ?? PARAM_DEF_MAP[k]).label.toLowerCase()).join(', ')}.`)
       showToast(parts.join(' '))
     } catch (e) {
       showToast(`Could not size the head: ${(e as Error).message}`)

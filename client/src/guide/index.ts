@@ -15,7 +15,7 @@ export { buildGuidePdf, guidePaper } from './guidePdf'
 /** Builds the assembly guide for a design and its pattern, draws its pictures and downloads the PDF. */
 export async function downloadGuide(
   design: Design,
-  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes'>,
+  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes' | 'jawFoam' | 'darts'>,
   opts: {
     title: string
     units: 'mm' | 'in'

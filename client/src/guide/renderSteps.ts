@@ -25,7 +25,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Design } from '../model/design'
 import { designHead } from '../model/designHead'
 import { buildRegions, pointInPoly } from '../model/regions'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import type { PatternPiece, PatternResult } from '../pattern/buildPattern'
 import { meshPolygon } from '../pattern/meshPiece'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
@@ -131,7 +131,7 @@ class GuideWorld {
   private scene = new Scene()
   private camera = new PerspectiveCamera(28, 4 / 3, 5, 8000)
   private parts = new Map<string, Part>()
-  private model: HeadModel
+  private model: HeadBase
   private center: Vector3
   private shell: Part | null = null
   private jaw: Part | null = null
@@ -203,7 +203,11 @@ class GuideWorld {
     const piece = this.pieces.get(id)
     if (!shape || !piece) return null
     const kind = pieceKind(piece)
-    const lift = kind === 'coat' || kind === 'hair' ? FUR_LIFT : 0
+    const lift = kind === 'coat' || kind === 'hair' || kind === 'cheek' ? FUR_LIFT : 0
+    // Patches lie on another piece's surface (the Inner ear on the Ear front, the Ear fluff on the Inner ear),
+    // cut from it along other lines: drawn a little in front of it (in depth, whichever way the ear faces) so
+    // the two do not z-fight.
+    const layer = /^fur:earFluff/.test(id) ? 2 : /^fur:earInner/.test(id) && [...this.pieces.keys()].some((k) => k.startsWith('fur:earFront')) ? 1 : 0
     const color = piece.group === 'foam' ? FOAM : piece.color
     const copies = shape.mirror ? [shape.positions, mirrorPositions(shape.positions)] : [shape.positions]
     const group = new Group()
@@ -213,7 +217,9 @@ class GuideWorld {
       const idx = k === 1 ? flipWinding(shape.indices) : shape.indices
       const n = outwardNormals(src, idx, this.center)
       const pos = lift ? offset(src, n, lift) : src
-      group.add(this.mesh(pos, idx, this.material(color)))
+      const mat = this.material(color)
+      if (layer) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: -2 * layer, polygonOffsetUnits: -8 * layer })
+      group.add(this.mesh(pos, idx, mat))
       boundaryEdges(pos, n, idx, 0.6, edges)
       for (let i = 0; i < pos.length; i += 3) box.expandByPoint(new Vector3(pos[i], pos[i + 1], pos[i + 2]))
     })
@@ -367,12 +373,12 @@ class GuideWorld {
     this.freshMat.resolution.set(W, H)
     this.edgeMat.resolution.set(W, H)
 
-    this.frame(shown, fresh, W / H, hero, !!s.freshJaw)
+    this.frame(shown, fresh, W / H, hero || !!s.frontView, !!s.freshJaw)
     renderer.render(this.scene, this.camera)
     return jpeg(renderer.domElement)
   }
 
-  /** Aim the camera: a three-quarter view, turned toward what this step adds. */
+  /** Aim the camera: a three-quarter view, turned toward what this step adds (not for the cover or a step seen from the front). */
   private frame(shown: Part[], fresh: Part[], aspect: number, hero: boolean, sideOn = false) {
     const box = new Box3()
     for (const p of shown) box.union(posedBox(p))

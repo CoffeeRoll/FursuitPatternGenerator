@@ -9,7 +9,7 @@ import { foamThicknessText } from '../pattern/buildPattern'
  *
  * The order is how fursuit heads are usually built. The base comes first (foam panels glued up
  * from the top of the head outward, or the printed parts joined), then the eyes go in. The fur
- * is sewn into one base coat, starting at the muzzle; extras like the hair go onto the coat, and
+ * is sewn into one base coat, starting at the muzzle; extras like the hair and cheek fluff go onto the coat, and
  * the finished coat is glued down onto the base like a mask. Ears, neck and mouth follow, and
  * the nose and trimming finish it.
  */
@@ -29,6 +29,8 @@ export interface StepScene {
   eyes: boolean
   freshEyes?: boolean
   nose: boolean
+  /** Seen from the front three-quarter, not turned toward what the step adds (to show the ears' fronts). */
+  frontView?: boolean
 }
 
 export type GuideStage = 'base' | 'coat' | 'finish'
@@ -75,7 +77,7 @@ export const stageTitle = (s: GuideStage) => STAGE_TITLE[s]
 
 // ------------------------------------------------------------------ pieces by kind
 
-export type PieceKind = 'foam' | 'coat' | 'hair' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
+export type PieceKind = 'foam' | 'coat' | 'hair' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
 
 export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   const id = p.id
@@ -87,12 +89,11 @@ export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   if (id.startsWith('fur:ear')) return 'ear'
   if (id.startsWith('fur:skirt-')) return 'neck'
   if (id.startsWith('fur:hair-')) return 'hair'
+  if (id.startsWith('fur:cheekfluff-')) return 'cheek'
   if (p.group === 'fur') return 'coat'
   return 'other'
 }
 
-/** Foam pieces of a moving jaw, built as their own part. */
-const isJawFoam = (p: PatternPiece) => p.group === 'foam' && /^foam:jaw-/.test(p.id)
 
 // ------------------------------------------------------------------ build order
 
@@ -254,7 +255,7 @@ export interface GuideOptions {
 
 export function buildGuide(
   design: Design,
-  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes'>,
+  pattern: Pick<PatternResult, 'pieces' | 'seams' | 'shapes' | 'jawFoam' | 'darts'>,
   title: string,
   units: Units = 'mm',
   opts: GuideOptions = {},
@@ -272,6 +273,7 @@ export function buildGuide(
   const foam = kind('foam')
   const coat = kind('coat')
   const hair = kind('hair')
+  const cheek = kind('cheek')
   const ears = kind('ear')
   const neck = kind('neck')
   const mouth = kind('mouth')
@@ -311,12 +313,29 @@ export function buildGuide(
       })
     }
   } else if (foam.length) {
-    const head = foam.filter((p) => !(f.movingJaw && isJawFoam(p)))
-    const jaw = foam.filter((p) => f.movingJaw && isJawFoam(p))
+    // The foam pieces of a moving jaw (by area, whatever the foam seams on it), built as their own part.
+    const onJaw = new Set(f.movingJaw ? (pattern.jawFoam ?? []) : [])
+    const head = foam.filter((p) => !onJaw.has(p.id))
+    const jaw = foam.filter((p) => onJaw.has(p.id))
     // Start at the top of the head: the biggest piece on the centre line.
     const centre = head.filter((p) => !p.mirrored).sort((a, b) => b.stats.area - a.stats.area)
     const start = (centre.find((p) => /topStrip/.test(p.id)) ?? centre[0] ?? head[0])?.id
     const groups = start ? joinOrder(head.map(unit), seams, start, 6) : []
+    // Darts close before any piece is joined: a piece takes its curve from them.
+    const darted = (pattern.darts ?? []).filter((d) => byId.has(d.pieceId))
+    if (darted.length) {
+      const each = darted.map((d) => `${listNames(d.darts.map((x) => x.name))} of the ${d.piece}${d.quantity > 1 ? ' (both pieces)' : ''}`)
+      steps.push({
+        stage: 'base',
+        title: 'Close the darts',
+        text: [
+          `Before joining any pieces, glue the darts closed: ${listNames(each)}. A dart is the V cut into the edge of a piece, labelled "glue closed" on both sides.`,
+          'Brush contact cement thinly on both sides of the V, let it go tacky, then press them together from the edge to the tip, matching the marks. The piece curves as the dart closes.',
+        ],
+        parts: darted.map((d) => d.pieceId),
+        scene: { done: [], fresh: darted.map((d) => d.pieceId), base: false, eyes: false, nose: false },
+      })
+    }
     groups.forEach((g, i) => {
       const fresh = g
       const ss = seamsBetween(seams, fresh, foamDone, 'foam')
@@ -428,6 +447,19 @@ export function buildGuide(
     })
     coatDone.push(...ids(hair))
   }
+  if (cheek.length) {
+    const ss = seamsBetween(seams, ids(cheek), [], 'fur')
+    steps.push({
+      stage: 'coat',
+      title: 'Add the cheek fluff',
+      text: [
+        `${ss.length ? `Sew the pieces of each cheek patch together along ${letters(ss)}. ` : ''}Pin a patch to each cheek of the coat along the cheek fluff line marked on the cheek pieces (the mirrored piece goes on the right cheek) and sew it on by hand, fur sides together, so the fluff can be brushed out over the seam.`,
+      ],
+      parts: ids(cheek),
+      scene: { done: [...coatDone], fresh: ids(cheek), base: false, eyes: false, nose: false },
+    })
+    coatDone.push(...ids(cheek))
+  }
 
   // ---------------- putting it together
   if (coatDone.length) {
@@ -451,11 +483,39 @@ export function buildGuide(
   const shown = [...baseScene.done, ...coatDone]
   if (ears.length) {
     const ss = seamsBetween(seams, ids(ears), [], 'fur')
+    // With the wrap band the front is cut from the back fur and the smaller inner ear goes on it.
+    const of = (prefix: string) => ears.filter((p) => p.id.startsWith(`fur:${prefix}`))
+    const fronts = of('earFront')
+    const fluffs = of('earFluff')
+    // With the wrap band the inner ear (and its tip part with Inner too) are patches glued inside the line, so
+    // only the back and front tip pieces are sewn on as tip pieces.
+    const tipPieces = ears.filter((p) => /^fur:ear(Outer|Front)Tip/.test(p.id))
+    const innerTip = ears.find((p) => /^fur:earInnerTip/.test(p.id))
+    const patches = innerTip ? `the Inner ear and the ${innerTip.name.replace(/ \((left|right)\)$/, '')} inside the line, edges butted` : 'the Inner ear inside the line'
+    // Tip seams join pieces of one layer (back, front or inner ear); side seams join the back and the front.
+    const layer = (id: string) => (/^fur:earOuter/.test(id) ? 'back' : /^fur:earFront/.test(id) ? 'front' : /^fur:earInner/.test(id) ? 'inner' : '')
+    const tips = ss.filter((sm) => sm.ids && ['back', 'front'].includes(layer(sm.ids[0])) && layer(sm.ids[0]) === layer(sm.ids[1]))
+    const sides = ss.filter((sm) => sm.ids && [layer(sm.ids[0]), layer(sm.ids[1])].sort().join() === 'back,front')
+    const wrapped = fronts.length
+      ? [
+          ...(tipPieces.length
+            ? [`Sew each tip piece to the piece below it first (${listNames(tipPieces.map((p) => p.name.replace(/ \((left|right)\)$/, '')))})${tips.length ? `, along ${letters(tips)}` : ''}.`]
+            : []),
+          `On each Ear front, shave the fur inside the inner ear line. Glue or zigzag ${patches}, then pull the front’s fur over its edge.`,
+          `Sew each Ear front to its Ear back${sides.length ? ` along ${letters(sides)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`,
+        ]
+      : [`Sew each Ear back to its Inner ear${ss.length ? ` along ${letters(ss)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`]
+    // With an Ear front or Ear fluff the work is on the ears' fronts: the picture shows them from the front, and the
+    // list beside it (which shows only the first few pieces) starts with one Ear front, Inner ear and Ear fluff.
+    const onFront = fronts.length > 0 || fluffs.length > 0
+    const kindOf = (id: string) => (/^fur:ear[A-Za-z]+Tip/.test(id) ? -1 : ['fur:earFront', 'fur:earInner', 'fur:earFluff', 'fur:earOuter'].findIndex((k) => id.startsWith(k)))
+    const firsts = onFront ? [0, 1, 2, 3].map((k) => ears.find((p) => kindOf(p.id) === k)).filter((p): p is PatternPiece => !!p) : []
+    const earParts = [...ids(firsts), ...ids(ears.filter((p) => !firsts.includes(p)))]
     steps.push({
       stage: 'finish',
       title: 'Make and attach the ears',
       text: [
-        `Sew each Ear back to its Inner ear${ss.length ? ` along ${letters(ss)}` : ''}, fur sides together, leaving the base open. Turn them right side out.`,
+        ...wrapped,
         ...(earInsert.length > 1
           ? ['The left and right ears have different shapes: keep each piece with its own ear (the pieces are marked left and right).']
           : []),
@@ -467,9 +527,12 @@ export function buildGuide(
             ? 'Slide the fur ears over the printed ears and glue them in place.'
             : 'Stuff or stiffen the ears so they hold their shape.',
         'Glue or sew the ears onto the head where the pattern marks them, then brush the fur over the join.',
+        ...(fluffs.length
+          ? ['Add the ear fluff last: sew or glue each Ear fluff onto its Inner ear along the ear fluff line, its base at the base of the ear, and brush it up and forward over the inner ear.']
+          : []),
       ],
-      parts: [...ids(ears), ...ids(earInsert)],
-      scene: { done: [...shown], fresh: ids(ears), base: baseScene.base, eyes: true, nose: false },
+      parts: [...earParts, ...ids(earInsert)],
+      scene: { done: [...shown], fresh: ids(ears), base: baseScene.base, eyes: true, nose: false, ...(onFront ? { frontView: true } : {}) },
     })
     shown.push(...ids(ears))
   }
@@ -536,7 +599,9 @@ export function buildGuide(
 
   const cut: CutGroup[] = []
   const add = (t: string, ps: PatternPiece[], note?: string) => ps.length && cut.push({ title: t, pieces: ps, note })
-  add('Foam', foam, 'Trace on the outside face of the foam. No seam allowance: cut on the line.')
+  const dartList = (pattern.darts ?? []).filter((d) => foam.some((p) => p.id === d.pieceId)).map((d) => `${d.piece}: ${listNames(d.darts.map((x) => x.name))}`)
+  const dartNote = dartList.length ? ` Darts: ${dartList.join('; ')}. Cut each V out on its lines; it is glued closed before the pieces are joined.` : ''
+  add('Foam', foam, `Trace on the outside face of the foam. No seam allowance: cut on the line.${dartNote}`)
   for (const [name, ps] of byColor) add(`Fur: ${name}`, ps, 'Cut from the back, nap arrows all pointing the same way. Seam allowance is included.')
   for (const [m, ps] of byMaterial) add(m, ps)
   add('Templates', pieces.filter((p) => p.group === 'template'))

@@ -1,6 +1,6 @@
 import type { Polygon, Ring } from 'polygon-clipping'
-import type { HeadModel } from './headModel'
-import type { Design, FurSeam, SeamEdit, SeamEnd } from './design'
+import type { HeadBase } from './headBase'
+import type { FurLayout, FurSeam, SeamEdit, SeamEnd } from './design'
 import { PathBuilder, panelGeometry, pointInPoly, pointInRing, ringArea, type SeamKeyLike } from './paramPath'
 
 /**
@@ -215,13 +215,13 @@ export function splineThrough(ctrl: UV[], closed: boolean): UV[] {
   return out
 }
 
-function clampUV(p: UV): UV {
+export function clampUV(p: UV): UV {
   return [Math.max(-Math.PI, Math.min(Math.PI, p[0])), Math.max(0, Math.min(1, p[1]))]
 }
 
 // ------------------------------------------------------------------ built-in seams
 
-function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): BuiltinDef[] {
+function builtinDefs(model: HeadBase, key: SeamKeyLike, lip: UV[] | null): BuiltinDef[] {
   const zT = model.zFront
   const zB = model.zBack
   const zS = key.zStopSeam
@@ -231,10 +231,14 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
   const { tts, seam, zSeamEL } = panelGeometry(model, key)
   const P = () => new PathBuilder(model)
   const defs: BuiltinDef[] = []
-  // The lip seam starts where the seam behind the muzzle comes down, and is cut open from the mouth corner on.
-  if (lip) {
-    const lead = zSC < zMC - 0.5 ? P().alongZ(() => tMo, zSC, zMC).pts.slice(0, -1) : []
-    defs.push({ id: 'lip', pts: [...lead, ...lip], start: null, end: { target: '@bottom' }, fixed: true })
+  // The mouth seam starts where the seam behind the muzzle comes down and follows the upper lip
+  // to where it splits under the nose. With a moving jaw it is the lip line, cut open from the
+  // mouth corner on.
+  const lead = zSC < zMC - 0.5 ? P().alongZ(() => tMo, zSC, zMC).pts.slice(0, -1) : []
+  if (lip) defs.push({ id: 'lip', pts: [...lead, ...lip], start: null, end: { target: '@bottom' }, fixed: true })
+  else {
+    const line = model.lip.params.map((q) => [q.theta, model.vOfZ(q.z)] as UV)
+    defs.push({ id: 'mouth', pts: [...lead, ...line], start: null, end: { target: '@bottom' } })
   }
   defs.push(
     { id: 'stop', pts: P().alongTheta(zS, 0, tMT).pts, start: { target: '@centre' }, end: null },
@@ -242,14 +246,12 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
       id: 'muzzleBack',
       pts: P().curve(seam, 40).pts,
       start: { target: 'stop', t: 1 },
-      end: lip ? { target: 'lip', t: 0 } : null,
+      end: { target: lip ? 'lip' : 'mouth', t: 0 },
     },
     { id: 'topStrip', pts: P().alongZ(tts, zS, zB).pts, start: { target: 'stop' }, end: { target: '@back' } },
     { id: 'side', pts: P().alongTheta(zSide, tts(zSide), Math.PI).pts, start: { target: 'topStrip' }, end: { target: '@bottom' } },
     { id: 'muzzleTop', pts: P().alongZ(() => tMT, zT, zS).pts, start: { target: '@front' }, end: { target: 'stop', t: 1 } },
   )
-  if (!lip)
-    defs.push({ id: 'mouth', pts: P().alongZ(() => tMo, zT, zSC).pts, start: { target: '@front' }, end: { target: 'muzzleBack', t: 1 } })
   defs.push(
     { id: 'jawBack', pts: P().alongTheta(zMC, tMo, Math.PI).pts, start: { target: lip ? 'lip' : 'mouth' }, end: { target: '@bottom' } },
     { id: 'eyeLine', pts: P().alongZ(() => tEL, zSide, zSeamEL).pts, start: { target: 'side' }, end: { target: 'muzzleBack' } },
@@ -259,13 +261,23 @@ function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): Buil
 
 // ------------------------------------------------------------------ evaluation
 
+/** What the seam engine reads from a fur or foam layout: the edits to the built-in seams and the drawn seams. */
+export type SeamLayoutInput = Pick<FurLayout, 'edits' | 'seams'>
+
 /**
- * Evaluates every seam (built-in plus the user's) for a head. `lip` is the
- * moving jaw's lip line (left side), which then replaces the mouth seam.
+ * Evaluates every seam (built-in plus the user's) of a layout (the fur's or the foam's) for a head. `lip` is
+ * the moving jaw's lip line (left side), which then replaces the mouth seam: a fixed seam, the lip line in the
+ * fur and the top of the jaw cut in the foam. `fixed` names more built-in seams that the layout cannot move or
+ * hide (the foam's jaw back, the hinge side of the jaw cut, with a moving jaw).
  */
-export function evaluateSeams(model: HeadModel, key: SeamKeyLike, design: Pick<Design, 'furLayout'>, lip: UV[] | null): SeamLayout {
-  const layout = design.furLayout
-  const defs = builtinDefs(model, key, lip)
+export function evaluateSeams(
+  model: HeadBase,
+  key: SeamKeyLike,
+  layout: SeamLayoutInput,
+  lip: UV[] | null,
+  fixed: readonly BuiltinSeamId[] = [],
+): SeamLayout {
+  const defs = builtinDefs(model, key, lip).map((d) => (fixed.includes(d.id) ? { ...d, fixed: true } : d))
   const defMap = new Map(defs.map((d) => [d.id as string, d]))
   const customMap = new Map(layout.seams.map((s) => [s.id, s]))
   const done = new Map<string, EvalSeam>()
@@ -772,4 +784,157 @@ export function paramArea(poly: Polygon): number {
   let a = Math.abs(ringArea(poly[0]))
   for (let i = 1; i < poly.length; i++) a -= Math.abs(ringArea(poly[i]))
   return a
+}
+
+/**
+ * Where a point that lies on a seam attaches to it: the nearest seam line (a mirrored seam's copy on
+ * the other side included, as `flip`), or the head's bottom or centre line, within `tol` mm on the
+ * head and `maxParam` in the parameter metric (near the nose tip and the back point, where every u
+ * is one place on the head, the second keeps the end where it is on the map). Null when no seam is
+ * that near (the point is on an opening, say).
+ */
+export function seamEndAt(model: HeadBase, layout: SeamLayout, uv: UV, tol: number, maxParam = Infinity): { end: SeamEnd; uv: UV } | null {
+  const at = (p: UV) => model.point(model.zOfV(p[1]), p[0])
+  const P = at(uv)
+  const dist = (q: UV) => {
+    const Q = at(q)
+    return Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2])
+  }
+  let best: { end: SeamEnd; uv: UV; d: number } | null = null
+  const consider = (seam: string, pts: UV[], flip: boolean) => {
+    const pr = polyProject(pts, flip ? mirrorUV(uv) : uv)
+    const q = flip ? mirrorUV(pr.uv) : pr.uv
+    const d = dist(q)
+    if (d <= tol && pr.dist <= maxParam && (!best || d < best.d)) best = { end: flip ? { seam, t: pr.t, flip: true } : { seam, t: pr.t }, uv: q, d }
+  }
+  for (const s of layout.seams) {
+    if (s.hidden || s.pts.length < 2) continue
+    const pts = s.closed ? [...s.pts, s.pts[0]] : s.pts
+    consider(s.id, pts, false)
+    if (s.mirror) consider(s.id, pts, true)
+  }
+  consider('@bottom', BOUNDARY_SEAMS['@bottom'].pts, uv[0] < 0)
+  consider('@centre', BOUNDARY_SEAMS['@centre'].pts, false)
+  if (!best) return null
+  const { end, uv: q } = best
+  return { end, uv: q }
+}
+
+/** How far (parameter metric) a kept cut's end may move to attach to the seam it lies on. */
+const CUT_END_PARAM = 0.02
+
+/**
+ * The pattern's own cut across a piece (Check: the dashed lines) as drawn seams, so you keep it.
+ * `lines` holds the straight stretches (u or v constant) of the cut lines inside the piece; for a
+ * mirrored pair the second half mirrors the first, and such a pair becomes mirrored seams stored for
+ * the character's left. Stretches of one straight cut on either side of an eye or neck opening
+ * (`openings`) become one seam through the opening: the part in the opening is cut away with it.
+ * Each end attaches to what it lies on: a seam, the head's edge (the nose tip, the back point, the
+ * bottom centre) or another line of the same cut; an end on an opening goes on across the opening,
+ * inside it, to the seam it meets there. Empty when an end meets nothing: a loose end would not
+ * divide the piece as the cut does.
+ */
+export function seamsFromCut(model: HeadBase, layout: SeamLayout, lines: UV[][], newId: () => string, openings: Polygon[] = [], tol = 3): FurSeam[] {
+  const n = lines.length
+  const mirrors = (a: UV[], b: UV[]) => a.length === b.length && a.every((p, i) => Math.abs(p[0] + b[i][0]) < 1e-9 && Math.abs(p[1] - b[i][1]) < 1e-9)
+  const paired = n % 2 === 0 && n > 0 && lines.slice(0, n / 2).every((l, i) => mirrors(l, lines[i + n / 2]))
+  const at = (p: UV) => model.point(model.zOfV(p[1]), p[0])
+  const d3 = (a: UV, b: UV) => {
+    const A = at(a)
+    const B = at(b)
+    return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2])
+  }
+  const inOpening = (p: UV) => openings.some((poly) => pointInPoly(p[0], p[1], poly))
+  // the straight stretches, joined across the openings between them
+  const runs: UV[][] = []
+  for (const line of paired ? lines.slice(0, n / 2) : lines) {
+    if (line.length < 2) continue
+    const a = line[0]
+    const b = line[line.length - 1]
+    const prev = runs[runs.length - 1]
+    if (prev) {
+      const p = prev[0]
+      const q = prev[prev.length - 1]
+      const sameU = [p, q, a, b].every((x) => Math.abs(x[0] - p[0]) < 1e-9)
+      const sameV = [p, q, a, b].every((x) => Math.abs(x[1] - p[1]) < 1e-9)
+      const gap = [0.1, 0.3, 0.5, 0.7, 0.9].map((f): UV => [q[0] + (a[0] - q[0]) * f, q[1] + (a[1] - q[1]) * f])
+      if ((sameU || sameV) && gap.every(inOpening)) {
+        runs[runs.length - 1] = [p, b]
+        continue
+      }
+    }
+    runs.push([a, b])
+  }
+  if (!runs.length) return []
+  // a handful of points along each run, about every 20 mm (the seam's spline through them is the line)
+  const pts: UV[][] = runs.map(([a, b]) => {
+    const k = Math.max(5, Math.min(9, Math.round(d3(a, b) / 20) + 1))
+    return Array.from({ length: k }, (_, i): UV => [a[0] + ((b[0] - a[0]) * i) / (k - 1), a[1] + ((b[1] - a[1]) * i) / (k - 1)])
+  })
+  const ids = runs.map(() => newId())
+  type Hit = { end: SeamEnd; uv: UV; own?: boolean }
+  // what a point lies on: the head's edge, a seam, or (after the first pass) another run of this cut
+  const onEdge = (p: UV): Hit | null =>
+    p[1] <= 1e-6 ? { end: { seam: '@front', t: (p[0] + Math.PI) / (2 * Math.PI) }, uv: [p[0], 0] }
+    : p[1] >= 1 - 1e-6 ? { end: { seam: '@back', t: (p[0] + Math.PI) / (2 * Math.PI) }, uv: [p[0], 1] }
+    : null
+  const onRun = (p: UV, self: number): Hit | null => {
+    let best: (Hit & { d: number }) | null = null
+    pts.forEach((q, j) => {
+      if (j === self) return
+      const pr = polyProject(q, p)
+      const d = d3(p, pr.uv)
+      if (d <= tol && pr.dist <= CUT_END_PARAM && (!best || d < best.d)) best = { end: { seam: ids[j], t: pr.t }, uv: pr.uv, own: true, d }
+    })
+    return best
+  }
+  const onAny = (p: UV, self: number, runsToo: boolean): Hit | null =>
+    onEdge(p) ?? seamEndAt(model, layout, p, tol, CUT_END_PARAM) ?? (runsToo ? onRun(p, self) : null)
+  // an end on an opening goes on the same way while inside it, to the seam it meets there
+  const across = (p: UV, from: UV, self: number): Hit | null => {
+    const d: UV = [p[0] - from[0], p[1] - from[1]]
+    const l = Math.hypot(d[0], d[1])
+    if (!(l > 0)) return null
+    let outside = 0
+    for (let i = 1; i <= 400; i++) {
+      const q: UV = [p[0] + (d[0] / l) * 0.004 * i, p[1] + (d[1] / l) * 0.004 * i]
+      if (q[1] < 0 || q[1] > 1 || Math.abs(q[0]) > Math.PI) return null
+      const hit = onAny(q, self, true)
+      if (hit) return hit
+      if (!inOpening(q) && ++outside > 2) return null
+    }
+    return null
+  }
+  const ends: (Hit | null)[][] = pts.map((q) => [onAny(q[0], -1, false), onAny(q[q.length - 1], -1, false)])
+  for (let i = 0; i < pts.length; i++)
+    for (const k of [0, 1]) {
+      if (ends[i][k]) continue
+      const q = pts[i]
+      const p = k ? q[q.length - 1] : q[0]
+      const from = k ? q[q.length - 2] : q[1]
+      ends[i][k] = onRun(p, i) ?? (inOpening(p) || openings.some((poly) => nearRing(poly, p, at, tol)) ? across(p, from, i) : null)
+      if (!ends[i][k]) return []
+    }
+  const left = !paired || pts.flat().reduce((s, p) => s + p[0], 0) >= 0
+  const flip = (x: Hit): SeamEnd => (left || x.own ? x.end : x.end.flip ? { seam: x.end.seam, t: x.end.t } : { ...x.end, flip: true })
+  return pts.map((q, i) => {
+    const [a, b] = ends[i] as [Hit, Hit]
+    const points = [a.uv, ...q.slice(1, -1), b.uv].map((p): [number, number] => (left ? [p[0], p[1]] : [-p[0], p[1]]))
+    return { id: ids[i], points, mirror: paired, closed: false, start: flip(a), end: flip(b) }
+  })
+}
+
+/** Whether `p` lies within `tol` mm (on the head) of a polygon's outline. */
+function nearRing(poly: Polygon, p: UV, at: (p: UV) => [number, number, number], tol: number): boolean {
+  const P = at(p)
+  for (const ring of poly)
+    for (let i = 0; i + 1 < ring.length; i++) {
+      const a = ring[i] as UV
+      const b = ring[i + 1] as UV
+      for (let k = 0; k <= 4; k++) {
+        const Q = at([a[0] + ((b[0] - a[0]) * k) / 4, a[1] + ((b[1] - a[1]) * k) / 4])
+        if (Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]) <= tol) return true
+      }
+    }
+  return false
 }

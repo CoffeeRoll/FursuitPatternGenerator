@@ -1,6 +1,10 @@
 import { sanitizeDesign, type Design } from '../src/model/design'
 import { styledPreset, type BaseStyle, type PresetVariants } from '../src/model/baseStyle'
 import { PRESETS } from '../src/presets'
+import { setToonyBase } from '../src/model/bases'
+
+// Tests and tools can load the mammals' Toony presets on another base: TOONY_BASE=<id>.
+if (process.env.TOONY_BASE) setToonyBase(process.env.TOONY_BASE)
 
 /**
  * The bundled presets as the Presets panel loads them: the preset's design, sanitized, so

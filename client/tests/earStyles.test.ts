@@ -88,6 +88,7 @@ describe('ear fur', () => {
     // The head keeps its own pile.
     expect(r.pieces.find((p) => p.name === 'Cheek')!.info.join(' ')).toContain(pileText(d.fur.pile))
     const parts = buildEarParts(new HeadModel(d.params), d)
-    expect(parts.map((p) => p.pile).sort((a, b) => a - b)).toEqual([d.earFur.back, d.earFur.inner].sort((a, b) => a! - b!))
+    // The back pile also goes on the border of back fur wrapping onto the front.
+    expect(Object.fromEntries(parts.map((p) => [p.role, p.pile]))).toEqual({ outer: d.earFur.back, rim: d.earFur.back, inner: d.earFur.inner })
   }, 30000)
 })

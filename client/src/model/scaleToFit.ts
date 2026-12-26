@@ -2,14 +2,26 @@
  * "Scale to fit": grow or shrink the whole head evenly until the wearer has a
  * chosen amount of room inside the foam.
  */
-import { HeadModel } from './headModel'
-import { PARAM_DEFS, type HeadParams, type ParamDef, type ParamKey } from './params'
+import { baseDef } from './bases'
+import type { BaseId } from './headBase'
+import { type HeadParams, type ParamDef, type ParamKey } from './params'
 import { buildEyeRing, buildNeck } from './regions'
 import { mirrorRing } from './paramPath'
 import { measureClearance } from './fit'
 
 /** Sizes that scale with the head: every length except the fit settings and the follow-me eye depth (a mechanism, not a shape). */
-const SCALED: ParamDef[] = PARAM_DEFS.filter((d) => d.unit === 'mm' && d.group !== 'fit' && d.key !== 'followMeDepth')
+const scaledCache = new Map<string, ParamDef[]>()
+
+/** The sliders that are sizes (scaled with the head) on a base. */
+function scaledDefs(base?: BaseId): ParamDef[] {
+  const def = baseDef(base)
+  let out = scaledCache.get(def.id)
+  if (!out) {
+    out = def.paramDefs.filter((d) => d.unit === 'mm' && d.group !== 'fit' && d.key !== 'followMeDepth')
+    scaledCache.set(def.id, out)
+  }
+  return out
+}
 
 export const SCALE_MIN = 0.7
 export const SCALE_MAX = 1.5
@@ -20,10 +32,10 @@ function snap(v: number, def: ParamDef): number {
 }
 
 /** Every size scaled by `s` (snapped to the slider steps); lists sizes held back by a slider limit. */
-export function scaleParams(params: HeadParams, s: number): { params: HeadParams; limited: ParamKey[] } {
+export function scaleParams(params: HeadParams, s: number, base?: BaseId): { params: HeadParams; limited: ParamKey[] } {
   const out = { ...params }
   const limited: ParamKey[] = []
-  for (const def of SCALED) {
+  for (const def of scaledDefs(base)) {
     const want = params[def.key] * s
     out[def.key] = snap(want, def)
     if (Math.abs(out[def.key] - want) > def.step) limited.push(def.key)
@@ -32,18 +44,18 @@ export function scaleParams(params: HeadParams, s: number): { params: HeadParams
 }
 
 /** Sizes among some values (such as the right ear's own shape) scaled by `s`, the same way as scaleParams. */
-export function scaleSizes<T extends Partial<HeadParams>>(values: T, s: number): T {
+export function scaleSizes<T extends Partial<HeadParams>>(values: T, s: number, base?: BaseId): T {
   const out = { ...values }
-  for (const def of SCALED) {
+  for (const def of scaledDefs(base)) {
     const v = values[def.key]
     if (typeof v === 'number') (out as Partial<HeadParams>)[def.key] = snap(v * s, def)
   }
   return out
 }
 
-/** Smallest gap between the foam and the wearer for these params (no fur or design needed). */
-export function clearanceFor(params: HeadParams): number {
-  const model = new HeadModel(params)
+/** Smallest gap between the foam and the wearer for these params on that base (no fur or design needed). */
+export function clearanceFor(params: HeadParams, base?: BaseId): number {
+  const model = baseDef(base).build(params, {})
   const eye = buildEyeRing(model)
   return measureClearance(model, [[eye], [mirrorRing(eye)], ...buildNeck(model)], 60, 48).min
 }
@@ -67,11 +79,11 @@ export interface ScaleToFit {
  * so the room there does not grow with the head; a target above it cannot be
  * reached and the head is grown only as far as still helps.
  */
-export function scaleToFit(params: HeadParams, target: number): ScaleToFit {
-  const at = (s: number) => clearanceFor(scaleParams(params, s).params)
+export function scaleToFit(params: HeadParams, target: number, base?: BaseId): ScaleToFit {
+  const at = (s: number) => clearanceFor(scaleParams(params, s, base).params, base)
   const result = (s: number, reached: boolean): ScaleToFit => {
-    const { params: p, limited } = scaleParams(params, s)
-    return { scale: s, params: p, clearance: clearanceFor(p), reached, limited }
+    const { params: p, limited } = scaleParams(params, s, base)
+    return { scale: s, params: p, clearance: clearanceFor(p, base), reached, limited }
   }
   let lo = SCALE_MIN
   let hi = SCALE_MAX

@@ -1,8 +1,9 @@
 import type { MultiPolygon, Ring } from 'polygon-clipping'
 import { HairModel } from '../model/hair'
+import { CheekFluffModel } from '../model/cheekFluff'
 import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { PILE_MAX } from '../model/design'
 import { TRIM, regionPile } from '../model/fur'
 import { PUPIL_SHARE } from '../model/picking'
@@ -19,6 +20,67 @@ export interface PaintOptions {
   showSeams: boolean
   size?: number
   tint?: PieceTint | null
+  /** The Foam seams layer: each foam piece in a foam shade of its own (the view menu's Foam base keeps its look). */
+  shades?: boolean
+}
+
+/** Foam shades for the Foam seams layer, so that pieces that meet can be told apart. */
+const FOAM_SHADES = ['#efdf91', '#d5b84e', '#e7ce6d', '#f5eab8', '#c8aa44', '#ddc263']
+
+/** Lightness (CIE L*, 0 to 100) of a #rrggbb colour. */
+export function shadeLightness(hex: string): number {
+  const lin = (i: number) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const y = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5)
+  return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y
+}
+
+const FOAM_SHADE_L = FOAM_SHADES.map(shadeLightness)
+
+/** One foam shade per piece: pieces that meet get different shades, as far apart in lightness as the palette
+ *  allows (a patch inside a piece, which meets only that piece, gets one at the other end of the range), and the
+ *  two pieces of a mirrored pair share theirs. Pieces meet where their outlines (holes included) pass through the
+ *  same small cell of the (u, v) map. */
+export function foamPieceShades(list: Region[]): Map<string, string> {
+  const groups = new Map<string, number>()
+  const groupOf = list.map((r) => {
+    const k = r.id.replace(/-[LR](?=-|$)/, '')
+    if (!groups.has(k)) groups.set(k, groups.size)
+    return groups.get(k)!
+  })
+  const cells = new Map<string, Set<number>>()
+  list.forEach((r, i) => {
+    for (const poly of r.geom)
+      for (const ring of poly)
+        for (const [u, v] of ring) {
+          const k = `${Math.round(u * 50)},${Math.round(v * 100)}`
+          let s = cells.get(k)
+          if (!s) cells.set(k, (s = new Set()))
+          s.add(groupOf[i])
+        }
+  })
+  const near = Array.from({ length: groups.size }, () => new Set<number>())
+  for (const s of cells.values()) for (const a of s) for (const b of s) if (a !== b) near[a].add(b)
+  const shade: number[] = []
+  const lightest = FOAM_SHADE_L.indexOf(Math.max(...FOAM_SHADE_L))
+  for (let g = 0; g < groups.size; g++) {
+    const met = [...near[g]].filter((n) => n < g).map((n) => shade[n])
+    if (!met.length) {
+      shade[g] = lightest
+      continue
+    }
+    // the shade not taken by a piece it meets that stands out most from them all
+    let best = -1
+    let bestGap = -Infinity
+    FOAM_SHADE_L.forEach((l, i) => {
+      const gap = Math.min(...met.map((j) => Math.abs(l - FOAM_SHADE_L[j]))) - (met.includes(i) ? 1000 : 0)
+      if (gap > bestGap) [best, bestGap] = [i, gap]
+    })
+    shade[g] = best
+  }
+  return new Map(list.map((r, i) => [r.id, FOAM_SHADES[shade[groupOf[i]]]]))
 }
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -57,7 +119,7 @@ function strokeGeom(ctx: Ctx, geom: MultiPolygon, W: number, H: number) {
  */
 export function paintHeadTexture(
   canvas: HTMLCanvasElement | OffscreenCanvas,
-  model: HeadModel,
+  _model: HeadBase,
   regions: HeadRegions,
   design: Design,
   opts: PaintOptions,
@@ -69,6 +131,8 @@ export function paintHeadTexture(
   // Seams drawn: the fur pieces' or the foam panels'.
   const list: Region[] = opts.mode === 'fur' ? regions.fur : opts.mode === 'foam' ? regions.foam : []
   const colored = opts.mode === 'fur' || !!opts.colors
+  // Only the coloured foam view draws its panel lines wider (in the foam's brown); the fur view keeps its width.
+  const foamColored = opts.mode !== 'fur' && !!opts.colors
   const baseFill = colored ? design.colors.base : opts.mode === 'foam' ? '#e3cf6a' : '#c3c8d1'
   ctx.fillStyle = baseFill
   ctx.fillRect(0, 0, W, H)
@@ -78,12 +142,13 @@ export function paintHeadTexture(
       fillGeom(ctx, r.geom, W, H)
     }
   } else {
+    const shades = opts.shades && opts.mode === 'foam' ? foamPieceShades(list) : null
     for (const r of list) {
-      ctx.fillStyle = r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f'
+      ctx.fillStyle = shades?.get(r.id) ?? (r.side === 'C' ? '#ead879' : r.panelId.length % 2 ? '#e0c95e' : '#e6d26f')
       fillGeom(ctx, r.geom, W, H)
     }
   }
-  if (opts.mode === 'fur' && opts.tint) {
+  if (opts.tint) {
     for (const r of list) {
       r.geom.forEach((poly, i) => {
         const c = opts.tint!.get(`${r.id}#${i}`)
@@ -102,21 +167,11 @@ export function paintHeadTexture(
     const toXY = (u: number, v: number): [number, number] => [((u + Math.PI) / (2 * Math.PI)) * W, v * H]
     for (const side of [1, -1]) {
       ctx.beginPath()
-      if (design.features.movingJaw) {
-        regions.lip.forEach(([u, v], i) => {
-          const [x, y] = toXY(side * u, v)
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        })
-      } else {
-        const tm = regions.seamKey.thetaMouth
-        const v1 = model.vOfZ(model.zMouthCorner + 6)
-        for (let i = 0; i <= 40; i++) {
-          const [x, y] = toXY(side * tm, (v1 * i) / 40)
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        }
-      }
+      regions.lip.forEach(([u, v], i) => {
+        const [x, y] = toXY(side * u, v)
+        if (i === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      })
       ctx.stroke()
     }
   }
@@ -129,8 +184,10 @@ export function paintHeadTexture(
   ctx.restore()
 
   if (opts.showSeams) {
-    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : colored ? 'rgba(25,20,18,0.8)' : 'rgba(120,60,10,0.85)'
-    ctx.lineWidth = Math.max(1.5, W / 900)
+    // The foam under the fur colours keeps the foam's brown panel lines (a little brighter and wider to
+    // show on dark colours), so it never looks like the fur pattern's seams.
+    ctx.strokeStyle = opts.mode === 'fur' ? 'rgba(30,30,40,0.6)' : colored ? 'rgba(170,95,30,0.95)' : 'rgba(120,60,10,0.85)'
+    ctx.lineWidth = Math.max(foamColored ? 2.5 : 1.5, W / (foamColored ? 600 : 900))
     ctx.setLineDash(opts.mode === 'fur' ? [W / 260, W / 400] : [])
     for (const r of list) strokeGeom(ctx, r.geom, W, H)
     ctx.setLineDash([])
@@ -184,7 +241,7 @@ function shade(hex: string, f: number): string {
  * can have its own pile. With trimming on, the muzzle, eye rims and lip edges
  * are shorter, as fursuit makers groom them; the nose is always bare.
  */
-export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model: HeadModel, regions: HeadRegions, design: Design) {
+export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model: HeadBase, regions: HeadRegions, design: Design) {
   const W = canvas.width
   const H = canvas.height
   const src = new OffscreenCanvas(W, H)
@@ -203,6 +260,11 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
   if (design.hair.enabled) {
     s.fillStyle = grey(0)
     fillGeom(s, [[new HairModel(model, design.hair).outlineUV]], W, H)
+  }
+  // So does the cheek fluff, on both cheeks.
+  if (design.cheekFluff.enabled) {
+    s.fillStyle = grey(0)
+    fillGeom(s, new CheekFluffModel(model, design.cheekFluff).outlinesUV().map((r) => [r]), W, H)
   }
   if (!design.fur.trim) {
     finishFurMask(canvas, src, regions, design.fur.pile / PILE_MAX)
@@ -228,20 +290,11 @@ export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model:
   const toXY = (u: number, v: number): [number, number] => [((u + Math.PI) / (2 * Math.PI)) * W, v * H]
   for (const side of [1, -1]) {
     s.beginPath()
-    if (design.features.movingJaw) {
-      regions.lip.forEach(([u, v], i) => {
-        const [x, y] = toXY(side * u, v)
-        if (i === 0) s.moveTo(x, y)
-        else s.lineTo(x, y)
-      })
-    } else {
-      const tm = regions.seamKey.thetaMouth
-      const v1 = model.vOfZ(model.zMouthCorner + 6)
-      const [x0, y0] = toXY(side * tm, 0)
-      const [x1, y1] = toXY(side * tm, v1)
-      s.moveTo(x0, y0)
-      s.lineTo(x1, y1)
-    }
+    regions.lip.forEach(([u, v], i) => {
+      const [x, y] = toXY(side * u, v)
+      if (i === 0) s.moveTo(x, y)
+      else s.lineTo(x, y)
+    })
     s.stroke()
   }
   s.globalCompositeOperation = 'source-over'

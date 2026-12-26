@@ -61,8 +61,12 @@ export interface HeadParams {
   cheekTuft: number
   cheekDefinition: number
 
-  // Mouth (moving jaw, teeth, tongue)
+  // Mouth (upper lip, moving jaw, teeth, tongue)
   mouthCornerOffset: number
+  philtrumLength: number
+  lipCurve: number
+  lipWidth: number
+  lipPuff: number
   mouthDepth: number
   jawHingeBack: number
   toothSize: number
@@ -87,6 +91,8 @@ export interface HeadParams {
   earTiltOut: number
   earTiltBack: number
   earRotation: number
+  earWrap: number
+  earWrapTip: number
 
   // Fit / construction
   foamThickness: number
@@ -189,6 +195,10 @@ export const PARAM_DEFS: ParamDef[] = [
   d('cheekDefinition', 'Definition', 'cheeks', 0, 1, 0.25, 0.01, undefined, 'Low = cheeks blend softly into the head, high = distinct, rounded cheek pads'),
 
   d('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+) along the muzzle'),
+  d('philtrumLength', 'Philtrum', 'mouth', 0, 40, 7, 0.5, 'mm', 'Gap between the bottom of the nose and where the upper lip splits into its two curves (the :3)'),
+  d('lipCurve', 'Lip curve', 'mouth', 0, 30, 8, 0.5, 'mm', 'How far the two curves of the upper lip dip below the split'),
+  d('lipWidth', 'Lip width', 'mouth', 0.5, 1.6, 1, 0.01, undefined, 'Width of the upper lip curves, relative to the nose'),
+  d('lipPuff', 'Lip puff', 'mouth', 0, 1, 0.5, 0.01, undefined, 'How much the upper lip pads bulge over the lower lip (above 0.5 the fur over them needs more stretch)'),
   d('mouthDepth', 'Mouth depth', 'mouth', 8, 70, 30, 1, 'mm', 'How deep the lower mouth lining sags (moving jaw)'),
   d('jawHingeBack', 'Hinge position', 'mouth', 10, 140, 55, 1, 'mm', 'Distance of the jaw hinge behind the mouth corner'),
   d('toothSize', 'Tooth size', 'mouth', 4, 25, 9, 0.5, 'mm'),
@@ -212,6 +222,8 @@ export const PARAM_DEFS: ParamDef[] = [
   d('earTiltOut', 'Tilt outward', 'ears', -20, 100, 18, 0.5, 'deg'),
   d('earTiltBack', 'Tilt back', 'ears', -30, 70, 12, 0.5, 'deg'),
   d('earRotation', 'Turn outward', 'ears', -45, 90, 18, 0.5, 'deg'),
+  d('earWrap', 'Wrap at the base', 'ears', 0, 40, 10, 1, 'mm', 'How far the back fur wraps round the edge onto the front of the ear at its base, measured from the nearest point of the edge'),
+  d('earWrapTip', 'Wrap near the tip', 'ears', 0, 60, 20, 1, 'mm', 'How far the back fur wraps onto the front near the tip, curling round the top as round the sides; the inner ear ends where the borders meet'),
 
   d('foamThickness', 'Foam thickness', 'fit', 6, 26, 12.7, 0.1, 'mm', 'Thickness of the foam base walls. Foam pattern pieces are sized for it.'),
   d('wearerCircumference', 'Wearer head circumference', 'fit', 480, 660, 570, 1, 'mm', 'Measured around the forehead'),

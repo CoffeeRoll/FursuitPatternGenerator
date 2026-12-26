@@ -1,5 +1,5 @@
 import polygonClipping, { type MultiPolygon, type Polygon } from 'polygon-clipping'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import type { HeadRegions } from '../model/regions'
 import { type MouthGeometry, rotateJaw } from '../model/mouth'
 import { meshPolygon, type ParamSurface } from '../pattern/meshPiece'
@@ -31,7 +31,7 @@ export const HALF_DOMAIN: Polygon = [
 
 /** Mesh a left-half parameter region and mirror it to the right side. */
 export function meshMirrored(
-  model: HeadModel,
+  model: HeadBase,
   geomL: MultiPolygon,
   opts: { boundary: number; interior: number },
 ): { positions: number[]; uvs: number[]; params: [number, number][]; indices: number[] } {
@@ -65,7 +65,7 @@ export function meshMirrored(
   return { positions, uvs, params, indices }
 }
 
-function toArrays(model: HeadModel, m: ReturnType<typeof meshMirrored>): MeshArrays {
+function toArrays(model: HeadBase, m: ReturnType<typeof meshMirrored>): MeshArrays {
   const normals = new Float32Array(m.positions.length)
   m.params.forEach(([u, v], i) => {
     const n = model.normal(model.zOfV(Math.min(0.9995, Math.max(0.0005, v))), u)
@@ -79,7 +79,7 @@ function toArrays(model: HeadModel, m: ReturnType<typeof meshMirrored>): MeshArr
   }
 }
 
-export function buildSplitHead(model: HeadModel, regions: HeadRegions, mouth: MouthGeometry): SplitHead | null {
+export function buildSplitHead(model: HeadBase, regions: HeadRegions, mouth: MouthGeometry): SplitHead | null {
   if (!regions.jaw) return null
   const opts = { boundary: 3, interior: 5 }
   const upperGeom = polygonClipping.difference(HALF_DOMAIN, regions.jaw.L)

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import { Raycaster, Vector2, type Object3D } from 'three'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { pointInPoly, type HeadRegions, type Region } from '../model/regions'
 import type { Ring } from 'polygon-clipping'
 import { regionPile } from '../model/fur'
@@ -109,7 +109,7 @@ const LIFT = 1.2
  * The outline of the picked fur piece (or of every piece the change applies to) or of the
  * picked eye openings, drawn on the head just over the fur.
  */
-export function PickOutline({ model, regions, overFur }: { model: HeadModel; regions: HeadRegions | null; overFur: boolean }) {
+export function PickOutline({ model, regions, overFur }: { model: HeadBase; regions: HeadRegions | null; overFur: boolean }) {
   const pick = useStore((s) => s.pick)
   const design = useStore((s) => s.design)
   const lines = useMemo(() => {

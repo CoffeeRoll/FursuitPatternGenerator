@@ -1,4 +1,4 @@
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import type { HeadRegions } from './regions'
 import { type Vec3, clamp, lerp } from '../geometry/vec'
 
@@ -25,7 +25,7 @@ export interface MouthGeometry {
 
 const N = 48
 
-export function buildMouth(model: HeadModel, regions: HeadRegions): MouthGeometry {
+export function buildMouth(model: HeadBase, regions: HeadRegions): MouthGeometry {
   const p = model.p
   // 3D points of the lip polyline, then resample evenly by length.
   const raw = regions.lip.map(([u, v]) => model.evalUV(u, v))
@@ -44,11 +44,9 @@ export function buildMouth(model: HeadModel, regions: HeadRegions): MouthGeometr
     palateArc.push(palateArc[i - 1] + Math.hypot(lip[i][1] - lip[i - 1][1], lip[i][2] - lip[i - 1][2]))
   }
 
-  // The corner of the nose base: first raw point that leaves the straight mouth seam.
-  const tMo = regions.seamKey.thetaMouth
-  let cornerRaw = regions.lip.findIndex(([u]) => u > tMo + 1e-6)
-  if (cornerRaw < 0) cornerRaw = regions.lip.length - 1
-  const sCanine = Math.max(0, rawArc[cornerRaw] - 6)
+  // The canine sits under the outer half of the lip's front curve.
+  const { frontStart, lobe } = model.lip
+  const sCanine = regions.lip.length === model.lip.params.length ? lerp(rawArc[frontStart], rawArc[lobe], 0.4) : 0.6 * total
   let canineIndex = 0
   for (let i = 0; i < N; i++) if (lipArc[i] <= (sCanine * lipArc[N - 1]) / total) canineIndex = i
 

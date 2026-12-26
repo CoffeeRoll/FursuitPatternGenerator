@@ -1,5 +1,7 @@
 import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Design } from './design'
+import { isToonyHeadShape, presetBase, toonyPresetParams } from './bases'
+import type { BaseId } from './headBase'
 
 /**
  * Two sets of base models from one set of species presets:
@@ -77,10 +79,13 @@ function clampParams(p: HeadParams): HeadParams {
 export type PresetVariants = Partial<Record<BaseStyle, { params?: Partial<HeadParams> }>>
 
 /** A preset's design in one of the two styles. */
-export function styledPreset(design: Design, style: BaseStyle, variants?: PresetVariants): Design {
+export function styledPreset(design: Design, style: BaseStyle, variants?: PresetVariants, onBase: BaseId = presetBase(design.presetId, style)): Design {
   const base = style === 'toony' ? toonify(design.params) : design.params
   const extra = variants?.[style]?.params ?? {}
-  return { ...design, params: clampParams({ ...base, ...extra }), baseStyle: style }
+  const params = clampParams({ ...base, ...extra })
+  // The mammals' Toony presets load on the Toony base when that is not classic (or on `onBase` when given).
+  if (onBase === 'classic') return { ...design, params, baseStyle: style }
+  return { ...design, base: onBase, params: toonyPresetParams(onBase, design.presetId, params), baseStyle: style }
 }
 
 const STYLE_KEY = 'fursuit-designer:base-style'
@@ -97,6 +102,29 @@ export function loadBaseStyle(): BaseStyle {
 export function saveBaseStyle(style: BaseStyle) {
   try {
     localStorage.setItem(STYLE_KEY, style)
+  } catch {
+    /* ignore */
+  }
+}
+
+const HEAD_SHAPE_KEY = 'fursuit-designer:toony-head-shape'
+
+/**
+ * The head shape the Toony presets load on (Start › Presets), remembered between visits:
+ * classic unless a stored value names one of `TOONY_HEAD_SHAPES`.
+ */
+export function loadToonyHeadShape(): BaseId {
+  try {
+    const v = localStorage.getItem(HEAD_SHAPE_KEY)
+    return isToonyHeadShape(v) ? v : 'classic'
+  } catch {
+    return 'classic'
+  }
+}
+
+export function saveToonyHeadShape(id: BaseId) {
+  try {
+    localStorage.setItem(HEAD_SHAPE_KEY, id)
   } catch {
     /* ignore */
   }

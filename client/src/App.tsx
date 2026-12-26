@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { baseDef } from './model/bases'
 import Viewport from './components/Viewport'
 import { RenderPanel } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
 import { Editor } from './components/Editor'
 import { Icon, type IconName } from './components/Icons'
-import { CHECK_TINT } from './state/seamActions'
+import { activeSeamLayer, CHECK_TINT, stretchTintShown } from './state/seamActions'
+import { SeamLegend } from './components/SeamLegend'
 import { furCheckKey, useFurCheck } from './hooks/useFurCheck'
 import type { PieceTint } from './render/paintTexture'
 import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
-import { useStore, type CameraView, type Category, type ViewTool } from './state/store'
+import { printedFoamTab, storedCheck, useStore, viewTool, type CameraView, type Category, type ViewTool } from './state/store'
+import type { SeamLayer } from './model/regions'
 import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
 import type { FitReport } from './model/fit'
@@ -28,9 +31,10 @@ const CAMERAS: { id: CameraView; label: string; title?: string }[] = [
 
 const TOOLS: { id: ViewTool; label: string; icon: IconName; help: string }[] = [
   { id: 'orbit', label: 'Orbit', icon: 'orbit', help: 'Drag to turn the head; click a part to edit it' },
-  { id: 'paint', label: 'Paint', icon: 'paint', help: 'Click a fur piece or an ear to fill it with the colour and pile above' },
+  { id: 'paint', label: 'Paint', icon: 'paint', help: 'Click a fur piece, an ear, the fur neck, the hair or the cheek fluff to fill it with the colour and pile above' },
   { id: 'draw', label: 'Draw seam', icon: 'draw', help: 'Click to place seam points; click the start or another seam to finish' },
   { id: 'move', label: 'Move seam', icon: 'move', help: 'Drag seam handles to move them; click a seam to select it' },
+  { id: 'dart', label: 'Add dart', icon: 'dart', help: 'Click a foam seam or an opening where the dart starts, then where its tip goes' },
 ]
 
 /** Close a popup when the pointer goes down outside it or Escape is pressed. */
@@ -172,19 +176,41 @@ function TopBar() {
   )
 }
 
+/** The hint under the tools, naming the layer the seam tools change: the fur seams or the foam base's seams. */
+function toolHint(tool: ViewTool, layer: SeamLayer): string {
+  if (layer === 'foam')
+    return tool === 'orbit'
+      ? 'Foam base: drag to turn the head. Pick Move seam, Draw seam or Add dart on the left to change the foam seams.'
+      : `Foam seams: ${TOOLS.find((t) => t.id === tool)!.help.toLowerCase()}`
+  return tool === 'orbit'
+    ? 'Drag to turn the head. Pick a tool on the left to change the fur seams or paint pieces.'
+    : `${tool === 'paint' ? 'Fur colours' : 'Fur seams'}: ${TOOLS.find((t) => t.id === tool)!.help.toLowerCase()}`
+}
+
 /** The tools on the 3D view: they work whichever editor tab is open. */
 function ToolPalette() {
-  const tool = useStore((s) => s.tool)
+  const tool = useStore(viewTool)
   const setTool = useStore((s) => s.setTool)
+  const foam = useStore(activeSeamLayer) === 'foam'
+  // A printed base's Foam seams sub-tab: no seams to edit and no fur shown, so Orbit only.
+  const shell = useStore(printedFoamTab)
   return (
     <div className="tool-palette" role="toolbar" aria-label="Tools" aria-orientation="vertical">
-      {TOOLS.map((t) => (
+      {/* Add dart is for the foam base only. */}
+      {TOOLS.filter((t) => t.id !== 'dart' || foam).map((t) => (
         <button
           key={t.id}
           type="button"
           className={tool === t.id ? 'active' : ''}
           aria-pressed={tool === t.id}
-          title={`${t.label}: ${t.help}`}
+          disabled={(foam && t.id === 'paint') || (shell && t.id !== 'orbit')}
+          title={
+            shell && t.id !== 'orbit'
+              ? `${t.label}: a printed base has no seams to edit here; change the fur in Fur seams`
+              : foam && t.id === 'paint'
+                ? 'Paint: the foam has no colours; paint the fur in Fur seams'
+                : `${t.label}: ${t.help}`
+          }
           onClick={() => setTool(t.id)}
         >
           <Icon name={t.icon} />
@@ -297,7 +323,15 @@ function PaintBar() {
 
 type ViewChoice = 'flat' | 'fluffy' | 'realistic' | 'base' | 'baseColors'
 
-function ViewMenu({ locked, printed }: { locked: boolean; printed: boolean }) {
+/** Why the view menu is locked: the Seams tab edits the fur pattern or the foam base, the seam and paint tools work on flat fur colours. */
+const VIEW_LOCK_WHY = {
+  seams: 'The Seams tab edits the fur pattern, so it shows the fur colours; open another tab to change the view',
+  foam: 'Foam seams edits the foam base, so it shows the foam pieces in foam shades; open another tab to change the view',
+  tool: 'The seam and paint tools show flat fur colours; pick Orbit to change the view',
+  printed: 'A printed base has no seams, so Foam seams shows the bare printed shell; open another tab to change the view',
+}
+
+function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | null; printed: boolean }) {
   const view = useStore((s) => s.view)
   const setView = useStore((s) => s.setView)
   const [open, setOpen] = useState(false)
@@ -310,9 +344,9 @@ function ViewMenu({ locked, printed }: { locked: boolean; printed: boolean }) {
     { id: 'fluffy', label: 'Fluffy fur', help: 'Quick fur pile preview', apply: () => setView({ mode: 'fur', fluffy: true, realistic: false }) },
     { id: 'realistic', label: 'Realistic fur', help: 'Individual hair strands, refined while the view is still (slow)', apply: () => setView({ mode: 'fur', realistic: true }) },
     { id: 'base', label: base, help: printed ? 'The 3D printed shell' : 'The foam base and its panels', apply: () => setView({ mode: 'base', baseColors: false }) },
-    { id: 'baseColors', label: `${base} in colour`, help: 'The base painted in the design’s colours: a quick preview without fur', apply: () => setView({ mode: 'base', baseColors: true }) },
+    { id: 'baseColors', label: `${base} under the fur colours`, help: 'The base’s panels with the fur colours where they fall: a quick preview without fur', apply: () => setView({ mode: 'base', baseColors: true }) },
   ]
-  const label = locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
+  const label = locked === 'foam' ? 'Foam base' : locked === 'printed' ? 'Printed base' : locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
   return (
     <div className="menu-wrap" ref={ref}>
       <button
@@ -320,8 +354,8 @@ function ViewMenu({ locked, printed }: { locked: boolean; printed: boolean }) {
         className="view-menu-btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        disabled={locked}
-        title={locked ? 'The seam and paint tools show flat fur colours; pick Orbit to change the view' : 'How the head is drawn'}
+        disabled={!!locked}
+        title={locked ? VIEW_LOCK_WHY[locked] : 'How the head is drawn'}
         onClick={() => setOpen(!open)}
       >
         <Icon name="eye" size={16} />
@@ -363,7 +397,7 @@ interface Chip {
 const BAD_PIECE: FurCheck['pieces'][number]['status'][] = ['stretch', 'narrow', 'failed']
 
 /** Problems with the design, each pointing at the tab that fixes it. */
-function problemChips(fit: FitReport | null, check: FurCheck | null): Chip[] {
+function problemChips(fit: FitReport | null, check: FurCheck | null, foamBase = false): Chip[] {
   const out: Chip[] = []
   if (fit && fit.status !== 'ok')
     out.push({
@@ -389,9 +423,10 @@ function problemChips(fit: FitReport | null, check: FurCheck | null): Chip[] {
     if (bad || open)
       out.push({
         id: 'seams',
-        text: [bad ? `${bad} piece${bad === 1 ? '' : 's'} won’t lie flat` : '', open ? `${open} open seam${open === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
+        // On a foam base the foam has a check of its own: say this one counts fur pieces.
+        text: [bad ? `${bad} ${foamBase ? 'fur ' : ''}piece${bad === 1 ? '' : 's'} won’t lie flat` : '', open ? `${open} open seam${open === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
         level: 'warn',
-        title: 'Some fur pieces stretch too much or are too narrow; see Seams › Check',
+        title: `Some fur pieces stretch too much or are too narrow; see Seams › Check${foamBase ? ' › Fur pieces' : ''}`,
         go: ['seams', 'check'],
       })
   }
@@ -402,8 +437,15 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
   const setCategory = useStore((s) => s.setCategory)
   const design = useStore((s) => s.design)
   const furCheck = useStore((s) => s.furCheck)
-  const check = furCheck.result && furCheck.key === furCheckKey(design) ? furCheck.result : null
-  const chips = problemChips(fit, check)
+  const patternSettings = useStore((s) => s.pattern.settings)
+  const check = furCheck.result && furCheck.key === furCheckKey(design, patternSettings) ? furCheck.result : null
+  const setSeamEditor = useStore((s) => s.setSeamEditor)
+  const chips = problemChips(fit, check, design.features.baseType === 'foam')
+  // The seams chip counts fur pieces, so it opens Check on the fur pieces (set before the tab, so the tools follow the layer).
+  const go = (c: Chip) => {
+    if (c.id === 'seams') setSeamEditor({ checkLayer: 'fur', selected: null })
+    setCategory(c.go[0], c.go[1])
+  }
   if (!fit) return null
   const size = `${Math.round(fit.head.width)} × ${Math.round(fit.head.height)} × ${Math.round(fit.head.length)} mm`
   const furSize = fit.fur ? `with fur ${Math.round(fit.fur.finished.width)} × ${Math.round(fit.fur.finished.height)} × ${Math.round(fit.fur.finished.length)} mm` : ''
@@ -415,10 +457,15 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
         </button>
       ) : (
         chips.map((c) => (
-          <button key={c.id} type="button" className={`chip ${c.level}`} onClick={() => setCategory(c.go[0], c.go[1])} title={c.title}>
+          <button key={c.id} type="button" className={`chip ${c.level}`} onClick={() => go(c)} title={c.title}>
             {c.level === 'bad' ? '✕' : '!'} {c.text}
           </button>
         ))
+      )}
+      {design.base && design.base !== 'classic' && (
+        <span className="chip-size" title={baseDef(design.base).hint}>
+          Base: {baseDef(design.base).label}
+        </span>
       )}
       <span className="chip-size" title={furSize ? `Finished size ${furSize}` : undefined}>
         {size}
@@ -430,23 +477,29 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
 function DesignPage() {
   const design = useStore((s) => s.design)
   const category = useStore((s) => s.category)
-  const tool = useStore((s) => s.tool)
-  const view = useStore((s) => s.view)
+  const tool = useStore(viewTool)
+  // Seams › Foam seams on a printed base: the bare printed shell, nothing to edit (it has no seams).
+  const printedFoam = useStore(printedFoamTab)
+  const storeView = useStore((s) => s.view)
+  const view = useMemo(() => (printedFoam ? { ...storeView, mode: 'base' as const, baseColors: false, showSeams: false } : storeView), [printedFoam, storeView])
   const cameraView = useStore((s) => s.camera.view)
   const setView = useStore((s) => s.setView)
   const setCamera = useStore((s) => s.setCamera)
   const setPage = useStore((s) => s.setPage)
   const printed = design.features.baseType === 'printed'
   // The seam and paint tools work on the flat fur colours; the Seams tab shows them too.
-  const seamMode = tool !== 'orbit' || category === 'seams'
-  const paintMode = view.mode === 'fur' || seamMode ? 'fur' : printed ? 'printed' : 'foam'
+  const seamMode = tool !== 'orbit' || (category === 'seams' && !printedFoam)
+  // Seams › Foam seams (and Check of the foam pieces) shows the foam base in foam shades, never the fur colours.
+  const seamLayer = useStore(activeSeamLayer)
+  const paintMode = seamMode ? (seamLayer === 'foam' ? 'foam' : 'fur') : view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
   const furry = !seamMode && view.mode === 'fur' && (view.fluffy || view.realistic)
   useFurCheck(seamMode)
-  const furCheck = useStore((s) => s.furCheck.result)
-  const showCheck = useStore((s) => s.seamEditor.showCheck)
+  // the check of the layer shown (each layer keeps its own; the status chips read the fur's)
+  const furCheck = useStore((s) => storedCheck(s, seamLayer).result)
+  const tintShown = useStore(stretchTintShown)
   const tint = useMemo<PieceTint | null>(() => {
-    // painting shows the real colours, without the stretch check's tint
-    if (!seamMode || tool === 'paint' || !showCheck || !furCheck) return null
+    // only in the Seams tab, with its legend, whatever the tool
+    if (!tintShown || !furCheck || furCheck.layer !== seamLayer) return null
     const m: PieceTint = new Map()
     for (const p of furCheck.pieces) {
       const c = CHECK_TINT[p.status]
@@ -455,17 +508,19 @@ function DesignPage() {
       if (p.pair) m.set(p.key.replace('-L', '-R'), c)
     }
     return m
-  }, [seamMode, tool, showCheck, furCheck])
+  }, [tintShown, furCheck, seamLayer])
   // The base in the design's colours (no fur): a quick look at the finished colours on the base's panels.
   const baseColors = !seamMode && view.mode === 'base' && view.baseColors
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
     design,
     paintMode,
-    seamMode || (view.showSeams && !furry),
+    // In seam mode the seam editor draws every seam of the fur pattern (layout and colour seams).
+    !seamMode && view.showSeams && !furry,
     tint,
     baseColors,
+    // Foam seams: each foam piece in a foam shade of its own.
+    seamMode && seamLayer === 'foam',
   )
-  const toolHelp = TOOLS.find((t) => t.id === tool)!
 
   return (
     <div className="design-page">
@@ -480,21 +535,27 @@ function DesignPage() {
           eyeTextureR={eyeTextureR}
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
-          seamEditor={seamMode ? { regions, check: furCheck } : null}
+          seamEditor={seamMode ? { regions, check: furCheck, layer: seamLayer } : null}
+          bareShell={printedFoam}
           wearerSamples={fit?.samples ?? null}
           vision={fit?.vision ?? null}
           regions={regions}
         />
         <div className="view-toolbar">
-          <ViewMenu locked={seamMode} printed={printed} />
+          <ViewMenu
+            locked={category === 'seams' ? (printedFoam ? 'printed' : seamLayer === 'foam' ? 'foam' : 'seams') : seamMode ? 'tool' : null}
+            printed={printed}
+          />
           <div className="seg" role="group" aria-label="Show">
             <span className="seg-label">Show</span>
             <button
               type="button"
               className={seamMode || (view.showSeams && !furry) ? 'active' : ''}
               aria-pressed={seamMode || (view.showSeams && !furry)}
-              disabled={furry || seamMode}
-              title={furry ? 'Seams are hidden under the fur; pick Fur colours to see them' : 'Show the seams'}
+              disabled={furry || seamMode || printedFoam}
+              title={
+                printedFoam ? 'A printed base has no seams' : furry ? 'Seams are hidden under the fur; pick Fur colours to see them' : 'Show the seams'
+              }
               onClick={() => setView({ showSeams: !view.showSeams })}
             >
               Seams
@@ -522,7 +583,10 @@ function DesignPage() {
         </div>
         <ToolPalette />
         {tool === 'paint' && <PaintBar />}
-        {seamMode && <div className="tool-hint">{tool === 'orbit' ? 'Drag to turn the head. Pick a tool on the left to change the seams or paint pieces.' : toolHelp.help}</div>}
+        {seamMode && <div className={seamLayer === 'foam' ? 'tool-hint foam' : 'tool-hint'}>{toolHint(tool, seamLayer)}</div>}
+        {printedFoam && (
+          <div className="tool-hint shell">Printed base: drag to turn the head. The shell has no seams; the 3D print page splits it into parts.</div>
+        )}
         {!seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
         {!seamMode && view.mode === 'fur' && !view.showWearer && cameraView !== 'eyes' && (
           <PickCard regions={regions} below={view.realistic && !view.wireframe} />
@@ -533,6 +597,15 @@ function DesignPage() {
             <input type="range" min={0} max={35} step={0.5} value={view.jawOpen} onChange={(e) => setView({ jawOpen: Number(e.target.value) })} />
             <span className="jaw-value">{Math.round(view.jawOpen)}°</span>
           </label>
+        )}
+        {category === 'seams' && !printedFoam && <SeamLegend regions={regions} />}
+        {baseColors && (
+          <div className="seam-legend" role="note">
+            <div className="seam-legend-title">{printed ? 'Printed' : 'Foam'} base under the fur colours</div>
+            <div className="seam-legend-row">
+              {printed ? 'Brown lines: the base’s panel lines.' : 'Brown lines: foam seams.'} Colours: where the fur colours fall.
+            </div>
+          </div>
         )}
         <StatusChips fit={fit} />
         <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>

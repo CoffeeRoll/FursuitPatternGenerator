@@ -1,6 +1,6 @@
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping'
 import { earParamsFor, type Design } from '../model/design'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { buildRegions } from '../model/regions'
@@ -18,6 +18,7 @@ import {
   capLoops,
   fitsBed,
   isWatertight,
+  shellFaults,
   merge,
   mirrorSolidX,
   orientOutward,
@@ -62,9 +63,17 @@ export interface PrintPart {
   note: string
 }
 
+/** A head or jaw shell the safety net printed without smoothing, and why (in the words of its warning). */
+export interface SmoothingSkip {
+  part: 'head' | 'lower jaw'
+  why: string
+}
+
 export interface PrintResult {
   parts: PrintPart[]
   warnings: string[]
+  /** The head and jaw shells printed without smoothing although smoothing was on (each also has a warning). */
+  unsmoothed: SmoothingSkip[]
   millis: number
 }
 
@@ -128,7 +137,7 @@ function fitToBed(s: Solid, name: string, bed: [number, number, number], extras:
  * least wall per vertex (the unsmoothed shell's at the same spot).
  */
 function headSurface(
-  model: HeadModel,
+  model: HeadBase,
   geomL: MultiPolygon,
   res: { boundary: number; interior: number },
   smooth: SmoothParams | null,
@@ -138,22 +147,30 @@ function headSurface(
   return { solid: weld({ positions: m.positions, indices: m.indices }, 1e-3), offset: 4 }
 }
 
+/** How many more inner triangles turned over (beside the openings, and away from them) and how many more flattened
+ * triangles than the unsmoothed shell's a smoothed shell may have (see shellOf). */
+const TURNED_MARGIN = 4
+const DEGENERATE_MARGIN = 4
+
 /**
  * The head (or jaw) shell, thickened. Smoothed, it is checked against the shell built without smoothing, and that
  * one is used instead, with a warning, if the smoothed one is not closed, if its wall is anywhere more than .05 mm
- * thinner than that one's at the same spot, if its triangles cross
+ * thinner than that one's at the same spot, if more of its inner triangles are turned over (inside out against their
+ * outer twins, beside the openings or away from them) or have next to no area, beyond TURNED_MARGIN and
+ * DEGENERATE_MARGIN (two mirrored pairs; the store-default sweep never needs more than one), if its triangles cross
  * each other more often (beyond a few pairs where the finer mesh meets the same crossing beside an opening), or if
  * the smoother gives up (a folded model surface): smoothing never exports a worse part.
  */
 function shellOf(
-  model: HeadModel,
+  model: HeadBase,
   geomL: MultiPolygon,
   res: { boundary: number; interior: number },
   smooth: SmoothParams | null,
   wall: number,
   inset: number,
-  what: string,
+  what: SmoothingSkip['part'],
   warnings: string[],
+  unsmoothed: SmoothingSkip[],
 ): { solid: Solid; plain: Solid | null } {
   const plain = headSurface(model, geomL, res, null)
   const off = thicken(plain.solid, wall, inset, plain.offset)
@@ -162,18 +179,26 @@ function shellOf(
   try {
     const s = headSurface(model, geomL, res, smooth)
     const sm = thicken(s.solid, wall, inset, s.offset, s.wallFloor?.(wall, inset))
+    const f = shellFaults(s.solid, sm)
+    const fOff = shellFaults(plain.solid, off)
     if (!isWatertight(sm)) why = 'the smoothed shell did not close'
     else if (sm.thinner) why = 'the smoothed wall came out thinner'
+    else if (f.away > fOff.away + TURNED_MARGIN || f.beside > fOff.beside + TURNED_MARGIN) why = 'parts of the smoothed inner wall turned inside out'
+    else if (f.degenerate > fOff.degenerate + DEGENERATE_MARGIN) why = 'the smoothed shell had flattened triangles'
     else if (selfIntersections(sm.positions, sm.indices) > selfIntersections(off.positions, off.indices) + 8) why = 'the smoothed shell crossed itself'
     else return { solid: sm, plain: off }
   } catch {
     why = 'the shape folds too tightly there to smooth'
   }
-  warnings.push(skipped(what, why))
+  skip(what, why, warnings, unsmoothed)
   return { solid: off, plain: null }
 }
 
-const skipped = (what: string, why: string): string => `Smoothing was skipped for the ${what} (${why}), so it is printed as without smoothing.`
+/** Records that the safety net printed the head or jaw without smoothing: a warning, and a line in the ZIP's README. */
+function skip(part: SmoothingSkip['part'], why: string, warnings: string[], unsmoothed: SmoothingSkip[]): void {
+  warnings.push(`Smoothing was skipped for the ${part} (${why}), so it is printed as without smoothing.`)
+  unsmoothed.push({ part, why })
+}
 
 /**
  * The parts cut from a shell. When the shell is the smoothed one and a cut leaves more parts open than the same cuts
@@ -183,8 +208,9 @@ const skipped = (what: string, why: string): string => `Smoothing was skipped fo
 function cutParts(
   shell: { solid: Solid; plain: Solid | null },
   cut: (s: Solid) => { solid: Solid; name: string }[],
-  what: string,
+  what: SmoothingSkip['part'],
   warnings: string[],
+  unsmoothed: SmoothingSkip[],
 ): { solid: Solid; parts: { solid: Solid; name: string }[] } {
   if (!shell.plain) return { solid: shell.solid, parts: cut(shell.solid) }
   // (the smoothed shell's cuts can leave zero-area triangles where the plane passes a fine mesh's vertices)
@@ -194,7 +220,7 @@ function cutParts(
   if (n === 0) return { solid: shell.solid, parts }
   const plain = cut(shell.plain)
   if (n <= open(plain)) return { solid: shell.solid, parts }
-  warnings.push(skipped(what, 'a cut part did not close'))
+  skip(what, 'a cut part did not close', warnings, unsmoothed)
   return { solid: shell.plain, parts: plain }
 }
 
@@ -230,7 +256,7 @@ function earSolid(ear: EarModel, nw = 24, ns = 30): Solid {
 }
 
 /** Eye lens in the eye's frame: x to the outer corner, y up, z out of the face. */
-function eyeSolid(model: HeadModel, style: Design['features']['eyeStyle'], flange = LENS_FLANGE, thickness = LENS_THICKNESS): Solid {
+function eyeSolid(model: HeadBase, style: Design['features']['eyeStyle'], flange = LENS_FLANGE, thickness = LENS_THICKNESS): Solid {
   const e = model.eye
   const nt = 72
   const nr = 12
@@ -280,7 +306,7 @@ const LENS_THICKNESS = 1.6
  * sits deep enough behind the shell, a flange around the tube is glued to the inside of the head;
  * otherwise (a thick foam wall) the tube is glued into the opening.
  */
-function eyeSocketSolid(model: HeadModel, wall: number, inset: number): { solid: Solid; zEye: number; flange: boolean; depth: number } {
+function eyeSocketSolid(model: HeadBase, wall: number, inset: number): { solid: Solid; zEye: number; flange: boolean; depth: number } {
   const nt = SOCKET_SEGMENTS
   // Distances out from the tube (every mm) where the inside of the shell is sampled for the flange.
   const offs = Array.from({ length: SOCKET.flangeReach + 1 }, (_, k) => k)
@@ -390,6 +416,7 @@ function toPart(
 export function buildPrint(design: Design, settings: PrintSettingsLike): PrintResult {
   const t0 = performance.now()
   const warnings: string[] = []
+  const unsmoothed: SmoothingSkip[] = []
   const model = designHead(design)
   const regions = buildRegions(model, design)
   const res = RES[settings.resolution]
@@ -437,8 +464,8 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
       return fitToBed(h.solid, h.name, settings.bed, mine)
     })
   }
-  const shell = shellOf(model, geomL, res, smooth, wall, settings.inset, 'head', warnings)
-  const head = cutParts(shell, cutHead, 'head', warnings)
+  const shell = shellOf(model, geomL, res, smooth, wall, settings.inset, 'head', warnings, unsmoothed)
+  const head = cutParts(shell, cutHead, 'head', warnings, unsmoothed)
   if (!isWatertight(head.solid)) warnings.push('The head shell is not perfectly closed; most slicers will repair it automatically.')
   for (const p of head.parts) {
     parts.push(toPart(slug(p.name), p.name, 'head', p.solid, p.solid, settings.bed, 'Glue neighbouring parts edge to edge; reinforce seams inside.'))
@@ -446,14 +473,14 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
 
   // ---- moving jaw, with its hinge arms
   if (regions.jaw && hinge) {
-    const jaw = shellOf(model, [regions.jaw.L], res, smooth, wall, settings.inset, 'lower jaw', warnings)
+    const jaw = shellOf(model, [regions.jaw.L], res, smooth, wall, settings.inset, 'lower jaw', warnings, unsmoothed)
     const hingeNote =
       hingeKind === 'bolt'
         ? `Hinge: an M5 × ${hinge.boltLength} mm bolt each side (button head), from outside through the head, the boss, a washer and the jaw arm, then a washer and a nyloc nut. Snug, so the jaw still swings.`
         : 'Hinge: printed pins. Push a pin in from outside through the head and the jaw arm on each side, then press a pin cap onto its end.'
     const arms = [hinge.arm, mirrorSolidX(hinge.arm)]
     const cutJaw = (s: Solid) => fitToBed(s, 'Lower jaw', settings.bed, arms)
-    for (const p of cutParts(jaw, cutJaw, 'lower jaw', warnings).parts) {
+    for (const p of cutParts(jaw, cutJaw, 'lower jaw', warnings, unsmoothed).parts) {
       parts.push(toPart(slug(p.name), p.name, 'jaw', p.solid, p.solid, settings.bed, `The arms print with the jaw. ${hingeNote}`))
     }
     if (hingeKind === 'pins') {
@@ -548,5 +575,5 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   for (const p of parts) {
     if (!p.fits) warnings.push(`${p.name} (${p.size.map((v) => Math.round(v)).join(' × ')} mm) does not fit the build volume.`)
   }
-  return { parts, warnings, millis: performance.now() - t0 }
+  return { parts, warnings, unsmoothed, millis: performance.now() - t0 }
 }

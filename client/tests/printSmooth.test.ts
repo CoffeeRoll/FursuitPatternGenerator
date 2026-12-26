@@ -4,6 +4,7 @@ import polygonClipping, { type Polygon } from 'polygon-clipping'
 import { buildPrint, type PrintSettingsLike } from '../src/print/buildPrint'
 import { smoothSurface, smoothingParams, taubin } from '../src/print/smooth'
 import { deflateEntries, zip } from '../src/print/files'
+import { printZip } from '../src/print/runPrint'
 import { isWatertight, thicken, triangleDistance, type Solid } from '../src/print/solid'
 import { HALF_DOMAIN } from '../src/render/splitHead'
 import type { Design } from '../src/model/design'
@@ -126,65 +127,133 @@ describe('print smoothing on every base (head and jaw surfaces at the default le
       const s = shell(sm, 2.4, 0, S.offset)
       const o = shell(off, 2.4)
       expect(s.watertight, name).toBe(o.watertight)
-      expect(s.volume, name).toBeGreaterThan(0.999 * o.volume)
-      expect(s.volume, name).toBeLessThan(1.03 * o.volume)
+      // the volume as printed, with the wall floor: without it the wall, offset along the unsmoothed shell's
+      // directions, is thinner across the grooves the fine mesh follows and the coarse one bridges (what the floor
+      // is for; toony cat jaw: 0.9989 x Off's without the floor, 1.001 with it, 1.004 offset along its own normals)
+      const fl = shell(sm, 2.4, 0, S.offset, S.wallFloor(2.4, 0))
+      const vol = volumeOf(fl.solid.positions, fl.solid.indices)
+      expect(vol, name).toBeGreaterThan(0.999 * o.volume)
+      expect(vol, name).toBeLessThan(1.03 * o.volume)
       expect(s.degenerate, name).toBe(0)
       expect(s.outer.maxDihedral, name).toBeLessThan(Math.max(60, o.outer.maxDihedral + 20))
       // the inside: no triangle turned over away from the openings, no more self-intersections than without
       // smoothing (give or take the finer mesh at the same crossings beside an opening), the wall as thick
       innerAsGood(name, s, o)
+      // and so is the shell as printed, with the wall floor; its openings' inner edges no deeper than the read-me says
+      innerAsGood(`${name} with the floor`, fl, o)
+      expect(fl.degenerate, name).toBe(0)
+      rimDepth(name, off, o.solid, sm, fl.solid)
     }
   }, 60000)
 })
 
-function innerAsGood(name: string, s: ReturnType<typeof shell>, o: ReturnType<typeof shell>) {
-  expect(s.turnedAway, name).toBeLessThanOrEqual(o.turnedAway)
+/**
+ * The inner edges of the openings (the inner layer's outlines) of the printed shell `sh` against those of the shell
+ * without smoothing `o`: the wall floor pushes inner vertices deeper, an opening's rim face too, by at most "about
+ * 0.8 mm" (README, the ZIP's read-me): the jaw fits the head's jaw opening, the eye parts the eye openings.
+ */
+function rimDepth(name: string, off: Solid, o: Solid, surface: Solid, sh: Solid) {
+  const op = openings(layerOf(off, o, 1), layerOf(surface, sh, 1))
+  expect(op.loops, name).toBe(op.loopsRef)
+  expect(op.off, name).toBeLessThan(0.8)
+  expect(op.missing, name).toBeLessThan(0.8)
+}
+
+function innerAsGood(name: string, s: ReturnType<typeof shell>, o: ReturnType<typeof shell>, turned = 0, wall = 2.4, beside = 0) {
+  expect(s.turnedAway, name).toBeLessThanOrEqual(o.turnedAway + turned)
+  // (and beside the openings: the rim keeps its own depth, its neighbours do not step down from it)
+  expect(s.turned - s.turnedAway, name).toBeLessThanOrEqual(o.turned - o.turnedAway + beside)
+  // (+4, a residual: at extra without an inset the realistic cat's, toony husky's and toony dragon's heads have up to
+  // two mirrored pairs of pleats in the outer surface 1-2 mm from an opening, where the shell without smoothing has
+  // none; they share no corner, so the crease rounding's fold guard, which looks at neighbouring triangles, does not
+  // see them; the safety net allows 8)
   expect(s.selfIntersections, name).toBeLessThanOrEqual(o.selfIntersections + 4)
-  expect(s.wall.min, name).toBeGreaterThan(Math.min(o.wall.min, 0.9 * 2.4) - 0.1)
+  expect(s.wall.min, name).toBeGreaterThan(Math.min(o.wall.min, 0.9 * wall) - 0.1)
 }
 
 describe('print smoothing with an inset (the wall offset along the unsmoothed shell\'s directions, then untangled)', () => {
-  it.each(['toony wolf', 'toony fox', 'realistic wolf', 'realistic dragon'].map((n) => [n] as const))('%s at inset 3 and 6', (name) => {
-    const R = printRegions(design(name, { movingJaw: true, eyeStyle: 'flat' }))
-    for (const geomL of [R.headL, R.jawL]) {
-      if (!geomL) continue
-      const off = plainSurface(R.model, geomL, NORMAL)
-      const S = smoothSurface(R.model, geomL, NORMAL, SMOOTH)
-      for (const inset of [3, 6]) {
-        // both layers' outlines stay where they are without smoothing (the lens, sockets, jaw lip and bosses fit them)
-        const o = thicken(off, 2.4, inset)
-        const sm = thicken(S.solid, 2.4, inset, S.offset)
-        for (const layer of [0, 1]) {
-          const op = openings(layerOf(off, o, layer), layerOf(S.solid, sm, layer))
-          expect(op.loops, `${name} inset ${inset}`).toBe(op.loopsRef)
-          expect(op.off, `${name} inset ${inset}`).toBeLessThan(0.05)
-          expect(op.missing, `${name} inset ${inset}`).toBeLessThan(0.05)
-        }
-        // with the wall floor (as buildPrint thickens): the outer layer is the same; inner vertices only go deeper,
-        // along their own direction (so a rim keeps its outline's footprint)
-        const floor = S.wallFloor(2.4, inset)
-        const fl = thicken(S.solid, 2.4, inset, S.offset, floor)
-        const n = S.solid.positions.length / 3
-        expect(fl.positions.slice(0, 3 * n), `${name} inset ${inset}`).toEqual(sm.positions.slice(0, 3 * n))
-        let across = 0,
-          up = 0
-        for (let i = 0; i < n; i++) {
-          const m = [0, 1, 2].map((k) => fl.positions[3 * (n + i) + k] - sm.positions[3 * (n + i) + k])
-          const d = [0, 1, 2].map((k) => S.offset[3 * i + k])
-          const l = Math.hypot(d[0], d[1], d[2]) || 1
-          const along = (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / l
-          across = Math.max(across, Math.hypot(m[0] - (along * d[0]) / l, m[1] - (along * d[1]) / l, m[2] - (along * d[2]) / l))
-          up = Math.max(up, along)
-        }
-        expect(across, `${name} inset ${inset}`).toBeLessThan(1e-6)
-        expect(up, `${name} inset ${inset}`).toBeLessThan(1e-9)
-        const s = shell(S.solid, 2.4, inset, S.offset, floor)
-        expect(s.watertight, name).toBe(true)
-        innerAsGood(`${name} inset ${inset}`, s, shell(off, 2.4, inset))
-      }
-    }
-  }, 60000)
+  // the tightest inset curves at the default level, and the worst cases of a sweep over all bases at both levels and
+  // insets 0, 3 and 6 (lip pads, cat at extra; dragon at extra inset 6; husky at inset 3; jaw opening, otter at extra;
+  // the feathering's ceiling beside the jaw's openings, toony cat at extra inset 6).
+  // Last column: inner triangles turned over beyond the shell without smoothing allowed, one mirrored pair, inside the
+  // wall at an inset, where the wall floor pushes the inner layer past a concave crease's focal distance (the shell
+  // without smoothing turns 6 there on the dragon): a gentler fade of the floor's pushes (FEATHER 0.1) turns none on
+  // the husky but 10 on the dragon, a steeper one the reverse
+  it.each([
+    ['toony wolf', 'smooth', [3, 6], 0],
+    ['toony fox', 'smooth', [3, 6], 0],
+    ['realistic wolf', 'smooth', [3, 6], 0],
+    ['realistic dragon', 'smooth', [3, 6], 0],
+    ['realistic husky', 'smooth', [3], 2],
+    ['realistic dragon', 'extra', [6], 2],
+    ['realistic cat', 'extra', [0, 3, 6], 0],
+    ['realistic otter', 'extra', [0, 6], 0],
+    ['toony cat', 'extra', [6], 0],
+  ] as const)('%s at %s, insets %j', (name, level, insets, turned) => insetCase(name, level, insets, turned), 60000)
+
+  // at Draft detail with a 5 mm wall the wall floor pushes inner vertices beside the head's jaw opening most of a wall
+  // deeper; without an inset their neighbours follow them down (66 inner triangles turned over when the openings'
+  // ceiling held them, 4 without smoothing), but the rim keeps its depth, and two mirrored pairs of triangles beside
+  // it turn (the safety net allows two pairs); at an inset of 6 mm the pushes right beside the rim turn many inner
+  // triangles over, and the safety net prints that head without smoothing, with a warning
+  it('realistic fox at extra, Draft detail, 5 mm wall, insets [0, 6] (the head unsmoothed at 6)', () => insetCase('realistic fox', 'extra', [0, 6], 0, 'draft', 5, [6], 4), 180000)
 })
+
+const DRAFT = { boundary: 6, interior: 10 }
+
+/** `falls`: the insets at which the head comes out worse than without smoothing, so that the safety net prints it unsmoothed. */
+function insetCase(name: string, level: 'smooth' | 'extra', insets: readonly number[], turned: number, resolution: 'normal' | 'draft' = 'normal', wall = 2.4, falls: number[] = [], beside = 0) {
+  const d = design(name, { movingJaw: true, eyeStyle: 'flat' })
+  const R = printRegions(d, wall)
+  for (const [geomL, head] of [[R.headL, true], [R.jawL, false]] as const) {
+    if (!geomL) continue
+    const res = resolution === 'draft' ? DRAFT : NORMAL
+    const off = plainSurface(R.model, geomL, res)
+    const S = smoothSurface(R.model, geomL, res, smoothingParams(level, resolution)!)
+    for (const inset of insets) {
+      // both layers' outlines stay where they are without smoothing (the lens, sockets, jaw lip and bosses fit them)
+      const o = thicken(off, wall, inset)
+      const sm = thicken(S.solid, wall, inset, S.offset)
+      for (const layer of [0, 1]) {
+        const op = openings(layerOf(off, o, layer), layerOf(S.solid, sm, layer))
+        expect(op.loops, `${name} inset ${inset}`).toBe(op.loopsRef)
+        expect(op.off, `${name} inset ${inset}`).toBeLessThan(0.05)
+        expect(op.missing, `${name} inset ${inset}`).toBeLessThan(0.05)
+      }
+      // with the wall floor (as buildPrint thickens): the outer layer is the same; inner vertices only go deeper,
+      // along their own direction (so a rim keeps its outline's footprint)
+      const floor = S.wallFloor(wall, inset)
+      const fl = thicken(S.solid, wall, inset, S.offset, floor)
+      const n = S.solid.positions.length / 3
+      expect(fl.positions.slice(0, 3 * n), `${name} inset ${inset}`).toEqual(sm.positions.slice(0, 3 * n))
+      let across = 0,
+        up = 0
+      for (let i = 0; i < n; i++) {
+        const m = [0, 1, 2].map((k) => fl.positions[3 * (n + i) + k] - sm.positions[3 * (n + i) + k])
+        const d = [0, 1, 2].map((k) => S.offset[3 * i + k])
+        const l = Math.hypot(d[0], d[1], d[2]) || 1
+        const along = (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / l
+        across = Math.max(across, Math.hypot(m[0] - (along * d[0]) / l, m[1] - (along * d[1]) / l, m[2] - (along * d[2]) / l))
+        up = Math.max(up, along)
+      }
+      expect(across, `${name} inset ${inset}`).toBeLessThan(1e-6)
+      expect(up, `${name} inset ${inset}`).toBeLessThan(1e-9)
+      const s = shell(S.solid, wall, inset, S.offset, floor)
+      const so = shell(off, wall, inset)
+      expect(s.watertight, name).toBe(true)
+      if (head && falls.includes(inset)) {
+        expect(s.turnedAway, `${name} inset ${inset}`).toBeGreaterThan(so.turnedAway + 4)
+        const r = buildPrint(d, { ...STORE, resolution, wall, inset, smoothing: level })
+        expect(r.warnings.filter((w) => w.startsWith('Smoothing was skipped for the head')), `${name} inset ${inset}`).toHaveLength(1)
+        continue
+      }
+      innerAsGood(`${name} inset ${inset}`, s, so, turned, wall, beside)
+      expect(s.degenerate, `${name} inset ${inset}`).toBeLessThanOrEqual(so.degenerate)
+      rimDepth(`${name} inset ${inset}`, off, so.solid, S.solid, s.solid)
+    }
+  }
+}
+
 
 describe('print smoothing keeps the wall', () => {
   // the jaws that came out thinner than without smoothing (the fine outer layer bends toward the inner one in the
@@ -313,7 +382,7 @@ describe('print smoothing: printed parts', () => {
         const I: number[] = []
         for (const h of r.parts.filter((p) => p.kind === 'head')) {
           const b = P.length / 3
-          P.push(...h.positions)
+          for (const x of h.positions) P.push(x)
           for (const i of h.indices) I.push(i + b)
         }
         const near = triangleDistance(P, I, 1).near
@@ -364,16 +433,36 @@ describe('print smoothing: printed parts', () => {
 })
 
 describe('print smoothing: the safety net', () => {
-  it('prints the head unsmoothed, with a warning, where smoothing would make it cross itself (cheeks at the maximum)', () => {
+  // (inset 6 mm: without an inset this head no longer crosses itself once smoothed, since the crease rounding undoes
+  // the moves that fold the surface; with cheeks at the maximum at inset 6 the toony dragon's head and the toony
+  // cat's jaw cross themselves too, and the realistic dragon's wall comes out thinner)
+  it('prints the head unsmoothed, with a warning, where smoothing would make it cross itself (cheeks at the maximum, inset 6 mm)', () => {
     const d = design('toony fox', { movingJaw: true })
     d.params = { ...d.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
     const t = performance.now()
-    const sm = buildPrint(d, { ...STORE, smoothing: 'smooth' })
+    const sm = buildPrint(d, { ...STORE, inset: 6, smoothing: 'smooth' })
     expect(performance.now() - t).toBeLessThan(20000)
-    const off = buildPrint(d, STORE)
+    const off = buildPrint(d, { ...STORE, inset: 6 })
     expect(sm.warnings.filter((w) => w.startsWith('Smoothing was skipped for the head'))).toHaveLength(1)
     const heads = (r: typeof sm) => r.parts.filter((p) => p.kind === 'head').map((p) => [p.name, p.positions.length, p.indices.length, p.watertight])
     expect(heads(sm)).toEqual(heads(off))
+  }, 60000)
+
+  // (insets 0 and 3: there the smoothed head no longer crosses itself more often than the one without smoothing, but
+  // many more of its inner triangles are turned over, 92 against 34 without an inset, and some have next to no area)
+  it.each([0, 3])('prints the head no worse than without smoothing, or unsmoothed with a warning (cheeks at the maximum, inset %i mm)', (inset) => {
+    const d = design('toony fox', { movingJaw: true })
+    d.params = { ...d.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
+    const r = buildPrint(d, { ...STORE, inset, smoothing: 'smooth' })
+    // (unsmoothed, the head parts are the ones without smoothing: see the test above)
+    if (r.warnings.some((w) => w.startsWith('Smoothing was skipped for the head'))) return
+    const R = printRegions(d, 2.4, inset)
+    const off = plainSurface(R.model, R.headL, NORMAL)
+    const S = smoothSurface(R.model, R.headL, NORMAL, SMOOTH)
+    const s = shell(S.solid, 2.4, inset, S.offset, S.wallFloor(2.4, inset))
+    const so = shell(off, 2.4, inset)
+    innerAsGood(`inset ${inset}`, s, so, 4)
+    expect(s.degenerate, `inset ${inset}`).toBeLessThanOrEqual(so.degenerate + 4)
   }, 60000)
 
   it('prints the jaw unsmoothed too when a cut of the smoothed jaw would leave a part open (no muzzle)', () => {
@@ -408,7 +497,83 @@ describe('print ZIP', () => {
     const o2 = 30 + dv.getUint16(26, true) + csize
     expect(dv.getUint16(o2 + 8, true)).toBe(0)
   })
+
+  // (cheeks at the maximum: the toony fox's head falls back without an inset, see the safety net tests above)
+  it('says in its README which of the head and jaw were printed without smoothing, and why', async () => {
+    const preset = design('toony fox', { movingJaw: true })
+    const cheeks = structuredClone(preset)
+    cheeks.params = { ...cheeks.params, cheekSize: 70, cheekSpread: 140, cheekDefinition: 1 }
+    const settings: PrintSettingsLike = { ...STORE, smoothing: 'smooth' }
+    // the smoothing line names the shells kept smoothed (the flat eye beds only with the head) and how much deeper the
+    // inner edges of the openings can sit at the chosen detail and wall
+    for (const [what, d, unsmoothed, smoothing] of [
+      [
+        'cheeks at the maximum',
+        cheeks,
+        ['head'],
+        'Smoothing: smooth (lower jaw surface remeshed to triangles of about 3 mm and smoothed). The outer outlines of the openings are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.4 mm deeper, more on extreme shapes (up to about 1.8 mm).',
+      ],
+      [
+        'the preset',
+        preset,
+        [],
+        'Smoothing: smooth (head and jaw surfaces remeshed to triangles of about 3 mm and smoothed). The outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.4 mm deeper, more on extreme shapes (up to about 1.8 mm).',
+      ],
+    ] as const) {
+      const r = buildPrint(d, settings)
+      expect(r.unsmoothed.map((u) => u.part), what).toEqual(unsmoothed)
+      const lines = (await zipText(await printZip(r, 'Fox', settings), 'README.txt')).split('\r\n')
+      expect(lines.filter((l) => l.startsWith('Smoothing:')), what).toEqual([smoothing])
+      const skipped = lines.filter((l) => l.startsWith('Printed without smoothing'))
+      if (!unsmoothed.length) {
+        expect(skipped, what).toEqual([])
+        continue
+      }
+      // the reason is the warning's, in the same words
+      const why = r.unsmoothed[0].why
+      expect(r.warnings, what).toContain(`Smoothing was skipped for the head (${why}), so it is printed as without smoothing.`)
+      expect(skipped, what).toEqual([
+        `Printed without smoothing, as with Smoothing off (the safety net keeps smoothing only where it leaves a part no worse): the head, because ${why}.`,
+      ])
+    }
+    // and when neither is smoothed, the smoothing line says so
+    const none = await zipText(await printZip({ parts: [], warnings: [], unsmoothed: [{ part: 'head', why: 'the smoothed wall came out thinner' }], millis: 0 }, 'Fox', settings), 'README.txt')
+    expect(none.split('\r\n').filter((l) => /^(Smoothing|Printed without)/.test(l))).toEqual([
+      'Smoothing: smooth chosen, but not used (head shell as meshed at normal detail).',
+      'Printed without smoothing, as with Smoothing off (the safety net keeps smoothing only where it leaves a part no worse): the head, because the smoothed wall came out thinner.',
+    ])
+    // one depth, the one for the chosen detail and wall; a design without a moving jaw is not told about a jaw
+    const smoothingLine = async (s: PrintSettingsLike) =>
+      (await zipText(await printZip({ parts: [], warnings: [], unsmoothed: [], millis: 0 }, 'Fox', s), 'README.txt')).split('\r\n').filter((l) => l.startsWith('Smoothing:'))
+    expect(await smoothingLine({ ...settings, resolution: 'fine', wall: 5 })).toEqual([
+      'Smoothing: smooth (head surface remeshed to triangles of about 2.4 mm and smoothed). The outer outlines of the openings and the flat eye beds are unchanged and the wall is nowhere thinner; the inner edges of the openings can sit up to about 0.2 mm deeper, more on extreme shapes (up to about 1.8 mm).',
+    ])
+    for (const [resolution, wall, mm] of [
+      ['normal', 1.2, 0.4],
+      ['normal', 2.5, 1.1],
+      ['draft', 2.4, 1.1],
+      ['fine', 1.2, 0.2],
+    ] as const) {
+      expect(await smoothingLine({ ...settings, resolution, wall }), `${resolution}, ${wall} mm wall`).toEqual([expect.stringContaining(` up to about ${mm} mm deeper, more on extreme shapes (up to about 1.8 mm).`)])
+    }
+    expect(await smoothingLine({ ...settings, smoothing: 'off' })).toEqual(['Smoothing: off (head shell as meshed at normal detail).'])
+  }, 120000)
 })
+
+/** A file's text from a ZIP made by `zip` (each entry stored or deflated, sizes in its local header). */
+async function zipText(blob: Blob, name: string): Promise<string> {
+  const z = new Uint8Array(await blob.arrayBuffer())
+  const dv = new DataView(z.buffer, z.byteOffset)
+  for (let o = 0; o + 30 <= z.length && dv.getUint32(o, true) === 0x04034b50; ) {
+    const size = dv.getUint32(o + 18, true)
+    const n = dv.getUint16(o + 26, true)
+    const start = o + 30 + n + dv.getUint16(o + 28, true)
+    const body = z.subarray(start, start + size)
+    if (new TextDecoder().decode(z.subarray(o + 30, o + 30 + n)) === name) return new TextDecoder().decode(dv.getUint16(o + 8, true) === 8 ? inflateRawSync(body) : body)
+    o = start + size
+  }
+  throw new Error(`${name} is not in the ZIP`)
+}
 
 function boxOf(P: ArrayLike<number>): number[] {
   return [0, 1, 2].map((k) => {

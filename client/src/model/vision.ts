@@ -11,10 +11,11 @@
  */
 import type { Ring } from 'polygon-clipping'
 import { DEG, clamp, dot, sub, type Vec3 } from '../geometry/vec'
-import { HeadModel } from './headModel'
+import { baseDef, type BaseDef } from './bases'
+import type { BaseId, HeadBase } from './headBase'
 import { pointInRing } from './paramPath'
 import { wearerFrame } from './mannequin'
-import { PARAM_DEF_MAP, type HeadParams } from './params'
+import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Marking } from './design'
 import { buildEyeRing, stripeSize, stripeWidth } from './regions'
 
@@ -71,7 +72,7 @@ export interface VisionReport {
 }
 
 /** Where the wearer's eyes are, in head coordinates. */
-export function wearerEyes(model: HeadModel): { L: Vec3; R: Vec3 } {
+export function wearerEyes(model: HeadBase): { L: Vec3; R: Vec3 } {
   const { center, scale } = wearerFrame(model)
   const at = (x: number): Vec3 => [center[0] + x * scale, center[1] + TEMPLATE_EYE[1] * scale, center[2] + TEMPLATE_EYE[2] * scale]
   return { L: at(TEMPLATE_EYE[0]), R: at(-TEMPLATE_EYE[0]) }
@@ -99,7 +100,7 @@ interface Opening {
   reach: number
 }
 
-function leftOpening(model: HeadModel, ring: Ring): Opening {
+function leftOpening(model: HeadBase, ring: Ring): Opening {
   const { center: c, normal: n, e1, e2, reach } = model.eye
   const outline: Ring = ring.map(([u, v]) => {
     const r = sub(model.evalUV(u, v), c)
@@ -118,7 +119,7 @@ function inOpening(o: Opening, q: Vec3): boolean {
 }
 
 /** Follow one sight line out of the head. */
-function trace(model: HeadModel, opening: Opening, eye: Vec3, d: Vec3): { sight: Sight; end: Vec3 } {
+function trace(model: HeadBase, opening: Opening, eye: Vec3, d: Vec3): { sight: Sight; end: Vec3 } {
   const foam = model.p.foamThickness
   const tIn = model.exitDistance(eye, d, foam)
   if (tIn === null) return { sight: 0, end: eye }
@@ -134,7 +135,7 @@ function trace(model: HeadModel, opening: Opening, eye: Vec3, d: Vec3): { sight:
 }
 
 /** Front-view outline of the left eye opening. */
-function frontOutline(model: HeadModel, ring: Ring): [number, number][] {
+function frontOutline(model: HeadBase, ring: Ring): [number, number][] {
   return ring.map(([u, v]) => {
     const q = model.evalUV(u, v)
     return [q[0], q[1]]
@@ -180,7 +181,7 @@ function clearSpan(count: number, clearAt: (i: number) => boolean, mid: number):
   return (b - a + 1) * VISION_STEP
 }
 
-export function computeVision(model: HeadModel, step = VISION_STEP): VisionReport {
+export function computeVision(model: HeadBase, step = VISION_STEP): VisionReport {
   const ringL = buildEyeRing(model)
   const opening = leftOpening(model, ringL)
   const eyes = wearerEyes(model)
@@ -234,9 +235,6 @@ export function computeVision(model: HeadModel, step = VISION_STEP): VisionRepor
  */
 export type AlignMode = 'headroom' | 'face' | 'eyes'
 
-/** The sliders that move with the face, all heights in the front view. */
-const FACE_KEYS = ['eyeHeight', 'muzzleVertical', 'cheekHeight'] as const
-
 export interface EyeAlignment {
   /** What was moved: 'face' can fall back to 'eyes' when moving the whole face cannot do it cleanly. */
   mode: AlignMode
@@ -260,12 +258,14 @@ export interface EyeAlignment {
   crowded: boolean
 }
 
-function bounded(key: keyof HeadParams, v: number): number {
-  const d = PARAM_DEF_MAP[key]
-  return clamp(v, d.min, d.max)
-}
-
-function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number): { params: HeadParams; limited: boolean } {
+function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number, base: BaseDef): { params: HeadParams; limited: boolean } {
+  const bounded = (key: ParamKey, v: number) => {
+    const d = base.paramDefMap[key] ?? PARAM_DEF_MAP[key]
+    return clamp(v, d.min, d.max)
+  }
+  // The sliders that move with the face (heights in the front view) and the one for headroom.
+  const FACE_KEYS = base.roles.faceMove
+  const tall = base.roles.headroom
   const p = { ...params }
   let limited = false
   if (mode === 'headroom') {
@@ -273,15 +273,15 @@ function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number): 
     // the chin and jaw where they were on the face and puts all of it above the eyes, where it
     // lifts the wearer (who sits under the top). Only ever more room, never less.
     const want = 2 * Math.round(Math.max(0, -dy) / 2)
-    p.headHeight = bounded('headHeight', params.headHeight + want)
-    const grew = p.headHeight - params.headHeight
+    if (tall) p[tall] = bounded(tall, params[tall] + want)
+    const grew = tall ? p[tall] - params[tall] : 0
     if (Math.abs(grew - want) > 0.01) limited = true
     for (const k of FACE_KEYS) {
       p[k] = bounded(k, params[k] - grew / 2)
       if (Math.abs(p[k] - (params[k] - grew / 2)) > 0.01) limited = true
     }
   } else {
-    for (const k of mode === 'face' ? FACE_KEYS : (['eyeHeight'] as const)) {
+    for (const k of mode === 'face' ? FACE_KEYS : (['eyeHeight'] as ParamKey[])) {
       p[k] = bounded(k, params[k] + dy)
       if (Math.abs(p[k] - (params[k] + dy)) > 0.01) limited = true
     }
@@ -303,7 +303,7 @@ const OUTLINE_STRETCH = 1.1
  * Eyes pushed too close together or onto the side of a small muzzle fail: the opening
  * folds over the surface and the two openings run into each other.
  */
-export function eyeOpeningClean(model: HeadModel, ring: Ring = buildEyeRing(model)): boolean {
+export function eyeOpeningClean(model: HeadBase, ring: Ring = buildEyeRing(model)): boolean {
   const pts = ring.map(([u, v]) => model.evalUV(u, v))
   let onHead = 0
   for (let i = 0; i < pts.length; i++) {
@@ -325,7 +325,7 @@ export function eyeOpeningClean(model: HeadModel, ring: Ring = buildEyeRing(mode
 
 /** Sight lines in a small fan around straight ahead (both eyes) that get out; straight ahead counts most. */
 const FAN = [-8, -4, 0, 4, 8]
-function sightScore(model: HeadModel): { score: number; ahead: boolean; clean: boolean } {
+function sightScore(model: HeadBase): { score: number; ahead: boolean; clean: boolean } {
   const ring = buildEyeRing(model)
   const opening = leftOpening(model, ring)
   const eyes = wearerEyes(model)
@@ -345,7 +345,7 @@ function sightScore(model: HeadModel): { score: number; ahead: boolean; clean: b
 }
 
 /** Where to start: centre the openings on the wearer's eyes, and bring their inner edges past them. */
-function firstGuess(model: HeadModel): { dy: number; ds: number } {
+function firstGuess(model: HeadBase): { dy: number; ds: number } {
   const eye = wearerEyes(model).L
   const outline = frontOutline(model, buildEyeRing(model))
   const [, my] = outlineMiddle(outline)
@@ -365,14 +365,14 @@ export interface DesignAlignment extends EyeAlignment {
 }
 
 /** `alignEyes` for a design: also keeps a blaze in proportion to the eyes' new spacing. */
-export function alignDesignEyes(design: { params: HeadParams; markings: Marking[] }, mode: AlignMode = 'face'): DesignAlignment {
-  const r = alignEyes(design.params, mode)
+export function alignDesignEyes(design: { base?: BaseId; params: HeadParams; markings: Marking[] }, mode: AlignMode = 'face'): DesignAlignment {
+  const r = alignEyes(design.params, mode, design.base)
   const moved = r.moved !== 0 || r.spacing !== 0
-  return { ...r, blaze: moved ? blazeFollowingEyes(design.markings, design.params, r.params) : [] }
+  return { ...r, blaze: moved ? blazeFollowingEyes(design.markings, design.params, r.params, design.base) : [] }
 }
 
 /** The inner corner of the eye opening seen from the front: its distance from the centre line and height (mm). */
-export function eyeInnerCorner(model: HeadModel, ring: Ring = buildEyeRing(model)): { x: number; y: number } {
+export function eyeInnerCorner(model: HeadBase, ring: Ring = buildEyeRing(model)): { x: number; y: number } {
   let best = { x: Infinity, y: 0 }
   for (const [u, v] of ring) {
     const q = model.evalUV(u, v)
@@ -391,7 +391,7 @@ export interface MarkingResize {
  * Half-width (mm, seen from the front) of a centre stripe `width` radians wide, at height y:
  * where the stripe's edge crosses that height on the front of the head.
  */
-function stripeHalfWidth(model: HeadModel, width: number, y: number): number {
+function stripeHalfWidth(model: HeadBase, width: number, y: number): number {
   const n = 160
   let best: { x: number; z: number } | null = null
   let prev = model.evalUV(width, 0)
@@ -418,11 +418,11 @@ function stripeHalfWidth(model: HeadModel, width: number, y: number): number {
  * come closer together, never narrows when they move apart, and never changes by more than the
  * distance between the inner corners of the eyes does. Only stripes that change are returned.
  */
-export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: HeadParams): MarkingResize[] {
+export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: HeadParams, base?: BaseId): MarkingResize[] {
   const stripes = markings.filter((m) => m.enabled && m.type === 'stripe')
   if (!stripes.length) return []
-  const a = new HeadModel(from)
-  const b = new HeadModel(to)
+  const a = baseDef(base).build(from, {})
+  const b = baseDef(base).build(to, {})
   const ca = eyeInnerCorner(a)
   const cb = eyeInnerCorner(b)
   const ratio = cb.x / ca.x
@@ -450,20 +450,22 @@ export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: He
  * so the wearer's eyes look out through them: the change that gives the widest clear fan of
  * sight around straight ahead, the smallest change among equals.
  */
-export function alignEyes(params: HeadParams, mode: AlignMode = 'face'): EyeAlignment {
-  const r = searchAlignment(params, mode)
+export function alignEyes(params: HeadParams, mode: AlignMode = 'face', base?: BaseId): EyeAlignment {
+  const r = searchAlignment(params, mode, base)
   if (r.reached || mode !== 'face') return r
   // Moving the whole face can crowd large eyes onto a small muzzle; the eyes alone may still go.
-  const eyes = searchAlignment(params, 'eyes')
+  const eyes = searchAlignment(params, 'eyes', base)
   return eyes.reached ? eyes : r
 }
 
 /** With more head room, a fan of sight this share of the best one is good enough to keep the eye spacing. */
 const NEAR_BEST = 0.8
 
-function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
-  const start = sightScore(new HeadModel(params))
-  const g = firstGuess(new HeadModel(params))
+function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): EyeAlignment {
+  // No flat-eye option here (as before): the line-up is measured on the plain head.
+  const build = (q: HeadParams) => baseDef(base).build(q, {})
+  const start = sightScore(build(params))
+  const g = firstGuess(build(params))
   type Try = { dy: number; ds: number; score: number; ahead: boolean; clean: boolean; params: HeadParams; limited: boolean }
   const tried = new Map<string, Try>()
   const attempt = (dy: number, ds: number): Try => {
@@ -473,8 +475,8 @@ function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
     const key = `${dy},${ds}`
     const seen = tried.get(key)
     if (seen) return seen
-    const m = moveFace(params, mode, dy, ds)
-    const r = dy === 0 && ds === 0 ? start : sightScore(new HeadModel(m.params))
+    const m = moveFace(params, mode, dy, ds, baseDef(base))
+    const r = dy === 0 && ds === 0 ? start : sightScore(build(m.params))
     const t = { dy, ds, ...r, ...m }
     tried.set(key, t)
     return t
@@ -509,12 +511,13 @@ function searchAlignment(params: HeadParams, mode: AlignMode): EyeAlignment {
   // No clean way to do it: leave the head as it is.
   const crowded = !best.clean
   if (crowded) best = start0
+  const tallKey = baseDef(base).roles.headroom
   return {
     mode,
     params: best.params,
     moved: best.dy,
     spacing: best.ds,
-    taller: best.params.headHeight - params.headHeight,
+    taller: tallKey ? best.params[tallKey] - params[tallKey] : 0,
     reached: best.ahead && best.clean,
     limited: best.limited,
     crowded,

@@ -1,5 +1,6 @@
 import type { Design } from '../model/design'
-import type { FurCheck, PatternOptions, PatternResult } from './buildPattern'
+import type { AutoSplitCut, FurCheck, PatternOptions, PatternResult } from './buildPattern'
+import type { SeamLayer } from '../model/regions'
 import type { FlowField } from '../render/furFlow'
 import type { ScaleToFit } from '../model/scaleToFit'
 import type { AlignMode, DesignAlignment } from '../model/vision'
@@ -50,9 +51,20 @@ export function generateFurFlow(design: Design, options: PatternOptions): Promis
   return post(design, { ...options, flowOnly: true })
 }
 
-/** Stretch and width of every fur piece as the seams divide it (draft quality). */
-export function checkFurSeams(design: Design): Promise<FurCheck> {
-  return post(design, { seamAllowance: 0, quality: 'draft' }, true)
+/**
+ * The seam check, in two answers: `pieces` has the stretch and width of every fur piece as the seams
+ * divide it (draft quality); `cuts` comes after it with the cuts the pattern would make by itself
+ * with these settings (`quality`, `autoSplit`), or null when a newer check came in first.
+ */
+export function checkFurSeams(
+  design: Design,
+  settings: Pick<PatternOptions, 'quality' | 'autoSplit'>,
+  layer: SeamLayer = 'fur',
+): { pieces: Promise<FurCheck>; cuts: Promise<AutoSplitCut[] | null> } {
+  const cutsId = ++seq
+  const cuts = new Promise<AutoSplitCut[] | null>((resolve, reject) => pending.set(cutsId, { kind: 'pattern', resolve, reject }))
+  const options: PatternOptions = { seamAllowance: 0, quality: settings.quality, autoSplit: settings.autoSplit }
+  return { pieces: send<FurCheck>('pattern', { design, options, check: true, cutsId, layer }), cuts }
 }
 
 /** The even scale that leaves `target` mm of room around the wearer (see `scaleToFit`). */
@@ -65,8 +77,8 @@ export function findEyeAlignment(design: Design, mode: AlignMode): Promise<Desig
   return send('fit', { design, align: mode })
 }
 
-function post<T>(design: Design, options: PatternOptions, check = false): Promise<T> {
-  return send('pattern', { design, options, check })
+function post<T>(design: Design, options: PatternOptions): Promise<T> {
+  return send('pattern', { design, options })
 }
 
 function send<T>(kind: Kind, message: Record<string, unknown>): Promise<T> {

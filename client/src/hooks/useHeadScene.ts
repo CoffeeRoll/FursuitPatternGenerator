@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Design } from '../model/design'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { designHead, headOptions } from '../model/designHead'
 import { buildRegions, type HeadRegions } from '../model/regions'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
@@ -14,7 +14,7 @@ import { buildSplitHead, type SplitHead } from '../render/splitHead'
 import { buildHeadAsync } from '../render/runHead'
 
 export interface HeadScene {
-  model: HeadModel
+  model: HeadBase
   head: MeshArrays
   eyeL: MeshArrays
   eyeR: MeshArrays
@@ -35,11 +35,11 @@ export interface MouthScene {
 
 interface BuiltHead {
   key: string
-  model: HeadModel
+  model: HeadBase
   head: MeshArrays
 }
 
-function buildHeadNow(key: string, head: Pick<Design, 'params' | 'features'>): BuiltHead {
+function buildHeadNow(key: string, head: Pick<Design, 'base' | 'params' | 'features'>): BuiltHead {
   const model = designHead(head)
   return { key, model, head: buildHeadMesh(model) }
 }
@@ -50,26 +50,30 @@ function buildHeadNow(key: string, head: Pick<Design, 'params' | 'features'>): B
  * the model from the worker's tables. The painted texture (seams, markings) is rebuilt shortly
  * after edits settle because the polygon work is heavier.
  */
-export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null, colors = false) {
+export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean, tint: PieceTint | null = null, colors = false, shades = false) {
   const deferred = useDeferredValue(design)
-  // The head's shape: its parameters, and flat eyes (which flatten the head around them).
-  const paramsKey = JSON.stringify([deferred.params, headOptions(deferred)])
+  // The head's shape: its base, its parameters, and flat eyes (which flatten the head around them).
+  const paramsKey = JSON.stringify([deferred.base ?? null, deferred.params, headOptions(deferred)])
   const markingsKey = JSON.stringify(deferred.markings)
   const featuresKey = JSON.stringify(deferred.features)
   const furKey = JSON.stringify(deferred.fur)
-  // The ears' own settings: the right ear's shape and the ear pile.
-  const earKey = JSON.stringify([deferred.earRight, deferred.earFur])
-  const layoutKey = JSON.stringify(deferred.furLayout)
+  // The ears' own settings: the right ear's shape, the ear pile and the ear fluff tuft.
+  const earKey = JSON.stringify([deferred.earRight, deferred.earFur, deferred.earFluff])
+  // The fur and foam seam layouts (a missing foam layout is the built-in one).
+  const layoutKey = JSON.stringify([deferred.furLayout, deferred.foamLayout ?? null])
   // Only the hair's footprint changes the head's fur mask.
   const { enabled: hairOn, style: hairStyle, size: hairSize, width: hairWidth, offset: hairOffset, side: hairSide } = deferred.hair
   const hairKey = hairOn ? JSON.stringify([hairStyle, hairSize, hairWidth, hairOffset, hairSide]) : ''
+  // ...and the cheek fluff's.
+  const cf = deferred.cheekFluff
+  const cheekKey = cf.enabled ? JSON.stringify([cf.style, cf.size, cf.length, cf.height, cf.offset]) : ''
 
   const [built, setBuilt] = useState<BuiltHead>(() => buildHeadNow(paramsKey, deferred))
   const wanted = useRef(paramsKey)
   useEffect(() => {
     wanted.current = paramsKey
     if (built.key === paramsKey) return
-    const head = { params: deferred.params, features: deferred.features }
+    const head = { base: deferred.base, params: deferred.params, features: deferred.features }
     const fallback = () => {
       if (wanted.current === paramsKey) setBuilt(buildHeadNow(paramsKey, head))
     }
@@ -77,7 +81,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
       fallback()
       return
     }
-    buildHeadAsync(head.params, headOptions(head)).then(
+    buildHeadAsync(head.base, head.params, headOptions(head)).then(
       (r) => r && wanted.current === paramsKey && setBuilt({ key: paramsKey, model: designHead(head, r.tables), head: r.head }),
       (e) => {
         console.error('Head worker failed, building here', e)
@@ -145,15 +149,15 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   }, [eyeCanvas])
 
   // Regions + head texture: debounced.
-  const latest = useRef({ scene, deferred, mode, showSeams, tint, colors })
-  latest.current = { scene, deferred, mode, showSeams, tint, colors }
+  const latest = useRef({ scene, deferred, mode, showSeams, tint, colors, shades })
+  latest.current = { scene, deferred, mode, showSeams, tint, colors, shades }
   const [painted, setPainted] = useState(0)
   useEffect(() => {
     const handle = window.setTimeout(() => {
-      const { scene: s, deferred: d, mode: m, showSeams: seams, tint: tt, colors: c } = latest.current
+      const { scene: s, deferred: d, mode: m, showSeams: seams, tint: tt, colors: c, shades: sh } = latest.current
       try {
         const r = buildRegions(s.model, d)
-        paintHeadTexture(canvas, s.model, r, d, { mode: m, showSeams: seams, tint: tt, colors: c })
+        paintHeadTexture(canvas, s.model, r, d, { mode: m, showSeams: seams, tint: tt, colors: c, shades: sh })
         texture.needsUpdate = true
         paintFurMask(maskCanvas, s.model, r, d)
         furMask.needsUpdate = true
@@ -171,7 +175,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
     }, painted === 0 ? 0 : 140)
     return () => window.clearTimeout(handle)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, markingsKey, featuresKey, furKey, layoutKey, hairKey, deferred.colors, mode, showSeams, tint, colors, canvas, texture, maskCanvas, furMask])
+  }, [scene, markingsKey, featuresKey, furKey, layoutKey, hairKey, cheekKey, deferred.colors, mode, showSeams, tint, colors, shades, canvas, texture, maskCanvas, furMask])
 
   const eyeCanvasR = useMemo(() => {
     const c = document.createElement('canvas')

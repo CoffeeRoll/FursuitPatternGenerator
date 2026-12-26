@@ -1,4 +1,4 @@
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import type { Design } from '../model/design'
 import {
   type MouthGeometry,
@@ -134,7 +134,7 @@ function tooth(base: Vec3, dir: Vec3, along: Vec3, width: number, depth: number,
  * Meshes for the inside of the mouth, the tongue and the teeth in rest pose
  * (jaw closed). Parts with `jaw: true` are rotated with the lower jaw.
  */
-export function buildMouthParts(model: HeadModel, mouth: MouthGeometry, design: Design): MouthPart[] {
+export function buildMouthParts(model: HeadBase, mouth: MouthGeometry, design: Design): MouthPart[] {
   const f = design.features
   const p = model.p
   const parts: MouthPart[] = []

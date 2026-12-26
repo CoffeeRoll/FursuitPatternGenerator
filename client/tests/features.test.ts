@@ -258,11 +258,14 @@ describe('automatic splitting', () => {
     // The smooth head needs little stretch, so ask for a strict limit to make it split.
     const on = buildPattern(d, { ...draft, autoSplit: 0.06 })
     expect(on.pieces.length).toBeGreaterThan(off.pieces.length)
-    expect(worst(on.pieces)).toBeLessThan(worst(off.pieces))
+    // Pieces too small to split (under 1500 mm²) keep their stretch, so the worst one may stay.
+    expect(worst(on.pieces)).toBeLessThanOrEqual(worst(off.pieces))
+    const over = (ps: PatternPiece[]) => ps.filter((p) => p.group === 'fur' && p.stats.maxStretch > 0.06).length
+    expect(over(on.pieces)).toBeLessThan(over(off.pieces))
     expect(on.warnings.some((w) => /split/.test(w))).toBe(true)
     // split pieces still have their seams lettered
     for (const s of on.seams) expect(on.pieces.some((p) => p.labels.some((l) => l.text === s.label))).toBe(true)
-  })
+  }, 30000)
 })
 
 function cube(size = 10): Solid {

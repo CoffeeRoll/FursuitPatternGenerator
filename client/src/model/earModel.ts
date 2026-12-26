@@ -1,5 +1,5 @@
 import type { HeadParams } from './params'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { type Vec3, DEG, add, clamp, lerp, normalize, rotateAround, scale } from '../geometry/vec'
 
 /**
@@ -12,6 +12,24 @@ import { type Vec3, DEG, add, clamp, lerp, normalize, rotateAround, scale } from
 /** Base-fit table resolution across the ear, and how far up the ear (fraction of height) it fades out. */
 const FIT_N = 48
 const FIT_FADE = 0.45
+
+/** Every parameter an EarModel reads: an ear's whole shape and angles (each ear has its own set). */
+export const EAR_MODEL_KEYS = [
+  'earHeight',
+  'earWidth',
+  'earPointiness',
+  'earCup',
+  'earTipLean',
+  'earInnerCurve',
+  'earOuterCurve',
+  'earInnerPeak',
+  'earOuterPeak',
+  'earNotch',
+  'earNotchAt',
+  'earTiltOut',
+  'earTiltBack',
+  'earRotation',
+] as const satisfies readonly (keyof HeadParams)[]
 
 /** Outline values the ear editor's handles set (with the height), listed under its "Exact values". */
 export const EAR_HANDLE_KEYS = ['earTipLean', 'earInnerCurve', 'earOuterCurve', 'earInnerPeak', 'earOuterPeak', 'earNotch', 'earNotchAt'] as const
@@ -155,7 +173,7 @@ export class EarModel {
    * gap and no part of the ear above it sinking in. `finer`: that many times more positions
    * across the base (for an ear meshed on a finer grid, so that each base vertex is one).
    */
-  fitTo(head: HeadModel, inset = 0, finer = 1): this {
+  fitTo(head: HeadBase, inset = 0, finer = 1): this {
     const N = FIT_N * finer
     const T = this.transform(head)
     const o = T([0, 0, 0])
@@ -196,7 +214,7 @@ export class EarModel {
   }
 
   /** World transform for the left (+X) ear; mirror X for the right ear. */
-  transform(head: HeadModel): (p: Vec3) => Vec3 {
+  transform(head: HeadBase): (p: Vec3) => Vec3 {
     const p = this.p
     const anchor = head.ear.point
     const n = head.ear.normal

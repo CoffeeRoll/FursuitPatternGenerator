@@ -103,6 +103,12 @@
   width: 100%;
   margin: 4px 0;
 }
+/* A card's buttons side by side (wrapping when the panel is narrow). */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .icon-btn {
   border: 0;
   background: transparent;
@@ -500,6 +506,14 @@ select {
   width: 14px;
   height: 14px;
 }
+.part-look {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.part-look .swatch {
+  flex: none;
+}
 .preset-name {
   font-weight: 700;
 }
@@ -563,6 +577,10 @@ input[type='color'] {
   border-radius: var(--radius);
   padding: 8px 10px 2px;
   margin: 10px 0;
+}
+.marking.flash {
+  box-shadow: 0 0 0 2px #f5b400;
+  transition: box-shadow 0.3s;
 }
 .marking.disabled {
   opacity: 0.55;
@@ -1143,6 +1161,15 @@ input[type='color'] {
   gap: 8px;
   margin-bottom: 4px;
 }
+.base-style.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.base-style.stacked .seg button {
+  flex: 1;
+  white-space: nowrap;
+}
 
 /* ---- colour and pile of the clicked part */
 .pick-card {
@@ -1591,6 +1618,15 @@ input[type='color'] {
   pointer-events: none;
   text-align: center;
 }
+/* the Foam seams layer: brown, as its seams */
+.tool-hint.foam {
+  background: rgba(122, 74, 33, 0.92);
+}
+
+/* a printed base's Foam seams sub-tab: nothing to edit, the plain printed shell */
+.tool-hint.shell {
+  background: rgba(70, 76, 88, 0.92);
+}
 
 /* ---- problems along the bottom of the 3D view */
 .status-chips {
@@ -1639,4 +1675,66 @@ input[type='color'] {
 }
 .jaw-control {
   bottom: 58px;
+}
+
+/* Seams tab: the layer badge and the key to its lines and tint, on the 3D view */
+.seam-legend {
+  position: absolute;
+  left: 12px;
+  top: 232px;
+  max-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.93);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  color: #333;
+  pointer-events: none;
+  z-index: 3;
+}
+.seam-legend-title {
+  font-weight: 600;
+}
+/* The foam layer's key: a brown edge and title, as its seams are drawn. It sits lower because the tool
+   palette has one more button there (Add dart). */
+.seam-legend.foam {
+  top: 292px;
+  border-left: 4px solid #7a4a21;
+}
+.seam-legend.foam .seam-legend-title {
+  color: #7a4a21;
+}
+.seam-legend-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.seam-legend-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-tint {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+/* The check's red marker on the worst spot of a piece that is too curved. */
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e03131;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+/* Keep a short label (such as "B · Cage") on one line. */
+.nowrap {
+  white-space: nowrap;
 }

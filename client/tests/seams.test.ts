@@ -5,6 +5,8 @@ import { buildRegions, buildSeamKey, buildPanels } from '../src/model/regions'
 import { defaultDesign, sanitizeDesign, type Design } from '../src/model/design'
 import { evaluateSeams, paramArea, polyAt, samplePoly, seamFaces } from '../src/model/furSeams'
 import { loadPresets } from './presetLoader'
+import { checkMesh } from '../src/pattern/buildPattern'
+import { meshPolygon } from '../src/pattern/meshPiece'
 
 function area(g: MultiPolygon): number {
   return g.reduce((a, p) => a + paramArea(p), 0)
@@ -48,7 +50,7 @@ describe('fur seam layout', () => {
     const d = defaultDesign()
     const model = new HeadModel(d.params)
     const key = buildSeamKey(model)
-    const res = seamFaces(evaluateSeams(model, key, d, null))
+    const res = seamFaces(evaluateSeams(model, key, d.furLayout, null))
     expect(res.faces.reduce((a, p) => a + paramArea(p), 0)).toBeCloseTo(2 * Math.PI, 4)
     // 2 centre pieces + 5 per side
     expect(res.faces.length).toBe(12)
@@ -74,7 +76,7 @@ describe('fur seam layout', () => {
     const base = defaultDesign()
     const model = new HeadModel(base.params)
     const key = buildSeamKey(model)
-    const layout0 = evaluateSeams(model, key, base, null)
+    const layout0 = evaluateSeams(model, key, base.furLayout, null)
     const side = layout0.byId.get('side')!
     const topStrip = layout0.byId.get('topStrip')!
     // a seam across the back of the head: from the top strip to the side seam
@@ -110,7 +112,7 @@ describe('fur seam layout', () => {
         },
       },
     })
-    const l2 = evaluateSeams(model, key, moved, null)
+    const l2 = evaluateSeams(model, key, moved.furLayout, null)
     const end = l2.byId.get('c1')!.pts.at(-1)!
     const sidePts = l2.byId.get('side')!.pts
     const near = Math.min(...sidePts.map((p) => Math.hypot(p[0] - end[0], p[1] - end[1])))
@@ -205,13 +207,27 @@ describe('fur seam check', () => {
   })
 })
 
+describe('fur seam check meshing', () => {
+  it('tries a piece again at normal quality when it does not mesh at draft quality', () => {
+    // A small piece: at draft spacing its outline keeps only its three corners, one triangle.
+    const plane = { eval: (u: number, v: number): [number, number, number] => [u, v, 0], orientation: 1 as const }
+    const small: [number, number][] = [[0, 0], [5, 0], [2.5, 4.33], [0, 0]]
+    expect(meshPolygon(plane, [small], { boundary: 6, interior: 12 }).mesh.triangles.length).toBeLessThan(4)
+    const { pm, flat } = checkMesh(plane, [small])
+    expect(pm.mesh.triangles.length).toBeGreaterThanOrEqual(4)
+    expect(flat.uv.length).toBe(2 * pm.mesh.positions.length)
+    // A piece that meshes at neither quality still fails.
+    expect(() => checkMesh(plane, [[[0, 0], [10, 0], [20, 0], [0, 0]]])).toThrow()
+  })
+})
+
 describe('fur seams in the pattern', () => {
   it('cuts drawn and filled pieces, with the moving jaw lip still open', async () => {
     const { buildPattern } = await import('../src/pattern/buildPattern')
     const base = { ...defaultDesign(), markings: [], features: { ...defaultDesign().features, movingJaw: true } }
     const model = new HeadModel(base.params)
     const key = buildSeamKey(model)
-    const lay = evaluateSeams(model, key, base, null)
+    const lay = evaluateSeams(model, key, base.furLayout, null)
     const side = lay.byId.get('side')!
     const topStrip = lay.byId.get('topStrip')!
     const a = polyAt(topStrip.pts, 0.8)

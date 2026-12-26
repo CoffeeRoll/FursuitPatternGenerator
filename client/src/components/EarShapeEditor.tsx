@@ -3,11 +3,13 @@
  * lean and the ear's height), where and how much each edge curves, and a notch. While the ears
  * match, dragging either one changes both; once they differ, each ear has its own handles.
  */
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { clamp } from '../geometry/vec'
 import { earParamsFor, type EarSide, type EarSideShape } from '../model/design'
 import { EarModel } from '../model/earModel'
+import { earWrap, flatFrontLayers, type FrontLook } from '../model/earWrap'
 import { PARAM_DEF_MAP, type HeadParams } from '../model/params'
+import { earTipLook } from '../render/featureGeometry'
 import { useStore } from '../state/store'
 import { Choice } from './Controls'
 
@@ -96,17 +98,20 @@ function dragTo(p: HeadParams, h: Handle, x: number, y: number): Partial<EarSide
   return { [peakKey]: s, [curveKey]: bounded(curveKey, curve) }
 }
 
-function outlinePath(ear: EarModel, map: (x: number, y: number) => [number, number], scale = 1, lift = 0): string {
-  // Plenty of points so a notch keeps its point.
-  const pts = ear.outline(ear.p.earNotch ? 160 : 64)
+function ringPath(pts: [number, number][], map: (x: number, y: number) => [number, number]): string {
   return (
     pts
       .map(([x, y], i) => {
-        const [sx, sy] = map(x * scale, y * scale + lift)
+        const [sx, sy] = map(x, y)
         return `${i ? 'L' : 'M'}${sx.toFixed(1)},${sy.toFixed(1)}`
       })
       .join('') + 'Z'
   )
+}
+
+function outlinePath(ear: EarModel, map: (x: number, y: number) => [number, number]): string {
+  // Plenty of points so a notch keeps its point.
+  return ringPath(ear.outline(ear.p.earNotch ? 160 : 64), map)
 }
 
 export function EarShapeEditor() {
@@ -121,6 +126,16 @@ export function EarShapeEditor() {
   const differ = !!design.earRight
   const params = SIDES.map((side) => earParamsFor(design, side))
   const ears = params.map((p) => new EarModel(p))
+  // The fronts (border, inner ear, tip, tuft) change only with the ears' shape, the band and the colours.
+  const looks: FrontLook[] = SIDES.map((side) => ({
+    back: design.colors.earOuter,
+    inner: design.colors.innerEar,
+    tip: earTipLook(design, side),
+    fluff: design.earFluff,
+  }))
+  const frontsKey = JSON.stringify([params, looks])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const fronts = useMemo(() => ears.map((ear, slot) => flatFrontLayers(ear, earWrap(params[slot]), looks[slot])), [frontsKey])
   // Hold the scale still while dragging (the tip changes the ear's height).
   const k = drag?.k ?? scaleFor(ears)
 
@@ -169,8 +184,17 @@ export function EarShapeEditor() {
           const editing = differ && earEdit === side
           return (
             <g key={side} className={`ear-edit ${editing ? 'editing' : ''}`} onPointerDown={() => differ && setEarEdit(side)}>
-              <path d={outlinePath(ear, map)} fill={design.colors.earOuter} stroke="#2a2626" strokeWidth={1.6} strokeLinejoin="round" />
-              <path d={outlinePath(ear, map, 0.7, 4)} fill={design.colors.innerEar} opacity={0.95} />
+              {fronts[slot].map((l, i) => (
+                <path
+                  key={i}
+                  d={ringPath(l.ring, map)}
+                  fill={l.color}
+                  stroke={l.zone === 'fluff' ? 'rgba(0,0,0,0.25)' : l.color}
+                  strokeWidth={l.zone === 'fluff' ? 0.8 : 0.5}
+                  strokeLinejoin="round"
+                />
+              ))}
+              <path d={outlinePath(ear, map)} fill="none" stroke="#2a2626" strokeWidth={1.6} strokeLinejoin="round" />
               <text x={CX[slot]} y={H - 8} className={`eye-canvas-label ${editing ? 'ear-editing-label' : ''}`} textAnchor="middle">
                 {side === 'left' ? 'Left ear' : 'Right ear'}
                 {differ ? '' : ' (both)'}
