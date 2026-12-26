@@ -321,6 +321,32 @@ function softMin(a: number, b: number, k: number): number {
   return 0.5 * (a + b - Math.sqrt((a - b) * (a - b) + k * k))
 }
 
+/** Smooth maximum of a and b (rounded over a width of about k). */
+function softMax(a: number, b: number, k: number): number {
+  return 0.5 * (a + b + Math.sqrt((a - b) * (a - b) + k * k))
+}
+
+/** A smooth ramp: 0 at u = 0 and for u well below it, about u - 0 for u well above (width e). */
+function ramp(u: number, e: number): number {
+  return 0.5 * (u + Math.sqrt(u * u + e * e)) - 0.5 * e
+}
+
+/**
+ * Where the eye centre roughly sits before the cheeks and the snout: the front of a skull
+ * ellipsoid (the cage's skull, a little deeper at the face) under the eye sliders. The head
+ * class finds the eyes on this ellipsoid (then on the surface at that depth and angle), so the
+ * snout sliders do not walk the eyes; the cheeks keep clear of it.
+ */
+export const EYE_FACE = 1.05
+export function eyeGuess(p: HeadParams): V3 {
+  const A = p.headWidth / 2
+  const B = p.headHeight / 2
+  const C = (EYE_FACE * p.headLength) / 2
+  const x = p.eyeSpacing / 2
+  const y = p.eyeHeight
+  return [x, y, C * Math.sqrt(Math.max(0.04, 1 - (x / A) ** 2 - (y / B) ** 2))]
+}
+
 /** Compact, curvature-continuous bump: 1 at d = 0, 0 from d = 1 (Wendland C4). */
 export function bump(d: number): number {
   if (d >= 1) return 0
@@ -376,8 +402,14 @@ const JOWL: [number, number, number][] = [
 const WHISKER: [number, number, number][] = [[8, 2, 0.5], [8, 3, 1], [8, 4, 1], [7, 2, 0.4], [7, 3, 0.9], [7, 4, 0.9], [7, 5, 0.4]]
 const CHIN: [number, number, number][] = [[7, 6, 0.8], [7, 7, 1], [7, 8, 1], [6, 7, 0.4], [6, 8, 0.4]]
 const LIP_PAD: [number, number, number][] = [[8, 5, 0.5], [8, 6, 1], [8, 7, 1], [8, 8, 0.7], [7, 6, 0.3], [7, 7, 0.3]]
+/** Nose shape: the lower half of the nose ring (narrower: a sharper triangle; wider: rounder). */
+const NOSE_ROUND: [number, number, number][] = [[9, 4, 0.5], [9, 5, 1], [9, 6, 1], [9, 7, 1]]
+/** Brow ridge: the face ring over the eyes (forward). */
+const BROW: [number, number, number][] = [[3, 1, 0.3], [3, 2, 0.4], [4, 1, 0.7], [4, 2, 1], [4, 3, 0.3]]
+/** Socket depth: the eye area between the face and root rings (back). */
+const EYE_AREA: [number, number, number][] = [[4, 2, 0.5], [4, 3, 0.4], [5, 2, 1], [5, 3, 0.4], [5, 1, 0.3]]
 
-function morphGroups(v: Float64Array, p: HeadParams, s: { sx: number; sW: number; sH: number; sL: number }): void {
+function morphGroups(v: Float64Array, p: HeadParams, s: { sx: number; sW: number; sH: number; sL: number; nsy: number }): void {
   const add = (g: [number, number, number][], f: (w: number, j: number) => [number, number, number]): void => {
     for (const [r, k, w] of g) {
       const j = (r * 16 + k) * 3
@@ -398,11 +430,26 @@ function morphGroups(v: Float64Array, p: HeadParams, s: { sx: number; sW: number
   add(CHIN, (w) => [0, 6 * cr * w * s.sH, -24 * cr * w * Math.min(1, s.sL)])
   // Lip puff: the two pads under the nose bulge forward, down and out over the lower lip.
   const lp = p.lipPuff - 0.5
-  add(LIP_PAD, (w) => [3 * lp * w * s.sW, -6 * lp * w * s.sH, 8 * lp * w * Math.min(1, s.sL)])
+  add(LIP_PAD, (w) => [5 * lp * w * s.sW, -9 * lp * w * s.sH, 16 * lp * w * Math.min(1, s.sL)])
+  // Nose shape (0.6 = the ring as written): the lower sides in or out, the apex a little up
+  // when rounder.
+  const ns = p.noseShape - 0.6
+  add(NOSE_ROUND, (w, j) => [v[j] * 0.9 * ns * w, 4 * ns * w * s.nsy, 0])
+  // Brow ridge (shared eye slider, mm): the brow over the eyes comes forward.
+  const br = p.browRidge - 4
+  add(BROW, (w) => [0, 0.3 * br * w, 0.9 * br * w])
+  // Socket depth (shared eye slider, mm): the eye area goes back.
+  const ed = p.eyeDepth - 3
+  add(EYE_AREA, (w) => [0, 0, -0.9 * ed * w])
 }
 
 /** The snout length that keeps the snout rings apart (a short snout never folds the cage). */
 const SNOUT_MIN = 18
+/** Height of the nose ring's apex in the cage as written (its bottom centre point). */
+const NOSE_APEX_Y = -41
+/** How much each noseBase point (top centre to bottom centre) hangs from the nose's apex
+ * rather than its top edge. */
+const LIP_HANG = [0, 0, 0, 0.3, 0.7, 1, 1, 1, 1]
 
 /** The cage for these sliders, and the layout of its features. */
 export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout } {
@@ -423,8 +470,9 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
   // Taper: the snout's front rings (and the nose's place on them) scale by `tf` round the
   // snout's centre line; the root stays. The nose keeps its size but eases to the tip's width.
   const tf = 1 + 0.7 * (p.muzzleTaper - 0.72)
-  const nw = softMin(p.noseWidth / 2, 0.8 * hw * tf, 8)
-  const nh = p.noseHeight / 2
+  const nw = softMin(p.noseWidth / 2, 0.66 * hw * tf, 10)
+  // Likewise the nose's height stays within the snout front's (a gentle knee).
+  const nh = softMin(p.noseHeight / 2, 0.62 * hh * tf, 10)
   const nsx = nw / REF.nw
   const nsy = nh / REF.nh
   const yTop = ys + ((REF.yNoseTop - REF.ys) * hh * tf) / REF.hh
@@ -460,7 +508,32 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
     v[i * 3 + 2] = Z
   }
   const zSnoutTip = zFace + (REF.zNose - REF.zFace) * sL
-  morphGroups(v, p, { sx, sW: hw / REF.hw, sH: hh / REF.hh, sL })
+  // Round the nose (noseBase ring): the points hang from the nose, not from the snout's
+  // height: the upper ones from its top edge, the lip pads from its apex. A taller snout grows
+  // below the pads (a longer chin), a taller nose takes the pads down with it (the philtrum
+  // keeps its length). The ring's vertical scale is the snout's, easing off above the
+  // reference (a tall snout does not stretch the face between nose and lip), and the pads stay
+  // above the snoutFront ring's chin; upper points keep a margin round the nose's sides.
+  {
+    const sH = hh / REF.hh
+    const kV = (sH - 0.7 * ramp(sH - 1, 0.15)) * (1 + (tf - 1) * TAPER[8])
+    const yBot = yTop - (REF.yNoseTop - NOSE_APEX_Y) * nsy
+    for (let k = 0; k < 16; k++) {
+      const h = k <= 8 ? k : 16 - k
+      const j = (8 * 16 + k) * 3
+      const y = pts[8 * 16 + k][1]
+      const yt = yTop + (y - REF.yNoseTop) * kV
+      const yb = yBot + (y - NOSE_APEX_Y) * kV
+      let Y = yt + (yb - yt) * LIP_HANG[h]
+      if (h >= 5) Y = softMax(Y, v[(7 * 16 + k) * 3 + 1] + 6, 6)
+      v[j + 1] = Y
+      if (h >= 1 && h <= 4) {
+        const xn = v[(9 * 16 + k) * 3]
+        v[j] = Math.sign(v[j]) * softMax(Math.abs(v[j]), 1.35 * Math.abs(xn), 6)
+      }
+    }
+  }
+  morphGroups(v, p, { sx, sW: hw / REF.hw, sH: hh / REF.hh, sL, nsy })
   mirrorRight(v)
 
   // Cheeks: the cage points round the cheek centre move out along the cage's normal, by
@@ -468,7 +541,10 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
   // reach grows with the fullness, so the cheek's outline grows with its height.
   const size = p.cheekSize
   const spread = p.cheekSpread
-  const zCheek = zFace - 0.5 * C + 0.55 * C * p.cheekForward
+  // Forward position: more travel towards the snout (where the snout share of the root ring
+  // takes less of the cheek), same neutral place as before.
+  const uf = p.cheekForward - 0.5
+  const zCheek = zFace - 0.225 * C + C * uf * (0.8 + 0.3 * uf)
   const cheek: V3 = [A * 1.02, p.cheekHeight, zCheek]
   if (size > 0) {
     const nrm = cageNormals(v)
@@ -482,6 +558,11 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
     // Definition reshapes the falloff: s(d) = d (1 - a) + a d^2 is monotone for |a| < 1, so
     // a > 0 flattens the top and steepens the rim (a distinct pad), a < 0 a softer blend.
     const a = CHEEK_DEF * (p.cheekDefinition - 0.5)
+    // Keep clear of the eye (the cheek fills under it, the eye area stays put) and of the mouth
+    // corner on the snout's side (about MOUTH_ALONG of the way along, low on the snout).
+    const eg = eyeGuess(p)
+    const rEye = 0.5 * p.eyeSize + 30
+    const mc: V3 = [0.9 * hw, ys - 0.55 * hh, zFace + 0.4 * (zSnoutTip - zFace)]
     for (let i = 0; i < pts.length; i++) {
       const x = v[i * 3]
       if (x <= 0) continue
@@ -493,7 +574,10 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
       const side = Math.min(1, Math.max(0, (x / A - 0.25) / 0.5))
       // Only the skull's share of a point moves: the snout (and the mouth corner on it) keeps
       // its shape, the cheek flows into it through the blended root ring.
-      const w = bump(d) * side * side * (3 - 2 * side) * Math.min(1, CHEEK_ROOT * part[i][0])
+      const dEye = Math.hypot(x - eg[0], v[i * 3 + 1] - eg[1], v[i * 3 + 2] - eg[2]) / rEye
+      const dMouth = Math.hypot(x - mc[0], v[i * 3 + 1] - mc[1], v[i * 3 + 2] - mc[2]) / 45
+      const keep = (1 - 0.8 * bump(dEye)) * (1 - 0.7 * bump(dMouth))
+      const w = bump(d) * side * side * (3 - 2 * side) * Math.min(1, CHEEK_ROOT * part[i][0]) * keep
       if (w <= 0) continue
       // Out and down along the normal, little forward: a cheek pushed forward would stand in
       // front of a short snout and break the constant-z cuts (cat at full Fullness).

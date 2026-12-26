@@ -2,7 +2,7 @@ import { THETA_MOUTH, type HeadOptions, type HeadTables, type LipLine, type Surf
 import type { HeadParams } from '../../model/params'
 import { TableSurface } from '../../model/tableSurface'
 import type { Vec3 } from '../../geometry/vec'
-import { buildCage, NOSE_RING, type CageLayout } from './cage'
+import { buildCage, EYE_FACE, NOSE_RING, type CageLayout } from './cage'
 import { limitPositions, sliceTables, smoothMesh } from './subdiv'
 
 // The cage head: a control cage (cage.ts) moved by the sliders, its Catmull-Clark limit surface
@@ -44,7 +44,14 @@ export class ProtoBHead extends TableSurface {
     this.buildArcLength()
 
     this.placeCheek(layout.cheek[2], layout.cheek[1])
-    this.placeEyes()
+    // The eyes are found on the skull ellipsoid (eyeGuess), not on a snout or cheek standing in
+    // front of it: the snout sliders do not walk them.
+    const eA = layout.A
+    const eB = layout.B
+    const eC = EYE_FACE * layout.C
+    const eR = Math.min(eA, eB, eC)
+    // Intersected with the head: where the face lies behind the ellipsoid the eye is on the face.
+    this.placeEyes((x, y, z) => Math.max((Math.hypot(x / eA, y / eB, z / eC) - 1) * eR, this.field(x, y, z)))
     this.placeEar()
     this.placeMouth(layout.zSnoutTip - 0.5 * layout.snoutLength)
     // Each lip pad about as wide as half the nose (lipWidth scales it), within the snout's front.
@@ -71,11 +78,32 @@ export class ProtoBHead extends TableSurface {
     // From the pad back to the corner the line descends gently (theta grows a little): the
     // outer end of each lobe runs back along the snout into the mouth corner, no peak and no
     // steep drop. The mouth corner's angle follows (the seams and panels read it from layout).
-    const thetaMouth = Math.min(this.layout?.thetaMouth ?? THETA_MOUTH, join.theta + LIP_SIDE_DROP)
+    // The corner sits at the join's height (LIP_SIDE_DROP lower) on the snout's side: found by
+    // height, not by angle, as the slice centre behind a short snout lies lower (on a tall
+    // face an equal angle put the corner far down the face).
+    const pj = this.point(join.z, join.theta)
+    // Where the snout is too short or too high for that (the side at that height is the cheek's,
+    // far out), the corner falls back to a fixed angle below the join.
+    // On a short or tall snout the side at that depth can be the cheek's (far out): the corner
+    // then moves forward along the snout until it is on the snout's side, and only if that
+    // fails falls back to a fixed angle below the join.
+    let thCorner = join.theta + 0.18
+    const z0 = this.zMouthCorner
+    for (const t of [0, 0.2, 0.4, 0.6]) {
+      const z = z0 + t * (join.z - z0)
+      const th = this.cornerTheta(z, pj[1] - LIP_SIDE_DROP)
+      const qc = this.point(z, th)
+      if (Math.abs(qc[0]) <= 1.1 * this.cage.hw && Math.abs(qc[1] - pj[1]) <= 10) {
+        thCorner = th
+        this.zMouthCorner = z
+        this.zSeamCorner = Math.min(this.zSeamCorner, z)
+        break
+      }
+    }
+    const thetaMouth = Math.min(this.layout?.thetaMouth ?? THETA_MOUTH, thCorner)
     this.layout = { ...this.layout, thetaMouth }
     const corner: SurfaceParam = { z: this.zMouthCorner, theta: thetaMouth }
     const pc = this.point(corner.z, corner.theta)
-    const pj = this.point(join.z, join.theta)
     const mid = this.paramOf([pc[0] + 0.55 * (pj[0] - pc[0]), pc[1] + 0.55 * (pj[1] - pc[1]), pc[2] + 0.55 * (pj[2] - pc[2])])
     const keys: SurfaceParam[] = [
       corner,
@@ -107,6 +135,31 @@ export class ProtoBHead extends TableSurface {
     }
     params.push(keys[n])
     return { params, frontStart: 2 * steps, lobe: 4 * steps }
+  }
+
+  /**
+   * The angle at depth z where the slice's near side first comes down to height y, scanning
+   * from the top (the slice can bulge at the cheeks, so y is not monotone round it; the first
+   * crossing is the one on the snout's side). THETA_MOUTH if it never does.
+   */
+  private cornerTheta(z: number, y: number): number {
+    const n = 48
+    let prev = 0.05
+    for (let i = 1; i <= n; i++) {
+      const th = 0.05 + ((THETA_MOUTH - 0.05) * i) / n
+      if (this.point(z, th)[1] <= y) {
+        let lo = prev
+        let hi = th
+        for (let k = 0; k < 20; k++) {
+          const mid = 0.5 * (lo + hi)
+          if (this.point(z, mid)[1] > y) lo = mid
+          else hi = mid
+        }
+        return 0.5 * (lo + hi)
+      }
+      prev = th
+    }
+    return THETA_MOUTH
   }
 
   /**
@@ -155,8 +208,8 @@ export class ProtoBHead extends TableSurface {
   }
 }
 
-/** How far (rad) the lip line drops from the outer end of a lobe back to the mouth corner. */
-const LIP_SIDE_DROP = 0.18
+/** How far (mm) the lip line drops from the outer end of a lobe back to the mouth corner. */
+const LIP_SIDE_DROP = 1.5
 
 /** Centripetal Catmull-Rom from p1 to p2 (p2 excluded), `steps` points. */
 function catmullRom(p0: Vec3, p1: Vec3, p2: Vec3, p3: Vec3, steps: number): Vec3[] {
