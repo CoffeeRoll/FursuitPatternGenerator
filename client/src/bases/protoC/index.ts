@@ -68,7 +68,7 @@ export const protoCBase = defineBase({
     cat: { muzzleLength: 30, muzzleWidth: 110, muzzleHeight: 72, muzzleTaper: 0.9, muzzleVertical: -55, noseWidth: 38, noseHeight: 27, cheekSize: 32, cheekHeight: -28 },
     bear: { headWidth: 280, muzzleLength: 60, muzzleWidth: 135, muzzleHeight: 105, muzzleTaper: 0.92, noseWidth: 70, noseHeight: 47, cheekSize: 30, cheekSpread: 92 },
     deer: { muzzleLength: 110, muzzleWidth: 92, muzzleHeight: 92, muzzleTaper: 0.7, muzzleVertical: -55, noseWidth: 50, noseHeight: 36, cheekSize: 20 },
-    rabbit: { muzzleLength: 25, muzzleWidth: 100, muzzleHeight: 75, muzzleTaper: 0.92, noseWidth: 30, noseHeight: 23, cheekSize: 38, cheekSpread: 92, cheekHeight: -30 },
+    rabbit: { muzzleLength: 38, muzzleWidth: 100, muzzleHeight: 75, muzzleTaper: 0.92, noseWidth: 30, noseHeight: 23, cheekSize: 38, cheekSpread: 92, cheekHeight: -36 },
     raccoon: { muzzleLength: 70, muzzleWidth: 95, muzzleHeight: 78, muzzleTaper: 0.62, noseWidth: 45, noseHeight: 31, cheekSize: 34, cheekSpread: 85 },
     otter: { headWidth: 280, headHeight: 262, muzzleLength: 45, muzzleWidth: 150, muzzleHeight: 82, muzzleTaper: 0.95, noseWidth: 56, noseHeight: 34, cheekSize: 26 },
     ferret: { headWidth: 258, headHeight: 268, headLength: 285, muzzleLength: 70, muzzleWidth: 86, muzzleHeight: 76, muzzleTaper: 0.7, noseWidth: 44, noseHeight: 33, cheekSize: 24, cheekSpread: 64 },
