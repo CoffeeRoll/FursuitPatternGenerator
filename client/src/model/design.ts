@@ -1,4 +1,5 @@
 import type { BaseId } from './headBase'
+import { isBaseId } from './bases'
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
 import { defaultHair, sanitizeHair, type Hair } from './hair'
@@ -468,6 +469,15 @@ function color(value: unknown, fallback: string): string {
 
 const MARKING_TYPES = Object.keys(MARKING_INFO) as MarkingType[]
 
+/**
+ * The head base a design is built on: its own `base` if that names a known base, else classic.
+ * Never taken from the default design (designs saved before bases existed have no `base` and must
+ * stay classic). Classic is stored as no `base` key at all, so classic designs save as before.
+ */
+export function designBase(src: { base?: unknown }): BaseId {
+  return isBaseId(src.base) ? src.base : 'classic'
+}
+
 /** Accepts arbitrary JSON (presets, saved designs, imports) and returns a valid design. */
 export function sanitizeDesign(input: unknown): Design {
   const base = defaultDesign()
@@ -529,11 +539,13 @@ export function sanitizeDesign(input: unknown): Design {
     : base.markings
   const params = sanitizeDesignParams(src)
   const foamLayout = sanitizeFoamLayout(src.foamLayout)
+  const headBase = designBase(src)
   return {
     version: DESIGN_VERSION,
     name: typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 80) : base.name,
     presetId: typeof src.presetId === 'string' ? src.presetId : undefined,
     baseStyle: src.baseStyle === 'toony' || src.baseStyle === 'realistic' ? src.baseStyle : undefined,
+    ...(headBase !== 'classic' ? { base: headBase } : {}),
     params,
     colors,
     features,
