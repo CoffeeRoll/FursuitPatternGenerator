@@ -79,12 +79,11 @@ function clampParams(p: HeadParams): HeadParams {
 export type PresetVariants = Partial<Record<BaseStyle, { params?: Partial<HeadParams> }>>
 
 /** A preset's design in one of the two styles. */
-export function styledPreset(design: Design, style: BaseStyle, variants?: PresetVariants): Design {
+export function styledPreset(design: Design, style: BaseStyle, variants?: PresetVariants, onBase: BaseId = presetBase(design.presetId, style)): Design {
   const base = style === 'toony' ? toonify(design.params) : design.params
   const extra = variants?.[style]?.params ?? {}
   const params = clampParams({ ...base, ...extra })
-  // The mammals' Toony presets load on the Toony base when that is not classic.
-  const onBase = presetBase(design.presetId, style)
+  // The mammals' Toony presets load on the Toony base when that is not classic (or on `onBase` when given).
   if (onBase === 'classic') return { ...design, params, baseStyle: style }
   return { ...design, base: onBase, params: toonyPresetParams(onBase, design.presetId, params), baseStyle: style }
 }

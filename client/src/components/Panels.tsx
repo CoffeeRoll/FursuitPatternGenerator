@@ -3,8 +3,9 @@ import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
-import { TOONY_HEAD_SHAPES, baseDef, presetBase, setToonyBase, setToonyChoice, toonyBase, toonyBaseOverride, toonyHeadShape } from '../model/bases'
-import { reloadOnHeadShape } from '../model/headShapeChoice'
+import { TOONY_HEAD_SHAPES, baseDef, isBaseId, presetBase, toonyBase, toonyBaseOverride, toonyHeadShape } from '../model/bases'
+import { chooseHeadShape } from '../model/headShapeChoice'
+import type { BaseId } from '../model/headBase'
 import { lipSliderKeys } from '../model/baseDef'
 import { useBaseDef } from '../hooks/useBaseDef'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
@@ -15,7 +16,7 @@ import { wearerOffsetForEyes, type AlignMode, type VisionMap, type VisionReport 
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
 import { EAR_STYLES, activeEarStyle, applyEarStyle, type EarStyle } from '../model/earStyles'
-import { BASE_STYLES, loadBaseStyle, saveBaseStyle, saveToonyHeadShape, styledPreset, type BaseStyle } from '../model/baseStyle'
+import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Group, More, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
 import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
@@ -437,26 +438,21 @@ export function PresetsTab() {
   // The head shape the Toony presets load on: the stored choice, or ?toonyBase=<id> while it is in the address.
   const [shape, setShapeState] = useState(toonyBase)
   const [override, setOverride] = useState(toonyBaseOverride)
-  const setShape = (id: string) => {
-    if (id === shape && !override) return
-    saveToonyHeadShape(id)
-    setToonyChoice(id)
+  const setShape = (id: BaseId) => {
+    const { design, savedId } = useStore.getState()
+    // Work out the switch even when the shape is already picked: after Undo the design can be on another shape.
+    const pick = chooseHeadShape(id, design, savedId)
+    if (!pick) return
     if (override) {
-      // Picking a shape replaces the address override, so the picker and the presets agree.
-      setToonyBase(null)
+      // The pick replaced the address override: take it out of the address so the picker and the presets agree.
       const url = new URL(window.location.href)
       url.searchParams.delete('toonyBase')
       window.history.replaceState(window.history.state, '', url)
       setOverride(null)
     }
-    setShapeState(id)
-    const label = toonyHeadShape(id).label
-    const { design, savedId } = useStore.getState()
-    const again = reloadOnHeadShape(design, savedId)
-    if (again) {
-      loadDesign(again.design)
-      showToast(`Loaded ${again.name} on ${label}. Undo (Ctrl+Z) to go back.`)
-    } else showToast(`Toony presets will load on ${label}.`)
+    setShapeState(toonyBase())
+    if (pick.load) loadDesign(pick.load)
+    showToast(pick.toast)
   }
 
   return (
@@ -491,6 +487,11 @@ export function PresetsTab() {
                 : toonyHeadShape(shape).hint}{' '}
               Experimental: B and C may still change, and designs saved on them may look different later.
             </p>
+            {currentBase !== shape && (
+              <p className="muted small">
+                The open design is on {baseDef(currentBase).label}; presets load on {baseDef(shape).label}.
+              </p>
+            )}
           </>
         )}
         <div className="preset-grid">
@@ -556,6 +557,7 @@ export function SavedTab() {
                 }}
               >
                 {d.name}
+                {isBaseId(d.base) && d.base !== 'classic' ? ` (${baseDef(d.base).label})` : ''}
               </button>
               <span className="muted small">{new Date(d.updatedAt).toLocaleString()}</span>
               <button

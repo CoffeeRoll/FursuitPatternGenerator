@@ -98,7 +98,7 @@ export const TOONY_BASE: BaseId = 'classic'
  * experimental prototypes; other bases (protoA, stub) stay reachable only by `?toonyBase=<id>`.
  */
 export const TOONY_HEAD_SHAPES: { id: BaseId; label: string; hint: string }[] = [
-  { id: 'classic', label: 'Classic', hint: 'Today\'s toony heads.' },
+  { id: 'classic', label: 'Classic', hint: 'The original toony heads.' },
   { id: protoBBase.id, label: protoBBase.label, hint: protoBBase.hint },
   { id: protoCBase.id, label: protoCBase.label, hint: protoCBase.hint },
 ]

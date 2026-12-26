@@ -10,6 +10,8 @@ export interface DesignSummary {
   name: string
   createdAt: string
   updatedAt: string
+  /** The design's base (`Design.base`; missing means classic). */
+  base?: string
 }
 
 export interface DesignRecord extends DesignSummary {
@@ -61,7 +63,10 @@ export function listDesigns(): DesignSummary[] {
     const key = localStorage.key(i)
     if (!key?.startsWith(PREFIX)) continue
     const rec = read(key)
-    if (rec) out.push({ id: rec.id, name: rec.name, createdAt: rec.createdAt, updatedAt: rec.updatedAt })
+    if (rec) {
+      const base = (rec.design as { base?: unknown }).base
+      out.push({ id: rec.id, name: rec.name, createdAt: rec.createdAt, updatedAt: rec.updatedAt, base: typeof base === 'string' ? base : undefined })
+    }
   }
   return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }

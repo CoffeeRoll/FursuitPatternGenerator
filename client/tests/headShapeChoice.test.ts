@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { BASES, TOONY_BASE_PRESETS, TOONY_HEAD_SHAPES, isToonyHeadShape, presetBase, setToonyBase, setToonyChoice, toonyBase, toonyBaseOverride, toonyHeadShape } from '../src/model/bases'
 import { loadToonyHeadShape, saveToonyHeadShape } from '../src/model/baseStyle'
-import { presetDesign, reloadOnHeadShape } from '../src/model/headShapeChoice'
+import { chooseHeadShape, isUntouchedToonyPreset, presetDesign, reloadOnHeadShape } from '../src/model/headShapeChoice'
+import { defaultDesign } from '../src/model/design'
 import { loadStyledPresets } from './presetLoader'
 import { useStore } from '../src/state/store'
 
@@ -94,9 +95,19 @@ describe('the Toony head shape choice', () => {
     // The same as loading the fox from Presets on B (generated marking ids aside).
     const noIds = (x: unknown) => JSON.parse(JSON.stringify(x, (k, v) => (k === 'id' ? undefined : v)))
     expect(noIds(again.design)).toEqual(noIds(presetDesign('fox', 'toony')!.design))
-    // An edited fox is treated as the preset: it reloads (Undo brings the edits back).
+    // An edited fox keeps its shape and its edits (only the choice changes).
     const edited = { ...fox, colors: { ...fox.colors, base: '#123456' } }
-    expect(reloadOnHeadShape(edited, null)!.design.colors.base).not.toBe('#123456')
+    expect(isUntouchedToonyPreset(fox)).toBe(true)
+    expect(isUntouchedToonyPreset(edited)).toBe(false)
+    expect(reloadOnHeadShape(edited, null)).toBeNull()
+    expect(reloadOnHeadShape({ ...fox, name: 'My fox' }, null)).toBeNull()
+    expect(reloadOnHeadShape({ ...fox, params: { ...fox.params, headWidth: fox.params.headWidth + 10 } }, null)).toBeNull()
+    // A fox saved or exported unedited and opened again (JSON round trip, new marking ids) still counts as the preset.
+    const roundTrip = JSON.parse(JSON.stringify(fox, (k, v) => (k === 'id' ? `${v}x` : v)))
+    expect(reloadOnHeadShape(roundTrip, null)!.design.base).toBe('protoB')
+    // The generic base preset reloads too; the untouched default design is not a preset.
+    expect(reloadOnHeadShape(presetDesign('base', 'toony', 'classic')!.design, null)!.design.base).toBe('protoB')
+    expect(reloadOnHeadShape(defaultDesign(), null)).toBeNull()
     // Already on that shape, opened from Saved, Realistic, or the dragon: only the choice changes.
     expect(reloadOnHeadShape(again.design, null)).toBeNull()
     expect(reloadOnHeadShape(fox, 'saved-1')).toBeNull()
@@ -110,12 +121,54 @@ describe('the Toony head shape choice', () => {
   it('switching is one undo step', () => {
     const fox = presetDesign('fox', 'toony')!.design
     useStore.getState().loadDesign(fox)
-    setToonyChoice('protoC')
     const { design, savedId } = useStore.getState()
-    useStore.getState().loadDesign(reloadOnHeadShape(design, savedId)!.design)
+    const pick = chooseHeadShape('protoC', design, savedId)!
+    expect(pick.toast).toBe('Loaded Red fox on C · Profiles. Undo (Ctrl+Z) to go back.')
+    useStore.getState().loadDesign(pick.load!)
     expect(useStore.getState().design.base).toBe('protoC')
     useStore.getState().undo()
     expect(useStore.getState().design.base).toBeUndefined()
     expect(useStore.getState().design.presetId).toBe('fox')
+  })
+
+  it('picking a shape stores it, replaces the address override and says what happened', () => {
+    const fox = presetDesign('fox', 'toony')!.design
+    // The shape already in effect with the design on it: nothing to do.
+    expect(chooseHeadShape('classic', fox, null)).toBeNull()
+    expect(localStorage.getItem(KEY)).toBeNull()
+    // B: the fox reloads on B and the choice is stored.
+    const toB = chooseHeadShape('protoB', fox, null)!
+    expect(toB.load!.base).toBe('protoB')
+    expect(localStorage.getItem(KEY)).toBe('protoB')
+    expect(toonyBase()).toBe('protoB')
+    // After Undo the design is the classic fox again while B is still picked: picking B reloads it.
+    const again = chooseHeadShape('protoB', fox, null)!
+    expect(again.load!.base).toBe('protoB')
+    expect(again.toast).toBe('Loaded Red fox on B · Cage. Undo (Ctrl+Z) to go back.')
+    // An edited fox on B: it stays, the choice changes, and the toast says both.
+    const edited = { ...toB.load!, colors: { ...toB.load!.colors, base: '#123456' } }
+    const toC = chooseHeadShape('protoC', edited, null)!
+    expect(toC.load).toBeNull()
+    expect(toC.toast).toBe('This design stays on B · Cage. Toony presets will load on C · Profiles: pick one below to see it.')
+    expect(localStorage.getItem(KEY)).toBe('protoC')
+    // Opened from Saved in this session: it stays too.
+    setToonyChoice('classic')
+    expect(chooseHeadShape('protoB', fox, 'saved-1')!.load).toBeNull()
+    // A fresh visitor's design: only the choice changes.
+    setToonyChoice('classic')
+    const fresh = chooseHeadShape('protoC', defaultDesign(), null)!
+    expect(fresh.load).toBeNull()
+    expect(fresh.toast).toBe('This design stays on Classic. Toony presets will load on C · Profiles: pick one below to see it.')
+    // The ?toonyBase= override: picking the shape it names still clears it.
+    setToonyChoice('protoB')
+    setToonyBase('protoB')
+    const pickB = chooseHeadShape('protoB', toB.load!, null)!
+    expect(pickB.load).toBeNull()
+    expect(toonyBaseOverride()).toBeNull()
+    setToonyBase('protoA')
+    const fromA = chooseHeadShape('classic', presetDesign('fox', 'toony')!.design, null)!
+    expect(fromA.load!.base).toBeUndefined()
+    expect(toonyBaseOverride()).toBeNull()
+    expect(localStorage.getItem(KEY)).toBe('classic')
   })
 })

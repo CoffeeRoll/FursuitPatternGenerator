@@ -50,7 +50,7 @@ const shapeDefs: ParamDef[] = [
 export const protoCBase = defineBase({
   id: 'protoC',
   label: 'C · Profiles',
-  hint: 'Experimental toony head drawn from smooth side, top and front profile curves.',
+  hint: 'Toony head drawn from smooth side, top and front profile curves.',
   shapeDefs,
   mainSliders: {
     head: { main: ['headWidth', 'headHeight', 'headLength'], more: 'More: forehead dome, stop' },

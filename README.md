@@ -109,11 +109,13 @@ characters, rather than the realistic one reshaped:
 * **C · Profiles** is drawn from smooth side, top and front profile curves of the head.
 
 The mammals' Toony presets and the generic base load on the chosen shape; the dragon and every
-Realistic preset stay classic. Switching the shape while the design is one of those presets
-reloads it on the new shape at once (Undo goes back); otherwise the choice applies to the next
-preset you load. The choice is remembered in this browser, and the status chips under the 3D view
-name the shape a design is on (for example "Base: B · Cage"). Designs saved on B or C keep their
-shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
+Realistic preset stay classic. Switching the shape while the design is one of those presets,
+unedited, reloads it on the new shape at once (Undo goes back). Any other design (edited, opened
+from Saved, imported, Realistic or the dragon) stays as it is, and the choice applies to the next
+preset you load; a line under the choice says when the open design is on another shape. The
+choice is remembered in this browser, and the status chips under the 3D view show
+"Base: B · Cage" or "Base: C · Profiles" when a design is on one of them (Start › Saved names
+the shape too). Designs saved on B or C keep their shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
 the assembly guide, the 3D print with or without the moving jaw) works on B and C, but they may
 still change, so a design saved on them may look different later. With the moving jaw, some
 presets on B and C have shallow jaw sides at the hinge, and the 3D print page says so.
