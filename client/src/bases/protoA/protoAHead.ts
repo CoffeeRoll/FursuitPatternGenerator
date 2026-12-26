@@ -14,15 +14,15 @@ import { clamp, lerp } from '../../geometry/vec'
 // with Length and the snout, nose and eyes keep their place when the skull is resized.
 
 /** z of the front of the skull on the centre line (the face plane), mm. */
-export const FACE_Z = 140
+export const FACE_Z = 128
 
 /** The face shell: radius, width and height factors, centre height, rim blend (mm). */
-const FACE_SHELL = { r: 320, sx: 1.25, sy: 1.35, y: 20, k: 60 }
+const FACE_SHELL = { r: 250, sx: 1.25, sy: 1.3, y: 20, k: 150 }
 
 /** Length factor of the skull ellipsoid before the face shell cuts its front. */
 const SKULL_STRETCH = 1.5
 /** How much the snout root widens into the face (share of the snout's width and height). */
-const SNOUT_FLARE = 0.4
+const SNOUT_FLARE = 0.55
 
 /** The base's own sliders (see index.ts), read from the params by name. */
 export function own(p: HeadParams, key: string, fallback: number): number {

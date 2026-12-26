@@ -13,6 +13,43 @@ import { loadStyledPresets } from './presetLoader'
 type Vec3 = [number, number, number]
 const withParams = (design: Design, over: Record<string, number>): Design => ({ ...design, params: { ...design.params, ...over } })
 
+/**
+ * Share of (z, theta) quads whose copy offset `off` mm inwards along the normals flips against
+ * the surface quad (the foam: CONTRACT I4). A convex ridge tighter than `off` flips.
+ */
+function offsetFlipShare(head: ReturnType<typeof buildHead>, off = 26, nz = 60, nt = 72): number {
+  const P: Vec3[][] = []
+  const Q: Vec3[][] = []
+  for (let i = 0; i <= nz; i++) {
+    const z = head.zBack + 2 + ((head.zFront - head.zBack - 4) * i) / nz
+    const rp: Vec3[] = []
+    const rq: Vec3[] = []
+    for (let k = 0; k <= nt; k++) {
+      const t = -Math.PI + (2 * Math.PI * k) / nt
+      const a = head.point(z, t) as Vec3
+      const n = head.normal(z, t) as Vec3
+      rp.push(a)
+      rq.push([a[0] - off * n[0], a[1] - off * n[1], a[2] - off * n[2]])
+    }
+    P.push(rp)
+    Q.push(rq)
+  }
+  const quadN = (G: Vec3[][], i: number, k: number): Vec3 => {
+    const a = G[i][k]
+    const u = [G[i + 1][k][0] - a[0], G[i + 1][k][1] - a[1], G[i + 1][k][2] - a[2]]
+    const v = [G[i][k + 1][0] - a[0], G[i][k + 1][1] - a[1], G[i][k + 1][2] - a[2]]
+    return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+  }
+  let flips = 0
+  for (let i = 0; i < nz; i++)
+    for (let k = 0; k < nt; k++) {
+      const a = quadN(P, i, k)
+      const b = quadN(Q, i, k)
+      if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0) flips++
+    }
+  return flips / (nz * nt)
+}
+
 describe('prototype toony base A (soft clay)', () => {
   let designs: { id: string; design: Design }[] = []
   const get = (id: string) => designs.find((d) => d.id === id)!.design
@@ -26,15 +63,15 @@ describe('prototype toony base A (soft clay)', () => {
     expect(BASES.protoA.label).toBe('Toony A (soft clay)')
     expect(designs).toHaveLength(TOONY_BASE_PRESETS.length)
     for (const { id, design } of designs) expect(design.base, id).toBe('protoA')
-    expect(get('fox').params.muzzleLength).toBe(105)
+    expect(get('fox').params.muzzleLength).toBe(115)
     expect(get('cat').params.muzzleLength).toBe(45)
     expect(get('base').params.cheekHeight).toBe(-45)
   })
 
   it('keeps its values through saving and loading', () => {
-    const raw = { ...baseDefaults('protoA'), cheekSize: 41, muzzleBoxiness: 0.7 }
+    const raw = { ...baseDefaults('protoA'), cheekSize: 37, muzzleBoxiness: 0.7 }
     const clean = sanitizeBaseParams('protoA', raw)
-    expect(clean.cheekSize).toBe(41)
+    expect(clean.cheekSize).toBe(37)
     expect(clean.muzzleBoxiness).toBe(0.7)
     for (const id of ['fox', 'rabbit']) {
       const again = sanitizeDesign(JSON.parse(JSON.stringify(get(id))))
@@ -73,10 +110,18 @@ describe('prototype toony base A (soft clay)', () => {
   }
 
   it('keeps the base invariants on every mammal with no folds', () => {
-    // Field/table agreement (I6) is reported, not asserted: 3-5 % of the samples 3 mm off the
-    // surface disagree where cheeks and snout stand in front of the flat face.
-    for (const { id, design } of designs) check(checkBaseInvariants(buildHead(design)), id, 0)
-  })
+    // Bounds at today's level, not the contract's target (0): field/table disagreement (I6,
+    // star-shaped slices) is 2.5-5 % where cheeks and the snout root stand in front of the face;
+    // the 26 mm foam offset flips on 2.5-7 % of the quads, along the outer rim of the flat eye
+    // beds (the scaffold flattens the face there; measured in review leg 1).
+    for (const { id, design } of designs) {
+      const head = buildHead(design)
+      const r = checkBaseInvariants(head)
+      check(r, id, 0)
+      expect(r.fieldSign, `${id} field/table`).toBeLessThanOrEqual(0.06 * 2 * r.samples)
+      expect(offsetFlipShare(head), `${id} 26 mm offset`).toBeLessThanOrEqual(0.075)
+    }
+  }, 120_000)
 
   it('keeps mirror symmetry and the front pole on the nose at every shape-slider end on every mammal', () => {
     // Folds at the ends: a few samples where the flat eye bed meets a face that is nearly
@@ -86,7 +131,7 @@ describe('prototype toony base A (soft clay)', () => {
     const defs = BASES.protoA.paramDefs.filter((d) => !shared.has(d.key))
     for (const { id, design } of designs) {
       for (const d of defs) {
-        for (const v of [d.min, d.max]) check(checkBaseInvariants(buildHead(withParams(design, { [d.key]: v })), 20, 32), `${id} ${d.key}=${v}`, 0.08)
+        for (const v of [d.min, d.max]) check(checkBaseInvariants(buildHead(withParams(design, { [d.key]: v })), 20, 32), `${id} ${d.key}=${v}`, 0.06)
       }
     }
   }, 900_000)
@@ -97,7 +142,13 @@ describe('prototype toony base A (soft clay)', () => {
         const def = BASES.protoA.paramDefs.find((d) => d.key === key)!
         for (const v of [def.min, def.max]) {
           const des = withParams(design, { [key]: v })
-          expect(buildRegions(buildHead(des), des).panels.length, `${id} ${key}=${v}`).toBeGreaterThan(0)
+          let panels = 0
+          try {
+            panels = buildRegions(buildHead(des), des).panels.length
+          } catch (e) {
+            throw new Error(`${id} ${key}=${v}: ${(e as Error).message}`)
+          }
+          expect(panels, `${id} ${key}=${v}`).toBeGreaterThan(0)
         }
       }
     }
@@ -107,7 +158,8 @@ describe('prototype toony base A (soft clay)', () => {
   const sweepCheeks = (rim: boolean, ids: string[]) => {
     // How far each sample of the flat-cheeked head (Fullness 0) lies inside the fuller head:
     // the cheek's height, and the samples raised by more than 1 mm: its outline (area proxy).
-    const steps = [0, 10, 20, 30, 40, 50]
+    const max = BASES.protoA.paramDefs.find((d) => d.key === 'cheekSize')!.max
+    const steps = [0, 10, 20, 30, max - 5, max]
     for (const id of ids) {
       const flat = buildHead(withParams(get(id), { cheekSize: 0 }))
       const grid: Vec3[] = []
@@ -183,17 +235,13 @@ describe('prototype toony base A (soft clay)', () => {
 
   it('inflates the cheeks gently with Fullness: growing height and outline, no folds', () => sweepCheeks(false, ['base', 'fox', 'cat', 'bear']), 600_000)
 
-  // Known to fail (leg 3): the rabbit's cheek stops growing from Fullness 20 to 30 (height 21.5 mm
-  // both): the cap that keeps short-snout cheeks behind the nose rim moves the seed back. The
-  // otter is not checked yet.
-  it('inflates the cheeks gently on the short rabbit snout too', () => sweepCheeks(false, ['rabbit']), 600_000)
+  // Short and wide snouts: since review leg 1 the cheek's blend fades over the nose and pads
+  // and its front stays behind the pads, so the otter's fold at Fullness 50 is gone too (Fullness max 40 since review leg 2).
+  it('inflates the cheeks gently on the short rabbit and wide otter snouts too', () => sweepCheeks(false, ['rabbit', 'otter']), 600_000)
 
-  // Known to fail (leg 4): otter Fullness 50 folds at one sample where the cheek's front meets
-  // the snout just behind the nose rim.
-  it.skip('inflates the cheeks gently on the wide otter snout too', () => sweepCheeks(false, ['otter']), 600_000)
-
-  // Known to fail (leg 4): cat Fullness 30, 26 deg per 2 mm at (20, -36, 180) (flat head 9): the
-  // cheek's wide blend reaches the lip pads and sharpens their crease with the snout.
+  // Known to fail: since review leg 1 (cheek guard) the worst excess over the limit is 4-8 deg
+  // per 2 mm (rabbit Fullness 25, cat 40, ferret 40) where the cheek meets the snout side;
+  // before, 26 deg at the lip pads.
   it.skip('keeps the cheek rim soft at every Fullness', () => sweepCheeks(true, ['base', 'fox', 'cat', 'bear', 'rabbit', 'otter']), 600_000)
 
   it('is a pure function of the sliders: the head worker tables rebuild the same surface', () => {
