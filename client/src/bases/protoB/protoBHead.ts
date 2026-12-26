@@ -1,6 +1,7 @@
 import { THETA_MOUTH, type HeadOptions, type HeadTables, type LipLine, type SurfaceParam } from '../../model/headModel'
 import type { HeadParams } from '../../model/params'
 import { TableSurface } from '../../model/tableSurface'
+import type { Vec3 } from '../../geometry/vec'
 import { buildCage, NOSE_RING, type CageLayout } from './cage'
 import { limitPositions, sliceTables, smoothMesh } from './subdiv'
 
@@ -49,7 +50,8 @@ export class ProtoBHead extends TableSurface {
     // Each lip pad about as wide as half the nose (lipWidth scales it), within the snout's front.
     const xLobe = Math.min(0.55 * layout.hw, 0.9 * layout.noseW * p.lipWidth)
     const xJoin = Math.max(xLobe + 5, Math.min(layout.hw - 5, 1.7 * xLobe))
-    this.lip = this.lipLine(layout.noseBottom - p.philtrumLength, p.lipCurve, xLobe, xJoin)
+    // The philtrum starts at the nose outline's apex (the rim's bottom limit point).
+    this.lip = this.lipLine(Math.min(layout.noseBottom, this.noseRim[8][1]) - p.philtrumLength, p.lipCurve, xLobe, xJoin)
   }
 
   /**
@@ -61,38 +63,46 @@ export class ProtoBHead extends TableSurface {
    * xLobe, its outer side rising to xJoin.
    */
   private lipLine(ySplit: number, drop: number, xLobe: number, xJoin: number): LipLine {
-    const thetaMouth = this.layout?.thetaMouth ?? THETA_MOUTH
     const at = (x: number, y: number): SurfaceParam => {
       const loc = this.frontLocate(Math.max(0.01, x), y)
       return { z: loc.z, theta: Math.abs(loc.theta) }
     }
     const join = at(xJoin, ySplit - 0.6 * drop)
-    // From the pad back to the corner the line only goes down (theta grows): no bump where the
-    // front turns into the side.
-    const corner: SurfaceParam = { z: this.zMouthCorner, theta: Math.max(thetaMouth, join.theta + 0.1) }
+    // From the pad back to the corner the line descends gently (theta grows a little): the
+    // outer end of each lobe runs back along the snout into the mouth corner, no peak and no
+    // steep drop. The mouth corner's angle follows (the seams and panels read it from layout).
+    const thetaMouth = Math.min(this.layout?.thetaMouth ?? THETA_MOUTH, join.theta + LIP_SIDE_DROP)
+    this.layout = { ...this.layout, thetaMouth }
+    const corner: SurfaceParam = { z: this.zMouthCorner, theta: thetaMouth }
+    const pc = this.point(corner.z, corner.theta)
+    const pj = this.point(join.z, join.theta)
+    const mid = this.paramOf([pc[0] + 0.55 * (pj[0] - pc[0]), pc[1] + 0.55 * (pj[1] - pc[1]), pc[2] + 0.55 * (pj[2] - pc[2])])
     const keys: SurfaceParam[] = [
       corner,
-      { z: corner.z + 0.55 * (join.z - corner.z), theta: corner.theta + 0.45 * (join.theta - corner.theta) },
+      { z: mid.z, theta: Math.abs(mid.theta) },
       join,
       at(0.5 * (xLobe + xJoin), ySplit - 0.9 * drop),
       at(xLobe, ySplit - drop),
       at(0.45 * xLobe, ySplit - 0.7 * drop),
       { z: this.frontLocate(0.01, ySplit).z, theta: Math.PI },
     ]
+    // The curve runs through the keys' surface points in space (centripetal Catmull-Rom, so no
+    // overshoot between unevenly spaced keys), and each sample goes back onto the surface. In
+    // (z, theta) the snout's flat front squeezes many heights into a few slices, and a curve
+    // drawn there wobbles when seen from the front.
     const n = keys.length - 1
-    // Before the corner: straight on; past the split: straight on too, so the mirrored halves
-    // meet in a clean point.
-    const key = (i: number): SurfaceParam =>
-      i < 0 ? { z: 2 * keys[0].z - keys[1].z, theta: 2 * keys[0].theta - keys[1].theta } : i > n ? { z: 2 * keys[n].z - keys[n - 1].z, theta: 2 * keys[n].theta - keys[n - 1].theta } : keys[i]
+    const P = keys.map((k) => this.point(k.z, k.theta))
+    const ext = (a: Vec3, b: Vec3): Vec3 => [2 * a[0] - b[0], 2 * a[1] - b[1], 2 * a[2] - b[2]]
+    // Before the corner: straight on; past the split: its mirror image (the halves meet in a
+    // clean point).
+    const pt = (i: number): Vec3 => (i < 0 ? ext(P[0], P[1]) : i > n ? [-P[n - 1][0], P[n - 1][1], P[n - 1][2]] : P[i])
     const steps = 6
     const params: SurfaceParam[] = []
-    const cr = (a: number, b: number, c: number, d: number, t: number) =>
-      0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
     for (let i = 0; i < n; i++) {
-      const [k0, k1, k2, k3] = [key(i - 1), key(i), key(i + 1), key(i + 2)]
-      for (let s = 0; s < steps; s++) {
-        const t = s / steps
-        params.push({ z: cr(k0.z, k1.z, k2.z, k3.z, t), theta: Math.min(Math.PI, cr(k0.theta, k1.theta, k2.theta, k3.theta, t)) })
+      const seg = catmullRom(pt(i - 1), pt(i), pt(i + 1), pt(i + 2), steps)
+      for (const q of seg) {
+        const s = this.paramOf(q)
+        params.push({ z: s.z, theta: Math.min(Math.PI, Math.abs(s.theta)) })
       }
     }
     params.push(keys[n])
@@ -143,4 +153,30 @@ export class ProtoBHead extends TableSurface {
     for (const q of out) if (!clean.length || q[0] - clean[clean.length - 1][0] > 1e-6) clean.push(q)
     return clean
   }
+}
+
+/** How far (rad) the lip line drops from the outer end of a lobe back to the mouth corner. */
+const LIP_SIDE_DROP = 0.18
+
+/** Centripetal Catmull-Rom from p1 to p2 (p2 excluded), `steps` points. */
+function catmullRom(p0: Vec3, p1: Vec3, p2: Vec3, p3: Vec3, steps: number): Vec3[] {
+  const knot = (a: Vec3, b: Vec3) => Math.max(1e-6, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])))
+  const t1 = knot(p0, p1)
+  const t2 = t1 + knot(p1, p2)
+  const t3 = t2 + knot(p2, p3)
+  const lerp = (a: Vec3, b: Vec3, ta: number, tb: number, t: number): Vec3 => {
+    const u = (t - ta) / (tb - ta)
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]
+  }
+  const out: Vec3[] = []
+  for (let s = 0; s < steps; s++) {
+    const t = t1 + ((t2 - t1) * s) / steps
+    const a1 = lerp(p0, p1, 0, t1, t)
+    const a2 = lerp(p1, p2, t1, t2, t)
+    const a3 = lerp(p2, p3, t2, t3, t)
+    const b1 = lerp(a1, a2, 0, t2, t)
+    const b2 = lerp(a2, a3, t1, t3, t)
+    out.push(lerp(b1, b2, t1, t2, t))
+  }
+  return out
 }
