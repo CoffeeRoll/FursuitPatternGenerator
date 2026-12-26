@@ -25,6 +25,10 @@ const FACE_EXP = 2.5
 const CHEEK_UP = 0.45
 /** Snout length at muzzleLength 0, in snout heights (in front of the skull at the snout's top). */
 const MIN_SNOUT = 0.3
+/** Forward lean (mm per mm, going down) of the face below the forehead's front, over a low snout. */
+const WALL_LEAN = 0.3
+/** How far behind the forehead's frontmost point the face's lean starts (mm). */
+const WALL_SET = 8
 
 /** C2 smooth minimum (cubic): blends a and b over about k. */
 function smin(a: number, b: number, k: number): number {
@@ -62,7 +66,7 @@ export class ProfileHead extends TableSurface {
   /** Snout in the side and top outlines. */
   private readonly sn: { yT: number; yB: number; zR: number; zT: number; slope: number; rTop: number; rChin: number; hwR: number; hwT: number }
   /** Skull: dome bump (forehead) and blend widths. */
-  private readonly sk: { bulge: number; fz: number; fy: number; fr: number; kStop: number; kSide: number; nFace: number }
+  private readonly sk: { bulge: number; fz: number; fy: number; fr: number; kStop: number; kSide: number; nFace: number; zF: number; yF: number; yLow: number }
   /** Cheek bump: centre (left side), height, radius, falloff exponent. */
   cheek!: { c: [number, number, number]; h: number; rho: number; up: number; m: number }
   /** Front pole height (the nose). */
@@ -86,15 +90,6 @@ export class ProfileHead extends TableSurface {
     // The snout reaches out of the face by its length, counted from a minimum snout: at length 0
     // the snout still stands MIN_SNOUT snout heights in front of the skull's front at the snout's
     // top line, so the nose stays in front of the eye areas (no dead zone: linear in the length).
-    const zDomeTop = this.C * Math.sqrt(Math.max(0.05, 1 - (yT / this.B) ** 2))
-    const zT = Math.max(this.zFace, zDomeTop) + MIN_SNOUT * p.muzzleHeight + p.muzzleLength
-    const zR = this.zFace - 1.2 * hh
-    // The front pole sits on the rounded top-front edge, about 0.4 nose heights below the top
-    // line, so that the nose outline's top edge is the top of the snout from the front.
-    const rTop = clamp(0.45 * p.noseHeight, 8, 0.8 * hh)
-    const rChin = lerp(0.6, 1.2, p.chinRecede) * hh
-    this.noseW = smin(p.noseWidth, 1.5 * hwR * p.muzzleTaper, 20)
-    this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT: hwR * p.muzzleTaper }
     this.sk = {
       bulge: p.foreheadBulge,
       fz: 0.72 * this.C,
@@ -102,10 +97,26 @@ export class ProfileHead extends TableSurface {
       fr: 0.95 * this.C,
       // The stop's blend shrinks a little on short snouts (they stand out by MIN_SNOUT anyway); it
       // stays wide enough to fill the pocket under the forehead's front, so the top line has no jump.
-      kStop: lerp(130, 35, p.stopSharpness) * clamp((p.muzzleLength + 85) / 120, 0.7, 1),
+      kStop: lerp(130, 50, p.stopSharpness) * clamp((p.muzzleLength + 85) / 120, 0.7, 1),
       kSide: 95,
       nFace: 3,
+      zF: 0,
+      yF: 0,
+      yLow: yT - 0.5 * hh,
     }
+    ;[this.sk.zF, this.sk.yF] = this.domeFront()
+    const zDomeTop = this.C * Math.sqrt(Math.max(0.05, 1 - (yT / this.B) ** 2))
+    // Over a low snout the face leans forward from the forehead's front down to the snout (no
+    // pocket under the forehead), so the snout is counted from that face where it is further out.
+    const zWall = this.sk.zF - WALL_SET + WALL_LEAN * (this.sk.yF - yT)
+    const zT = smax(Math.max(this.zFace, zDomeTop), zWall, 10) + MIN_SNOUT * p.muzzleHeight + p.muzzleLength
+    const zR = this.zFace - 1.2 * hh
+    // The front pole sits on the rounded top-front edge, about 0.4 nose heights below the top
+    // line, so that the nose outline's top edge is the top of the snout from the front.
+    const rTop = clamp(0.45 * p.noseHeight, 8, 0.8 * hh)
+    const rChin = lerp(0.6, 1.2, p.chinRecede) * hh
+    this.noseW = smin(p.noseWidth, 1.5 * hwR * p.muzzleTaper, 20)
+    this.sn = { yT, yB, zR, zT, slope: lerp(0.05, 0.4, p.chinRecede), rTop, rChin, hwR, hwT: hwR * p.muzzleTaper }
 
     if (tables) {
       this.useTables(tables)
@@ -128,7 +139,13 @@ export class ProfileHead extends TableSurface {
   private side(z: number, y: number): number {
     const s = this.sn
     const k = this.sk
-    const dome = ellipse(z, y, this.C, this.B) - k.bulge * bump(Math.hypot(z - k.fz, y - k.fy) / k.fr, 2)
+    // The face below the forehead's front: a wedge leaning forward going down to just under the
+    // snout's top line (inside the skull wherever the skull already reaches further forward).
+    let wall = (z - k.zF + WALL_SET - WALL_LEAN * (k.yF - y)) / Math.hypot(1, WALL_LEAN)
+    wall = smax(wall, y - k.yF - 0.15 * this.B, 15)
+    wall = smax(wall, k.yLow - y, 15)
+    wall = smax(wall, 0.5 * this.C - z, 15)
+    const dome = smin(this.dome(z, y), wall, WALL_SET)
     const top = (y - s.yT - Math.max(0, s.zT - z) * 0.18) / Math.hypot(1, 0.18)
     const bottom = s.yB - y
     const back = s.zR - z
@@ -137,6 +154,37 @@ export class ProfileHead extends TableSurface {
     snout = smax(snout, bottom, s.rChin)
     snout = smax(snout, back, 20)
     return smin(dome, snout, k.kStop)
+  }
+
+  /** The skull seen from the side: an ellipse with the forehead bump (negative inside). */
+  private dome(z: number, y: number): number {
+    const k = this.sk
+    return ellipse(z, y, this.C, this.B) - k.bulge * bump(Math.hypot(z - k.fz, y - k.fy) / k.fr, 2)
+  }
+
+  /** The skull's frontmost point (z, y) in the side outline (scan, bisection, parabola). */
+  private domeFront(): [number, number] {
+    const n = 80
+    const y0 = -0.9 * this.B
+    const dy = (1.8 * this.B) / n
+    const zs: number[] = []
+    for (let i = 0; i <= n; i++) {
+      const y = y0 + i * dy
+      let a = 0
+      let b = this.C + Math.abs(this.sk.bulge) + 20
+      for (let k = 0; k < 40; k++) {
+        const m = (a + b) / 2
+        if (this.dome(m, y) <= 0) a = m
+        else b = m
+      }
+      zs.push(a)
+    }
+    let i = 1
+    for (let j = 1; j < n; j++) if (zs[j] > zs[i]) i = j
+    const [za, zb, zc] = [zs[i - 1], zs[i], zs[i + 1]]
+    const den = za - 2 * zb + zc
+    const t = den < -1e-9 ? clamp((0.5 * (za - zc)) / den, -0.5, 0.5) : 0
+    return [zb - 0.25 * (za - zc) * t, y0 + (i + t) * dy]
   }
 
   /** Top outline (z, x >= 0): negative inside. */
@@ -254,8 +302,9 @@ export class ProfileHead extends TableSurface {
       const gw = gwT[i]
       const gh = ghT[i]
       const n = this.exponent(z)
-      // Features fade out just behind the nose, so the front pole and the nose cap stay clean.
-      const fade = 1 - step2(this.zFront - 1.2 * p.noseHeight, this.zFront - 0.3 * p.noseHeight, z)
+      // Features fade out behind the nose, so the front pole and the nose cap stay clean; the fade
+      // is longer for a fuller cheek, so it never cuts a steep front into the cheek.
+      const fade = 1 - step2(this.zFront - 1.2 * p.noseHeight - 1.2 * this.cheek.h, this.zFront - 0.3 * p.noseHeight, z)
       for (let j = 0; j < NT; j++) {
         const th = (Math.PI * j) / (NT - 1)
         let dx = gw * Math.sin(th)

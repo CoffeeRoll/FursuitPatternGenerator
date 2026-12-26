@@ -37,7 +37,8 @@ function offsetFolds(head: HeadBase, d: number, nz = 30, nt = 48): number {
   return folds
 }
 
-describe('prototype C (profiles)', () => {
+// The invariant sweep builds about 1000 heads (about 25 s): a long timeout for the whole file.
+describe('prototype C (profiles)', { timeout: 180_000 }, () => {
   let designs: { id: string; design: Design }[] = []
   let classic: { id: string; design: Design }[] = []
   beforeAll(() => {
@@ -98,8 +99,11 @@ describe('prototype C (profiles)', () => {
 
   it('inflates the cheeks gently from flat to chubby (Fullness)', () => {
     // The cheek's rise over the flat face (radial, same rays): its height and its outline (the
-    // area raised more than 1 mm) grow at every step, in even steps, its slope stays soft and
-    // nothing folds.
+    // area raised more than 1 mm) grow at every step, in even steps, its slope (the tilt of the
+    // surface against the flat face's, at the same surface parameters) stays soft and nothing
+    // folds. (The rise's own gradient is not used for the slope: a radial bump moves points along
+    // the slice rays, not the normal, so at the snout's root the rise varies with the ray's angle
+    // where the surface itself barely tilts.)
     const bad: string[] = []
     for (const { id, design } of designs) {
       const flat = buildHead(withParams(design, { cheekSize: 0 })) as TableSurface
@@ -109,8 +113,6 @@ describe('prototype C (profiles)', () => {
       for (let t = 0.3; t < 2.9; t += 0.04) ts.push(t)
       // Same rays on both heads: the rise is the move along the flat head's normal.
       const base = zs.map((z) => ts.map((t) => ({ p: flat.point(z, t), n: flat.normal(z, t) })))
-      const arcZ = zs.map((_, i) => ts.map((_, j) => (i > 0 ? Math.hypot(...sub(base[i][j].p, base[i - 1][j].p)) : 1)))
-      const arcT = zs.map((_, i) => ts.map((_, j) => (j > 0 ? Math.hypot(...sub(base[i][j].p, base[i][j - 1].p)) : 1)))
       let prevHeight = 0
       let prevArea = 0
       const steps: number[] = []
@@ -124,8 +126,8 @@ describe('prototype C (profiles)', () => {
           for (let j = 0; j < ts.length; j++) {
             height = Math.max(height, rise[i][j])
             if (rise[i][j] > 1) area++
-            if (i > 0) slope = Math.max(slope, Math.abs(rise[i][j] - rise[i - 1][j]) / Math.max(arcZ[i][j], 1))
-            if (j > 0) slope = Math.max(slope, Math.abs(rise[i][j] - rise[i][j - 1]) / Math.max(arcT[i][j], 1))
+            const c = Math.min(1, dot(head.normal(zs[i], ts[j]), base[i][j].n))
+            slope = Math.max(slope, Math.sqrt(1 - c * c) / Math.max(c, 1e-6))
           }
         }
         const r = checkBaseInvariants(head, 30, 48)
