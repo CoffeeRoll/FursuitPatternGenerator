@@ -9,14 +9,15 @@ import { lerp } from '../src/geometry/vec'
 
 /**
  * The generic table surface is a copy of the classic head's table code. Fed the classic head's
- * own tables, displacement and shape landmarks, it must give the same numbers.
+ * own tables (or ray-marching them from the classic field with classic's start values),
+ * displacement and shape landmarks, it must give the same numbers.
  */
 class Mirror extends TableSurface {
   readonly base = 'mirror'
   private readonly m: HeadModel
   private lipOn = false
 
-  constructor(m: HeadModel, opts: HeadOptions) {
+  constructor(m: HeadModel, opts: HeadOptions, march = false) {
     super(m.p, opts)
     this.m = m
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,11 +26,14 @@ class Mirror extends TableSurface {
     this.B = m.B
     this.C = m.C
     this.zFace = m.zFace
-    this.useTables(m.tables)
+    const p = m.p
+    if (march) this.marchTables(mm.zTip0 + p.noseProtrusion + 80, -m.C - 80, mm.noseY, m.B + Math.max(0, p.jawDrop) + 160)
+    else this.useTables(m.tables)
     // Classic builds its arc length, eye frame, ear, stop and mouth corner before its lip pads exist.
     this.buildArcLength()
-    const p = m.p
     this.placeCheek(lerp(m.zFace - 0.6 * m.C, m.zFace + 0.05 * m.C, p.cheekForward), p.cheekHeight)
+    // Classic's cheek point is the centre of its cheek bulge, not the surface point placeCheek
+    // gives (see HeadBase.cheekCenter): take classic's, as a base takes its own.
     this.cheekCenter = m.cheekCenter
     this.placeEyes()
     this.placeEar()
@@ -154,6 +158,28 @@ describe('TableSurface reproduces the classic head from its own tables', () => {
       const design = { ...pr!.design, features: { ...pr!.design.features, eyeStyle: flat ? 'flat' : pr!.design.features.eyeStyle } }
       const m = designHead(design)
       const t = new Mirror(m, headOptions(design))
+      expect(compare(m, t)).toBeGreaterThan(4500)
+    })
+  }
+})
+
+describe('TableSurface ray-marches the classic tables from the classic field', () => {
+  for (const [style, id, flat] of CASES) {
+    it(`${style} ${id}${flat ? ' (flat eyes)' : ''}`, () => {
+      const pr = loadStyledPresets(style as 'toony' | 'realistic').find((q) => q.id === id)!
+      const design = { ...pr.design, features: { ...pr.design.features, eyeStyle: flat ? 'flat' : pr.design.features.eyeStyle } }
+      const m = designHead(design)
+      const t = new Mirror(m, headOptions(design), true)
+      const a = t.tables
+      const b = m.tables
+      expect(Math.abs(a.zFront - b.zFront), 'zFront').toBeLessThanOrEqual(TOL)
+      expect(Math.abs(a.zBack - b.zBack), 'zBack').toBeLessThanOrEqual(TOL)
+      for (const k of ['rT', 'cyT', 'gwT', 'ghT'] as const) {
+        expect(a[k].length, k).toBe(b[k].length)
+        let d = 0
+        for (let i = 0; i < b[k].length; i++) d = Math.max(d, Math.abs(a[k][i] - b[k][i]))
+        expect(d, k).toBeLessThanOrEqual(TOL)
+      }
       expect(compare(m, t)).toBeGreaterThan(4500)
     })
   }

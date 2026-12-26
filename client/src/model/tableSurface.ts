@@ -120,6 +120,7 @@ export abstract class TableSurface implements HeadBase {
   eyeOutline!: EyeOutline
   eye!: EyeFrame
   ear!: EarAnchor
+  /** The cheek's surface point (see `HeadBase.cheekCenter`; set by `placeCheek`). */
   cheekCenter!: Vec3
   cheekParam!: SurfaceParam
   zStop!: number

@@ -66,6 +66,11 @@ export interface HeadBase {
   readonly zSeamCorner: number
   readonly zStop: number
   readonly zFace: number
+  /**
+   * A point standing for the cheek. Only cheek fluff reads it, through `paramOf`, so only its
+   * depth (z) and its direction around the slice centre (theta) matter. Classic gives the centre
+   * of its cheek bulge (inside the head); TableSurface's `placeCheek` gives the surface point.
+   */
   readonly cheekCenter: Vec3
   readonly cheekParam: SurfaceParam
   /** Layout scale lengths: half the skull width, height and length. */
