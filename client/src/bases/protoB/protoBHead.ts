@@ -1,8 +1,8 @@
 import type { HeadOptions, HeadTables } from '../../model/headModel'
 import type { HeadParams } from '../../model/params'
 import { TableSurface } from '../../model/tableSurface'
-import { buildCage, type CageLayout } from './cage'
-import { sliceTables, smoothMesh } from './subdiv'
+import { buildCage, NOSE_RING, type CageLayout } from './cage'
+import { limitPositions, sliceTables, smoothMesh } from './subdiv'
 
 // The cage head: a control cage (cage.ts) moved by the sliders, its Catmull-Clark limit surface
 // sliced into the scaffold's tables (subdiv.ts). The tables are the surface: `field` reads them
@@ -20,11 +20,17 @@ export class ProtoBHead extends TableSurface {
   readonly base = 'protoB'
   /** Where the cage put its features (snout, nose, cheek), for the landmarks. */
   readonly cage: CageLayout
+  /** Limit points of the cage's nose ring, right half, top centre to bottom centre. */
+  private readonly noseRim: [number, number, number][] = []
 
   constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables) {
     super(p, opts)
     const { mesh, layout } = buildCage(p)
     this.cage = layout
+    // A cage vertex's limit point depends only on its ring of neighbours, so the cage alone
+    // gives the nose rim exactly (also when the tables come from the worker).
+    const lim = limitPositions(mesh)
+    for (let k = 0; k <= 8; k++) this.noseRim.push([lim[(NOSE_RING + k) * 3], lim[(NOSE_RING + k) * 3 + 1], lim[(NOSE_RING + k) * 3 + 2]])
     this.A = layout.A
     this.B = layout.B
     this.C = layout.C
@@ -41,8 +47,32 @@ export class ProtoBHead extends TableSurface {
     this.lip = this.traceLip(layout.noseBottom - p.philtrumLength, p.lipCurve, xLobe, xJoin)
   }
 
+  /**
+   * The nose: the limit curve of the cage's nose ring (a rounded triangle on the snout's top
+   * front edge), through its 9 limit points on the left half, Catmull-Rom between them.
+   */
   noseOutline(): [number, number][] {
-    const l = this.cage
-    return this.noseOutlineAround(l.noseY, l.noseW, l.noseH, this.p.noseShape)
+    const key = this.noseRim.map((q, k): [number, number] => {
+      const s = this.paramOf(q)
+      return [k === 0 ? 0 : k === 8 ? Math.PI : Math.abs(s.theta), this.vOfZ(s.z)]
+    })
+    // Mirrored neighbours beyond both ends keep the curve's tangent across the centre line.
+    const at = (i: number): [number, number] => (i < 0 ? [-key[-i][0], key[-i][1]] : i > 8 ? [2 * Math.PI - key[16 - i][0], key[16 - i][1]] : key[i])
+    const out: [number, number][] = []
+    const steps = 6
+    for (let i = 0; i < 8; i++) {
+      const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps
+        const t2 = t * t
+        const t3 = t2 * t
+        const c = (a: number, b: number, d: number, e: number) => 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t2 + (3 * b - a - 3 * d + e) * t3)
+        out.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])])
+      }
+    }
+    out.push(key[8])
+    const clean: [number, number][] = []
+    for (const q of out) if (!clean.length || q[0] - clean[clean.length - 1][0] > 1e-6) clean.push(q)
+    return clean
   }
 }

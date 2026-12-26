@@ -521,3 +521,6 @@ function mirrorRight(v: Float64Array): void {
 
 /** Index of the nose tip in the cage (front cap centre). */
 export const TIP_INDEX = TOPO.tip
+
+/** Index of the nose ring's first point (top centre); its right half follows, to the bottom centre. */
+export const NOSE_RING = (RINGS.length - 1) * 16
