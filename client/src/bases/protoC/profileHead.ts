@@ -1,0 +1,297 @@
+import type { HeadOptions, HeadTables } from '../../model/headModel'
+import type { HeadParams } from '../../model/params'
+import { TableSurface } from '../../model/tableSurface'
+import { clamp, lerp } from '../../geometry/vec'
+
+// The "profiles" toony head: drawn directly in slice form, without ray-marching.
+//
+// 1. Side outline (the head seen from the side, in z and y) and top outline (seen from above,
+//    in z and x): each a small 2D shape (a domed skull, a snout with a rounded front, merged by a
+//    C2 smooth union). Per slice z they give the top and bottom line and the half width.
+// 2. Cross-section: in each slice a superellipse around the slice centre, its exponent going
+//    smoothly from the round skull (2) to the softer box of the snout.
+// 3. Features (cheeks, ...) are smooth bumps added to the slice radii, with a compact C2 falloff
+//    whose width grows with their height.
+// The radii are written straight into the slice tables, so every slice is star-shaped by
+// construction, the front pole is the one frontmost point, and the build is fast.
+
+/** Slices and rays of the tables (as in TableSurface; useTables checks the sizes). */
+const NW = 220
+const NT = 121
+
+/** C2 smooth minimum (cubic): blends a and b over about k. */
+function smin(a: number, b: number, k: number): number {
+  const h = Math.max(k - Math.abs(a - b), 0) / k
+  return Math.min(a, b) - (h * h * h * k) / 6
+}
+
+/** C2 smooth maximum. */
+function smax(a: number, b: number, k: number): number {
+  return -smin(-a, -b, k)
+}
+
+/** C2 step from 0 at e0 to 1 at e1 (smootherstep). */
+function step2(e0: number, e1: number, x: number): number {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1)
+  return t * t * t * (t * (6 * t - 15) + 10)
+}
+
+/** Compact C2 bump: 1 at s = 0, 0 for s >= 1, flatter-topped as m grows (m >= 2). */
+function bump(s: number, m: number): number {
+  if (s >= 1) return 0
+  const u = 1 - Math.pow(s, m)
+  return u * u * u
+}
+
+/** Approximate signed distance to a 2D ellipse with radii a (first axis) and b. */
+function ellipse(u: number, v: number, a: number, b: number): number {
+  const k0 = Math.hypot(u / a, v / b)
+  const k1 = Math.hypot(u / (a * a), v / (b * b))
+  return k1 < 1e-12 ? -Math.min(a, b) : (k0 * (k0 - 1)) / k1
+}
+
+export class ProfileHead extends TableSurface {
+  readonly base = 'protoC'
+  /** Snout in the side and top outlines. */
+  private readonly sn: { yT: number; yB: number; zR: number; zT: number; slope: number; rTop: number; rChin: number; hwR: number; hwT: number }
+  /** Skull: dome bump (forehead) and blend widths. */
+  private readonly sk: { bulge: number; fz: number; fy: number; fr: number; kStop: number; kSide: number; nFace: number }
+  /** Cheek bump: centre (left side), height, radius, falloff exponent. */
+  cheek!: { c: [number, number, number]; h: number; rho: number; m: number }
+  /** Front pole height (the nose). */
+  yPole = 0
+  noseY = 0
+
+  constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables) {
+    super(p, opts)
+    this.A = p.headWidth / 2
+    this.B = p.headHeight / 2
+    this.C = p.headLength / 2
+    const yMuz = p.muzzleVertical
+    this.zFace = this.C * Math.sqrt(Math.max(0.05, 1 - (yMuz / this.B) ** 2))
+
+    const hh = p.muzzleHeight / 2
+    const hwR = p.muzzleWidth / 2
+    const yT = yMuz + hh
+    const yB = yMuz - hh
+    // The snout reaches out of the face by its length; even at length 0 it caps the face so
+    // that the nose stays the frontmost point.
+    const zT = Math.max(this.zFace + p.muzzleLength, this.C + 0.3 * p.noseHeight)
+    const zR = this.zFace - 0.9 * hh
+    // The front pole sits on the rounded top-front edge, about 0.4 nose heights below the top
+    // line, so that the nose outline's top edge is the top of the snout from the front.
+    const rTop = clamp(0.45 * p.noseHeight, 8, 0.8 * hh)
+    const rChin = lerp(0.35, 0.9, p.chinRecede) * hh
+    this.sn = { yT, yB, zR, zT, slope: lerp(0.1, 0.55, p.chinRecede), rTop, rChin, hwR, hwT: hwR * p.muzzleTaper }
+    this.sk = {
+      bulge: p.foreheadBulge,
+      fz: 0.72 * this.C,
+      fy: 0.55 * this.B,
+      fr: 0.95 * this.C,
+      kStop: lerp(70, 18, p.stopSharpness),
+      kSide: 60,
+      nFace: 2.35,
+    }
+
+    if (tables) {
+      this.useTables(tables)
+      this.placeNose()
+      this.computeCheek()
+    } else this.writeTables()
+    this.buildArcLength()
+
+    this.placeCheek(this.cheek.c[2], p.cheekHeight)
+    this.placeEyes()
+    this.placeEar()
+    this.placeMouth(zT - 0.45 * p.muzzleLength)
+    const xLobe = 0.2 * p.muzzleWidth * p.lipWidth
+    const xJoin = Math.max(xLobe + 5, Math.min(hwR - 5, 2 * xLobe))
+    this.lip = this.traceLip(this.noseY - p.noseHeight / 2 - p.philtrumLength, p.lipCurve, xLobe, xJoin)
+  }
+
+  // ------------------------------------------------------------ outlines
+  /** Side outline (z, y): negative inside. */
+  private side(z: number, y: number): number {
+    const s = this.sn
+    const k = this.sk
+    const dome = ellipse(z, y, this.C, this.B) - k.bulge * bump(Math.hypot(z - k.fz, y - k.fy) / k.fr, 2)
+    const top = y - s.yT
+    const bottom = s.yB - y
+    const back = s.zR - z
+    const front = (z - s.zT + (s.yT - y) * s.slope) / Math.hypot(1, s.slope)
+    let snout = smax(top, front, s.rTop)
+    snout = smax(snout, bottom, s.rChin)
+    snout = smax(snout, back, 20)
+    return smin(dome, snout, k.kStop)
+  }
+
+  /** Top outline (z, x >= 0): negative inside. */
+  private topView(z: number, x: number, zFront: number): number {
+    const s = this.sn
+    const n = z > 0 ? this.sk.nFace : 2
+    const C = this.C * 1.02
+    const skull = (Math.pow(Math.pow(Math.abs(z) / C, n) + Math.pow(x / this.A, n), 1 / n) - 1) * Math.min(this.A, C)
+    const t = clamp((z - s.zR) / Math.max(1, s.zT - s.zR), 0, 1)
+    const hw = lerp(s.hwR, s.hwT, t)
+    const sideD = x - hw
+    const front = z - (zFront + 0.6 * s.hwT)
+    let snout = smax(sideD, front, Math.max(8, this.p.muzzleTipRound * s.hwT))
+    snout = smax(snout, s.zR - z, 20)
+    return smin(skull, snout, this.sk.kSide)
+  }
+
+  /** Highest (dir 1) or lowest (dir -1) y inside the side outline at z, or null. */
+  private sideExtreme(z: number, dir: 1 | -1): number | null {
+    const yHi = this.B + this.sk.bulge + 60
+    const yLo = -this.B - 60
+    const n = 160
+    let prevY = dir > 0 ? yHi : yLo
+    let prevF = this.side(z, prevY)
+    for (let i = 1; i <= n; i++) {
+      const y = dir > 0 ? lerp(yHi, yLo, i / n) : lerp(yLo, yHi, i / n)
+      const f = this.side(z, y)
+      if (f <= 0 && prevF > 0) {
+        let a = prevY
+        let b = y
+        for (let it = 0; it < 40; it++) {
+          const m = (a + b) / 2
+          if (this.side(z, m) > 0) a = m
+          else b = m
+        }
+        return (a + b) / 2
+      }
+      prevY = y
+      prevF = f
+    }
+    return null
+  }
+
+  /** Half width of the top outline at z. */
+  private topWidth(z: number, zFront: number): number {
+    if (this.topView(z, 0, zFront) > 0) return 0
+    let a = 0
+    let b = this.A * 2 + 100
+    for (let it = 0; it < 44; it++) {
+      const m = (a + b) / 2
+      if (this.topView(z, m, zFront) > 0) b = m
+      else a = m
+    }
+    return a
+  }
+
+  /** Frontmost (dir 1) or backmost (dir -1) z of the side outline. */
+  private sideEnd(dir: 1 | -1): number {
+    let inZ = dir > 0 ? this.zFace - 20 : 0
+    let outZ = dir > 0 ? this.sn.zT + 200 : -this.C - 200
+    for (let it = 0; it < 46; it++) {
+      const m = (inZ + outZ) / 2
+      if (this.sideExtreme(m, 1) !== null) inZ = m
+      else outZ = m
+    }
+    return inZ
+  }
+
+  // -------------------------------------------------------------- tables
+  private writeTables(): void {
+    const p = this.p
+    this.zFront = this.sideEnd(1)
+    this.zBack = this.sideEnd(-1)
+    const zF = this.zFront
+    this.placeNose()
+
+    const rT = new Float64Array(NW * NT)
+    const cyT = new Float64Array(NW)
+    const gwT = new Float64Array(NW)
+    const ghT = new Float64Array(NW)
+    const aFront = (0.9 * p.noseWidth) / p.noseHeight
+    const aBack = (1.1 * this.A) / this.B
+    for (let i = 1; i < NW - 1; i++) {
+      const z = this.zOfW(i / (NW - 1))
+      const top = this.sideExtreme(z, 1)
+      const bot = this.sideExtreme(z, -1)
+      if (top === null || bot === null || top - bot < 1e-3) {
+        cyT[i] = cyT[i - 1]
+        gwT[i] = ghT[i] = 0.01
+        continue
+      }
+      const H = (top - bot) / 2
+      const aPole = z > 0 ? aFront : aBack
+      const W = Math.max(0.01, smin(this.topWidth(z, zF), aPole * H, 12))
+      cyT[i] = (top + bot) / 2
+      ghT[i] = H
+      gwT[i] = W
+    }
+    for (const [i, n] of [
+      [0, 1],
+      [NW - 1, NW - 2],
+    ]) {
+      cyT[i] = cyT[n]
+      gwT[i] = gwT[n]
+      ghT[i] = ghT[n]
+    }
+    this.cyT = cyT
+    this.gwT = gwT
+    this.ghT = ghT
+    this.computeCheek()
+
+    for (let i = 1; i < NW - 1; i++) {
+      const z = this.zOfW(i / (NW - 1))
+      const gw = gwT[i]
+      const gh = ghT[i]
+      const n = this.exponent(z)
+      for (let j = 0; j < NT; j++) {
+        const th = (Math.PI * j) / (NT - 1)
+        let dx = gw * Math.sin(th)
+        let dy = gh * Math.cos(th)
+        const l = Math.hypot(dx, dy)
+        dx /= l
+        dy /= l
+        const r0 = 1 / Math.pow(Math.pow(Math.abs(dx) / gw, n) + Math.pow(Math.abs(dy) / gh, n), 1 / n)
+        const q: [number, number, number] = [r0 * dx, cyT[i] + r0 * dy, z]
+        rT[i * NT + j] = r0 + this.bumps(q)
+      }
+    }
+    this.useTables({ zFront: this.zFront, zBack: this.zBack, rT, cyT, gwT, ghT })
+  }
+
+  /** Front pole height and the nose outline's centre height (from the side outline). */
+  private placeNose(): void {
+    const p = this.p
+    const topF = this.sideExtreme(this.zFront - 0.05, 1)
+    const botF = this.sideExtreme(this.zFront - 0.05, -1)
+    this.yPole = topF !== null && botF !== null ? (topF + botF) / 2 : this.sn.yT - this.sn.rTop
+    this.noseY = Math.min(this.yPole - 0.1 * p.noseHeight, this.sn.yT - 0.55 * p.noseHeight)
+  }
+
+  /** Cross-section exponent at z: 2 (round) on the skull, a softer box on the snout. */
+  private exponent(z: number): number {
+    return lerp(2, 2 + 0.9 * this.p.muzzleBoxiness, step2(this.zFace - 50, this.zFace + 20, z))
+  }
+
+  /** Cheek bump: centre on the side of the base shape (from the slice guides), size, falloff. */
+  private computeCheek(): void {
+    const p = this.p
+    const zc = this.zFace + lerp(-75, 15, p.cheekForward)
+    const gi = clamp(Math.round(this.wOfZ(zc) * (NW - 1)), 1, NW - 2)
+    const n = this.exponent(zc)
+    const v = clamp((p.cheekHeight - this.cyT[gi]) / this.ghT[gi], -0.95, 0.95)
+    const xc = this.gwT[gi] * Math.pow(1 - Math.pow(Math.abs(v), n), 1 / n)
+    const h = 0.85 * p.cheekSize
+    const rho = 0.5 * p.cheekSpread + 0.9 * h + 12
+    this.cheek = { c: [xc, p.cheekHeight, zc], h, rho, m: 2 + 2 * p.cheekDefinition }
+  }
+
+  /** Radial bumps (mm) at a point of the base shape. */
+  private bumps(q: [number, number, number]): number {
+    const c = this.cheek
+    const dx = Math.abs(q[0]) - c.c[0]
+    const dy = (q[1] - c.c[1]) / 0.8
+    const dz = (q[2] - c.c[2]) / 1.15
+    return c.h * bump(Math.hypot(dx, dy, dz) / c.rho, c.m)
+  }
+
+  noseOutline(): [number, number][] {
+    const p = this.p
+    return this.noseOutlineAround(this.noseY, p.noseWidth / 2, p.noseHeight / 2, p.noseShape)
+  }
+}
