@@ -489,7 +489,8 @@ export function PresetsTab() {
             </p>
             {currentBase !== shape && (
               <p className="muted small">
-                The open design is on {baseDef(currentBase).label}; presets load on {baseDef(shape).label}.
+                The open design is on <span className="nowrap">{baseDef(currentBase).label}</span>; presets load on{' '}
+                <span className="nowrap">{baseDef(shape).label}</span>.
               </p>
             )}
           </>
