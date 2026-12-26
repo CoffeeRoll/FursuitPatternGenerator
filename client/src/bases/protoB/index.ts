@@ -30,7 +30,7 @@ const shapeDefs: ParamDef[] = [
   def('muzzleWidth', 'Width', 'muzzle', 70, 200, 125, 1, 'mm'),
   def('muzzleHeight', 'Height', 'muzzle', 60, 160, 105, 1, 'mm'),
   def('muzzleVertical', 'Height on the face', 'muzzle', -100, 0, -45, 1, 'mm'),
-  def('muzzleTaper', 'Taper', 'muzzle', 0.4, 1, 0.72, 0.01, undefined, 'Tip size relative to the base'),
+  def('muzzleTaper', 'Taper', 'muzzle', 0.4, 0.88, 0.72, 0.01, undefined, 'Tip size relative to the base'),
   def('chinRecede', 'Chin recede', 'muzzle', 0, 1, 0.55, 0.01, undefined, 'How far the chin sits behind the lip pads'),
   def('whiskerPads', 'Whisker pads', 'muzzle', 0, 1, 0.3, 0.01, undefined, 'Fullness either side of the nose'),
   def('noseWidth', 'Width', 'nose', 20, 110, 60, 1, 'mm'),
