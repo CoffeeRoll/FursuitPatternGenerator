@@ -17,6 +17,10 @@ export const PHONE_PORTRAIT = '(max-width: 599.98px) and (orientation: portrait)
 export const TABLET_PORTRAIT = '(min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait)'
 /** Tablets under 768 px wide also get the phone's compact top bar (the desktop one needs about 650 px). */
 export const TABLET_NARROW = '(min-width: 600px) and (max-width: 767.98px) and (orientation: portrait)'
+/** Where the top bar is the compact one: phones, and tablets under 768 px wide (mirrors `compactBarFor`). */
+export const COMPACT_BAR = `${PHONE_PORTRAIT}, ${PHONE_LANDSCAPE}, ${TABLET_NARROW}`
+/** Very narrow screens (320 px phones): the step names get a smaller font so the top bar keeps to one row. */
+export const NARROW_BAR = '(max-width: 339.98px)'
 export const COARSE = '(pointer: coarse)'
 
 /** The mode for a viewport of `width` x `height` CSS px (mirrors the queries above exactly). */

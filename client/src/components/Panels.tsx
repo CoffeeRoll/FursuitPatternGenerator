@@ -1,4 +1,5 @@
 import { memo, useMemo, useState, type ReactNode } from 'react'
+import { useCompactBar } from '../hooks/useLayoutMode'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
@@ -528,6 +529,8 @@ export function PresetsTab() {
 
 /** Start › Saved: designs saved in this browser. */
 export function SavedTab() {
+  // the compact top bar keeps Save and Export in its ⋯ menu
+  const compact = useCompactBar()
   const loadDesign = useStore((s) => s.loadDesign)
   const savedId = useStore((s) => s.savedId)
   const showToast = useStore((s) => s.showToast)
@@ -538,8 +541,10 @@ export function SavedTab() {
   return (
     <>
       <Group>
-        {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the top bar.</p>}
-        <p className="muted small">Designs are saved in this browser. Use File › Export to keep a copy or move a design to another computer.</p>
+        {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the {compact ? '⋯ menu at the top' : 'top bar'}.</p>}
+        <p className="muted small">
+          Designs are saved in this browser. Use {compact ? '⋯ › Export' : 'File › Export'} to keep a copy or move a design to another computer.
+        </p>
         <ul className="saved-list">
           {saved.map((d) => (
             <li key={d.id} className={d.id === savedId ? 'active' : ''}>

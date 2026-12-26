@@ -18,6 +18,7 @@ import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
 import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
+import { useCompactBar } from './hooks/useLayoutMode'
 import './App.css'
 import './mobile.css'
 
@@ -90,6 +91,71 @@ function FileMenu({ onImport, onExport, onSaveAsNew }: { onImport: () => void; o
   )
 }
 
+/**
+ * The compact top bar's ⋯ menu (phones and narrow tablets): the design name, Save, Save as new, Import and Export,
+ * which do not fit in one row at 320 px. A dot on the button shows unsaved changes.
+ */
+function MoreMenu({
+  name,
+  onName,
+  dirty,
+  onSave,
+  onSaveAsNew,
+  onImport,
+  onExport,
+}: {
+  name: string
+  onName: (name: string) => void
+  dirty: boolean
+  onSave: () => void
+  onSaveAsNew: (() => void) | null
+  onImport: () => void
+  onExport: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useDismiss(open, () => setOpen(false))
+  const run = (f: () => void) => () => {
+    setOpen(false)
+    f()
+  }
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button
+        type="button"
+        className="btn ghost icon-only topbar-more"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={dirty ? 'Design and file (unsaved changes)' : 'Design and file'}
+        onClick={() => setOpen(!open)}
+      >
+        ⋯{dirty && <span className="unsaved-dot" aria-hidden />}
+      </button>
+      {open && (
+        <div className="menu more-menu" role="dialog" aria-label="Design and file">
+          <label className="more-name">
+            <span>Design name{dirty ? ' · unsaved' : ''}</span>
+            <input value={name} onChange={(e) => onName(e.target.value)} />
+          </label>
+          <button type="button" className="more-save" onClick={run(onSave)}>
+            Save
+          </button>
+          {onSaveAsNew && (
+            <button type="button" onClick={run(onSaveAsNew)}>
+              Save as a new design
+            </button>
+          )}
+          <button type="button" onClick={run(onImport)}>
+            Import a design file…
+          </button>
+          <button type="button" onClick={run(onExport)}>
+            Export the design (.json)
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function TopBar() {
   const design = useStore((s) => s.design)
   const page = useStore((s) => s.page)
@@ -105,6 +171,8 @@ function TopBar() {
   const loadDesign = useStore((s) => s.loadDesign)
   const showToast = useStore((s) => s.showToast)
   const fileRef = useRef<HTMLInputElement>(null)
+  // phones and narrow tablets: one row with short step names; the name and file actions move into the ⋯ menu
+  const compact = useCompactBar()
 
   const save = (asNew = false) => {
     try {
@@ -125,24 +193,26 @@ function TopBar() {
   }
 
   return (
-    <header className="topbar">
-      <div className="brand">
-        <span className="logo" aria-hidden>
-          ◆
-        </span>
-        Fursuit Head Designer
-      </div>
-      <input className="design-name" value={design.name} onChange={(e) => setName(e.target.value)} aria-label="Design name" />
-      {dirty && <span className="muted small">unsaved</span>}
+    <header className={compact ? 'topbar compact' : 'topbar'}>
+      {!compact && (
+        <div className="brand">
+          <span className="logo" aria-hidden>
+            ◆
+          </span>
+          Fursuit Head Designer
+        </div>
+      )}
+      {!compact && <input className="design-name" value={design.name} onChange={(e) => setName(e.target.value)} aria-label="Design name" />}
+      {!compact && dirty && <span className="muted small">unsaved</span>}
       <nav className="page-switch">
         <button type="button" className={page === 'design' ? 'active' : ''} onClick={() => setPage('design')}>
-          1 · Design
+          {compact ? 'Design' : '1 · Design'}
         </button>
         <button type="button" className={page === 'pattern' ? 'active' : ''} onClick={() => setPage('pattern')}>
-          2 · Pattern
+          {compact ? 'Pattern' : '2 · Pattern'}
         </button>
         <button type="button" className={page === 'print' ? 'active' : ''} onClick={() => setPage('print')}>
-          3 · 3D print
+          {compact ? 'Print' : '3 · 3D print'}
         </button>
       </nav>
       <div className="spacer" />
@@ -152,7 +222,19 @@ function TopBar() {
       <button type="button" className="btn ghost icon-only" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
         ↷
       </button>
-      <FileMenu onImport={() => fileRef.current?.click()} onExport={exportJson} onSaveAsNew={savedId ? () => save(true) : null} />
+      {compact ? (
+        <MoreMenu
+          name={design.name}
+          onName={setName}
+          dirty={dirty}
+          onSave={() => save(false)}
+          onSaveAsNew={savedId ? () => save(true) : null}
+          onImport={() => fileRef.current?.click()}
+          onExport={exportJson}
+        />
+      ) : (
+        <FileMenu onImport={() => fileRef.current?.click()} onExport={exportJson} onSaveAsNew={savedId ? () => save(true) : null} />
+      )}
       <input
         ref={fileRef}
         type="file"
@@ -170,9 +252,11 @@ function TopBar() {
           e.target.value = ''
         }}
       />
-      <button type="button" className="btn primary" onClick={() => save(false)}>
-        Save
-      </button>
+      {!compact && (
+        <button type="button" className="btn primary" onClick={() => save(false)}>
+          Save
+        </button>
+      )}
     </header>
   )
 }

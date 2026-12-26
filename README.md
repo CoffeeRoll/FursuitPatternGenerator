@@ -503,6 +503,17 @@ seams are edited the pieces are traced from them, so a piece you did not touch c
 
 This version covers the head and face only.
 
+## On a phone or tablet
+
+The designer works in a phone's browser (iOS 15 or later, or a current Android browser). On a desktop nothing changes.
+
+- **Top bar** (phones, and tablets held upright that are under 768 px wide): one row with the three steps
+  (*Design*, *Pattern*, *Print*), Undo and Redo, and a **⋯** menu. The ⋯ menu holds the design name, **Save**,
+  *Save as a new design*, *Import a design file…* and *Export the design (.json)*. An orange dot on ⋯ means there are
+  unsaved changes.
+- **Design page, phone held upright:** the 3D view is at the top, the rail's tabs run across under it as a strip that
+  scrolls sideways, and the panel scrolls below them.
+
 ## Running it
 
 The app is a static website: everything (the head model, flattening, page layout, PDF and SVG
