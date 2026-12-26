@@ -316,6 +316,11 @@ function softFloor(x: number, m: number): number {
   return 0.5 * (x + Math.sqrt(x * x + 4 * m * m))
 }
 
+/** Smooth minimum of a and b (rounded over a width of about k). */
+function softMin(a: number, b: number, k: number): number {
+  return 0.5 * (a + b - Math.sqrt((a - b) * (a - b) + k * k))
+}
+
 /** Compact, curvature-continuous bump: 1 at d = 0, 0 from d = 1 (Wendland C4). */
 export function bump(d: number): number {
   if (d >= 1) return 0
@@ -365,7 +370,9 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
   const ys = p.muzzleVertical
   const sL = softFloor(p.muzzleLength, SNOUT_MIN) / softFloor(REF.L, SNOUT_MIN)
   // Nose: hangs from its top edge, which stays on the snout's top line at the tip.
-  const nw = p.noseWidth / 2
+  // A nose wider than the snout's front would hang over its sides and fold the cuts: its half
+  // width eases towards 0.8 of the snout's (a smooth minimum, no hard stop).
+  const nw = softMin(p.noseWidth / 2, 0.8 * hw, 8)
   const nh = p.noseHeight / 2
   const nsx = nw / REF.nw
   const nsy = nh / REF.nh
@@ -411,8 +418,11 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
   const cheek: V3 = [A * 1.02, p.cheekHeight, zCheek]
   if (size > 0) {
     const nrm = cageNormals(v)
-    const reach = spread * (0.7 + 0.45 * Math.min(1, size / 70))
-    const lift = 1.3 * size
+    // The lift eases off towards full (a little less than linear), and the reach never falls
+    // far below the lift: a narrow Spread with a full cheek stays a soft mound, not a ball.
+    const f = size / 70
+    const lift = 1.3 * size * (1 - 0.15 * f * f)
+    const reach = Math.hypot(spread * (0.7 + 0.5 * f), 0.9 * lift)
     for (let i = 0; i < pts.length; i++) {
       const x = v[i * 3]
       if (x <= 0) continue

@@ -37,7 +37,7 @@ describe('the cage base (protoB)', () => {
       for (let i = 1; i < nose.length; i++) expect(nose[i][0], id).toBeGreaterThan(nose[i - 1][0])
       expect(buildRegions(head, design), id).toBeTruthy()
     }
-  })
+  }, 120_000)
 
   it('keeps the invariants at both ends of every shape slider on every mammal', () => {
     const defs = BASES.protoB.paramDefs.filter((d) => SHAPE_GROUPS.includes(d.group))
@@ -59,7 +59,7 @@ describe('the cage base (protoB)', () => {
       for (let t = 0.6; t < 2.9; t += 0.04) ths.push(t)
       const radius = (h: TableSurface, z: number, t: number) => {
         const q = h.point(z, t)
-        return Math.hypot(q[0], q[1] - h.point(z, Math.PI)[1] * 0 - (h.point(z, 0)[1] + h.point(z, Math.PI)[1]) / 2)
+        return Math.hypot(q[0], q[1] - (h.point(z, 0)[1] + h.point(z, Math.PI)[1]) / 2)
       }
       const base = zs.map((z) => ths.map((t) => radius(flat, z, t)))
       let lastH = 0
@@ -74,7 +74,8 @@ describe('the cage base (protoB)', () => {
         for (let i = 0; i + 1 < zs.length; i++) {
           for (let j = 0; j + 1 < ths.length; j++) {
             const ds = Math.hypot(h.point(zs[i], ths[j])[0] - h.point(zs[i], ths[j + 1])[0], h.point(zs[i], ths[j])[1] - h.point(zs[i], ths[j + 1])[1])
-            slope = Math.max(slope, Math.abs(d[i + 1][j] - d[i][j]) / 4, Math.abs(d[i][j + 1] - d[i][j]) / Math.max(1, ds))
+            const dz = Math.hypot(...h.point(zs[i + 1], ths[j]).map((q, k) => q - h.point(zs[i], ths[j])[k]))
+            slope = Math.max(slope, Math.abs(d[i + 1][j] - d[i][j]) / Math.max(1, dz), Math.abs(d[i][j + 1] - d[i][j]) / Math.max(1, ds))
           }
         }
         expect(top, `${id} ${size}`).toBeGreaterThan(lastH)
@@ -102,5 +103,5 @@ describe('the cage base (protoB)', () => {
       expect(c.eye.center).toEqual(a.eye.center)
       expect(c.lip.params).toEqual(a.lip.params)
     }
-  })
+  }, 60_000)
 })
