@@ -148,7 +148,7 @@ export class ProtoAHead extends TableSurface {
     const yP = yLow + 0.75 * ryP
     const rzP = 0.75 * rp
     const zP = this.snoutFrontZ(yP) - rzP + (0.1 + 0.3 * clamp(p.lipPuff, 0, 1)) * rp
-    this.pad = { x: 0.78 * rp, y: yP, z: zP, rx: rp, ry: ryP, rz: rzP, k: 0.55 * rp, kPair: 0.45 * rp }
+    this.pad = { x: 0.78 * rp, y: yP, z: zP, rx: rp, ry: ryP, rz: rzP, k: 0.85 * rp, kPair: 0.45 * rp }
 
     // Cheeks: seeds inside the face, beside the snout root and under the eyes.
     this.cheekL = this.makeCheek(1)
@@ -386,17 +386,31 @@ export class ProtoAHead extends TableSurface {
     const n = this.nose
     const head: Field = (x, y, z) => this.headField(x, y, z)
     const zMin = n.z - 0.15 * n.d
+    const z0 = this.zFront + 40
     const N = 48
     const pts: [number, number][] = []
     for (let i = 0; i <= N; i++) {
       const phi = (Math.PI * i) / N
       const t = Math.cos(phi)
       const g = 1 + 0.42 * n.tri * ((t * Math.SQRT2) / Math.sqrt(1 + t * t))
+      // March straight back on the head without cheeks; a miss (off the silhouette) counts as
+      // off the nose too (frontLocate's fallback for a miss lands near the front pole).
       let f = 0.92
       let loc = this.frontLocate(0.01, n.y, head)
-      for (let k = 0; k < 10; k++) {
-        loc = this.frontLocate(Math.max(0.01, f * n.w * g * Math.sin(phi)), n.y + f * n.h * t, head)
-        if (loc.z >= zMin) break
+      for (let k = 0; k < 14; k++) {
+        const x = Math.max(0.01, f * n.w * g * Math.sin(phi))
+        const y = n.y + f * n.h * t
+        const hit = this.march(head, x, y, z0, 0, 0, -1, z0 - this.zBack + 40)
+        if (hit !== null && z0 - hit >= zMin) {
+          // Parameters of the hit on the head before the flat eye beds: paramOf would first
+          // undo the bed, which moves nose points that fall inside a big bed's footprint
+          // (snout raised to eye height, a very wide nose under big eyes).
+          const bed = this.bed
+          this.bed = null
+          loc = this.paramOf([x, y, z0 - hit])
+          this.bed = bed
+          break
+        }
         f *= 0.9
       }
       const theta = i === 0 ? 0 : i === N ? Math.PI : Math.abs(loc.theta)
