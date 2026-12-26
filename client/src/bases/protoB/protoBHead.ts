@@ -83,9 +83,12 @@ export class ProtoBHead extends TableSurface {
     // On a short or tall snout the side at that depth can be the cheek's (far out): the corner
     // then moves forward along the snout until it is on the snout's side, and only if that
     // fails falls back to a fixed angle below the join.
+    // The search starts a fixed share forward (CORNER_FORWARD), not at the mouth depth itself:
+    // there the side was the snout's on some settings and the cheek's on others, so the cheek
+    // and head sliders flipped the corner between depths (8-11 mm moves, review leg 2).
     let thCorner = join.theta + 0.18
     const z0 = this.zMouthCorner
-    for (const t of [0, 0.2, 0.4, 0.6]) {
+    for (const t of [CORNER_FORWARD, 0.6, 0.8]) {
       const z = z0 + t * (join.z - z0)
       const th = this.cornerTheta(z, pj[1] - LIP_SIDE_DROP)
       const qc = this.point(z, th)
@@ -206,6 +209,8 @@ export class ProtoBHead extends TableSurface {
 
 /** How far (mm) the lip line drops from the outer end of a lobe back to the mouth corner. */
 const LIP_SIDE_DROP = 1.5
+/** Share of the way from the mouth depth to the join where the corner search starts. */
+const CORNER_FORWARD = 0.4
 
 /** Centripetal Catmull-Rom from p1 to p2 (p2 excluded), `steps` points. */
 function catmullRom(p0: Vec3, p1: Vec3, p2: Vec3, p3: Vec3, steps: number): Vec3[] {
