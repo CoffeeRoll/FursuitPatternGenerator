@@ -1,5 +1,5 @@
 import type { Polygon, Ring } from 'polygon-clipping'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import type { FurLayout, FurSeam, SeamEdit, SeamEnd } from './design'
 import { PathBuilder, panelGeometry, pointInPoly, pointInRing, ringArea, type SeamKeyLike } from './paramPath'
 
@@ -221,7 +221,7 @@ export function clampUV(p: UV): UV {
 
 // ------------------------------------------------------------------ built-in seams
 
-function builtinDefs(model: HeadModel, key: SeamKeyLike, lip: UV[] | null): BuiltinDef[] {
+function builtinDefs(model: HeadBase, key: SeamKeyLike, lip: UV[] | null): BuiltinDef[] {
   const zT = model.zFront
   const zB = model.zBack
   const zS = key.zStopSeam
@@ -271,7 +271,7 @@ export type SeamLayoutInput = Pick<FurLayout, 'edits' | 'seams'>
  * hide (the foam's jaw back, the hinge side of the jaw cut, with a moving jaw).
  */
 export function evaluateSeams(
-  model: HeadModel,
+  model: HeadBase,
   key: SeamKeyLike,
   layout: SeamLayoutInput,
   lip: UV[] | null,
@@ -793,7 +793,7 @@ export function paramArea(poly: Polygon): number {
  * is one place on the head, the second keeps the end where it is on the map). Null when no seam is
  * that near (the point is on an opening, say).
  */
-export function seamEndAt(model: HeadModel, layout: SeamLayout, uv: UV, tol: number, maxParam = Infinity): { end: SeamEnd; uv: UV } | null {
+export function seamEndAt(model: HeadBase, layout: SeamLayout, uv: UV, tol: number, maxParam = Infinity): { end: SeamEnd; uv: UV } | null {
   const at = (p: UV) => model.point(model.zOfV(p[1]), p[0])
   const P = at(uv)
   const dist = (q: UV) => {
@@ -834,7 +834,7 @@ const CUT_END_PARAM = 0.02
  * inside it, to the seam it meets there. Empty when an end meets nothing: a loose end would not
  * divide the piece as the cut does.
  */
-export function seamsFromCut(model: HeadModel, layout: SeamLayout, lines: UV[][], newId: () => string, openings: Polygon[] = [], tol = 3): FurSeam[] {
+export function seamsFromCut(model: HeadBase, layout: SeamLayout, lines: UV[][], newId: () => string, openings: Polygon[] = [], tol = 3): FurSeam[] {
   const n = lines.length
   const mirrors = (a: UV[], b: UV[]) => a.length === b.length && a.every((p, i) => Math.abs(p[0] + b[i][0]) < 1e-9 && Math.abs(p[1] - b[i][1]) < 1e-9)
   const paired = n % 2 === 0 && n > 0 && lines.slice(0, n / 2).every((l, i) => mirrors(l, lines[i + n / 2]))

@@ -1,14 +1,14 @@
 /**
  * A plain display mannequin (head, neck and shoulders) standing in for the
  * wearer. It is a signed distance field built in a template frame whose head
- * spans the same box as the wearer estimate from `HeadModel.wearerHead()`
+ * spans the same box as the wearer estimate from `HeadBase.wearerHead()`
  * (80 × 116 × 100 mm half-sizes), so it is placed and scaled with that box.
  *
  * Template frame: x to the wearer's left/right, y up, z forward (the face looks
  * towards +z), origin at the centre of the head's box.
  */
 import type { Vec3 } from '../geometry/vec'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 
 /** Half-size of the template head's box (mm). */
 export const TEMPLATE_RADII: Vec3 = [80, 116, 100]
@@ -17,7 +17,7 @@ export const TEMPLATE_RADII: Vec3 = [80, 116, 100]
 export const TEMPLATE_FLOOR = -350
 
 /** Where the mannequin sits for a head: template frame → head frame is p · scale + center. */
-export function wearerFrame(model: HeadModel): { center: Vec3; scale: number } {
+export function wearerFrame(model: HeadBase): { center: Vec3; scale: number } {
   const w = model.wearerHead()
   return { center: w.center, scale: w.radii[0] / TEMPLATE_RADII[0] }
 }

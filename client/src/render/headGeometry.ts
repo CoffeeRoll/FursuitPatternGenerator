@@ -1,4 +1,4 @@
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 
 export interface MeshArrays {
   positions: Float32Array
@@ -13,7 +13,7 @@ export interface MeshArrays {
  * Regular (u, v) grid over the whole head. Column nu duplicates column 0 so
  * the texture can wrap; normals are shared across that seam and at the poles.
  */
-export function buildHeadMesh(model: HeadModel, nu = 200, nv = 170): MeshArrays {
+export function buildHeadMesh(model: HeadBase, nu = 200, nv = 170): MeshArrays {
   const cols = nu + 1
   const rows = nv + 1
   const positions = new Float32Array(cols * rows * 3)

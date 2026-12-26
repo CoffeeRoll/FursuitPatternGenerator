@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Design } from '../model/design'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { designHead, headOptions } from '../model/designHead'
 import { buildRegions, type HeadRegions } from '../model/regions'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
@@ -14,7 +14,7 @@ import { buildSplitHead, type SplitHead } from '../render/splitHead'
 import { buildHeadAsync } from '../render/runHead'
 
 export interface HeadScene {
-  model: HeadModel
+  model: HeadBase
   head: MeshArrays
   eyeL: MeshArrays
   eyeR: MeshArrays
@@ -35,7 +35,7 @@ export interface MouthScene {
 
 interface BuiltHead {
   key: string
-  model: HeadModel
+  model: HeadBase
   head: MeshArrays
 }
 

@@ -1,6 +1,6 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import type { FoamDart, SeamEnd } from './design'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { BOUNDARY_SEAMS, clampUV, polyAt, seamEndAt, splineThrough, type SeamHandle, type SeamLayout, type UV } from './furSeams'
 import { pointInPoly } from './paramPath'
 import { type Vec3, dot, len, scale, sub } from '../geometry/vec'
@@ -95,7 +95,7 @@ export function dartLines(d: EvalDart): UV[][] {
 }
 
 /** Position and tangents of the head surface at (u, v). */
-function frame(model: HeadModel, u: number, v: number): { p: Vec3; pu: Vec3; pv: Vec3 } {
+function frame(model: HeadBase, u: number, v: number): { p: Vec3; pu: Vec3; pv: Vec3 } {
   const h = 1e-4
   const z = model.zOfV(v)
   const p = model.point(z, u)
@@ -108,7 +108,7 @@ function frame(model: HeadModel, u: number, v: number): { p: Vec3; pu: Vec3; pv:
 const dist3 = (a: Vec3, b: Vec3) => len(sub(a, b))
 
 /** The line resampled about every millimetre, with arc length (mm) from its start. */
-function densify(model: HeadModel, pts: UV[]): { q: UV[]; s: number[] } {
+function densify(model: HeadBase, pts: UV[]): { q: UV[]; s: number[] } {
   const P = (p: UV) => model.point(model.zOfV(p[1]), p[0])
   const q: UV[] = [pts[0]]
   const s = [0]
@@ -129,7 +129,7 @@ function densify(model: HeadModel, pts: UV[]): { q: UV[]; s: number[] } {
 }
 
 /** Distance (mm, roughly: the local scale of the surface at `p`) from `p` to the polygon's outline and holes. */
-function edgeDistance(model: HeadModel, poly: Polygon, p: UV): number {
+function edgeDistance(model: HeadBase, poly: Polygon, p: UV): number {
   const f = frame(model, p[0], p[1])
   const su = len(f.pu)
   const sv = len(f.pv)
@@ -151,7 +151,7 @@ function edgeDistance(model: HeadModel, poly: Polygon, p: UV): number {
 
 /** At point i of a densified line: the direction along it (u, v), its length on the head, and the direction
  *  across it on the surface, one millimetre long. */
-function acrossAt(model: HeadModel, q: UV[], i: number): { t: UV; tl: number; c: UV } {
+function acrossAt(model: HeadBase, q: UV[], i: number): { t: UV; tl: number; c: UV } {
   const n = q.length
   const a = q[Math.max(0, i - 1)]
   const b = q[Math.min(n - 1, i + 1)]
@@ -171,7 +171,7 @@ function acrossAt(model: HeadModel, q: UV[], i: number): { t: UV; tl: number; c:
  * dart's length apart at the edge (at most `maxOpen` mm). How far the dart really opens depends on the curve;
  * the flattened piece shows that.
  */
-export function dartV(model: HeadModel, line: UV[], maxOpen = 12): [UV[], UV[]] {
+export function dartV(model: HeadBase, line: UV[], maxOpen = 12): [UV[], UV[]] {
   const { q, s } = densify(model, line)
   const S = s[q.length - 1] || 1
   const half = Math.min(maxOpen, S / 4) / 2
@@ -187,7 +187,7 @@ export function dartV(model: HeadModel, line: UV[], maxOpen = 12): [UV[], UV[]] 
 }
 
 /** The thin wedge around a dart's centre line: full width at the edge, nothing at the tip. */
-function wedgeRing(model: HeadModel, q: UV[], s: number[]): { ring: Ring; tip: number } {
+function wedgeRing(model: HeadBase, q: UV[], s: number[]): { ring: Ring; tip: number } {
   const n = q.length
   const S = s[n - 1]
   const left: UV[] = []
@@ -224,7 +224,7 @@ interface Piece {
  * copies run alike, the second wedge is the exact mirror image of the first, so mirrored pieces still pair. Two
  * copies cut from one piece (a centre piece) are told apart as "Dart N (left)" and "Dart N (right)".
  */
-export function cutDarts(model: HeadModel, pieces: Piece[], darts: readonly EvalDart[]): DartCut[] {
+export function cutDarts(model: HeadBase, pieces: Piece[], darts: readonly EvalDart[]): DartCut[] {
   const cuts: DartCut[] = []
   const find = (p: UV) => {
     for (const r of pieces) {
@@ -326,7 +326,7 @@ export function dartSideAt(cuts: readonly DartCut[], u: number, v: number, tol =
  * True when `p` lies on an edge of a foam piece (its outline, an opening or a dart's slit) within DART_EDGE_TOL:
  * where a dart can start. A seam line is not always such an edge: the centre line runs through the Head top strip.
  */
-export function onFoamEdge(model: HeadModel, pieces: readonly Piece[], p: UV): boolean {
+export function onFoamEdge(model: HeadBase, pieces: readonly Piece[], p: UV): boolean {
   return pieces.some((r) => r.geom.some((poly) => edgeDistance(model, poly, p) <= DART_EDGE_TOL))
 }
 
@@ -339,7 +339,7 @@ export function onFoamEdge(model: HeadModel, pieces: readonly Piece[], p: UV): b
  * the edge for a dart.
  */
 export function dartToSpot(
-  model: HeadModel,
+  model: HeadBase,
   layout: SeamLayout,
   poly: Polygon,
   spot: UV,

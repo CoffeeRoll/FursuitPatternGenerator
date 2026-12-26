@@ -3,7 +3,7 @@
  * colour, seams and fit), each with a few short sub-tabs.
  */
 import type { ReactNode } from 'react'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import type { HeadRegions } from '../model/regions'
 import type { FitReport } from '../model/fit'
 import type { ParamGroup, ParamKey } from '../model/params'
@@ -37,7 +37,7 @@ import {
 import { Icon, type IconName } from './Icons'
 
 interface Ctx {
-  model: HeadModel
+  model: HeadBase
   regions: HeadRegions | null
   fit: FitReport | null
 }

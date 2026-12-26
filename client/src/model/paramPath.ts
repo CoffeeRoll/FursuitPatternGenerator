@@ -1,5 +1,5 @@
 import type { Polygon, Ring } from 'polygon-clipping'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { DEG, lerp, smoothstep } from '../geometry/vec'
 
 /**
@@ -10,8 +10,8 @@ import { DEG, lerp, smoothstep } from '../geometry/vec'
 
 export class PathBuilder {
   pts: [number, number][] = []
-  private model: HeadModel
-  constructor(model: HeadModel) {
+  private model: HeadBase
+  constructor(model: HeadBase) {
     this.model = model
   }
 
@@ -113,7 +113,7 @@ export interface SeamKeyLike {
   thetaTopAtStop: number
 }
 
-export function panelGeometry(model: HeadModel, key: SeamKeyLike) {
+export function panelGeometry(model: HeadBase, key: SeamKeyLike) {
   const zS = key.zStopSeam
   const zMC = model.zSeamCorner
   const { thetaMuzzleTop: tMT, thetaMouth: tMo, thetaEyeLine: tEL } = key

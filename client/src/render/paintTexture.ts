@@ -3,7 +3,7 @@ import { HairModel } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
 import type { HeadRegions, Region } from '../model/regions'
 import type { Design } from '../model/design'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { PILE_MAX } from '../model/design'
 import { TRIM, regionPile } from '../model/fur'
 import { PUPIL_SHARE } from '../model/picking'
@@ -119,7 +119,7 @@ function strokeGeom(ctx: Ctx, geom: MultiPolygon, W: number, H: number) {
  */
 export function paintHeadTexture(
   canvas: HTMLCanvasElement | OffscreenCanvas,
-  _model: HeadModel,
+  _model: HeadBase,
   regions: HeadRegions,
   design: Design,
   opts: PaintOptions,
@@ -241,7 +241,7 @@ function shade(hex: string, f: number): string {
  * can have its own pile. With trimming on, the muzzle, eye rims and lip edges
  * are shorter, as fursuit makers groom them; the nose is always bare.
  */
-export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model: HeadModel, regions: HeadRegions, design: Design) {
+export function paintFurMask(canvas: HTMLCanvasElement | OffscreenCanvas, model: HeadBase, regions: HeadRegions, design: Design) {
   const W = canvas.width
   const H = canvas.height
   const src = new OffscreenCanvas(W, H)

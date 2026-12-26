@@ -25,7 +25,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Design } from '../model/design'
 import { designHead } from '../model/designHead'
 import { buildRegions, pointInPoly } from '../model/regions'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import type { PatternPiece, PatternResult } from '../pattern/buildPattern'
 import { meshPolygon } from '../pattern/meshPiece'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
@@ -131,7 +131,7 @@ class GuideWorld {
   private scene = new Scene()
   private camera = new PerspectiveCamera(28, 4 / 3, 5, 8000)
   private parts = new Map<string, Part>()
-  private model: HeadModel
+  private model: HeadBase
   private center: Vector3
   private shell: Part | null = null
   private jaw: Part | null = null

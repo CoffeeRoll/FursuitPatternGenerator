@@ -1,4 +1,4 @@
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { type Vec3, add, dot, scale } from '../geometry/vec'
 
 /**
@@ -42,7 +42,7 @@ export const SOCKET_SEGMENTS = 96
  * Point of the eye outline offset by rho (mm), in the eye's frame (x along e1, y along e2).
  * The outline is scaled about the centre, which is close to a true offset for these shapes.
  */
-export function eyeOutlineXY(model: HeadModel, t: number, rho: number): [number, number] {
+export function eyeOutlineXY(model: HeadBase, t: number, rho: number): [number, number] {
   const e = model.eye
   const s = 1 + rho / Math.min(e.a, e.b)
   const [X, Y] = model.eyeShape(t)
@@ -50,7 +50,7 @@ export function eyeOutlineXY(model: HeadModel, t: number, rho: number): [number,
 }
 
 /** Eye-frame point to world space. */
-export function eyeFrameToWorld(model: HeadModel, x: number, y: number, z: number): Vec3 {
+export function eyeFrameToWorld(model: HeadBase, x: number, y: number, z: number): Vec3 {
   const e = model.eye
   return add(add(add(e.center, scale(e.e1, x)), scale(e.e2, y)), scale(e.normal, z))
 }
@@ -61,7 +61,7 @@ export function eyeFrameToWorld(model: HeadModel, x: number, y: number, z: numbe
  * under a heavy brow the surface can overhang the eye plane, so this is a ray cast, not a
  * projection.
  */
-export function eyeSurfaceHeight(model: HeadModel, x: number, y: number): { h: number; cos: number } {
+export function eyeSurfaceHeight(model: HeadBase, x: number, y: number): { h: number; cos: number } {
   const e = model.eye
   const at = (t: number) => eyeFrameToWorld(model, x, y, t)
   let t0 = -40
@@ -93,7 +93,7 @@ export interface FollowMeEye {
 }
 
 /** Where the flat eye of a follow-me eye sits for this head. */
-export function followMeEye(model: HeadModel, depth = model.p.followMeDepth): FollowMeEye {
+export function followMeEye(model: HeadBase, depth = model.p.followMeDepth): FollowMeEye {
   const rim = new Float64Array(SOCKET_SEGMENTS)
   let top = Infinity
   for (let i = 0; i < SOCKET_SEGMENTS; i++) {

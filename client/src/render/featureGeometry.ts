@@ -1,4 +1,4 @@
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffSpan, fluffTop, frontStrips, innerTipSplits, type FrontStrip } from '../model/earWrap'
 import { PATCH_BASE_OFFSET } from '../model/furPatch'
@@ -29,7 +29,7 @@ export interface EyeMesh {
 }
 
 /** Surface offset of a domed or flat eye insert at radius r (0 centre .. 1 rim), mm along the normal. */
-export function eyeProfile(model: HeadModel, style: EyeStyle, r: number): number {
+export function eyeProfile(model: HeadBase, style: EyeStyle, r: number): number {
   const e = model.eye
   const rr = Math.min(1, r)
   if (style !== 'domed') return -1.2
@@ -41,7 +41,7 @@ export function eyeProfile(model: HeadModel, style: EyeStyle, r: number): number
  * (the head is flattened around it, see `HeadOptions.flatEyes`); a domed eye follows the head's
  * curve with a dome; a follow-me eye is a flat eye set back in its socket.
  */
-export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMesh {
+export function buildEyeMesh(model: HeadBase, style: EyeStyle = 'domed'): EyeMesh {
   if (style === 'followMe') return buildFollowMeEye(model)
   const e = model.eye
   const nt = 64
@@ -95,7 +95,7 @@ export function buildEyeMesh(model: HeadModel, style: EyeStyle = 'domed'): EyeMe
  * the socket's end wall, and the socket's wall from the head surface down to it. The wall starts
  * a little outside the opening and just under the surface, so no gap shows at the edge.
  */
-function buildFollowMeEye(model: HeadModel): EyeMesh {
+function buildFollowMeEye(model: HeadBase): EyeMesh {
   const e = model.eye
   const nt = SOCKET_SEGMENTS
   const { zEye, rim } = followMeEye(model)
@@ -202,7 +202,7 @@ const FLUFF_LIFT = 0.6
 /** At least this much of the tuft's fur fans out sideways from its middle. */
 const FLUFF_FAN = 0.3
 
-export function buildEarParts(model: HeadModel, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
+export function buildEarParts(model: HeadBase, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
   // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
   const ear = new EarModel(earParamsFor(design, side)).fitTo(model, 1.5)
   const T = ear.transform(model)

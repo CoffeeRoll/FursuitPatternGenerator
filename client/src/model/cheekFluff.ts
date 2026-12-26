@@ -1,4 +1,4 @@
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { FurPatch } from './furPatch'
 
 /**
@@ -248,7 +248,7 @@ export class CheekFluffModel extends FurPatch {
   readonly fluff: CheekFluff
   readonly style: CheekFluffStyleDef
 
-  constructor(model: HeadModel, fluff: CheekFluff) {
+  constructor(model: HeadBase, fluff: CheekFluff) {
     const st = cheekFluffStyle(fluff.style)
     const q = model.paramOf(model.cheekCenter)
     const theta0 = Math.min(Math.PI * 0.85, Math.max(Math.PI * 0.25, Math.abs(q.theta)))

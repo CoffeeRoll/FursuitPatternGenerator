@@ -12,7 +12,7 @@
  * lengths, blended around the neck.
  */
 import type { Vec3 } from '../geometry/vec'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import type { NeckSkirt } from './design'
 import { TEMPLATE_FLOOR, mannequinSdf, wearerFrame } from './mannequin'
 import type { MeshArrays } from '../render/headGeometry'
@@ -130,7 +130,7 @@ function cell(u0: number, u1: number, top: (u: number) => number, bottom: (u: nu
  * Edge of the neck opening (the same opening as `buildNeck` cuts), as points
  * around the neck axis: angle, distance from the axis, height.
  */
-function openingEdge(model: HeadModel): { phi: number; r: number; y: number }[] {
+function openingEdge(model: HeadBase): { phi: number; r: number; y: number }[] {
   const p = model.p
   const wh = model.wearerHead()
   const aN = wh.radii[0] + p.neckOpeningExtra / 2
@@ -178,7 +178,7 @@ function edgeAt(edge: { phi: number; r: number; y: number }[], phi: number): { r
   return { r: a.r + (b.r - a.r) * t, y: a.y + (b.y - a.y) * t }
 }
 
-export function buildSkirt(model: HeadModel, skirt: NeckSkirt): SkirtSurface | null {
+export function buildSkirt(model: HeadBase, skirt: NeckSkirt): SkirtSurface | null {
   const edge = openingEdge(model)
   if (edge.length < 8) return null
   const zc = model.wearerHead().center[2]

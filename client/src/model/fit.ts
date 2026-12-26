@@ -1,4 +1,4 @@
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import type { HeadRegions } from './regions'
 import { pointInPoly } from './regions'
 import type { Polygon } from 'polygon-clipping'
@@ -67,7 +67,7 @@ export interface Clearance {
 /** Gaps further than this are not kept as samples. */
 const SAMPLE_REACH = 45
 
-export function measureClearance(model: HeadModel, holes: Polygon[], nu = 72, nv = 60): Clearance {
+export function measureClearance(model: HeadBase, holes: Polygon[], nu = 72, nv = 60): Clearance {
   const p = model.p
   const frame = wearerFrame(model)
   const [cx, cy, cz] = frame.center
@@ -108,7 +108,7 @@ export function fitStatus(minClearance: number): FitReport['status'] {
   return minClearance < 0 ? 'collision' : minClearance < TIGHT ? 'tight' : 'ok'
 }
 
-export function computeFit(model: HeadModel, regions: HeadRegions, design?: Design): FitReport {
+export function computeFit(model: HeadBase, regions: HeadRegions, design?: Design): FitReport {
   const p = model.p
   const wh = model.wearerHead()
   const [rx, ry, rz] = wh.radii
@@ -134,7 +134,7 @@ export function computeFit(model: HeadModel, regions: HeadRegions, design?: Desi
  * Outside size with the fur on, and the fur length around the eye openings.
  * Fur does not change the inside fit: it goes on the outside of the base.
  */
-function furAllowance(model: HeadModel, regions: HeadRegions, design: Design): NonNullable<FitReport['fur']> {
+function furAllowance(model: HeadBase, regions: HeadRegions, design: Design): NonNullable<FitReport['fur']> {
   let minX = Infinity
   let maxX = -Infinity
   let minY = Infinity

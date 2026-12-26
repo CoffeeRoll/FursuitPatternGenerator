@@ -1,5 +1,5 @@
 import type { HeadParams } from './params'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { type Vec3, DEG, add, clamp, lerp, normalize, rotateAround, scale } from '../geometry/vec'
 
 /**
@@ -173,7 +173,7 @@ export class EarModel {
    * gap and no part of the ear above it sinking in. `finer`: that many times more positions
    * across the base (for an ear meshed on a finer grid, so that each base vertex is one).
    */
-  fitTo(head: HeadModel, inset = 0, finer = 1): this {
+  fitTo(head: HeadBase, inset = 0, finer = 1): this {
     const N = FIT_N * finer
     const T = this.transform(head)
     const o = T([0, 0, 0])
@@ -214,7 +214,7 @@ export class EarModel {
   }
 
   /** World transform for the left (+X) ear; mirror X for the right ear. */
-  transform(head: HeadModel): (p: Vec3) => Vec3 {
+  transform(head: HeadBase): (p: Vec3) => Vec3 {
     const p = this.p
     const anchor = head.ear.point
     const n = head.ear.normal

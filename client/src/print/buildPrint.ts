@@ -1,6 +1,6 @@
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping'
 import { earParamsFor, type Design } from '../model/design'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { buildRegions } from '../model/regions'
@@ -137,7 +137,7 @@ function fitToBed(s: Solid, name: string, bed: [number, number, number], extras:
  * least wall per vertex (the unsmoothed shell's at the same spot).
  */
 function headSurface(
-  model: HeadModel,
+  model: HeadBase,
   geomL: MultiPolygon,
   res: { boundary: number; interior: number },
   smooth: SmoothParams | null,
@@ -162,7 +162,7 @@ const DEGENERATE_MARGIN = 4
  * the smoother gives up (a folded model surface): smoothing never exports a worse part.
  */
 function shellOf(
-  model: HeadModel,
+  model: HeadBase,
   geomL: MultiPolygon,
   res: { boundary: number; interior: number },
   smooth: SmoothParams | null,
@@ -256,7 +256,7 @@ function earSolid(ear: EarModel, nw = 24, ns = 30): Solid {
 }
 
 /** Eye lens in the eye's frame: x to the outer corner, y up, z out of the face. */
-function eyeSolid(model: HeadModel, style: Design['features']['eyeStyle'], flange = LENS_FLANGE, thickness = LENS_THICKNESS): Solid {
+function eyeSolid(model: HeadBase, style: Design['features']['eyeStyle'], flange = LENS_FLANGE, thickness = LENS_THICKNESS): Solid {
   const e = model.eye
   const nt = 72
   const nr = 12
@@ -306,7 +306,7 @@ const LENS_THICKNESS = 1.6
  * sits deep enough behind the shell, a flange around the tube is glued to the inside of the head;
  * otherwise (a thick foam wall) the tube is glued into the opening.
  */
-function eyeSocketSolid(model: HeadModel, wall: number, inset: number): { solid: Solid; zEye: number; flange: boolean; depth: number } {
+function eyeSocketSolid(model: HeadBase, wall: number, inset: number): { solid: Solid; zEye: number; flange: boolean; depth: number } {
   const nt = SOCKET_SEGMENTS
   // Distances out from the tube (every mm) where the inside of the shell is sampled for the flange.
   const offs = Array.from({ length: SOCKET.flangeReach + 1 }, (_, k) => k)

@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { evaluateFoamDarts, evaluateLayerSeams, type HeadRegions } from '../model/regions'
 import { dartLines, dartV, onFoamEdge, type EvalDart } from '../model/darts'
 import { pointInPoly } from '../model/paramPath'
@@ -89,7 +89,7 @@ interface Draft {
   start: SeamEnd | null
 }
 
-function surfacePoint(model: HeadModel, [u, v]: UV, lift = LIFT): Vec3 {
+function surfacePoint(model: HeadBase, [u, v]: UV, lift = LIFT): Vec3 {
   const z = model.zOfV(v)
   const p = model.point(z, u)
   if (lift === 0) return p
@@ -127,7 +127,7 @@ function dependsOn(seams: FurSeam[], id: string, target: string, seen = new Set<
  * Editing the fur seams on the 3D head: drag a seam's handles, draw new seams
  * (click points, starting and ending on seams), and fill pieces with colour.
  */
-export function SeamEditor({ model, regions, check }: { model: HeadModel; regions: HeadRegions | null; check: FurCheck | null }) {
+export function SeamEditor({ model, regions, check }: { model: HeadBase; regions: HeadRegions | null; check: FurCheck | null }) {
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
   // The layer edited: the fur's seams, or the foam base's in Seams › Foam seams (drawn in browns).

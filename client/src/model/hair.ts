@@ -1,4 +1,4 @@
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { FurPatch, PATCH_BASE_OFFSET } from './furPatch'
 
 /**
@@ -252,7 +252,7 @@ export class HairModel extends FurPatch {
   readonly hair: Hair
   readonly style: HairStyleDef
 
-  constructor(model: HeadModel, hair: Hair) {
+  constructor(model: HeadBase, hair: Hair) {
     const frame = outlineFrame(hair)
     super(
       model,

@@ -1,5 +1,6 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
-import { THETA_MOUTH, type HeadModel, type SurfaceParam } from './headModel'
+import { THETA_MOUTH, type SurfaceParam } from './headModel'
+import type { HeadBase } from './headBase'
 import { defaultFoamLayout, foamLayoutEdited, type Design, type FurFill, type Marking } from './design'
 import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type BuiltinSeamId, type FurFace, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
@@ -88,7 +89,7 @@ export interface SeamKey {
 const TAU = Math.PI * 2
 
 /** Approximate surface area (mm^2) of a parameter-space polygon (grid integration). */
-export function polyArea3D(model: HeadModel, poly: Polygon, res = 20): number {
+export function polyArea3D(model: HeadBase, poly: Polygon, res = 20): number {
   let minU = Infinity
   let maxU = -Infinity
   let minV = Infinity
@@ -121,7 +122,7 @@ export function polyArea3D(model: HeadModel, poly: Polygon, res = 20): number {
 
 /** An ellipse drawn on the surface around a parameter point, as a ring in (u, v). */
 export function surfaceEllipse(
-  model: HeadModel,
+  model: HeadBase,
   center: SurfaceParam,
   e1: Vec3,
   e2: Vec3,
@@ -151,9 +152,9 @@ export function surfaceEllipse(
 }
 
 // ------------------------------------------------------------ layout
-export function buildSeamKey(model: HeadModel): SeamKey {
-  const thetaMT = 36 * DEG
-  const thetaMouth = THETA_MOUTH
+export function buildSeamKey(model: HeadBase): SeamKey {
+  const thetaMT = model.layout?.thetaMuzzleTop ?? 36 * DEG
+  const thetaMouth = model.layout?.thetaMouth ?? THETA_MOUTH
   const thetaEyeLine = clamp(model.eye.param.theta, thetaMT + 8 * DEG, thetaMouth - 14 * DEG)
   const span = model.zFront - model.zBack
   const zSide = clamp(
@@ -174,7 +175,7 @@ export function buildSeamKey(model: HeadModel): SeamKey {
   return { thetaMuzzleTop: thetaMT, thetaMouth, thetaEyeLine, zSide, zStopSeam, thetaTopAtStop }
 }
 
-export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
+export function buildPanels(model: HeadBase, key: SeamKey): PanelDef[] {
   const zT = model.zFront
   const zB = model.zBack
   const zS = key.zStopSeam
@@ -260,33 +261,13 @@ export function buildPanels(model: HeadModel, key: SeamKey): PanelDef[] {
 }
 
 // ---------------------------------------------------------- openings
-export function buildEyeRing(model: HeadModel): Ring {
+export function buildEyeRing(model: HeadBase): Ring {
   const e = model.eye
   return surfaceEllipse(model, e.param, e.e1, e.e2, e.center, e.a, e.b, (t) => model.eyeShape(t), 96)
 }
 
-export function buildNose(model: HeadModel): MultiPolygon {
-  const p = model.p
-  const W = p.noseWidth / 2
-  const H = p.noseHeight / 2
-  const s = p.noseShape
-  const pts: [number, number][] = []
-  const n = 48
-  for (let i = 0; i <= n; i++) {
-    const phi = (Math.PI * i) / n
-    const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
-    const y = model.noseY + H * Math.cos(phi) - H * 0.08 * s
-    const loc = i === 0 ? { theta: 0, z: model.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: model.frontLocate(0.01, y).z } : model.frontLocate(x, y)
-    const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
-    pts.push([theta, model.vOfZ(loc.z)])
-  }
-  pts.sort((a, b) => a[0] - b[0])
-  // Make theta strictly increasing.
-  const clean: [number, number][] = []
-  for (const q of pts) {
-    if (clean.length && q[0] - clean[clean.length - 1][0] < 1e-6) continue
-    clean.push(q)
-  }
+export function buildNose(model: HeadBase): MultiPolygon {
+  const clean = model.noseOutline()
   const ring: Ring = [[-Math.PI, 0], [Math.PI, 0]]
   for (let i = clean.length - 1; i >= 0; i--) ring.push([clean[i][0], clean[i][1]])
   for (let i = 1; i < clean.length; i++) ring.push([-clean[i][0], clean[i][1]])
@@ -294,7 +275,7 @@ export function buildNose(model: HeadModel): MultiPolygon {
   return [[ring]]
 }
 
-export function buildNeck(model: HeadModel): MultiPolygon {
+export function buildNeck(model: HeadBase): MultiPolygon {
   const p = model.p
   const wh = model.wearerHead()
   const aN = wh.radii[0] + p.neckOpeningExtra / 2
@@ -336,7 +317,7 @@ function both(ring: Ring): MultiPolygon {
   return [[ring], [mirrorRing(ring)]]
 }
 
-export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
+export function buildMarkingGeom(model: HeadBase, m: Marking): MultiPolygon {
   const zT = model.zFront
   const zB = model.zBack
   const span = zT - zB
@@ -405,7 +386,7 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
     case 'cheekPatch': {
       const cp = model.cheekParam
       const fr = model.tangentFrame(cp)
-      const base = model.p.cheekSpread
+      const base = model.cheekRadius
       const b = base * (0.3 + 0.45 * m.size)
       const a = b * (1 + m.extent * 0.8)
       const ring = surfaceEllipse(model, cp, fr.e1, fr.e2, fr.center, a, b, undefined, 64)
@@ -419,14 +400,14 @@ export function buildMarkingGeom(model: HeadModel, m: Marking): MultiPolygon {
 // ---------------------------------------------------------- mouth
 /**
  * Upper lip line (left side) in (u, v), from the mouth corner to where the lip splits under
- * the nose (see `HeadModel.lip`). With a moving jaw this is where the head and jaw part.
+ * the nose (see `HeadBase.lip`). With a moving jaw this is where the head and jaw part.
  */
-export function buildLip(model: HeadModel): [number, number][] {
+export function buildLip(model: HeadBase): [number, number][] {
   return model.lip.params.map((q) => [q.theta, model.vOfZ(q.z)])
 }
 
 /** Lower jaw region (left side): the jaw panel below the lip line. */
-function buildJawRegion(model: HeadModel, key: SeamKey, lip: [number, number][]): Polygon {
+function buildJawRegion(model: HeadBase, key: SeamKey, lip: [number, number][]): Polygon {
   const vCorner = model.vOfZ(model.zMouthCorner)
   const ring: Ring = lip.map(([u, v]) => [u, v] as [number, number])
   ring.push([Math.PI, vCorner])
@@ -447,7 +428,7 @@ function sideMask(side: 'left' | 'right'): MultiPolygon {
 // ---------------------------------------------------------- assembly
 const MIN_PIECE_AREA = 120 // mm^2
 
-function clean(geom: MultiPolygon, model: HeadModel): { big: MultiPolygon; small: MultiPolygon } {
+function clean(geom: MultiPolygon, model: HeadBase): { big: MultiPolygon; small: MultiPolygon } {
   const big: MultiPolygon = []
   const small: MultiPolygon = []
   for (const poly of geom) {
@@ -457,7 +438,7 @@ function clean(geom: MultiPolygon, model: HeadModel): { big: MultiPolygon; small
   return { big, small }
 }
 
-export function buildRegions(model: HeadModel, design: Design): HeadRegions {
+export function buildRegions(model: HeadBase, design: Design): HeadRegions {
   const key = buildSeamKey(model)
   const panels = buildPanels(model, key)
   const eyeL = buildEyeRing(model)
@@ -655,7 +636,7 @@ const MIN_FACE_AREA = 150
 
 /** Pieces of the parameter map between the fur seams, named after the panels they cover. */
 export function furFaces(
-  model: HeadModel,
+  model: HeadBase,
   layout: SeamLayout,
   panels: PanelDef[],
 ): { faces: FurFace[]; dangling: string[] } {
@@ -719,19 +700,19 @@ function applyFills(fur: Region[], fills: FurFill[]): Region[] {
 }
 
 /** The fur seams of a design on a head (what buildRegions uses), for the seam editor. */
-export function evaluateFurSeams(model: HeadModel, design: Design): SeamLayout {
+export function evaluateFurSeams(model: HeadBase, design: Design): SeamLayout {
   return evaluateLayerSeams(model, design, 'fur')
 }
 
 /** The fur or foam seams of a design on a head (what buildRegions uses), for the seam editor. */
-export function evaluateLayerSeams(model: HeadModel, design: Design, layer: SeamLayer): SeamLayout {
+export function evaluateLayerSeams(model: HeadBase, design: Design, layer: SeamLayer): SeamLayout {
   const key = buildSeamKey(model)
   const lip = design.features.movingJaw ? (buildLip(model) as UV[]) : null
   return layer === 'foam' ? evaluateFoamSeams(model, key, design, lip) : evaluateSeams(model, key, design.furLayout, lip)
 }
 
 /** The foam layout's darts on a head (what buildRegions cuts), for the seam editor. */
-export function evaluateFoamDarts(model: HeadModel, design: Design, seams = evaluateLayerSeams(model, design, 'foam')): EvalDart[] {
+export function evaluateFoamDarts(model: HeadBase, design: Design, seams = evaluateLayerSeams(model, design, 'foam')): EvalDart[] {
   return evaluateDarts(seams, design.foamLayout?.darts ?? [])
 }
 
@@ -743,7 +724,7 @@ export function evaluateFoamDarts(model: HeadModel, design: Design, seams = eval
 export const FOAM_JAW_FIXED: readonly BuiltinSeamId[] = ['jawBack']
 
 /** The foam seams of a design (its foam layout, or the built-in seams), with the jaw cut fixed for a moving jaw. */
-function evaluateFoamSeams(model: HeadModel, key: SeamKeyLike, design: Design, lip: UV[] | null): SeamLayout {
+function evaluateFoamSeams(model: HeadBase, key: SeamKeyLike, design: Design, lip: UV[] | null): SeamLayout {
   return evaluateSeams(model, key, design.foamLayout ?? defaultFoamLayout(), lip, lip ? FOAM_JAW_FIXED : [])
 }
 

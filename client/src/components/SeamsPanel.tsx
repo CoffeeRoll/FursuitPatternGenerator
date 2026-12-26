@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { evaluateFoamDarts, evaluateFurSeams, evaluateLayerSeams, openingPolys, type HeadRegions, type SeamLayer } from '../model/regions'
 import { defaultFoamLayout, foamLayoutEdited, newSeamId } from '../model/design'
 import { seamsFromCut } from '../model/furSeams'
@@ -24,7 +24,7 @@ const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
 }
 
 /** Seams › Fur seams (`part` 'layout'), Seams › Foam seams ('foam') or Seams › Check ('check'). */
-export function SeamsPanel({ model, regions, part }: { model: HeadModel; regions: HeadRegions | null; part: 'layout' | 'foam' | 'check' }) {
+export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions: HeadRegions | null; part: 'layout' | 'foam' | 'check' }) {
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
   const setEditor = useStore((s) => s.setSeamEditor)

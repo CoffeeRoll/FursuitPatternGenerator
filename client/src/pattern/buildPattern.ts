@@ -2,7 +2,7 @@ import polylabel from 'polylabel'
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import { earParamsFor, earsDiffer, type Design, type Marking } from '../model/design'
 import { earTipFor, earTipZone } from '../render/featureGeometry'
-import type { HeadModel } from '../model/headModel'
+import type { HeadBase } from '../model/headBase'
 import { designHead } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
@@ -219,7 +219,7 @@ const QUALITY = {
   fine: { boundary: 3, interior: 6, arap: 40 },
 }
 
-function headSurface(model: HeadModel): ParamSurface {
+function headSurface(model: HeadBase): ParamSurface {
   return { eval: (u, v) => model.evalUV(u, v), orientation: 1 }
 }
 
@@ -229,7 +229,7 @@ function headSurface(model: HeadModel): ParamSurface {
  * the middle (the outside stretches, the inside squashes), so foam pieces are
  * flattened from here.
  */
-function foamMidSurface(model: HeadModel, thickness: number): ParamSurface {
+function foamMidSurface(model: HeadBase, thickness: number): ParamSurface {
   const h = thickness / 2
   return {
     eval: (u, v) => {
@@ -273,7 +273,7 @@ const BEVEL_STEP = 5
  * give; the excess is the corner the two edges have to make. Each edge is cut
  * at half of it.
  */
-function measureBevel(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): SeamBevel | undefined {
+function measureBevel(model: HeadBase, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): SeamBevel | undefined {
   const { creases, inside } = bevelCreases(model, thickness, samples)
   if (!creases.length) return undefined
   creases.sort((a, b) => a - b)
@@ -288,7 +288,7 @@ function measureBevel(model: HeadModel, thickness: number, samples: { u: number;
 const toBevel = (crease: number) => Math.round((crease * 90) / Math.PI / BEVEL_STEP) * BEVEL_STEP
 
 /** The corner the seam has to make at each sample (radians), and how many samples make an inside corner. */
-function bevelCreases(model: HeadModel, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): { creases: number[]; inside: number } {
+function bevelCreases(model: HeadBase, thickness: number, samples: { u: number; v: number; along: Vec3 }[]): { creases: number[]; inside: number } {
   const D = Math.max(8, 1.5 * thickness)
   const angle = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))))
   const walk = (start: { z: number; theta: number }, dir: Vec3, dist: number) => {
@@ -329,7 +329,7 @@ function bevelCreases(model: HeadModel, thickness: number, samples: { u: number;
  * foam layout (not the moving jaw's cut, which is not glued), sampled about every 15 mm as the
  * pattern samples its seams, with the bevel the pattern would print ("bevel up to N°").
  */
-export function steepBevels(model: HeadModel, thickness: number, layout: SeamLayout, limit = FOAM_STEEP_BEVEL): SteepBevel[] {
+export function steepBevels(model: HeadBase, thickness: number, layout: SeamLayout, limit = FOAM_STEEP_BEVEL): SteepBevel[] {
   const out: SteepBevel[] = []
   for (const seam of layout.seams) {
     if (seam.hidden || seam.kind === 'fixed' || seam.pts.length < 2) continue
@@ -1500,7 +1500,7 @@ function headFlow(works: Work[]): Float32Array {
 
 /** Edges that are cut open for a moving jaw: the lip line and the foam hinge line. */
 function makeJawCutter(
-  model: HeadModel,
+  model: HeadBase,
   regions: HeadRegions,
 ): (group: PieceGroup, jaw: boolean, a: [number, number], b: [number, number], outline: [number, number][]) => string | null {
   const lip = regions.lip
@@ -1712,7 +1712,7 @@ function makeHeadOpeningClassifier(regions: HeadRegions, skirt = false): (u: num
  * true size in the eye's plane. The dashed line is the part that shows through the socket.
  */
 function followMeTemplate(
-  model: HeadModel,
+  model: HeadBase,
   design: Design,
   flatten: (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat: FlattenResult; ringPos: Vec3[][] } | null,
 ): Work[] {
@@ -2117,7 +2117,7 @@ type Flattener = (surface: ParamSurface, poly: Polygon) => { pm: PieceMesh; flat
  * covers, as the placement line the hair is sewn along.
  */
 function hairWorks(
-  model: HeadModel,
+  model: HeadBase,
   design: Design,
   options: PatternOptions,
   flatten: Flattener,
@@ -2237,7 +2237,7 @@ function hairWorks(
  * then front and back. The fluff line is drawn on the head fur pieces it covers, on both sides.
  */
 function cheekFluffWorks(
-  model: HeadModel,
+  model: HeadBase,
   design: Design,
   options: PatternOptions,
   flatten: Flattener,

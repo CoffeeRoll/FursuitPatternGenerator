@@ -1,4 +1,5 @@
 import type { HeadParams } from './params'
+import type { HeadBase } from './headBase'
 import { EyeOutline } from './eyeShape'
 import { TEMPLATE_RADII, headSdf } from './mannequin'
 import { type Vec3, DEG, add, clamp, cross, dot, lerp, normalize, scale, smin, smoothstep, sub } from '../geometry/vec'
@@ -236,7 +237,8 @@ export interface HeadTables {
   ghT: Float64Array
 }
 
-export class HeadModel {
+export class HeadModel implements HeadBase {
+  readonly base = 'classic' as const
   readonly p: HeadParams
   // Cranium
   readonly A: number
@@ -1489,6 +1491,40 @@ export class HeadModel {
       }
     }
     return { z: best.z, theta: best.theta }
+  }
+
+  /**
+   * The nose opening's edge on the left half: (theta, v) with theta strictly increasing
+   * from 0 to pi, from the Nose width, height and shape sliders around `noseY`.
+   */
+  noseOutline(): [number, number][] {
+    const p = this.p
+    const W = p.noseWidth / 2
+    const H = p.noseHeight / 2
+    const s = p.noseShape
+    const pts: [number, number][] = []
+    const n = 48
+    for (let i = 0; i <= n; i++) {
+      const phi = (Math.PI * i) / n
+      const x = W * Math.sin(phi) * (1 + 0.32 * s * Math.cos(phi))
+      const y = this.noseY + H * Math.cos(phi) - H * 0.08 * s
+      const loc = i === 0 ? { theta: 0, z: this.frontLocate(0.01, y).z } : i === n ? { theta: Math.PI, z: this.frontLocate(0.01, y).z } : this.frontLocate(x, y)
+      const theta = i === 0 ? 0 : i === n ? Math.PI : Math.abs(loc.theta)
+      pts.push([theta, this.vOfZ(loc.z)])
+    }
+    pts.sort((a, b) => a[0] - b[0])
+    // Make theta strictly increasing.
+    const clean: [number, number][] = []
+    for (const q of pts) {
+      if (clean.length && q[0] - clean[clean.length - 1][0] < 1e-6) continue
+      clean.push(q)
+    }
+    return clean
+  }
+
+  /** Size of the cheek marking. */
+  get cheekRadius(): number {
+    return this.p.cheekSpread
   }
 
   /**

@@ -1,4 +1,4 @@
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import type { HeadRegions } from './regions'
 import { type Vec3, clamp, lerp } from '../geometry/vec'
 
@@ -25,7 +25,7 @@ export interface MouthGeometry {
 
 const N = 48
 
-export function buildMouth(model: HeadModel, regions: HeadRegions): MouthGeometry {
+export function buildMouth(model: HeadBase, regions: HeadRegions): MouthGeometry {
   const p = model.p
   // 3D points of the lip polyline, then resample evenly by length.
   const raw = regions.lip.map(([u, v]) => model.evalUV(u, v))

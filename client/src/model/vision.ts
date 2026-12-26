@@ -12,6 +12,7 @@
 import type { Ring } from 'polygon-clipping'
 import { DEG, clamp, dot, sub, type Vec3 } from '../geometry/vec'
 import { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 import { pointInRing } from './paramPath'
 import { wearerFrame } from './mannequin'
 import { PARAM_DEF_MAP, type HeadParams } from './params'
@@ -71,7 +72,7 @@ export interface VisionReport {
 }
 
 /** Where the wearer's eyes are, in head coordinates. */
-export function wearerEyes(model: HeadModel): { L: Vec3; R: Vec3 } {
+export function wearerEyes(model: HeadBase): { L: Vec3; R: Vec3 } {
   const { center, scale } = wearerFrame(model)
   const at = (x: number): Vec3 => [center[0] + x * scale, center[1] + TEMPLATE_EYE[1] * scale, center[2] + TEMPLATE_EYE[2] * scale]
   return { L: at(TEMPLATE_EYE[0]), R: at(-TEMPLATE_EYE[0]) }
@@ -99,7 +100,7 @@ interface Opening {
   reach: number
 }
 
-function leftOpening(model: HeadModel, ring: Ring): Opening {
+function leftOpening(model: HeadBase, ring: Ring): Opening {
   const { center: c, normal: n, e1, e2, reach } = model.eye
   const outline: Ring = ring.map(([u, v]) => {
     const r = sub(model.evalUV(u, v), c)
@@ -118,7 +119,7 @@ function inOpening(o: Opening, q: Vec3): boolean {
 }
 
 /** Follow one sight line out of the head. */
-function trace(model: HeadModel, opening: Opening, eye: Vec3, d: Vec3): { sight: Sight; end: Vec3 } {
+function trace(model: HeadBase, opening: Opening, eye: Vec3, d: Vec3): { sight: Sight; end: Vec3 } {
   const foam = model.p.foamThickness
   const tIn = model.exitDistance(eye, d, foam)
   if (tIn === null) return { sight: 0, end: eye }
@@ -134,7 +135,7 @@ function trace(model: HeadModel, opening: Opening, eye: Vec3, d: Vec3): { sight:
 }
 
 /** Front-view outline of the left eye opening. */
-function frontOutline(model: HeadModel, ring: Ring): [number, number][] {
+function frontOutline(model: HeadBase, ring: Ring): [number, number][] {
   return ring.map(([u, v]) => {
     const q = model.evalUV(u, v)
     return [q[0], q[1]]
@@ -180,7 +181,7 @@ function clearSpan(count: number, clearAt: (i: number) => boolean, mid: number):
   return (b - a + 1) * VISION_STEP
 }
 
-export function computeVision(model: HeadModel, step = VISION_STEP): VisionReport {
+export function computeVision(model: HeadBase, step = VISION_STEP): VisionReport {
   const ringL = buildEyeRing(model)
   const opening = leftOpening(model, ringL)
   const eyes = wearerEyes(model)
@@ -303,7 +304,7 @@ const OUTLINE_STRETCH = 1.1
  * Eyes pushed too close together or onto the side of a small muzzle fail: the opening
  * folds over the surface and the two openings run into each other.
  */
-export function eyeOpeningClean(model: HeadModel, ring: Ring = buildEyeRing(model)): boolean {
+export function eyeOpeningClean(model: HeadBase, ring: Ring = buildEyeRing(model)): boolean {
   const pts = ring.map(([u, v]) => model.evalUV(u, v))
   let onHead = 0
   for (let i = 0; i < pts.length; i++) {
@@ -325,7 +326,7 @@ export function eyeOpeningClean(model: HeadModel, ring: Ring = buildEyeRing(mode
 
 /** Sight lines in a small fan around straight ahead (both eyes) that get out; straight ahead counts most. */
 const FAN = [-8, -4, 0, 4, 8]
-function sightScore(model: HeadModel): { score: number; ahead: boolean; clean: boolean } {
+function sightScore(model: HeadBase): { score: number; ahead: boolean; clean: boolean } {
   const ring = buildEyeRing(model)
   const opening = leftOpening(model, ring)
   const eyes = wearerEyes(model)
@@ -345,7 +346,7 @@ function sightScore(model: HeadModel): { score: number; ahead: boolean; clean: b
 }
 
 /** Where to start: centre the openings on the wearer's eyes, and bring their inner edges past them. */
-function firstGuess(model: HeadModel): { dy: number; ds: number } {
+function firstGuess(model: HeadBase): { dy: number; ds: number } {
   const eye = wearerEyes(model).L
   const outline = frontOutline(model, buildEyeRing(model))
   const [, my] = outlineMiddle(outline)
@@ -372,7 +373,7 @@ export function alignDesignEyes(design: { params: HeadParams; markings: Marking[
 }
 
 /** The inner corner of the eye opening seen from the front: its distance from the centre line and height (mm). */
-export function eyeInnerCorner(model: HeadModel, ring: Ring = buildEyeRing(model)): { x: number; y: number } {
+export function eyeInnerCorner(model: HeadBase, ring: Ring = buildEyeRing(model)): { x: number; y: number } {
   let best = { x: Infinity, y: 0 }
   for (const [u, v] of ring) {
     const q = model.evalUV(u, v)
@@ -391,7 +392,7 @@ export interface MarkingResize {
  * Half-width (mm, seen from the front) of a centre stripe `width` radians wide, at height y:
  * where the stripe's edge crosses that height on the front of the head.
  */
-function stripeHalfWidth(model: HeadModel, width: number, y: number): number {
+function stripeHalfWidth(model: HeadBase, width: number, y: number): number {
   const n = 160
   let best: { x: number; z: number } | null = null
   let prev = model.evalUV(width, 0)

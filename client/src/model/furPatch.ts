@@ -1,5 +1,5 @@
 import type { Vec3 } from '../geometry/vec'
-import type { HeadModel } from './headModel'
+import type { HeadBase } from './headBase'
 
 /**
  * A patch of fur sewn on top of the head fur (the hair puff, the cheek fluff).
@@ -75,7 +75,7 @@ export function shapeOutline(shape: Pick<PatchShape, 'center' | 'turn' | 'local'
 }
 
 export class FurPatch {
-  readonly model: HeadModel
+  readonly model: HeadBase
   readonly anchor: PatchAnchor
   readonly shape: PatchShape
   /** Outline in the (s, w) frame (mm), counter-clockwise in (s, w). */
@@ -97,7 +97,7 @@ export class FurPatch {
   private readonly ds: number
   private readonly wRows: Float64Array[]
 
-  constructor(model: HeadModel, anchor: PatchAnchor, shape: PatchShape) {
+  constructor(model: HeadBase, anchor: PatchAnchor, shape: PatchShape) {
     this.model = model
     this.anchor = anchor
     this.shape = shape
