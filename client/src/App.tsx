@@ -19,6 +19,7 @@ import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
 import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
 import './App.css'
+import './mobile.css'
 
 const CAMERAS: { id: CameraView; label: string; title?: string }[] = [
   { id: 'three-quarter', label: '¾', title: 'Three-quarter view' },
