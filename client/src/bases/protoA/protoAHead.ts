@@ -87,6 +87,8 @@ interface Cheek {
   xG1: number
   zG0: number
   zG1: number
+  yG0: number
+  yG1: number
 }
 
 export class ProtoAHead extends TableSurface {
@@ -295,19 +297,23 @@ export class ProtoAHead extends TableSurface {
   }
 
   /** The cheek guard zone (see `Cheek.xG0`): the nose and the pads, with a soft margin. */
-  private guard(): { xG0: number; xG1: number; zG0: number; zG1: number } {
+  private guard(): { xG0: number; xG1: number; zG0: number; zG1: number; yG0: number; yG1: number } {
     const pd = this.pad
     const n = this.nose
     const xG0 = Math.max(pd.x + pd.rx, n.w * (1 + 0.42 * n.tri)) + 2
     const zG0 = Math.min(pd.z - pd.rz, n.z - 0.3 * n.d)
-    return { xG0, xG1: xG0 + 26, zG0, zG1: zG0 + 22 }
+    // Only above the pads' lower edge: under the chin the cheeks may blend (a crease formed
+    // where a fading blend met the chin).
+    const yG1 = pd.y - pd.ry + 4
+    return { xG0, xG1: xG0 + 36, zG0, zG1: zG0 + 30, yG0: yG1 - 26, yG1 }
   }
 
   /** Blend width of a cheek at (x, z): full outside the guard zone, 0 inside it (C2). */
-  private cheekK(c: Cheek, x: number, z: number): number {
+  private cheekK(c: Cheek, x: number, y: number, z: number): number {
     const inX = 1 - step5((Math.abs(x) - c.xG0) / (c.xG1 - c.xG0))
     const inZ = step5((z - c.zG0) / (c.zG1 - c.zG0))
-    return c.k * (1 - inX * inZ)
+    const inY = step5((y - c.yG0) / (c.yG1 - c.yG0))
+    return c.k * (1 - inX * inY * inZ)
   }
 
   /** z of the face (skull) surface seen from the front at (x, y): march back, then bisect. */
@@ -411,7 +417,7 @@ export class ProtoAHead extends TableSurface {
     for (const c of [this.cheekL, this.cheekR]) {
       if (!c) continue
       const b = Math.hypot(x - c.seed[0], y - c.seed[1], z - c.seed[2]) - c.bound
-      if (b < d + c.k) d = smin3(d, this.cheekField(c, x, y, z), this.cheekK(c, x, z))
+      if (b < d + c.k) d = smin3(d, this.cheekField(c, x, y, z), this.cheekK(c, x, y, z))
     }
     return d
   }
