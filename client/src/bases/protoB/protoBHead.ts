@@ -2,7 +2,7 @@ import { THETA_MOUTH, type HeadOptions, type HeadTables, type LipLine, type Surf
 import type { HeadParams } from '../../model/params'
 import { TableSurface } from '../../model/tableSurface'
 import type { Vec3 } from '../../geometry/vec'
-import { buildCage, EYE_FACE, NOSE_RING, type CageLayout } from './cage'
+import { buildCage, NOSE_RING, type CageLayout } from './cage'
 import { limitPositions, sliceTables, smoothMesh } from './subdiv'
 
 // The cage head: a control cage (cage.ts) moved by the sliders, its Catmull-Clark limit surface
@@ -44,14 +44,10 @@ export class ProtoBHead extends TableSurface {
     this.buildArcLength()
 
     this.placeCheek(layout.cheek[2], layout.cheek[1])
-    // The eyes are found on the skull ellipsoid (eyeGuess), not on a snout or cheek standing in
-    // front of it: the snout sliders do not walk them.
-    const eA = layout.A
-    const eB = layout.B
-    const eC = EYE_FACE * layout.C
-    const eR = Math.min(eA, eB, eC)
-    // Intersected with the head: where the face lies behind the ellipsoid the eye is on the face.
-    this.placeEyes((x, y, z) => Math.max((Math.hypot(x / eA, y / eB, z / eC) - 1) * eR, this.field(x, y, z)))
+    // Eyes on the surface (generic). Tried in review leg 1: finding them on a skull ellipsoid
+    // (cage.eyeGuess) cut the snout-slider eye moves (muzzleVertical 41 -> 9 mm) but doubled
+    // the head-width and cheek ones; see NOTES.md.
+    this.placeEyes()
     this.placeEar()
     this.placeMouth(layout.zSnoutTip - 0.5 * layout.snoutLength)
     // Each lip pad about as wide as half the nose (lipWidth scales it), within the snout's front.
