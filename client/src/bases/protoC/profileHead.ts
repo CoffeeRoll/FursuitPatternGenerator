@@ -30,6 +30,11 @@ const WALL_LEAN = 0.3
 /** How far behind the forehead's frontmost point the face's lean starts (mm). */
 const WALL_SET = 8
 
+/** Length (mm) over which the front pole's width cap fades out behind the face. */
+const CAP_FADE = 70
+/** Added to a pole cap where it is off (far above any width). */
+const CAP_OFF = 1e4
+
 /** C2 smooth minimum (cubic): blends a and b over about k. */
 function smin(a: number, b: number, k: number): number {
   const h = Math.max(k - Math.abs(a - b), 0) / k
@@ -190,7 +195,8 @@ export class ProfileHead extends TableSurface {
   /** Top outline (z, x >= 0): negative inside. */
   private topView(z: number, x: number, zFront: number): number {
     const s = this.sn
-    const n = z > 0 ? this.sk.nFace : 2
+    // Squarer in front (a broad face), round behind; the exponent changes smoothly (C2) around z = 0.
+    const n = lerp(2, this.sk.nFace, step2(-0.3 * this.C, 0.3 * this.C, z))
     const C = this.C * 1.02
     const skull = (Math.pow(Math.pow(Math.abs(z) / C, n) + Math.pow(x / this.A, n), 1 / n) - 1) * Math.min(this.A, C)
     const t = clamp((z - s.zR) / Math.max(1, s.zT - s.zR), 0, 1)
@@ -267,9 +273,19 @@ export class ProfileHead extends TableSurface {
     const cyT = new Float64Array(NW)
     const gwT = new Float64Array(NW)
     const ghT = new Float64Array(NW)
-    // The front cap is never narrower than 0.9 x its height (a narrow nose does not pinch the tip).
+    // Each pole closes with a cap: the half width is at most a fixed ratio of the slice's half
+    // height, so both poles are smooth caps whatever the outlines do. The front cap is never
+    // narrower than 0.9 x its height (a narrow nose does not pinch the tip). Each cap fades out (C2)
+    // away from its pole, so neither narrows the skull: a switch between the two caps at z = 0 made
+    // a step ring around the head when the front one reached the skull (a narrow or tall nose).
     const aFront = Math.max(0.9, (0.9 * this.noseW) / p.noseHeight)
     const aBack = (1.1 * this.A) / this.B
+    const fOff = Math.max(0.15 * this.C, this.zFace - CAP_FADE)
+    const fOn = Math.max(fOff + 0.6 * CAP_FADE, this.zFace)
+    const bOn = this.zBack + 0.45 * this.C
+    const bOff = this.zBack + 0.85 * this.C
+    const cap = (z: number, H: number) =>
+      z > 0 ? aFront * H + CAP_OFF * (1 - step2(fOff, fOn, z)) : aBack * H + CAP_OFF * step2(bOn, bOff, z)
     for (let i = 1; i < NW - 1; i++) {
       const z = this.zOfW(i / (NW - 1))
       const top = this.sideExtreme(z, 1)
@@ -280,8 +296,7 @@ export class ProfileHead extends TableSurface {
         continue
       }
       const H = (top - bot) / 2
-      const aPole = z > 0 ? aFront : aBack
-      const W = Math.max(0.01, smin(this.topWidth(z, zF), aPole * H, 12))
+      const W = Math.max(0.01, smin(this.topWidth(z, zF), cap(z, H), 12))
       cyT[i] = (top + bot) / 2
       ghT[i] = H
       gwT[i] = W

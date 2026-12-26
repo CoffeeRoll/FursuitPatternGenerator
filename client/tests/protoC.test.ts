@@ -85,6 +85,35 @@ describe('prototype C (profiles)', { timeout: 180_000 }, () => {
     expect(bad, bad.join('\n')).toEqual([])
   })
 
+  it('has no step around the skull at any shape slider end (the poles\' width caps stay at the poles)', () => {
+    // The surface across the middle of the skull moves by well under a millimetre between slices
+    // 0.8 mm apart; a step there (once a switch between the front and back caps at z = 0, up to 7 mm)
+    // shows as a ring around the head. The fold check's 60 degree criterion does not see it.
+    const bad: string[] = []
+    const step = (head: HeadBase & { C?: number }) => {
+      const c = (head as unknown as { C: number }).C
+      let m = 0
+      for (let z = -0.3 * c; z <= 0.3 * c; z += 1)
+        for (let k = 1; k < 12; k++) {
+          const t = (Math.PI * k) / 12
+          const a = head.point(z + 0.4, t)
+          const b = head.point(z - 0.4, t)
+          m = Math.max(m, Math.hypot(a[0] - b[0], a[1] - b[1]))
+        }
+      return m
+    }
+    const shared = new Set(SHARED_PARAM_DEFS.map((d) => d.key))
+    const defs = BASES.protoC.paramDefs.filter((d) => !shared.has(d.key))
+    for (const { id, design } of designs) {
+      for (const d of defs)
+        for (const v of [d.min, d.max]) {
+          const s = step(buildHead(withParams(design, { [d.key]: v })))
+          if (s > 1) bad.push(`${id} ${d.key}=${v}: step ${s.toFixed(2)} mm`)
+        }
+    }
+    expect(bad, bad.join('\n')).toEqual([])
+  })
+
   it('offsets inward by the foam thickness no worse than the classic base', () => {
     // I8: the surface offset by the default (12.7 mm) and the thickest (26 mm) foam. Both bases
     // turn over only at the snout's front corners, just outside the nose opening (a corner
