@@ -106,12 +106,12 @@ const RINGS: Ring[] = [
   {
     name: 'root',
     pts: [
-      [0, 20, 136],
-      [30, 17, 135],
-      [68, -3, 127],
-      [98, -30, 118],
-      [106, -62, 112],
-      [94, -94, 114],
+      [0, 25, 137],
+      [32, 22, 136],
+      [70, 2, 128],
+      [105, -28, 121],
+      [115, -62, 116],
+      [102, -96, 117],
       [64, -114, 122],
       [32, -122, 128],
       [0, -124, 130],
@@ -132,12 +132,12 @@ const RINGS: Ring[] = [
   {
     name: 'snoutMid',
     pts: [
-      [0, 10, 166],
-      [30, 8, 166],
-      [56, -8, 163],
-      [68, -32, 160],
-      [69, -58, 158],
-      [60, -84, 158],
+      [0, 12, 166],
+      [32, 10, 166],
+      [59, -6, 163],
+      [72, -32, 160],
+      [73, -60, 158],
+      [64, -86, 158],
       [42, -100, 160],
       [21, -106, 160],
       [0, -107, 160],
@@ -149,10 +149,10 @@ const RINGS: Ring[] = [
     pts: [
       [0, 7, 194],
       [26, 5, 193],
-      [47, -9, 191],
-      [57, -32, 189],
-      [57, -58, 187],
-      [49, -80, 187],
+      [49, -9, 191],
+      [60, -32, 189],
+      [60, -59, 187],
+      [52, -82, 187],
       [33, -94, 188],
       [16, -99, 188],
       [0, -100, 187],
@@ -350,6 +350,10 @@ export interface CageLayout {
   cheek: V3
 }
 
+/** How much quicker the cheek lift starts (see buildCage). */
+const CHEEK_EASE_IN = 0.3
+/** Upward distances from the cheek centre count this much more (the cheek stays under the eyes). */
+const CHEEK_UP = 1.6
 /** Share of the cage normal's forward part that the cheek push keeps. */
 const CHEEK_FORWARD_PUSH = 0.35
 
@@ -420,15 +424,22 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
     const nrm = cageNormals(v)
     // The lift eases off towards full (a little less than linear), and the reach never falls
     // far below the lift: a narrow Spread with a full cheek stays a soft mound, not a ball.
+    // A little quicker at first (the limit surface smooths a small, narrow push away more
+    // than a big one, so without it the first steps of the slider do less than the others).
     const f = size / 70
-    const lift = 1.3 * size * (1 - 0.15 * f * f)
+    const lift = 1.3 * size * (1 + CHEEK_EASE_IN * (1 - f) ** 3 - 0.15 * f * f)
     const reach = Math.hypot(spread * (0.7 + 0.5 * f), 0.9 * lift)
     for (let i = 0; i < pts.length; i++) {
       const x = v[i * 3]
       if (x <= 0) continue
-      const d = Math.hypot(v[i * 3 + 1] - cheek[1], v[i * 3 + 2] - cheek[2]) / reach
+      // Upwards the cheek reaches less far (CHEEK_UP): it fills out under the eyes, not the
+      // eye area itself, so the eyes stay where they are.
+      const dy = v[i * 3 + 1] - cheek[1]
+      const d = Math.hypot(dy > 0 ? dy * CHEEK_UP : dy, v[i * 3 + 2] - cheek[2]) / reach
       const side = Math.min(1, Math.max(0, (x / A - 0.25) / 0.5))
-      const w = bump(d) * side * side * (3 - 2 * side)
+      // Only the skull's share of a point moves: the snout (and the mouth corner on it) keeps
+      // its shape, the cheek flows into it through the blended root ring.
+      const w = bump(d) * side * side * (3 - 2 * side) * part[i][0]
       if (w <= 0) continue
       // Out and down along the normal, little forward: a cheek pushed forward would stand in
       // front of a short snout and break the constant-z cuts (cat at full Fullness).

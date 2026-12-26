@@ -15,6 +15,10 @@ const NT = 121
 const LEVELS = 4
 /** Depth (mm) within which the cuts near the two poles follow a rounded tip (see sliceTables). */
 const TIP_DEPTH = 3
+/** Where the mouth corner sits along the snout (0 = its root at zFace, 1 = the nose tip). */
+const MOUTH_ALONG = 0.4
+
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x))
 
 export class ProtoBHead extends TableSurface {
   readonly base = 'protoB'
@@ -45,6 +49,22 @@ export class ProtoBHead extends TableSurface {
     const xLobe = 0.6 * layout.noseW * p.lipWidth
     const xJoin = Math.max(xLobe + 5, Math.min(layout.hw - 5, 2 * xLobe))
     this.lip = this.traceLip(layout.noseBottom - p.philtrumLength, p.lipCurve, xLobe, xJoin)
+  }
+
+  /**
+   * The mouth corner rides on the snout: a fixed share of the way along it (the mouth corner
+   * offset slider moves it), so the cheeks and the skull sliders leave it where it is. The
+   * seam corner and the stop as on any table base.
+   */
+  protected placeMouth(zHigh: number): void {
+    const p = this.p
+    const c = this.cage
+    this.zStop = this.findStop()
+    const zLow = this.zBack + 0.35 * (this.zFront - this.zBack)
+    zHigh = Math.max(zLow, zHigh)
+    this.zMouthCorner = clamp(c.zFace + MOUTH_ALONG * c.snoutLength + p.mouthCornerOffset, zLow, zHigh)
+    const zSeam = clamp(this.eye.param.z + 0.04 * this.C, zLow, this.zStop - 12)
+    this.zSeamCorner = Math.min(clamp(zSeam + p.mouthCornerOffset, zLow, this.zStop - 12), this.zMouthCorner)
   }
 
   /**
