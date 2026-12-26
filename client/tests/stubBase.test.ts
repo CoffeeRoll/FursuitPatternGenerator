@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { BASES, baseDefaults, buildHead, sanitizeBaseParams, setToonyBase, TOONY_BASE_PRESETS } from '../src/model/bases'
+import { BASES, SHARED_PARAM_DEFS, baseDefaults, buildHead, sanitizeBaseParams, setToonyBase, TOONY_BASE_PRESETS } from '../src/model/bases'
 import { sanitizeDesign, type Design } from '../src/model/design'
 import { buildRegions } from '../src/model/regions'
 import type { TableSurface } from '../src/model/tableSurface'
+import { checkBaseInvariants, formatInvariants, type InvariantReport } from './baseInvariants'
 import { loadStyledPresets } from './presetLoader'
 
 // The stand-in base works end to end: every mammal's Toony preset builds on it, gives finite
@@ -53,6 +54,38 @@ describe('the stub base', () => {
       const regions = buildRegions(head, design)
       expect(regions.panels.length, id).toBeGreaterThan(0)
     }
+  })
+
+  it('keeps the base invariants on every mammal and at each shape slider end', () => {
+    // Mirror symmetry, the front pole inside the nose (with the nose's centre inside its outline)
+    // and few folds. Not checked: field/table agreement (I6): the stub's slices are not
+    // star-shaped where the cheeks and the snout meet the skull (2-8 % of samples disagree).
+    // Known: the rabbit's short, wide snout has a flat front that folds near the nose (about 4 %
+    // of samples), and several slider ends fold too, so folds are not checked there; a prototype
+    // should reach no folds at all.
+    const check = (r: InvariantReport, what: string, foldLimit = 0.02) => {
+      const msg = `${what}: ${formatInvariants(r)}`
+      expect(r.mirror, msg).toBeLessThan(1e-6)
+      expect(r.noseMargin, msg).toBeGreaterThan(5)
+      expect(r.noseCentreInside, msg).toBe(true)
+      expect(r.folds, msg).toBeLessThan(foldLimit * r.samples)
+    }
+    for (const { id, design } of designs) check(checkBaseInvariants(buildHead(design)), id, id === 'rabbit' ? 0.05 : 0.02)
+    const fox = designs.find((d) => d.id === 'fox')!.design
+    const shared = new Set(SHARED_PARAM_DEFS.map((d) => d.key))
+    for (const d of BASES.stub.paramDefs.filter((d) => !shared.has(d.key))) {
+      for (const v of [d.min, d.max]) check(checkBaseInvariants(buildHead({ ...fox, params: { ...fox.params, [d.key]: v } }), 30, 48), `fox ${d.key}=${v}`, Infinity)
+    }
+  })
+
+  it('builds from params without its own slider (its default blend)', () => {
+    const fox = designs.find((d) => d.id === 'fox')!.design
+    const params = { ...fox.params } as unknown as Record<string, number>
+    delete params.blend
+    const a = buildHead({ ...fox, params: params as unknown as Design['params'] })
+    const b = buildHead({ ...fox, params: { ...fox.params, blend: 40 } as Design['params'] })
+    expect(a.point(0, 1)).toEqual(b.point(0, 1))
+    expect(Number.isFinite(a.point(a.zFront - 3, 0.5)[0])).toBe(true)
   })
 
   it('rebuilds the same surface from its tables (the head worker path)', () => {

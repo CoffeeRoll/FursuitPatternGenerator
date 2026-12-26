@@ -28,10 +28,17 @@ function smin(a: number, b: number, k: number): number {
   return Math.min(a, b) - (h * h * k) / 4
 }
 
-/** The stub's own slider for the blend between the parts (see `ownKey` in the base module). */
+/**
+ * The stub's own slider for the blend between the parts (see `ownKey` in the base module), in mm
+ * (scale to fit scales it with the head, as it should). Params from outside the base (without
+ * it) get its default.
+ */
 function blendOf(p: HeadParams): number {
-  return (p as unknown as Record<string, number>).blend
+  return (p as unknown as Record<string, number | undefined>).blend ?? BLEND_DEFAULT
 }
+
+/** The default of the stub's `blend` slider (index.ts uses it for the slider definition). */
+export const BLEND_DEFAULT = 40
 
 export class StubHead extends TableSurface {
   readonly base = 'stub'
@@ -51,14 +58,19 @@ export class StubHead extends TableSurface {
 
     const hw = p.muzzleWidth / 2
     const hh = p.muzzleHeight / 2
-    const zTip = this.zFace + p.muzzleLength
+    // The snout reaches past the forehead even when short, so that the nose is the head's
+    // frontmost point (the front pole must lie inside the nose outline).
+    const zTip = Math.max(this.zFace + p.muzzleLength, this.C + 0.25 * p.noseHeight)
     const zBack = this.zFace - 0.5 * this.C
     this.snout = { y: yMuzzle, hw, hh, zTip, zBack, r: 0.8 * Math.min(hw, hh, (zTip - zBack) / 2) }
-    const zCheek = lerp(this.zFace - 0.6 * this.C, this.zFace + 0.05 * this.C, p.cheekForward)
-    this.cheek = { x: 0.55 * this.A, y: p.cheekHeight, z: zCheek, r: 0.3 * p.cheekSpread + p.cheekSize }
-    // The nose caps the snout's top front edge.
+    // The cheeks stay behind the snout tip: seen from the front, the nose and the lips must lie
+    // on the snout, not on a cheek in front of it (the generic locators take the first hit).
+    const rCheek = 0.3 * p.cheekSpread + p.cheekSize
+    const zCheek = Math.min(lerp(this.zFace - 0.6 * this.C, this.zFace + 0.05 * this.C, p.cheekForward), zTip - rCheek - 10)
+    this.cheek = { x: 0.55 * this.A, y: p.cheekHeight, z: zCheek, r: rCheek }
+    // The nose caps the snout's top front edge, its front a quarter of its height ahead of the snout.
     const noseY = yMuzzle + hh - 0.6 * p.noseHeight
-    this.nose = { y: noseY, z: zTip - 0.3 * p.noseHeight, rx: p.noseWidth / 2, ry: p.noseHeight / 2, rz: p.noseHeight / 2 }
+    this.nose = { y: noseY, z: zTip - 0.25 * p.noseHeight, rx: p.noseWidth / 2, ry: p.noseHeight / 2, rz: p.noseHeight / 2 }
 
     // Tables: from the head worker when given, else ray-marched from `field`.
     if (tables) this.useTables(tables)

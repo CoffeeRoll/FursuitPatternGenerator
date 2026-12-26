@@ -1,7 +1,7 @@
 import { defineBase, ownKey } from '../../model/baseDef'
 import type { HeadTables } from '../../model/headModel'
 import type { ParamDef, ParamGroup, ParamKey } from '../../model/params'
-import { StubHead } from './stubHead'
+import { BLEND_DEFAULT, StubHead } from './stubHead'
 
 // The stand-in base (id `stub`): a template showing what a base module writes. Its own sliders
 // reuse the classic keys where the meaning carries over; `blend` is a slider only it has.
@@ -25,7 +25,7 @@ const shapeDefs: ParamDef[] = [
   def('headWidth', 'Width', 'head', 200, 340, 260, 1, 'mm', 'Side-to-side size of the skull'),
   def('headHeight', 'Height', 'head', 220, 380, 290, 1, 'mm', 'Top-to-bottom size of the skull'),
   def('headLength', 'Length', 'head', 220, 360, 270, 1, 'mm', 'Front-to-back size of the skull'),
-  def(BLEND, 'Blend', 'head', 5, 80, 40, 1, 'mm', 'How softly the snout and cheeks merge into the skull'),
+  def(BLEND, 'Blend', 'head', 5, 80, BLEND_DEFAULT, 1, 'mm', 'How softly the snout and cheeks merge into the skull'),
   def('muzzleLength', 'Length', 'muzzle', 0, 200, 70, 1, 'mm', 'How far the snout comes out of the face'),
   def('muzzleWidth', 'Width', 'muzzle', 60, 210, 140, 1, 'mm'),
   def('muzzleHeight', 'Height', 'muzzle', 50, 180, 100, 1, 'mm'),
