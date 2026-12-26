@@ -26,9 +26,13 @@ const shapeDefs: ParamDef[] = [
   def('headHeight', 'Height', 'head', 220, 380, 285, 1, 'mm', 'Top of the head to under the jaw'),
   def('headLength', 'Length (skull)', 'head', 220, 360, 275, 1, 'mm', 'Front-to-back length of the skull, snout excluded'),
   def('muzzleLength', 'Length', 'muzzle', 10, 170, 66, 1, 'mm', 'How far the snout comes out of the face'),
+  def('lowerHeadWidth', 'Jowl width', 'head', 0.75, 1.1, 0.92, 0.01, undefined, 'Width of the lower sides of the head'),
   def('muzzleWidth', 'Width', 'muzzle', 70, 200, 125, 1, 'mm'),
   def('muzzleHeight', 'Height', 'muzzle', 60, 160, 105, 1, 'mm'),
   def('muzzleVertical', 'Height on the face', 'muzzle', -100, 0, -45, 1, 'mm'),
+  def('muzzleTaper', 'Taper', 'muzzle', 0.4, 1, 0.72, 0.01, undefined, 'Tip size relative to the base'),
+  def('chinRecede', 'Chin recede', 'muzzle', 0, 1, 0.55, 0.01, undefined, 'How far the chin sits behind the lip pads'),
+  def('whiskerPads', 'Whisker pads', 'muzzle', 0, 1, 0.3, 0.01, undefined, 'Fullness either side of the nose'),
   def('noseWidth', 'Width', 'nose', 20, 110, 60, 1, 'mm'),
   def('noseHeight', 'Height', 'nose', 15, 80, 49, 1, 'mm'),
   def('noseShape', 'Triangle ↔ round', 'nose', 0, 1, 0.6, 0.01, undefined, 'Shape of the nose marking'),
@@ -36,9 +40,11 @@ const shapeDefs: ParamDef[] = [
   def('cheekSpread', 'Spread', 'cheeks', 60, 150, 105, 1, 'mm', 'How far the cheeks reach over the face'),
   def('cheekHeight', 'Height', 'cheeks', -100, 10, -45, 1, 'mm'),
   def('cheekForward', 'Forward position', 'cheeks', 0, 1, 0.5, 0.01),
+  def('cheekDefinition', 'Definition', 'cheeks', 0, 1, 0.5, 0.01, undefined, 'Low = cheeks blend softly into the head, high = distinct, rounded cheek pads'),
   def('mouthCornerOffset', 'Mouth corner', 'mouth', -60, 40, 0, 1, 'mm', 'Moves the corner of the mouth back (−) or forward (+) along the snout'),
   def('philtrumLength', 'Philtrum', 'mouth', 0, 30, 6, 0.5, 'mm', 'Gap between the bottom of the nose and where the upper lip splits into its two curves (the :3)'),
   def('lipCurve', 'Lip curve', 'mouth', 0, 30, 13, 0.5, 'mm', 'How far the two curves of the upper lip dip below the split'),
+  def('lipPuff', 'Lip puff', 'mouth', 0, 1, 0.5, 0.01, undefined, 'How much the two lip pads under the nose bulge'),
   def('lipWidth', 'Lip width', 'mouth', 0.5, 1.6, 1, 0.01, undefined, 'Width of the upper lip curves, relative to the nose'),
 ]
 
@@ -48,9 +54,9 @@ export const protoBBase = defineBase({
   hint: 'Prototype toony head: a control cage with smooth morphs.',
   shapeDefs,
   mainSliders: {
-    head: { main: ['headWidth', 'headHeight', 'headLength'], more: 'More' },
-    muzzle: { main: ['muzzleLength', 'muzzleWidth', 'muzzleHeight'], more: 'More: height on the face' },
-    cheeks: { main: ['cheekSize', 'cheekSpread', 'cheekHeight'], more: 'More: forward position' },
+    head: { main: ['headWidth', 'headHeight', 'headLength'], more: 'More: jowl width' },
+    muzzle: { main: ['muzzleLength', 'muzzleWidth', 'muzzleHeight'], more: 'More: height on the face, taper, chin, whisker pads' },
+    cheeks: { main: ['cheekSize', 'cheekSpread', 'cheekHeight'], more: 'More: forward position, definition' },
   },
   // The Toony presets on this base: its own sliders (and shared ones only where they should
   // differ from the classic Toony preset). `base` is the generic toony head.

@@ -359,6 +359,48 @@ const CHEEK_UP = 1.6
 /** Share of the cage normal's forward part that the cheek push keeps. */
 const CHEEK_FORWARD_PUSH = 0.35
 
+/** Cheek Definition's falloff change per unit away from 0.5 (see buildCage). */
+const CHEEK_DEF = 1.2
+
+/** How much of Taper each ring takes (root stays, the front rings take all). */
+const TAPER = [0, 0, 0, 0, 0, 0, 0.45, 0.85, 1, 0]
+
+/**
+ * Morphs that move named groups of cage points (right half; mirrored after). Neutral values
+ * (the cage as written): lowerHeadWidth 0.92, whiskerPads 0.3, chinRecede 0.55, lipPuff 0.5.
+ * Each group: [ring, point, weight]; rings 4 face, 5 root, 6 snoutMid, 7 snoutFront, 8 noseBase.
+ */
+const JOWL: [number, number, number][] = [
+  [3, 6, 0.3], [3, 7, 0.3], [4, 4, 0.5], [4, 5, 1], [4, 6, 1], [4, 7, 0.6], [5, 4, 0.4], [5, 5, 0.7], [5, 6, 0.5],
+]
+const WHISKER: [number, number, number][] = [[8, 2, 0.5], [8, 3, 1], [8, 4, 1], [7, 2, 0.4], [7, 3, 0.9], [7, 4, 0.9], [7, 5, 0.4]]
+const CHIN: [number, number, number][] = [[7, 6, 0.8], [7, 7, 1], [7, 8, 1], [6, 7, 0.4], [6, 8, 0.4]]
+const LIP_PAD: [number, number, number][] = [[8, 5, 0.5], [8, 6, 1], [8, 7, 1], [8, 8, 0.7], [7, 6, 0.3], [7, 7, 0.3]]
+
+function morphGroups(v: Float64Array, p: HeadParams, s: { sx: number; sW: number; sH: number; sL: number }): void {
+  const add = (g: [number, number, number][], f: (w: number, j: number) => [number, number, number]): void => {
+    for (const [r, k, w] of g) {
+      const j = (r * 16 + k) * 3
+      const [dx, dy, dz] = f(w, j)
+      v[j] += dx
+      v[j + 1] += dy
+      v[j + 2] += dz
+    }
+  }
+  // Jowl width: the lower sides of the head, wider or narrower.
+  const jw = 0.9 * (p.lowerHeadWidth - 0.92)
+  add(JOWL, (w, j) => [v[j] * jw * w, 0, 0])
+  // Whisker pads: either side of the nose, out and a little forward.
+  const wp = p.whiskerPads - 0.3
+  add(WHISKER, (w) => [12 * wp * w * s.sW, 0, 4 * wp * w * s.sL])
+  // Chin recede: the chin under the lip pads goes back (and a little up).
+  const cr = p.chinRecede - 0.55
+  add(CHIN, (w) => [0, 6 * cr * w * s.sH, -24 * cr * w * Math.min(1, s.sL)])
+  // Lip puff: the two pads under the nose bulge forward, down and out over the lower lip.
+  const lp = p.lipPuff - 0.5
+  add(LIP_PAD, (w) => [3 * lp * w * s.sW, -6 * lp * w * s.sH, 8 * lp * w * Math.min(1, s.sL)])
+}
+
 /** The snout length that keeps the snout rings apart (a short snout never folds the cage). */
 const SNOUT_MIN = 18
 
@@ -378,11 +420,14 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
   // Nose: hangs from its top edge, which stays on the snout's top line at the tip.
   // A nose wider than the snout's front would hang over its sides and fold the cuts: its half
   // width eases towards 0.8 of the snout's (a smooth minimum, no hard stop).
-  const nw = softMin(p.noseWidth / 2, 0.8 * hw, 8)
+  // Taper: the snout's front rings (and the nose's place on them) scale by `tf` round the
+  // snout's centre line; the root stays. The nose keeps its size but eases to the tip's width.
+  const tf = 1 + 0.7 * (p.muzzleTaper - 0.72)
+  const nw = softMin(p.noseWidth / 2, 0.8 * hw * tf, 8)
   const nh = p.noseHeight / 2
   const nsx = nw / REF.nw
   const nsy = nh / REF.nh
-  const yTop = ys + ((REF.yNoseTop - REF.ys) * hh) / REF.hh
+  const yTop = ys + ((REF.yNoseTop - REF.ys) * hh * tf) / REF.hh
   const zNose = zFace + (REF.zNose - REF.zFace) * sL
   const nsz = Math.sqrt(nsx * nsy)
 
@@ -400,8 +445,9 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
       Z += ws * z * sz
     }
     if (wm) {
-      X += wm * x * (hw / REF.hw)
-      Y += wm * (ys + ((y - REF.ys) * hh) / REF.hh)
+      const t = i < RINGS.length * 16 ? 1 + (tf - 1) * TAPER[Math.floor(i / 16)] : 1
+      X += wm * x * (hw / REF.hw) * t
+      Y += wm * (ys + ((y - REF.ys) * hh * t) / REF.hh)
       Z += wm * (zFace + (z - REF.zFace) * sL)
     }
     if (wn) {
@@ -414,6 +460,8 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
     v[i * 3 + 2] = Z
   }
   const zSnoutTip = zFace + (REF.zNose - REF.zFace) * sL
+  morphGroups(v, p, { sx, sW: hw / REF.hw, sH: hh / REF.hh, sL })
+  mirrorRight(v)
 
   // Cheeks: the cage points round the cheek centre move out along the cage's normal, by
   // Fullness times a smooth bump of their distance from the centre (side view). The bump's
@@ -431,13 +479,17 @@ export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout }
     const f = size / 70
     const lift = 1.3 * size * (1 + CHEEK_EASE_IN * (1 - f) ** 3 - 0.15 * f * f)
     const reach = Math.hypot(spread * (0.7 + 0.5 * f), 0.9 * lift)
+    // Definition reshapes the falloff: s(d) = d (1 - a) + a d^2 is monotone for |a| < 1, so
+    // a > 0 flattens the top and steepens the rim (a distinct pad), a < 0 a softer blend.
+    const a = CHEEK_DEF * (p.cheekDefinition - 0.5)
     for (let i = 0; i < pts.length; i++) {
       const x = v[i * 3]
       if (x <= 0) continue
       // Upwards the cheek reaches less far (CHEEK_UP): it fills out under the eyes, not the
       // eye area itself, so the eyes stay where they are.
       const dy = v[i * 3 + 1] - cheek[1]
-      const d = Math.hypot(dy > 0 ? dy * CHEEK_UP : dy, v[i * 3 + 2] - cheek[2]) / reach
+      const d0 = Math.hypot(dy > 0 ? dy * CHEEK_UP : dy, v[i * 3 + 2] - cheek[2]) / reach
+      const d = d0 * (1 - a + a * Math.min(1, d0))
       const side = Math.min(1, Math.max(0, (x / A - 0.25) / 0.5))
       // Only the skull's share of a point moves: the snout (and the mouth corner on it) keeps
       // its shape, the cheek flows into it through the blended root ring.
