@@ -78,6 +78,8 @@ export class ProfileHead extends TableSurface {
   eyeBumps!: { brow: [number, number, number]; socket: [number, number, number]; browR: [number, number, number]; socketR: [number, number, number] }
   /** Front pole height (the nose). */
   yPole = 0
+  /** Widest nose the snout's tip has room for (the Nose width slider's maximum). */
+  noseRoom = 0
   noseY = 0
   /** Nose width used for the outline: the slider, softly kept within the snout's tip. */
   noseW = 0
@@ -125,8 +127,12 @@ export class ProfileHead extends TableSurface {
     const rChin = lerp(0.6, 1.2, p.chinRecede) * hh
     // The nose stays within the snout's tip (a nose wider than the tip put the front pole outside
     // the nose outline). Letting a wide nose widen the tip instead was tried: on short snouts
-    // (rabbit) the wide outline then wraps off the tip's front and the pole falls outside it.
-    this.noseW = smin(p.noseWidth, 1.5 * hwT, 20)
+    // (rabbit) the wide outline then wraps off the tip's front and the pole falls outside it. So
+    // the slider spans the room the tip gives, evenly: 20 mm at its minimum, 1.5 x the tip's half
+    // width at its maximum (a cap in mm left most of the range dead on narrow snouts), and never
+    // more than about 90 mm (a nose that wide wraps off the front of a wide, short snout).
+    this.noseRoom = smin(1.5 * hwT, 90, 20)
+    this.noseW = 20 + ((p.noseWidth - 20) * (this.noseRoom - 20)) / 100
     this.sn = { yT, yB, zR, zT, slope: lerp(0.15, 0.4, p.chinRecede), rTop, rChin, hwR, hwT }
 
     if (tables) {
