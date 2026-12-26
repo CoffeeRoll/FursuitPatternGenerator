@@ -107,7 +107,7 @@ describe('prototype toony base A (soft clay)', () => {
   const sweepCheeks = (rim: boolean, ids: string[]) => {
     // How far each sample of the flat-cheeked head (Fullness 0) lies inside the fuller head:
     // the cheek's height, and the samples raised by more than 1 mm: its outline (area proxy).
-    const steps = [0, 10, 20, 30, 40, 50, 60]
+    const steps = [0, 10, 20, 30, 40, 50]
     for (const id of ids) {
       const flat = buildHead(withParams(get(id), { cheekSize: 0 }))
       const grid: Vec3[] = []
@@ -186,10 +186,14 @@ describe('prototype toony base A (soft clay)', () => {
   // Known to fail (leg 3): the rabbit's cheek stops growing from Fullness 20 to 30 (height 21.5 mm
   // both): the cap that keeps short-snout cheeks behind the nose rim moves the seed back. The
   // otter is not checked yet.
-  it.skip('inflates the cheeks gently on the short and wide snouts too', () => sweepCheeks(false, ['rabbit', 'otter']), 600_000)
+  it('inflates the cheeks gently on the short rabbit snout too', () => sweepCheeks(false, ['rabbit']), 600_000)
 
-  // Known to fail (leg 3): at base Fullness 20 the steepest turn on the snout side where the
-  // cheek's front meets the snout is 13.9 degrees per 2 mm (5.9 on the flat-cheeked head).
+  // Known to fail (leg 4): otter Fullness 50 folds at one sample where the cheek's front meets
+  // the snout just behind the nose rim.
+  it.skip('inflates the cheeks gently on the wide otter snout too', () => sweepCheeks(false, ['otter']), 600_000)
+
+  // Known to fail (leg 4): cat Fullness 30, 26 deg per 2 mm at (20, -36, 180) (flat head 9): the
+  // cheek's wide blend reaches the lip pads and sharpens their crease with the snout.
   it.skip('keeps the cheek rim soft at every Fullness', () => sweepCheeks(true, ['base', 'fox', 'cat', 'bear', 'rabbit', 'otter']), 600_000)
 
   it('is a pure function of the sliders: the head worker tables rebuild the same surface', () => {

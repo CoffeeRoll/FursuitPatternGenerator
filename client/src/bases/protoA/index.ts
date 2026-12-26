@@ -41,7 +41,7 @@ const shapeDefs: ParamDef[] = [
   def('noseProtrusion', 'Protrusion', 'nose', 0, 30, 6, 1, 'mm', 'How far the nose stands out in front of the snout'),
   def('noseShape', 'Triangle ↔ round', 'nose', 0, 1, 0.6, 0.01, undefined, '0 = round button, 1 = rounded triangle'),
 
-  def('cheekSize', 'Fullness', 'cheeks', 0, 60, 26, 1, 'mm', 'How far the cheeks swell out: from flat to chubby'),
+  def('cheekSize', 'Fullness', 'cheeks', 0, 50, 26, 1, 'mm', 'How far the cheeks swell out: from flat to chubby'),
   def('cheekSpread', 'Spread', 'cheeks', 40, 120, 75, 1, 'mm', 'How broad the cheeks are'),
   def('cheekHeight', 'Height', 'cheeks', -100, -10, -45, 1, 'mm'),
   def('cheekForward', 'Forward position', 'cheeks', 0, 1, 0.6, 0.01, undefined, 'Back on the side of the head (0) or forward beside the snout (1)'),

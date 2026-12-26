@@ -63,6 +63,9 @@ const norm = (a: V3): V3 => {
   return [a[0] / l, a[1] / l, a[2] / l]
 }
 
+/** Smooth max(0, e) over a width w (C-infinity; w / 2 at e = 0, ~w^2 / 4|e| well below). */
+const softPlus = (e: number, w: number) => 0.5 * (e + Math.sqrt(e * e + w * w))
+
 /** A cheek: an ellipsoid in a frame on the face (n out of the face, t1 forward, t2 up). */
 interface Cheek {
   seed: V3
@@ -224,35 +227,59 @@ export class ProtoAHead extends TableSurface {
     const h = Math.max(0, p.cheekSize)
     if (h < 0.01) return null
     const s = p.cheekSpread
-    const y = p.cheekHeight
     // The seed sits under the face, beside the snout (Forward = 1) or out towards the side of
     // the head (0), on the face's outward normal tilted outwards.
     const fwd = clamp(p.cheekForward, 0, 1)
-    // Seeded on the head without cheeks (so beside the snout's flared root), just outside it.
-    const xs = this.snoutSection(FACE_Z).hw + 0.2 * s + (1 - fwd) * 0.3 * this.A
-    const x = Math.min(xs, 0.92 * this.A * this.jowlAt(y))
-    const head: Field = (a, b, c) => this.headField(a, b, c)
-    const z = this.faceZ(x, y, head)
-    const g = this.faceNormal(x, y, z, head)
-    const nn = norm([g[0] + 0.15 + 0.4 * (1 - fwd), g[1] - 0.05, g[2]])
+    const def = clamp(p.cheekDefinition, 0, 1)
     const D = 0.35 * s
     const rn = D + h
-    const def = clamp(p.cheekDefinition, 0, 1)
-    const n: V3 = [side * nn[0], nn[1], nn[2]]
-    const t1 = norm([n[2], 0, -n[0]])
-    const t1f: V3 = t1[2] < 0 ? [-t1[0], -t1[1], -t1[2]] : t1
-    const t2 = norm([n[1] * t1f[2] - n[2] * t1f[1], n[2] * t1f[0] - n[0] * t1f[2], n[0] * t1f[1] - n[1] * t1f[0]])
-    const t2u: V3 = t2[1] < 0 ? [-t2[0], -t2[1], -t2[2]] : t2
-    const r1 = 1.25 * rn
-    const r2 = 0.9 * rn
-    const k = h * lerp(1.8, 0.6, def)
-    const seed: V3 = [side * x - n[0] * D, y - n[1] * D, z - n[2] * D]
-    // Short snouts: keep the cheek's front (ellipsoid support in +z plus its blend bulge) behind
-    // the nose's rim, so the nose stays a cap on the front (frontmost point, clean outline).
-    const reach = Math.hypot(r1 * t1f[2], r2 * t2u[2], rn * n[2]) + k / 6
+    let r1 = 1.1 * rn
+    let r2 = 0.9 * rn
+    // A wide blend (a cubic smooth minimum's fillet is k / 6 deep): the cheek's front flows into
+    // the snout side without a crease; Definition only tightens it.
+    const k = h * lerp(2.4, 0.9, def)
+    // Seeded on the head without cheeks (so beside the snout's flared root), just outside it.
+    const head: Field = (a, b, c) => this.headField(a, b, c)
+    const xs = this.snoutSection(FACE_Z).hw + 0.2 * s + (1 - fwd) * 0.3 * this.A
+    const frame = (yIn: number, dx: number) => {
+      const x = Math.min(xs + dx, 0.92 * this.A * this.jowlAt(yIn))
+      const z = this.faceZ(x, yIn, head)
+      const g = this.faceNormal(x, yIn, z, head)
+      const nn = norm([g[0] + 0.15 + 0.4 * (1 - fwd), g[1] - 0.05, g[2]])
+      const n: V3 = [side * nn[0], nn[1], nn[2]]
+      const t1 = norm([n[2], 0, -n[0]])
+      const t1f: V3 = t1[2] < 0 ? [-t1[0], -t1[1], -t1[2]] : t1
+      const t2 = norm([n[1] * t1f[2] - n[2] * t1f[1], n[2] * t1f[0] - n[0] * t1f[2], n[0] * t1f[1] - n[1] * t1f[0]])
+      const t2u: V3 = t2[1] < 0 ? [-t2[0], -t2[1], -t2[2]] : t2
+      const seed: V3 = [side * x - n[0] * D, yIn - n[1] * D, z - n[2] * D]
+      return { n, t1: t1f, t2: t2u, seed }
+    }
+    // Ellipsoid support along world axis i (0 x, 1 y, 2 z) plus the blend's bulge.
+    const reach = (f: ReturnType<typeof frame>, i: number) => Math.hypot(r1 * f.t1[i], r2 * f.t2[i], rn * f.n[i]) + k / 6
+    // Eye cap: the cheek's top stays below the eye opening, so the eyes and their flat beds never
+    // see it (else the eyes moved by up to 30 mm at full cheeks). Past the cap (soft), half the
+    // excess moves the seed down and half shrinks the upward radius: Fullness still grows the
+    // cheek out and down, and Height still moves its lower edge (no dead zone).
+    let y = p.cheekHeight
+    let f = frame(y, 0)
+    const yCap = p.eyeHeight - 0.22 * p.eyeSize - 8
+    const eTop = softPlus(f.seed[1] + reach(f, 1) + k / 6 - yCap, 6)
+    if (eTop > 0.01) {
+      const t2y = Math.max(0.5, f.t2[1])
+      const r2Cut = Math.min((0.5 * eTop) / t2y, r2 - 0.45 * rn)
+      r2 -= r2Cut
+      y -= eTop - r2Cut * t2y
+      f = frame(y, 0)
+    }
+    // Nose cap (short snouts): the cheek's front (support in +z plus its blend bulge) stays
+    // behind the nose's rim, so the nose stays a cap on the front (frontmost point, clean
+    // outline): the seed moves back just enough. Tried instead (leg 4): shrinking the forward
+    // radius and sliding the seed outwards, which keeps the height growing, but the cheek's
+    // rounder front then stood apart from the snout in the slices just behind the nose (folds).
     const limit = this.nose.z + 0.1 * this.nose.d - 4
-    if (seed[2] + reach > limit) seed[2] = limit - reach
-    return { seed, n, t1: t1f, t2: t2u, rn, r1, r2, k, bound: Math.max(rn, r1, r2) + k }
+    const over = f.seed[2] + reach(f, 2) - limit
+    if (over > 0) f.seed[2] -= over
+    return { seed: f.seed, n: f.n, t1: f.t1, t2: f.t2, rn, r1, r2, k, bound: Math.max(rn, r1, r2) + k }
   }
 
   /** z of the face (skull) surface seen from the front at (x, y): march back, then bisect. */
