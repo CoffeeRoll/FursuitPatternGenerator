@@ -40,6 +40,139 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+  .app {
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+
+  /* Design: the 3D view on top, the rail as a tab strip, the panel scrolling below */
+  .design-page {
+    flex-direction: column;
+  }
+  .design-page > .viewport {
+    order: -1;
+    flex: 0 0 auto;
+    height: 45vh;
+    height: 45dvh;
+    min-height: 200px;
+  }
+  .editor {
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  .rail {
+    width: auto;
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 6px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail-slot {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  .rail-sep {
+    flex: 0 0 1px;
+    width: 1px;
+    height: auto;
+    margin: 8px 4px;
+  }
+  .rail-btn {
+    width: auto;
+    flex: 0 0 auto;
+    min-width: 64px;
+    min-height: 48px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+  .editor-panel {
+    width: auto;
+    flex: 1 1 auto;
+  }
+  .editor-head {
+    padding: 0 8px;
+  }
+  .editor-head h2 {
+    display: none;
+  }
+  .subtabs button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .editor-scroll {
+    overscroll-behavior: contain;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* Pattern and 3D print: settings, then the results, in one scroller */
+  .pattern-page {
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sidebar {
+    width: auto;
+    flex: 0 0 auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+  .sidebar-scroll {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+  .pattern-main {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* menus span the screen and scroll if long */
+  .menu {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    top: auto;
+    min-width: 0;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+  }
+  .toast {
+    top: calc(56px + env(safe-area-inset-top));
+    bottom: auto;
+    max-width: calc(100vw - 24px);
+    pointer-events: none;
+    z-index: 30;
+  }
+}
+
+/* short phones: a smaller 3D view leaves room for the panel */
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 640px) {
+  .design-page > .viewport {
+    height: 40vh;
+    height: 40dvh;
+  }
+}
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 560px) {
+  .design-page > .viewport {
+    height: 36vh;
+    height: 36dvh;
+  }
 }
 
 /* ------------------------------------------------------------------ phone landscape */
