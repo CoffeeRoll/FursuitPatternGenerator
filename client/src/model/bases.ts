@@ -8,6 +8,7 @@ import { CLASSIC_ROLES, SHARED_PARAM_DEFS, defMap, type BaseDef } from './baseDe
 import { stubBase } from '../bases/stub'
 import { protoABase } from '../bases/protoA'
 import { protoBBase } from '../bases/protoB'
+import { protoCBase } from '../bases/protoC'
 
 // The registry of head bases (`BASES`) and the one construction path, `buildHead`.
 
@@ -45,6 +46,7 @@ export const BASES: Record<BaseId, BaseDef> = {
   stub: stubBase,
   protoA: protoABase,
   protoB: protoBBase,
+  protoC: protoCBase,
 }
 
 export function isBaseId(id: unknown): id is BaseId {
