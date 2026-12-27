@@ -521,7 +521,7 @@ export function PresetsTab() {
             </button>
           ))}
         </div>
-        <p className="muted small">Presets replace the current design. Use {undoName} to go back.</p>
+        <p className="muted small">{`Presets replace the current design. Use ${undoName} to go back.`}</p>
       </Group>
       <Group title="Random variation">
         <button type="button" className="btn wide" onClick={randomize}>
@@ -1244,7 +1244,7 @@ export function ScaleTab({ fit }: { fit: FitReport | null }) {
       <button type="button" className="btn primary scale-fit" disabled={busy || !fit || settled} onClick={run}>
         {busy ? 'Sizing…' : settled ? 'Fits with that room' : grow ? 'Enlarge to fit' : 'Shrink to fit'}
       </button>
-      <p className="muted small">{undoName} puts the old size back.</p>
+      <p className="muted small">{`${undoName} puts the old size back.`}</p>
     </Group>
   )
 }
@@ -1418,12 +1418,7 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
             {busy ? 'Lining up…' : 'Line up the eyes'}
           </button>
           <p className="muted small">
-            Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the
-            openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as
-            in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face
-            so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead.
-            Turn on “Wearer” to see the sight lines, or pick
-            the “Eyes” camera to look out as the wearer. {undoName} puts the old shape back.
+            {`Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead. Turn on “Wearer” to see the sight lines, or pick the “Eyes” camera to look out as the wearer. ${undoName} puts the old shape back.`}
           </p>
         </div>
       )}
