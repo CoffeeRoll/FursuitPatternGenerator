@@ -35,8 +35,9 @@ export function Slider({
   // With a finger: a reset button and a hint toggle stand in for the double-click and the hover tooltip.
   const coarse = useCoarsePointer()
   const [hintOpen, setHintOpen] = useState(false)
-  // A finger that lands on the slider may only be scrolling the panel: take the undo checkpoint at the first change.
-  const touchPending = useRef(false)
+  // A finger that lands on the slider may only be scrolling the panel: the value follows it (and the undo checkpoint
+  // is taken) once it moves sideways, so a vertical swipe scrolls without the thumb jumping to where it landed.
+  const touch = useRef<{ x: number; y: number; live: boolean } | null>(null)
   const valueEl = (
     <span className="slider-value" onDoubleClick={onReset} title={onReset ? 'Double-click to reset' : undefined}>
       {display}
@@ -92,15 +93,23 @@ export function Slider({
         value={value}
         style={{ ['--pct' as string]: `${pct}%` }}
         onPointerDown={(e) => {
-          touchPending.current = e.pointerType === 'touch'
-          if (!touchPending.current) onStart?.()
+          touch.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, live: false } : null
+          if (!touch.current) onStart?.()
         }}
-        onKeyDown={onStart}
-        onChange={(e) => {
-          if (touchPending.current) {
-            touchPending.current = false
+        onPointerMove={(e) => {
+          const t = touch.current
+          if (!t || t.live) return
+          const dx = Math.abs(e.clientX - t.x)
+          if (dx > 4 && dx >= Math.abs(e.clientY - t.y)) {
+            t.live = true
             onStart?.()
           }
+        }}
+        onPointerUp={() => (touch.current = null)}
+        onPointerCancel={() => (touch.current = null)}
+        onKeyDown={onStart}
+        onChange={(e) => {
+          if (touch.current && !touch.current.live) return
           onChange(parseFloat(e.target.value))
         }}
       />
