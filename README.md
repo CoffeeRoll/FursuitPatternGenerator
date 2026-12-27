@@ -536,6 +536,12 @@ The designer works in a phone's browser (iOS 15 or later, or a current Android b
   of the view stand in for Enter, Backspace and Esc, and a dart being added gets **Cancel**. Move seam: tap a seam,
   drag its handles; double-tap a drawn seam to add a point, or a point to remove it; *Delete seam* is in the panel.
   A second finger landing never paints, picks or places a point.
+- **Sliders by touch** (any touch screen): each slider is a tall strip that is easy to catch. Slide sideways to change
+  the value; a swipe up or down that starts on a slider scrolls the panel instead. **↺** next to the value puts it
+  back to the default (the desktop's double-click), and **ⓘ** next to the name shows what the slider does (the
+  desktop's hover tip). Text fields use a larger font, so the phone does not zoom in on them.
+- **Realistic fur on a phone** starts at the *Draft* quality (fewer strands) so the phone stays responsive; *Standard*
+  and *High* are still in its panel.
 - **Pattern and 3D print pages** (phones, and tablets held upright): the settings come first, then the results, in one
   page that scrolls.
 
