@@ -522,7 +522,8 @@ phone layout, with a mouse too.
   **Finish**, **Undo point** and **Cancel** under the view stand in for Enter, Backspace and Esc. Move seam: drag the
   handles; double-tap to add or remove a point.
 - **Sliders:** slide sideways to change a value; a swipe up or down scrolls the panel. **↺** resets it and **ⓘ** says
-  what it does.
+  what it does. On a touch screen the help a mouse gets on hover is a line instead: under a choice for the option
+  picked, and next to a control that is off, saying why.
 - **Pattern and 3D print:** settings first, then the results. Tap a pattern sheet to see it full screen, where you
   pinch to zoom and drag to look around. After a download, a **Save the PDF** (or zip) link stays for a minute in case
   the phone did not save the file.

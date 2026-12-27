@@ -132,3 +132,29 @@ export function sliderTouchInput(t: SliderTouch): 'accept' | 'start' | 'reject' 
   }
   return 'reject'
 }
+
+/**
+ * Help a finger cannot hover for (coarse pointers only): the selected option's `title`, shown as a line under a
+ * segmented choice. Null when the selected option has no title.
+ */
+export function selectedTitle<T extends string>(options: readonly { value: T; title?: string }[], value: T): string | null {
+  return options.find((o) => o.value === value)?.title ?? null
+}
+
+/**
+ * Why the Show › Seams toggle is off, or null when it can be used. The same words are its `title` on a desktop and a
+ * line in the View sheet on phones. In seam mode the seams are already shown, so no reason is given.
+ */
+export function seamsToggleWhy(furry: boolean, printedFoam: boolean): string | null {
+  return printedFoam ? 'A printed base has no seams' : furry ? 'Seams are hidden under the fur; pick Fur colours to see them' : null
+}
+
+/**
+ * Phones: the view is short and the Tool and View buttons sit in its top corners, so the head is framed a little
+ * smaller (zoom) and lower (a negative drop raises the point the camera looks at). Other layouts keep the framing.
+ */
+export const PHONE_ZOOM = 1.1
+export const PHONE_DROP = -30
+export function phoneFraming<F extends { drop: number; zoom: number }>(f: F, phone: boolean): F {
+  return phone ? { ...f, drop: f.drop + PHONE_DROP, zoom: Math.round(f.zoom * PHONE_ZOOM * 100) / 100 } : f
+}

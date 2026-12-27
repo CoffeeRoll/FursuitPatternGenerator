@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { touchHint, TOUCH_HINT_MAX, DOUBLE_TAP_MS, DOUBLE_TAP_PX, handleRadius, isDoubleTap, tapSlop, TouchCount, realisticQualityFor, initialRealisticQuality, sliderTouchStart, sliderTouchMove, sliderTouchInput, SLIDER_SLOP } from '../src/viewTools'
+import { touchHint, TOUCH_HINT_MAX, DOUBLE_TAP_MS, DOUBLE_TAP_PX, handleRadius, isDoubleTap, tapSlop, TouchCount, realisticQualityFor, initialRealisticQuality, sliderTouchStart, sliderTouchMove, sliderTouchInput, SLIDER_SLOP, selectedTitle, seamsToggleWhy, phoneFraming, PHONE_DROP, PHONE_ZOOM } from '../src/viewTools'
 import { seamCommand, useSeamDraft, type DraftCommand } from '../src/state/seamDraft'
 import type { ViewTool } from '../src/state/store'
 
@@ -114,5 +114,34 @@ describe('a finger on a slider', () => {
     expect(sliderTouchInput(t)).toBe('reject')
     expect(sliderTouchInput(t)).toBe('start')
     expect(sliderTouchInput(t)).toBe('accept')
+  })
+})
+
+describe('help a finger cannot hover for', () => {
+  const opts = [
+    { value: 'a', label: 'A', title: 'The first way' },
+    { value: 'b', label: 'B' },
+  ] as const
+  it('gives the selected option\'s title, or null', () => {
+    expect(selectedTitle(opts, 'a')).toBe('The first way')
+    expect(selectedTitle(opts, 'b')).toBeNull()
+  })
+  it('says why Show › Seams is off', () => {
+    expect(seamsToggleWhy(false, false)).toBeNull()
+    expect(seamsToggleWhy(true, false)).toMatch(/hidden under the fur/)
+    expect(seamsToggleWhy(true, true)).toBe('A printed base has no seams')
+  })
+})
+
+describe('phone framing', () => {
+  it('keeps the framing off phones', () => {
+    const f = { drop: 20, zoom: 1.2 }
+    expect(phoneFraming(f, false)).toBe(f)
+  })
+  it('frames the head smaller and lower on phones', () => {
+    const f = phoneFraming({ drop: 20, zoom: 1.2 }, true)
+    expect(f.drop).toBe(20 + PHONE_DROP)
+    expect(PHONE_DROP).toBeLessThan(0)
+    expect(f.zoom).toBeCloseTo(1.2 * PHONE_ZOOM, 2)
   })
 })

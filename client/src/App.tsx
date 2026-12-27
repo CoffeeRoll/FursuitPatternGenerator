@@ -20,7 +20,7 @@ import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
 import { isPhoneMode, useCoarsePointer, useCompactBar, useLayoutMode } from './hooks/useLayoutMode'
 import { seamCommand, useSeamDraft, type SeamDraftState } from './state/seamDraft'
-import { touchHint } from './viewTools'
+import { seamsToggleWhy, touchHint } from './viewTools'
 import './App.css'
 import './mobile.css'
 
@@ -489,9 +489,7 @@ function ShowToggles({ view, seamMode, furry, printedFoam }: { view: ViewOptions
         className={seamMode || (view.showSeams && !furry) ? 'active' : ''}
         aria-pressed={seamMode || (view.showSeams && !furry)}
         disabled={furry || seamMode || printedFoam}
-        title={
-          printedFoam ? 'A printed base has no seams' : furry ? 'Seams are hidden under the fur; pick Fur colours to see them' : 'Show the seams'
-        }
+        title={seamsToggleWhy(furry, printedFoam) ?? 'Show the seams'}
         onClick={() => setView({ showSeams: !view.showSeams })}
       >
         Seams
@@ -741,6 +739,7 @@ function CompactViewBar({
           <div className="seg" role="group" aria-label="Show">
             <ShowToggles view={view} seamMode={seamMode} furry={furry} printedFoam={printedFoam} />
           </div>
+          {!seamMode && seamsToggleWhy(furry, printedFoam) && <p className="sheet-note">{seamsToggleWhy(furry, printedFoam)}</p>}
           <div className="sheet-label">Camera</div>
           <div className="seg" role="group" aria-label="Camera">
             {CAMERAS.map((c) => (

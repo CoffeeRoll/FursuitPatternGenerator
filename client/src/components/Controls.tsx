@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import type { ParamDef } from '../model/params'
 import { useCoarsePointer } from '../hooks/useLayoutMode'
-import { sliderTouchInput, sliderTouchMove, sliderTouchStart, type SliderTouch } from '../viewTools'
+import { selectedTitle, sliderTouchInput, sliderTouchMove, sliderTouchStart, type SliderTouch } from '../viewTools'
 
 export function formatValue(def: Pick<ParamDef, 'unit' | 'step'>, value: number): string {
   if (def.unit === 'mm') return `${Math.round(value)} mm`
@@ -165,6 +165,8 @@ export function Choice<T extends string>({
   options: { value: T; label: string; title?: string }[]
   onChange: (v: T) => void
 }) {
+  // A finger cannot hover: on touch screens the selected option's title is a line under the choice.
+  const help = useCoarsePointer() ? selectedTitle(options, value) : null
   return (
     <div className="choice">
       <span className="choice-label">{label}</span>
@@ -183,6 +185,7 @@ export function Choice<T extends string>({
           </button>
         ))}
       </div>
+      {help && <small className="choice-help">{help}</small>}
     </div>
   )
 }

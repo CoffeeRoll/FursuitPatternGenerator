@@ -27,6 +27,8 @@ import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
+import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
+import { phoneFraming } from '../viewTools'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
 import type { SeamLayer } from '../model/regions'
@@ -656,16 +658,17 @@ export default function Viewport({
     }
     return top
   }, [scene.earsL, scene.earsR, hair, design.hair.pile, design.hair.lift])
+  const phone = isPhoneMode(useLayoutMode())
   const framing = useMemo<Framing>(() => {
     // The Seams tab frames the head as it always has (the fur neck was not drawn there before): the
     // top of the neck shows under the chin, the rest when zoomed out, and the head stays as large as
     // in the other views without the neck, with the ears clear of the paint bar.
     const below = skirt && !editingSeams ? Math.max(0, -scene.model.B - skirt.hemY) : 0
     const above = Math.max(0, earTop - EAR_ROOM)
-    if (!below && !above) return { drop: 0, zoom: 1 }
+    if (!below && !above) return phoneFraming({ drop: 0, zoom: 1 }, phone)
     const zoom = 1 + below / 600 + above / 400
-    return { drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }
-  }, [skirt, editingSeams, scene.model.B, earTop])
+    return phoneFraming({ drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }, phone)
+  }, [skirt, editingSeams, scene.model.B, earTop, phone])
   // Click a part of the head to set its colour and pile (not while editing seams or looking out).
   const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
   const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize

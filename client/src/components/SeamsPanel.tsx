@@ -388,6 +388,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
           >
             Copy fur seams to foam
           </button>
+          {coarse && foamMatchesFur && <small className="choice-help">The foam seams already match the fur seams</small>}
           <button type="button" className="btn wide" disabled={!edited} onClick={resetFoamLayout}>
             Reset foam seams
           </button>
