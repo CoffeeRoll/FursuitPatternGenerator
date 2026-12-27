@@ -10,6 +10,7 @@ import { dartLines, dartV, onFoamEdge, type EvalDart } from '../model/darts'
 import { pointInPoly } from '../model/paramPath'
 import {
   BOUNDARY_SEAMS,
+  MARK_PREFIX,
   polyProject,
   seamLines,
   splineThrough,
@@ -18,7 +19,7 @@ import {
   type SeamLayout,
   type UV,
 } from '../model/furSeams'
-import { newSeamId, type FoamDart, type FurSeam, type SeamEnd } from '../model/design'
+import { newSeamId, type FoamDart, type FurFill, type FurSeam, type SeamEnd } from '../model/design'
 import { storedCheck, useStore } from '../state/store'
 import { applyPick, type PickTarget } from '../model/picking'
 import type { Vec3 } from '../geometry/vec'
@@ -33,7 +34,9 @@ import {
   NOSE_EDGE_PREFIX,
   otherLayerShown,
   PART_PREFIX,
+  pieceSelection,
   removeSeamById,
+  selectedPiecePoint,
   SEAM_COLORS,
   SEWN_PARTS,
   stretchTintShown,
@@ -42,6 +45,8 @@ import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
 import { handleRadius, isDoubleTap, tapSlop, TouchCount, type Tap } from '../viewTools'
 import { useSeamDraft, type DraftCommand } from '../state/seamDraft'
+import { insidePoint, keptName } from '../model/pieceNames'
+import type { Marking } from '../model/design'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
 const LIFT = 1.4
@@ -115,6 +120,28 @@ function splitAtOpenings(line: UV[], regions: HeadRegions | null): UV[][] {
   return out
 }
 
+/**
+ * What a seam end on a colour or centre seam sits on: the centre line (top or bottom), or the edge of the marking
+ * that makes the colour edge (of two overlapping markings, the later one: it is the one cut along that line).
+ */
+function colourTarget(c: ColourSeam, markings: readonly Marking[]): string | null {
+  if (c.kind === 'centre') {
+    const mid = c.pts[Math.floor(c.pts.length / 2)]
+    return Math.abs(mid[0]) < Math.PI / 2 ? '@centre' : '@bottom'
+  }
+  const order = (r: ColourSeam['regions'][number]) => (r.marking ? markings.findIndex((m) => m.id === r.marking!.id) : -1)
+  const [a, b] = c.regions
+  const r = order(a) >= order(b) ? a : b
+  return r.marking ? `${MARK_PREFIX}${r.marking.id}` : null
+}
+
+/** The centre lines of the head, (u, v), as the guides draw them: the top ('@centre') and the bottom ('@bottom'). */
+function guideLine(id: '@centre' | '@bottom'): UV[] {
+  const uv: UV[] = []
+  for (let i = 0; i <= 60; i++) uv.push(id === '@bottom' ? [Math.PI, i / 60] : [0, i / 60])
+  return uv
+}
+
 /** Does drawn seam `id` (transitively) end on seam `target`? */
 function dependsOn(seams: FurSeam[], id: string, target: string, seen = new Set<string>()): boolean {
   if (id === target) return true
@@ -162,6 +189,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
     return out
   }, [darts, model, regions])
   const [hover, setHover] = useState<{ uv: UV; snap: boolean } | null>(null)
+  // The line a seam point or end snaps onto (drawing, or dragging a drawn seam's end), lit up under the pointer.
+  const [snapLine, setSnapLine] = useState<UV[] | null>(null)
   const [hoverSeam, setHoverSeam] = useState<string | null>(null)
 
   // The other layer, when shown faintly: its seams in use (and the foam's darts as a V), thin and pale, a little
@@ -358,19 +387,25 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
     }
 
     const screenLines = (rect: DOMRect, include: (seam: string) => boolean): ScreenLine[] => {
-      const { lines3D: L, model: m, editor: ed } = live.current
+      const { lines3D: L, colour3D: C, model: m, editor: ed, design: des } = live.current
       const out: ScreenLine[] = []
       for (const l of L) {
         if (l.seam.hidden || !include(l.seam.id)) continue
         out.push({ seam: l.seam.id, flip: l.flip, uv: l.uv, xy: l.pts.map((p, i) => project(p, l.nrm[i], rect)) })
       }
-      // the bottom centre line, and the top centre line for mirrored seams
+      // The colour edges (an end there sits on the marking's edge) and the centre seams (on the centre line): the
+      // black lines are seams of the pattern too.
+      for (const c of C) {
+        const id = colourTarget(c.seam, des.markings)
+        if (!id || !include(id)) continue
+        out.push({ seam: id, flip: false, uv: c.seam.pts, xy: c.pts.map((p, i) => project(p, c.nrm[i], rect)) })
+      }
+      // the bottom centre line, and the top centre line for mirrored seams (both drawn as dotted guides)
       const extra: [string, boolean][] = [['@bottom', false]]
       if (ed.tool === 'draw' ? ed.mirror : true) extra.push(['@centre', false])
       for (const [id, flip] of extra) {
         if (!include(id)) continue
-        const uv: UV[] = []
-        for (let i = 0; i <= 60; i++) uv.push(id === '@bottom' ? [Math.PI, i / 60] : [0, i / 60])
+        const uv = guideLine(id as '@centre' | '@bottom')
         out.push({
           seam: id,
           flip,
@@ -410,6 +445,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
     /** Attachment for a point on a seam line (t along the target's own polyline). */
     const attachTo = (line: ScreenLine, uv: UV, fromRight: boolean): { end: SeamEnd; uv: UV } => {
       const { layout: lay } = live.current
+      // on a colour edge: the end keeps its point, which the seam engine puts on the marking's edge
+      if (line.seam.startsWith(MARK_PREFIX)) return { end: { seam: line.seam, t: 0 }, uv }
       if (line.seam === '@bottom' || line.seam === '@centre') {
         const b = BOUNDARY_SEAMS[line.seam]
         const flip = line.seam === '@bottom' && fromRight
@@ -477,6 +514,16 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
     const pickPart = (e: PointerEvent | MouseEvent): string | null => {
       const part = hitPart(e)
       return part && SEWN_PARTS.has(part.kind) ? `${PART_PREFIX}${JSON.stringify(part)}` : null
+    }
+
+    /** The fur piece under the pointer (`piece:<u>,<v>`), when the head is there and no sewn-on part is in front. */
+    const pickPiece = (e: PointerEvent | MouseEvent): string | null => {
+      const part = hitPart(e)
+      if (part && part.kind !== 'piece') return null
+      const P = hitHead(e)
+      const rg = live.current.regions
+      if (!P || !rg?.fur.some((r) => r.geom.some((poly) => pointInPoly(P[0], P[1], poly)))) return null
+      return pieceSelection(P)
     }
 
     /** The dart under the pointer (either side of its V), if any. */
@@ -603,7 +650,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
           if (att) {
             // slide along the seam it sits on
             const target = att.seam.startsWith('@')
-              ? { pts: BOUNDARY_SEAMS[att.seam].pts, closed: false }
+              ? BOUNDARY_SEAMS[att.seam] && { pts: BOUNDARY_SEAMS[att.seam].pts, closed: false }
               : live.current.layout.byId.get(att.seam)
             if (!target) return
             const pts = target.closed ? [...target.pts, target.pts[0]] : target.pts
@@ -627,6 +674,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
         const seams = layerLayout(des, activeSeamLayer(useStore.getState())).seams
         const lines = screenLines(rect, (id) => id !== seam.id && !dependsOn(seams, id, seam.id))
         const near = nearestLine(cursor(e, rect), lines, SNAP_PX)
+        setSnapLine(near?.line.uv ?? null)
         if (near) {
           const a = attachTo(near.line, near.uv, near.uv[0] < 0)
           end = a.end
@@ -657,9 +705,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       const near = nearestLine(cursor(e, rect), lines, SNAP_PX)
       if (near) {
         const a = attachTo(near.line, near.uv, (P ?? near.uv)[0] < 0)
-        return { uv: a.uv, end: a.end }
+        return { uv: a.uv, end: a.end, line: near.line.uv }
       }
-      return P ? { uv: P, end: null as SeamEnd | null } : null
+      return P ? { uv: P, end: null as SeamEnd | null, line: null } : null
     }
 
     const commitDraft = (pts: UV[], start: SeamEnd | null, end: SeamEnd | null, closed: boolean) => {
@@ -686,7 +734,13 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       }
       const seam: FurSeam = { id: newSeamId(), points, mirror: ed.mirror, closed, start: closed ? null : s0, end: closed ? null : s1 }
       useStore.getState().addSeam(seam)
-      useStore.getState().setSeamEditor({ selected: seam.id })
+      // A closed fur loop is a new patch: it is selected, its card ready for its name. A line, and any foam seam,
+      // is selected itself.
+      if (closed && activeSeamLayer(useStore.getState()) === 'fur') {
+        const loop = splineThrough(points, true)
+        useStore.getState().setSeamEditor({ selected: pieceSelection(insidePoint([[...loop, loop[0]]])) })
+        useSeamDraft.setState({ nameNew: Date.now() })
+      } else useStore.getState().setSeamEditor({ selected: seam.id })
       setDraft(null)
     }
 
@@ -742,9 +796,19 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       const poly = region.geom.find((p) => pointInPoly(P[0], P[1], p))!
       const inside = (f: { u: number; v: number; mirror: boolean }) =>
         pointInPoly(f.u, f.v, poly) || (f.mirror && pointInPoly(-f.u, f.v, poly))
-      const hits = des.furLayout.fills.filter(inside).map((f) => f.id)
-      if (ed.erase) st.removeFills(hits)
-      else st.addFill({ id: newSeamId('f'), u: P[0], v: P[1], color: ed.fillColor, mirror: ed.fillMirror, pile: ed.fillPile }, hits)
+      const on = des.furLayout.fills.filter(inside)
+      const hits = on.map((f) => f.id)
+      // a piece's own name stays when it is painted afresh or its paint is rubbed out
+      const name = keptName(on)
+      if (ed.erase) {
+        const own = name ? on.filter((f) => f.name === name).pop()! : null
+        if (!own) st.removeFills(hits)
+        else st.setFurFills(des.furLayout.fills.filter((f) => !hits.includes(f.id) || f.id === own.id).map((f) => (f.id === own.id ? { ...f, color: null, pile: null } : f)))
+      } else {
+        const fill: FurFill = { id: newSeamId('f'), u: P[0], v: P[1], color: ed.fillColor, mirror: ed.fillMirror, pile: ed.fillPile }
+        if (name) fill.name = name
+        st.addFill(fill, hits)
+      }
     }
 
     // ---- pointer plumbing
@@ -756,6 +820,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
     let lastTap: Tap | null = null
     let lastType = 'mouse'
     const endDrag = (id: number) => {
+      setSnapLine(null)
       drag.current = null
       dartDrag.current = null
       dragId = null
@@ -768,6 +833,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       if (!fingers.down(e.pointerType, e.pointerId)) {
         down = null
         setHover(null)
+        setSnapLine(null)
         return
       }
       if (e.button !== 0) return
@@ -819,6 +885,7 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       if (ed.tool === 'draw') {
         const p = draftPoint(e)
         setHover(p ? { uv: p.uv, snap: !!p.end } : null)
+        setSnapLine(p?.line ?? null)
         el.style.cursor = 'crosshair'
       } else if (ed.tool === 'fill') {
         el.style.cursor = 'cell'
@@ -854,7 +921,10 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       const { editor: ed } = live.current
       // On touch, one finger never turns the view with these tools: the point goes where the finger lifts.
       const aims = e.pointerType === 'touch' && (ed.tool === 'draw' || ed.tool === 'dart')
-      if (aims) setHover(null)
+      if (aims) {
+        setHover(null)
+        setSnapLine(null)
+      }
       if (moved > tapSlop(e.pointerType) && !aims) return
       if (ed.tool === 'draw') clickDraw(e)
       else if (ed.tool === 'fill') clickFill(e)
@@ -865,7 +935,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
         doubleAt(e)
       } else {
         if (e.pointerType === 'touch') lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY }
-        useStore.getState().setSeamEditor({ selected: pickHot(e) ?? pickDart(e) ?? pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : pickPart(e)) })
+        useStore.getState().setSeamEditor({
+          selected: pickHot(e) ?? pickDart(e) ?? pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : (pickPart(e) ?? pickPiece(e))),
+        })
       }
     }
     // A cancelled touch (the browser took it over, a call came in) is a release that does nothing more.
@@ -873,7 +945,10 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       fingers.up(e.pointerType, e.pointerId)
       if ((drag.current || dartDrag.current) && e.pointerId === dragId) endDrag(e.pointerId)
       if (down?.id === e.pointerId) down = null
-      if (e.pointerType === 'touch') setHover(null)
+      if (e.pointerType === 'touch') {
+        setHover(null)
+        setSnapLine(null)
+      }
     }
     const onLostCapture = (e: PointerEvent) => {
       if ((drag.current || dartDrag.current) && e.pointerId === dragId) endDrag(e.pointerId)
@@ -984,6 +1059,35 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
   // whose handles show: the selected dart's, or the selected seam's while it is in use
   const selDart = darts.find((d) => d.id === editor.selected) ?? null
   const handleOwner = selDart ?? (selected && !selected.hidden ? selected : null)
+  // The centre lines that seams can end on, dotted: while drawing (the top one for mirrored seams only: a seam on one
+  // side crosses it) and while a seam's handles are out to drag.
+  const showGuides = editor.tool === 'draw' || (editor.tool === 'select' && !!handleOwner && !selDart)
+  const guideTop = editor.tool !== 'draw' || editor.mirror
+  const guide3D = useMemo(() => {
+    const ids: ('@centre' | '@bottom')[] = guideTop ? ['@bottom', '@centre'] : ['@bottom']
+    return ids.flatMap((id) => splitAtOpenings(guideLine(id), regions).map((uv) => uv.map((p) => surfacePoint(model, p, LIFT - 0.2))))
+  }, [guideTop, regions, model])
+  // the line a point or an end is about to snap onto
+  const snapShown = snapLine && (editor.tool === 'draw' ? !!hover_?.snap : editor.tool === 'select')
+  const snap3D = useMemo(
+    () => (snapShown && snapLine ? splitAtOpenings(snapLine, regions).map((uv) => uv.map((p) => surfacePoint(model, p, LIFT + 0.6))) : []),
+    [snapShown, snapLine, regions, model],
+  )
+  // the selected fur piece (and its mirror image, when the two are cut as a pair), outlined
+  const piece3D = useMemo(() => {
+    const at = selectedPiecePoint(editor.selected)
+    if (!at || !regions || foam) return []
+    const find = (u: number, v: number) => {
+      for (const r of regions.fur) for (const poly of r.geom) if (pointInPoly(u, v, poly)) return { r, poly }
+      return null
+    }
+    const a = find(at[0], at[1])
+    if (!a) return []
+    const polys = [a.poly]
+    const b = a.r.side !== 'C' ? find(-at[0], at[1]) : null
+    if (b && b.r !== a.r && b.r.panelId === a.r.panelId && (b.r.fill?.id ?? '') === (a.r.fill?.id ?? '') && b.r.color === a.r.color) polys.push(b.poly)
+    return polys.flatMap((poly) => poly.map((ring) => [...ring, ring[0]].map((p) => surfacePoint(model, p as UV, LIFT + 0.4))))
+  }, [editor.selected, regions, foam, model])
   const dartDraftLine = useMemo(() => {
     if (!activeDart || !hover_) return null
     return splineThrough([activeDart.uv, hover_.uv], false).map((p) => surfacePoint(model, p, LIFT + 0.3))
@@ -998,6 +1102,11 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
   return (
     <group>
       {other && faint3D.map((pts, i) => <Line key={`faint${i}`} points={pts} color={FAINT_SEAM_COLORS[other]} lineWidth={1.4} />)}
+      {showGuides &&
+        guide3D.map((pts, i) => <Line key={`guide${i}`} points={pts} color={COLORS.guide} lineWidth={1.6} dashed dashSize={2} gapSize={3} />)}
+      {piece3D.map((pts, i) => (
+        <Line key={`piece${i}`} points={pts} color={COLORS.selected} lineWidth={3.2} />
+      ))}
       {colour3D.map((l) => {
         const isSel = l.seam.id === editor.selected
         const width = isSel ? 4 : hoverSeam === l.seam.id ? 3.4 : 2.2
@@ -1069,6 +1178,9 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
             )
           }),
         )}
+      {snap3D.map((pts, i) => (
+        <Line key={`snap${i}`} points={pts} color={COLORS.snap} lineWidth={5} transparent opacity={0.7} />
+      ))}
       {draftLine && <Line points={draftLine} color={LC.draft} lineWidth={3} dashed dashSize={5} gapSize={3} />}
       {dartDraftLine && <Line points={dartDraftLine} color={LC.builtin} lineWidth={3} dashed dashSize={5} gapSize={3} />}
       {activeDart && (

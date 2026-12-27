@@ -15,6 +15,9 @@ import { describePick, type PickTarget } from '../model/picking'
 import { partLook, partPieces } from '../pattern/partPieces'
 import { pileText } from '../model/fur'
 import { PICK_CATEGORY, storedCheck } from '../state/store'
+import { PieceCard, PiecesGroup } from './PieceNames'
+import { ArrangeFoam } from './ArrangeFoam'
+import { pieceName, PIECE_NAME_MAX } from '../model/design'
 
 const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   ok: { label: 'OK', cls: 'ok' },
@@ -56,11 +59,15 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
   const resetFurLayout = useStore((s) => s.resetFurLayout)
   const resetFoamLayout = useStore((s) => s.resetFoamLayout)
   const copyFurSeamsToFoam = useStore((s) => s.copyFurSeamsToFoam)
+  const renameSeam = useStore((s) => s.renameSeam)
+  const clearSeamLayout = useStore((s) => s.clearSeamLayout)
   const layer = useStore(activeSeamLayer)
   const foam = layer === 'foam'
   const layout = useMemo(() => evaluateLayerSeams(model, design, layer), [model, design, layer])
   // The foam's darts as they lie now: a dart whose seam goes keeps its place.
   const darts = useMemo(() => (foam ? evaluateFoamDarts(model, design, layout) : []), [foam, model, design, layout])
+  // Already from scratch: no built-in seam in use and nothing drawn.
+  const blank = layout.seams.every((s) => s.kind === 'fixed' || (s.kind === 'builtin' && s.hidden)) && (foam || design.furLayout.fills.length === 0)
   const detachDarts = useStore((s) => s.detachDarts)
   const updateDart = useStore((s) => s.updateDart)
   const removeDart = useStore((s) => s.removeDart)
@@ -96,6 +103,14 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
       JSON.stringify([(design.foamLayout ?? defaultFoamLayout()).edits, (design.foamLayout ?? defaultFoamLayout()).seams])
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
+  // Start from scratch: every built-in seam removed (the drawn ones, and the fur's paint and names or the foam's darts,
+  // go too). Undo brings them back.
+  const scratch = () => {
+    const what = foam ? 'foam seam and dart' : 'fur seam, paint fill and piece name'
+    if (!window.confirm(`Start from scratch? This removes every ${what}, so you can draw your own. Undo brings them back.`)) return
+    clearSeamLayout()
+    setTool('draw')
+  }
   const colourSel = useMemo(
     () =>
       editor.selected && regions && !foam && !layout.byId.has(editor.selected)
@@ -278,6 +293,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
       {hotCard}
       {noseSel && <NoseEdgeCard />}
       {partSel && <PartCard target={partSel} regions={regions} />}
+      {!foam && <PieceCard regions={regions} />}
       {dartCard}
       {selected && (
         <Group title={selected.kind === 'custom' ? 'Selected seam' : `Selected: ${selected.name}`}>
@@ -300,6 +316,24 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
           )}
           {custom && (
             <>
+              <label className="piece-card-name">
+                <span className="muted small">Name</span>
+                <input
+                  key={`${custom.id}:${custom.name ?? ''}`}
+                  className="marking-name piece-name"
+                  defaultValue={custom.name ?? ''}
+                  placeholder={selected.name}
+                  maxLength={PIECE_NAME_MAX}
+                  aria-label="Name of the selected seam"
+                  onBlur={(e) => {
+                    const name = pieceName(e.target.value)
+                    if (name !== (custom.name ?? null)) renameSeam(custom.id, name)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+                  }}
+                />
+              </label>
               <Toggle
                 label="Both sides (mirrored)"
                 checked={custom.mirror}
@@ -324,6 +358,13 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
       )}
 
       <Group title={foam ? 'Foam seams' : 'Fur seams'}>
+        {blank && (
+          <p className="muted small">
+            {foam ? 'No foam seams yet: the foam is one piece.' : 'No seams yet: the fur is one piece.'} Use Draw seam to add your own,
+            starting and ending each on a seam, a {foam ? 'centre line' : 'colour edge or a centre line'} (dotted while you draw), or closing it
+            into a loop.
+          </p>
+        )}
         <ul className="seam-edit-list">
           {layout.seams
             .filter((s) => s.kind !== 'fixed')
@@ -355,6 +396,10 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
             ))}
         </ul>
       </Group>
+
+      {!foam && <PiecesGroup regions={regions} />}
+
+      {foam && <ArrangeFoam />}
 
       {foam && darts.length > 0 && (
         <Group title="Darts">
@@ -398,6 +443,15 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
           Reset all fur seams and fills
         </button>
       )}
+      <button
+        type="button"
+        className="btn wide"
+        disabled={blank}
+        onClick={scratch}
+        title={blank ? 'There are no seams to remove' : 'Remove every seam and draw your own'}
+      >
+        Start from scratch
+      </button>
     </div>
   )
 }
@@ -614,6 +668,7 @@ function CheckPart({ layout, dangling, layer }: { layout: ReturnType<typeof eval
           </tbody>
         </table>
     </Group>
+    {layer === 'foam' && foamBase && <ArrangeFoam compact />}
     </>
   )
 }

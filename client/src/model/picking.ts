@@ -177,7 +177,7 @@ export function describePick(design: Design, regions: HeadRegions | null, target
         scopes,
         scope: sc,
         mirror,
-        reset: own ? 'Reset piece' : null,
+        reset: own && (own.color !== null || own.pile !== null) ? 'Reset piece' : null,
       }
     }
     case 'eye':
@@ -441,7 +441,8 @@ const withFills = (design: Design, fills: FurFill[]): Design =>
 
 /** The fills after a change to one piece: its own fill is changed, created or removed. */
 function pieceFills(fills: FurFill[], own: FurFill | null, r: Region, u: number, v: number, change: PickChange, pile: (p: number) => number): FurFill[] {
-  if (change.reset) return own ? fills.filter((f) => f.id !== own.id) : fills
+  // (a piece's own name outlives a reset of its colour and pile)
+  if (change.reset) return own ? (own.name ? fills.map((x) => (x.id === own.id ? { ...x, color: null, pile: null } : x)) : fills.filter((x) => x.id !== own.id)) : fills
   const twin = twinPoint(r, u, v)
   const poly = r.geom.find((p) => pointInPoly(u, v, p)) ?? r.geom[0]
   let f: FurFill = own ?? { id: newSeamId('f'), u, v, color: null, mirror: !!twin, pile: null }
@@ -452,6 +453,6 @@ function pieceFills(fills: FurFill[], own: FurFill | null, r: Region, u: number,
     // Turning both sides off keeps the fill on the piece that was clicked.
     if (!change.mirror && !pointInPoly(f.u, f.v, poly)) f = { ...f, u: -f.u }
   }
-  if (f.color === null && f.pile === null) return own ? fills.filter((x) => x.id !== own.id) : fills
+  if (f.color === null && f.pile === null && !f.name) return own ? fills.filter((x) => x.id !== own.id) : fills
   return own ? fills.map((x) => (x.id === own.id ? f : x)) : [...fills, f]
 }

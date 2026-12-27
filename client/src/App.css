@@ -1124,6 +1124,55 @@ input[type='color'] {
 .seam-edit-list li.active .link {
   font-weight: 700;
 }
+/* Seams › Foam seams › Less curve: how far the search has got */
+.arrange-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 4px 0 8px;
+}
+.arrange-bar i {
+  display: block;
+  height: 100%;
+  background: #c26a1e;
+  transition: width 0.3s;
+}
+/* Seams › Fur seams › Pieces: a swatch, the name (a text box) and where it is cut */
+.piece-list li .piece-name-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.piece-list li .muted.piece-side {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  text-align: right;
+}
+.piece-list li.active {
+  background: color-mix(in srgb, #f5b400 16%, transparent);
+  border-radius: 6px;
+}
+.piece-swatch {
+  flex: 0 0 auto;
+  padding: 0;
+  cursor: pointer;
+}
+.piece-name {
+  font-weight: 500;
+}
+.piece-name.named {
+  font-weight: 700;
+}
+.piece-card-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.piece-card-name .piece-name {
+  border-color: var(--line);
+}
 
 .btn.scale-fit {
   width: 100%;

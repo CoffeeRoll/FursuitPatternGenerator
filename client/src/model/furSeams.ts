@@ -55,6 +55,27 @@ export const BOUNDARY_SEAMS: Record<string, { name: string; pts: UV[] }> = {
   },
 }
 
+/**
+ * A seam end on the edge of a marking (a colour edge of the fur): `@mark:<marking id>`. Such an end keeps the
+ * place stored with the seam (a drawn seam's end point, a built-in seam's end offset) and sits where that place
+ * is nearest the marking's outline, so it stays on the edge as the marking or the head changes.
+ */
+export const MARK_PREFIX = '@mark:'
+
+/** The marking id of a seam end on a colour edge, or null. */
+export function markOf(seam: string): string | null {
+  return seam.startsWith(MARK_PREFIX) ? seam.slice(MARK_PREFIX.length) : null
+}
+
+/** The outline of each marking on the head (as the fur regions cut it), by marking id: what colour-edge ends sit on. */
+export type MarkOutlines = ReadonlyMap<string, Polygon[]>
+
+/** Whether any seam end of a layout sits on a marking's edge (only then are the markings' outlines needed). */
+export function usesMarks(layout: SeamLayoutInput): boolean {
+  const on = (e: SeamEnd | null | undefined) => !!e && e.seam.startsWith(MARK_PREFIX)
+  return layout.seams.some((s) => on(s.start) || on(s.end)) || Object.values(layout.edits).some((e) => on(e.start) || on(e.end))
+}
+
 export type BuiltinSeamId = 'stop' | 'muzzleBack' | 'topStrip' | 'side' | 'muzzleTop' | 'mouth' | 'jawBack' | 'eyeLine' | 'lip'
 
 export const BUILTIN_SEAM_NAMES: Record<BuiltinSeamId, string> = {
@@ -67,6 +88,17 @@ export const BUILTIN_SEAM_NAMES: Record<BuiltinSeamId, string> = {
   jawBack: 'Behind the jaw',
   eyeLine: 'Below the eye',
   lip: 'Lip line (moving jaw)',
+}
+
+/**
+ * The built-in seam edits of a layout started from scratch: every built-in seam removed. The lip line of a moving
+ * jaw (and, in the foam, the jaw cut) stays, as they cannot be removed.
+ */
+export function blankEdits(): Record<string, SeamEdit> {
+  const out: Record<string, SeamEdit> = {}
+  for (const id of Object.keys(BUILTIN_SEAM_NAMES) as BuiltinSeamId[])
+    if (id !== 'lip') out[id] = { hidden: true, offsets: [], start: null, end: null, startOffset: null, endOffset: null }
+  return out
 }
 
 /** Mid handles of a built-in seam, as fractions of its length. */
@@ -106,6 +138,11 @@ export interface EvalSeam {
 export interface SeamLayout {
   seams: EvalSeam[]
   byId: Map<string, EvalSeam>
+  /**
+   * The markings that seams in use end on, with their outlines: their edges divide the pieces too (a seam
+   * that ends on a colour edge splits the piece between that edge and another seam).
+   */
+  marks?: { id: string; geom: Polygon[] }[]
 }
 
 interface EndSpec {
@@ -276,6 +313,7 @@ export function evaluateSeams(
   layout: SeamLayoutInput,
   lip: UV[] | null,
   fixed: readonly BuiltinSeamId[] = [],
+  marks?: MarkOutlines,
 ): SeamLayout {
   const defs = builtinDefs(model, key, lip).map((d) => (fixed.includes(d.id) ? { ...d, fixed: true } : d))
   const defMap = new Map(defs.map((d) => [d.id as string, d]))
@@ -315,8 +353,25 @@ export function evaluateSeams(
     return out
   }
 
-  /** Position of an end that sits on another seam, or null when that seam is gone. */
-  const endPos = (end: SeamEnd): UV | null => {
+  /**
+   * Position of an end that sits on another seam, or null when that seam is gone. An end on a marking's edge
+   * sits where `hint` (the end's own stored place) is nearest that edge.
+   */
+  const endPos = (end: SeamEnd, hint: UV): UV | null => {
+    const mark = markOf(end.seam)
+    if (mark !== null) {
+      const geom = marks?.get(mark)
+      if (!geom?.length) return null
+      const q = end.flip ? mirrorUV(hint) : hint
+      let best: { dist: number; uv: UV } | null = null
+      for (const poly of geom)
+        for (const ring of poly) {
+          const pr = polyProject(ring as UV[], q)
+          if (!best || pr.dist < best.dist) best = pr
+        }
+      if (!best) return null
+      return end.flip ? mirrorUV(best.uv) : best.uv
+    }
     const target = resolve(end.seam)
     if (!target) return null
     let pts = target.pts
@@ -338,8 +393,11 @@ export function evaluateSeams(
     const fixed = !!def.fixed
     const start = (!fixed && edit?.start) || specEnd(def.start, base[0])
     const end = (!fixed && edit?.end) || specEnd(def.end, base[base.length - 1])
-    const s0 = start ? endPos(start) : null
-    const s1 = end ? endPos(end) : null
+    const last0 = base[base.length - 1]
+    // (an end on a colour edge keeps its own place in the free end's offset)
+    const hint = (p: UV, off: UV | null | undefined): UV => (off ? [p[0] + off[0], p[1] + off[1]] : p)
+    const s0 = start ? endPos(start, hint(base[0], edit?.startOffset)) : null
+    const s1 = end ? endPos(end, hint(last0, edit?.endOffset)) : null
     const so = !fixed && !start && edit?.startOffset ? edit.startOffset : ([0, 0] as UV)
     const eo = !fixed && !end && edit?.endOffset ? edit.endOffset : ([0, 0] as UV)
     const dStart: UV = s0 ? [s0[0] - base[0][0], s0[1] - base[0][1]] : so
@@ -389,8 +447,8 @@ export function evaluateSeams(
     const ctrl = s.points.map((p) => [p[0], p[1]] as UV)
     const start = !s.closed && s.start ? s.start : null
     const end = !s.closed && s.end ? s.end : null
-    const p0 = start ? endPos(start) : null
-    const p1 = end ? endPos(end) : null
+    const p0 = start ? endPos(start, ctrl[0]) : null
+    const p1 = end ? endPos(end, ctrl[ctrl.length - 1]) : null
     if (p0) ctrl[0] = p0
     if (p1) ctrl[ctrl.length - 1] = p1
     const pts = splineThrough(ctrl, s.closed).map(clampUV)
@@ -426,9 +484,20 @@ export function evaluateSeams(
   }
   layout.seams.forEach((s, i) => {
     const e = resolve(s.id)
-    if (e) seams.push({ ...e, name: `Seam ${i + 1}` })
+    if (e) seams.push({ ...e, name: s.name?.trim() || `Seam ${i + 1}` })
   })
-  return { seams, byId: new Map(seams.map((s) => [s.id, s])) }
+  // the markings whose edges seams in use end on
+  const used = new Set<string>()
+  for (const s of seams) {
+    if (s.hidden) continue
+    for (const e of [s.start, s.end]) {
+      const m = e ? markOf(e.seam) : null
+      if (m !== null) used.add(m)
+    }
+  }
+  const out: SeamLayout = { seams, byId: new Map(seams.map((s) => [s.id, s])) }
+  if (used.size) out.marks = [...used].map((id) => ({ id, geom: marks!.get(id)! }))
+  return out
 }
 
 /** The seam's polylines as they lie on the head: the left one and, when mirrored, its mirror image. */
@@ -477,6 +546,9 @@ export function seamFaces(layout: SeamLayout): FaceResult {
     if (s.hidden || s.pts.length < 2) continue
     for (const l of seamLines(s)) lines.push({ pts: l.map(clampUV), owner: s.id })
   }
+  // the edges of the markings that seams end on
+  for (const m of layout.marks ?? [])
+    for (const poly of m.geom) for (const ring of poly) if (ring.length > 2) lines.push({ pts: (ring as UV[]).map(clampUV), owner: `${MARK_PREFIX}${m.id}` })
   const segs: Seg[] = []
   lines.forEach((l, li) => {
     for (let i = 1; i < l.pts.length; i++) {
@@ -558,7 +630,7 @@ export function seamFaces(layout: SeamLayout): FaceResult {
     }
     adj.delete(n)
   }
-  dangling.delete('@edge')
+  for (const o of [...dangling]) if (o.startsWith('@')) dangling.delete(o)
 
   // trace faces (interior on the left)
   const order = new Map<number, number[]>()
@@ -709,9 +781,20 @@ export function samplePoly(poly: Polygon, n = 14): UV[] {
  * Names the faces after the built-in panels they cover most, with a position
  * word when a panel is divided ("Cheek · front").
  */
-export function nameFaces(faces: Polygon[], panels: { id: string; name: string; side: 'L' | 'R' | 'C'; poly: Polygon }[]): FurFace[] {
+export function nameFaces(
+  faces: Polygon[],
+  panels: { id: string; name: string; side: 'L' | 'R' | 'C'; poly: Polygon }[],
+  areas: readonly { id: string; geom: Polygon[] }[] = [],
+): FurFace[] {
   const named = faces.map((poly) => {
     const pts = samplePoly(poly)
+    // The marking a face lies in, when seams end on that marking's edge (the face is then a piece of the marking,
+    // told apart from the plain pieces of its panel by the marking's name, not by a position word).
+    let area = ''
+    for (const a of areas) {
+      const inside = pts.filter(([u, v]) => a.geom.some((g) => pointInPoly(u, v, g))).length
+      if (inside > pts.length / 2) area = a.id
+    }
     const counts = new Map<string, number>()
     let left = 0
     let right = 0
@@ -730,16 +813,21 @@ export function nameFaces(faces: Polygon[], panels: { id: string; name: string; 
     const nameOf = (id: string) => panels.find((p) => p.id === id)?.name ?? id
     let id = ranked[0]?.[0] ?? 'piece'
     let name = ranked[0] ? nameOf(id) : 'Fur piece'
-    if (ranked[1] && ranked[1][1] > 0.2 * total) {
+    if (ranked.length >= 4 && ranked[0][1] + ranked[1][1] < 0.6 * total) {
+      // most of the head (with few seams, or none): no two panels tell it
+      id = 'head'
+      name = 'Head'
+    } else if (ranked[1] && ranked[1][1] > 0.2 * total) {
       id = `${ranked[0][0]}+${ranked[1][0]}`
       name = `${nameOf(ranked[0][0])} + ${nameOf(ranked[1][0])}`
     }
     const side: 'L' | 'R' | 'C' = left > 0.12 * total && right > 0.12 * total ? 'C' : left >= right ? 'L' : 'R'
-    return { poly, id, name, side, cu: cu / total, cv: cv / total }
+    return { poly, id, name, side, cu: cu / total, cv: cv / total, area }
   })
   // A face inside another face's hole is a patch (a closed seam drawn on it).
   const tags = new Map<(typeof named)[number], string>()
   for (const f of named) {
+    if (f.area) continue
     const [x, y] = f.poly[0][0]
     const host = named.find(
       (g) => g !== f && g.poly.slice(1).some((h) => pointInRingStrict(x, y, h) || h.some((q) => q[0] === x && q[1] === y)),
@@ -750,7 +838,7 @@ export function nameFaces(faces: Polygon[], panels: { id: string; name: string; 
   const groups = new Map<string, typeof named>()
   for (const f of named) {
     if (tags.has(f)) continue
-    const k = `${f.id}|${f.side}`
+    const k = `${f.id}|${f.side}|${f.area}`
     const g = groups.get(k)
     if (g) g.push(f)
     else groups.set(k, [f])
