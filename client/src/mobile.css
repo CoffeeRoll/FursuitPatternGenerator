@@ -646,14 +646,22 @@
     padding-right: 40px;
     z-index: 5;
   }
+  /* the open key takes taps (its ✕ and its scroll); the foam key opens at the same place as the fur key */
+  .seam-legend,
+  .seam-legend.foam {
+    top: 54px;
+    pointer-events: auto;
+  }
   .paint-bar ~ .legend-key,
-  .paint-bar ~ .seam-legend {
+  .paint-bar ~ .seam-legend,
+  .paint-bar ~ .seam-legend.foam {
     top: 106px;
   }
   .legend-close {
     position: absolute;
     top: 0;
     right: 0;
+    pointer-events: auto;
   }
 
   /* the bottom dock: the hint or the Realistic line, then the chips (one row that scrolls sideways) */
@@ -844,6 +852,23 @@
     flex: none;
     min-height: 44px;
     padding: 0 12px;
+    /* the bar is dark and sets white text; the plain buttons are white, so they need their own dark text */
+    color: var(--ink);
+  }
+  .draft-bar .btn.primary {
+    color: var(--accent-ink);
+  }
+}
+/* the narrowest phones: the buttons give up some padding so the point count stays readable */
+@media (max-width: 359.98px) {
+  .draft-bar {
+    gap: 4px;
+  }
+  .draft-bar .btn {
+    padding: 0 8px;
+  }
+  .draft-what {
+    padding: 0 2px;
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { touchHint, TOUCH_HINT_MAX, DOUBLE_TAP_MS, DOUBLE_TAP_PX, handleRadius, isDoubleTap, tapSlop, TouchCount, realisticQualityFor, initialRealisticQuality } from '../src/viewTools'
+import { touchHint, TOUCH_HINT_MAX, DOUBLE_TAP_MS, DOUBLE_TAP_PX, handleRadius, isDoubleTap, tapSlop, TouchCount, realisticQualityFor, initialRealisticQuality, sliderTouchStart, sliderTouchMove, sliderTouchInput, SLIDER_SLOP } from '../src/viewTools'
 import { seamCommand, useSeamDraft, type DraftCommand } from '../src/state/seamDraft'
 import type { ViewTool } from '../src/state/store'
 
@@ -86,5 +86,33 @@ describe('Realistic render default', () => {
   })
   it('is Standard without a window (tests, desktop default unchanged)', () => {
     expect(initialRealisticQuality()).toBe('standard')
+  })
+})
+
+describe('a finger on a slider', () => {
+  it('ignores the jump to where the finger lands, and follows once it moves sideways', () => {
+    const t = sliderTouchStart(100, 200)
+    expect(sliderTouchInput(t)).toBe('reject')
+    expect(sliderTouchMove(t, 100 + SLIDER_SLOP, 200)).toBe(false)
+    expect(t.live).toBe(false)
+    // the checkpoint is taken once, at the move that starts the drag
+    expect(sliderTouchMove(t, 100 + SLIDER_SLOP + 1, 201)).toBe(true)
+    expect(sliderTouchMove(t, 130, 201)).toBe(false)
+    expect(sliderTouchInput(t)).toBe('accept')
+    expect(sliderTouchInput(t)).toBe('accept')
+  })
+  it('never follows a vertical swipe (the panel scrolls)', () => {
+    const t = sliderTouchStart(100, 200)
+    expect(sliderTouchInput(t)).toBe('reject')
+    for (let y = 205; y <= 260; y += 5) expect(sliderTouchMove(t, 100 + (y - 200) / 4, y)).toBe(false)
+    expect(t.live).toBe(false)
+    expect(sliderTouchInput(t)).toBe('reject')
+    expect(sliderTouchInput(t)).toBe('reject')
+  })
+  it('still works in a browser that drags the thumb without sending pointer moves', () => {
+    const t = sliderTouchStart(100, 200)
+    expect(sliderTouchInput(t)).toBe('reject')
+    expect(sliderTouchInput(t)).toBe('start')
+    expect(sliderTouchInput(t)).toBe('accept')
   })
 })

@@ -600,11 +600,6 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
   )
 }
 
-/**
- * Phones: the view's tool bars folded into two buttons and a full-screen toggle. Tool opens a menu of the tools with
- * their help (and why one is off); View opens a sheet with the look, the Show toggles, the camera views, the jaw
- * preview and the base-colours note.
- */
 /** Finish / Undo point / Cancel for a seam being drawn or a dart being added: the Enter, Backspace and Esc keys on touch screens. */
 function DraftBar({ draft, floating = false }: { draft: NonNullable<SeamDraftState['draft']>; floating?: boolean }) {
   const seam = draft.kind === 'seam'
@@ -628,6 +623,11 @@ function DraftBar({ draft, floating = false }: { draft: NonNullable<SeamDraftSta
   )
 }
 
+/**
+ * Phones: the view's tool bars folded into two buttons and a full-screen toggle. Tool opens a menu of the tools with
+ * their help (and why one is off); View opens a sheet with the look, the Show toggles, the camera views, the jaw
+ * preview and the base-colours note.
+ */
 function CompactViewBar({
   view,
   locked,

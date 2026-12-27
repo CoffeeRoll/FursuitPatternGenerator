@@ -58,14 +58,16 @@ export function isStackedMode(mode: LayoutMode): boolean {
  * viewport enough to look like another mode, and the layout must not jump under their fingers.
  */
 export function nextMode(prev: LayoutMode, computed: LayoutMode, typing: boolean): LayoutMode {
-  return typing ? prev : computed
+  // A keyboard never makes or unmakes a desktop-sized window, so a change to or from the desktop (a tablet turned
+  // on its side) goes through at once, keeping React in step with the stylesheet.
+  return typing && prev !== 'desktop' && computed !== 'desktop' ? prev : computed
 }
 
 /** Whether an element is a field that brings up the keyboard. */
 export function isTextField(el: { tagName?: string; type?: string; isContentEditable?: boolean } | null | undefined): boolean {
   if (!el || !el.tagName) return false
   const tag = el.tagName.toUpperCase()
-  if (tag === 'TEXTAREA' || tag === 'SELECT') return true
+  if (tag === 'TEXTAREA') return true
   if (el.isContentEditable) return true
   if (tag !== 'INPUT') return false
   const t = (el.type || 'text').toLowerCase()

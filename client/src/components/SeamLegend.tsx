@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode, useState } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode, useState } from 'react'
 import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
 import { storedCheck, useStore } from '../state/store'
 import { checkLimits } from '../pattern/buildPattern'
@@ -101,6 +101,17 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
   // Phones: the key folds into a button at the view's top right, so it does not cover the small view.
   const phone = isPhoneMode(useLayoutMode())
   const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  // The open key on a phone closes on a tap anywhere outside it, as the menus do.
+  const shown = phone && open
+  useEffect(() => {
+    if (!shown) return
+    const onDown = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false)
+    }
+    window.addEventListener('pointerdown', onDown)
+    return () => window.removeEventListener('pointerdown', onDown)
+  }, [shown])
   if (phone && !open)
     return (
       <button type="button" className="cvb-btn legend-key" aria-expanded={false} onClick={() => setOpen(true)}>
@@ -108,7 +119,7 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
       </button>
     )
   return (
-    <div className={foam ? 'seam-legend foam' : 'seam-legend'} role="note">
+    <div ref={box} className={foam ? 'seam-legend foam' : 'seam-legend'} role="note">
       {phone && (
         <button type="button" className="sheet-close legend-close" aria-label="Hide the key" onClick={() => setOpen(false)}>
           ✕

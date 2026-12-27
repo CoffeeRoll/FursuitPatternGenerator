@@ -24,16 +24,19 @@ const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   failed: { label: 'Failed', cls: 'bad' },
 }
 
-/** Seams › Fur seams (`part` 'layout'), Seams › Foam seams ('foam') or Seams › Check ('check'). */
 /** The seam tools' help on touch screens, phones and tablets. */
 const TOUCH_HELP = {
   select:
     'Tap a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-tap a drawn seam to add a point, or a point to remove it. Delete seam (below) removes it. Two fingers turn and zoom the view.',
+  /** The same with Orbit, where one finger turns the view (two fingers zoom and pan). */
+  orbit:
+    'Tap a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-tap a drawn seam to add a point, or a point to remove it. Delete seam (below) removes it. One finger turns the view.',
   draw: 'Tap the head to place points (press, slide to aim, lift). Start on a seam and end on a seam (it snaps when close) to split a piece, or tap the first point again to close a loop into a patch. Finish, Undo point and Cancel are at the bottom of the 3D view. Two fingers turn and zoom the view.',
   fill: 'Paint: choose the colour and pile at the top of the 3D view, then tap pieces to fill them. Two fingers turn and zoom the view.',
   dart: 'A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Tap a foam seam or an eye or neck opening where it starts, then inside the piece where its tip goes. Cancel is at the bottom of the 3D view.',
 }
 
+/** Seams › Fur seams (`part` 'layout'), Seams › Foam seams ('foam') or Seams › Check ('check'). */
 export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions: HeadRegions | null; part: 'layout' | 'foam' | 'check' }) {
   // Phones fold the tool palette into the Tool button at the top of the 3D view.
   const layoutMode = useLayoutMode()
@@ -43,6 +46,8 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
   const pickTool = isPhoneMode(layoutMode) ? 'Pick a tool with the Tool button at the top of the 3D view.' : 'Pick a tool on the left of the 3D view.'
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
+  // Orbit and Move seam share the select tool; by touch they differ in what one finger does to the view.
+  const viewTool = useStore((s) => s.tool)
   const setEditor = useStore((s) => s.setSeamEditor)
   const checkpoint = useStore((s) => s.checkpoint)
   const editBuiltinSeam = useStore((s) => s.editBuiltinSeam)
@@ -231,7 +236,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
         )}
         {editor.tool === 'select' &&
           (touchUi ? (
-            <p className="muted small">{TOUCH_HELP.select}</p>
+            <p className="muted small">{viewTool === 'orbit' ? TOUCH_HELP.orbit : TOUCH_HELP.select}</p>
           ) : (
             <p className="muted small">
               Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add

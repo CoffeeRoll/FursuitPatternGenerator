@@ -86,3 +86,49 @@ export function initialRealisticQuality(): 'draft' | 'standard' {
   const minSide = s ? Math.min(s.width, s.height) : Infinity
   return realisticQualityFor(window.matchMedia('(pointer: coarse)').matches, minSide)
 }
+
+/** How far (px) a finger on a slider must move sideways before the value follows it. */
+export const SLIDER_SLOP = 4
+
+/** A finger on a slider: where it landed, whether the value follows it yet, and what has come since it landed. */
+export interface SliderTouch {
+  x: number
+  y: number
+  live: boolean
+  moves: number
+  inputs: number
+}
+
+export const sliderTouchStart = (x: number, y: number): SliderTouch => ({ x, y, live: false, moves: 0, inputs: 0 })
+
+/**
+ * The finger moved. The value starts to follow it once it has gone more than SLIDER_SLOP px sideways, and more
+ * sideways than up or down (a vertical swipe scrolls the panel instead). True at the moment it starts to follow:
+ * the caller takes the undo checkpoint then.
+ */
+export function sliderTouchMove(t: SliderTouch, x: number, y: number): boolean {
+  t.moves++
+  if (t.live) return false
+  const dx = Math.abs(x - t.x)
+  if (dx > SLIDER_SLOP && dx >= Math.abs(y - t.y)) {
+    t.live = true
+    return true
+  }
+  return false
+}
+
+/**
+ * The browser changed the slider's value under the finger. 'accept' once the value follows the finger; 'reject'
+ * for the jump to where the finger landed (the first change, before any sideways move). A browser that drags the
+ * thumb natively without sending pointer moves sends a second change with no move seen: that starts the drag
+ * ('start': take the checkpoint, then accept), so the slider still works there.
+ */
+export function sliderTouchInput(t: SliderTouch): 'accept' | 'start' | 'reject' {
+  if (t.live) return 'accept'
+  t.inputs++
+  if (t.moves === 0 && t.inputs > 1) {
+    t.live = true
+    return 'start'
+  }
+  return 'reject'
+}

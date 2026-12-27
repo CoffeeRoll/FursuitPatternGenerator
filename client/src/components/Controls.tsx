@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import type { ParamDef } from '../model/params'
 import { useCoarsePointer } from '../hooks/useLayoutMode'
+import { sliderTouchInput, sliderTouchMove, sliderTouchStart, type SliderTouch } from '../viewTools'
 
 export function formatValue(def: Pick<ParamDef, 'unit' | 'step'>, value: number): string {
   if (def.unit === 'mm') return `${Math.round(value)} mm`
@@ -37,7 +38,7 @@ export function Slider({
   const [hintOpen, setHintOpen] = useState(false)
   // A finger that lands on the slider may only be scrolling the panel: the value follows it (and the undo checkpoint
   // is taken) once it moves sideways, so a vertical swipe scrolls without the thumb jumping to where it landed.
-  const touch = useRef<{ x: number; y: number; live: boolean } | null>(null)
+  const touch = useRef<SliderTouch | null>(null)
   const valueEl = (
     <span className="slider-value" onDoubleClick={onReset} title={onReset ? 'Double-click to reset' : undefined}>
       {display}
@@ -92,24 +93,23 @@ export function Slider({
         step={step}
         value={value}
         style={{ ['--pct' as string]: `${pct}%` }}
+        aria-label={coarse ? label : undefined}
         onPointerDown={(e) => {
-          touch.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, live: false } : null
+          touch.current = e.pointerType === 'touch' ? sliderTouchStart(e.clientX, e.clientY) : null
           if (!touch.current) onStart?.()
         }}
         onPointerMove={(e) => {
-          const t = touch.current
-          if (!t || t.live) return
-          const dx = Math.abs(e.clientX - t.x)
-          if (dx > 4 && dx >= Math.abs(e.clientY - t.y)) {
-            t.live = true
-            onStart?.()
-          }
+          if (touch.current && sliderTouchMove(touch.current, e.clientX, e.clientY)) onStart?.()
         }}
         onPointerUp={() => (touch.current = null)}
         onPointerCancel={() => (touch.current = null)}
         onKeyDown={onStart}
         onChange={(e) => {
-          if (touch.current && !touch.current.live) return
+          if (touch.current) {
+            const what = sliderTouchInput(touch.current)
+            if (what === 'reject') return
+            if (what === 'start') onStart?.()
+          }
           onChange(parseFloat(e.target.value))
         }}
       />

@@ -129,12 +129,18 @@ describe('layout mode', () => {
   it('keeps the mode while the person types', () => {
     expect(nextMode('phone-portrait', 'phone-landscape', true)).toBe('phone-portrait')
     expect(nextMode('phone-portrait', 'phone-landscape', false)).toBe('phone-landscape')
+    expect(nextMode('tablet', 'phone-landscape', true)).toBe('tablet')
+    // turning a tablet from portrait to landscape while typing still reaches the desktop layout, as the CSS does
+    expect(nextMode('tablet', 'desktop', true)).toBe('desktop')
+    expect(nextMode('desktop', 'tablet', true)).toBe('tablet')
     expect(isTextField({ tagName: 'INPUT', type: 'text' })).toBe(true)
     expect(isTextField({ tagName: 'INPUT' })).toBe(true)
     expect(isTextField({ tagName: 'INPUT', type: 'number' })).toBe(true)
     expect(isTextField({ tagName: 'INPUT', type: 'range' })).toBe(false)
     expect(isTextField({ tagName: 'TEXTAREA' })).toBe(true)
     expect(isTextField({ tagName: 'BUTTON' })).toBe(false)
+    // a select brings up no keyboard, so it does not hold the layout still
+    expect(isTextField({ tagName: 'SELECT' })).toBe(false)
     expect(isTextField(null)).toBe(false)
   })
 
