@@ -6,6 +6,8 @@ import { generatePattern } from '../pattern/runPattern'
 import { downloadGuide } from '../guide'
 import { designKey, useStore, type PatternSettings } from '../state/store'
 import { Section, Slider, Toggle } from './Controls'
+import { SavedFileLink, SheetViewer } from './SheetViewer'
+import { useTouchUi } from '../hooks/useLayoutMode'
 
 const PAPERS = [
   { id: 'letter', name: 'US Letter' },
@@ -104,31 +106,44 @@ function PieceSvg({ piece, place, highlight }: { piece: PatternPiece; place: Lay
 
 function SectionPreview({ section, pieces, hover }: { section: LayoutSection; pieces: Map<string, PatternPiece>; hover: string | null }) {
   const pad = 6
+  // Touch screens: a tap opens the sheet full screen to pinch and zoom (a pinch on the page itself would zoom the page).
+  const touchUi = useTouchUi()
+  const [zoomed, setZoomed] = useState(false)
+  const sheet = (
+    <svg
+      viewBox={`${-pad} ${-pad} ${section.sheetWidth + 2 * pad} ${section.sheetHeight + 2 * pad}`}
+      className="pv-svg"
+      style={{ aspectRatio: `${section.sheetWidth + 2 * pad} / ${section.sheetHeight + 2 * pad}` }}
+      onClick={touchUi ? () => setZoomed(true) : undefined}
+    >
+      <rect x={0} y={0} width={section.sheetWidth} height={section.sheetHeight} fill="#fff" />
+      {section.pages.map((p) => (
+        <g key={p.label}>
+          <rect x={p.x0} y={p.y0} width={p.width} height={p.height} className={`pv-page ${p.blank ? 'blank' : ''}`} />
+          <text x={p.x0 + 5} y={p.y0 + 10} className="pv-page-label">
+            {p.label}
+            {p.blank ? ' (skip)' : ''}
+          </text>
+        </g>
+      ))}
+      {section.placements.map((pl) => {
+        const piece = pieces.get(pl.pieceId)
+        return piece ? <PieceSvg key={pl.pieceId} piece={piece} place={pl} highlight={hover === pl.pieceId} /> : null
+      })}
+    </svg>
+  )
   return (
     <div className="pv-section">
       <h3>
         {section.title} <span className="muted">· {section.printedPages} pages ({section.columns} × {section.rows} grid)</span>
       </h3>
-      <svg
-        viewBox={`${-pad} ${-pad} ${section.sheetWidth + 2 * pad} ${section.sheetHeight + 2 * pad}`}
-        className="pv-svg"
-        style={{ aspectRatio: `${section.sheetWidth + 2 * pad} / ${section.sheetHeight + 2 * pad}` }}
-      >
-        <rect x={0} y={0} width={section.sheetWidth} height={section.sheetHeight} fill="#fff" />
-        {section.pages.map((p) => (
-          <g key={p.label}>
-            <rect x={p.x0} y={p.y0} width={p.width} height={p.height} className={`pv-page ${p.blank ? 'blank' : ''}`} />
-            <text x={p.x0 + 5} y={p.y0 + 10} className="pv-page-label">
-              {p.label}
-              {p.blank ? ' (skip)' : ''}
-            </text>
-          </g>
-        ))}
-        {section.placements.map((pl) => {
-          const piece = pieces.get(pl.pieceId)
-          return piece ? <PieceSvg key={pl.pieceId} piece={piece} place={pl} highlight={hover === pl.pieceId} /> : null
-        })}
-      </svg>
+      {touchUi && <p className="muted small pv-zoom-hint">Tap the sheet to zoom in.</p>}
+      {sheet}
+      {zoomed && (
+        <SheetViewer title={section.title} onClose={() => setZoomed(false)}>
+          {sheet}
+        </SheetViewer>
+      )}
     </div>
   )
 }
@@ -332,6 +347,7 @@ export default function PatternView() {
             <button type="button" className="btn wide" disabled={!request || !!downloading} onClick={guide}>
               {downloading === 'guide' ? guideProgress ?? 'Preparing guide…' : 'Assembly guide (PDF)'}
             </button>
+            <SavedFileLink kinds={['pdf', 'svg']} />
             <button type="button" className="btn wide" disabled={!request} onClick={exportJson}>
               Pieces as JSON
             </button>

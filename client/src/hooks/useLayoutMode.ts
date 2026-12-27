@@ -159,3 +159,15 @@ export function useCompactBar(): boolean {
 export function useCoarsePointer(): boolean {
   return useLayout().coarse
 }
+
+/** Whether the touch layouts or touch help apply (a phone or tablet layout, or a finger pointer). */
+export function useTouchUi(): boolean {
+  const s = useLayout()
+  return s.mode !== 'desktop' || s.coarse
+}
+
+/** The same, read once outside React (when a file is handed to the browser). */
+export function touchUiNow(): boolean {
+  const s = store.getSnapshot()
+  return s.mode !== 'desktop' || s.coarse
+}

@@ -1,5 +1,7 @@
 import { fileName } from './validate'
 import type { PatternLayout, PatternRequest } from './types'
+import { touchUiNow } from '../hooks/useLayoutMode'
+import { offerSavedFile } from '../state/savedFile'
 
 let worker: Worker | null = null
 let seq = 0
@@ -37,7 +39,10 @@ function post<T>(kind: 'layout' | 'pdf' | 'svg', request: PatternRequest): Promi
 /** Lays the pattern out on pages (in a web worker). */
 export const requestLayout = (request: PatternRequest) => post<PatternLayout>('layout', request)
 
-/** Hands a file to the browser as a download. */
+/**
+ * Hands a file to the browser as a download. On a touch screen the file also stays offered for a minute as a link
+ * to tap (the page shows it), in case the browser dropped a download that started long after the tap.
+ */
 export function saveBlob(blob: Blob, name: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
@@ -45,7 +50,8 @@ export function saveBlob(blob: Blob, name: string) {
   document.body.appendChild(a)
   a.click()
   a.remove()
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
+  if (touchUiNow()) offerSavedFile({ url: a.href, name })
+  else setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
 }
 
 export async function downloadPdf(request: PatternRequest) {
