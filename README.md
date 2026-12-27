@@ -529,6 +529,13 @@ The designer works in a phone's browser (iOS 15 or later, or a current Android b
   **⤡** brings it back.
 - **Tablet held upright:** like a phone held upright, with a bigger 3D view; the rail's tabs share the width, and the
   3D view keeps the desktop's tool bars. A tablet held sideways gets the desktop layout.
+- **Gestures in the 3D view:** with Orbit, one finger turns the head and two fingers pinch to zoom and slide to pan;
+  a tap picks a part for its card. With Paint, Draw seam, Move seam or Add dart, one finger is the tool only (it
+  never turns the view) and two fingers turn and zoom. Paint: tap a piece. Draw seam: press, slide to aim (the snap
+  preview follows the finger) and lift to place each point; **Finish**, **Undo point** and **Cancel** at the bottom
+  of the view stand in for Enter, Backspace and Esc, and a dart being added gets **Cancel**. Move seam: tap a seam,
+  drag its handles; double-tap a drawn seam to add a point, or a point to remove it; *Delete seam* is in the panel.
+  A second finger landing never paints, picks or places a point.
 - **Pattern and 3D print pages** (phones, and tablets held upright): the settings come first, then the results, in one
   page that scrolls.
 
