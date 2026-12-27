@@ -517,8 +517,8 @@ phone layout, with a mouse too.
   the camera views and the jaw preview. One line under the view says what a finger does with the tool. **⤢** shows
   the view full screen and **⤡** brings the panel back. In the Seams tab the seam key is behind a **Key** button.
 - **Gestures:** with Orbit, one finger turns the head, two fingers pinch to zoom and slide to pan, and a tap picks a
-  part for its card. With any other tool one finger is the tool only and two fingers turn and zoom (to move the head
-  in the view, pan with Orbit and switch back: the view stays put). Draw seam places a point where the finger lifts;
+  part for its card. With any other tool one finger is the tool only and two fingers turn and zoom: turn the head so
+  the part you want faces you, or use **⤢** for a bigger view. Draw seam places a point where the finger lifts;
   **Finish**, **Undo point** and **Cancel** under the view stand in for Enter, Backspace and Esc. Move seam: drag the
   handles; double-tap to add or remove a point.
 - **Sliders:** slide sideways to change a value; a swipe up or down scrolls the panel. **↺** resets it and **ⓘ** says
