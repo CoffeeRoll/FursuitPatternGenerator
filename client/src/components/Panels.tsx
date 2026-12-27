@@ -1,10 +1,9 @@
 import { memo, useMemo, useState, type ReactNode } from 'react'
-import { useCompactBar, useTouchUi } from '../hooks/useLayoutMode'
+import { useTouchUi } from '../hooks/useLayoutMode'
 import { PRESETS } from '../presets'
-import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { BEAK_TIP_MAX, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
-import { ANIMAL_CLASSES, animalClassDef, baseDef, chosenShape, designClass, headShape, isBaseId, presetBase, toonyBaseOverride, type AnimalClass } from '../model/bases'
+import { ANIMAL_CLASSES, animalClassDef, baseDef, chosenShape, designClass, headShape, presetBase, toonyBaseOverride, type AnimalClass } from '../model/bases'
 import { chooseHeadShape } from '../model/headShapeChoice'
 import type { BaseId } from '../model/headBase'
 import { lipSliderKeys } from '../model/baseDef'
@@ -417,14 +416,6 @@ function EarFurSliders() {
   )
 }
 
-function readSaved(): DesignSummary[] {
-  try {
-    return listDesigns()
-  } catch {
-    return []
-  }
-}
-
 /** Start › Presets: the base style and the species presets, and a random variation. */
 /** “Undo (Ctrl+Z)” with a keyboard; just “Undo” on touch screens, where the ↶ button is the way back. */
 function useUndoName(): string {
@@ -555,65 +546,6 @@ export function PresetsTab() {
           🎲 Randomise the shape
         </button>
         <p className="muted small">Nudges every shape setting a little around the current design.</p>
-      </Group>
-    </>
-  )
-}
-
-/** Start › Saved: designs saved in this browser. */
-export function SavedTab() {
-  // the compact top bar keeps Save and Export in its ⋯ menu
-  const compact = useCompactBar()
-  const loadDesign = useStore((s) => s.loadDesign)
-  const savedId = useStore((s) => s.savedId)
-  const showToast = useStore((s) => s.showToast)
-  // Saved designs live in local storage: re-read them after a save (savedId) or a delete.
-  const [deletes, setDeletes] = useState(0)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const saved = useMemo(() => readSaved(), [savedId, deletes])
-  return (
-    <>
-      <Group>
-        {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the {compact ? '⋯ menu at the top' : 'top bar'}.</p>}
-        <p className="muted small">
-          Designs are saved in this browser. Use {compact ? '⋯ › Export' : 'File › Export'} to keep a copy or move a design to another computer.
-        </p>
-        <ul className="saved-list">
-          {saved.map((d) => (
-            <li key={d.id} className={d.id === savedId ? 'active' : ''}>
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  try {
-                    const rec = getDesign(d.id)
-                    if (!rec) throw new Error('it is no longer saved in this browser')
-                    loadDesign(rec.design, rec.id)
-                    showToast(`Opened “${rec.name}”`)
-                  } catch (e) {
-                    showToast(`Could not open: ${(e as Error).message}`)
-                  }
-                }}
-              >
-                {d.name}
-                {isBaseId(d.base) && d.base !== 'classic' ? ` (${baseDef(d.base).label})` : ''}
-              </button>
-              <span className="muted small">{new Date(d.updatedAt).toLocaleString()}</span>
-              <button
-                type="button"
-                className="icon-btn"
-                title="Delete"
-                onClick={() => {
-                  if (!confirm(`Delete “${d.name}”?`)) return
-                  deleteDesign(d.id)
-                  setDeletes((n) => n + 1)
-                }}
-              >
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
       </Group>
     </>
   )

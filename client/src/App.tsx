@@ -14,8 +14,10 @@ import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
 import { printedFoamTab, storedCheck, useStore, viewTool, type CameraView, type Category, type ViewOptions, type ViewTool } from './state/store'
 import type { SeamLayer } from './model/regions'
-import { createDesign, updateDesign } from './state/savedDesigns'
-import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
+import { exportProject, importProjectFile, okToReplaceProject, saveProject } from './state/projectActions'
+import { PIECES } from './state/project'
+import StartPage from './components/StartPage'
+import { PILE_MAX, PILE_MIN, type Design } from './model/design'
 import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
 import { isPhoneMode, useCoarsePointer, useCompactBar, useLayoutMode } from './hooks/useLayoutMode'
@@ -62,7 +64,17 @@ function useDismiss(open: boolean, close: () => void) {
   return ref
 }
 
-function FileMenu({ onImport, onExport, onSaveAsNew }: { onImport: () => void; onExport: () => void; onSaveAsNew: (() => void) | null }) {
+function FileMenu({
+  onHome,
+  onImport,
+  onExport,
+  onSaveAsNew,
+}: {
+  onHome: () => void
+  onImport: () => void
+  onExport: () => void
+  onSaveAsNew: (() => void) | null
+}) {
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
   const run = (f: () => void) => () => {
@@ -76,15 +88,18 @@ function FileMenu({ onImport, onExport, onSaveAsNew }: { onImport: () => void; o
       </button>
       {open && (
         <div className="menu" role="menu">
+          <button type="button" role="menuitem" onClick={run(onHome)}>
+            Projects and pieces…
+          </button>
           <button type="button" role="menuitem" onClick={run(onImport)}>
-            Import a design file…
+            Import a project file…
           </button>
           <button type="button" role="menuitem" onClick={run(onExport)}>
-            Export the design (.json)
+            Export the project (.json)
           </button>
           {onSaveAsNew && (
             <button type="button" role="menuitem" onClick={run(onSaveAsNew)}>
-              Save as a new design
+              Save as a new project
             </button>
           )}
         </div>
@@ -94,8 +109,8 @@ function FileMenu({ onImport, onExport, onSaveAsNew }: { onImport: () => void; o
 }
 
 /**
- * The compact top bar's ⋯ menu (phones and narrow tablets): the design name, Save, Save as new, Import and Export,
- * which do not fit in one row at 320 px. A dot on the button shows unsaved changes.
+ * The compact top bar's ⋯ menu (phones and narrow tablets): the project name, Save, Save as new, the project page,
+ * Import and Export, which do not fit in one row at 320 px. A dot on the button shows unsaved changes.
  */
 function MoreMenu({
   name,
@@ -103,6 +118,7 @@ function MoreMenu({
   dirty,
   onSave,
   onSaveAsNew,
+  onHome,
   onImport,
   onExport,
 }: {
@@ -111,6 +127,7 @@ function MoreMenu({
   dirty: boolean
   onSave: () => void
   onSaveAsNew: (() => void) | null
+  onHome: () => void
   onImport: () => void
   onExport: () => void
 }) {
@@ -127,15 +144,15 @@ function MoreMenu({
         className="btn ghost icon-only topbar-more"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={dirty ? 'Design and file (unsaved changes)' : 'Design and file'}
+        aria-label={dirty ? 'Project and file (unsaved changes)' : 'Project and file'}
         onClick={() => setOpen(!open)}
       >
         ⋯{dirty && <span className="unsaved-dot" aria-hidden />}
       </button>
       {open && (
-        <div className="menu more-menu" role="dialog" aria-label="Design and file">
+        <div className="menu more-menu" role="dialog" aria-label="Project and file">
           <label className="more-name">
-            <span>Design name{dirty ? ' · unsaved' : ''}</span>
+            <span>Project name{dirty ? ' · unsaved' : ''}</span>
             <input value={name} onChange={(e) => onName(e.target.value)} />
           </label>
           <button type="button" className="more-save" onClick={run(onSave)}>
@@ -143,14 +160,17 @@ function MoreMenu({
           </button>
           {onSaveAsNew && (
             <button type="button" onClick={run(onSaveAsNew)}>
-              Save as a new design
+              Save as a new project
             </button>
           )}
+          <button type="button" onClick={run(onHome)}>
+            Projects and pieces
+          </button>
           <button type="button" onClick={run(onImport)}>
-            Import a design file…
+            Import a project file…
           </button>
           <button type="button" onClick={run(onExport)}>
-            Export the design (.json)
+            Export the project (.json)
           </button>
         </div>
       )}
@@ -159,7 +179,9 @@ function MoreMenu({
 }
 
 function TopBar() {
-  const design = useStore((s) => s.design)
+  const projectName = useStore((s) => s.projectName)
+  const piece = useStore((s) => s.piece)
+  const goStart = useStore((s) => s.goStart)
   const page = useStore((s) => s.page)
   const setPage = useStore((s) => s.setPage)
   const setName = useStore((s) => s.setName)
@@ -169,42 +191,30 @@ function TopBar() {
   const canRedo = useStore((s) => s.future.length > 0)
   const savedId = useStore((s) => s.savedId)
   const dirty = useStore((s) => s.dirty)
-  const markSaved = useStore((s) => s.markSaved)
-  const loadDesign = useStore((s) => s.loadDesign)
-  const showToast = useStore((s) => s.showToast)
   const fileRef = useRef<HTMLInputElement>(null)
   // phones and narrow tablets: one row with short step names; the name and file actions move into the ⋯ menu
   const compact = useCompactBar()
-
-  const save = (asNew = false) => {
-    try {
-      const rec = savedId && !asNew ? updateDesign(savedId, design) : createDesign(design)
-      markSaved(rec.id)
-      showToast(`Saved “${rec.name}”`)
-    } catch (e) {
-      showToast(`Save failed: ${(e as Error).message}`)
-    }
-  }
-
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify(design, null, 2)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'design'}.fursuit.json`
-    a.click()
+  const pieceName = PIECES.find((p) => p.id === piece)?.name ?? 'Head'
+  const home = () => goStart('pieces')
+  const pickFile = () => {
+    if (okToReplaceProject('Import another project')) fileRef.current?.click()
   }
 
   return (
     <header className={compact ? 'topbar compact' : 'topbar'}>
-      {!compact && (
-        <div className="brand">
-          <span className="logo" aria-hidden>
-            ◆
-          </span>
-          Fursuit Head Designer
-        </div>
-      )}
-      {!compact && <input className="design-name" value={design.name} onChange={(e) => setName(e.target.value)} aria-label="Design name" />}
+      <button
+        type="button"
+        className={compact ? 'btn ghost icon-only home-btn' : 'brand home-btn'}
+        onClick={home}
+        title="Project home: the project’s pieces, saved projects and files"
+        aria-label={`Project home (designing the ${pieceName.toLowerCase()})`}
+      >
+        <span className="logo" aria-hidden>
+          ◆
+        </span>
+        {!compact && <span className="piece-name">{pieceName}</span>}
+      </button>
+      {!compact && <input className="design-name" value={projectName} onChange={(e) => setName(e.target.value)} aria-label="Project name" />}
       {!compact && dirty && <span className="muted small">unsaved</span>}
       <nav className="page-switch">
         <button type="button" className={page === 'design' ? 'active' : ''} onClick={() => setPage('design')}>
@@ -226,16 +236,17 @@ function TopBar() {
       </button>
       {compact ? (
         <MoreMenu
-          name={design.name}
+          name={projectName}
           onName={setName}
           dirty={dirty}
-          onSave={() => save(false)}
-          onSaveAsNew={savedId ? () => save(true) : null}
-          onImport={() => fileRef.current?.click()}
-          onExport={exportJson}
+          onSave={() => saveProject()}
+          onSaveAsNew={savedId ? () => saveProject(true) : null}
+          onHome={home}
+          onImport={pickFile}
+          onExport={exportProject}
         />
       ) : (
-        <FileMenu onImport={() => fileRef.current?.click()} onExport={exportJson} onSaveAsNew={savedId ? () => save(true) : null} />
+        <FileMenu onHome={home} onImport={pickFile} onExport={exportProject} onSaveAsNew={savedId ? () => saveProject(true) : null} />
       )}
       <input
         ref={fileRef}
@@ -244,18 +255,12 @@ function TopBar() {
         hidden
         onChange={async (e) => {
           const f = e.target.files?.[0]
-          if (!f) return
-          try {
-            loadDesign(sanitizeDesign(JSON.parse(await f.text())))
-            showToast(`Imported ${f.name}`)
-          } catch {
-            showToast('That file is not a valid design.')
-          }
+          if (f) await importProjectFile(f)
           e.target.value = ''
         }}
       />
       {!compact && (
-        <button type="button" className="btn primary" onClick={() => save(false)}>
+        <button type="button" className="btn primary" onClick={() => saveProject()}>
           Save
         </button>
       )}
@@ -1004,6 +1009,13 @@ export default function App() {
     return () => window.clearTimeout(h)
   }, [toast, showToast])
 
+  if (page === 'start')
+    return (
+      <div className="app start">
+        <StartPage />
+        {toast && <div className="toast">{toast}</div>}
+      </div>
+    )
   return (
     <div className="app">
       <TopBar />

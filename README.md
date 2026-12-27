@@ -1,6 +1,7 @@
-# Fursuit Head Designer
+# Fursuit Designer
 
-A web app for designing a fursuit head in 3D and printing its **sewing pattern at 1:1 scale**.
+A web app for designing the pieces of a fursuit in 3D and printing their **sewing patterns at 1:1 scale**. The head
+is ready now; handpaws, feetpaws and a tail are on the way.
 
 Start from a generic base head or a species preset (wolf, fox, husky, cat, bear, rabbit, raccoon,
 deer, otter, ferret, dragon). Shape it with character-creator style sliders, then paint markings and
@@ -46,6 +47,28 @@ out on printer pages. You get:
   camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
   Letter otherwise.
 
+## Projects and the start page
+
+Everything made for one character is a **project**: the head now, and the paws and tail as they arrive. A project saves
+and exports as **one file** (`Name.fursuit.json`), so the pieces always travel together.
+
+The app opens on the start page:
+
+1. **Open a project.** *Continue where you left off* reopens the project in progress (this browser keeps it between
+   visits, saved or not, and says when it has unsaved changes). *Start a new project* asks for a name. *Import a project
+   file* opens a `.fursuit.json`. Projects saved with **Save** are listed under *Saved in this browser*; ✕ deletes one.
+   Replacing a project that has unsaved changes asks first, since the browser keeps only one project in progress.
+2. **Choose the piece** to design. A piece already in the project says *Continue* and opens where it was left; pieces
+   still to come say *Coming soon*. The project's name can be changed here, and *Save project* / *Export* work on the
+   whole project.
+
+In the designer, the **◆ Head** button at the top left goes back to the project's pieces (and from there to the
+projects), and **File** has the same: *Projects and pieces*, *Import a project file*, *Export the project* and *Save
+as a new project*. The name field at the top is the project's name, and the head takes it.
+
+Files and saves from before projects still open: a head design file imports as a project with that head, a head saved
+in this browser opens the same way, and a head left in progress becomes the project to continue.
+
 ## Finding your way around the design page
 
 The left edge has a rail with one tab per part of the head, and each tab has a few short sub-tabs.
@@ -53,7 +76,7 @@ Settings that are rarely needed fold away under **More…**.
 
 | Tab | Sub-tabs |
 | --- | --- |
-| **Start** | *Presets* (base style, species presets, randomise the shape) · *Saved* designs |
+| **Start** | *Presets* (animal, base style, head shape, species presets, randomise the shape) |
 | **Head** | *Shape* · *Cheeks* · *Base* (foam or 3D printed, foam thickness) |
 | **Muzzle** | *Muzzle* · *Nose* · *Mouth* (moving jaw, teeth, tongue; their sliders show once they are on) |
 | **Eyes** | *Shape* (shape editor, size, spacing) · *Look* (eye style, colours, follow-me) · *Vision* |
@@ -81,7 +104,7 @@ seams and darts) with its seams in brown and the fur colours where they fall, a 
 and the camera buttons turn to a fixed view. Problems show as chips along the bottom of the 3D view
 (the fit, the wearer's view out of the eyes, fur over the eyes, and fur pieces that won't lie flat
 once the seam check has run); click one to open the tab that fixes it. The design's size sits next
-to them. Import, Export and *Save as new* are in the **File** menu at the top.
+to them. The project page, Import, Export and *Save as new* are in the **File** menu at the top.
 
 Every preset comes in two **base styles**, picked at the top of Start › Presets:
 
@@ -117,11 +140,10 @@ characters, rather than the realistic one reshaped:
 The mammals' Toony presets and the generic base load on the chosen shape; the dragon and every
 Realistic preset stay classic. Switching the shape while the design is one of those presets,
 unedited, reloads it on the new shape at once (Undo goes back). Any other design (edited, opened
-from Saved, imported, Realistic or the dragon) stays as it is, and the choice applies to the next
+from a saved project, imported, Realistic or the dragon) stays as it is, and the choice applies to the next
 preset you load; a line under the choice says when the open design is on another shape. The
 choice is remembered in this browser, and the status chips under the 3D view show
-"Base: B · Cage" or "Base: C · Profiles" when a design is on one of them (Start › Saved names
-the shape too). Designs saved on B or C keep their shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
+"Base: B · Cage" or "Base: C · Profiles" when a design is on one of them. Designs saved on B or C keep their shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
 the assembly guide, the 3D print with or without the moving jaw) works on B and C, but they may
 still change, so a design saved on them may look different later. With the moving jaw, some
 presets on B and C have shallow jaw sides at the hinge, and the 3D print page says so.
@@ -545,8 +567,8 @@ The designer works in a phone's browser (iOS 15.4 or later, iOS 16 for the pull-
 Android browser). A desktop window wider than about 1024 px is unchanged; a narrow or short window gets the tablet or
 phone layout, with a mouse too.
 
-- **Where things are:** the top bar is one row with the three steps, Undo, Redo and a **⋯** menu (the design name,
-  Save, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
+- **Where things are:** the top bar is one row with **◆** (back to the project's pieces), the three steps, Undo, Redo
+  and a **⋯** menu (the project name, Save, the project page, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
   tabs run across under it and the panel scrolls below; held sideways, the rail and panel are on the left and the view
   on the right. **Make pattern →** ends every panel. Tablets held sideways get the desktop layout.
 - **3D view controls:** **Tool** picks Orbit, Paint, Draw seam, Move seam or Add dart; **View** holds the look, *Show*,
@@ -570,8 +592,8 @@ phone layout, with a mouse too.
 ## Running it
 
 The app is a static website: everything (the head model, flattening, page layout, PDF and SVG
-output, 3D-print files) runs in the browser, and there is no server. Saved designs are kept in the
-browser's local storage. Use **File › Export** / **File › Import** to back a design up or move it to another
+output, 3D-print files) runs in the browser, and there is no server. Saved projects are kept in the
+browser's local storage. Use **File › Export** / **File › Import** to back a project up or move it to another
 browser or computer.
 
 Requirements: Node 20+.
@@ -611,7 +633,7 @@ Tests:
 
 ```bash
 cd client && npm test   # head model, regions, flattening, every preset end to end,
-                        # page layout, PDF/SVG output, presets and saved designs
+                        # page layout, PDF/SVG output, presets, projects and saved projects
 ```
 
 ## How it works
@@ -628,7 +650,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
-  state/      editor state (zustand) and saved designs (browser local storage)
+  state/      editor state (zustand), projects (one file for every piece) and saved projects
+              (browser local storage)
   workers/    head, strand, pattern, printout, print and fit jobs run in Web Workers
 ```
 

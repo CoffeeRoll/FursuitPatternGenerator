@@ -36,8 +36,13 @@ import type { PrintResult } from '../print/buildPrint'
 import type { PickScope, PickTarget } from '../model/picking'
 import type { EarFluff } from '../model/earWrap'
 import type { PatternLayout } from '../printout'
+import { projectFile, projectName, readProject, UNTITLED_PROJECT, type PieceId, type Project } from './project'
 
-export type Page = 'design' | 'pattern' | 'print'
+/** `start`: the start page (continue, import or start a project, then choose a piece); the rest are the designer's steps. */
+export type Page = 'start' | 'design' | 'pattern' | 'print'
+
+/** The start page's two steps: open a project, then pick the piece to design. */
+export type StartStep = 'project' | 'pieces'
 /** The parts of the editor's side panel, one per part of the head (plus start, colour, seams and fit). */
 export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'color' | 'seams' | 'fit'
 
@@ -215,21 +220,61 @@ export interface PatternSettings {
 }
 
 const HISTORY_LIMIT = 80
-const LOCAL_KEY = 'fursuit-designer:current'
+/** The project being worked on, kept in this browser between visits (“Continue” on the start page). */
+export const AUTOSAVE_KEY = 'fursuit-designer:project'
+/** Where the head being worked on was kept before projects; read once and moved into a project. */
+const LEGACY_LOCAL_KEY = 'fursuit-designer:current'
 
-function loadLocal(): Design {
+/** What the browser keeps between visits: the project, its saved entry, and whether it changed since that save. */
+export interface Autosave {
+  project: Project
+  savedId: string | null
+  dirty: boolean
+  updatedAt: string | null
+}
+
+function emptyProject(): Project {
+  return { name: UNTITLED_PROJECT, head: null, started: {}, extra: {} }
+}
+
+export function loadAutosave(): Autosave {
   try {
-    const raw = localStorage.getItem(LOCAL_KEY)
-    if (raw) return sanitizeDesign(JSON.parse(raw))
+    const raw = localStorage.getItem(AUTOSAVE_KEY)
+    if (raw) {
+      const a = JSON.parse(raw) as { file?: unknown; savedId?: unknown; dirty?: unknown; updatedAt?: unknown }
+      const project = readProject(a.file)
+      return {
+        project,
+        savedId: typeof a.savedId === 'string' ? a.savedId : null,
+        dirty: a.dirty === true,
+        updatedAt: typeof a.updatedAt === 'string' ? a.updatedAt : null,
+      }
+    }
+    // A head left in progress before projects existed becomes a project with that head.
+    const legacy = localStorage.getItem(LEGACY_LOCAL_KEY)
+    if (legacy) return { project: readProject(JSON.parse(legacy)), savedId: null, dirty: true, updatedAt: null }
   } catch {
     /* ignore */
   }
-  return defaultDesign()
+  return { project: emptyProject(), savedId: null, dirty: false, updatedAt: null }
 }
-
 interface State {
+  /** The project's head (a default head while the project has none: see `started`). */
   design: Design
+  /** The project's name (the head design's name follows it). */
+  projectName: string
+  /** The pieces that are part of the project; the rest are offered on the start page. */
+  started: Partial<Record<PieceId, boolean>>
+  /** Pieces from a newer project file this version can't edit, kept so saving loses nothing. */
+  projectExtra: Record<string, unknown>
+  /** The piece being designed. */
+  piece: PieceId
+  startStep: StartStep
+  /** When the project in this browser last changed (for “Continue” on the start page). */
+  autosavedAt: string | null
+  /** The saved project's entry in this browser, if it has been saved. */
   savedId: string | null
+  /** Changed since it was last saved. */
   dirty: boolean
   past: Design[]
   future: Design[]
@@ -296,7 +341,16 @@ interface State {
   addMarking: (type: MarkingType) => void
   removeMarking: (id: string) => void
   moveMarking: (id: string, dir: -1 | 1) => void
+  /** Load a head into the project (a preset, or a reloaded head shape); `savedId` replaces the saved entry when given. */
   loadDesign: (design: unknown, savedId?: string | null) => void
+  /** Open a project (or a head file from before projects) and go to its pieces; throws on data that's neither. */
+  loadProject: (raw: unknown, savedId?: string | null) => void
+  /** Start an empty project and go to its pieces. */
+  newProject: (name?: string) => void
+  /** Design one of the project's pieces (adding it to the project if new). */
+  openPiece: (piece: PieceId) => void
+  /** Back to the start page, at one of its steps. */
+  goStart: (step: StartStep) => void
   /** Any change to the design (callers checkpoint first; slider drags do it on start). */
   editDesign: (fn: (d: Design) => Design) => void
   setPick: (p: State['pick']) => void
@@ -364,27 +418,43 @@ function detachedDart(t: FoamDart, at: [number, number] | undefined): FoamDart {
   return { ...t, points, start: null }
 }
 
-function persist(design: Design) {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(design))
-  } catch {
-    /* ignore quota errors */
-  }
+/** The project as a file: what “Save” keeps and “Export” writes. */
+export function currentProjectFile(st: Pick<State, 'design' | 'projectName' | 'started' | 'projectExtra'>) {
+  return projectFile({ name: st.projectName, head: st.design, started: st.started, extra: st.projectExtra })
 }
 
+const initial = loadAutosave()
+
 export const useStore = create<State>((set, get) => {
+  /** Keep the project in this browser; `patch` is the state about to be set. */
+  const persist = (patch: Partial<State> = {}) => {
+    const st = { ...get(), ...patch }
+    const updatedAt = new Date().toISOString()
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ file: currentProjectFile(st), savedId: st.savedId, dirty: st.dirty, updatedAt }))
+      localStorage.removeItem(LEGACY_LOCAL_KEY)
+    } catch {
+      /* ignore quota errors */
+    }
+    return updatedAt
+  }
   const edit = (fn: (d: Design) => Design) => {
-    const next = fn(get().design)
-    persist(next)
-    set({ design: next, dirty: true })
+    const patch = { design: fn(get().design), dirty: true }
+    set({ ...patch, autosavedAt: persist(patch) })
   }
   return {
-    design: loadLocal(),
-    savedId: null,
-    dirty: false,
+    design: initial.project.head ?? { ...defaultDesign(), name: initial.project.name },
+    projectName: initial.project.name,
+    started: initial.project.started,
+    projectExtra: initial.project.extra,
+    piece: 'head',
+    startStep: 'project',
+    autosavedAt: initial.updatedAt,
+    savedId: initial.savedId,
+    dirty: initial.dirty,
     past: [],
     future: [],
-    page: 'design',
+    page: 'start',
     category: 'start',
     subTab: {},
     tool: 'orbit',
@@ -427,20 +497,24 @@ export const useStore = create<State>((set, get) => {
       const { past, design, future } = get()
       const prev = past[past.length - 1]
       if (!prev) return
-      persist(prev)
-      set({ design: prev, past: past.slice(0, -1), future: [structuredClone(design), ...future], dirty: true })
+      // The name is the project's (setName keeps the head's in step): undo doesn't rename it.
+      const patch = { design: { ...prev, name: design.name }, past: past.slice(0, -1), future: [structuredClone(design), ...future], dirty: true }
+      set({ ...patch, autosavedAt: persist(patch) })
     },
     redo: () => {
       const { past, design, future } = get()
       const next = future[0]
       if (!next) return
-      persist(next)
-      set({ design: next, past: [...past, structuredClone(design)], future: future.slice(1), dirty: true })
+      const patch = { design: { ...next, name: design.name }, past: [...past, structuredClone(design)], future: future.slice(1), dirty: true }
+      set({ ...patch, autosavedAt: persist(patch) })
     },
     setParam: (key, value) => edit((d) => ({ ...d, params: { ...d.params, [key]: value } })),
     setParams: (params) => edit((d) => ({ ...d, params: { ...d.params, ...params } })),
     setColor: (key, value) => edit((d) => ({ ...d, colors: { ...d.colors, [key]: value } })),
-    setName: (name) => edit((d) => ({ ...d, name })),
+    setName: (name) => {
+      const patch = { projectName: name, design: { ...get().design, name }, dirty: true }
+      set({ ...patch, autosavedAt: persist(patch) })
+    },
     setFeatures: (f) => {
       get().checkpoint()
       edit((d) => ({ ...d, features: { ...d.features, ...f } }))
@@ -493,12 +567,75 @@ export const useStore = create<State>((set, get) => {
         return { ...d, markings: list }
       })
     },
-    loadDesign: (raw, savedId = null) => {
+    loadDesign: (raw, savedId) => {
       get().checkpoint()
+      const st = get()
       const d = sanitizeDesign(raw)
-      persist(d)
-      set({ design: d, savedId, dirty: false, pick: null })
+      // An untitled project takes the preset's name; a named one keeps its name.
+      const untitled = st.projectName.trim() === '' || st.projectName === UNTITLED_PROJECT
+      const name = untitled && d.name.trim() ? projectName(d.name) : st.projectName
+      const id = savedId === undefined ? st.savedId : savedId
+      const patch: Partial<State> = {
+        design: { ...d, name },
+        projectName: name,
+        started: { ...st.started, head: true },
+        savedId: id,
+        // A saved project now differs from its save; an unsaved one is simply new.
+        dirty: id !== null && savedId === undefined,
+        pick: null,
+      }
+      set({ ...patch, autosavedAt: persist(patch) })
     },
+    loadProject: (raw, savedId = null) => {
+      const p = readProject(raw)
+      const patch: Partial<State> = {
+        design: p.head ?? defaultDesign(),
+        projectName: p.name,
+        started: p.started,
+        projectExtra: p.extra,
+        savedId,
+        dirty: false,
+        past: [],
+        future: [],
+        pick: null,
+        page: 'start',
+        startStep: 'pieces',
+        category: 'start',
+      }
+      set({ ...patch, autosavedAt: persist(patch) })
+    },
+    newProject: (name) => {
+      const patch: Partial<State> = {
+        design: { ...defaultDesign(), name: projectName(name) },
+        projectName: projectName(name),
+        started: {},
+        projectExtra: {},
+        savedId: null,
+        dirty: false,
+        past: [],
+        future: [],
+        pick: null,
+        page: 'start',
+        startStep: 'pieces',
+        category: 'start',
+      }
+      set({ ...patch, autosavedAt: persist(patch) })
+    },
+    openPiece: (piece) => {
+      const st = get()
+      const isNew = !st.started[piece]
+      const patch: Partial<State> = { piece, page: 'design', started: { ...st.started, [piece]: true } }
+      // A new head starts at Start › Presets; a head already under way opens where it was left.
+      if (isNew && piece === 'head') {
+        patch.category = 'start'
+        patch.design = { ...defaultDesign(), name: st.projectName }
+        patch.past = []
+        patch.future = []
+      }
+      if (isNew) patch.dirty = st.dirty || st.savedId !== null
+      set({ ...patch, autosavedAt: isNew ? persist(patch) : st.autosavedAt })
+    },
+    goStart: (startStep) => set({ page: 'start', startStep }),
     editDesign: (fn) => edit(fn),
     setPick: (pick) => set({ pick }),
     randomize: () => {
@@ -560,7 +697,10 @@ export const useStore = create<State>((set, get) => {
       set({ pattern: { ...get().pattern, settings: { ...get().pattern.settings, ...s }, layout: null } }),
     setPatternState: (s) => set({ pattern: { ...get().pattern, ...s } }),
     setPrintJob: (s) => set({ printJob: { ...get().printJob, ...s } }),
-    markSaved: (id) => set({ savedId: id, dirty: false }),
+    markSaved: (id) => {
+      const patch = { savedId: id, dirty: false }
+      set({ ...patch, autosavedAt: persist(patch) })
+    },
     showToast: (toast) => set({ toast }),
     setSeamEditor: (e) => set({ seamEditor: { ...get().seamEditor, ...e } }),
     setFurCheck: (c, layer = 'fur') =>
