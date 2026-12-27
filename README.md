@@ -1,6 +1,8 @@
-# Fursuit Head Designer
+# Fursuit Designer
 
-A web app for designing a fursuit head in 3D and printing its **sewing pattern at 1:1 scale**.
+A web app for designing the pieces of a fursuit in 3D and printing their **sewing patterns at 1:1 scale**. The head
+and the handpaws are ready now; feetpaws and a tail are on the way. (The paws are described in
+[Handpaws](#handpaws); the rest of this page is mostly about the head.)
 
 Start from a generic base head or a species preset (wolf, fox, husky, cat, bear, rabbit, raccoon,
 deer, otter, ferret, dragon). Shape it with character-creator style sliders, then paint markings and
@@ -46,6 +48,29 @@ out on printer pages. You get:
   camera turned toward them. The guide prints on A4 when the pattern uses ISO paper and on US
   Letter otherwise.
 
+## Projects and the start page
+
+Everything made for one character is a **project**: the head and the handpaws now, and the feetpaws and tail as they
+arrive. A project saves and exports as **one file** (`Name.fursuit.json`), so the pieces always travel together.
+
+The app opens on the start page:
+
+1. **Open a project.** *Continue where you left off* reopens the project in progress (this browser keeps it between
+   visits, saved or not, and says when it has unsaved changes). *Start a new project* asks for a name. *Import a project
+   file* opens a `.fursuit.json`. Projects saved with **Save** are listed under *Saved in this browser*; ✕ deletes one.
+   Replacing a project that has unsaved changes asks first, since the browser keeps only one project in progress.
+2. **Choose the piece** to design. A piece already in the project says *Continue* and opens where it was left; pieces
+   still to come say *Coming soon*. The project's name can be changed here, and *Save project* / *Export* work on the
+   whole project.
+
+In the designer, the **◆ Head** (or **◆ Handpaws**) button at the top left goes back to the project's pieces (and from
+there to the projects), and **File** has the same: *Projects and pieces*, *Import a project file*, *Export the project*
+and *Save as a new project*. The name field at the top is the project's name, and the head takes it. Undo and redo work
+on the piece that is open: each piece keeps its own history.
+
+Files and saves from before projects still open: a head design file imports as a project with that head, a head saved
+in this browser opens the same way, and a head left in progress becomes the project to continue.
+
 ## Finding your way around the design page
 
 The left edge has a rail with one tab per part of the head, and each tab has a few short sub-tabs.
@@ -53,7 +78,7 @@ Settings that are rarely needed fold away under **More…**.
 
 | Tab | Sub-tabs |
 | --- | --- |
-| **Start** | *Presets* (base style, species presets, randomise the shape) · *Saved* designs |
+| **Start** | *Presets* (animal, base style, head shape, species presets, randomise the shape) |
 | **Head** | *Shape* · *Cheeks* · *Base* (foam or 3D printed, foam thickness) |
 | **Muzzle** | *Muzzle* · *Nose* · *Mouth* (moving jaw, teeth, tongue; their sliders show once they are on) |
 | **Eyes** | *Shape* (shape editor, size, spacing) · *Look* (eye style, colours, follow-me) · *Vision* |
@@ -81,7 +106,7 @@ seams and darts) with its seams in brown and the fur colours where they fall, a 
 and the camera buttons turn to a fixed view. Problems show as chips along the bottom of the 3D view
 (the fit, the wearer's view out of the eyes, fur over the eyes, and fur pieces that won't lie flat
 once the seam check has run); click one to open the tab that fixes it. The design's size sits next
-to them. Import, Export and *Save as new* are in the **File** menu at the top.
+to them. The project page, Import, Export and *Save as new* are in the **File** menu at the top.
 
 Every preset comes in two **base styles**, picked at the top of Start › Presets:
 
@@ -117,11 +142,10 @@ characters, rather than the realistic one reshaped:
 The mammals' Toony presets and the generic base load on the chosen shape; the dragon and every
 Realistic preset stay classic. Switching the shape while the design is one of those presets,
 unedited, reloads it on the new shape at once (Undo goes back). Any other design (edited, opened
-from Saved, imported, Realistic or the dragon) stays as it is, and the choice applies to the next
+from a saved project, imported, Realistic or the dragon) stays as it is, and the choice applies to the next
 preset you load; a line under the choice says when the open design is on another shape. The
 choice is remembered in this browser, and the status chips under the 3D view show
-"Base: B · Cage" or "Base: C · Profiles" when a design is on one of them (Start › Saved names
-the shape too). Designs saved on B or C keep their shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
+"Base: B · Cage" or "Base: C · Profiles" when a design is on one of them. Designs saved on B or C keep their shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
 the assembly guide, the 3D print with or without the moving jaw) works on B and C, but they may
 still change, so a design saved on them may look different later. With the moving jaw, some
 presets on B and C have shallow jaw sides at the hinge, and the 3D print page says so.
@@ -537,7 +561,44 @@ reads as the limit itself (12.3 % shows as 13 %). The untouched foam uses the bu
 seams are edited the pieces are traced from them, so a piece you did not touch can read a point or so differently
 (the *Check* panel says so).
 
-This version covers the head and face only.
+## Handpaws
+
+Toony four-toed handpaws, after the store-bought kind with plastic claws: a puffy paw over a stretchy glove, the
+fingers inside the toes so they can still move. Two fingers share a toe and the thumb and little finger each have a low
+toe of their own. Choose **Handpaws** on the start page; in a project that already has a head the paws start in its
+colours (the body fur, the ear backs' colour for the toes, the inner ears' for the pads) and its pile.
+
+The paw's design page works like the head's, with four panels:
+
+* **Size.** *Hand*: the length (wrist crease to the tip of the middle finger) and width (across the knuckles) of the
+  hand that goes inside; the paw is sized around it. *Fit & cuff*: how plump the paw is, the cuff's length below the
+  wrist, and a ribbed cuff band or a plain elastic hem. It warns when the cuff opening gets too tight to put a hand
+  through.
+* **Toes & pads.** Which fingers share a toe (*Middle & ring*, the default, or *Index & middle*), drawn on a small map of
+  the palm; toe size; plastic claws on or off. *Pads*: the palm pad's and the toe beans' size and how puffy they are.
+  The pads always stay at least 7 mm apart: a bean shrinks where it would come closer to its neighbour or to the palm
+  pad, and the palm pad never touches the toe beans.
+* **Colour & fur.** The body fur, the toe fur (or one colour for the whole paw), pads, claws and cuff, with a button to
+  match the head's colours again, and the pile length.
+* **Grip.** Finger escapes, so the wearer can pick things up without taking the paws off. *Bean flaps*: a slit across
+  the palm side of the chosen toes, under their bean; the bean is sewn down along its outer edge only, so it lifts like a
+  flap and the fingertip pushes out (presets for *Pinch (thumb + index)* and *All toes*). *Flip-top*: the palm side of
+  the toes is a separate faced flap and the palm's top edge is hemmed, so the whole hand slides out under the flap.
+
+The 3D view shows the paw with its fur (or without), on its own or as a pair, from ¾, the back, the palm or the side. It
+reshapes quickly while you drag a slider and refines a moment after you stop.
+
+**2 · Pattern** lays the paw out flat: a back and a palm, each with its toe piece when the toes have their own colour,
+the palm pad, a bean per toe (cut twice for each paw when it is a bean flap), the cuff band and, for a flip-top, the flap
+facing. Every fur piece is cut twice, once as drawn and once flipped, for the left and right paws. The pieces have seam
+letters in sewing order (A the rim between the back and the palm, then the toe tips, the two toe lines and the cuff),
+notches between the toes, on each toe's centre line and at the cuff, the claw positions, the pads' outlines on the palm,
+the bean slits, and nap arrows pointing toward the toes. Domed pads get darts. The printing settings are shared with the
+head's pattern. The **tiled PDF** and **1:1 SVG** work as for the head (the PDF's cover gives the finished paw's size and
+the paw's sewing order), and the **assembly guide** has what to buy (fur by colour with yardage, minky, ribbing, claws,
+stretchy gloves, batting, elastic, and magnets or hook-and-loop dots for bean flaps), a cutting checklist, and the build
+step by step: dome the pads, make the bean flaps, join the toe pieces, sew the pads on, place the claws, sew the back to
+the palm, the cuff, then the glove and batting. Each step's picture shows the paw with the step's parts in orange.
 
 ## On a phone or tablet
 
@@ -545,8 +606,8 @@ The designer works in a phone's browser (iOS 15.4 or later, iOS 16 for the pull-
 Android browser). A desktop window wider than about 1024 px is unchanged; a narrow or short window gets the tablet or
 phone layout, with a mouse too.
 
-- **Where things are:** the top bar is one row with the three steps, Undo, Redo and a **⋯** menu (the design name,
-  Save, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
+- **Where things are:** the top bar is one row with **◆** (back to the project's pieces), the three steps, Undo, Redo
+  and a **⋯** menu (the project name, Save, the project page, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
   tabs run across under it and the panel scrolls below; held sideways, the rail and panel are on the left and the view
   on the right. **Make pattern →** ends every panel. Tablets held sideways get the desktop layout.
 - **3D view controls:** **Tool** picks Orbit, Paint, Draw seam, Move seam or Add dart; **View** holds the look, *Show*,
@@ -570,8 +631,8 @@ phone layout, with a mouse too.
 ## Running it
 
 The app is a static website: everything (the head model, flattening, page layout, PDF and SVG
-output, 3D-print files) runs in the browser, and there is no server. Saved designs are kept in the
-browser's local storage. Use **File › Export** / **File › Import** to back a design up or move it to another
+output, 3D-print files) runs in the browser, and there is no server. Saved projects are kept in the
+browser's local storage. Use **File › Export** / **File › Import** to back a project up or move it to another
 browser or computer.
 
 Requirements: Node 20+.
@@ -611,7 +672,7 @@ Tests:
 
 ```bash
 cd client && npm test   # head model, regions, flattening, every preset end to end,
-                        # page layout, PDF/SVG output, presets and saved designs
+                        # page layout, PDF/SVG output, presets, projects and saved projects
 ```
 
 ## How it works
@@ -625,10 +686,13 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   render/     head/eye/ear/mouth meshes, split head for the jaw, painted textures
   guide/      assembly guide: build order from the pattern's seams, step pictures (offscreen
               three.js, JPEG) and the guide PDF
+  handpaws/   the paw: design data, shape (a signed distance field), mesh, flat pattern pieces,
+              its 3D objects and its assembly guide
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
-  state/      editor state (zustand) and saved designs (browser local storage)
+  state/      editor state (zustand), projects (one file for every piece) and saved projects
+              (browser local storage)
   workers/    head, strand, pattern, printout, print and fit jobs run in Web Workers
 ```
 
@@ -770,6 +834,21 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    head are found by casting rays along the eye's axis from inside the head, so a brow that
    overhangs the eye is handled. Sockets print standing on their flat back end; the 3D view, the
    print and the pattern share the same socket dimensions.
+
+9. **Handpaws.** The paw is a signed distance field in millimetres, drawn for a hand 190 mm long and 85 mm wide and
+   scaled to the wearer's: a body that narrows to the wrist and the cuff, four toes fanned out from a point low in the
+   palm, and pads raised off the palm, each pad and bean a 2D shape in the palm's plane. The 3D view meshes it with
+   surface nets (a coarse pass to find the surface, a fine pass near it, then one step onto the surface) and colours the
+   mesh by region. The pattern does not flatten a mesh: a paw is close to a flat pillow, so each side is cut from the
+   paw's outline seen from the back, let out by how far the fabric wraps round the paw's thickness at each point
+   ((π/2 − 1) × the half-thickness beyond the silhouette's edge). The toe line is a field of its own: circles around
+   the toes blended together, everything past the toe centres between neighbouring toes, and on the palm side a patch
+   that stays 11 mm clear of the palm pad and turns into the back's line within 14 mm of the rim, so the back's and the
+   palm's toe lines meet the rim at the same points. All the fields are sampled once on a 0.6 mm grid and traced with
+   marching squares; each traced edge is sorted into rim, toe tips, toe line or cuff by whichever field it lies on, and
+   its length is measured on both pieces it joins. The tests check that every seam's two sides agree (within 2 %, at
+   least 2 mm, for where each piece's toe edge ends at a shallow corner) across the sliders' ranges, and that no two
+   pads come closer than 6.5 mm.
 
 ## Design notes and assumptions
 

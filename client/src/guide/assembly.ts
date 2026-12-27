@@ -33,7 +33,7 @@ export interface StepScene {
   frontView?: boolean
 }
 
-export type GuideStage = 'base' | 'coat' | 'finish'
+export type GuideStage = 'base' | 'coat' | 'finish' | 'pads' | 'paw'
 
 export interface GuideStep {
   stage: GuideStage
@@ -60,6 +60,8 @@ export interface CutGroup {
 export interface Guide {
   title: string
   baseType: Design['features']['baseType']
+  /** The cover's lines under the step count, when not the head's (what the piece is built on, how to read the guide). */
+  intro?: string[]
   materials: MaterialLine[]
   tools: string[]
   cut: CutGroup[]
@@ -72,6 +74,8 @@ const STAGE_TITLE: Record<GuideStage, string> = {
   base: 'The base',
   coat: 'The fur coat',
   finish: 'Putting it together',
+  pads: 'Pads and toes',
+  paw: 'Sewing the paw',
 }
 export const stageTitle = (s: GuideStage) => STAGE_TITLE[s]
 

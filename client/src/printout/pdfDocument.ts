@@ -163,7 +163,7 @@ export interface PdfJpeg {
  */
 export class PdfDocument {
   title = ''
-  author = 'Fursuit Head Designer'
+  author = 'Fursuit Designer'
   creationDate = new Date()
   readonly pages: PdfPage[] = []
   private readonly images: PdfJpeg[] = []

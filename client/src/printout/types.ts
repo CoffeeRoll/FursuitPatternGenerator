@@ -31,6 +31,8 @@ export interface PatternRequest {
   dimensions?: { width: number; height: number; length: number }
   /** Foam thickness (mm) the foam pieces were made for. */
   foamThickness?: number
+  /** What the pattern makes (the cover sheet's wording): a head unless it says otherwise. */
+  subject?: 'head' | 'handpaws'
 }
 
 /** A piece placed on a section sheet. Sheet coordinates are millimetres with Y pointing down. */

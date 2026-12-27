@@ -34,7 +34,6 @@ import {
   NoseTab,
   PiecesTab,
   PresetsTab,
-  SavedTab,
   ScaleTab,
   VisionTab,
   WearerTab,
@@ -84,7 +83,6 @@ const CATEGORIES: CategoryDef[] = [
     icon: 'start',
     tabs: [
       { id: 'presets', label: 'Presets', render: () => <PresetsTab /> },
-      { id: 'saved', label: 'Saved', render: () => <SavedTab /> },
     ],
   },
   {

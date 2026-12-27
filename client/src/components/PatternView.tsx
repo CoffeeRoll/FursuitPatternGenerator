@@ -8,27 +8,7 @@ import { designKey, useStore, type PatternSettings } from '../state/store'
 import { Section, Slider, Toggle } from './Controls'
 import { SavedFileLink, SheetViewer } from './SheetViewer'
 import { useTouchUi } from '../hooks/useLayoutMode'
-
-const PAPERS = [
-  { id: 'letter', name: 'US Letter' },
-  { id: 'a4', name: 'A4' },
-  { id: 'legal', name: 'US Legal' },
-  { id: 'tabloid', name: 'Tabloid' },
-  { id: 'a3', name: 'A3' },
-  { id: 'a0', name: 'A0 (copy shop)' },
-  { id: 'plotter36', name: '36" plotter' },
-]
-
-function fmtLen(mm: number, units: 'mm' | 'in') {
-  return units === 'mm' ? `${Math.round(mm)} mm` : `${(mm / 25.4).toFixed(1)}"`
-}
-
-function saText(mm: number) {
-  const frac = Math.round((mm / 25.4) * 16)
-  const g = (a: number, b: number): number => (b ? g(b, a % b) : a)
-  const d = g(frac, 16) || 1
-  return `Seam allowance ${mm.toFixed(1)} mm (${frac / d}/${16 / d}") included`
-}
+import { fmtLen, PAPERS, saText } from './patternText'
 
 export function buildRequest(result: PatternResult, settings: PatternSettings, title: string): PatternRequest {
   const groups = (Object.keys(settings.groups) as (keyof PatternSettings['groups'])[]).filter((g) => settings.groups[g])
@@ -79,10 +59,16 @@ function PieceSvg({ piece, place, highlight }: { piece: PatternPiece; place: Lay
       {piece.arrow && (() => {
         const [x, y] = T(piece.arrow.x, piece.arrow.y)
         const L = piece.arrow.length
+        // the sheet's y runs down: the arrow's direction flips with it
+        const l = Math.hypot(piece.arrow.dx, piece.arrow.dy) || 1
+        const dx = piece.arrow.dx / l
+        const dy = -piece.arrow.dy / l
+        const tx = x + (dx * L) / 2
+        const ty = y + (dy * L) / 2
         return (
           <g stroke="#222" fill="#222">
-            <line x1={x} y1={y - L / 2} x2={x} y2={y + L / 2} strokeWidth={0.7} />
-            <path d={`M${x} ${y + L / 2} l-2.5 -5 h5 z`} stroke="none" />
+            <line x1={x - (dx * L) / 2} y1={y - (dy * L) / 2} x2={tx} y2={ty} strokeWidth={0.7} />
+            <path d={`M${tx} ${ty} L${tx - dx * 5 - dy * 2.5} ${ty - dy * 5 + dx * 2.5} L${tx - dx * 5 + dy * 2.5} ${ty - dy * 5 - dx * 2.5} Z`} stroke="none" />
           </g>
         )
       })()}
@@ -104,7 +90,7 @@ function PieceSvg({ piece, place, highlight }: { piece: PatternPiece; place: Lay
   )
 }
 
-function SectionPreview({ section, pieces, hover }: { section: LayoutSection; pieces: Map<string, PatternPiece>; hover: string | null }) {
+export function SectionPreview({ section, pieces, hover }: { section: LayoutSection; pieces: Map<string, PatternPiece>; hover: string | null }) {
   const pad = 6
   // Touch screens: a tap opens the sheet full screen to pinch and zoom (a pinch on the page itself would zoom the page).
   const touchUi = useTouchUi()
@@ -146,6 +132,50 @@ function SectionPreview({ section, pieces, hover }: { section: LayoutSection; pi
       )}
     </div>
   )
+}
+
+/** Paper, orientation, units, seam allowance, margins: shared by every piece's pattern page. */
+export function PrintingSettings() {
+  const settings = useStore((s) => s.pattern.settings)
+  const setSettings = useStore((s) => s.setPatternSettings)
+  return (
+    <Section title="Printing">
+      <label className="field">
+        <span>Paper</span>
+        <select value={settings.paper} onChange={(e) => setSettings({ paper: e.target.value })}>
+          {PAPERS.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>Orientation</span>
+        <select value={settings.orientation} onChange={(e) => setSettings({ orientation: e.target.value as 'portrait' | 'landscape' })}>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </label>
+      <label className="field">
+        <span>Units on labels</span>
+        <select value={settings.units} onChange={(e) => setSettings({ units: e.target.value as 'mm' | 'in' })}>
+          <option value="in">Inches</option>
+          <option value="mm">Millimetres</option>
+        </select>
+      </label>
+      <Slider
+        label="Seam allowance (fur)"
+        value={settings.seamAllowance}
+        min={3}
+        max={16}
+        step={0.05}
+        display={`${settings.seamAllowance.toFixed(1)} mm · ${(settings.seamAllowance / 25.4).toFixed(2)}"`}
+        onChange={(v) => setSettings({ seamAllowance: v })}
+      />
+      <Slider label="Page margin" value={settings.marginMm} min={5} max={25} step={0.5} display={`${settings.marginMm} mm`} onChange={(v) => setSettings({ marginMm: v })} />
+      <Slider label="Page overlap" value={settings.overlapMm} min={0} max={25} step={0.5} display={`${settings.overlapMm} mm`} onChange={(v) => setSettings({ overlapMm: v })} />
+    </Section>  )
 }
 
 export default function PatternView() {
@@ -291,43 +321,7 @@ export default function PatternView() {
             )}
             <p className="muted small">Changes here apply when you regenerate.</p>
           </Section>
-          <Section title="Printing">
-            <label className="field">
-              <span>Paper</span>
-              <select value={settings.paper} onChange={(e) => setSettings({ paper: e.target.value })}>
-                {PAPERS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span>Orientation</span>
-              <select value={settings.orientation} onChange={(e) => setSettings({ orientation: e.target.value as 'portrait' | 'landscape' })}>
-                <option value="portrait">Portrait</option>
-                <option value="landscape">Landscape</option>
-              </select>
-            </label>
-            <label className="field">
-              <span>Units on labels</span>
-              <select value={settings.units} onChange={(e) => setSettings({ units: e.target.value as 'mm' | 'in' })}>
-                <option value="in">Inches</option>
-                <option value="mm">Millimetres</option>
-              </select>
-            </label>
-            <Slider
-              label="Seam allowance (fur)"
-              value={settings.seamAllowance}
-              min={3}
-              max={16}
-              step={0.05}
-              display={`${settings.seamAllowance.toFixed(1)} mm · ${(settings.seamAllowance / 25.4).toFixed(2)}"`}
-              onChange={(v) => setSettings({ seamAllowance: v })}
-            />
-            <Slider label="Page margin" value={settings.marginMm} min={5} max={25} step={0.5} display={`${settings.marginMm} mm`} onChange={(v) => setSettings({ marginMm: v })} />
-            <Slider label="Page overlap" value={settings.overlapMm} min={0} max={25} step={0.5} display={`${settings.overlapMm} mm`} onChange={(v) => setSettings({ overlapMm: v })} />
-          </Section>
+          <PrintingSettings />
           <Section title="Include">
             <Toggle label="Fur pieces" checked={settings.groups.fur} onChange={(v) => setSettings({ groups: { ...settings.groups, fur: v } })} />
             {design.features.baseType === 'foam' ? (

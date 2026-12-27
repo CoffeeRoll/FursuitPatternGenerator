@@ -1,0 +1,42 @@
+/* The handpaw designer: what the head's styles don't already cover. */
+.paw-busy {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.finger-map {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  margin: 10px auto 2px;
+}
+.finger-map .fm-body {
+  fill: #f6efea;
+  stroke: #c9bbb3;
+  stroke-width: 1.2;
+}
+.finger-map .fm-pad {
+  fill: #ead7cf;
+}
+.finger-map .fm-toe ellipse {
+  fill: #fff;
+  stroke: #7a6a64;
+  stroke-width: 1.4;
+}
+.finger-map .fm-toe.shared ellipse {
+  fill: #fde7d6;
+  stroke: var(--accent, #e07a2e);
+}
+.finger-map text {
+  font-family: inherit;
+  font-weight: 600;
+  fill: #4a3f3b;
+}
+.paw-page .group .btn-row {
+  margin-top: 6px;
+}

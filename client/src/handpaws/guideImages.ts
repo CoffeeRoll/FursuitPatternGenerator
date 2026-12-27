@@ -1,0 +1,95 @@
+import { AmbientLight, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
+import type { PdfJpeg } from '../printout/pdfDocument'
+import type { GuideImages } from '../guide/renderSteps'
+import type { HandpawDesign } from './design'
+import type { PawMesh } from './mesh'
+import { buildPawObjects } from './pawObjects'
+import { pawShape } from './shape'
+import type { PawGuide, PawView } from './guide'
+
+const FRESH = '#ff7a1a'
+const VIEW_DIR: Record<PawView, [number, number, number]> = {
+  three: [0.5, 0.22, 0.84],
+  back: [0, 0.08, 1],
+  palm: [0, 0.08, -1],
+  side: [-1, 0.12, 0.2],
+}
+
+function jpeg(canvas: HTMLCanvasElement): Promise<PdfJpeg | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob(
+      async (blob) => {
+        if (!blob) return resolve(null)
+        resolve({ bytes: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height })
+      },
+      'image/jpeg',
+      0.88,
+    )
+  })
+}
+
+const idle = () => new Promise<void>((r) => setTimeout(r, 0))
+
+/** The guide's pictures: the paw from the step's side with the parts it adds in orange, and the finished pair on the cover. */
+export async function renderPawGuideImages(
+  mesh: PawMesh,
+  design: HandpawDesign,
+  g: PawGuide,
+  opts: { width?: number; height?: number; onProgress?: (done: number, total: number) => void } = {},
+): Promise<GuideImages> {
+  const W = opts.width ?? 1200
+  const H = opts.height ?? 900
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
+  renderer.setPixelRatio(1)
+  renderer.setSize(W, H, false)
+  renderer.setClearColor(0xffffff, 1)
+  const shape = pawShape(design)
+  const centre = (shape.hi[1] + shape.lo[1]) / 2
+  const height = shape.hi[1] - shape.lo[1]
+  const camera = new PerspectiveCamera(30, W / H, 5, 6000)
+  const shot = async (view: PawView, fresh: (number | 'claws')[], finished: boolean): Promise<PdfJpeg | null> => {
+    const scene = new Scene()
+    scene.add(new HemisphereLight('#ffffff', '#b9bcc4', 1.7), new AmbientLight('#ffffff', 0.25))
+    const key = new DirectionalLight('#fff6ee', 2.2)
+    const fill = new DirectionalLight('#ffffff', 0.7)
+    scene.add(key, fill)
+    const regions = fresh.filter((f): f is number => typeof f === 'number')
+    const objects = buildPawObjects(mesh, design, {
+      furry: finished,
+      pair: finished,
+      highlight: finished ? null : { regions, color: FRESH, claws: fresh.includes('claws') },
+    })
+    scene.add(objects.group)
+    const [x, y, z] = VIEW_DIR[view]
+    const l = Math.hypot(x, y, z)
+    const dist = height * (finished ? 3.6 : 2.35)
+    const target = new Vector3(0, centre, 0)
+    camera.position.set((x / l) * dist, centre + (y / l) * dist, (z / l) * dist)
+    camera.lookAt(target)
+    key.position.copy(camera.position).add(new Vector3(300, 500, 200))
+    fill.position.set(-camera.position.x, centre + 100, -camera.position.z)
+    renderer.render(scene, camera)
+    const img = await jpeg(canvas)
+    objects.dispose()
+    return img
+  }
+  try {
+    const steps: (PdfJpeg | null)[] = []
+    const total = g.scenes.length + 1
+    for (let i = 0; i < g.scenes.length; i++) {
+      const s = g.scenes[i]
+      steps.push(await shot(s.view, s.fresh, !!s.finished))
+      opts.onProgress?.(i + 1, total)
+      await idle()
+    }
+    const cover = await shot('three', [], true)
+    opts.onProgress?.(total, total)
+    return { cover, steps }
+  } finally {
+    renderer.dispose()
+    renderer.forceContextLoss()
+  }
+}
