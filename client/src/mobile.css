@@ -183,6 +183,7 @@
     right: 8px;
     top: auto;
     min-width: 0;
+    max-height: calc(100vh - 64px);
     max-height: calc(100dvh - 64px);
     overflow-y: auto;
   }
@@ -262,6 +263,7 @@
     padding: 10px 12px calc(16px + env(safe-area-inset-bottom));
   }
   .menu {
+    max-height: calc(100vh - 56px);
     max-height: calc(100dvh - 56px);
     overflow-y: auto;
   }
@@ -774,6 +776,10 @@
     top: calc(48px + env(safe-area-inset-top) + max(200px, 45vh) - 56px);
     top: calc(48px + env(safe-area-inset-top) + max(200px, 45dvh) - 56px);
     transform: translate(-50%, -100%);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    padding: 8px 12px;
   }
 }
 @media (max-width: 599.98px) and (orientation: portrait) and (max-height: 640px) {
@@ -946,6 +952,37 @@
   .toggle {
     min-height: 40px;
     align-items: center;
+  }
+  /* small controls get a finger-sized target: the piece card ✕, list buttons, the markings' order and side */
+  .pick-head .icon-btn,
+  .marking-head .icon-btn,
+  .seam-edit-list .icon-btn,
+  .saved-list .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .marking-side {
+    min-height: 40px;
+  }
+  .seam-edit-list .link,
+  .saved-list .link {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  /* links in running text and the paint swatches keep their look; an invisible layer widens what a tap hits */
+  .fit-status .link,
+  .paint-bar .swatch {
+    position: relative;
+  }
+  .fit-status .link::after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+  .paint-bar .swatch::after {
+    content: '';
+    position: absolute;
+    inset: -11px -3px;
   }
 }
 

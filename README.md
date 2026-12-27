@@ -505,45 +505,29 @@ This version covers the head and face only.
 
 ## On a phone or tablet
 
-The designer works in a phone's browser (iOS 15 or later, or a current Android browser). On a desktop nothing changes.
+The designer works in a phone's browser (iOS 15.4 or later, iOS 16 for the pull-to-refresh guard, or a current
+Android browser). A desktop window wider than about 1024 px is unchanged; a narrow or short window gets the tablet or
+phone layout, with a mouse too.
 
-- **Top bar** (phones, and tablets held upright that are under 768 px wide): one row with the three steps
-  (*Design*, *Pattern*, *Print*), Undo and Redo, and a **⋯** menu. The ⋯ menu holds the design name, **Save**,
-  *Save as a new design*, *Import a design file…* and *Export the design (.json)*. An orange dot on ⋯ means there are
-  unsaved changes.
-- **Design page, phone held upright:** the 3D view is at the top, the rail's tabs run across under it as a strip that
-  scrolls sideways, and the panel scrolls below them. **Make pattern →** is the last button of every panel. A piece's
-  card opens as a sheet from the bottom, over the panel.
-- **Design page, phone held sideways:** a slim rail on the left (it scrolls), the panel next to it and the 3D view on
-  the right. **Make pattern →** is at the end of the panel here too. Tapping a piece opens its card over the panel
-  side, so the head stays in sight.
-- **3D view on a phone:** two buttons at its top. **Tool** (it shows the tool in use) opens a list of the tools, Orbit,
-  Paint, Draw seam, Move seam and, in Foam seams, Add dart, each with what it does or why it is off. **View** opens a
-  sheet with the look (Fur colours, Fluffy fur, Realistic fur, the base), *Show* (Seams, Wearer, Wire), the camera views
-  (¾, Front, Side, Top, Back, Eyes), the jaw preview of a moving jaw, and the note on the base under the fur colours.
-  With Paint, its options (colour, pile, both sides, Clear) sit in one row under the buttons that scrolls sideways. At
-  the bottom of the view, one line says what a finger does with the tool, or shows the Realistic render's progress
-  (tap it for the quality and *Save image*), and the status chips sit in one row under it. In the Seams tab the seam
-  key is folded into a **Key** button.
-- **Full screen:** the **⤢** button at the top right of the 3D view (phones and tablets held upright) hides the panel;
-  **⤡** brings it back.
-- **Tablet held upright:** like a phone held upright, with a bigger 3D view; the rail's tabs share the width, and the
-  3D view keeps the desktop's tool bars. A tablet held sideways gets the desktop layout.
-- **Gestures in the 3D view:** with Orbit, one finger turns the head and two fingers pinch to zoom and slide to pan;
-  a tap picks a part for its card. With Paint, Draw seam, Move seam or Add dart, one finger is the tool only (it
-  never turns the view) and two fingers turn and zoom. Paint: tap a piece. Draw seam: press, slide to aim (the snap
-  preview follows the finger) and lift to place each point; **Finish**, **Undo point** and **Cancel** at the bottom
-  of the view stand in for Enter, Backspace and Esc, and a dart being added gets **Cancel**. Move seam: tap a seam,
-  drag its handles; double-tap a drawn seam to add a point, or a point to remove it; *Delete seam* is in the panel.
-  A second finger landing never paints, picks or places a point.
-- **Sliders by touch** (any touch screen): each slider is a tall strip that is easy to catch. Slide sideways to change
-  the value; a swipe up or down that starts on a slider scrolls the panel instead. **↺** next to the value puts it
-  back to the default (the desktop's double-click), and **ⓘ** next to the name shows what the slider does (the
-  desktop's hover tip). Text fields use a larger font, so the phone does not zoom in on them.
-- **Realistic fur on a phone** starts at the *Draft* quality (fewer strands) so the phone stays responsive; *Standard*
-  and *High* are still in its panel.
-- **Pattern and 3D print pages** (phones, and tablets held upright): the settings come first, then the results, in one
-  page that scrolls.
+- **Where things are:** the top bar is one row with the three steps, Undo, Redo and a **⋯** menu (the design name,
+  Save, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
+  tabs run across under it and the panel scrolls below; held sideways, the rail and panel are on the left and the view
+  on the right. **Make pattern →** ends every panel. Tablets held sideways get the desktop layout.
+- **3D view controls:** **Tool** picks Orbit, Paint, Draw seam, Move seam or Add dart; **View** holds the look, *Show*,
+  the camera views and the jaw preview. One line under the view says what a finger does with the tool. **⤢** shows
+  the view full screen and **⤡** brings the panel back. In the Seams tab the seam key is behind a **Key** button.
+- **Gestures:** with Orbit, one finger turns the head, two fingers pinch to zoom and slide to pan, and a tap picks a
+  part for its card. With any other tool one finger is the tool only and two fingers turn and zoom (to move the head
+  in the view, pan with Orbit and switch back: the view stays put). Draw seam places a point where the finger lifts;
+  **Finish**, **Undo point** and **Cancel** under the view stand in for Enter, Backspace and Esc. Move seam: drag the
+  handles; double-tap to add or remove a point.
+- **Sliders:** slide sideways to change a value; a swipe up or down scrolls the panel. **↺** resets it and **ⓘ** says
+  what it does.
+- **Pattern and 3D print:** settings first, then the results. Tap a pattern sheet to see it full screen, where you
+  pinch to zoom and drag to look around. After a download, a **Save the PDF** (or zip) link stays for a minute in case
+  the phone did not save the file.
+- **Realistic fur** starts at the *Draft* quality on a phone so it stays responsive; *Standard* and *High* are still
+  in its panel.
 
 ## Running it
 
