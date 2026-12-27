@@ -99,7 +99,13 @@ sliders that make the most difference between them.
 Every head is built on a **head base** (`client/src/model/bases.ts`). The original base is
 *classic*; a design saved on another base remembers it, and designs without one stay classic.
 
-**Toony head shapes (experimental).** When the base style is Toony, Start › Presets also has a
+**Kind of animal.** Start › Presets first picks the kind of animal, **Mammal**, **Bird** or
+**Reptile**, then shows that kind's head shapes and only its presets. It starts on the kind of the
+open design. Mammals have the Toony and Realistic base styles and the head shapes below; reptiles
+(the dragon) have both styles on the classic head; birds come in Toony only, on their own head
+shapes.
+
+**Toony head shapes (experimental).** When the base style is Toony, Mammal also has a
 **Head shape** choice: **Classic** (the default, the toony heads described above), **B · Cage** and
 **C · Profiles**. B and C are two new toony heads being tried out as a base made for toony
 characters, rather than the realistic one reshaped:
@@ -123,6 +129,33 @@ presets on B and C have shallow jaw sides at the hinge, and the 3D print page sa
 For comparing bases while they are being made, adding `?toonyBase=<id>` to the page address loads
 the mammals' Toony presets on that base (`protoA` and `stub` are reachable only this way); it wins
 over the stored choice while it is in the address, and picking a shape removes it.
+
+**Bird heads (experimental).** Under Bird, the **Crow**, **Macaw** and **Toucan** presets load on
+one of four bird head shapes, all prototypes to choose between (`client/src/bases/bird`):
+
+* **A · Round**: a round head with the beak set on a small mount on the front of the face.
+* **B · Sleek**: the head and the beak mount shrink-wrapped into one sleek, tapering shape.
+* **C · Beak face**: a wide beak sitting right on the face, with full cheeks.
+* **B+C**: Sleek's head and tapered face with Beak face's wide beak and cheeks.
+
+A bird head has a beak in place of the snout and nose, and no ears. The **Beak** category takes
+the place of Muzzle, with three tabs: **Shape** (length, depth, width, droop, hook and more: the
+beak's height on the face, angle, fullness, tip, ridge, lower beak, squeeze and how far its mount
+stands out), **Colour** (the upper and lower halves, and a tip band in its own colour, set as a
+share of the beak's length: the toucan's black tip) and **Moving beak** (the lower half on a hinge,
+with a preview opening that shows it open in the 3D view). Ears, nose, teeth, tongue and the
+mammal moving jaw are not offered on a bird; Colour & fur › All colours lists the beak colours
+instead of the ear and nose colours. The bird shape you pick is remembered apart from the mammal
+one, and switching it while the open design is an unedited bird preset reloads it on the new
+shape, as with the mammals.
+
+The pattern, the assembly guide and the 3D print work on bird designs: they have no ear pieces
+or printed ears, and the guide ends with a beak step in place of the nose. The beak itself is
+not in the pattern or the print yet (no beak pattern pieces, printed beak or beak hinge): for now,
+make it to the shape in the 3D view. Those come once a head shape is chosen, and the bird shapes
+may still change, so a design saved on them may look different later. Bird eyes sit wide on
+the sides of the head, so Eyes › Vision has to bring them much closer together to line them up
+with the wearer's eyes (60–100 mm, against about 20 mm on a mammal), which changes the look a lot.
 
 The 3D view renders the head with fur: **Fluffy fur** (the default view) is a quick preview
 that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over

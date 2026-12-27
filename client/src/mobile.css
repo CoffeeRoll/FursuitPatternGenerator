@@ -90,6 +90,11 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* a choice that wraps (the bird head shapes) keeps whole labels and takes a second row */
+  .editor-scroll .seg.wrap button {
+    flex: 1 0 auto;
+    overflow-wrap: normal;
+  }
   .panel-next {
     width: 100%;
     min-height: 44px;

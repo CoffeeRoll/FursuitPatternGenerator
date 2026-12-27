@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, Line, OrbitControls } from '@react-three/drei'
 import {
@@ -108,7 +108,9 @@ function FurShells({
 
 function useGeometry(mesh: MeshArrays) {
   const geom = useMemo(() => new BufferGeometry(), [])
-  useEffect(() => {
+  // Filled before the frame is drawn: three compiles a mesh's shader for flat shading if it first
+  // draws it with no normals, and keeps that shader (a part added later, like a beak, came out faceted).
+  useLayoutEffect(() => {
     geom.setAttribute('position', new BufferAttribute(mesh.positions, 3))
     geom.setAttribute('uv', new BufferAttribute(mesh.uvs, 2))
     geom.setIndex(new BufferAttribute(mesh.indices, 1))
@@ -399,7 +401,12 @@ const EAR_ROOM = 240
 interface Framing {
   drop: number
   zoom: number
+  /** How far forward the view looks (mm): for a long beak. */
+  ahead?: number
 }
+
+/** The view frames a face reaching this far forward (mm) as it is: the longest snouts and beaks. */
+const FACE_REACH = 290
 
 /** Camera field of view: the usual view, and looking out as the wearer (wider, like the eye's own). */
 const FOV = 32
@@ -410,6 +417,7 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
   const cam = useStore((s) => s.camera)
   const { drop, zoom } = framing
+  const ahead = framing.ahead ?? 0
   const [ex, ey, ez] = eyes
   useEffect(() => {
     const persp = camera as PerspectiveCamera
@@ -420,8 +428,8 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
       target = new Vector3(ex, ey, ez + EYES_LOOK)
     } else {
       const [x, y, z] = VIEWS[cam.view]
-      target = new Vector3(0, 10 - drop, 40)
-      camera.position.set(x * zoom, (y - 10) * zoom + target.y, (z - 40) * zoom + 40)
+      target = new Vector3(0, 10 - drop, 40 + ahead)
+      camera.position.set(x * zoom, (y - 10) * zoom + target.y, (z - 40) * zoom + target.z)
     }
     // The field of view, set through the lens's focal length (this also updates the projection).
     const fov = cam.view === 'eyes' ? EYES_FOV : FOV
@@ -431,7 +439,7 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
       controls.update()
     } else camera.lookAt(target)
     invalidate()
-  }, [cam, camera, controls, drop, zoom, ex, ey, ez, invalidate])
+  }, [cam, camera, controls, drop, zoom, ahead, ex, ey, ez, invalidate])
   return null
 }
 
@@ -603,6 +611,12 @@ export default function Viewport({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scene.model, beakKey, beakOpen],
   )
+  // How far forward the beak reaches (mm), shut.
+  const beakTip = useMemo(() => {
+    let tip = 0
+    for (const b of beak) if (b.part === 'upper') for (let i = 2; i < b.mesh.positions.length; i += 3) tip = Math.max(tip, b.mesh.positions[i])
+    return Math.round(tip / 10) * 10
+  }, [beak])
   const skirtKey = JSON.stringify(design.skirt)
   const editingSeams = !!seamEditor
   // In the Seams tab, Move seam and Draw seam reach the head through these parts (Paint still hits them).
@@ -674,10 +688,13 @@ export default function Viewport({
     // in the other views without the neck, with the ears clear of the paint bar.
     const below = skirt && !editingSeams ? Math.max(0, -scene.model.B - skirt.hemY) : 0
     const above = Math.max(0, earTop - EAR_ROOM)
-    if (!below && !above) return phoneFraming({ drop: 0, zoom: 1 }, phone)
-    const zoom = 1 + below / 600 + above / 400
-    return phoneFraming({ drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }, phone)
-  }, [skirt, editingSeams, scene.model.B, earTop, phone])
+    // A beak longer than the longest snouts (a toucan's): look further forward and step back.
+    const reach = Math.max(0, beakTip - FACE_REACH)
+    if (!below && !above && !reach) return phoneFraming({ drop: 0, zoom: 1 }, phone)
+    const zoom = 1 + below / 600 + above / 400 + reach / 350
+    const ahead = Math.round(reach / 2 / 10) * 10
+    return phoneFraming({ drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10, ahead }, phone)
+  }, [skirt, editingSeams, scene.model.B, earTop, beakTip, phone])
   // Click a part of the head to set its colour and pile (not while editing seams or looking out).
   const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
   const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize
@@ -852,7 +869,7 @@ export default function Viewport({
         enablePan={!pov}
         touches={toolActive ? TOOL_TOUCHES : ORBIT_TOUCHES}
         rotateSpeed={pov ? 0.45 : 1}
-        target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40]}
+        target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40 + (framing.ahead ?? 0)]}
       />
       <CameraRig framing={framing} eyes={eyesAt} />
       <RedrawOnChange />
