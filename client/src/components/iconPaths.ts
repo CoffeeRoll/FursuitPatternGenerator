@@ -34,6 +34,8 @@ export const ICON_PATHS = {
     'M15.4 6.3a1.7 2.1 0 1 1 .1 4.2 1.7 2.1 0 0 1-.1-4.2z',
     'M5.3 10.4a1.5 1.8 0 1 1 .3 3.6 1.5 1.8 0 0 1-.3-3.6z',
   ],
+  // A fingertip coming out of a slit: the paws' finger escapes.
+  grip: ['M5 15.5h14', 'M9.5 15.5V9a2.5 2.5 0 0 1 5 0v6.5', 'M7 19.5c1.5-1 3.2-1.5 5-1.5s3.5.5 5 1.5'],
   // A foot paw from the side, with toes.
   feetpaw: ['M5 19h12.5c1.9 0 3-1.2 3-2.6 0-1.6-1.3-2.6-3.2-3L12 12V5H7v6.2L5 13z', 'M14 16.5v2.5', 'M17 16.2V19'],
   // A curling tail.

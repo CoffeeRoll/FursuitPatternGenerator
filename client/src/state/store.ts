@@ -37,6 +37,8 @@ import type { PickScope, PickTarget } from '../model/picking'
 import type { EarFluff } from '../model/earWrap'
 import type { PatternLayout } from '../printout'
 import { projectFile, projectName, readProject, UNTITLED_PROJECT, type PieceId, type Project } from './project'
+import { defaultHandpaws, type HandpawDesign } from '../handpaws/design'
+import type { HandpawPattern } from '../handpaws/pattern'
 
 /** `start`: the start page (continue, import or start a project, then choose a piece); the rest are the designer's steps. */
 export type Page = 'start' | 'design' | 'pattern' | 'print'
@@ -234,7 +236,7 @@ export interface Autosave {
 }
 
 function emptyProject(): Project {
-  return { name: UNTITLED_PROJECT, head: null, started: {}, extra: {} }
+  return { name: UNTITLED_PROJECT, head: null, handpaws: null, started: {}, extra: {} }
 }
 
 export function loadAutosave(): Autosave {
@@ -278,6 +280,19 @@ interface State {
   dirty: boolean
   past: Design[]
   future: Design[]
+  /** The project's handpaws (defaults while the project has none: see `started`), with their own undo history. */
+  handpaws: HandpawDesign
+  pawPast: HandpawDesign[]
+  pawFuture: HandpawDesign[]
+  /** The handpaws' pattern, made on the Pattern page. */
+  pawPattern: {
+    result: HandpawPattern | null
+    /** `handpawKey` of the design and the seam allowance it was made with. */
+    key: string | null
+    layout: PatternLayout | null
+    busy: boolean
+    error: string | null
+  }
   page: Page
   /** The side panel's category and, for each category, its open sub-tab. */
   category: Category
@@ -307,9 +322,13 @@ interface State {
   /** The part of the head clicked in the 3D view, for the colour and pile card. */
   pick: { target: PickTarget; scope: PickScope | null } | null
 
+  /** Before an edit to the open piece (the head or the paws), so it can be undone. */
   checkpoint: () => void
   undo: () => void
   redo: () => void
+  /** Any change to the handpaws (callers checkpoint first; slider drags do it on start). */
+  editPaws: (fn: (d: HandpawDesign) => HandpawDesign) => void
+  setPawPattern: (s: Partial<State['pawPattern']>) => void
   setParam: (key: ParamKey, value: number) => void
   setParams: (params: Partial<HeadParams>) => void
   setColor: (key: keyof DesignColors, value: string) => void
@@ -419,8 +438,8 @@ function detachedDart(t: FoamDart, at: [number, number] | undefined): FoamDart {
 }
 
 /** The project as a file: what “Save” keeps and “Export” writes. */
-export function currentProjectFile(st: Pick<State, 'design' | 'projectName' | 'started' | 'projectExtra'>) {
-  return projectFile({ name: st.projectName, head: st.design, started: st.started, extra: st.projectExtra })
+export function currentProjectFile(st: Pick<State, 'design' | 'handpaws' | 'projectName' | 'started' | 'projectExtra'>) {
+  return projectFile({ name: st.projectName, head: st.design, handpaws: st.handpaws, started: st.started, extra: st.projectExtra })
 }
 
 const initial = loadAutosave()
@@ -442,6 +461,17 @@ export const useStore = create<State>((set, get) => {
     const patch = { design: fn(get().design), dirty: true }
     set({ ...patch, autosavedAt: persist(patch) })
   }
+  const pawsUndo = (dir: 'undo' | 'redo') => {
+    const { pawPast, pawFuture, handpaws } = get()
+    const to = dir === 'undo' ? pawPast[pawPast.length - 1] : pawFuture[0]
+    if (!to) return
+    const patch: Partial<State> =
+      dir === 'undo'
+        ? { handpaws: to, pawPast: pawPast.slice(0, -1), pawFuture: [structuredClone(handpaws), ...pawFuture], dirty: true }
+        : { handpaws: to, pawPast: [...pawPast, structuredClone(handpaws)], pawFuture: pawFuture.slice(1), dirty: true }
+    set({ ...patch, autosavedAt: persist(patch) })
+  }
+  const freshPawPattern = (): State['pawPattern'] => ({ result: null, key: null, layout: null, busy: false, error: null })
   return {
     design: initial.project.head ?? { ...defaultDesign(), name: initial.project.name },
     projectName: initial.project.name,
@@ -454,6 +484,10 @@ export const useStore = create<State>((set, get) => {
     dirty: initial.dirty,
     past: [],
     future: [],
+    handpaws: initial.project.handpaws ?? defaultHandpaws(initial.project.head),
+    pawPast: [],
+    pawFuture: [],
+    pawPattern: freshPawPattern(),
     page: 'start',
     category: 'start',
     subTab: {},
@@ -488,12 +522,20 @@ export const useStore = create<State>((set, get) => {
     pick: null,
 
     checkpoint: () => {
+      if (get().piece === 'handpaws') {
+        const { handpaws, pawPast } = get()
+        const last = pawPast[pawPast.length - 1]
+        if (last && JSON.stringify(last) === JSON.stringify(handpaws)) return
+        set({ pawPast: [...pawPast.slice(-HISTORY_LIMIT + 1), structuredClone(handpaws)], pawFuture: [] })
+        return
+      }
       const { design, past } = get()
       const last = past[past.length - 1]
       if (last && JSON.stringify(last) === JSON.stringify(design)) return
       set({ past: [...past.slice(-HISTORY_LIMIT + 1), structuredClone(design)], future: [] })
     },
     undo: () => {
+      if (get().piece === 'handpaws') return pawsUndo('undo')
       const { past, design, future } = get()
       const prev = past[past.length - 1]
       if (!prev) return
@@ -502,12 +544,18 @@ export const useStore = create<State>((set, get) => {
       set({ ...patch, autosavedAt: persist(patch) })
     },
     redo: () => {
+      if (get().piece === 'handpaws') return pawsUndo('redo')
       const { past, design, future } = get()
       const next = future[0]
       if (!next) return
       const patch = { design: { ...next, name: design.name }, past: [...past, structuredClone(design)], future: future.slice(1), dirty: true }
       set({ ...patch, autosavedAt: persist(patch) })
     },
+    editPaws: (fn) => {
+      const patch = { handpaws: fn(get().handpaws), dirty: true }
+      set({ ...patch, autosavedAt: persist(patch) })
+    },
+    setPawPattern: (s) => set({ pawPattern: { ...get().pawPattern, ...s } }),
     setParam: (key, value) => edit((d) => ({ ...d, params: { ...d.params, [key]: value } })),
     setParams: (params) => edit((d) => ({ ...d, params: { ...d.params, ...params } })),
     setColor: (key, value) => edit((d) => ({ ...d, colors: { ...d.colors, [key]: value } })),
@@ -590,6 +638,7 @@ export const useStore = create<State>((set, get) => {
       const p = readProject(raw)
       const patch: Partial<State> = {
         design: p.head ?? defaultDesign(),
+        handpaws: p.handpaws ?? defaultHandpaws(p.head),
         projectName: p.name,
         started: p.started,
         projectExtra: p.extra,
@@ -597,6 +646,9 @@ export const useStore = create<State>((set, get) => {
         dirty: false,
         past: [],
         future: [],
+        pawPast: [],
+        pawFuture: [],
+        pawPattern: freshPawPattern(),
         pick: null,
         page: 'start',
         startStep: 'pieces',
@@ -607,6 +659,7 @@ export const useStore = create<State>((set, get) => {
     newProject: (name) => {
       const patch: Partial<State> = {
         design: { ...defaultDesign(), name: projectName(name) },
+        handpaws: defaultHandpaws(),
         projectName: projectName(name),
         started: {},
         projectExtra: {},
@@ -614,6 +667,9 @@ export const useStore = create<State>((set, get) => {
         dirty: false,
         past: [],
         future: [],
+        pawPast: [],
+        pawFuture: [],
+        pawPattern: freshPawPattern(),
         pick: null,
         page: 'start',
         startStep: 'pieces',
@@ -631,6 +687,13 @@ export const useStore = create<State>((set, get) => {
         patch.design = { ...defaultDesign(), name: st.projectName }
         patch.past = []
         patch.future = []
+      }
+      // New paws take the head's colours and pile when the project has a head.
+      if (isNew && piece === 'handpaws') {
+        patch.handpaws = defaultHandpaws(st.started.head ? st.design : null)
+        patch.pawPast = []
+        patch.pawFuture = []
+        patch.pawPattern = freshPawPattern()
       }
       if (isNew) patch.dirty = st.dirty || st.savedId !== null
       set({ ...patch, autosavedAt: isNew ? persist(patch) : st.autosavedAt })

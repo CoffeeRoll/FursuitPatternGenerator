@@ -1,4 +1,5 @@
 import { sanitizeDesign, type Design } from '../model/design'
+import { sanitizeHandpaws, type HandpawDesign } from '../handpaws/design'
 
 /**
  * A project: everything made for one character (the head now; paws and a tail later), saved and exported as one
@@ -17,7 +18,7 @@ export interface PieceInfo {
 
 export const PIECES: PieceInfo[] = [
   { id: 'head', name: 'Head', blurb: 'Shape, eyes, ears, hair and colours, then a foam and fur pattern or a 3D-printed base.', ready: true },
-  { id: 'handpaws', name: 'Handpaws', blurb: 'Toony four-fingered paws with pads, sewn over a glove.', ready: false },
+  { id: 'handpaws', name: 'Handpaws', blurb: 'Toony four-toed paws with puffy pads and claws, sewn over a glove, with finger escapes to grab things.', ready: true },
   { id: 'feetpaws', name: 'Feetpaws', blurb: 'Paws built over a pair of shoes, with toe beans.', ready: false },
   { id: 'tail', name: 'Tail', blurb: 'A tail’s shape and markings, as a fur pattern.', ready: false },
 ]
@@ -34,6 +35,8 @@ export interface ProjectFile {
   name: string
   /** The head, or null while the project has no head yet. */
   head: Design | null
+  /** The handpaws, when the project has them. */
+  handpaws?: HandpawDesign | null
   /** Pieces this version doesn't know yet (from a newer file), kept so saving loses nothing. */
   [piece: string]: unknown
 }
@@ -42,6 +45,7 @@ export interface ProjectFile {
 export interface Project {
   name: string
   head: Design | null
+  handpaws: HandpawDesign | null
   started: Partial<Record<PieceId, boolean>>
   /** Unknown pieces from the file, written back unchanged. */
   extra: Record<string, unknown>
@@ -63,7 +67,7 @@ function isLegacyDesign(raw: unknown): boolean {
   return typeof d.params === 'object' || typeof d.colors === 'object' || typeof d.features === 'object'
 }
 
-const KNOWN_KEYS = new Set(['kind', 'version', 'name', 'head'])
+const KNOWN_KEYS = new Set(['kind', 'version', 'name', 'head', 'handpaws'])
 
 /**
  * Reads a project file, or a head design file from before projects (it becomes a project with that head).
@@ -74,27 +78,36 @@ export function readProject(raw: unknown): Project {
     const extra: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(raw)) if (!KNOWN_KEYS.has(k) && v != null) extra[k] = v
     const head = raw.head && typeof raw.head === 'object' ? sanitizeDesign(raw.head) : null
+    const handpaws = raw.handpaws && typeof raw.handpaws === 'object' ? sanitizeHandpaws(raw.handpaws) : null
     const name = projectName(raw.name)
-    return { name, head: head ? { ...head, name } : null, started: { head: !!head }, extra }
+    return { name, head: head ? { ...head, name } : null, handpaws, started: { head: !!head, handpaws: !!handpaws }, extra }
   }
   if (isLegacyDesign(raw)) {
     const head = sanitizeDesign(raw)
     const name = projectName(head.name)
-    return { name, head: { ...head, name }, started: { head: true }, extra: {} }
+    return { name, head: { ...head, name }, handpaws: null, started: { head: true }, extra: {} }
   }
   throw new Error('This is not a fursuit project or design file.')
 }
 
-/** The file for a project: the head only when it has been started. */
-export function projectFile(p: { name: string; head: Design | null; started: Partial<Record<PieceId, boolean>>; extra?: Record<string, unknown> }): ProjectFile {
+/** The file for a project: each piece only when it has been started. */
+export function projectFile(p: {
+  name: string
+  head: Design | null
+  handpaws?: HandpawDesign | null
+  started: Partial<Record<PieceId, boolean>>
+  extra?: Record<string, unknown>
+}): ProjectFile {
   const name = projectName(p.name)
-  return {
+  const file: ProjectFile = {
     ...(p.extra ?? {}),
     kind: PROJECT_KIND,
     version: PROJECT_VERSION,
     name,
     head: p.started.head && p.head ? { ...p.head, name } : null,
   }
+  if (p.started.handpaws && p.handpaws) file.handpaws = p.handpaws
+  return file
 }
 
 /** Pieces a project file or legacy design holds, in start-page order. */

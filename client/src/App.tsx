@@ -17,6 +17,8 @@ import type { SeamLayer } from './model/regions'
 import { exportProject, importProjectFile, okToReplaceProject, saveProject } from './state/projectActions'
 import { PIECES } from './state/project'
 import StartPage from './components/StartPage'
+import { PawDesignPage } from './components/paws/PawDesignPage'
+import { PawPatternView } from './components/paws/PawPatternView'
 import { PILE_MAX, PILE_MIN, type Design } from './model/design'
 import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
@@ -187,8 +189,8 @@ function TopBar() {
   const setName = useStore((s) => s.setName)
   const undo = useStore((s) => s.undo)
   const redo = useStore((s) => s.redo)
-  const canUndo = useStore((s) => s.past.length > 0)
-  const canRedo = useStore((s) => s.future.length > 0)
+  const canUndo = useStore((s) => (s.piece === 'handpaws' ? s.pawPast : s.past).length > 0)
+  const canRedo = useStore((s) => (s.piece === 'handpaws' ? s.pawFuture : s.future).length > 0)
   const savedId = useStore((s) => s.savedId)
   const dirty = useStore((s) => s.dirty)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -223,9 +225,11 @@ function TopBar() {
         <button type="button" className={page === 'pattern' ? 'active' : ''} onClick={() => setPage('pattern')}>
           {compact ? 'Pattern' : '2 · Pattern'}
         </button>
-        <button type="button" className={page === 'print' ? 'active' : ''} onClick={() => setPage('print')}>
-          {compact ? 'Print' : '3 · 3D print'}
-        </button>
+        {piece !== 'handpaws' && (
+          <button type="button" className={page === 'print' ? 'active' : ''} onClick={() => setPage('print')}>
+            {compact ? 'Print' : '3 · 3D print'}
+          </button>
+        )}
       </nav>
       <div className="spacer" />
       <button type="button" className="btn ghost icon-only" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
@@ -981,6 +985,7 @@ function DesignPage() {
 
 export default function App() {
   const page = useStore((s) => s.page)
+  const piece = useStore((s) => s.piece)
   const toast = useStore((s) => s.toast)
   const showToast = useStore((s) => s.showToast)
   const undo = useStore((s) => s.undo)
@@ -1019,7 +1024,15 @@ export default function App() {
   return (
     <div className="app">
       <TopBar />
-      {page === 'design' ? <DesignPage /> : page === 'pattern' ? <PatternView /> : <PrintView />}
+      {piece === 'handpaws' ? (
+        page === 'pattern' ? <PawPatternView /> : <PawDesignPage />
+      ) : page === 'design' ? (
+        <DesignPage />
+      ) : page === 'pattern' ? (
+        <PatternView />
+      ) : (
+        <PrintView />
+      )}
       {toast && <div className="toast">{toast}</div>}
     </div>
   )

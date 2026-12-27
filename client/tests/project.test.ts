@@ -62,7 +62,7 @@ describe('project files', () => {
     expect(filePieces(file)).toEqual([])
     const back = readProject(file)
     expect(back.head).toBeNull()
-    expect(back.started).toEqual({ head: false })
+    expect(back.started).toEqual({ head: false, handpaws: false })
   })
 
   it('refuse files that are neither', () => {

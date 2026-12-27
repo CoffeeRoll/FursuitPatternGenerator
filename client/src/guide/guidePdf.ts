@@ -202,11 +202,13 @@ function cover(w: Writer, g: Guide, hero: PdfJpeg | null) {
     else stages.push({ name: stageTitle(s.stage), from: i + 1, to: i + 1 })
   })
   const count = g.cut.reduce((a, c) => a + c.pieces.reduce((b, p) => b + p.quantity, 0), 0)
-  const intro = [
-    `${g.steps.length} steps, ${count} pieces to cut. ${g.baseType === 'printed' ? 'The base is 3D printed.' : 'The base is built from upholstery foam.'}`,
-    'Print this guide once and keep it by you. The pattern pieces print separately, at full size, from the Pattern tab; the piece names and seam letters (A, B, C ...) here match the ones printed on them. Foam and fur seams are lettered separately.',
-    'In each picture the parts the step adds are outlined in orange; the parts already in place are drawn as they are.',
-  ]
+  const intro = g.intro
+    ? [`${g.steps.length} steps, ${count} pieces to cut.`, ...g.intro]
+    : [
+        `${g.steps.length} steps, ${count} pieces to cut. ${g.baseType === 'printed' ? 'The base is 3D printed.' : 'The base is built from upholstery foam.'}`,
+        'Print this guide once and keep it by you. The pattern pieces print separately, at full size, from the Pattern tab; the piece names and seam letters (A, B, C ...) here match the ones printed on them. Foam and fur seams are lettered separately.',
+        'In each picture the parts the step adds are outlined in orange; the parts already in place are drawn as they are.',
+      ]
   for (const t of intro) w.y += w.para(t, w.left, w.width, 10.5) + 5
   w.y += 6
   for (const s of stages) {
@@ -346,7 +348,10 @@ function drawStep(w: Writer, n: number, s: GuideStep, img: PdfJpeg | null, parts
   w.text(w.left + 30, y0 + 16, s.title, 14, 'Helvetica-Bold')
   let y = y0 + 30
   if (img) {
-    w.image(img, w.left, y, L.imgW, L.imgH)
+    // the picture keeps its shape: a box wider than it is gets white either side (the renders are on white)
+    const fw = Math.min(L.imgW, (L.imgH * img.width) / img.height)
+    const fh = Math.min(L.imgH, (L.imgW * img.height) / img.width)
+    w.image(img, w.left + (L.imgW - fw) / 2, y + (L.imgH - fh) / 2, fw, fh)
     w.page.stroke(...RULE)
     w.page.lineWidth(0.6)
     w.page.rect(w.left, w.Y(y + L.imgH), L.imgW, L.imgH).strokePath()

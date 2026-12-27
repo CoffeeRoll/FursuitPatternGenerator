@@ -300,10 +300,15 @@ class CoverWriter {
     this.newPage()
     this.line(request.title, 20, 'Helvetica-Bold', 0, 1.1)
     const d = request.dimensions
+    const paws = request.subject === 'handpaws'
     const date = this.now.toISOString().slice(0, 10)
     const sub =
       `Generated ${date} - ${layout.paper.name}` +
-      (d ? ` - finished head approx. ${this.len(d.width)} wide x ${this.len(d.height)} tall x ${this.len(d.length)} long` : '')
+      (d
+        ? paws
+          ? ` - finished paw approx. ${this.len(d.width)} wide x ${this.len(d.height)} long`
+          : ` - finished head approx. ${this.len(d.width)} wide x ${this.len(d.height)} tall x ${this.len(d.length)} long`
+        : '')
     this.line(sub, 9)
     this.y += 4
 
@@ -352,13 +357,15 @@ class CoverWriter {
       '2. Solid lines are cut lines. Dashed lines are seam (stitch) lines; the seam allowance is already included on fur pieces. Foam pieces have no allowance - butt the edges together with contact cement.',
     )
     this.paragraph(
-      '3. Pieces are drawn fur side up. Trace them on the back of the fur flipped over. "Cut 2 (mirror pair)" means cut one as drawn and one flipped for the other side of the head.',
+      `3. Pieces are drawn fur side up. Trace them on the back of the fur flipped over. "Cut 2 (mirror pair)" means cut one as drawn and one flipped for the other ${paws ? 'paw' : 'side of the head'}.`,
     )
     this.paragraph(
       '4. Keep the NAP arrow pointing in the direction the pile lies. Cut fur from the back with a craft knife, only through the backing.',
     )
     this.paragraph(
-      '5. Match seam letters and notches: an edge marked B is sewn to the other edge marked B. Sew the head first, try it on the foam base, then attach ears by hand.',
+      paws
+        ? '5. Match seam letters and notches: an edge marked B is sewn to the other edge marked B. Sew the pads onto the palm first, then join the toe pieces, then sew the back to the palm fur side in, with the claws in the seam at the toe tips. The cuff band goes on last.'
+        : '5. Match seam letters and notches: an edge marked B is sewn to the other edge marked B. Sew the head first, try it on the foam base, then attach ears by hand.',
     )
     if (layout.sections.some((s) => s.group === 'foam')) {
       const foam =
