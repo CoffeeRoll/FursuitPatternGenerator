@@ -29,6 +29,7 @@ import {
 import { FOAM_JAW_FIXED, type SeamLayer } from '../model/regions'
 import { type HeadParams, type ParamKey } from '../model/params'
 import { baseDef } from '../model/bases'
+import { initialRealisticQuality } from '../viewTools'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
 import type { PickScope, PickTarget } from '../model/picking'
@@ -376,7 +377,7 @@ export const useStore = create<State>((set, get) => {
     category: 'start',
     subTab: {},
     tool: 'orbit',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: 'standard', baseColors: false },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: initialRealisticQuality(), baseColors: false },
     render: { phase: 'idle', samples: 0, target: 0, strands: 0 },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {

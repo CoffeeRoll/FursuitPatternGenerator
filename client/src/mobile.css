@@ -846,3 +846,80 @@
     padding: 0 12px;
   }
 }
+
+/* ------------------------------------------------------------------ finger-sized controls (any layout, finger pointer) */
+@media (pointer: coarse) {
+  .slider input[type='range'] {
+    /* a 44 px tall touch target; the 6 px track is painted in the middle */
+    height: 44px;
+    border-radius: 0;
+    background: linear-gradient(to right, var(--accent) var(--pct), #e4e7ee var(--pct)) center / 100% 6px no-repeat;
+    /* a vertical swipe that starts on a slider scrolls the panel */
+    touch-action: pan-y;
+  }
+  .slider input[type='range']::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+  }
+  .slider input[type='range']::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+  }
+  .slider {
+    margin: 4px 0;
+  }
+  .slider-head {
+    align-items: center;
+    margin-bottom: 0;
+    min-height: 32px;
+  }
+  .slider-label,
+  .slider-end {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .hint-toggle,
+  .slider-reset {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 50%;
+  }
+  .hint-toggle[aria-expanded='true'] {
+    color: var(--accent);
+  }
+  .slider-hint {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 2px;
+  }
+  /* 16 px text so iOS does not zoom in when a field gets focus */
+  input[type='text'],
+  input[type='number'],
+  input[type='search'],
+  input:not([type]),
+  select,
+  textarea,
+  .design-name {
+    font-size: 16px;
+  }
+  input[type='color'] {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .seg button,
+  .subtabs button {
+    min-height: 40px;
+  }
+  .toggle {
+    min-height: 40px;
+    align-items: center;
+  }
+}

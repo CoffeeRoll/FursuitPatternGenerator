@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { touchHint, TOUCH_HINT_MAX, DOUBLE_TAP_MS, DOUBLE_TAP_PX, handleRadius, isDoubleTap, tapSlop, TouchCount } from '../src/viewTools'
+import { touchHint, TOUCH_HINT_MAX, DOUBLE_TAP_MS, DOUBLE_TAP_PX, handleRadius, isDoubleTap, tapSlop, TouchCount, realisticQualityFor, initialRealisticQuality } from '../src/viewTools'
 import { seamCommand, useSeamDraft, type DraftCommand } from '../src/state/seamDraft'
 import type { ViewTool } from '../src/state/store'
 
@@ -73,5 +73,18 @@ describe('seam draft commands', () => {
     seamCommand('cancel')
     expect(got).toEqual(['undo', 'finish', 'cancel'])
     useSeamDraft.setState({ draft: null, run: null })
+  })
+})
+
+describe('Realistic render default', () => {
+  it('starts at Draft only on a phone-sized touch screen', () => {
+    expect(realisticQualityFor(true, 390)).toBe('draft')
+    expect(realisticQualityFor(true, 320)).toBe('draft')
+    expect(realisticQualityFor(true, 768)).toBe('standard')
+    expect(realisticQualityFor(false, 390)).toBe('standard')
+    expect(realisticQualityFor(false, 1080)).toBe('standard')
+  })
+  it('is Standard without a window (tests, desktop default unchanged)', () => {
+    expect(initialRealisticQuality()).toBe('standard')
   })
 })

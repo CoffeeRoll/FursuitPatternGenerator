@@ -71,3 +71,18 @@ export class TouchCount {
     return this.ids.size
   }
 }
+
+/**
+ * The Realistic render's starting quality: Draft (75k strands, fewer passes) on a phone-sized touch screen, so a
+ * phone does not freeze; Standard everywhere else, as before. The person can still pick any quality.
+ */
+export function realisticQualityFor(coarse: boolean, minSide: number): 'draft' | 'standard' {
+  return coarse && minSide < 600 ? 'draft' : 'standard'
+}
+
+export function initialRealisticQuality(): 'draft' | 'standard' {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'standard'
+  const s = window.screen
+  const minSide = s ? Math.min(s.width, s.height) : Infinity
+  return realisticQualityFor(window.matchMedia('(pointer: coarse)').matches, minSide)
+}

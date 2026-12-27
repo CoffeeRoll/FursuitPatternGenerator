@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { ParamDef } from '../model/params'
+import { useCoarsePointer } from '../hooks/useLayoutMode'
 
 export function formatValue(def: Pick<ParamDef, 'unit' | 'step'>, value: number): string {
   if (def.unit === 'mm') return `${Math.round(value)} mm`
@@ -31,14 +32,58 @@ export function Slider({
   onReset?: () => void
 }) {
   const pct = ((value - min) / (max - min)) * 100
+  // With a finger: a reset button and a hint toggle stand in for the double-click and the hover tooltip.
+  const coarse = useCoarsePointer()
+  const [hintOpen, setHintOpen] = useState(false)
+  // A finger that lands on the slider may only be scrolling the panel: take the undo checkpoint at the first change.
+  const touchPending = useRef(false)
+  const valueEl = (
+    <span className="slider-value" onDoubleClick={onReset} title={onReset ? 'Double-click to reset' : undefined}>
+      {display}
+    </span>
+  )
   return (
     <label className="slider" title={hint}>
       <span className="slider-head">
-        <span className="slider-label">{label}</span>
-        <span className="slider-value" onDoubleClick={onReset} title={onReset ? 'Double-click to reset' : undefined}>
-          {display}
-        </span>
+        {coarse && hint ? (
+          <span className="slider-label">
+            {label}
+            <button
+              type="button"
+              className="hint-toggle"
+              aria-label={`About ${label}`}
+              aria-expanded={hintOpen}
+              onClick={(e) => {
+                e.preventDefault()
+                setHintOpen((o) => !o)
+              }}
+            >
+              ⓘ
+            </button>
+          </span>
+        ) : (
+          <span className="slider-label">{label}</span>
+        )}
+        {coarse && onReset ? (
+          <span className="slider-end">
+            {valueEl}
+            <button
+              type="button"
+              className="slider-reset"
+              aria-label={`Reset ${label} to default`}
+              onClick={(e) => {
+                e.preventDefault()
+                onReset()
+              }}
+            >
+              ↺
+            </button>
+          </span>
+        ) : (
+          valueEl
+        )}
       </span>
+      {coarse && hint && hintOpen ? <span className="slider-hint">{hint}</span> : null}
       <input
         type="range"
         min={min}
@@ -46,9 +91,18 @@ export function Slider({
         step={step}
         value={value}
         style={{ ['--pct' as string]: `${pct}%` }}
-        onPointerDown={onStart}
+        onPointerDown={(e) => {
+          touchPending.current = e.pointerType === 'touch'
+          if (!touchPending.current) onStart?.()
+        }}
         onKeyDown={onStart}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
+        onChange={(e) => {
+          if (touchPending.current) {
+            touchPending.current = false
+            onStart?.()
+          }
+          onChange(parseFloat(e.target.value))
+        }}
       />
     </label>
   )
