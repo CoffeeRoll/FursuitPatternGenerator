@@ -716,57 +716,90 @@
     min-height: 36px;
     white-space: nowrap;
   }
-  .render-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    height: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.94);
-    color: inherit;
-    font: inherit;
-    font-size: 13px;
-    pointer-events: auto;
-  }
-  .render-line-text {
-    flex: 1 1 auto;
-    min-width: 0;
+  /* the realistic render: a thin line on the view's bottom edge while it works (quality and Save image: View sheet) */
+  .render-hairline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
     overflow: hidden;
-    text-align: left;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    background: rgba(29, 34, 48, 0.12);
+    pointer-events: none;
+    z-index: 5;
   }
-  .render-line-bar {
-    flex: 0 0 56px;
-    height: 6px;
-    overflow: hidden;
-    border-radius: 3px;
-    background: var(--line);
-  }
-  .render-line-bar > span {
+  .render-hairline > span {
     display: block;
     height: 100%;
     background: var(--accent);
+    transition: width 0.3s ease-out;
   }
-  .view-dock .render-panel.compact {
-    position: static;
-    width: auto;
-    max-height: 60%;
-    overflow-y: auto;
-    pointer-events: auto;
+  .render-hairline.building > span {
+    width: 30%;
+    animation: render-hairline-slide 1.4s ease-in-out infinite;
   }
-  .render-panel.compact .render-head {
+  @keyframes render-hairline-slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(340%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .render-hairline.building > span {
+      width: 100%;
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+  .sheet-render {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 2px 0 6px;
+    padding: 8px 10px 10px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: rgba(29, 34, 48, 0.04);
+  }
+  .sheet-render-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sheet-render-row select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 40px;
+    font-size: 16px;
+  }
+  /* the Wearer view or the Eyes camera is on: one line with a button back to the fur */
+  .dock-hint.wearer {
     display: flex;
     align-items: center;
     gap: 8px;
+    height: auto;
+    min-height: 40px;
+    padding: 4px 4px 4px 14px;
+    border-radius: 20px;
+    line-height: 1.2;
+    pointer-events: auto;
   }
-  .render-panel.compact .render-head select {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 16px;
+  .dock-hint.wearer > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dock-hint.wearer > button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
   }
 }
 

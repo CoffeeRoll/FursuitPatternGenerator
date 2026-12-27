@@ -1629,6 +1629,30 @@ input[type='color'] {
   background: rgba(70, 76, 88, 0.92);
 }
 
+/* the Wearer view or the Eyes camera is on: say so, with a button back to the fur */
+.tool-hint.wearer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 80%;
+  padding: 4px 4px 4px 14px;
+  background: rgba(29, 34, 48, 0.88);
+  pointer-events: auto;
+  text-align: left;
+  white-space: nowrap;
+}
+.tool-hint.wearer > button {
+  flex: 0 0 auto;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* ---- problems along the bottom of the 3D view */
 .status-chips {
   position: absolute;

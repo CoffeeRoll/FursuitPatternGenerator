@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { baseDef } from './model/bases'
 import Viewport from './components/Viewport'
-import { RenderPanel } from './components/RenderPanel'
+import { RenderHairline, RenderPanel, RenderSheetControls } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
 import { Editor } from './components/Editor'
 import { Icon, type IconName } from './components/Icons'
@@ -721,18 +721,21 @@ function CompactViewBar({
           <div className="sheet-group" role="group" aria-label="Look">
             {locked && <p className="sheet-note">{VIEW_LOCK_WHY[locked]}</p>}
             {items.map((i) => (
-              <button
-                key={i.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={!locked && i.id === look}
-                className={!locked && i.id === look ? 'sheet-item active' : 'sheet-item'}
-                disabled={!!locked}
-                onClick={i.apply}
-              >
-                <span>{i.label}</span>
-                <small>{i.help}</small>
-              </button>
+              <Fragment key={i.id}>
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={!locked && i.id === look}
+                  className={!locked && i.id === look ? 'sheet-item active' : 'sheet-item'}
+                  disabled={!!locked}
+                  onClick={i.apply}
+                >
+                  <span>{i.label}</span>
+                  <small>{i.help}</small>
+                </button>
+                {/* the realistic render's quality, progress and Save image, under its look */}
+                {!locked && i.id === 'realistic' && look === 'realistic' && <RenderSheetControls />}
+              </Fragment>
             ))}
           </div>
           <div className="sheet-label">Show</div>
@@ -763,6 +766,33 @@ function CompactViewBar({
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+/**
+ * On the 3D view while the Wearer view or the Eyes camera is on: the fur is hidden (or the view is from inside), so
+ * say so and give a one-tap way back. `compact`: the phone's dock line.
+ */
+function WearerNotice({ pov, furry, compact = false }: { pov: boolean; furry: boolean; compact?: boolean }) {
+  const setView = useStore((s) => s.setView)
+  const setCamera = useStore((s) => s.setCamera)
+  const text = pov
+    ? compact
+      ? 'Looking out as the wearer'
+      : 'Looking out through the eyes, as the wearer.'
+    : compact
+      ? furry
+        ? 'Wearer view · fur hidden'
+        : 'Wearer view'
+      : `Wearer view: the head is see-through${furry ? ' and the fur is hidden' : ''}.`
+  const action = pov ? 'Back to ¾ view' : furry ? 'Show the fur' : 'Hide the wearer'
+  return (
+    <div className={compact ? 'dock-hint wearer' : 'tool-hint wearer'} role="status">
+      <span>{text}</span>
+      <button type="button" onClick={() => (pov ? setCamera('three-quarter') : setView({ showWearer: false }))}>
+        {action}
+      </button>
     </div>
   )
 }
@@ -818,6 +848,9 @@ function DesignPage() {
   const viewLock: keyof typeof VIEW_LOCK_WHY | null =
     category === 'seams' ? (printedFoam ? 'printed' : seamLayer === 'foam' ? 'foam' : 'seams') : seamMode ? 'tool' : null
   const realisticShown = !seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer
+  // The Wearer view (see-through head, no fur) or the Eyes camera: say so on the view, with a way back to the fur.
+  const pov = cameraView === 'eyes'
+  const wearerShown = !seamMode && !printedFoam && (view.showWearer || pov)
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
     design,
     paintMode,
@@ -890,6 +923,8 @@ function DesignPage() {
           <div className="tool-hint shell">Printed base: drag to turn the head. The shell has no seams; the 3D print page splits it into parts.</div>
         )}
         {!phone && realisticShown && <RenderPanel />}
+        {phone && realisticShown && <RenderHairline />}
+        {!phone && wearerShown && <WearerNotice pov={pov} furry={furry} />}
         {!seamMode && view.mode === 'fur' && !view.showWearer && cameraView !== 'eyes' && (
           <PickCard regions={regions} below={view.realistic && !view.wireframe} />
         )}
@@ -916,7 +951,7 @@ function DesignPage() {
             ) : seamMode || printedFoam ? (
               <div className={seamLayer === 'foam' || printedFoam ? 'dock-hint foam' : 'dock-hint'}>{touchHint(tool, seamLayer, printedFoam)}</div>
             ) : (
-              realisticShown && <RenderPanel compact />
+              wearerShown && <WearerNotice pov={pov} furry={furry} compact />
             )}
             <StatusChips fit={fit} />
           </div>

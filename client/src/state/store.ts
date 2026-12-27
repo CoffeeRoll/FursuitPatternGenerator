@@ -105,6 +105,14 @@ export function viewTool(st: Pick<State, 'tool' | 'category' | 'subTab' | 'desig
  * The seam layer the Seams tab shows and edits: Fur seams the fur's, Foam seams the foam base's, and
  * Check the one shown last. Everywhere else (and on a printed base, which has no foam seams) the fur's.
  */
+/**
+ * The tabs about the wearer: Eyes › Vision and the Fit tabs. The Wearer view (see-through head, no fur) and the Eyes
+ * camera belong to them, so going to any other tab turns both off and the fur shows again.
+ */
+export function isWearerTab(category: Category, sub: string | undefined): boolean {
+  return category === 'fit' || (category === 'eyes' && sub === 'vision')
+}
+
 export function activeSeamLayer(st: {
   category: string
   subTab: { seams?: string }
@@ -522,7 +530,11 @@ export const useStore = create<State>((set, get) => {
       // A printed base's Foam seams sub-tab has nothing to edit: Orbit only.
       if (printedFoamTab({ category, subTab, design: st.design })) tool = 'orbit'
       const selected = before === after ? st.seamEditor.selected : null
-      set({ category, subTab, tool, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], checkLayer, selected } })
+      // Leaving the wearer's tabs: the fur comes back (no Wearer view, and the Eyes camera gives way to the ¾ view).
+      const wearer = isWearerTab(category, subTab[category])
+      const view = !wearer && st.view.showWearer ? { ...st.view, showWearer: false } : st.view
+      const camera = !wearer && st.camera.view === 'eyes' ? { view: 'three-quarter' as const, nonce: st.camera.nonce + 1 } : st.camera
+      set({ category, subTab, tool, view, camera, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], checkLayer, selected } })
     },
     setTool: (tool) => {
       const st = get()

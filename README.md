@@ -128,7 +128,8 @@ The 3D view renders the head with fur: **Fluffy fur** (the default view) is a qu
 that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over
 a few passes while the view is still. Moving the camera or editing the design shows a lighter
 preview, and refining starts again once you stop. Pick Draft (75,000 strands), Standard (150,000)
-or High (300,000) in the panel that appears, and **Save image** to download a PNG. It is meant to
+or High (300,000) in the panel that appears (on a phone, under Realistic fur in **View**), and **Save image** to
+download a PNG. It is meant to
 give an idea of the finished head, not a photo: on a typical graphics card a Standard render takes
 a few seconds to settle, longer on integrated graphics. The page stays responsive while it
 refines. The
@@ -164,7 +165,9 @@ where it starts to hang into the wearer's view. Fur does not change the inside f
 and the fit check measures the room between the inside of the foam and a mannequin of that size.
 Turn on **Wearer** under Show above the 3D view to see the mannequin (head, neck and shoulders) inside the
 see-through shell; its head turns amber where the foam is closer than 8 mm and red where the foam
-would press in. The wearer rests 14 mm under the inside of the foam above and behind the head (the
+would press in. The fur is hidden while the wearer shows: a note on the view says so, and **Show the fur**
+on it turns the wearer off. Going to any tab other than Eyes › Vision and the Fit tabs turns it off too, and leaves
+the **Eyes** camera, so the fur comes back by itself. The wearer rests 14 mm under the inside of the foam above and behind the head (the
 height and front/back offsets move it from there). The fit check only measures; it does not change
 the head. **Scale to fit** does: pick the room to leave (4-14 mm) and press **Enlarge to fit** or
 **Shrink to fit** to scale every size of the head evenly (eyes, muzzle and ears included; the fit
@@ -201,7 +204,7 @@ it widens), so seen from the front at the inner corners of the eyes it keeps its
 space between them. It never changes by more than the eye spacing does, since a stripe has one
 width from nose to crown: eyes lowered beside a narrow muzzle would otherwise widen it over the
 forehead. The new width shows on the blaze's Width slider, and Undo puts it back with the eyes. With
-**Wearer** on, the straight-ahead sight lines are drawn in green (out through an opening) or red
+**Wearer** on (or **Show the wearer and sight lines** in Eyes › Vision), the straight-ahead sight lines are drawn in green (out through an opening) or red
 (stopped by the foam). The **Eyes** camera looks out of the head from between the wearer's eyes,
 with the eyes drawn as faint mesh; drag to look around. The check only looks through the eye
 openings: realistic heads sometimes hide the vision elsewhere, such as in the mouth.
@@ -527,8 +530,9 @@ phone layout, with a mouse too.
 - **Pattern and 3D print:** settings first, then the results. Tap a pattern sheet to see it full screen, where you
   pinch to zoom and drag to look around. After a download, a **Save the PDF** (or zip) link stays for a minute in case
   the phone did not save the file.
-- **Realistic fur** starts at the *Draft* quality on a phone so it stays responsive; *Standard* and *High* are still
-  in its panel.
+- **Realistic fur** starts at the *Draft* quality on a phone so it stays responsive. Its quality, progress and **Save
+  image** are under Realistic fur in **View**, so nothing covers the head: a thin line along the bottom of the view shows
+  while the strands grow and refine.
 
 ## Running it
 

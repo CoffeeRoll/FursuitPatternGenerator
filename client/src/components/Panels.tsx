@@ -1321,6 +1321,8 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
   const setParams = useStore((s) => s.setParams)
   const updateMarking = useStore((s) => s.updateMarking)
   const showToast = useStore((s) => s.showToast)
+  const showWearer = useStore((s) => s.view.showWearer)
+  const setView = useStore((s) => s.setView)
   const v = fit?.vision
   const run = async () => {
     if (!v) return
@@ -1413,12 +1415,13 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
             <dd>{v.field.horizontal ? `${v.field.horizontal}° wide · ${v.field.vertical}° tall` : 'none straight ahead'}</dd>
           </dl>
           <VisionChart map={v.map} />
+          <Toggle label="Show the wearer and sight lines" checked={showWearer} onChange={(on) => setView({ showWearer: on })} />
           <Choice label="Line up by moving" value={mode} options={ALIGN_MODES} onChange={setMode} />
           <button type="button" className="btn primary scale-fit" disabled={busy} onClick={run}>
             {busy ? 'Lining up…' : 'Line up the eyes'}
           </button>
           <p className="muted small">
-            {`Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead. Turn on “Wearer” to see the sight lines, or pick the “Eyes” camera to look out as the wearer. ${undoName} puts the old shape back.`}
+            {`Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead. Turn on the wearer to see the sight lines (the fur is hidden meanwhile), or pick the “Eyes” camera to look out as the wearer; both turn off when you go to another tab. ${undoName} puts the old shape back.`}
           </p>
         </div>
       )}
