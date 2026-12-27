@@ -84,6 +84,7 @@ export const BIRD_PRESETS: Record<string, { name: string; params: Record<string,
     styles: {
       birdSleek: { headLength: 270, headHeight: 278, muzzleVertical: -30, beakLength: 130, beakUpper: 0.62, beakMount: 48, browRidge: 8 },
       birdFace: { beakWidth: 128, beakDepth: 112, beakLength: 140, beakTip: 0.35, beakRidge: 0.65, beakMount: 0, muzzleVertical: -52, cheekSize: 34, cheekHeight: -40, eyeHeight: 38 },
+      birdSleekFace: { headLength: 270, headHeight: 278, beakWidth: 128, beakDepth: 112, beakLength: 132, beakTip: 0.35, beakRidge: 0.65, beakUpper: 0.62, beakMount: 40, muzzleVertical: -44, cheekSize: 34, cheekHeight: -40, eyeHeight: 38, browRidge: 7 },
     },
     design: {
       colors: { base: '#24242b', nose: '#1b1b1f', iris: '#3b2a1f', mouth: '#5a3a3a' },
@@ -125,6 +126,7 @@ export const BIRD_PRESETS: Record<string, { name: string; params: Record<string,
     styles: {
       birdSleek: { headLength: 270, muzzleVertical: -46, beakUpper: 0.68, beakMount: 34, browRidge: 6 },
       birdFace: { beakWidth: 150, beakDepth: 135, beakMount: 0, muzzleVertical: -62, cheekSize: 38, cheekHeight: -45, eyeHeight: 44 },
+      birdSleekFace: { headLength: 270, beakWidth: 145, beakDepth: 135, beakUpper: 0.68, beakMount: 28, muzzleVertical: -54, cheekSize: 38, cheekHeight: -45, eyeHeight: 44, browRidge: 6 },
     },
     design: {
       colors: { base: '#cf2a2c', nose: '#ebe0c9', iris: '#e6d27a', mouth: '#4a2b2b' },
@@ -164,6 +166,7 @@ export const BIRD_PRESETS: Record<string, { name: string; params: Record<string,
     styles: {
       birdSleek: { headLength: 265, muzzleVertical: -22, beakLength: 215, beakUpper: 0.63, beakMount: 40, browRidge: 6 },
       birdFace: { beakWidth: 140, beakDepth: 145, beakLength: 220, beakMount: 0, muzzleVertical: -40, cheekSize: 30, eyeHeight: 50 },
+      birdSleekFace: { headLength: 265, beakWidth: 135, beakDepth: 145, beakLength: 215, beakUpper: 0.63, beakMount: 34, muzzleVertical: -32, cheekSize: 30, eyeHeight: 50, browRidge: 6 },
     },
     design: {
       colors: { base: '#1d1d22', nose: '#f08a1c', iris: '#2b5fb0', mouth: '#4a2b2b' },
@@ -202,3 +205,4 @@ function birdBase(id: string, style: BirdStyle, label: string, hint: string): Ba
 export const birdRoundBase = birdBase('birdRound', 'round', 'Bird A · Round', 'Toony bird: a round head with the beak set on the front of the face.')
 export const birdSleekBase = birdBase('birdSleek', 'sleek', 'Bird B · Sleek', 'Toony bird: the forehead slopes down into the beak, like a crow’s.')
 export const birdFaceBase = birdBase('birdFace', 'face', 'Bird C · Beak face', 'Toony bird: a big cartoon beak that spans the lower face.')
+export const birdSleekFaceBase = birdBase('birdSleekFace', 'sleekFace', 'Bird B+C · Sleek beak face', 'Toony bird: Sleek’s tapered face with Beak face’s wide beak.')

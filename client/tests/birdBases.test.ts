@@ -6,10 +6,10 @@ import { sanitizeDesign } from '../src/model/design'
 import { buildRegions } from '../src/model/regions'
 import { checkBaseInvariants } from './baseInvariants'
 
-// The bird head prototypes (three styles, each with a crow, parrot and toucan beak): reachable only
+// The bird head prototypes (four styles, each with a crow, parrot and toucan beak): reachable only
 // through a design's `base`, not offered in the app yet.
 
-const STYLES = ['birdRound', 'birdSleek', 'birdFace']
+const STYLES = ['birdRound', 'birdSleek', 'birdFace', 'birdSleekFace']
 
 describe.each(STYLES)('%s', (base) => {
   it.each(Object.keys(BIRD_PRESETS))('builds a sound head and beak for the %s', (id) => {

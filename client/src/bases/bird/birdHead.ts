@@ -18,9 +18,10 @@ import { clamp, lerp, type Vec3 } from '../../geometry/vec'
 // - sleek: the forehead slopes down into the top of the beak and the face narrows into it (a
 //   crow's lines), with brows over the eyes;
 // - face: a cartoon bird's big beak that spans the lower face, set straight into a round head,
-//   with puffy cheeks around its corners.
+//   with puffy cheeks around its corners;
+// - sleekFace: Sleek's head and tapered face with Beak face's wide beak and cheeks.
 
-export type BirdStyle = 'round' | 'sleek' | 'face'
+export type BirdStyle = 'round' | 'sleek' | 'face' | 'sleekFace'
 
 /** What the styles change in the shape. */
 interface StyleShape {
@@ -47,6 +48,8 @@ const STYLES: Record<BirdStyle, StyleShape> = {
   round: { faceExp: 2.2, nFace: 2.4, topSlope: 0.15, botSlope: 0.1, sideSlope: 0.08, stop: 1, brow: 0.6 },
   sleek: { faceExp: 2.6, nFace: 2.9, topSlope: 9, botSlope: 9, sideSlope: 9, stop: 1.2, brow: 2.0 },
   face: { faceExp: 2.4, nFace: 2.6, topSlope: 0.1, botSlope: 0.08, sideSlope: 0.05, stop: 0.8, brow: 0.8 },
+  // Sleek's tapered face carrying Beak face's wide beak (the designs give it the wide beak and cheeks).
+  sleekFace: { faceExp: 2.5, nFace: 2.75, topSlope: 9, botSlope: 9, sideSlope: 9, stop: 1.0, brow: 1.6 },
 }
 
 /** Slices and rays of the tables (as in TableSurface). */
