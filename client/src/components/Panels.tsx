@@ -1,5 +1,5 @@
 import { memo, useMemo, useState, type ReactNode } from 'react'
-import { useCompactBar } from '../hooks/useLayoutMode'
+import { useCompactBar, useTouchUi } from '../hooks/useLayoutMode'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
 import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
@@ -424,7 +424,13 @@ function readSaved(): DesignSummary[] {
 }
 
 /** Start › Presets: the base style and the species presets, and a random variation. */
+/** “Undo (Ctrl+Z)” with a keyboard; just “Undo” on touch screens, where the ↶ button is the way back. */
+function useUndoName(): string {
+  return useTouchUi() ? 'Undo' : 'Undo (Ctrl+Z)'
+}
+
 export function PresetsTab() {
+  const undoName = useUndoName()
   const loadDesign = useStore((s) => s.loadDesign)
   const currentPreset = useStore((s) => s.design.presetId)
   const currentStyle = useStore((s) => s.design.baseStyle)
@@ -515,7 +521,7 @@ export function PresetsTab() {
             </button>
           ))}
         </div>
-        <p className="muted small">Presets replace the current design. Use Undo (Ctrl+Z) to go back.</p>
+        <p className="muted small">Presets replace the current design. Use {undoName} to go back.</p>
       </Group>
       <Group title="Random variation">
         <button type="button" className="btn wide" onClick={randomize}>
@@ -1182,6 +1188,7 @@ const mmText = (mm: number) => `${Math.round(mm)} mm`
 
 /** Fit › Scale to fit. */
 export function ScaleTab({ fit }: { fit: FitReport | null }) {
+  const undoName = useUndoName()
   const [target, setTarget] = useState(10)
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -1237,7 +1244,7 @@ export function ScaleTab({ fit }: { fit: FitReport | null }) {
       <button type="button" className="btn primary scale-fit" disabled={busy || !fit || settled} onClick={run}>
         {busy ? 'Sizing…' : settled ? 'Fits with that room' : grow ? 'Enlarge to fit' : 'Shrink to fit'}
       </button>
-      <p className="muted small">Undo (Ctrl+Z) puts the old size back.</p>
+      <p className="muted small">{undoName} puts the old size back.</p>
     </Group>
   )
 }
@@ -1307,6 +1314,7 @@ const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: string }
 
 /** Eyes › Vision: can the wearer see out, and lining the eyes up. */
 export function VisionTab({ fit }: { fit: FitReport | null }) {
+  const undoName = useUndoName()
   const [mode, setMode] = useState<AlignMode | 'wearer'>('headroom')
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -1415,7 +1423,7 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
             in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face
             so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead.
             Turn on “Wearer” to see the sight lines, or pick
-            the “Eyes” camera to look out as the wearer. Undo (Ctrl+Z) puts the old shape back.
+            the “Eyes” camera to look out as the wearer. {undoName} puts the old shape back.
           </p>
         </div>
       )}

@@ -4,6 +4,7 @@ import { Line } from '@react-three/drei'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { HeadBase } from '../model/headBase'
+import { isPhoneMode, layoutModeNow, touchUiNow } from '../hooks/useLayoutMode'
 import { evaluateFoamDarts, evaluateLayerSeams, type HeadRegions } from '../model/regions'
 import { dartLines, dartV, onFoamEdge, type EvalDart } from '../model/darts'
 import { pointInPoly } from '../model/paramPath'
@@ -559,7 +560,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       if (!cur) {
         const p = edgePoint(e)
         if (p) setDartDraft({ uv: p.uv, start: p.end })
-        else st.showToast('A dart starts on a foam seam or an opening: click on one first, then where the tip goes.')
+        // phones show the same advice in the dock hint under the view, so the toast would only cover the draft bar
+        else if (!isPhoneMode(layoutModeNow())) st.showToast(`A dart starts on a foam seam or an opening: ${touchUiNow() ? 'tap' : 'click'} on one first, then where the tip goes.`)
         return
       }
       const tip = hitHead(e)

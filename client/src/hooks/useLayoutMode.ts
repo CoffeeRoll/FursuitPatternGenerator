@@ -166,6 +166,11 @@ export function useTouchUi(): boolean {
   return s.mode !== 'desktop' || s.coarse
 }
 
+/** The layout mode, read once outside React (in event handlers). */
+export function layoutModeNow(): LayoutMode {
+  return store.getSnapshot().mode
+}
+
 /** The same, read once outside React (when a file is handed to the browser). */
 export function touchUiNow(): boolean {
   const s = store.getSnapshot()
