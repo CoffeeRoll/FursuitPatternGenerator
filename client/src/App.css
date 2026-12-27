@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -1170,6 +1171,10 @@ input[type='color'] {
   flex: 1;
   white-space: nowrap;
 }
+/* many choices (the bird head shapes): wrap onto a second row rather than run past the panel */
+.base-style.stacked .seg.wrap {
+  flex-wrap: wrap;
+}
 
 /* ---- colour and pile of the clicked part */
 .pick-card {
@@ -1626,6 +1631,30 @@ input[type='color'] {
 /* a printed base's Foam seams sub-tab: nothing to edit, the plain printed shell */
 .tool-hint.shell {
   background: rgba(70, 76, 88, 0.92);
+}
+
+/* the Wearer view or the Eyes camera is on: say so, with a button back to the fur */
+.tool-hint.wearer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 80%;
+  padding: 4px 4px 4px 14px;
+  background: rgba(29, 34, 48, 0.88);
+  pointer-events: auto;
+  text-align: left;
+  white-space: nowrap;
+}
+.tool-hint.wearer > button {
+  flex: 0 0 auto;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* ---- problems along the bottom of the 3D view */

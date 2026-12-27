@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { ParamDef } from '../model/params'
+import { useCoarsePointer } from '../hooks/useLayoutMode'
+import { selectedTitle, sliderTouchInput, sliderTouchMove, sliderTouchStart, type SliderTouch } from '../viewTools'
 
 export function formatValue(def: Pick<ParamDef, 'unit' | 'step'>, value: number): string {
   if (def.unit === 'mm') return `${Math.round(value)} mm`
@@ -31,14 +33,59 @@ export function Slider({
   onReset?: () => void
 }) {
   const pct = ((value - min) / (max - min)) * 100
+  // With a finger: a reset button and a hint toggle stand in for the double-click and the hover tooltip.
+  const coarse = useCoarsePointer()
+  const [hintOpen, setHintOpen] = useState(false)
+  // A finger that lands on the slider may only be scrolling the panel: the value follows it (and the undo checkpoint
+  // is taken) once it moves sideways, so a vertical swipe scrolls without the thumb jumping to where it landed.
+  const touch = useRef<SliderTouch | null>(null)
+  const valueEl = (
+    <span className="slider-value" onDoubleClick={onReset} title={onReset ? 'Double-click to reset' : undefined}>
+      {display}
+    </span>
+  )
   return (
     <label className="slider" title={hint}>
       <span className="slider-head">
-        <span className="slider-label">{label}</span>
-        <span className="slider-value" onDoubleClick={onReset} title={onReset ? 'Double-click to reset' : undefined}>
-          {display}
-        </span>
+        {coarse && hint ? (
+          <span className="slider-label">
+            {label}
+            <button
+              type="button"
+              className="hint-toggle"
+              aria-label={`About ${label}`}
+              aria-expanded={hintOpen}
+              onClick={(e) => {
+                e.preventDefault()
+                setHintOpen((o) => !o)
+              }}
+            >
+              ⓘ
+            </button>
+          </span>
+        ) : (
+          <span className="slider-label">{label}</span>
+        )}
+        {coarse && onReset ? (
+          <span className="slider-end">
+            {valueEl}
+            <button
+              type="button"
+              className="slider-reset"
+              aria-label={`Reset ${label} to default`}
+              onClick={(e) => {
+                e.preventDefault()
+                onReset()
+              }}
+            >
+              ↺
+            </button>
+          </span>
+        ) : (
+          valueEl
+        )}
       </span>
+      {coarse && hint && hintOpen ? <span className="slider-hint">{hint}</span> : null}
       <input
         type="range"
         min={min}
@@ -46,9 +93,25 @@ export function Slider({
         step={step}
         value={value}
         style={{ ['--pct' as string]: `${pct}%` }}
-        onPointerDown={onStart}
+        aria-label={coarse ? label : undefined}
+        onPointerDown={(e) => {
+          touch.current = e.pointerType === 'touch' ? sliderTouchStart(e.clientX, e.clientY) : null
+          if (!touch.current) onStart?.()
+        }}
+        onPointerMove={(e) => {
+          if (touch.current && sliderTouchMove(touch.current, e.clientX, e.clientY)) onStart?.()
+        }}
+        onPointerUp={() => (touch.current = null)}
+        onPointerCancel={() => (touch.current = null)}
         onKeyDown={onStart}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
+        onChange={(e) => {
+          if (touch.current) {
+            const what = sliderTouchInput(touch.current)
+            if (what === 'reject') return
+            if (what === 'start') onStart?.()
+          }
+          onChange(parseFloat(e.target.value))
+        }}
       />
     </label>
   )
@@ -102,6 +165,8 @@ export function Choice<T extends string>({
   options: { value: T; label: string; title?: string }[]
   onChange: (v: T) => void
 }) {
+  // A finger cannot hover: on touch screens the selected option's title is a line under the choice.
+  const help = useCoarsePointer() ? selectedTitle(options, value) : null
   return (
     <div className="choice">
       <span className="choice-label">{label}</span>
@@ -120,6 +185,7 @@ export function Choice<T extends string>({
           </button>
         ))}
       </div>
+      {help && <small className="choice-help">{help}</small>}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import {
+  type BeakSettings,
   type Design,
   type DesignColors,
   type DesignFeatures,
@@ -29,6 +30,7 @@ import {
 import { FOAM_JAW_FIXED, type SeamLayer } from '../model/regions'
 import { type HeadParams, type ParamKey } from '../model/params'
 import { baseDef } from '../model/bases'
+import { initialRealisticQuality } from '../viewTools'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
 import type { PickScope, PickTarget } from '../model/picking'
@@ -104,6 +106,14 @@ export function viewTool(st: Pick<State, 'tool' | 'category' | 'subTab' | 'desig
  * The seam layer the Seams tab shows and edits: Fur seams the fur's, Foam seams the foam base's, and
  * Check the one shown last. Everywhere else (and on a printed base, which has no foam seams) the fur's.
  */
+/**
+ * The tabs about the wearer: Eyes › Vision and the Fit tabs. The Wearer view (see-through head, no fur) and the Eyes
+ * camera belong to them, so going to any other tab turns both off and the fur shows again.
+ */
+export function isWearerTab(category: Category, sub: string | undefined): boolean {
+  return category === 'fit' || (category === 'eyes' && sub === 'vision')
+}
+
 export function activeSeamLayer(st: {
   category: string
   subTab: { seams?: string }
@@ -264,6 +274,8 @@ interface State {
   setSkirt: (s: Partial<NeckSkirt>) => void
   setHair: (h: Partial<Hair>) => void
   setCheekFluff: (c: Partial<CheekFluff>) => void
+  /** A bird's beak settings (nothing on a design without a beak). */
+  setBeak: (b: Partial<BeakSettings>) => void
   setEarFluff: (c: Partial<EarFluff>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
   setFur: (f: Partial<DesignFur>) => void
@@ -376,7 +388,7 @@ export const useStore = create<State>((set, get) => {
     category: 'start',
     subTab: {},
     tool: 'orbit',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: 'standard', baseColors: false },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: initialRealisticQuality(), baseColors: false },
     render: { phase: 'idle', samples: 0, target: 0, strands: 0 },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {
@@ -437,6 +449,7 @@ export const useStore = create<State>((set, get) => {
     setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
     setHair: (k) => edit((d) => ({ ...d, hair: { ...d.hair, ...k } })),
     setCheekFluff: (k) => edit((d) => ({ ...d, cheekFluff: { ...d.cheekFluff, ...k } })),
+    setBeak: (b) => edit((d) => (d.beak ? { ...d, beak: { ...d.beak, ...b } } : d)),
     setEarFluff: (k) => edit((d) => ({ ...d, earFluff: { ...d.earFluff, ...k } })),
     setEarFur: (f) => edit((d) => ({ ...d, earFur: { ...d.earFur, ...f } })),
     earEdit: 'left',
@@ -521,7 +534,11 @@ export const useStore = create<State>((set, get) => {
       // A printed base's Foam seams sub-tab has nothing to edit: Orbit only.
       if (printedFoamTab({ category, subTab, design: st.design })) tool = 'orbit'
       const selected = before === after ? st.seamEditor.selected : null
-      set({ category, subTab, tool, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], checkLayer, selected } })
+      // Leaving the wearer's tabs: the fur comes back (no Wearer view, and the Eyes camera gives way to the ¾ view).
+      const wearer = isWearerTab(category, subTab[category])
+      const view = !wearer && st.view.showWearer ? { ...st.view, showWearer: false } : st.view
+      const camera = !wearer && st.camera.view === 'eyes' ? { view: 'three-quarter' as const, nonce: st.camera.nonce + 1 } : st.camera
+      set({ category, subTab, tool, view, camera, seamEditor: { ...st.seamEditor, tool: SEAM_TOOL[tool], checkLayer, selected } })
     },
     setTool: (tool) => {
       const st = get()

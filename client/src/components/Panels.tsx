@@ -1,9 +1,10 @@
 import { memo, useMemo, useState, type ReactNode } from 'react'
+import { useCompactBar, useTouchUi } from '../hooks/useLayoutMode'
 import { PRESETS } from '../presets'
 import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../state/savedDesigns'
-import { isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
+import { BEAK_TIP_MAX, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
-import { TOONY_HEAD_SHAPES, baseDef, isBaseId, presetBase, toonyBase, toonyBaseOverride, toonyHeadShape } from '../model/bases'
+import { ANIMAL_CLASSES, animalClassDef, baseDef, chosenShape, designClass, headShape, isBaseId, presetBase, toonyBaseOverride, type AnimalClass } from '../model/bases'
 import { chooseHeadShape } from '../model/headShapeChoice'
 import type { BaseId } from '../model/headBase'
 import { lipSliderKeys } from '../model/baseDef'
@@ -219,11 +220,13 @@ function EarFluffGroup() {
 export function ColorFields({ keys }: { keys: (keyof DesignColors)[] }) {
   const colors = useStore((s) => s.design.colors)
   const features = useStore((s) => s.design.features)
+  // A bird has a beak (its own colours) instead of ears and a nose.
+  const beaked = useStore((s) => !!s.design.beak)
   const setColor = useStore((s) => s.setColor)
   const checkpoint = useStore((s) => s.checkpoint)
   return (
     <div className="color-grid">
-      {COLOR_FIELDS.filter((f) => keys.includes(f.key) && (!f.when || f.when(features))).map((f) => (
+      {COLOR_FIELDS.filter((f) => keys.includes(f.key) && (!f.when || f.when(features, beaked))).map((f) => (
         <ColorField key={f.key} label={f.label} value={colors[f.key]} onStart={checkpoint} onChange={(v) => setColor(f.key, v)} />
       ))}
     </div>
@@ -423,58 +426,86 @@ function readSaved(): DesignSummary[] {
 }
 
 /** Start › Presets: the base style and the species presets, and a random variation. */
+/** “Undo (Ctrl+Z)” with a keyboard; just “Undo” on touch screens, where the ↶ button is the way back. */
+function useUndoName(): string {
+  return useTouchUi() ? 'Undo' : 'Undo (Ctrl+Z)'
+}
+
 export function PresetsTab() {
+  const undoName = useUndoName()
   const loadDesign = useStore((s) => s.loadDesign)
   const currentPreset = useStore((s) => s.design.presetId)
   const currentStyle = useStore((s) => s.design.baseStyle)
   const showToast = useStore((s) => s.showToast)
   const randomize = useStore((s) => s.randomize)
   const currentBase = useStore((s) => s.design.base ?? 'classic')
-  const [style, setStyleState] = useState<BaseStyle>(loadBaseStyle)
+  // The kind of animal shown: the open design's at first; then its head shapes and its presets.
+  const [cls, setCls] = useState<AnimalClass>(() => designClass(useStore.getState().design))
+  const kind = animalClassDef(cls)
+  const [styleChoice, setStyleState] = useState<BaseStyle>(loadBaseStyle)
+  // Birds come in Toony only.
+  const style: BaseStyle = kind.styles.includes(styleChoice) ? styleChoice : 'toony'
   const setStyle = (s: BaseStyle) => {
     setStyleState(s)
     saveBaseStyle(s)
   }
-  // The head shape the Toony presets load on: the stored choice, or ?toonyBase=<id> while it is in the address.
-  const [shape, setShapeState] = useState(toonyBase)
-  const [override, setOverride] = useState(toonyBaseOverride)
+  // The head shape this kind's presets load on: the stored choice, or ?toonyBase=<id> while it is in the address.
+  const [, setShapeVersion] = useState(0)
+  const shape = chosenShape(cls)
+  const override = toonyBaseOverride(cls)
   const setShape = (id: BaseId) => {
     const { design, savedId } = useStore.getState()
     // Work out the switch even when the shape is already picked: after Undo the design can be on another shape.
     const pick = chooseHeadShape(id, design, savedId)
     if (!pick) return
-    if (override) {
+    if (new URL(window.location.href).searchParams.has('toonyBase')) {
       // The pick replaced the address override: take it out of the address so the picker and the presets agree.
       const url = new URL(window.location.href)
       url.searchParams.delete('toonyBase')
       window.history.replaceState(window.history.state, '', url)
-      setOverride(null)
     }
-    setShapeState(toonyBase())
+    setShapeVersion((v) => v + 1)
     if (pick.load) loadDesign(pick.load)
     showToast(pick.toast)
   }
+  const shapes = kind.shapes.length > 1 && style === 'toony'
+  const presets = PRESETS.filter((p) => p.animalClass === cls)
 
   return (
     <>
       <Group>
         <div className="base-style">
-          <span className="choice-label">Base style</span>
+          <span className="choice-label">Animal</span>
           <div className="seg">
-            {BASE_STYLES.map((b) => (
-              <button key={b.id} type="button" className={style === b.id ? 'active' : ''} title={b.hint} onClick={() => setStyle(b.id)}>
-                {b.label}
+            {ANIMAL_CLASSES.map((c) => (
+              <button key={c.id} type="button" className={cls === c.id ? 'active' : ''} title={c.hint} onClick={() => setCls(c.id)}>
+                {c.label}
               </button>
             ))}
           </div>
         </div>
-        <p className="muted small">{BASE_STYLES.find((b) => b.id === style)?.hint}.</p>
-        {style === 'toony' && (
+        <p className="muted small">{kind.hint}</p>
+        {kind.styles.length > 1 && (
+          <>
+            <div className="base-style">
+              <span className="choice-label">Base style</span>
+              <div className="seg">
+                {BASE_STYLES.map((b) => (
+                  <button key={b.id} type="button" className={style === b.id ? 'active' : ''} title={b.hint} onClick={() => setStyle(b.id)}>
+                    {b.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="muted small">{BASE_STYLES.find((b) => b.id === style)?.hint}.</p>
+          </>
+        )}
+        {shapes && (
           <>
             <div className="base-style stacked">
               <span className="choice-label">Head shape</span>
-              <div className="seg">
-                {TOONY_HEAD_SHAPES.map((h) => (
+              <div className="seg wrap">
+                {kind.shapes.map((h) => (
                   <button key={h.id} type="button" className={shape === h.id ? 'active' : ''} title={h.hint} onClick={() => setShape(h.id)}>
                     {h.label}
                   </button>
@@ -484,8 +515,10 @@ export function PresetsTab() {
             <p className="muted small">
               {override
                 ? `Set by the address (?toonyBase=${override}): ${baseDef(override).label}. Pick a shape to use one of these instead.`
-                : toonyHeadShape(shape).hint}{' '}
-              Experimental: B and C may still change, and designs saved on them may look different later.
+                : headShape(shape, cls).hint}{' '}
+              {cls === 'bird'
+                ? 'Experimental: the bird head shapes are prototypes to choose between and may still change, so designs saved on them may look different later. Beak pattern pieces and printed beaks come later.'
+                : 'Experimental: B and C may still change, and designs saved on them may look different later.'}
             </p>
             {currentBase !== shape && (
               <p className="muted small">
@@ -496,7 +529,7 @@ export function PresetsTab() {
           </>
         )}
         <div className="preset-grid">
-          {PRESETS.map((p) => (
+          {presets.map((p) => (
             <button
               key={p.id}
               type="button"
@@ -504,7 +537,8 @@ export function PresetsTab() {
               onClick={() => {
                 const onBase = presetBase(p.id, style)
                 loadDesign(styledPreset(sanitizeDesign(p.design), style, p.variants))
-                showToast(`Loaded preset: ${p.name} (${style}${onBase === 'classic' ? '' : `, ${baseDef(onBase).label}`})`)
+                const on = onBase === 'classic' ? '' : baseDef(onBase).label
+                showToast(`Loaded preset: ${p.name} (${cls === 'bird' ? on : `${style}${on ? `, ${on}` : ''}`})`)
               }}
               title={p.description}
             >
@@ -514,7 +548,7 @@ export function PresetsTab() {
             </button>
           ))}
         </div>
-        <p className="muted small">Presets replace the current design. Use Undo (Ctrl+Z) to go back.</p>
+        <p className="muted small">{`Presets replace the current design. Use ${undoName} to go back.`}</p>
       </Group>
       <Group title="Random variation">
         <button type="button" className="btn wide" onClick={randomize}>
@@ -528,6 +562,8 @@ export function PresetsTab() {
 
 /** Start › Saved: designs saved in this browser. */
 export function SavedTab() {
+  // the compact top bar keeps Save and Export in its ⋯ menu
+  const compact = useCompactBar()
   const loadDesign = useStore((s) => s.loadDesign)
   const savedId = useStore((s) => s.savedId)
   const showToast = useStore((s) => s.showToast)
@@ -538,8 +574,10 @@ export function SavedTab() {
   return (
     <>
       <Group>
-        {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the top bar.</p>}
-        <p className="muted small">Designs are saved in this browser. Use File › Export to keep a copy or move a design to another computer.</p>
+        {saved.length === 0 && <p className="muted small">Nothing saved yet. Use “Save” in the {compact ? '⋯ menu at the top' : 'top bar'}.</p>}
+        <p className="muted small">
+          Designs are saved in this browser. Use {compact ? '⋯ › Export' : 'File › Export'} to keep a copy or move a design to another computer.
+        </p>
         <ul className="saved-list">
           {saved.map((d) => (
             <li key={d.id} className={d.id === savedId ? 'active' : ''}>
@@ -587,11 +625,11 @@ const EYE_STYLE_HINT: Record<EyeStyle, string> = {
   followMe: 'A flat eye set back in a printed socket: the pupil seems to follow the viewer.',
 }
 
-const COLOR_FIELDS: { key: keyof DesignColors; label: string; when?: (f: import('../model/design').DesignFeatures) => boolean }[] = [
+const COLOR_FIELDS: { key: keyof DesignColors; label: string; when?: (f: import('../model/design').DesignFeatures, beaked: boolean) => boolean }[] = [
   { key: 'base', label: 'Main fur' },
-  { key: 'earOuter', label: 'Ear backs' },
-  { key: 'innerEar', label: 'Inner ears' },
-  { key: 'nose', label: 'Nose' },
+  { key: 'earOuter', label: 'Ear backs', when: (_, beaked) => !beaked },
+  { key: 'innerEar', label: 'Inner ears', when: (_, beaked) => !beaked },
+  { key: 'nose', label: 'Nose', when: (_, beaked) => !beaked },
   { key: 'iris', label: 'Iris' },
   { key: 'irisRight', label: 'Right iris', when: (f) => f.heterochromia },
   { key: 'sclera', label: 'Eye white' },
@@ -674,6 +712,73 @@ export function MouthTab() {
         </Group>
       )}
     </>
+  )
+}
+
+/** A bird's beak colours (nothing on a design without a beak). */
+function BeakColourFields() {
+  const beak = useStore((s) => s.design.beak)
+  const setBeak = useStore((s) => s.setBeak)
+  const checkpoint = useStore((s) => s.checkpoint)
+  if (!beak) return null
+  return (
+    <div className="color-grid">
+      <ColorField label="Upper beak" value={beak.upper} onStart={checkpoint} onChange={(v) => setBeak({ upper: v })} />
+      <ColorField label="Lower beak" value={beak.lower} onStart={checkpoint} onChange={(v) => setBeak({ lower: v })} />
+      <ColorField label="Beak tip" value={beak.tip} onStart={checkpoint} onChange={(v) => setBeak({ tip: v })} />
+    </div>
+  )
+}
+
+/** Beak › Colour: each half, and the band at the tip. */
+export function BeakColourTab() {
+  const beak = useStore((s) => s.design.beak)
+  const setBeak = useStore((s) => s.setBeak)
+  const checkpoint = useStore((s) => s.checkpoint)
+  if (!beak) return null
+  return (
+    <Group>
+      <BeakColourFields />
+      <Slider
+        label="Tip band"
+        value={beak.tipLength}
+        min={0}
+        max={BEAK_TIP_MAX}
+        step={0.01}
+        display={beak.tipLength > 0 ? `${Math.round(beak.tipLength * 100)}%` : 'None'}
+        hint="How far back from the tip the tip colour reaches, as a share of the beak's length (a toucan's black tip)"
+        onStart={checkpoint}
+        onChange={(v) => setBeak({ tipLength: v })}
+        onReset={() => setBeak({ tipLength: 0 })}
+      />
+    </Group>
+  )
+}
+
+/** Beak › Moving beak: the lower half on a hinge, like a mammal's moving jaw. */
+export function BeakMouthTab() {
+  const beak = useStore((s) => s.design.beak)
+  const setBeak = useStore((s) => s.setBeak)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const view = useStore((s) => s.view)
+  const setView = useStore((s) => s.setView)
+  if (!beak) return null
+  return (
+    <Group>
+      <Toggle
+        label="Moving beak"
+        checked={beak.moving}
+        onChange={(v) => {
+          checkpoint()
+          setBeak({ moving: v })
+        }}
+      />
+      <p className="muted small">The lower half of the beak is a separate part hinged inside the head, so it opens when the wearer opens their mouth.</p>
+      {beak.moving && (
+        <Slider label="Preview opening" value={view.jawOpen} min={0} max={35} step={0.5} display={`${Math.round(view.jawOpen)}°`} onChange={(v) => setView({ jawOpen: v })} />
+      )}
+      <p className="muted small">Experimental: the 3D view shows the beak opening. A mouth inside it, and the hinge parts for the pattern and the 3D print, come later.</p>
+    </Group>
   )
 }
 
@@ -1166,6 +1271,7 @@ export function AllColoursTab() {
   return (
     <Group>
       <ColorFields keys={COLOR_FIELDS.map((f) => f.key)} />
+      <BeakColourFields />
     </Group>
   )
 }
@@ -1177,6 +1283,7 @@ const mmText = (mm: number) => `${Math.round(mm)} mm`
 
 /** Fit › Scale to fit. */
 export function ScaleTab({ fit }: { fit: FitReport | null }) {
+  const undoName = useUndoName()
   const [target, setTarget] = useState(10)
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -1232,7 +1339,7 @@ export function ScaleTab({ fit }: { fit: FitReport | null }) {
       <button type="button" className="btn primary scale-fit" disabled={busy || !fit || settled} onClick={run}>
         {busy ? 'Sizing…' : settled ? 'Fits with that room' : grow ? 'Enlarge to fit' : 'Shrink to fit'}
       </button>
-      <p className="muted small">Undo (Ctrl+Z) puts the old size back.</p>
+      <p className="muted small">{`${undoName} puts the old size back.`}</p>
     </Group>
   )
 }
@@ -1302,12 +1409,15 @@ const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: string }
 
 /** Eyes › Vision: can the wearer see out, and lining the eyes up. */
 export function VisionTab({ fit }: { fit: FitReport | null }) {
+  const undoName = useUndoName()
   const [mode, setMode] = useState<AlignMode | 'wearer'>('headroom')
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
   const setParams = useStore((s) => s.setParams)
   const updateMarking = useStore((s) => s.updateMarking)
   const showToast = useStore((s) => s.showToast)
+  const showWearer = useStore((s) => s.view.showWearer)
+  const setView = useStore((s) => s.setView)
   const v = fit?.vision
   const run = async () => {
     if (!v) return
@@ -1400,17 +1510,13 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
             <dd>{v.field.horizontal ? `${v.field.horizontal}° wide · ${v.field.vertical}° tall` : 'none straight ahead'}</dd>
           </dl>
           <VisionChart map={v.map} />
+          <Toggle label="Show the wearer and sight lines" checked={showWearer} onChange={(on) => setView({ showWearer: on })} />
           <Choice label="Line up by moving" value={mode} options={ALIGN_MODES} onChange={setMode} />
           <button type="button" className="btn primary scale-fit" disabled={busy} onClick={run}>
             {busy ? 'Lining up…' : 'Line up the eyes'}
           </button>
           <p className="muted small">
-            Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the
-            openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as
-            in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face
-            so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead.
-            Turn on “Wearer” to see the sight lines, or pick
-            the “Eyes” camera to look out as the wearer. Undo (Ctrl+Z) puts the old shape back.
+            {`Most heads let the wearer look out through the character’s eyes (mesh pupils or the inner corners), so the openings need to be in front of the wearer’s eyes. Realistic heads sometimes hide the vision elsewhere, such as in the mouth; this check only looks through the eye openings. “Head room” makes the head taller above the face so you sit higher in it, keeping the face in proportion; “Face” moves the face down to your eyes instead. Turn on the wearer to see the sight lines (the fur is hidden meanwhile), or pick the “Eyes” camera to look out as the wearer; both turn off when you go to another tab. ${undoName} puts the old shape back.`}
           </p>
         </div>
       )}

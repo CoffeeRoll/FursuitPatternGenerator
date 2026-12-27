@@ -1,0 +1,1109 @@
+/*
+ * Phone and tablet layout. Every rule sits inside one of the media blocks below, so a desktop with a mouse is
+ * untouched. The queries are the ones in hooks/useLayoutMode.ts, verbatim (tests/layoutMode.test.ts checks it).
+ *
+ * Stacking order in these modes: view overlays 2-4 (the bottom dock 4), sheets 15, menus 20, toast 30.
+ */
+
+/* ------------------------------------------------------------------ touch (any layout, finger pointer) */
+@media (pointer: coarse) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html,
+  body {
+    /* no pull-to-refresh or rubber band: an accidental refresh loses work */
+    overscroll-behavior: none;
+  }
+  .app {
+    /* no double-tap zoom on buttons; the 3D view and drag editors keep touch-action: none */
+    touch-action: manipulation;
+  }
+  button,
+  a,
+  input,
+  select,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .viewport {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/* ------------------------------------------------------------------ phones and tablets (not the desktop) */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+  .app {
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .editor-scroll {
+    overscroll-behavior: contain;
+  }
+
+  /* Pattern and 3D print: settings, then the results, in one scroller */
+  .pattern-page {
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sidebar {
+    width: auto;
+    flex: 0 0 auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+  .sidebar-scroll {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+  .pattern-main {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .toast {
+    top: calc(56px + env(safe-area-inset-top));
+    bottom: auto;
+    max-width: calc(100vw - 24px);
+    pointer-events: none;
+    z-index: 30;
+  }
+  /* segmented choices in a panel never run past its edge: options shrink and their labels wrap */
+  .editor-scroll .seg {
+    max-width: 100%;
+  }
+  .editor-scroll .seg button {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* a choice that wraps (the bird head shapes) keeps whole labels and takes a second row */
+  .editor-scroll .seg.wrap button {
+    flex: 1 0 auto;
+    overflow-wrap: normal;
+  }
+  .panel-next {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------------ stacked (phone and tablet portrait) */
+/* Design: the 3D view on top, the rail as a tab strip, the panel scrolling below */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .design-page {
+    flex-direction: column;
+  }
+  .design-page > .viewport {
+    order: -1;
+    flex: 0 0 auto;
+    min-height: 200px;
+  }
+  .editor {
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  .rail {
+    width: auto;
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 6px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail-slot {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  .rail-sep {
+    flex: 0 0 1px;
+    width: 1px;
+    height: auto;
+    margin: 8px 4px;
+  }
+  .rail-btn {
+    width: auto;
+    flex: 0 0 auto;
+    min-width: 64px;
+    min-height: 48px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+  .editor-panel {
+    width: auto;
+    flex: 1 1 auto;
+  }
+  .editor-head {
+    padding: 0 8px;
+  }
+  .editor-head h2 {
+    display: none;
+  }
+  .subtabs button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .editor-scroll {
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ------------------------------------------------------------------ phone portrait */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px) {
+  .design-page > .viewport {
+    height: 45vh;
+    height: 45dvh;
+  }
+
+  /* menus span the screen and scroll if long */
+  .menu {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    top: auto;
+    min-width: 0;
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+  }
+
+  /* the piece card is a sheet from the bottom, over the panel: the head stays in sight above it */
+  .pick-card,
+  .pick-card.below {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-height: 55vh;
+    max-height: 55dvh;
+    overflow-y: auto;
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 20px rgba(20, 24, 40, 0.16);
+    z-index: 15;
+  }
+}
+
+/* short phones: a smaller 3D view leaves room for the panel */
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 640px) {
+  .design-page > .viewport {
+    height: 40vh;
+    height: 40dvh;
+  }
+}
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 560px) {
+  .design-page > .viewport {
+    height: 36vh;
+    height: 36dvh;
+  }
+}
+
+/* ------------------------------------------------------------------ phone landscape */
+/* the desktop order (rail, panel, view) with a slim rail and a narrower panel; every column scrolls */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px) {
+  .rail {
+    width: 56px;
+    flex: 0 0 56px;
+    padding: 4px;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail-btn {
+    min-height: 48px;
+    padding: 6px 1px 5px;
+    font-size: 10px;
+  }
+  .rail-btn .dot {
+    right: 6px;
+  }
+  .rail-sep {
+    margin: 4px 8px;
+  }
+  .editor-panel {
+    width: clamp(220px, 40vw, 340px);
+    flex: 0 0 auto;
+  }
+  .editor-head {
+    padding: 0 8px;
+  }
+  .editor-head h2 {
+    display: none;
+  }
+  .subtabs button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 7px 10px;
+  }
+  .editor-scroll {
+    padding: 10px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+  .menu {
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+    overflow-y: auto;
+  }
+
+  /* the piece card covers the rail and panel side; the head stays in sight on the right */
+  .pick-card,
+  .pick-card.below {
+    position: fixed;
+    left: env(safe-area-inset-left);
+    top: calc(44px + env(safe-area-inset-top));
+    bottom: 0;
+    right: auto;
+    width: calc(56px + clamp(220px, 40vw, 340px));
+    max-height: none;
+    overflow-y: auto;
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 0 12px 0 0;
+    z-index: 15;
+  }
+}
+
+/* ------------------------------------------------------------------ tablet portrait */
+/* stacked like a phone, with a bigger 3D view; the rail's tabs share the width */
+@media (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .design-page > .viewport {
+    height: 50vh;
+    height: 50dvh;
+  }
+  .rail-slot {
+    flex: 1 0 auto;
+  }
+  .rail-btn {
+    flex: 1 0 auto;
+  }
+  /* the desktop top bar at 768 px: keep the step names on one line, the name field gives way */
+  .topbar .page-switch {
+    flex-shrink: 0;
+  }
+  .topbar .page-switch button {
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------------ narrow tablet */
+@media (min-width: 600px) and (max-width: 767.98px) and (orientation: portrait) {
+}
+
+/* ------------------------------------------------------------------ compact top bar (phones, narrow tablets) */
+/* one row that fits 320 px: short step names, Undo and Redo, and a ⋯ menu with the name and file actions */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 767.98px) and (orientation: portrait) {
+  .topbar.compact {
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-height: 48px;
+    padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left));
+    z-index: 20;
+  }
+  .topbar.compact .page-switch {
+    flex: 0 0 auto;
+    padding: 2px;
+    margin: 0;
+  }
+  .topbar.compact .page-switch button {
+    height: 40px;
+    padding: 0 7px;
+    white-space: nowrap;
+  }
+  .topbar.compact > .btn.icon-only {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 18px;
+  }
+  .topbar.compact > .btn.icon-only + .btn.icon-only {
+    margin-left: -2px;
+  }
+  .topbar-more {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+  }
+  .unsaved-dot {
+    position: absolute;
+    top: 6px;
+    right: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .menu.more-menu {
+    position: fixed;
+    top: calc(52px + env(safe-area-inset-top));
+    left: auto;
+    right: max(8px, env(safe-area-inset-right));
+    width: min(360px, calc(100vw - 16px));
+    min-width: 0;
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    gap: 2px;
+    padding: 8px;
+    z-index: 20;
+  }
+  .more-menu button {
+    min-height: 44px;
+    justify-content: center;
+    font-size: 15px;
+  }
+  .more-menu button.more-save {
+    align-items: center;
+    background: var(--accent);
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .more-name {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px 4px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .more-name input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 16px;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+}
+@media (max-width: 339.98px) {
+  .topbar.compact .page-switch button {
+    font-size: 13px;
+  }
+}
+
+/* phone landscape: a slimmer top bar leaves more height for the view and the panel */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px) {
+  .topbar.compact {
+    min-height: 44px;
+  }
+  .topbar.compact .page-switch button,
+  .topbar.compact > .btn.icon-only,
+  .topbar-more {
+    height: 38px;
+  }
+  .menu.more-menu {
+    top: calc(48px + env(safe-area-inset-top));
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+  }
+}
+
+/* ------------------------------------------------------------------ full-screen view toggle (step 5) */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .cvb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(20, 24, 40, 0.08);
+  }
+  .cvb-btn[aria-expanded='true'],
+  .cvb-btn[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cvb-full {
+    width: 40px;
+    padding: 0;
+    font-size: 20px;
+  }
+  .design-page.view-full .editor {
+    display: none;
+  }
+  .design-page.view-full > .viewport {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .viewport > .cvb-full {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+  .view-toolbar {
+    right: 64px;
+  }
+}
+
+/* ------------------------------------------------------------------ phones: compact view bar, sheets, bottom dock (step 5) */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px) {
+  .cvb {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .cvb > * {
+    pointer-events: auto;
+  }
+  .cvb-full {
+    margin-left: auto;
+  }
+
+  /* the Tool menu and the View sheet: sheets over the panel, so the head stays in sight */
+  .cvb-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 60vh;
+    max-height: 60dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 20px rgba(20, 24, 40, 0.16);
+    z-index: 15;
+  }
+  .tool-menu > button,
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .sheet-item {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+  }
+  .tool-menu > button.active,
+  .sheet-item.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .tool-menu > button:disabled,
+  .sheet-item:disabled {
+    opacity: 0.55;
+  }
+  .tool-menu-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .tool-menu-text > span,
+  .sheet-item > span {
+    font-weight: 600;
+  }
+  .tool-menu small,
+  .sheet-item small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-close {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  .sheet-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sheet-label {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .sheet-note {
+    margin: 2px 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .view-sheet .seg {
+    flex-wrap: wrap;
+    align-self: stretch;
+  }
+  .view-sheet .seg button {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+  .sheet-jaw {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .sheet-jaw input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Paint options: one row under the compact bar that scrolls sideways */
+  .paint-bar {
+    left: 8px;
+    right: 8px;
+    top: 54px;
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 14px;
+    padding: 5px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .paint-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .paint-group {
+    flex: 0 0 auto;
+  }
+
+  /* the seam key: a button at the top right, opened as a popover */
+  .legend-key {
+    position: absolute;
+    top: 54px;
+    right: 8px;
+  }
+  .seam-legend {
+    top: 54px;
+    left: auto;
+    right: 8px;
+    max-width: calc(100% - 16px);
+    max-height: calc(100% - 120px);
+    overflow-y: auto;
+    padding-right: 40px;
+    z-index: 5;
+  }
+  /* the open key takes taps (its ✕ and its scroll); the foam key opens at the same place as the fur key */
+  .seam-legend,
+  .seam-legend.foam {
+    top: 54px;
+    pointer-events: auto;
+  }
+  .paint-bar ~ .legend-key,
+  .paint-bar ~ .seam-legend,
+  .paint-bar ~ .seam-legend.foam {
+    top: 106px;
+  }
+  .legend-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    pointer-events: auto;
+  }
+
+  /* the bottom dock: the hint or the Realistic line, then the chips (one row that scrolls sideways) */
+  .view-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0 8px 8px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .dock-hint {
+    align-self: center;
+    max-width: 100%;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(29, 34, 48, 0.82);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 28px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dock-hint.foam {
+    background: rgba(122, 74, 33, 0.92);
+  }
+  .view-dock .status-chips {
+    position: static;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  .view-dock .status-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .view-dock .chip,
+  .view-dock .chip-size {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+  /* the realistic render: a thin line on the view's bottom edge while it works (quality and Save image: View sheet) */
+  .render-hairline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    overflow: hidden;
+    background: rgba(29, 34, 48, 0.12);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .render-hairline > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s ease-out;
+  }
+  .render-hairline.building > span {
+    width: 30%;
+    animation: render-hairline-slide 1.4s ease-in-out infinite;
+  }
+  @keyframes render-hairline-slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(340%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .render-hairline.building > span {
+      width: 100%;
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+  .sheet-render {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 2px 0 6px;
+    padding: 8px 10px 10px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: rgba(29, 34, 48, 0.04);
+  }
+  .sheet-render-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sheet-render-row select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 40px;
+    font-size: 16px;
+  }
+  /* the Wearer view or the Eyes camera is on: one line with a button back to the fur */
+  .dock-hint.wearer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    min-height: 40px;
+    padding: 4px 4px 4px 14px;
+    border-radius: 20px;
+    line-height: 1.2;
+    pointer-events: auto;
+  }
+  .dock-hint.wearer > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dock-hint.wearer > button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+  }
+}
+
+/* phone portrait: the toast sits over the head, just above the dock */
+@media (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px) {
+  .toast {
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 45vh) - 56px);
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 45dvh) - 56px);
+    transform: translate(-50%, -100%);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 640px) {
+  .toast {
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 40vh) - 56px);
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 40dvh) - 56px);
+  }
+}
+@media (max-width: 599.98px) and (orientation: portrait) and (max-height: 560px) {
+  .toast {
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 36vh) - 56px);
+    top: calc(48px + env(safe-area-inset-top) + max(200px, 36dvh) - 56px);
+  }
+}
+
+/* phone landscape: sheets dock over the rail and panel; the toast sits over the view, above the dock */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px) {
+  .cvb-sheet {
+    left: env(safe-area-inset-left);
+    right: auto;
+    top: 44px;
+    width: calc(56px + clamp(220px, 40vw, 340px));
+    max-height: none;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: 4px 0 20px rgba(20, 24, 40, 0.16);
+  }
+  .toast {
+    top: auto;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    left: calc(56px + clamp(220px, 40vw, 340px) + env(safe-area-inset-left) + 8px);
+    right: calc(8px + env(safe-area-inset-right));
+    max-width: none;
+    transform: none;
+    text-align: center;
+  }
+}
+
+/* ------------------------------------------------------------------ touch in the 3D view (touch screens, phones, tablets) */
+@media (pointer: coarse), (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  /* gestures on the 3D view never scroll or zoom the page (the controls also set it on their element) */
+  .viewport canvas {
+    touch-action: none;
+  }
+  /* Finish / Undo point / Cancel while a seam is drawn or a dart added: in the dock on phones, floating on tablets */
+  .draft-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(29, 34, 48, 0.9);
+    color: #fff;
+    pointer-events: auto;
+  }
+  .draft-bar.floating {
+    position: absolute;
+    left: 50%;
+    bottom: 64px;
+    transform: translateX(-50%);
+    z-index: 4;
+  }
+  .draft-what {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .draft-bar .btn {
+    flex: none;
+    min-height: 44px;
+    padding: 0 12px;
+    /* the bar is dark and sets white text; the plain buttons are white, so they need their own dark text */
+    color: var(--ink);
+  }
+  .draft-bar .btn.primary {
+    color: var(--accent-ink);
+  }
+}
+/* the narrowest phones: the buttons give up some padding so the point count stays readable */
+@media (max-width: 359.98px) {
+  .draft-bar {
+    gap: 4px;
+  }
+  .draft-bar .btn {
+    padding: 0 8px;
+  }
+  .draft-what {
+    padding: 0 2px;
+  }
+}
+
+/* ------------------------------------------------------------------ finger-sized controls (any layout, finger pointer) */
+@media (pointer: coarse) {
+  .slider input[type='range'] {
+    /* a 44 px tall touch target; the 6 px track is painted in the middle */
+    height: 44px;
+    border-radius: 0;
+    background: linear-gradient(to right, var(--accent) var(--pct), #e4e7ee var(--pct)) center / 100% 6px no-repeat;
+    /* a vertical swipe that starts on a slider scrolls the panel */
+    touch-action: pan-y;
+  }
+  .slider input[type='range']::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+  }
+  .slider input[type='range']::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+  }
+  .slider {
+    margin: 4px 0;
+  }
+  .slider-head {
+    align-items: center;
+    margin-bottom: 0;
+    min-height: 32px;
+  }
+  .slider-label,
+  .slider-end {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .hint-toggle,
+  .slider-reset {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 50%;
+  }
+  .hint-toggle[aria-expanded='true'] {
+    color: var(--accent);
+  }
+  .choice-help {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 4px 0 2px;
+  }
+  .slider-hint {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 2px;
+  }
+  /* 16 px text so iOS does not zoom in when a field gets focus */
+  input[type='text'],
+  input[type='number'],
+  input[type='search'],
+  input:not([type]),
+  select,
+  textarea,
+  .design-name {
+    font-size: 16px;
+  }
+  input[type='color'] {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .seg button,
+  .subtabs button {
+    min-height: 40px;
+  }
+  .toggle {
+    min-height: 40px;
+    align-items: center;
+  }
+  /* small controls get a finger-sized target: the piece card ✕, list buttons, the markings' order and side */
+  .pick-head .icon-btn,
+  .marking-head .icon-btn,
+  .seam-edit-list .icon-btn,
+  .saved-list .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .marking-side {
+    min-height: 40px;
+  }
+  .seam-edit-list .link,
+  .saved-list .link {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  /* links in running text and the paint swatches keep their look; an invisible layer widens what a tap hits */
+  .fit-status .link,
+  .paint-bar .swatch {
+    position: relative;
+  }
+  .fit-status .link::after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+  .paint-bar .swatch::after {
+    content: '';
+    position: absolute;
+    inset: -11px -3px;
+  }
+}
+
+/* ------------------------------------------------------------------ Pattern sheets full screen, files to tap (touch screens, phones, tablets) */
+@media (pointer: coarse), (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  /* a pinch on a sheet in the page must not zoom the page (a tap opens it full screen instead); one finger scrolls */
+  .pv-svg {
+    touch-action: pan-y;
+    cursor: zoom-in;
+  }
+  .pv-zoom-hint {
+    margin: -6px 0 8px;
+  }
+  .sheet-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .sheet-viewer-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-viewer-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet-viewer-bar .btn {
+    min-height: 44px;
+  }
+  .sheet-viewer-box {
+    position: relative;
+    flex: 1 1 auto;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: contain;
+  }
+  .sheet-viewer-content {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+  .sheet-viewer-content .pv-svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    cursor: default;
+  }
+  .sheet-viewer-help {
+    margin: 0;
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .saved-file {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 0 8px;
+  }
+  .saved-file-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+}

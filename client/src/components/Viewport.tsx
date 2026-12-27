@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, Line, OrbitControls } from '@react-three/drei'
 import {
@@ -11,6 +11,7 @@ import {
   Matrix4,
   type PerspectiveCamera,
   type Texture,
+  TOUCH,
   Vector3,
 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -26,6 +27,8 @@ import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
+import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
+import { phoneFraming } from '../viewTools'
 import { RealisticFur, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
 import type { SeamLayer } from '../model/regions'
@@ -35,6 +38,7 @@ import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
 import { buildCheekFluffMesh, buildHairMesh } from '../render/hairGeometry'
+import { buildBeakPieces } from '../render/beakGeometry'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
@@ -104,7 +108,9 @@ function FurShells({
 
 function useGeometry(mesh: MeshArrays) {
   const geom = useMemo(() => new BufferGeometry(), [])
-  useEffect(() => {
+  // Filled before the frame is drawn: three compiles a mesh's shader for flat shading if it first
+  // draws it with no normals, and keeps that shader (a part added later, like a beak, came out faceted).
+  useLayoutEffect(() => {
     geom.setAttribute('position', new BufferAttribute(mesh.positions, 3))
     geom.setAttribute('uv', new BufferAttribute(mesh.uvs, 2))
     geom.setIndex(new BufferAttribute(mesh.indices, 1))
@@ -395,7 +401,12 @@ const EAR_ROOM = 240
 interface Framing {
   drop: number
   zoom: number
+  /** How far forward the view looks (mm): for a long beak. */
+  ahead?: number
 }
+
+/** The view frames a face reaching this far forward (mm) as it is: the longest snouts and beaks. */
+const FACE_REACH = 290
 
 /** Camera field of view: the usual view, and looking out as the wearer (wider, like the eye's own). */
 const FOV = 32
@@ -406,6 +417,7 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null
   const cam = useStore((s) => s.camera)
   const { drop, zoom } = framing
+  const ahead = framing.ahead ?? 0
   const [ex, ey, ez] = eyes
   useEffect(() => {
     const persp = camera as PerspectiveCamera
@@ -416,8 +428,8 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
       target = new Vector3(ex, ey, ez + EYES_LOOK)
     } else {
       const [x, y, z] = VIEWS[cam.view]
-      target = new Vector3(0, 10 - drop, 40)
-      camera.position.set(x * zoom, (y - 10) * zoom + target.y, (z - 40) * zoom + 40)
+      target = new Vector3(0, 10 - drop, 40 + ahead)
+      camera.position.set(x * zoom, (y - 10) * zoom + target.y, (z - 40) * zoom + target.z)
     }
     // The field of view, set through the lens's focal length (this also updates the projection).
     const fov = cam.view === 'eyes' ? EYES_FOV : FOV
@@ -427,7 +439,7 @@ function CameraRig({ framing, eyes }: { framing: Framing; eyes: Vec3 }) {
       controls.update()
     } else camera.lookAt(target)
     invalidate()
-  }, [cam, camera, controls, drop, zoom, ex, ey, ez, invalidate])
+  }, [cam, camera, controls, drop, zoom, ahead, ex, ey, ez, invalidate])
   return null
 }
 
@@ -521,6 +533,11 @@ function usePosedSplit(mouthScene: MouthScene | null, angle: number, field: Flow
   }, [split, mouthScene, upperRest, jawRest, angle])
 }
 
+/** Touch: one finger orbits, two fingers pinch to zoom and pan (the controls' own default). */
+const ORBIT_TOUCHES = { ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }
+/** Touch with a seam or paint tool: one finger is the tool and never orbits (an unknown action is none); two turn and zoom. */
+const TOOL_TOUCHES = { ONE: -1 as TOUCH, TWO: TOUCH.DOLLY_ROTATE }
+
 export default function Viewport({
   scene,
   texture,
@@ -535,6 +552,7 @@ export default function Viewport({
   wearerSamples,
   vision,
   regions,
+  toolActive = false,
 }: {
   scene: HeadScene
   texture: Texture
@@ -556,6 +574,8 @@ export default function Viewport({
   vision?: VisionReport | null
   /** The fur pieces, for clicking a piece to set its colour and pile. */
   regions?: HeadRegions | null
+  /** A seam or paint tool is chosen: one finger is the tool only, two fingers turn and zoom the view. */
+  toolActive?: boolean
 }) {
   const storeView = useStore((s) => s.view)
   // The foam layer shows the bare foam base: the ears faint, and no fur neck, hair or cheek fluff.
@@ -583,6 +603,20 @@ export default function Viewport({
   const earFur = (p: number) => (fur && !ghost ? p * earScale : undefined)
   const posed = usePosedSplit(mouthScene, angle, fluffy || realistic ? field : null)
   const headRest = useMemo(() => (realistic ? withFlow(scene.head, field) : null), [realistic, scene.head, field])
+  // A bird's beak: each half in its colours, the lower one opened by the preview angle when it moves.
+  const beakOpen = design.beak?.moving ? view.jawOpen : 0
+  const beakKey = JSON.stringify(design.beak ?? null)
+  const beak = useMemo(
+    () => (scene.model.beak && design.beak ? buildBeakPieces(scene.model.beak, design.beak, beakOpen) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, beakKey, beakOpen],
+  )
+  // How far forward the beak reaches (mm), shut.
+  const beakTip = useMemo(() => {
+    let tip = 0
+    for (const b of beak) if (b.part === 'upper') for (let i = 2; i < b.mesh.positions.length; i += 3) tip = Math.max(tip, b.mesh.positions[i])
+    return Math.round(tip / 10) * 10
+  }, [beak])
   const skirtKey = JSON.stringify(design.skirt)
   const editingSeams = !!seamEditor
   // In the Seams tab, Move seam and Draw seam reach the head through these parts (Paint still hits them).
@@ -647,16 +681,20 @@ export default function Viewport({
     }
     return top
   }, [scene.earsL, scene.earsR, hair, design.hair.pile, design.hair.lift])
+  const phone = isPhoneMode(useLayoutMode())
   const framing = useMemo<Framing>(() => {
     // The Seams tab frames the head as it always has (the fur neck was not drawn there before): the
     // top of the neck shows under the chin, the rest when zoomed out, and the head stays as large as
     // in the other views without the neck, with the ears clear of the paint bar.
     const below = skirt && !editingSeams ? Math.max(0, -scene.model.B - skirt.hemY) : 0
     const above = Math.max(0, earTop - EAR_ROOM)
-    if (!below && !above) return { drop: 0, zoom: 1 }
-    const zoom = 1 + below / 600 + above / 400
-    return { drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10 }
-  }, [skirt, editingSeams, scene.model.B, earTop])
+    // A beak longer than the longest snouts (a toucan's): look further forward and step back.
+    const reach = Math.max(0, beakTip - FACE_REACH)
+    if (!below && !above && !reach) return phoneFraming({ drop: 0, zoom: 1 }, phone)
+    const zoom = 1 + below / 600 + above / 400 + reach / 350
+    const ahead = Math.round(reach / 2 / 10) * 10
+    return phoneFraming({ drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10, ahead }, phone)
+  }, [skirt, editingSeams, scene.model.B, earTop, beakTip, phone])
   // Click a part of the head to set its colour and pile (not while editing seams or looking out).
   const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
   const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize
@@ -701,6 +739,18 @@ export default function Viewport({
             {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}
+        {beak.map((b, i) => (
+          // The beak is its own part (printed or covered), shown in its colours on the foam base only in colour.
+          <Part
+            key={`beak${i}`}
+            mesh={b.mesh}
+            color={view.mode === 'base' && !view.baseColors ? baseColor : b.color}
+            roughness={0.45}
+            wireframe={view.wireframe}
+            ghost={foamLayer || ghost}
+            ghostOpacity={foamLayer ? SEAMS_FAINT : undefined}
+          />
+        ))}
         {scene.earsL.map((e, i) =>
           // The ear fluff tuft is fur: it shows on the foam base only in colour.
           e.role === 'fluff' && view.mode === 'base' && !view.baseColors ? null : (
@@ -817,8 +867,9 @@ export default function Viewport({
         maxDistance={pov ? EYES_LOOK * 2 : 2500}
         enableZoom={!pov}
         enablePan={!pov}
+        touches={toolActive ? TOOL_TOUCHES : ORBIT_TOUCHES}
         rotateSpeed={pov ? 0.45 : 1}
-        target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40]}
+        target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40 + (framing.ahead ?? 0)]}
       />
       <CameraRig framing={framing} eyes={eyesAt} />
       <RedrawOnChange />

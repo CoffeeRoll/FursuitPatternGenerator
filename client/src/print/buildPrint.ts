@@ -494,7 +494,8 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   }
 
   // ---- ears: solid, printed standing on their base
-  if (settings.includeEars) {
+  // A head with no ears (a bird's) has no ear parts.
+  if (settings.includeEars && !model.earless) {
     // The base is shaped to the head's curve so the ear seats on it with no gap. The right ear is
     // built in the left ear's frame (from its own shape when it has one) and mirrored.
     const upright = ([x, y, z]: Vec3): Vec3 => [x, -z, y]

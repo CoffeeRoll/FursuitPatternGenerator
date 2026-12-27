@@ -6,6 +6,8 @@ import { designKey, useStore } from '../state/store'
 import type { PrintPart } from '../print/buildPrint'
 import { generatePrint, printZip } from '../print/runPrint'
 import { Section, Slider, Toggle } from './Controls'
+import { saveBlob } from '../printout/runPrintout'
+import { SavedFileLink } from './SheetViewer'
 
 const PART_COLORS = ['#7fb3d5', '#f0b27a', '#82e0aa', '#c39bd3', '#f7dc6f', '#85c1e9', '#f1948a', '#76d7c4', '#d7bde2', '#f8c471']
 
@@ -77,11 +79,7 @@ export default function PrintView() {
     setSaving(true)
     try {
       const blob = await printZip(job.result, design.name, settings)
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob)
-      a.download = `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'head'}-printable-base.zip`
-      a.click()
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+      saveBlob(blob, `${design.name.replace(/[^a-z0-9]+/gi, '-') || 'head'}-printable-base.zip`)
     } catch (e) {
       setJob({ error: `The download failed: ${(e as Error).message}` })
     } finally {
@@ -190,7 +188,11 @@ export default function PrintView() {
             <p className="muted small">Parts that are still too big are cut in half again until they fit.</p>
           </Section>
           <Section title="Include">
-            <Toggle label="Ears (solid)" checked={settings.includeEars} onChange={(v) => setSettings({ includeEars: v })} />
+            {design.beak ? (
+              <p className="muted small">A bird head has no ears. The printed beak comes later: for now, make it to the shape in the 3D view.</p>
+            ) : (
+              <Toggle label="Ears (solid)" checked={settings.includeEars} onChange={(v) => setSettings({ includeEars: v })} />
+            )}
             <Toggle
               label={design.features.eyeStyle === 'followMe' ? 'Eye sockets and plates' : 'Eye lenses'}
               checked={settings.includeEyes}
@@ -225,6 +227,7 @@ export default function PrintView() {
             <button type="button" className="btn primary wide" disabled={!job.result || job.busy || saving} onClick={() => void download()}>
               {saving ? 'Packing the ZIP…' : 'STL files (.zip)'}
             </button>
+            <SavedFileLink kinds={['zip']} />
             {job.result && (
               <p className="muted small">
                 {parts.length} parts · about {Math.round(totalGrams)} g of PLA if printed solid (much less with normal infill).

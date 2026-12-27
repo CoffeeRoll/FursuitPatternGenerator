@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { baseDef } from './model/bases'
 import Viewport from './components/Viewport'
-import { RenderPanel } from './components/RenderPanel'
+import { RenderHairline, RenderPanel, RenderSheetControls } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
 import { Editor } from './components/Editor'
 import { Icon, type IconName } from './components/Icons'
@@ -12,13 +12,17 @@ import type { PieceTint } from './render/paintTexture'
 import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
-import { printedFoamTab, storedCheck, useStore, viewTool, type CameraView, type Category, type ViewTool } from './state/store'
+import { printedFoamTab, storedCheck, useStore, viewTool, type CameraView, type Category, type ViewOptions, type ViewTool } from './state/store'
 import type { SeamLayer } from './model/regions'
 import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
 import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
+import { isPhoneMode, useCoarsePointer, useCompactBar, useLayoutMode } from './hooks/useLayoutMode'
+import { seamCommand, useSeamDraft, type SeamDraftState } from './state/seamDraft'
+import { seamsToggleWhy, touchHint } from './viewTools'
 import './App.css'
+import './mobile.css'
 
 const CAMERAS: { id: CameraView; label: string; title?: string }[] = [
   { id: 'three-quarter', label: '¾', title: 'Three-quarter view' },
@@ -89,6 +93,71 @@ function FileMenu({ onImport, onExport, onSaveAsNew }: { onImport: () => void; o
   )
 }
 
+/**
+ * The compact top bar's ⋯ menu (phones and narrow tablets): the design name, Save, Save as new, Import and Export,
+ * which do not fit in one row at 320 px. A dot on the button shows unsaved changes.
+ */
+function MoreMenu({
+  name,
+  onName,
+  dirty,
+  onSave,
+  onSaveAsNew,
+  onImport,
+  onExport,
+}: {
+  name: string
+  onName: (name: string) => void
+  dirty: boolean
+  onSave: () => void
+  onSaveAsNew: (() => void) | null
+  onImport: () => void
+  onExport: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useDismiss(open, () => setOpen(false))
+  const run = (f: () => void) => () => {
+    setOpen(false)
+    f()
+  }
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button
+        type="button"
+        className="btn ghost icon-only topbar-more"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={dirty ? 'Design and file (unsaved changes)' : 'Design and file'}
+        onClick={() => setOpen(!open)}
+      >
+        ⋯{dirty && <span className="unsaved-dot" aria-hidden />}
+      </button>
+      {open && (
+        <div className="menu more-menu" role="dialog" aria-label="Design and file">
+          <label className="more-name">
+            <span>Design name{dirty ? ' · unsaved' : ''}</span>
+            <input value={name} onChange={(e) => onName(e.target.value)} />
+          </label>
+          <button type="button" className="more-save" onClick={run(onSave)}>
+            Save
+          </button>
+          {onSaveAsNew && (
+            <button type="button" onClick={run(onSaveAsNew)}>
+              Save as a new design
+            </button>
+          )}
+          <button type="button" onClick={run(onImport)}>
+            Import a design file…
+          </button>
+          <button type="button" onClick={run(onExport)}>
+            Export the design (.json)
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function TopBar() {
   const design = useStore((s) => s.design)
   const page = useStore((s) => s.page)
@@ -104,6 +173,8 @@ function TopBar() {
   const loadDesign = useStore((s) => s.loadDesign)
   const showToast = useStore((s) => s.showToast)
   const fileRef = useRef<HTMLInputElement>(null)
+  // phones and narrow tablets: one row with short step names; the name and file actions move into the ⋯ menu
+  const compact = useCompactBar()
 
   const save = (asNew = false) => {
     try {
@@ -124,24 +195,26 @@ function TopBar() {
   }
 
   return (
-    <header className="topbar">
-      <div className="brand">
-        <span className="logo" aria-hidden>
-          ◆
-        </span>
-        Fursuit Head Designer
-      </div>
-      <input className="design-name" value={design.name} onChange={(e) => setName(e.target.value)} aria-label="Design name" />
-      {dirty && <span className="muted small">unsaved</span>}
+    <header className={compact ? 'topbar compact' : 'topbar'}>
+      {!compact && (
+        <div className="brand">
+          <span className="logo" aria-hidden>
+            ◆
+          </span>
+          Fursuit Head Designer
+        </div>
+      )}
+      {!compact && <input className="design-name" value={design.name} onChange={(e) => setName(e.target.value)} aria-label="Design name" />}
+      {!compact && dirty && <span className="muted small">unsaved</span>}
       <nav className="page-switch">
         <button type="button" className={page === 'design' ? 'active' : ''} onClick={() => setPage('design')}>
-          1 · Design
+          {compact ? 'Design' : '1 · Design'}
         </button>
         <button type="button" className={page === 'pattern' ? 'active' : ''} onClick={() => setPage('pattern')}>
-          2 · Pattern
+          {compact ? 'Pattern' : '2 · Pattern'}
         </button>
         <button type="button" className={page === 'print' ? 'active' : ''} onClick={() => setPage('print')}>
-          3 · 3D print
+          {compact ? 'Print' : '3 · 3D print'}
         </button>
       </nav>
       <div className="spacer" />
@@ -151,7 +224,19 @@ function TopBar() {
       <button type="button" className="btn ghost icon-only" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
         ↷
       </button>
-      <FileMenu onImport={() => fileRef.current?.click()} onExport={exportJson} onSaveAsNew={savedId ? () => save(true) : null} />
+      {compact ? (
+        <MoreMenu
+          name={design.name}
+          onName={setName}
+          dirty={dirty}
+          onSave={() => save(false)}
+          onSaveAsNew={savedId ? () => save(true) : null}
+          onImport={() => fileRef.current?.click()}
+          onExport={exportJson}
+        />
+      ) : (
+        <FileMenu onImport={() => fileRef.current?.click()} onExport={exportJson} onSaveAsNew={savedId ? () => save(true) : null} />
+      )}
       <input
         ref={fileRef}
         type="file"
@@ -169,9 +254,11 @@ function TopBar() {
           e.target.value = ''
         }}
       />
-      <button type="button" className="btn primary" onClick={() => save(false)}>
-        Save
-      </button>
+      {!compact && (
+        <button type="button" className="btn primary" onClick={() => save(false)}>
+          Save
+        </button>
+      )}
     </header>
   )
 }
@@ -331,11 +418,8 @@ const VIEW_LOCK_WHY = {
   printed: 'A printed base has no seams, so Foam seams shows the bare printed shell; open another tab to change the view',
 }
 
-function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | null; printed: boolean }) {
-  const view = useStore((s) => s.view)
-  const setView = useStore((s) => s.setView)
-  const [open, setOpen] = useState(false)
-  const ref = useDismiss(open, () => setOpen(false))
+/** The looks the view menu offers (and the phone View sheet), with the one in use. */
+function viewChoices(view: ViewOptions, printed: boolean, setView: (v: Partial<ViewOptions>) => void) {
   const current: ViewChoice =
     view.mode === 'base' ? (view.baseColors ? 'baseColors' : 'base') : view.realistic ? 'realistic' : view.fluffy ? 'fluffy' : 'flat'
   const base = printed ? 'Printed base' : 'Foam base'
@@ -346,6 +430,15 @@ function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | nu
     { id: 'base', label: base, help: printed ? 'The 3D printed shell' : 'The foam base and its panels', apply: () => setView({ mode: 'base', baseColors: false }) },
     { id: 'baseColors', label: `${base} under the fur colours`, help: 'The base’s panels with the fur colours where they fall: a quick preview without fur', apply: () => setView({ mode: 'base', baseColors: true }) },
   ]
+  return { current, items }
+}
+
+function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | null; printed: boolean }) {
+  const view = useStore((s) => s.view)
+  const setView = useStore((s) => s.setView)
+  const [open, setOpen] = useState(false)
+  const ref = useDismiss(open, () => setOpen(false))
+  const { current, items } = viewChoices(view, printed, setView)
   const label = locked === 'foam' ? 'Foam base' : locked === 'printed' ? 'Printed base' : locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
   return (
     <div className="menu-wrap" ref={ref}>
@@ -383,6 +476,37 @@ function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | nu
         </div>
       )}
     </div>
+  )
+}
+
+/** The Show toggles (seams, the wearer's head, the mesh): in the view tool bar, and in the View sheet on phones. */
+function ShowToggles({ view, seamMode, furry, printedFoam }: { view: ViewOptions; seamMode: boolean; furry: boolean; printedFoam: boolean }) {
+  const setView = useStore((s) => s.setView)
+  return (
+    <>
+      <button
+        type="button"
+        className={seamMode || (view.showSeams && !furry) ? 'active' : ''}
+        aria-pressed={seamMode || (view.showSeams && !furry)}
+        disabled={furry || seamMode || printedFoam}
+        title={seamsToggleWhy(furry, printedFoam) ?? 'Show the seams'}
+        onClick={() => setView({ showSeams: !view.showSeams })}
+      >
+        Seams
+      </button>
+      <button
+        type="button"
+        className={view.showWearer ? 'active' : ''}
+        aria-pressed={view.showWearer}
+        title="Show the wearer’s head inside"
+        onClick={() => setView({ showWearer: !view.showWearer })}
+      >
+        Wearer
+      </button>
+      <button type="button" className={view.wireframe ? 'active' : ''} aria-pressed={view.wireframe} title="Show the mesh" onClick={() => setView({ wireframe: !view.wireframe })}>
+        Wire
+      </button>
+    </>
   )
 }
 
@@ -474,6 +598,205 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
   )
 }
 
+/** Finish / Undo point / Cancel for a seam being drawn or a dart being added: the Enter, Backspace and Esc keys on touch screens. */
+function DraftBar({ draft, floating = false }: { draft: NonNullable<SeamDraftState['draft']>; floating?: boolean }) {
+  const seam = draft.kind === 'seam'
+  return (
+    <div className={floating ? 'draft-bar floating' : 'draft-bar'} role="toolbar" aria-label={seam ? 'Seam being drawn' : 'Dart being added'}>
+      <span className="draft-what">{seam ? `${draft.points} point${draft.points === 1 ? '' : 's'}` : 'Tap where the tip goes'}</span>
+      {seam && (
+        <button type="button" className="btn draft-undo" onClick={() => seamCommand('undo')}>
+          Undo point
+        </button>
+      )}
+      {seam && (
+        <button type="button" className="btn primary draft-finish" disabled={draft.points < 2} onClick={() => seamCommand('finish')}>
+          Finish
+        </button>
+      )}
+      <button type="button" className="btn draft-cancel" onClick={() => seamCommand('cancel')}>
+        Cancel
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Phones: the view's tool bars folded into two buttons and a full-screen toggle. Tool opens a menu of the tools with
+ * their help (and why one is off); View opens a sheet with the look, the Show toggles, the camera views, the jaw
+ * preview and the base-colours note.
+ */
+function CompactViewBar({
+  view,
+  locked,
+  printed,
+  seamMode,
+  furry,
+  printedFoam,
+  jaw,
+  baseColorsNote,
+  full,
+  onFull,
+}: {
+  view: ViewOptions
+  locked: keyof typeof VIEW_LOCK_WHY | null
+  printed: boolean
+  seamMode: boolean
+  furry: boolean
+  printedFoam: boolean
+  jaw: boolean
+  baseColorsNote: boolean
+  full: boolean
+  onFull: () => void
+}) {
+  const tool = useStore(viewTool)
+  const setTool = useStore((s) => s.setTool)
+  const foam = useStore(activeSeamLayer) === 'foam'
+  const storeView = useStore((s) => s.view)
+  const setView = useStore((s) => s.setView)
+  const cameraView = useStore((s) => s.camera.view)
+  const setCamera = useStore((s) => s.setCamera)
+  const [menu, setMenu] = useState<'tool' | 'view' | null>(null)
+  const close = useCallback(() => setMenu(null), [])
+  const ref = useDismiss(menu !== null, close)
+  const current = TOOLS.find((t) => t.id === tool) ?? TOOLS[0]
+  const { current: look, items } = viewChoices(storeView, printed, setView)
+  const off = (id: ViewTool) =>
+    printedFoam && id !== 'orbit'
+      ? 'A printed base has no seams to edit here; change the fur in Fur seams'
+      : foam && id === 'paint'
+        ? 'The foam has no colours; paint the fur in Fur seams'
+        : null
+  const toggle = (m: 'tool' | 'view') => setMenu(menu === m ? null : m)
+  return (
+    <div className="cvb" ref={ref}>
+      <button type="button" className="cvb-btn cvb-tool" aria-haspopup="menu" aria-expanded={menu === 'tool'} onClick={() => toggle('tool')}>
+        <Icon name={current.icon} size={18} />
+        <span>{current.label}</span>
+        <Icon name="chevron" size={14} />
+      </button>
+      <button type="button" className="cvb-btn cvb-view" aria-haspopup="dialog" aria-expanded={menu === 'view'} onClick={() => toggle('view')}>
+        <Icon name="eye" size={18} />
+        <span>View</span>
+        <Icon name="chevron" size={14} />
+      </button>
+      <button type="button" className="cvb-btn cvb-full" aria-pressed={full} aria-label={full ? 'Back to the panel' : 'Full screen view'} onClick={onFull}>
+        {full ? '⤡' : '⤢'}
+      </button>
+      {menu === 'tool' && (
+        <div className="cvb-sheet tool-menu" role="menu" aria-label="Tools">
+          {TOOLS.filter((t) => t.id !== 'dart' || foam).map((t) => {
+            const why = off(t.id)
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={tool === t.id}
+                className={tool === t.id ? 'active' : ''}
+                disabled={!!why}
+                onClick={() => {
+                  setTool(t.id)
+                  close()
+                }}
+              >
+                <Icon name={t.icon} size={20} />
+                <span className="tool-menu-text">
+                  <span>{t.label}</span>
+                  <small>{why ?? t.help.replace(/\bClick/g, 'Tap').replace(/\bclick/g, 'tap')}</small>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {menu === 'view' && (
+        <div className="cvb-sheet view-sheet" role="dialog" aria-label="View">
+          <div className="sheet-head">
+            <strong>View</strong>
+            <button type="button" className="sheet-close" aria-label="Close" onClick={close}>
+              ✕
+            </button>
+          </div>
+          <div className="sheet-group" role="group" aria-label="Look">
+            {locked && <p className="sheet-note">{VIEW_LOCK_WHY[locked]}</p>}
+            {items.map((i) => (
+              <Fragment key={i.id}>
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={!locked && i.id === look}
+                  className={!locked && i.id === look ? 'sheet-item active' : 'sheet-item'}
+                  disabled={!!locked}
+                  onClick={i.apply}
+                >
+                  <span>{i.label}</span>
+                  <small>{i.help}</small>
+                </button>
+                {/* the realistic render's quality, progress and Save image, under its look */}
+                {!locked && i.id === 'realistic' && look === 'realistic' && <RenderSheetControls />}
+              </Fragment>
+            ))}
+          </div>
+          <div className="sheet-label">Show</div>
+          <div className="seg" role="group" aria-label="Show">
+            <ShowToggles view={view} seamMode={seamMode} furry={furry} printedFoam={printedFoam} />
+          </div>
+          {!seamMode && seamsToggleWhy(furry, printedFoam) && <p className="sheet-note">{seamsToggleWhy(furry, printedFoam)}</p>}
+          <div className="sheet-label">Camera</div>
+          <div className="seg" role="group" aria-label="Camera">
+            {CAMERAS.map((c) => (
+              <button key={c.id} type="button" title={c.title} className={cameraView === c.id ? 'active' : ''} onClick={() => setCamera(c.id)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+          {jaw && (
+            <label className="sheet-jaw">
+              <span>Jaw (preview only)</span>
+              <input type="range" min={0} max={35} step={0.5} value={storeView.jawOpen} onChange={(e) => setView({ jawOpen: Number(e.target.value) })} />
+              <span className="jaw-value">{Math.round(storeView.jawOpen)}°</span>
+            </label>
+          )}
+          {baseColorsNote && (
+            <p className="sheet-note">
+              {printed ? 'Printed base under the fur colours. Brown lines: the base’s panel lines.' : 'Foam base under the fur colours. Brown lines: foam seams.'} Colours: where
+              the fur colours fall.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * On the 3D view while the Wearer view or the Eyes camera is on: the fur is hidden (or the view is from inside), so
+ * say so and give a one-tap way back. `compact`: the phone's dock line.
+ */
+function WearerNotice({ pov, furry, compact = false }: { pov: boolean; furry: boolean; compact?: boolean }) {
+  const setView = useStore((s) => s.setView)
+  const setCamera = useStore((s) => s.setCamera)
+  const text = pov
+    ? compact
+      ? 'Looking out as the wearer'
+      : 'Looking out through the eyes, as the wearer.'
+    : compact
+      ? furry
+        ? 'Wearer view · fur hidden'
+        : 'Wearer view'
+      : `Wearer view: the head is see-through${furry ? ' and the fur is hidden' : ''}.`
+  const action = pov ? 'Back to ¾ view' : furry ? 'Show the fur' : 'Hide the wearer'
+  return (
+    <div className={compact ? 'dock-hint wearer' : 'tool-hint wearer'} role="status">
+      <span>{text}</span>
+      <button type="button" onClick={() => (pov ? setCamera('three-quarter') : setView({ showWearer: false }))}>
+        {action}
+      </button>
+    </div>
+  )
+}
+
 function DesignPage() {
   const design = useStore((s) => s.design)
   const category = useStore((s) => s.category)
@@ -486,9 +809,20 @@ function DesignPage() {
   const setView = useStore((s) => s.setView)
   const setCamera = useStore((s) => s.setCamera)
   const setPage = useStore((s) => s.setPage)
+  // On phones "Make pattern" sits at the end of the panel instead of floating over the small 3D view, and the view's
+  // tool bars fold into the compact bar, with a dock of the hint and chips at the bottom of the view.
+  const mode = useLayoutMode()
+  const phone = isPhoneMode(mode)
+  // A seam being drawn or a dart being added: Finish / Undo point / Cancel buttons on touch screens (keys on a desktop).
+  const coarse = useCoarsePointer()
+  const seamDraft = useSeamDraft((s) => s.draft)
+  // Full-screen 3D view (phones and tablets): the panel is hidden until the toggle is tapped again.
+  const [full, setFull] = useState(false)
+  const viewFull = full && mode !== 'desktop'
   const printed = design.features.baseType === 'printed'
   // The seam and paint tools work on the flat fur colours; the Seams tab shows them too.
   const seamMode = tool !== 'orbit' || (category === 'seams' && !printedFoam)
+  const draftBar = seamDraft && seamMode && (mode !== 'desktop' || coarse) ? seamDraft : null
   // Seams › Foam seams (and Check of the foam pieces) shows the foam base in foam shades, never the fur colours.
   const seamLayer = useStore(activeSeamLayer)
   const paintMode = seamMode ? (seamLayer === 'foam' ? 'foam' : 'fur') : view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
@@ -511,6 +845,12 @@ function DesignPage() {
   }, [tintShown, furCheck, seamLayer])
   // The base in the design's colours (no fur): a quick look at the finished colours on the base's panels.
   const baseColors = !seamMode && view.mode === 'base' && view.baseColors
+  const viewLock: keyof typeof VIEW_LOCK_WHY | null =
+    category === 'seams' ? (printedFoam ? 'printed' : seamLayer === 'foam' ? 'foam' : 'seams') : seamMode ? 'tool' : null
+  const realisticShown = !seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer
+  // The Wearer view (see-through head, no fur) or the Eyes camera: say so on the view, with a way back to the fur.
+  const pov = cameraView === 'eyes'
+  const wearerShown = !seamMode && !printedFoam && (view.showWearer || pov)
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
     design,
     paintMode,
@@ -523,7 +863,7 @@ function DesignPage() {
   )
 
   return (
-    <div className="design-page">
+    <div className={viewFull ? 'design-page view-full' : 'design-page'}>
       <Editor model={scene.model} regions={regions} fit={fit} />
       <main className="viewport">
         <Viewport
@@ -536,62 +876,59 @@ function DesignPage() {
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
           seamEditor={seamMode ? { regions, check: furCheck, layer: seamLayer } : null}
+          toolActive={seamMode && tool !== 'orbit'}
           bareShell={printedFoam}
           wearerSamples={fit?.samples ?? null}
           vision={fit?.vision ?? null}
           regions={regions}
         />
-        <div className="view-toolbar">
-          <ViewMenu
-            locked={category === 'seams' ? (printedFoam ? 'printed' : seamLayer === 'foam' ? 'foam' : 'seams') : seamMode ? 'tool' : null}
+        {phone ? (
+          <CompactViewBar
+            view={view}
+            locked={viewLock}
             printed={printed}
+            seamMode={seamMode}
+            furry={furry}
+            printedFoam={printedFoam}
+            jaw={design.features.movingJaw && !seamMode}
+            baseColorsNote={baseColors}
+            full={viewFull}
+            onFull={() => setFull(!full)}
           />
-          <div className="seg" role="group" aria-label="Show">
-            <span className="seg-label">Show</span>
-            <button
-              type="button"
-              className={seamMode || (view.showSeams && !furry) ? 'active' : ''}
-              aria-pressed={seamMode || (view.showSeams && !furry)}
-              disabled={furry || seamMode || printedFoam}
-              title={
-                printedFoam ? 'A printed base has no seams' : furry ? 'Seams are hidden under the fur; pick Fur colours to see them' : 'Show the seams'
-              }
-              onClick={() => setView({ showSeams: !view.showSeams })}
-            >
-              Seams
-            </button>
-            <button
-              type="button"
-              className={view.showWearer ? 'active' : ''}
-              aria-pressed={view.showWearer}
-              title="Show the wearer’s head inside"
-              onClick={() => setView({ showWearer: !view.showWearer })}
-            >
-              Wearer
-            </button>
-            <button type="button" className={view.wireframe ? 'active' : ''} aria-pressed={view.wireframe} title="Show the mesh" onClick={() => setView({ wireframe: !view.wireframe })}>
-              Wire
-            </button>
+        ) : (
+          <>
+          <div className="view-toolbar">
+            <ViewMenu
+              locked={viewLock}
+              printed={printed}
+            />
+            <div className="seg" role="group" aria-label="Show">
+              <span className="seg-label">Show</span>
+              <ShowToggles view={view} seamMode={seamMode} furry={furry} printedFoam={printedFoam} />
+            </div>
+            <div className="seg" role="group" aria-label="Camera">
+              {CAMERAS.map((c) => (
+                <button key={c.id} type="button" title={c.title} className={cameraView === c.id ? 'active' : ''} onClick={() => setCamera(c.id)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="seg" role="group" aria-label="Camera">
-            {CAMERAS.map((c) => (
-              <button key={c.id} type="button" title={c.title} className={cameraView === c.id ? 'active' : ''} onClick={() => setCamera(c.id)}>
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <ToolPalette />
+          <ToolPalette />
+          </>
+        )}
         {tool === 'paint' && <PaintBar />}
-        {seamMode && <div className={seamLayer === 'foam' ? 'tool-hint foam' : 'tool-hint'}>{toolHint(tool, seamLayer)}</div>}
-        {printedFoam && (
+        {!phone && seamMode && <div className={seamLayer === 'foam' ? 'tool-hint foam' : 'tool-hint'}>{toolHint(tool, seamLayer)}</div>}
+        {!phone && printedFoam && (
           <div className="tool-hint shell">Printed base: drag to turn the head. The shell has no seams; the 3D print page splits it into parts.</div>
         )}
-        {!seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer && <RenderPanel />}
+        {!phone && realisticShown && <RenderPanel />}
+        {phone && realisticShown && <RenderHairline />}
+        {!phone && wearerShown && <WearerNotice pov={pov} furry={furry} />}
         {!seamMode && view.mode === 'fur' && !view.showWearer && cameraView !== 'eyes' && (
           <PickCard regions={regions} below={view.realistic && !view.wireframe} />
         )}
-        {design.features.movingJaw && !seamMode && (
+        {!phone && design.features.movingJaw && !seamMode && (
           <label className="jaw-control" title="Preview only: how far the jaw is open">
             <span>Jaw</span>
             <input type="range" min={0} max={35} step={0.5} value={view.jawOpen} onChange={(e) => setView({ jawOpen: Number(e.target.value) })} />
@@ -599,7 +936,7 @@ function DesignPage() {
           </label>
         )}
         {category === 'seams' && !printedFoam && <SeamLegend regions={regions} />}
-        {baseColors && (
+        {!phone && baseColors && (
           <div className="seam-legend" role="note">
             <div className="seam-legend-title">{printed ? 'Printed' : 'Foam'} base under the fur colours</div>
             <div className="seam-legend-row">
@@ -607,10 +944,31 @@ function DesignPage() {
             </div>
           </div>
         )}
-        <StatusChips fit={fit} />
-        <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
-          Make pattern →
-        </button>
+        {phone ? (
+          <div className="view-dock">
+            {draftBar ? (
+              <DraftBar draft={draftBar} />
+            ) : seamMode || printedFoam ? (
+              <div className={seamLayer === 'foam' || printedFoam ? 'dock-hint foam' : 'dock-hint'}>{touchHint(tool, seamLayer, printedFoam)}</div>
+            ) : (
+              wearerShown && <WearerNotice pov={pov} furry={furry} compact />
+            )}
+            <StatusChips fit={fit} />
+          </div>
+        ) : (
+          <StatusChips fit={fit} />
+        )}
+        {!phone && draftBar && <DraftBar draft={draftBar} floating />}
+        {mode === 'tablet' && (
+          <button type="button" className="cvb-btn cvb-full" aria-pressed={viewFull} aria-label={viewFull ? 'Back to the panel' : 'Full screen view'} onClick={() => setFull(!full)}>
+            {viewFull ? '⤡' : '⤢'}
+          </button>
+        )}
+        {!phone && (
+          <button type="button" className="btn primary next-btn" onClick={() => setPage('pattern')}>
+            Make pattern →
+          </button>
+        )}
       </main>
     </div>
   )

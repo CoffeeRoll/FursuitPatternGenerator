@@ -9,8 +9,13 @@ import { PARAM_DEFS, type HeadParams, type ParamDef, type ParamGroup, type Param
  * The head bases the app can build. Each design names its base (`Design.base`; missing means
  * `classic`, the original head). Every head in the app is built through `buildHead`.
  */
+/** The kind of animal a head base is for: it decides which head shapes and presets go together. */
+export type AnimalClass = 'mammal' | 'bird' | 'reptile'
+
 export interface BaseDef {
   id: BaseId
+  /** The kind of animal this base is for. */
+  animalClass: AnimalClass
   /** Short name shown in the app (status chip) and in tools. */
   label: string
   hint: string
@@ -68,6 +73,8 @@ export function ownKey(key: string): ParamKey {
 /** What a base module writes; `defineBase` adds the shared sliders. */
 export interface BaseSpec {
   id: BaseId
+  /** Mammal unless given. */
+  animalClass?: AnimalClass
   label: string
   hint: string
   /** This base's own sliders (head, muzzle, nose, cheeks, lips); not the shared ones. */
@@ -100,6 +107,7 @@ export function defineBase(spec: BaseSpec): BaseDef {
   }
   return {
     id: spec.id,
+    animalClass: spec.animalClass ?? 'mammal',
     label: spec.label,
     hint: spec.hint,
     build: spec.build,

@@ -99,7 +99,13 @@ sliders that make the most difference between them.
 Every head is built on a **head base** (`client/src/model/bases.ts`). The original base is
 *classic*; a design saved on another base remembers it, and designs without one stay classic.
 
-**Toony head shapes (experimental).** When the base style is Toony, Start › Presets also has a
+**Kind of animal.** Start › Presets first picks the kind of animal, **Mammal**, **Bird** or
+**Reptile**, then shows that kind's head shapes and only its presets. It starts on the kind of the
+open design. Mammals have the Toony and Realistic base styles and the head shapes below; reptiles
+(the dragon) have both styles on the classic head; birds come in Toony only, on their own head
+shapes.
+
+**Toony head shapes (experimental).** When the base style is Toony, Mammal also has a
 **Head shape** choice: **Classic** (the default, the toony heads described above), **B · Cage** and
 **C · Profiles**. B and C are two new toony heads being tried out as a base made for toony
 characters, rather than the realistic one reshaped:
@@ -124,11 +130,39 @@ For comparing bases while they are being made, adding `?toonyBase=<id>` to the p
 the mammals' Toony presets on that base (`protoA` and `stub` are reachable only this way); it wins
 over the stored choice while it is in the address, and picking a shape removes it.
 
+**Bird heads (experimental).** Under Bird, the **Crow**, **Macaw** and **Toucan** presets load on
+one of four bird head shapes, all prototypes to choose between (`client/src/bases/bird`):
+
+* **A · Round**: a round head with the beak set on a small mount on the front of the face.
+* **B · Sleek**: the head and the beak mount shrink-wrapped into one sleek, tapering shape.
+* **C · Beak face**: a wide beak sitting right on the face, with full cheeks.
+* **B+C**: Sleek's head and tapered face with Beak face's wide beak and cheeks.
+
+A bird head has a beak in place of the snout and nose, and no ears. The **Beak** category takes
+the place of Muzzle, with three tabs: **Shape** (length, depth, width, droop, hook and more: the
+beak's height on the face, angle, fullness, tip, ridge, lower beak, squeeze and how far its mount
+stands out), **Colour** (the upper and lower halves, and a tip band in its own colour, set as a
+share of the beak's length: the toucan's black tip) and **Moving beak** (the lower half on a hinge,
+with a preview opening that shows it open in the 3D view). Ears, nose, teeth, tongue and the
+mammal moving jaw are not offered on a bird; Colour & fur › All colours lists the beak colours
+instead of the ear and nose colours. The bird shape you pick is remembered apart from the mammal
+one, and switching it while the open design is an unedited bird preset reloads it on the new
+shape, as with the mammals.
+
+The pattern, the assembly guide and the 3D print work on bird designs: they have no ear pieces
+or printed ears, and the guide ends with a beak step in place of the nose. The beak itself is
+not in the pattern or the print yet (no beak pattern pieces, printed beak or beak hinge): for now,
+make it to the shape in the 3D view. Those come once a head shape is chosen, and the bird shapes
+may still change, so a design saved on them may look different later. Bird eyes sit wide on
+the sides of the head, so Eyes › Vision has to bring them much closer together to line them up
+with the wearer's eyes (60–100 mm, against about 20 mm on a mammal), which changes the look a lot.
+
 The 3D view renders the head with fur: **Fluffy fur** (the default view) is a quick preview
 that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over
 a few passes while the view is still. Moving the camera or editing the design shows a lighter
 preview, and refining starts again once you stop. Pick Draft (75,000 strands), Standard (150,000)
-or High (300,000) in the panel that appears, and **Save image** to download a PNG. It is meant to
+or High (300,000) in the panel that appears (on a phone, under Realistic fur in **View**), and **Save image** to
+download a PNG. It is meant to
 give an idea of the finished head, not a photo: on a typical graphics card a Standard render takes
 a few seconds to settle, longer on integrated graphics. The page stays responsive while it
 refines. The
@@ -164,7 +198,9 @@ where it starts to hang into the wearer's view. Fur does not change the inside f
 and the fit check measures the room between the inside of the foam and a mannequin of that size.
 Turn on **Wearer** under Show above the 3D view to see the mannequin (head, neck and shoulders) inside the
 see-through shell; its head turns amber where the foam is closer than 8 mm and red where the foam
-would press in. The wearer rests 14 mm under the inside of the foam above and behind the head (the
+would press in. The fur is hidden while the wearer shows: a note on the view says so, and **Show the fur**
+on it turns the wearer off. Going to any tab other than Eyes › Vision and the Fit tabs turns it off too, and leaves
+the **Eyes** camera, so the fur comes back by itself. The wearer rests 14 mm under the inside of the foam above and behind the head (the
 height and front/back offsets move it from there). The fit check only measures; it does not change
 the head. **Scale to fit** does: pick the room to leave (4-14 mm) and press **Enlarge to fit** or
 **Shrink to fit** to scale every size of the head evenly (eyes, muzzle and ears included; the fit
@@ -201,7 +237,7 @@ it widens), so seen from the front at the inner corners of the eyes it keeps its
 space between them. It never changes by more than the eye spacing does, since a stripe has one
 width from nose to crown: eyes lowered beside a narrow muzzle would otherwise widen it over the
 forehead. The new width shows on the blaze's Width slider, and Undo puts it back with the eyes. With
-**Wearer** on, the straight-ahead sight lines are drawn in green (out through an opening) or red
+**Wearer** on (or **Show the wearer and sight lines** in Eyes › Vision), the straight-ahead sight lines are drawn in green (out through an opening) or red
 (stopped by the foam). The **Eyes** camera looks out of the head from between the wearer's eyes,
 with the eyes drawn as faint mesh; drag to look around. The check only looks through the eye
 openings: realistic heads sometimes hide the vision elsewhere, such as in the mouth.
@@ -502,6 +538,34 @@ seams are edited the pieces are traced from them, so a piece you did not touch c
 (the *Check* panel says so).
 
 This version covers the head and face only.
+
+## On a phone or tablet
+
+The designer works in a phone's browser (iOS 15.4 or later, iOS 16 for the pull-to-refresh guard, or a current
+Android browser). A desktop window wider than about 1024 px is unchanged; a narrow or short window gets the tablet or
+phone layout, with a mouse too.
+
+- **Where things are:** the top bar is one row with the three steps, Undo, Redo and a **⋯** menu (the design name,
+  Save, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
+  tabs run across under it and the panel scrolls below; held sideways, the rail and panel are on the left and the view
+  on the right. **Make pattern →** ends every panel. Tablets held sideways get the desktop layout.
+- **3D view controls:** **Tool** picks Orbit, Paint, Draw seam, Move seam or Add dart; **View** holds the look, *Show*,
+  the camera views and the jaw preview. One line under the view says what a finger does with the tool. **⤢** shows
+  the view full screen and **⤡** brings the panel back. In the Seams tab the seam key is behind a **Key** button.
+- **Gestures:** with Orbit, one finger turns the head, two fingers pinch to zoom and slide to pan, and a tap picks a
+  part for its card. With any other tool one finger is the tool only and two fingers turn and zoom: turn the head so
+  the part you want faces you, or use **⤢** for a bigger view. Draw seam places a point where the finger lifts;
+  **Finish**, **Undo point** and **Cancel** under the view stand in for Enter, Backspace and Esc. Move seam: drag the
+  handles; double-tap to add or remove a point.
+- **Sliders:** slide sideways to change a value; a swipe up or down scrolls the panel. **↺** resets it and **ⓘ** says
+  what it does. On a touch screen the help a mouse gets on hover is a line instead: under a choice for the option
+  picked, and next to a control that is off, saying why.
+- **Pattern and 3D print:** settings first, then the results. Tap a pattern sheet to see it full screen, where you
+  pinch to zoom and drag to look around. After a download, a **Save the PDF** (or zip) link stays for a minute in case
+  the phone did not save the file.
+- **Realistic fur** starts at the *Draft* quality on a phone so it stays responsive. Its quality, progress and **Save
+  image** are under Realistic fur in **View**, so nothing covers the head: a thin line along the bottom of the view shows
+  while the strands grow and refine.
 
 ## Running it
 

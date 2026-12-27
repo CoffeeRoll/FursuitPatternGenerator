@@ -6,6 +6,7 @@ import { seamsFromCut } from '../model/furSeams'
 import { dartToSpot } from '../model/darts'
 import { checkLimits, stretchPct, FOAM_STEEP_BEVEL, NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type AutoSplitCut, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
+import { isPhoneMode, useCoarsePointer, useLayoutMode } from '../hooks/useLayoutMode'
 import { Group, Toggle } from './Controls'
 import { activeSeamLayer, dartStarts, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
@@ -23,10 +24,30 @@ const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
   failed: { label: 'Failed', cls: 'bad' },
 }
 
+/** The seam tools' help on touch screens, phones and tablets. */
+const TOUCH_HELP = {
+  select:
+    'Tap a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-tap a drawn seam to add a point, or a point to remove it. Delete seam (below) removes it. Two fingers turn and zoom the view.',
+  /** The same with Orbit, where one finger turns the view (two fingers zoom and pan). */
+  orbit:
+    'Tap a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-tap a drawn seam to add a point, or a point to remove it. Delete seam (below) removes it. One finger turns the view.',
+  draw: 'Tap the head to place points (press, slide to aim, lift). Start on a seam and end on a seam (it snaps when close) to split a piece, or tap the first point again to close a loop into a patch. Finish, Undo point and Cancel are at the bottom of the 3D view. Two fingers turn and zoom the view.',
+  fill: 'Paint: choose the colour and pile at the top of the 3D view, then tap pieces to fill them. Two fingers turn and zoom the view.',
+  dart: 'A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Tap a foam seam or an eye or neck opening where it starts, then inside the piece where its tip goes. Cancel is at the bottom of the 3D view.',
+}
+
 /** Seams › Fur seams (`part` 'layout'), Seams › Foam seams ('foam') or Seams › Check ('check'). */
 export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions: HeadRegions | null; part: 'layout' | 'foam' | 'check' }) {
+  // Phones fold the tool palette into the Tool button at the top of the 3D view.
+  const layoutMode = useLayoutMode()
+  // Fingers: tap and double-tap instead of clicks, buttons instead of keys (the desktop text is unchanged).
+  const coarse = useCoarsePointer()
+  const touchUi = layoutMode !== 'desktop' || coarse
+  const pickTool = isPhoneMode(layoutMode) ? 'Pick a tool with the Tool button at the top of the 3D view.' : 'Pick a tool on the left of the 3D view.'
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
+  // Orbit and Move seam share the select tool; by touch they differ in what one finger does to the view.
+  const viewTool = useStore((s) => s.tool)
   const setEditor = useStore((s) => s.setSeamEditor)
   const checkpoint = useStore((s) => s.checkpoint)
   const editBuiltinSeam = useStore((s) => s.editBuiltinSeam)
@@ -176,7 +197,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
               <b>Foam base</b>: each shaded area is one piece of foam, and every brown line is a seam where two pieces are glued edge to
               edge. The fur seams are separate (Fur seams): changing one layer never changes the other.
             </p>
-            <p className="muted small">Move or remove seams, or draw new ones to split a piece that has to curve too much. Pick a tool on the left of the 3D view.</p>
+            <p className="muted small">{`Move or remove seams, or draw new ones to split a piece that has to curve too much. ${pickTool}`}</p>
           </>
         ) : (
           <>
@@ -184,7 +205,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
               Each outlined area is one piece of <b>fur</b> in one colour, and every line is a seam where two pieces are sewn together. The
               foam base has seams of its own (Foam seams).
             </p>
-            <p className="muted small">Move or remove seams, or draw new ones to split pieces for more colours. Pick a tool on the left of the 3D view.</p>
+            <p className="muted small">{`Move or remove seams, or draw new ones to split pieces for more colours. ${pickTool}`}</p>
           </>
         )}
         <div className="seg tool-seg">
@@ -213,30 +234,41 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
             onChange={(showOther) => setEditor({ showOther })}
           />
         )}
-        {editor.tool === 'select' && (
-          <p className="muted small">
-            Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add
-            a point, or a point to remove it. <kbd>Delete</kbd> removes the selected seam.
-          </p>
-        )}
+        {editor.tool === 'select' &&
+          (touchUi ? (
+            <p className="muted small">{viewTool === 'orbit' ? TOUCH_HELP.orbit : TOUCH_HELP.select}</p>
+          ) : (
+            <p className="muted small">
+              Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add
+              a point, or a point to remove it. <kbd>Delete</kbd> removes the selected seam.
+            </p>
+          ))}
         {editor.tool === 'draw' && (
           <>
             <Toggle label="Both sides (mirrored)" checked={editor.mirror} onChange={(mirror) => setEditor({ mirror })} />
-            <p className="muted small">
-              Click on the head to place points. Start on a seam and finish on a seam (it snaps when close) to split a piece, or click the
-              first point again to close a loop into a patch. <kbd>Enter</kbd> or double-click ends the seam, <kbd>Backspace</kbd> removes
-              the last point, <kbd>Esc</kbd> cancels.
-            </p>
+            {touchUi ? (
+              <p className="muted small">{TOUCH_HELP.draw}</p>
+            ) : (
+              <p className="muted small">
+                Click on the head to place points. Start on a seam and finish on a seam (it snaps when close) to split a piece, or click the
+                first point again to close a loop into a patch. <kbd>Enter</kbd> or double-click ends the seam, <kbd>Backspace</kbd> removes
+                the last point, <kbd>Esc</kbd> cancels.
+              </p>
+            )}
           </>
         )}
-        {editor.tool === 'fill' && <p className="muted small">Paint: choose the colour and pile above the 3D view, then click pieces to fill them.</p>}
+        {editor.tool === 'fill' && <p className="muted small">{touchUi ? TOUCH_HELP.fill : 'Paint: choose the colour and pile above the 3D view, then click pieces to fill them.'}</p>}
         {editor.tool === 'dart' && (
           <>
             <Toggle label="New darts on both sides" checked={editor.mirror} onChange={(mirror) => setEditor({ mirror })} />
-            <p className="muted small">
-              A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Click a foam seam or an eye or neck
-              opening where it starts, then inside the piece where its tip goes. <kbd>Esc</kbd> cancels.
-            </p>
+            {touchUi ? (
+              <p className="muted small">{TOUCH_HELP.dart}</p>
+            ) : (
+              <p className="muted small">
+                A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Click a foam seam or an eye or neck
+                opening where it starts, then inside the piece where its tip goes. <kbd>Esc</kbd> cancels.
+              </p>
+            )}
           </>
         )}
       </Group>
@@ -356,6 +388,7 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
           >
             Copy fur seams to foam
           </button>
+          {coarse && foamMatchesFur && <small className="choice-help">The foam seams already match the fur seams</small>}
           <button type="button" className="btn wide" disabled={!edited} onClick={resetFoamLayout}>
             Reset foam seams
           </button>

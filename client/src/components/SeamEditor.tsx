@@ -4,6 +4,7 @@ import { Line } from '@react-three/drei'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { HeadBase } from '../model/headBase'
+import { isPhoneMode, layoutModeNow, touchUiNow } from '../hooks/useLayoutMode'
 import { evaluateFoamDarts, evaluateLayerSeams, type HeadRegions } from '../model/regions'
 import { dartLines, dartV, onFoamEdge, type EvalDart } from '../model/darts'
 import { pointInPoly } from '../model/paramPath'
@@ -39,6 +40,8 @@ import {
 } from '../state/seamActions'
 import { furCheckKey } from '../hooks/useFurCheck'
 import { colourSeamsOf, noseEdges, type ColourSeam } from '../model/colourSeams'
+import { handleRadius, isDoubleTap, tapSlop, TouchCount, type Tap } from '../viewTools'
+import { useSeamDraft, type DraftCommand } from '../state/seamDraft'
 
 /** Lift of the drawn seam lines off the head surface (mm). */
 const LIFT = 1.4
@@ -48,7 +51,6 @@ const SNAP_PX = 12
 const PICK_PX = 9
 /** How near (px) a click must land to a worst-spot marker to select it. */
 const HOT_PX = 12
-const HANDLE_PX = 12
 
 const COLORS = SEAM_COLORS
 
@@ -294,6 +296,11 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
   useLayoutEffect(() => {
     live.current = { layout, lines3D, colour3D, cut3D, nose3D, design, editor, draft: activeDraft, regions, model, controls, darts, dart3D, dartDraft: activeDart, hot3D: hotspots }
   })
+  // The draft, for the Finish / Undo point / Cancel buttons that stand in for the keys on touch screens.
+  useEffect(() => {
+    useSeamDraft.setState({ draft: activeDraft ? { kind: 'seam', points: activeDraft.pts.length } : activeDart ? { kind: 'dart', points: 1 } : null })
+  }, [activeDraft, activeDart])
+  useEffect(() => () => useSeamDraft.setState({ draft: null }), [])
   const drag = useRef<Drag | null>(null)
   const dartDrag = useRef<DartDrag | null>(null)
 
@@ -439,10 +446,12 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
     const pickHandle = (e: PointerEvent | MouseEvent) => {
       const rect = el.getBoundingClientRect()
       const c = cursor(e, rect)
+      // a fingertip is wider than a cursor (a double-click is a mouse event)
+      const radius = handleRadius('pointerType' in e ? e.pointerType : 'mouse')
       let best: { handle: SeamHandle; copy: boolean; d: number } | null = null
       for (const h of handlesOnScreen(rect)) {
         const d = h.xy.distanceTo(c)
-        if (d < HANDLE_PX && (!best || d < best.d)) best = { handle: h.handle, copy: h.copy, d }
+        if (d < radius && (!best || d < best.d)) best = { handle: h.handle, copy: h.copy, d }
       }
       return best
     }
@@ -551,7 +560,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       if (!cur) {
         const p = edgePoint(e)
         if (p) setDartDraft({ uv: p.uv, start: p.end })
-        else st.showToast('A dart starts on a foam seam or an opening: click on one first, then where the tip goes.')
+        // phones show the same advice in the dock hint under the view, so the toast would only cover the draft bar
+        else if (!isPhoneMode(layoutModeNow())) st.showToast(`A dart starts on a foam seam or an opening: ${touchUiNow() ? 'tap' : 'click'} on one first, then where the tip goes.`)
         return
       }
       const tip = hitHead(e)
@@ -693,8 +703,8 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       }
       if (cur && cur.pts.length) {
         const last = project(surfacePoint(model, cur.pts[cur.pts.length - 1]), null, rect)
-        if (last && last.distanceTo(c) < 4) {
-          // a double click: finish here
+        if (last && last.distanceTo(c) < (e.pointerType === 'touch' ? 12 : 4)) {
+          // a double click (or double-tap): finish here
           commitDraft(cur.pts, cur.start, null, false)
           return
         }
@@ -739,7 +749,27 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
 
     // ---- pointer plumbing
     let down: { x: number; y: number; id: number } | null = null
+    // Touch: the fingers down (a second one is a pinch, never a tap), the pointer a handle drag follows, the last tap
+    // (for a double-tap) and the last pointer's type (a double-tap also fires dblclick in some browsers).
+    const fingers = new TouchCount()
+    let dragId: number | null = null
+    let lastTap: Tap | null = null
+    let lastType = 'mouse'
+    const endDrag = (id: number) => {
+      drag.current = null
+      dartDrag.current = null
+      dragId = null
+      const c = live.current.controls
+      if (c) c.enabled = true
+      host.releasePointerCapture?.(id)
+    }
     const onDown = (e: PointerEvent) => {
+      lastType = e.pointerType
+      if (!fingers.down(e.pointerType, e.pointerId)) {
+        down = null
+        setHover(null)
+        return
+      }
       if (e.button !== 0) return
       down = { x: e.clientX, y: e.clientY, id: e.pointerId }
       const { editor: ed, layout: lay } = live.current
@@ -761,18 +791,30 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
           }
           const c = live.current.controls
           if (c) c.enabled = false
+          dragId = e.pointerId
           host.setPointerCapture?.(e.pointerId)
           e.stopPropagation()
+          return
         }
       }
+      // no hover on a touch screen: the snap preview shows under the finger while it is down
+      if (e.pointerType === 'touch' && (ed.tool === 'draw' || ed.tool === 'dart')) hoverAt(e)
     }
     const onMove = (e: PointerEvent) => {
       if (drag.current || dartDrag.current) {
+        if (e.pointerId !== dragId) return
         if (drag.current) applyDrag(e)
         else applyDartDrag(e)
         return
       }
-      if (e.buttons) return
+      if (e.buttons) {
+        const tool = live.current.editor.tool
+        if (e.pointerType === 'touch' && down?.id === e.pointerId && (tool === 'draw' || tool === 'dart')) hoverAt(e)
+        return
+      }
+      hoverAt(e)
+    }
+    const hoverAt = (e: PointerEvent) => {
       const { editor: ed } = live.current
       if (ed.tool === 'draw') {
         const p = draftPoint(e)
@@ -799,26 +841,48 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
       }
     }
     const onUp = (e: PointerEvent) => {
+      fingers.up(e.pointerType, e.pointerId)
       if (drag.current || dartDrag.current) {
-        drag.current = null
-        dartDrag.current = null
-        const c = live.current.controls
-        if (c) c.enabled = true
-        host.releasePointerCapture?.(e.pointerId)
+        if (e.pointerId !== dragId) return
+        endDrag(e.pointerId)
         down = null
         return
       }
-      if (!down || e.button !== 0) return
+      if (!down || e.button !== 0 || e.pointerId !== down.id) return
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y)
       down = null
-      if (moved > 5) return
       const { editor: ed } = live.current
+      // On touch, one finger never turns the view with these tools: the point goes where the finger lifts.
+      const aims = e.pointerType === 'touch' && (ed.tool === 'draw' || ed.tool === 'dart')
+      if (aims) setHover(null)
+      if (moved > tapSlop(e.pointerType) && !aims) return
       if (ed.tool === 'draw') clickDraw(e)
       else if (ed.tool === 'fill') clickFill(e)
       else if (ed.tool === 'dart') clickDart(e)
-      else useStore.getState().setSeamEditor({ selected: pickHot(e) ?? pickDart(e) ?? pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : pickPart(e)) })
+      else if (e.pointerType === 'touch' && isDoubleTap(lastTap, { t: e.timeStamp, x: e.clientX, y: e.clientY })) {
+        // the finger's double-click: add or remove a point of the selected seam
+        lastTap = null
+        doubleAt(e)
+      } else {
+        if (e.pointerType === 'touch') lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY }
+        useStore.getState().setSeamEditor({ selected: pickHot(e) ?? pickDart(e) ?? pickSeam(e) ?? (activeSeamLayer(useStore.getState()) === 'foam' ? null : pickPart(e)) })
+      }
+    }
+    // A cancelled touch (the browser took it over, a call came in) is a release that does nothing more.
+    const onCancel = (e: PointerEvent) => {
+      fingers.up(e.pointerType, e.pointerId)
+      if ((drag.current || dartDrag.current) && e.pointerId === dragId) endDrag(e.pointerId)
+      if (down?.id === e.pointerId) down = null
+      if (e.pointerType === 'touch') setHover(null)
+    }
+    const onLostCapture = (e: PointerEvent) => {
+      if ((drag.current || dartDrag.current) && e.pointerId === dragId) endDrag(e.pointerId)
     }
     const onDouble = (e: MouseEvent) => {
+      if (lastType === 'touch') return
+      doubleAt(e)
+    }
+    const doubleAt = (e: PointerEvent | MouseEvent) => {
       const { editor: ed, layout: lay, design: des } = live.current
       if (ed.tool !== 'select' || !ed.selected) return
       const seam = lay.byId.get(ed.selected)
@@ -887,7 +951,22 @@ export function SeamEditor({ model, regions, check }: { model: HeadBase; regions
     window.addEventListener('pointerup', onUp)
     el.addEventListener('dblclick', onDouble)
     window.addEventListener('keydown', onKey)
+    window.addEventListener('pointercancel', onCancel)
+    host.addEventListener('lostpointercapture', onLostCapture)
+    // The Finish / Undo point / Cancel buttons: Enter, Backspace and Esc on the draft.
+    const command = (cmd: DraftCommand) => {
+      const { editor: ed, draft: dr } = live.current
+      if (ed.tool === 'draw' && dr) {
+        if (cmd === 'cancel') setDraft(null)
+        else if (cmd === 'finish') commitDraft(dr.pts, dr.start, null, false)
+        else setDraft(dr.pts.length > 1 ? { ...dr, pts: dr.pts.slice(0, -1) } : null)
+      } else if (ed.tool === 'dart' && live.current.dartDraft && cmd !== 'finish') setDartDraft(null)
+    }
+    useSeamDraft.setState({ run: command })
     return () => {
+      useSeamDraft.setState({ run: null })
+      window.removeEventListener('pointercancel', onCancel)
+      host.removeEventListener('lostpointercapture', onLostCapture)
       host.removeEventListener('pointerdown', onDown, { capture: true })
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)

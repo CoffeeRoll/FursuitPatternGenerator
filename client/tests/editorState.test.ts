@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PICK_CATEGORY, useStore } from '../src/state/store'
+import { PICK_CATEGORY, isWearerTab, useStore } from '../src/state/store'
 
 describe('editor tabs and 3D view tools', () => {
   it('starts on Start with the Orbit tool', () => {
@@ -50,5 +50,47 @@ describe('editor tabs and 3D view tools', () => {
     expect(PICK_CATEGORY.nose).toEqual(['muzzle', 'nose'])
     expect(PICK_CATEGORY.skirt).toEqual(['hair', 'neck'])
     expect(PICK_CATEGORY.piece).toBeUndefined()
+  })
+
+  it('the wearer tabs are Eyes › Vision and the Fit tabs', () => {
+    expect(isWearerTab('eyes', 'vision')).toBe(true)
+    expect(isWearerTab('fit', undefined)).toBe(true)
+    expect(isWearerTab('fit', 'check')).toBe(true)
+    expect(isWearerTab('eyes', 'shape')).toBe(false)
+    expect(isWearerTab('eyes', undefined)).toBe(false)
+    expect(isWearerTab('muzzle', 'muzzle')).toBe(false)
+  })
+
+  it('leaving the wearer tabs turns off the Wearer view and the Eyes camera, so the fur shows again', () => {
+    const { setCategory, setView, setCamera } = useStore.getState()
+    setCategory('eyes', 'vision')
+    setView({ showWearer: true })
+    setCamera('eyes')
+    // between the wearer tabs, and back to the same tab, both stay on
+    setCategory('fit', 'wearer')
+    setCategory('eyes')
+    expect(useStore.getState().subTab.eyes).toBe('vision')
+    expect(useStore.getState().view.showWearer).toBe(true)
+    expect(useStore.getState().camera.view).toBe('eyes')
+    // another sub-tab of Eyes, or another tab: both go
+    const nonce = useStore.getState().camera.nonce
+    setCategory('eyes', 'shape')
+    expect(useStore.getState().view.showWearer).toBe(false)
+    expect(useStore.getState().camera.view).toBe('three-quarter')
+    expect(useStore.getState().camera.nonce).toBe(nonce + 1)
+    setCategory('fit', 'check')
+    setView({ showWearer: true })
+    setCategory('color', 'base')
+    expect(useStore.getState().view.showWearer).toBe(false)
+  })
+
+  it('leaving a tab with the Wearer view off leaves the camera and view alone', () => {
+    const { setCategory, setCamera } = useStore.getState()
+    setCamera('side')
+    const before = useStore.getState()
+    setCategory('ears', 'shape')
+    const after = useStore.getState()
+    expect(after.view).toBe(before.view)
+    expect(after.camera).toBe(before.camera)
   })
 })

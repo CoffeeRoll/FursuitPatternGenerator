@@ -1,6 +1,7 @@
 import type { Vec3 } from '../geometry/vec'
 import type { EyeOutline } from './eyeShape'
 import type { HeadParams } from './params'
+import type { Beak } from './beak'
 import type { EarAnchor, EyeFrame, LipLine, SurfaceParam } from './headModel'
 
 export type { EarAnchor, EyeFrame, LipLine, SurfaceParam } from './headModel'
@@ -88,4 +89,8 @@ export interface HeadBase {
   readonly layout?: Partial<{ thetaMouth: number; thetaMuzzleTop: number }>
   /** Transferable data (numbers and typed arrays) the base rebuilds itself from on the main thread. */
   readonly tables: object
+  /** A bird's beak, built along with the head (a separate part over the nose region); absent on mammals. */
+  readonly beak?: Beak
+  /** True for a head without ears (birds): no ear parts, pattern pieces or printed ears. */
+  readonly earless?: boolean
 }
