@@ -210,6 +210,7 @@ export function EyeShapeEditor() {
         onPointerMove={move}
         onPointerUp={() => setDrag(null)}
         onPointerCancel={() => setDrag(null)}
+        onLostPointerCapture={() => setDrag(null)}
         role="group"
         aria-label="Eye shape: drag the handles"
       >

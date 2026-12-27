@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { touchHint, TOUCH_HINT_MAX } from '../src/viewTools'
+import { touchHint, TOUCH_HINT_MAX, DOUBLE_TAP_MS, DOUBLE_TAP_PX, handleRadius, isDoubleTap, tapSlop, TouchCount } from '../src/viewTools'
+import { seamCommand, useSeamDraft, type DraftCommand } from '../src/state/seamDraft'
 import type { ViewTool } from '../src/state/store'
 
 const TOOLS: ViewTool[] = ['orbit', 'paint', 'draw', 'move', 'dart']
@@ -26,5 +27,51 @@ describe('touchHint', () => {
 
   it('says a printed base has no seams to edit', () => {
     expect(touchHint('orbit', 'foam', true)).toMatch(/Printed base: no seams/)
+  })
+})
+
+describe('touch input helpers', () => {
+  it('gives a finger a wider tap slop and handle radius than a mouse', () => {
+    expect(tapSlop('mouse')).toBe(5)
+    expect(tapSlop('pen')).toBe(5)
+    expect(tapSlop('touch')).toBe(10)
+    expect(handleRadius('mouse')).toBe(12)
+    expect(handleRadius('touch')).toBe(22)
+  })
+
+  it('tells a double-tap from two separate taps', () => {
+    const a = { t: 1000, x: 100, y: 100 }
+    expect(isDoubleTap(null, a)).toBe(false)
+    expect(isDoubleTap(a, { t: 1300, x: 110, y: 115 })).toBe(true)
+    expect(isDoubleTap(a, { t: 1000 + DOUBLE_TAP_MS + 1, x: 100, y: 100 })).toBe(false)
+    expect(isDoubleTap(a, { t: 1200, x: 100 + DOUBLE_TAP_PX + 1, y: 100 })).toBe(false)
+    expect(isDoubleTap(a, { t: 900, x: 100, y: 100 })).toBe(false)
+  })
+
+  it('counts fingers so a second one cancels the tap, and ignores mouse presses', () => {
+    const f = new TouchCount()
+    expect(f.down('mouse', 1)).toBe(true)
+    expect(f.size).toBe(0)
+    expect(f.down('touch', 2)).toBe(true)
+    expect(f.down('touch', 3)).toBe(false)
+    f.up('touch', 2)
+    f.up('touch', 3)
+    expect(f.size).toBe(0)
+    expect(f.down('touch', 4)).toBe(true)
+  })
+})
+
+describe('seam draft commands', () => {
+  it('routes Finish / Undo point / Cancel to the editor that registered, and does nothing without one', () => {
+    const got: DraftCommand[] = []
+    useSeamDraft.setState({ draft: null, run: null })
+    seamCommand('finish')
+    expect(got).toEqual([])
+    useSeamDraft.setState({ draft: { kind: 'seam', points: 2 }, run: (c) => got.push(c) })
+    seamCommand('undo')
+    seamCommand('finish')
+    seamCommand('cancel')
+    expect(got).toEqual(['undo', 'finish', 'cancel'])
+    useSeamDraft.setState({ draft: null, run: null })
   })
 })

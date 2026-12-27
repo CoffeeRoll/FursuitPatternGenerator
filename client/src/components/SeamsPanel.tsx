@@ -6,7 +6,7 @@ import { seamsFromCut } from '../model/furSeams'
 import { dartToSpot } from '../model/darts'
 import { checkLimits, stretchPct, FOAM_STEEP_BEVEL, NARROW_PIECE, STRETCH_LIMIT, STRETCH_SNUG, type AutoSplitCut, type PieceCheck } from '../pattern/buildPattern'
 import { useStore } from '../state/store'
-import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
+import { isPhoneMode, useCoarsePointer, useLayoutMode } from '../hooks/useLayoutMode'
 import { Group, Toggle } from './Controls'
 import { activeSeamLayer, dartStarts, HOT_PREFIX, layerLayout, NOSE_EDGE_PREFIX, removeSeamById, selectedPart } from '../state/seamActions'
 import { colourSeamsOf, describeColourSeam, type ColourSeam } from '../model/colourSeams'
@@ -25,9 +25,22 @@ const STATUS: Record<PieceCheck['status'], { label: string; cls: string }> = {
 }
 
 /** Seams › Fur seams (`part` 'layout'), Seams › Foam seams ('foam') or Seams › Check ('check'). */
+/** The seam tools' help on touch screens, phones and tablets. */
+const TOUCH_HELP = {
+  select:
+    'Tap a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-tap a drawn seam to add a point, or a point to remove it. Delete seam (below) removes it. Two fingers turn and zoom the view.',
+  draw: 'Tap the head to place points (press, slide to aim, lift). Start on a seam and end on a seam (it snaps when close) to split a piece, or tap the first point again to close a loop into a patch. Finish, Undo point and Cancel are at the bottom of the 3D view. Two fingers turn and zoom the view.',
+  fill: 'Paint: choose the colour and pile at the top of the 3D view, then tap pieces to fill them. Two fingers turn and zoom the view.',
+  dart: 'A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Tap a foam seam or an eye or neck opening where it starts, then inside the piece where its tip goes. Cancel is at the bottom of the 3D view.',
+}
+
 export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions: HeadRegions | null; part: 'layout' | 'foam' | 'check' }) {
   // Phones fold the tool palette into the Tool button at the top of the 3D view.
-  const pickTool = isPhoneMode(useLayoutMode()) ? 'Pick a tool with the Tool button at the top of the 3D view.' : 'Pick a tool on the left of the 3D view.'
+  const layoutMode = useLayoutMode()
+  // Fingers: tap and double-tap instead of clicks, buttons instead of keys (the desktop text is unchanged).
+  const coarse = useCoarsePointer()
+  const touchUi = layoutMode !== 'desktop' || coarse
+  const pickTool = isPhoneMode(layoutMode) ? 'Pick a tool with the Tool button at the top of the 3D view.' : 'Pick a tool on the left of the 3D view.'
   const design = useStore((s) => s.design)
   const editor = useStore((s) => s.seamEditor)
   const setEditor = useStore((s) => s.setSeamEditor)
@@ -216,30 +229,41 @@ export function SeamsPanel({ model, regions, part }: { model: HeadBase; regions:
             onChange={(showOther) => setEditor({ showOther })}
           />
         )}
-        {editor.tool === 'select' && (
-          <p className="muted small">
-            Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add
-            a point, or a point to remove it. <kbd>Delete</kbd> removes the selected seam.
-          </p>
-        )}
+        {editor.tool === 'select' &&
+          (touchUi ? (
+            <p className="muted small">{TOUCH_HELP.select}</p>
+          ) : (
+            <p className="muted small">
+              Click a seam to select it, then drag its handles. White handles slide along the seam they meet. Double-click a drawn seam to add
+              a point, or a point to remove it. <kbd>Delete</kbd> removes the selected seam.
+            </p>
+          ))}
         {editor.tool === 'draw' && (
           <>
             <Toggle label="Both sides (mirrored)" checked={editor.mirror} onChange={(mirror) => setEditor({ mirror })} />
-            <p className="muted small">
-              Click on the head to place points. Start on a seam and finish on a seam (it snaps when close) to split a piece, or click the
-              first point again to close a loop into a patch. <kbd>Enter</kbd> or double-click ends the seam, <kbd>Backspace</kbd> removes
-              the last point, <kbd>Esc</kbd> cancels.
-            </p>
+            {touchUi ? (
+              <p className="muted small">{TOUCH_HELP.draw}</p>
+            ) : (
+              <p className="muted small">
+                Click on the head to place points. Start on a seam and finish on a seam (it snaps when close) to split a piece, or click the
+                first point again to close a loop into a patch. <kbd>Enter</kbd> or double-click ends the seam, <kbd>Backspace</kbd> removes
+                the last point, <kbd>Esc</kbd> cancels.
+              </p>
+            )}
           </>
         )}
-        {editor.tool === 'fill' && <p className="muted small">Paint: choose the colour and pile above the 3D view, then click pieces to fill them.</p>}
+        {editor.tool === 'fill' && <p className="muted small">{touchUi ? TOUCH_HELP.fill : 'Paint: choose the colour and pile above the 3D view, then click pieces to fill them.'}</p>}
         {editor.tool === 'dart' && (
           <>
             <Toggle label="New darts on both sides" checked={editor.mirror} onChange={(mirror) => setEditor({ mirror })} />
-            <p className="muted small">
-              A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Click a foam seam or an eye or neck
-              opening where it starts, then inside the piece where its tip goes. <kbd>Esc</kbd> cancels.
-            </p>
+            {touchUi ? (
+              <p className="muted small">{TOUCH_HELP.dart}</p>
+            ) : (
+              <p className="muted small">
+                A dart is a V cut into a foam piece and glued closed, so the flat foam can curve two ways. Click a foam seam or an eye or neck
+                opening where it starts, then inside the piece where its tip goes. <kbd>Esc</kbd> cancels.
+              </p>
+            )}
           </>
         )}
       </Group>

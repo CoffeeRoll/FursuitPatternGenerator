@@ -18,7 +18,8 @@ import { createDesign, updateDesign } from './state/savedDesigns'
 import { PILE_MAX, PILE_MIN, sanitizeDesign, type Design } from './model/design'
 import type { FitReport } from './model/fit'
 import type { FurCheck } from './pattern/buildPattern'
-import { isPhoneMode, useCompactBar, useLayoutMode } from './hooks/useLayoutMode'
+import { isPhoneMode, useCoarsePointer, useCompactBar, useLayoutMode } from './hooks/useLayoutMode'
+import { seamCommand, useSeamDraft, type SeamDraftState } from './state/seamDraft'
 import { touchHint } from './viewTools'
 import './App.css'
 import './mobile.css'
@@ -604,6 +605,29 @@ function StatusChips({ fit }: { fit: FitReport | null }) {
  * their help (and why one is off); View opens a sheet with the look, the Show toggles, the camera views, the jaw
  * preview and the base-colours note.
  */
+/** Finish / Undo point / Cancel for a seam being drawn or a dart being added: the Enter, Backspace and Esc keys on touch screens. */
+function DraftBar({ draft, floating = false }: { draft: NonNullable<SeamDraftState['draft']>; floating?: boolean }) {
+  const seam = draft.kind === 'seam'
+  return (
+    <div className={floating ? 'draft-bar floating' : 'draft-bar'} role="toolbar" aria-label={seam ? 'Seam being drawn' : 'Dart being added'}>
+      <span className="draft-what">{seam ? `${draft.points} point${draft.points === 1 ? '' : 's'}` : 'Tap where the tip goes'}</span>
+      {seam && (
+        <button type="button" className="btn draft-undo" onClick={() => seamCommand('undo')}>
+          Undo point
+        </button>
+      )}
+      {seam && (
+        <button type="button" className="btn primary draft-finish" disabled={draft.points < 2} onClick={() => seamCommand('finish')}>
+          Finish
+        </button>
+      )}
+      <button type="button" className="btn draft-cancel" onClick={() => seamCommand('cancel')}>
+        Cancel
+      </button>
+    </div>
+  )
+}
+
 function CompactViewBar({
   view,
   locked,
@@ -760,12 +784,16 @@ function DesignPage() {
   // tool bars fold into the compact bar, with a dock of the hint and chips at the bottom of the view.
   const mode = useLayoutMode()
   const phone = isPhoneMode(mode)
+  // A seam being drawn or a dart being added: Finish / Undo point / Cancel buttons on touch screens (keys on a desktop).
+  const coarse = useCoarsePointer()
+  const seamDraft = useSeamDraft((s) => s.draft)
   // Full-screen 3D view (phones and tablets): the panel is hidden until the toggle is tapped again.
   const [full, setFull] = useState(false)
   const viewFull = full && mode !== 'desktop'
   const printed = design.features.baseType === 'printed'
   // The seam and paint tools work on the flat fur colours; the Seams tab shows them too.
   const seamMode = tool !== 'orbit' || (category === 'seams' && !printedFoam)
+  const draftBar = seamDraft && seamMode && (mode !== 'desktop' || coarse) ? seamDraft : null
   // Seams › Foam seams (and Check of the foam pieces) shows the foam base in foam shades, never the fur colours.
   const seamLayer = useStore(activeSeamLayer)
   const paintMode = seamMode ? (seamLayer === 'foam' ? 'foam' : 'fur') : view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
@@ -816,6 +844,7 @@ function DesignPage() {
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
           seamEditor={seamMode ? { regions, check: furCheck, layer: seamLayer } : null}
+          toolActive={seamMode && tool !== 'orbit'}
           bareShell={printedFoam}
           wearerSamples={fit?.samples ?? null}
           vision={fit?.vision ?? null}
@@ -883,7 +912,9 @@ function DesignPage() {
         )}
         {phone ? (
           <div className="view-dock">
-            {seamMode || printedFoam ? (
+            {draftBar ? (
+              <DraftBar draft={draftBar} />
+            ) : seamMode || printedFoam ? (
               <div className={seamLayer === 'foam' || printedFoam ? 'dock-hint foam' : 'dock-hint'}>{touchHint(tool, seamLayer, printedFoam)}</div>
             ) : (
               realisticShown && <RenderPanel compact />
@@ -893,6 +924,7 @@ function DesignPage() {
         ) : (
           <StatusChips fit={fit} />
         )}
+        {!phone && draftBar && <DraftBar draft={draftBar} floating />}
         {mode === 'tablet' && (
           <button type="button" className="cvb-btn cvb-full" aria-pressed={viewFull} aria-label={viewFull ? 'Back to the panel' : 'Full screen view'} onClick={() => setFull(!full)}>
             {viewFull ? '⤡' : '⤢'}

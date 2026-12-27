@@ -804,3 +804,45 @@
     text-align: center;
   }
 }
+
+/* ------------------------------------------------------------------ touch in the 3D view (touch screens, phones, tablets) */
+@media (pointer: coarse), (max-width: 599.98px) and (orientation: portrait), (max-width: 599.98px) and (min-height: 500.02px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) {
+  /* gestures on the 3D view never scroll or zoom the page (the controls also set it on their element) */
+  .viewport canvas {
+    touch-action: none;
+  }
+  /* Finish / Undo point / Cancel while a seam is drawn or a dart added: in the dock on phones, floating on tablets */
+  .draft-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(29, 34, 48, 0.9);
+    color: #fff;
+    pointer-events: auto;
+  }
+  .draft-bar.floating {
+    position: absolute;
+    left: 50%;
+    bottom: 64px;
+    transform: translateX(-50%);
+    z-index: 4;
+  }
+  .draft-what {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .draft-bar .btn {
+    flex: none;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}

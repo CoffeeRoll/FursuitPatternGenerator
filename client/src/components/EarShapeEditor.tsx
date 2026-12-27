@@ -172,6 +172,7 @@ export function EarShapeEditor() {
         onPointerMove={move}
         onPointerUp={() => setDrag(null)}
         onPointerCancel={() => setDrag(null)}
+        onLostPointerCapture={() => setDrag(null)}
         role="group"
         aria-label="Ear shape: drag the handles"
       >

@@ -25,3 +25,49 @@ export function touchHint(tool: ViewTool, layer: SeamLayer, shell = false): stri
       return foam ? 'Foam base: pick Tool › Move seam, Draw seam or Add dart' : 'Drag to turn the head; tap a part to edit it'
   }
 }
+
+/** Travel (px) above which a press is a drag, not a tap: a mouse keeps its 5 px, a finger wobbles more. */
+export const MOUSE_SLOP = 5
+export const TOUCH_SLOP = 10
+/** How near (px) a press must land to a seam or dart handle to grab it: a fingertip is wider than a cursor. */
+export const MOUSE_HANDLE_PX = 12
+export const TOUCH_HANDLE_PX = 22
+/** Two taps within this time (ms) and distance (px) are a double-tap (the finger's double-click). */
+export const DOUBLE_TAP_MS = 350
+export const DOUBLE_TAP_PX = 24
+
+export const tapSlop = (pointerType: string): number => (pointerType === 'touch' ? TOUCH_SLOP : MOUSE_SLOP)
+export const handleRadius = (pointerType: string): number => (pointerType === 'touch' ? TOUCH_HANDLE_PX : MOUSE_HANDLE_PX)
+
+export interface Tap {
+  t: number
+  x: number
+  y: number
+}
+
+/** Whether `cur` is the second tap of a double-tap that began with `prev`. */
+export function isDoubleTap(prev: Tap | null, cur: Tap): boolean {
+  if (!prev) return false
+  const dt = cur.t - prev.t
+  return dt >= 0 && dt <= DOUBLE_TAP_MS && Math.hypot(cur.x - prev.x, cur.y - prev.y) <= DOUBLE_TAP_PX
+}
+
+/**
+ * The fingers down on the 3D view, to tell a one-finger tap from a pinch: once a second finger lands the pending tap
+ * is dropped, so a pinch never paints, picks or adds a point. Mouse and pen presses are not counted.
+ */
+export class TouchCount {
+  private ids = new Set<number>()
+  /** Records a press; true when it is the only finger down (a mouse or pen press is always alone). */
+  down(pointerType: string, id: number): boolean {
+    if (pointerType !== 'touch') return true
+    this.ids.add(id)
+    return this.ids.size === 1
+  }
+  up(pointerType: string, id: number): void {
+    if (pointerType === 'touch') this.ids.delete(id)
+  }
+  get size(): number {
+    return this.ids.size
+  }
+}

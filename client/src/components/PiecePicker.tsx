@@ -9,9 +9,8 @@ import { regionPile } from '../model/fur'
 import { defaultScope, eyePartAt, findPiece, type PickScope, type PickTarget } from '../model/picking'
 import { PICK_CATEGORY, useStore } from '../state/store'
 import type { Vec3 } from '../geometry/vec'
+import { tapSlop, TouchCount } from '../viewTools'
 
-/** Pointer travel (px) above which a press is an orbit drag, not a click. */
-const CLICK_SLOP = 5
 
 /**
  * Clicking the head, an ear, the hair or the neck picks it for the colour and pile card;
@@ -28,7 +27,9 @@ export function PiecePicker({ regions }: { regions: HeadRegions | null }) {
     const el = gl.domElement
     const ray = new Raycaster()
     const ndc = new Vector2()
-    let down: { x: number; y: number } | null = null
+    let down: { x: number; y: number; id: number } | null = null
+    // a second finger is a pinch, never a pick
+    const fingers = new TouchCount()
 
     const pick = (e: PointerEvent): PickTarget | null => {
       const r = el.getBoundingClientRect()
@@ -62,13 +63,21 @@ export function PiecePicker({ regions }: { regions: HeadRegions | null }) {
     }
 
     const onDown = (e: PointerEvent) => {
-      down = e.button === 0 ? { x: e.clientX, y: e.clientY } : null
+      const alone = fingers.down(e.pointerType, e.pointerId)
+      down = e.button === 0 && alone ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null
+    }
+    // a cancelled touch picks nothing
+    const onCancel = (e: PointerEvent) => {
+      fingers.up(e.pointerType, e.pointerId)
+      if (down?.id === e.pointerId) down = null
     }
     const onUp = (e: PointerEvent) => {
-      if (!down || e.button !== 0) return
+      fingers.up(e.pointerType, e.pointerId)
+      if (!down || e.button !== 0 || e.pointerId !== down.id) return
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y)
       down = null
-      if (moved > CLICK_SLOP) return
+      // past this travel the press was a drag that turned the view, not a click
+      if (moved > tapSlop(e.pointerType)) return
       const target = pick(e)
       const st = useStore.getState()
       if (!target) {
@@ -92,8 +101,10 @@ export function PiecePicker({ regions }: { regions: HeadRegions | null }) {
     }
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onCancel)
     window.addEventListener('keydown', onKey)
     return () => {
+      el.removeEventListener('pointercancel', onCancel)
       el.removeEventListener('pointerdown', onDown)
       el.removeEventListener('pointerup', onUp)
       window.removeEventListener('keydown', onKey)

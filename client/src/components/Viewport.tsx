@@ -11,6 +11,7 @@ import {
   Matrix4,
   type PerspectiveCamera,
   type Texture,
+  TOUCH,
   Vector3,
 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -521,6 +522,11 @@ function usePosedSplit(mouthScene: MouthScene | null, angle: number, field: Flow
   }, [split, mouthScene, upperRest, jawRest, angle])
 }
 
+/** Touch: one finger orbits, two fingers pinch to zoom and pan (the controls' own default). */
+const ORBIT_TOUCHES = { ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }
+/** Touch with a seam or paint tool: one finger is the tool and never orbits (an unknown action is none); two turn and zoom. */
+const TOOL_TOUCHES = { ONE: -1 as TOUCH, TWO: TOUCH.DOLLY_ROTATE }
+
 export default function Viewport({
   scene,
   texture,
@@ -535,6 +541,7 @@ export default function Viewport({
   wearerSamples,
   vision,
   regions,
+  toolActive = false,
 }: {
   scene: HeadScene
   texture: Texture
@@ -556,6 +563,8 @@ export default function Viewport({
   vision?: VisionReport | null
   /** The fur pieces, for clicking a piece to set its colour and pile. */
   regions?: HeadRegions | null
+  /** A seam or paint tool is chosen: one finger is the tool only, two fingers turn and zoom the view. */
+  toolActive?: boolean
 }) {
   const storeView = useStore((s) => s.view)
   // The foam layer shows the bare foam base: the ears faint, and no fur neck, hair or cheek fluff.
@@ -817,6 +826,7 @@ export default function Viewport({
         maxDistance={pov ? EYES_LOOK * 2 : 2500}
         enableZoom={!pov}
         enablePan={!pov}
+        touches={toolActive ? TOOL_TOUCHES : ORBIT_TOUCHES}
         rotateSpeed={pov ? 0.45 : 1}
         target={pov ? [eyesAt[0], eyesAt[1], eyesAt[2] + EYES_LOOK] : [0, 10 - framing.drop, 40]}
       />
