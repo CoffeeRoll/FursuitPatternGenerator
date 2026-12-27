@@ -1171,6 +1171,10 @@ input[type='color'] {
   flex: 1;
   white-space: nowrap;
 }
+/* many choices (the bird head shapes): wrap onto a second row rather than run past the panel */
+.base-style.stacked .seg.wrap {
+  flex-wrap: wrap;
+}
 
 /* ---- colour and pile of the clicked part */
 .pick-card {

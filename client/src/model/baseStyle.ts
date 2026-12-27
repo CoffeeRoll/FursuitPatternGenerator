@@ -1,6 +1,6 @@
 import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Design } from './design'
-import { isToonyHeadShape, presetBase, toonyPresetParams } from './bases'
+import { isHeadShape, presetBase, presetClass, toonyPresetParams, type AnimalClass } from './bases'
 import type { BaseId } from './headBase'
 
 /**
@@ -80,6 +80,8 @@ export type PresetVariants = Partial<Record<BaseStyle, { params?: Partial<HeadPa
 
 /** A preset's design in one of the two styles. */
 export function styledPreset(design: Design, style: BaseStyle, variants?: PresetVariants, onBase: BaseId = presetBase(design.presetId, style)): Design {
+  // Birds come in Toony only (on a bird head shape).
+  if (presetClass(design.presetId) === 'bird') style = 'toony'
   const base = style === 'toony' ? toonify(design.params) : design.params
   const extra = variants?.[style]?.params ?? {}
   const params = clampParams({ ...base, ...extra })
@@ -107,25 +109,38 @@ export function saveBaseStyle(style: BaseStyle) {
   }
 }
 
-const HEAD_SHAPE_KEY = 'fursuit-designer:toony-head-shape'
+const HEAD_SHAPE_KEYS: Record<AnimalClass, string> = {
+  mammal: 'fursuit-designer:toony-head-shape',
+  bird: 'fursuit-designer:bird-head-shape',
+  reptile: 'fursuit-designer:reptile-head-shape',
+}
 
 /**
- * The head shape the Toony presets load on (Start › Presets), remembered between visits:
- * classic unless a stored value names one of `TOONY_HEAD_SHAPES`.
+ * The head shape a kind of animal's presets load on (Start › Presets), remembered between visits;
+ * null unless a stored value names one of that kind's head shapes.
  */
-export function loadToonyHeadShape(): BaseId {
+export function loadHeadShape(cls: AnimalClass): BaseId | null {
   try {
-    const v = localStorage.getItem(HEAD_SHAPE_KEY)
-    return isToonyHeadShape(v) ? v : 'classic'
+    const v = localStorage.getItem(HEAD_SHAPE_KEYS[cls])
+    return isHeadShape(v, cls) ? v : null
   } catch {
-    return 'classic'
+    return null
   }
 }
 
-export function saveToonyHeadShape(id: BaseId) {
+export function saveHeadShape(cls: AnimalClass, id: BaseId) {
   try {
-    localStorage.setItem(HEAD_SHAPE_KEY, id)
+    localStorage.setItem(HEAD_SHAPE_KEYS[cls], id)
   } catch {
     /* ignore */
   }
+}
+
+/** The head shape the Toony mammal presets load on: classic unless a stored value names one of `TOONY_HEAD_SHAPES`. */
+export function loadToonyHeadShape(): BaseId {
+  return loadHeadShape('mammal') ?? 'classic'
+}
+
+export function saveToonyHeadShape(id: BaseId) {
+  saveHeadShape('mammal', id)
 }

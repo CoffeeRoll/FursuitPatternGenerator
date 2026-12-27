@@ -3,9 +3,9 @@ import type { HeadTables } from '../../model/headModel'
 import type { ParamDef, ParamGroup, ParamKey } from '../../model/params'
 import { BirdHead, type BirdStyle } from './birdHead'
 
-// Prototype toony bird bases (ids `birdRound`, `birdBrow`, `birdFace`): a domed head with a beak in
-// place of the snout and nose, and no ears (birdHead.ts, model/beak.ts). The three share every
-// slider and differ only in how the face is shaped, so they compare like for like.
+// Toony bird bases (ids `birdRound`, `birdSleek`, `birdFace`, `birdSleekFace`; experimental): a domed
+// head with a beak in place of the snout and nose, and no ears (birdHead.ts, model/beak.ts). They
+// share every slider and differ only in how the face is shaped, so they compare like for like.
 
 const def = (key: ParamKey | string, label: string, group: ParamGroup, min: number, max: number, value: number, step: number, unit?: ParamDef['unit'], hint?: string): ParamDef => ({
   key: key as ParamKey,
@@ -48,10 +48,11 @@ const shapeDefs: ParamDef[] = [
 ]
 
 /**
- * The three bird designs on these bases: slider values (own and shared), beak colours and the rest
- * of the design. Partial designs: the app fills in the defaults.
+ * The bird presets' shapes on these bases (their colours and the rest of their designs are in
+ * src/presets, like every preset): slider values (own and shared), and each head shape's changes
+ * by base id.
  */
-export const BIRD_PRESETS: Record<string, { name: string; params: Record<string, number>; styles?: Record<string, Record<string, number>>; design: Record<string, unknown> }> = {
+export const BIRD_PRESETS: Record<string, { name: string; params: Record<string, number>; styles?: Record<string, Record<string, number>> }> = {
   crow: {
     name: 'Crow',
     params: {
@@ -86,15 +87,9 @@ export const BIRD_PRESETS: Record<string, { name: string; params: Record<string,
       birdFace: { beakWidth: 128, beakDepth: 112, beakLength: 140, beakTip: 0.35, beakRidge: 0.65, beakMount: 0, muzzleVertical: -52, cheekSize: 34, cheekHeight: -40, eyeHeight: 38 },
       birdSleekFace: { headLength: 270, headHeight: 278, beakWidth: 128, beakDepth: 112, beakLength: 132, beakTip: 0.35, beakRidge: 0.65, beakUpper: 0.62, beakMount: 40, muzzleVertical: -44, cheekSize: 34, cheekHeight: -40, eyeHeight: 38, browRidge: 7 },
     },
-    design: {
-      colors: { base: '#24242b', nose: '#1b1b1f', iris: '#3b2a1f', mouth: '#5a3a3a' },
-      beak: { upper: '#2a2a2f', lower: '#2a2a2f', tip: '#141416', tipLength: 0 },
-      markings: [],
-      fur: { pile: 20, trim: true },
-    },
   },
   parrot: {
-    name: 'Parrot (macaw)',
+    name: 'Macaw',
     params: {
       headWidth: 280,
       headHeight: 300,
@@ -127,12 +122,6 @@ export const BIRD_PRESETS: Record<string, { name: string; params: Record<string,
       birdSleek: { headLength: 270, muzzleVertical: -46, beakUpper: 0.68, beakMount: 34, browRidge: 6 },
       birdFace: { beakWidth: 150, beakDepth: 135, beakMount: 0, muzzleVertical: -62, cheekSize: 38, cheekHeight: -45, eyeHeight: 44 },
       birdSleekFace: { headLength: 270, beakWidth: 145, beakDepth: 135, beakUpper: 0.68, beakMount: 28, muzzleVertical: -54, cheekSize: 38, cheekHeight: -45, eyeHeight: 44, browRidge: 6 },
-    },
-    design: {
-      colors: { base: '#cf2a2c', nose: '#ebe0c9', iris: '#e6d27a', mouth: '#4a2b2b' },
-      beak: { upper: '#ebe0c9', lower: '#26232a', tip: '#ebe0c9', tipLength: 0 },
-      markings: [{ type: 'mask', name: 'White face patch', color: '#f3efe8', size: 0.55, extent: 0.45, pile: 6 }],
-      fur: { pile: 18, trim: true },
     },
   },
   toucan: {
@@ -168,12 +157,6 @@ export const BIRD_PRESETS: Record<string, { name: string; params: Record<string,
       birdFace: { beakWidth: 140, beakDepth: 145, beakLength: 220, beakMount: 0, muzzleVertical: -40, cheekSize: 30, eyeHeight: 50 },
       birdSleekFace: { headLength: 265, beakWidth: 135, beakDepth: 145, beakLength: 215, beakUpper: 0.63, beakMount: 34, muzzleVertical: -32, cheekSize: 30, eyeHeight: 50, browRidge: 6 },
     },
-    design: {
-      colors: { base: '#1d1d22', nose: '#f08a1c', iris: '#2b5fb0', mouth: '#4a2b2b' },
-      beak: { upper: '#f39a22', lower: '#ef8a18', tip: '#17171a', tipLength: 0.16 },
-      markings: [{ type: 'lowerFace', name: 'White throat', color: '#f4f0e6', size: 0.55, extent: 0.5, pile: 18 }],
-      fur: { pile: 16, trim: true },
-    },
   },
 }
 
@@ -186,6 +169,7 @@ export function birdPresetParams(baseId: string, presetId: string): Record<strin
 function birdBase(id: string, style: BirdStyle, label: string, hint: string): BaseDef {
   return defineBase({
     id,
+    animalClass: 'bird',
     label,
     hint,
     shapeDefs,

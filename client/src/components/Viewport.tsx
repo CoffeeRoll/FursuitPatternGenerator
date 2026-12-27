@@ -38,6 +38,7 @@ import { Mannequin } from './Mannequin'
 import { THROAT_U, buildSkirt, buildSkirtMesh, skirtPanels, type SkirtSurface } from '../model/neckSkirt'
 import type { NeckSkirt } from '../model/design'
 import { buildCheekFluffMesh, buildHairMesh } from '../render/hairGeometry'
+import { buildBeakPieces } from '../render/beakGeometry'
 import { TEMPLATE_FLOOR, wearerFrame } from '../model/mannequin'
 import { TEMPLATE_EYE } from '../model/vision'
 import type { HeadRegions } from '../model/regions'
@@ -594,6 +595,14 @@ export default function Viewport({
   const earFur = (p: number) => (fur && !ghost ? p * earScale : undefined)
   const posed = usePosedSplit(mouthScene, angle, fluffy || realistic ? field : null)
   const headRest = useMemo(() => (realistic ? withFlow(scene.head, field) : null), [realistic, scene.head, field])
+  // A bird's beak: each half in its colours, the lower one opened by the preview angle when it moves.
+  const beakOpen = design.beak?.moving ? view.jawOpen : 0
+  const beakKey = JSON.stringify(design.beak ?? null)
+  const beak = useMemo(
+    () => (scene.model.beak && design.beak ? buildBeakPieces(scene.model.beak, design.beak, beakOpen) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene.model, beakKey, beakOpen],
+  )
   const skirtKey = JSON.stringify(design.skirt)
   const editingSeams = !!seamEditor
   // In the Seams tab, Move seam and Draw seam reach the head through these parts (Paint still hits them).
@@ -713,6 +722,18 @@ export default function Viewport({
             {mouthScene && <MouthParts mouthScene={mouthScene} angle={angle} wireframe={view.wireframe} />}
           </>
         )}
+        {beak.map((b, i) => (
+          // The beak is its own part (printed or covered), shown in its colours on the foam base only in colour.
+          <Part
+            key={`beak${i}`}
+            mesh={b.mesh}
+            color={view.mode === 'base' && !view.baseColors ? baseColor : b.color}
+            roughness={0.45}
+            wireframe={view.wireframe}
+            ghost={foamLayer || ghost}
+            ghostOpacity={foamLayer ? SEAMS_FAINT : undefined}
+          />
+        ))}
         {scene.earsL.map((e, i) =>
           // The ear fluff tuft is fur: it shows on the foam base only in colour.
           e.role === 'fluff' && view.mode === 'base' && !view.baseColors ? null : (

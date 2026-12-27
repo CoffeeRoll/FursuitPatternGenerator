@@ -7,12 +7,14 @@ import { setToonyBase } from '../src/model/bases'
 if (process.env.TOONY_BASE) setToonyBase(process.env.TOONY_BASE)
 
 /**
- * The bundled presets as the Presets panel loads them: the preset's design, sanitized, so
- * anything a preset leaves out takes the slider default. Sorted by id. This is the realistic
- * set; see loadStyledPresets for either set.
+ * The bundled mammal and reptile presets as the Presets panel loads them: the preset's design,
+ * sanitized, so anything a preset leaves out takes the slider default. Sorted by id. This is the
+ * realistic set; see loadStyledPresets for either set. The bird presets, on their own bases, are
+ * checked in birdBases.test.ts.
  */
 export function loadPresets(): { id: string; design: Design; variants?: PresetVariants }[] {
   return [...PRESETS]
+    .filter((p) => p.animalClass !== 'bird')
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((p) => ({ id: p.id, design: sanitizeDesign(structuredClone(p.design)), variants: p.variants }))
 }

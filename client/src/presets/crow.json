@@ -1,0 +1,26 @@
+{
+  "id": "crow",
+  "name": "Crow",
+  "species": "Corvid",
+  "order": 10,
+  "description": "Glossy black all over, with a strong, slightly hooked black beak.",
+  "design": {
+    "colors": {
+      "base": "#24242b",
+      "nose": "#1b1b1f",
+      "iris": "#3b2a1f",
+      "mouth": "#5a3a3a"
+    },
+    "beak": {
+      "upper": "#2a2a2f",
+      "lower": "#2a2a2f",
+      "tip": "#141416",
+      "tipLength": 0
+    },
+    "markings": [],
+    "fur": {
+      "pile": 20,
+      "trim": true
+    }
+  }
+}

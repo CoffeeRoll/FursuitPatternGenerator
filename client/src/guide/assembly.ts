@@ -556,16 +556,30 @@ export function buildGuide(
     if (teeth.length) text.push('Cut the teeth from craft foam or thermoplastic with their templates, seal and paint them, and glue them along the lip edges.')
     steps.push({ stage: 'finish', title: 'Finish the mouth', text, parts: [...ids(mouth), ...ids(teeth)], scene: { done: [...shown], fresh: [], base: baseScene.base, eyes: true, nose: false } })
   }
-  steps.push({
-    stage: 'finish',
-    title: 'Nose and finishing',
-    text: [
-      'Glue the nose on (a sculpted foam nose sealed with fabric paint or plasti-dip, or a resin one).',
-      'Trim the fur short around the eyes, the muzzle and the lips with scissors or clippers so the face reads clearly, then brush the whole head.',
-    ],
-    parts: [],
-    scene: { done: [...shown], fresh: [], base: baseScene.base, eyes: true, nose: true },
-  })
+  steps.push(
+    design.beak
+      ? {
+          // A bird: the beak goes on in place of a nose (its pattern pieces and printed parts come later).
+          stage: 'finish',
+          title: 'Beak and finishing',
+          text: [
+            `Make the beak to the shape in the 3D view (sculpted from foam and sealed, or 3D printed) and glue it over the beak mount on the front of the head${design.beak.moving ? ', with its lower half on a hinge so it opens with your mouth' : ''}. This guide has no beak pattern or printed beak yet.`,
+            'Trim the fur short around the eyes and the beak with scissors or clippers so the face reads clearly, then brush the whole head.',
+          ],
+          parts: [],
+          scene: { done: [...shown], fresh: [], base: baseScene.base, eyes: true, nose: true },
+        }
+      : {
+          stage: 'finish',
+          title: 'Nose and finishing',
+          text: [
+            'Glue the nose on (a sculpted foam nose sealed with fabric paint or plasti-dip, or a resin one).',
+            'Trim the fur short around the eyes, the muzzle and the lips with scissors or clippers so the face reads clearly, then brush the whole head.',
+          ],
+          parts: [],
+          scene: { done: [...shown], fresh: [], base: baseScene.base, eyes: true, nose: true },
+        },
+  )
 
   // ---------------- materials and cutting
   const furPieces = pieces.filter((p) => p.group === 'fur' && p.material === 'Fur')

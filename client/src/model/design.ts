@@ -1,5 +1,5 @@
 import type { BaseId } from './headBase'
-import { isBaseId, sanitizeBaseParams } from './bases'
+import { baseHasBeak, isBaseId, presetClass, sanitizeBaseParams } from './bases'
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
 import { toonify } from './baseStyle'
 import { defaultHair, sanitizeHair, type Hair } from './hair'
@@ -277,31 +277,36 @@ export interface Design {
   cheekFluff: CheekFluff
   /** A long-fur tuft in each inner ear. */
   earFluff: EarFluff
-  /** A bird's beak colours; only on designs whose base has a beak (missing on every other design). */
-  beak?: BeakColors
+  /** A bird's beak: its colours and whether it opens. On every design whose base has a beak (missing on the others, so they save as before). */
+  beak?: BeakSettings
 }
 
-/** A beak's colours: each mandible, and a band at the tip (a toucan's black tip). */
-export interface BeakColors {
+/** A beak's colours (each half, and a band at the tip: a toucan's black tip) and whether it opens. */
+export interface BeakSettings {
   upper: string
   lower: string
   tip: string
   /** How far back from the tip the tip colour reaches, as a share of the beak's length (0 = none). */
   tipLength: number
+  /** The lower half is a separate part on a hinge, so the beak opens (the birds' moving jaw). */
+  moving: boolean
 }
 
-export function defaultBeakColors(): BeakColors {
-  return { upper: '#2b2a2e', lower: '#2b2a2e', tip: '#1a1a1c', tipLength: 0 }
+/** The longest tip band (share of the beak's length). */
+export const BEAK_TIP_MAX = 0.6
+
+export function defaultBeak(): BeakSettings {
+  return { upper: '#2b2a2e', lower: '#2b2a2e', tip: '#1a1a1c', tipLength: 0, moving: false }
 }
 
-/** Beak colours from saved data, or undefined when there are none. */
-export function sanitizeBeakColors(v: unknown, color: (x: unknown, f: string) => string): BeakColors | undefined {
+/** Beak settings from saved data, or undefined when there are none. */
+export function sanitizeBeak(v: unknown, color: (x: unknown, f: string) => string): BeakSettings | undefined {
   if (!v || typeof v !== 'object') return undefined
   const src = v as Record<string, unknown>
-  const d = defaultBeakColors()
+  const d = defaultBeak()
   const upper = color(src.upper, d.upper)
-  const tl = typeof src.tipLength === 'number' && Number.isFinite(src.tipLength) ? Math.min(1, Math.max(0, src.tipLength)) : d.tipLength
-  return { upper, lower: color(src.lower, upper), tip: color(src.tip, d.tip), tipLength: tl }
+  const tl = typeof src.tipLength === 'number' && Number.isFinite(src.tipLength) ? Math.min(BEAK_TIP_MAX, Math.max(0, src.tipLength)) : d.tipLength
+  return { upper, lower: color(src.lower, upper), tip: color(src.tip, d.tip), tipLength: tl, moving: src.moving === true }
 }
 
 export const MARKING_INFO: Record<
@@ -527,11 +532,13 @@ export function sanitizeDesign(input: unknown): Design {
   const fIn = (src.features ?? {}) as Record<string, unknown>
   const df = defaultFeatures()
   const pick = <T extends string>(v: unknown, options: readonly T[], f: T): T => (options.includes(v as T) ? (v as T) : f)
+  // A beaked head has no mammal's jaw, teeth or tongue (its beak opens instead: `beak.moving`).
+  const beaked = baseHasBeak(designBase(src))
   const features: DesignFeatures = {
     baseType: pick(fIn.baseType, ['foam', 'printed'] as const, df.baseType),
-    movingJaw: typeof fIn.movingJaw === 'boolean' ? fIn.movingJaw : df.movingJaw,
-    teeth: pick(fIn.teeth, ['none', 'fangs', 'full'] as const, df.teeth),
-    tongue: typeof fIn.tongue === 'boolean' ? fIn.tongue : df.tongue,
+    movingJaw: !beaked && typeof fIn.movingJaw === 'boolean' ? fIn.movingJaw : df.movingJaw,
+    teeth: beaked ? 'none' : pick(fIn.teeth, ['none', 'fangs', 'full'] as const, df.teeth),
+    tongue: !beaked && typeof fIn.tongue === 'boolean' ? fIn.tongue : df.tongue,
     eyeStyle: pick(fIn.eyeStyle, ['domed', 'flat', 'followMe'] as const, df.eyeStyle),
     heterochromia: typeof fIn.heterochromia === 'boolean' ? fIn.heterochromia : df.heterochromia,
   }
@@ -587,13 +594,19 @@ export function sanitizeDesign(input: unknown): Design {
     hair: sanitizeHair(src.hair),
     cheekFluff: sanitizeCheekFluff(src.cheekFluff),
     earFluff: sanitizeEarFluff(src.earFluff),
-    ...beakColorsOf(src.beak),
+    ...beakOf(src, beaked),
   }
 }
 
-/** `{ beak }` when the saved design has beak colours, else nothing (so other designs save as before). */
-function beakColorsOf(v: unknown): { beak?: BeakColors } {
-  const beak = sanitizeBeakColors(v, color)
+/**
+ * `{ beak }` on a design whose base has a beak (the defaults when it has no settings), else
+ * nothing (so other designs save as before). A bird preset's beak survives being read before it is
+ * put on its bird base (it has no base yet).
+ */
+function beakOf(src: Record<string, unknown>, beaked: boolean): { beak?: BeakSettings } {
+  const unplaced = src.base === undefined && typeof src.presetId === 'string' && presetClass(src.presetId) === 'bird'
+  if (!beaked && !unplaced) return {}
+  const beak = sanitizeBeak(src.beak, color) ?? (beaked ? defaultBeak() : undefined)
   return beak ? { beak } : {}
 }
 

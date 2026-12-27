@@ -25,6 +25,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Design } from '../model/design'
 import { designHead } from '../model/designHead'
 import { buildRegions, pointInPoly } from '../model/regions'
+import { buildBeakPieces } from '../render/beakGeometry'
 import type { HeadBase } from '../model/headBase'
 import type { PatternPiece, PatternResult } from '../pattern/buildPattern'
 import { meshPolygon } from '../pattern/meshPiece'
@@ -299,11 +300,14 @@ class GuideWorld {
     return this.eyes
   }
 
+  /** The nose; on a bird, the beak in its colours. */
   private nosePart(): Part {
     if (this.nose) return this.nose
     const group = new Group()
+    const beak = this.model.beak && this.design.beak ? buildBeakPieces(this.model.beak, this.design.beak) : null
+    for (const b of beak ?? []) group.add(this.mesh(b.mesh.positions, b.mesh.indices, this.material(b.color)))
     const surface = { eval: (u: number, v: number) => this.model.evalUV(u, v), orientation: 1 as const }
-    for (const poly of this.regions.nose) {
+    for (const poly of beak ? [] : this.regions.nose) {
       try {
         const pm = meshPolygon(surface, poly, { boundary: 2, interior: 4 })
         const P = new Float32Array(pm.mesh.positions.length * 3)

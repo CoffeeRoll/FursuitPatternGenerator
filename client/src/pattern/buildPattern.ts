@@ -835,8 +835,12 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   ]
   const tipL = earTipFor(design, 'left')
   const tipR = earTipFor(design, 'right')
-  const earSides: { side: 'left' | 'right' | 'both'; tip: Marking | undefined }[] =
-    tipL === tipR && !ownRightEar ? [{ side: 'both', tip: tipL }] : [{ side: 'left', tip: tipL }, { side: 'right', tip: tipR }]
+  // A head with no ears (a bird's) has no ear pieces.
+  const earSides: { side: 'left' | 'right' | 'both'; tip: Marking | undefined }[] = model.earless
+    ? []
+    : tipL === tipR && !ownRightEar
+      ? [{ side: 'both', tip: tipL }]
+      : [{ side: 'left', tip: tipL }, { side: 'right', tip: tipR }]
   for (const es of earSides) {
     const right = es.side === 'right'
     const earInner = right ? mirrorSurface(earInnerR) : earInnerL
@@ -1036,7 +1040,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
       extraInfo: eyeInfo,
     })
   }
-  const insertSides: { side: 'both' | 'left' | 'right'; surface: ParamSurface }[] = ownRightEar
+  const insertSides: { side: 'both' | 'left' | 'right'; surface: ParamSurface }[] = model.earless
+    ? []
+    : ownRightEar
     ? [
         { side: 'left', surface: earInnerL },
         { side: 'right', surface: mirrorSurface(earInnerR) },

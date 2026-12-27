@@ -3,13 +3,13 @@ import type { Design } from './design'
 import { HeadModel, type HeadOptions, type HeadTables } from './headModel'
 import { PARAM_DEFS, defaultParams, sanitizeParams, type HeadParams } from './params'
 
-export { CLASSIC_ROLES, SHARED_PARAM_DEFS, defineBase, defMap, lipSliderKeys, ownKey, type BaseDef, type BaseRoles, type BaseSpec } from './baseDef'
-import { CLASSIC_ROLES, SHARED_PARAM_DEFS, defMap, type BaseDef } from './baseDef'
+export { CLASSIC_ROLES, SHARED_PARAM_DEFS, defineBase, defMap, lipSliderKeys, ownKey, type AnimalClass, type BaseDef, type BaseRoles, type BaseSpec } from './baseDef'
+import { CLASSIC_ROLES, SHARED_PARAM_DEFS, defMap, type AnimalClass, type BaseDef } from './baseDef'
 import { stubBase } from '../bases/stub'
 import { protoABase } from '../bases/protoA'
 import { protoBBase } from '../bases/protoB'
 import { protoCBase } from '../bases/protoC'
-import { birdFaceBase, birdRoundBase, birdSleekBase, birdSleekFaceBase } from '../bases/bird'
+import { BIRD_PRESETS, birdFaceBase, birdRoundBase, birdSleekBase, birdSleekFaceBase } from '../bases/bird'
 
 // The registry of head bases (`BASES`) and the one construction path, `buildHead`.
 
@@ -21,6 +21,7 @@ export interface BaseTables {
 
 const classic: BaseDef = {
   id: 'classic',
+  animalClass: 'mammal',
   label: 'Classic',
   hint: 'The original head base.',
   build: (params, opts, tables) => new HeadModel(params, tables as HeadTables | undefined, opts),
@@ -98,54 +99,142 @@ export const TOONY_BASE_PRESETS = ['base', 'fox', 'wolf', 'husky', 'cat', 'bear'
 /** The base the Toony presets of `TOONY_BASE_PRESETS` load on. Realistic presets always load on classic. */
 export const TOONY_BASE: BaseId = 'classic'
 
+/** A head shape offered in Start › Presets. */
+export interface HeadShape {
+  id: BaseId
+  label: string
+  hint: string
+}
+
 /**
- * The head shapes offered for the Toony presets in Start › Presets, in order. B and C are
+ * The head shapes offered for the Toony mammal presets in Start › Presets, in order. B and C are
  * experimental prototypes; other bases (protoA, stub) stay reachable only by `?toonyBase=<id>`.
  */
-export const TOONY_HEAD_SHAPES: { id: BaseId; label: string; hint: string }[] = [
+export const TOONY_HEAD_SHAPES: HeadShape[] = [
   { id: 'classic', label: 'Classic', hint: 'The original toony heads.' },
   { id: protoBBase.id, label: protoBBase.label, hint: protoBBase.hint },
   { id: protoCBase.id, label: protoCBase.label, hint: protoCBase.hint },
 ]
 
-/** Whether a base is one of the head shapes offered for the Toony presets. */
+/** The bird head shapes (prototypes to choose between), in order. */
+export const BIRD_HEAD_SHAPES: HeadShape[] = [
+  { id: birdRoundBase.id, label: 'A · Round', hint: 'A round head with the beak set on a small mount on the front of the face.' },
+  { id: birdSleekBase.id, label: 'B · Sleek', hint: 'The face tapers forward onto the beak, like a crow’s, with brows over the eyes.' },
+  { id: birdFaceBase.id, label: 'C · Beak face', hint: 'A wide cartoon beak across the lower face, with puffy cheeks.' },
+  { id: birdSleekFaceBase.id, label: 'B+C', hint: 'Sleek’s head and tapered face with Beak face’s wide beak and cheeks.' },
+]
+
+/** The bird presets (each has values for every bird head shape). */
+export const BIRD_PRESET_IDS: readonly string[] = Object.keys(BIRD_PRESETS)
+
+/** Presets that are reptiles: they load on the classic head. */
+export const REPTILE_PRESET_IDS: readonly string[] = ['dragon']
+
+/** A kind of animal in Start › Presets: its head shapes, and the styles its presets come in. */
+export interface AnimalClassDef {
+  id: AnimalClass
+  label: string
+  hint: string
+  shapes: HeadShape[]
+  styles: ('toony' | 'realistic')[]
+}
+
+export const ANIMAL_CLASSES: AnimalClassDef[] = [
+  { id: 'mammal', label: 'Mammal', hint: 'Furred heads with ears and a snout: canines, cats, bears, deer, rabbits and more.', shapes: TOONY_HEAD_SHAPES, styles: ['toony', 'realistic'] },
+  { id: 'bird', label: 'Bird', hint: 'Beaked heads without ears: crows, parrots, toucans. Toony only for now.', shapes: BIRD_HEAD_SHAPES, styles: ['toony'] },
+  { id: 'reptile', label: 'Reptile', hint: 'Dragons, on the Classic head for now.', shapes: [TOONY_HEAD_SHAPES[0]], styles: ['toony', 'realistic'] },
+]
+
+export function animalClassDef(id: AnimalClass): AnimalClassDef {
+  return ANIMAL_CLASSES.find((c) => c.id === id) ?? ANIMAL_CLASSES[0]
+}
+
+/** The kind of animal a base is for. */
+export function baseClass(id: BaseId | undefined): AnimalClass {
+  return baseDef(id).animalClass
+}
+
+/** Whether a base's heads have a beak (and no ears, nose or jaw of a mammal's). */
+export function baseHasBeak(id: BaseId | undefined): boolean {
+  return baseClass(id) === 'bird'
+}
+
+/** The kind of animal a preset is (from its id). */
+export function presetClass(presetId: string | undefined): AnimalClass {
+  if (presetId !== undefined && BIRD_PRESET_IDS.includes(presetId)) return 'bird'
+  if (presetId !== undefined && REPTILE_PRESET_IDS.includes(presetId)) return 'reptile'
+  return 'mammal'
+}
+
+/** The kind of animal a design is: from its base, or for a classic design from its preset. */
+export function designClass(design: Pick<Design, 'base' | 'presetId'>): AnimalClass {
+  const cls = baseClass(design.base)
+  return cls === 'mammal' && presetClass(design.presetId) === 'reptile' ? 'reptile' : cls
+}
+
+/** Whether a base is one of the head shapes offered for a kind of animal (any kind when not given). */
+export function isHeadShape(id: unknown, cls?: AnimalClass): id is BaseId {
+  return ANIMAL_CLASSES.some((c) => (cls === undefined || c.id === cls) && c.shapes.some((s) => s.id === id))
+}
+
+/** Whether a base is one of the head shapes offered for the Toony mammal presets. */
 export function isToonyHeadShape(id: unknown): id is BaseId {
-  return TOONY_HEAD_SHAPES.some((s) => s.id === id)
+  return isHeadShape(id, 'mammal')
 }
 
-/** The offered head shape of that id (classic for any other). */
-export function toonyHeadShape(id: BaseId | undefined): { id: BaseId; label: string; hint: string } {
-  return TOONY_HEAD_SHAPES.find((s) => s.id === id) ?? TOONY_HEAD_SHAPES[0]
+/** The offered head shape of that id (the class's first for any other). */
+export function headShape(id: BaseId | undefined, cls: AnimalClass = baseClass(id)): HeadShape {
+  const shapes = animalClassDef(cls).shapes
+  return shapes.find((s) => s.id === id) ?? shapes[0]
 }
 
-let toonyOverride: BaseId | null = null
-let toonyChoice: BaseId = TOONY_BASE
+/** The offered mammal head shape of that id (classic for any other). */
+export function toonyHeadShape(id: BaseId | undefined): HeadShape {
+  return headShape(id, 'mammal')
+}
+
+const overrides: Partial<Record<AnimalClass, BaseId>> = {}
+const choices: Record<AnimalClass, BaseId> = { mammal: TOONY_BASE, bird: BIRD_HEAD_SHAPES[0].id, reptile: 'classic' }
 
 /**
  * Overrides the chosen head shape for comparing bases: the app's `?toonyBase=<id>` URL parameter,
- * and the `TOONY_BASE` environment variable in tests and tools. A missing or unknown id clears it.
+ * and the `TOONY_BASE` environment variable in tests and tools. It applies to the presets of the
+ * base's kind of animal (a bird base to the birds). A missing or unknown id clears every override.
  */
 export function setToonyBase(id: string | null | undefined): void {
-  toonyOverride = isBaseId(id) ? id : null
+  for (const k of Object.keys(overrides) as AnimalClass[]) delete overrides[k]
+  if (isBaseId(id)) overrides[baseClass(id)] = id
 }
 
-/** The `?toonyBase=` / `TOONY_BASE` override in effect, if any. */
-export function toonyBaseOverride(): BaseId | null {
-  return toonyOverride
+/** The `?toonyBase=` / `TOONY_BASE` override in effect for a kind of animal (any kind when not given), if any. */
+export function toonyBaseOverride(cls?: AnimalClass): BaseId | null {
+  if (cls !== undefined) return overrides[cls] ?? null
+  return overrides.mammal ?? overrides.bird ?? overrides.reptile ?? null
 }
 
-/** The head shape chosen in Start › Presets (one of `TOONY_HEAD_SHAPES`; anything else means classic). */
+/** The head shape chosen for a kind of animal in Start › Presets (anything not offered for it means its first). */
+export function setShapeChoice(cls: AnimalClass, id: string | null | undefined): void {
+  choices[cls] = isHeadShape(id, cls) ? id : animalClassDef(cls).shapes[0].id
+}
+
+/** The head shape chosen for the Toony mammal presets (anything else means classic). */
 export function setToonyChoice(id: string | null | undefined): void {
-  toonyChoice = isToonyHeadShape(id) ? id : TOONY_BASE
+  setShapeChoice('mammal', id)
 }
 
-/** The base the Toony presets load on: the override, else the chosen head shape (classic by default). */
+/** The base a kind of animal's (Toony) presets load on: the override, else the chosen head shape. */
+export function chosenShape(cls: AnimalClass): BaseId {
+  return overrides[cls] ?? choices[cls]
+}
+
+/** The base the Toony mammal presets load on: the override, else the chosen head shape (classic by default). */
 export function toonyBase(): BaseId {
-  return toonyOverride ?? toonyChoice
+  return chosenShape('mammal')
 }
 
-/** The base a preset loads on in a style. */
+/** The base a preset loads on in a style (a bird preset always loads on the chosen bird shape). */
 export function presetBase(presetId: string | undefined, style: 'toony' | 'realistic'): BaseId {
+  if (presetClass(presetId) === 'bird') return chosenShape('bird')
   return style === 'toony' && presetId !== undefined && TOONY_BASE_PRESETS.includes(presetId) ? toonyBase() : 'classic'
 }
 

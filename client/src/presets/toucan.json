@@ -1,0 +1,35 @@
+{
+  "id": "toucan",
+  "name": "Toucan",
+  "species": "Toucan",
+  "order": 30,
+  "description": "Black with a white throat, blue eyes and a huge orange bill with a black tip.",
+  "design": {
+    "colors": {
+      "base": "#1d1d22",
+      "nose": "#f08a1c",
+      "iris": "#2b5fb0",
+      "mouth": "#4a2b2b"
+    },
+    "beak": {
+      "upper": "#f39a22",
+      "lower": "#ef8a18",
+      "tip": "#17171a",
+      "tipLength": 0.16
+    },
+    "markings": [
+      {
+        "type": "lowerFace",
+        "name": "White throat",
+        "color": "#f4f0e6",
+        "size": 0.55,
+        "extent": 0.5,
+        "pile": 18
+      }
+    ],
+    "fur": {
+      "pile": 16,
+      "trim": true
+    }
+  }
+}

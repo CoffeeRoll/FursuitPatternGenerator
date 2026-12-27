@@ -7,6 +7,7 @@ import type { HeadBase } from '../model/headBase'
 import type { HeadRegions } from '../model/regions'
 import type { FitReport } from '../model/fit'
 import { useBaseDef } from '../hooks/useBaseDef'
+import type { BaseDef } from '../model/baseDef'
 import { isPhoneMode, isStackedMode, useLayoutMode } from '../hooks/useLayoutMode'
 import type { ParamGroup } from '../model/params'
 import { useStore, type Category } from '../state/store'
@@ -15,6 +16,8 @@ import { SeamsPanel } from './SeamsPanel'
 import {
   AllColoursTab,
   BaseFurTab,
+  BeakColourTab,
+  BeakMouthTab,
   BaseTab,
   CheekFluffGroup,
   EarColourTab,
@@ -187,6 +190,24 @@ const CATEGORIES: CategoryDef[] = [
   },
 ]
 
+/** A bird's beak in place of the muzzle, nose and mouth. */
+const BEAK_CATEGORY: CategoryDef = {
+  id: 'muzzle',
+  label: 'Beak',
+  icon: 'muzzle',
+  tabs: [
+    { id: 'muzzle', label: 'Shape', render: () => <Split group="muzzle" /> },
+    { id: 'colour', label: 'Colour', render: () => <BeakColourTab /> },
+    { id: 'mouth', label: 'Moving beak', render: () => <BeakMouthTab /> },
+  ],
+}
+
+/** The categories for a base: a bird has a beak and no ears. */
+function categoriesFor(def: BaseDef): CategoryDef[] {
+  if (def.animalClass !== 'bird') return CATEGORIES
+  return CATEGORIES.filter((c) => c.id !== 'ears').map((c) => (c.id === 'muzzle' ? BEAK_CATEGORY : c))
+}
+
 /** Categories after which the rail draws a divider. */
 const DIVIDE_AFTER: Category[] = ['hair', 'seams']
 
@@ -202,7 +223,8 @@ export function Editor({ model, regions, fit }: Ctx) {
   const category = useStore((s) => s.category)
   const subTab = useStore((s) => s.subTab)
   const setCategory = useStore((s) => s.setCategory)
-  const cat = CATEGORIES.find((c) => c.id === category) ?? CATEGORIES[0]
+  const categories = categoriesFor(useBaseDef())
+  const cat = categories.find((c) => c.id === category) ?? categories[0]
   const tab = cat.tabs.find((t) => t.id === subTab[cat.id]) ?? cat.tabs[0]
   const dots = railDots(fit)
   const mode = useLayoutMode()
@@ -222,7 +244,7 @@ export function Editor({ model, regions, fit }: Ctx) {
         aria-orientation={isStackedMode(mode) ? 'horizontal' : 'vertical'}
         aria-label="Parts of the head"
       >
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <div key={c.id} className="rail-slot">
             <button
               type="button"

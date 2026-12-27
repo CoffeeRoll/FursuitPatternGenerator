@@ -1,6 +1,6 @@
 import { sanitizeDesign, type Design } from './design'
-import { saveToonyHeadShape, styledPreset, type BaseStyle } from './baseStyle'
-import { TOONY_BASE_PRESETS, baseDef, setToonyBase, setToonyChoice, toonyBase, toonyBaseOverride } from './bases'
+import { saveHeadShape, styledPreset, type BaseStyle } from './baseStyle'
+import { BIRD_PRESET_IDS, TOONY_BASE_PRESETS, baseClass, baseDef, chosenShape, presetClass, setShapeChoice, setToonyBase, toonyBaseOverride } from './bases'
 import type { BaseId } from './headBase'
 import { PRESETS } from '../presets'
 
@@ -42,8 +42,11 @@ export function isUntouchedToonyPreset(design: Design): boolean {
  */
 export function reloadOnHeadShape(design: Design, savedId: string | null): { design: Design; name: string } | null {
   if (savedId !== null || design.baseStyle !== 'toony') return null
-  if (design.presetId === undefined || !TOONY_BASE_PRESETS.includes(design.presetId)) return null
-  if ((design.base ?? 'classic') === toonyBase()) return null
+  // The Toony mammal presets and the bird presets follow their kind's head shape.
+  const cls = presetClass(design.presetId)
+  const follows = cls === 'bird' ? BIRD_PRESET_IDS : cls === 'mammal' ? TOONY_BASE_PRESETS : []
+  if (design.presetId === undefined || !follows.includes(design.presetId)) return null
+  if ((design.base ?? 'classic') === chosenShape(cls)) return null
   if (!isUntouchedToonyPreset(design)) return null
   return presetDesign(design.presetId, 'toony')
 }
@@ -60,17 +63,19 @@ export interface HeadShapePick {
  * null when nothing changes (the shape was already in effect and the current design stays as it is).
  */
 export function chooseHeadShape(id: BaseId, design: Design, savedId: string | null): HeadShapePick | null {
-  const before = toonyBase()
+  const cls = baseClass(id)
+  const before = chosenShape(cls)
   const hadOverride = toonyBaseOverride() !== null
-  setToonyChoice(id)
+  setShapeChoice(cls, id)
   setToonyBase(null)
-  const now = toonyBase()
+  const now = chosenShape(cls)
   const again = reloadOnHeadShape(design, savedId)
   if (!again && now === before && !hadOverride) return null
-  saveToonyHeadShape(now)
+  saveHeadShape(cls, now)
   const label = baseDef(now).label
   if (again) return { load: again.design, toast: `Loaded ${again.name} on ${label}. Undo (Ctrl+Z) to go back.` }
   const on = design.base ?? 'classic'
   const stays = on === now ? '' : `This design stays on ${baseDef(on).label}. `
-  return { load: null, toast: `${stays}Toony presets will load on ${label}: pick one below to see it.` }
+  const which = cls === 'bird' ? 'Bird' : 'Toony'
+  return { load: null, toast: `${stays}${which} presets will load on ${label}: pick one below to see it.` }
 }

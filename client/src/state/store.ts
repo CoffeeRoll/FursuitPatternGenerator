@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import {
+  type BeakSettings,
   type Design,
   type DesignColors,
   type DesignFeatures,
@@ -273,6 +274,8 @@ interface State {
   setSkirt: (s: Partial<NeckSkirt>) => void
   setHair: (h: Partial<Hair>) => void
   setCheekFluff: (c: Partial<CheekFluff>) => void
+  /** A bird's beak settings (nothing on a design without a beak). */
+  setBeak: (b: Partial<BeakSettings>) => void
   setEarFluff: (c: Partial<EarFluff>) => void
   /** Fur pile settings; slider drags call checkpoint() on start themselves. */
   setFur: (f: Partial<DesignFur>) => void
@@ -446,6 +449,7 @@ export const useStore = create<State>((set, get) => {
     setSkirt: (k) => edit((d) => ({ ...d, skirt: { ...d.skirt, ...k } })),
     setHair: (k) => edit((d) => ({ ...d, hair: { ...d.hair, ...k } })),
     setCheekFluff: (k) => edit((d) => ({ ...d, cheekFluff: { ...d.cheekFluff, ...k } })),
+    setBeak: (b) => edit((d) => (d.beak ? { ...d, beak: { ...d.beak, ...b } } : d)),
     setEarFluff: (k) => edit((d) => ({ ...d, earFluff: { ...d.earFluff, ...k } })),
     setEarFur: (f) => edit((d) => ({ ...d, earFur: { ...d.earFur, ...f } })),
     earEdit: 'left',

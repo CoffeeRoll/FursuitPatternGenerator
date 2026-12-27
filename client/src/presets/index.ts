@@ -1,9 +1,12 @@
 import type { PresetVariants } from '../model/baseStyle'
+import { presetClass, type AnimalClass } from '../model/bases'
 
 export interface Preset {
   id: string
   name: string
   species: string
+  /** The kind of animal: Start › Presets lists a kind's presets together. */
+  animalClass: AnimalClass
   description: string
   baseColor: string
   /** A partial design: the app fills in defaults for anything it leaves out. */
@@ -43,6 +46,7 @@ export const PRESETS: readonly Preset[] = Object.keys(files)
         id,
         name,
         species: f.species ?? '',
+        animalClass: presetClass(id),
         description: f.description ?? '',
         baseColor: typeof colors?.base === 'string' ? colors.base : '#888888',
         design,

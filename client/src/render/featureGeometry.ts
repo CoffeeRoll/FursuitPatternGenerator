@@ -203,6 +203,8 @@ const FLUFF_LIFT = 0.6
 const FLUFF_FAN = 0.3
 
 export function buildEarParts(model: HeadBase, design: Design, side: 'left' | 'right' = 'left'): EarPart[] {
+  // A head with no ears (a bird's).
+  if (model.earless) return []
   // Base 1.5 mm inside the head, continuing a little further in, so no seam shows from any angle.
   const ear = new EarModel(earParamsFor(design, side)).fitTo(model, 1.5)
   const T = ear.transform(model)

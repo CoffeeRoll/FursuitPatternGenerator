@@ -1,0 +1,35 @@
+{
+  "id": "parrot",
+  "name": "Macaw",
+  "species": "Parrot",
+  "order": 20,
+  "description": "Scarlet red with a white face patch round the eyes and a big hooked beak, ivory above and black below.",
+  "design": {
+    "colors": {
+      "base": "#cf2a2c",
+      "nose": "#ebe0c9",
+      "iris": "#e6d27a",
+      "mouth": "#4a2b2b"
+    },
+    "beak": {
+      "upper": "#ebe0c9",
+      "lower": "#26232a",
+      "tip": "#ebe0c9",
+      "tipLength": 0
+    },
+    "markings": [
+      {
+        "type": "mask",
+        "name": "White face patch",
+        "color": "#f3efe8",
+        "size": 0.55,
+        "extent": 0.45,
+        "pile": 6
+      }
+    ],
+    "fur": {
+      "pile": 18,
+      "trim": true
+    }
+  }
+}

@@ -188,7 +188,11 @@ export default function PrintView() {
             <p className="muted small">Parts that are still too big are cut in half again until they fit.</p>
           </Section>
           <Section title="Include">
-            <Toggle label="Ears (solid)" checked={settings.includeEars} onChange={(v) => setSettings({ includeEars: v })} />
+            {design.beak ? (
+              <p className="muted small">A bird head has no ears. The printed beak comes later: for now, make it to the shape in the 3D view.</p>
+            ) : (
+              <Toggle label="Ears (solid)" checked={settings.includeEars} onChange={(v) => setSettings({ includeEars: v })} />
+            )}
             <Toggle
               label={design.features.eyeStyle === 'followMe' ? 'Eye sockets and plates' : 'Eye lenses'}
               checked={settings.includeEyes}

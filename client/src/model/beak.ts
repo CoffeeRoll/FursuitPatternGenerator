@@ -214,19 +214,33 @@ export interface BeakMesh {
   along: Float32Array
 }
 
+/** Where a mandible ends along the beak (t): the upper at the tip, the lower at its own length. */
+export function mandibleEnd(beak: Beak, part: BeakPart): number {
+  return part === 'upper' ? 1 : clamp(beak.shape.lowerLength, 0.3, 1)
+}
+
 /**
  * The mesh of one mandible, opened by `open` degrees about the hinge (the lower mandible only).
- * Rings from inside the head (t = -BURY / length) to the tip; the inner end is capped.
+ * Rings from inside the head (t = -BURY / length) to the tip; the inner end is capped. `cuts` adds
+ * rings at those t (a colour band's edge falls on a ring).
  */
-export function buildBeakMesh(beak: Beak, part: BeakPart, open = 0, nRing = 64, nAround = 56): BeakMesh {
+export function buildBeakMesh(beak: Beak, part: BeakPart, open = 0, nRing = 64, nAround = 56, cuts: number[] = []): BeakMesh {
   const L = beak.shape.length
-  const tEnd = part === 'upper' ? 1 : clamp(beak.shape.lowerLength, 0.3, 1)
+  const tEnd = mandibleEnd(beak, part)
   const t0 = -beak.bury / L
   // Rings denser toward the tip (the rounding happens there) and at the mount.
   const ts: number[] = [t0, t0 / 2]
   for (let i = 0; i <= nRing; i++) {
     const u = i / nRing
     ts.push(tEnd * (1 - Math.pow(1 - u, 1.6)))
+  }
+  for (const c of cuts) {
+    if (c <= 0.01 || c >= tEnd - 0.005) continue
+    // Move the nearest ring onto the cut, unless that would leave a gap; else add one.
+    const k = ts.findIndex((t) => t > c)
+    if (k > 2 && Math.abs(ts[k - 1] - c) < 0.25 * (ts[k] - ts[k - 1])) ts[k - 1] = c
+    else if (k > 0 && Math.abs(ts[k] - c) < 0.25 * (ts[k] - ts[k - 1]) && k < ts.length - 1) ts[k] = c
+    else ts.splice(k, 0, c)
   }
   const rows = ts.length
   const cols = nAround
