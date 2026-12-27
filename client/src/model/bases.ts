@@ -9,6 +9,7 @@ import { stubBase } from '../bases/stub'
 import { protoABase } from '../bases/protoA'
 import { protoBBase } from '../bases/protoB'
 import { protoCBase } from '../bases/protoC'
+import { birdFaceBase, birdRoundBase, birdSleekBase } from '../bases/bird'
 
 // The registry of head bases (`BASES`) and the one construction path, `buildHead`.
 
@@ -47,6 +48,9 @@ export const BASES: Record<BaseId, BaseDef> = {
   protoA: protoABase,
   protoB: protoBBase,
   protoC: protoCBase,
+  birdRound: birdRoundBase,
+  birdSleek: birdSleekBase,
+  birdFace: birdFaceBase,
 }
 
 export function isBaseId(id: unknown): id is BaseId {

@@ -277,6 +277,31 @@ export interface Design {
   cheekFluff: CheekFluff
   /** A long-fur tuft in each inner ear. */
   earFluff: EarFluff
+  /** A bird's beak colours; only on designs whose base has a beak (missing on every other design). */
+  beak?: BeakColors
+}
+
+/** A beak's colours: each mandible, and a band at the tip (a toucan's black tip). */
+export interface BeakColors {
+  upper: string
+  lower: string
+  tip: string
+  /** How far back from the tip the tip colour reaches, as a share of the beak's length (0 = none). */
+  tipLength: number
+}
+
+export function defaultBeakColors(): BeakColors {
+  return { upper: '#2b2a2e', lower: '#2b2a2e', tip: '#1a1a1c', tipLength: 0 }
+}
+
+/** Beak colours from saved data, or undefined when there are none. */
+export function sanitizeBeakColors(v: unknown, color: (x: unknown, f: string) => string): BeakColors | undefined {
+  if (!v || typeof v !== 'object') return undefined
+  const src = v as Record<string, unknown>
+  const d = defaultBeakColors()
+  const upper = color(src.upper, d.upper)
+  const tl = typeof src.tipLength === 'number' && Number.isFinite(src.tipLength) ? Math.min(1, Math.max(0, src.tipLength)) : d.tipLength
+  return { upper, lower: color(src.lower, upper), tip: color(src.tip, d.tip), tipLength: tl }
 }
 
 export const MARKING_INFO: Record<
@@ -562,7 +587,14 @@ export function sanitizeDesign(input: unknown): Design {
     hair: sanitizeHair(src.hair),
     cheekFluff: sanitizeCheekFluff(src.cheekFluff),
     earFluff: sanitizeEarFluff(src.earFluff),
+    ...beakColorsOf(src.beak),
   }
+}
+
+/** `{ beak }` when the saved design has beak colours, else nothing (so other designs save as before). */
+function beakColorsOf(v: unknown): { beak?: BeakColors } {
+  const beak = sanitizeBeakColors(v, color)
+  return beak ? { beak } : {}
 }
 
 /** The right ear's own values (missing ones taken from the left ear), clamped; null if it has none. */
