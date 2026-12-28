@@ -6,7 +6,7 @@ import { blankEdits, MARK_PREFIX, paramArea, usesMarks, type UV } from '../src/m
 import { colourSeamsOf } from '../src/model/colourSeams'
 import { pointInPoly } from '../src/model/paramPath'
 import { fillsOn, furPieceRows, keptName, withPieceName } from '../src/model/pieceNames'
-import { arrangeFoamSeams } from '../src/pattern/arrangeFoam'
+import { arrangeFoamSeams, autoFoamSeams } from '../src/pattern/arrangeFoam'
 import { checkFurStaged } from '../src/pattern/buildPattern'
 
 /** A design (the default one has a lower face marking) with these drawn fur seams. */
@@ -234,5 +234,55 @@ describe('arrange foam seams for less curve', () => {
     expect(res.improved).toBe(false)
     expect(res.layout).toEqual(d.foamLayout ?? defaultFoamLayout())
     expect(seen.length).toBeGreaterThan(0)
+  })
+})
+
+describe('auto seams for the foam base', () => {
+  it('lays out the foam seams and adds darts where pieces are still too curved', { timeout: 180000 }, () => {
+    const d = defaultDesign()
+    const before = checkFurStaged(d, undefined, undefined, 'foam').check
+    const phases: string[] = []
+    const res = autoFoamSeams(d, { maxTries: 40, onProgress: (p) => phases.push(p.phase) })
+    expect(res.improved).toBe(true)
+    expect(res.worst).toBeLessThan(res.startWorst - 0.03)
+    expect(phases).toContain('seams')
+    expect(phases).toContain('darts')
+    expect(phases[phases.length - 1]).toBe('done')
+    // darts were added, each cut on its piece (both sides of a mirrored one), and the pieces are the same pieces
+    expect(res.layout.darts.length).toBeGreaterThan(0)
+    expect(res.darts).toBe(res.layout.darts.reduce((n, x) => n + (x.mirror ? 2 : 1), 0))
+    expect(res.pieces).toBe(res.startPieces)
+    const arranged = sanitizeDesign(JSON.parse(JSON.stringify({ ...d, foamLayout: res.layout })))
+    const regions = buildRegions(designHead(arranged), arranged)
+    expect(regions.dartCuts.length).toBe(res.darts)
+    expect(regions.dartCuts.every((c) => c.regionId && !c.problem)).toBe(true)
+    // what it reports is what the check (and the pattern) gets once applied, saved and loaded again
+    const after = checkFurStaged(arranged, undefined, undefined, 'foam').check
+    expect(Math.max(...after.pieces.map((p) => p.stretch))).toBeCloseTo(res.worst, 3)
+    expect(after.pieces.length).toBe(before.pieces.length)
+    expect(after.pieces.every((p) => p.status !== 'failed' && p.width >= 20)).toBe(true)
+    expect(arranged.furLayout).toEqual(d.furLayout)
+  })
+
+  it('keeps the seams you drew when asked to only move them', { timeout: 120000 }, () => {
+    const d = defaultDesign()
+    const loop: FurSeam = {
+      id: 'patch1',
+      points: [
+        [1.2, 0.62],
+        [1.5, 0.62],
+        [1.5, 0.72],
+        [1.2, 0.72],
+      ],
+      mirror: true,
+      closed: true,
+      start: null,
+      end: null,
+    }
+    const mine = sanitizeDesign({ ...d, foamLayout: { edits: {}, seams: [loop], darts: [] } })
+    const res = autoFoamSeams(mine, { from: 'mine', darts: false, maxTries: 20 })
+    expect(res.layout.seams.map((s) => s.id)).toEqual(['patch1'])
+    expect(res.layout.darts).toEqual([])
+    expect(res.pieces).toBe(res.startPieces)
   })
 })

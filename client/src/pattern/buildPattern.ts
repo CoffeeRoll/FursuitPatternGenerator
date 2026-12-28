@@ -452,7 +452,7 @@ function meshArea(pm: PieceMesh): number {
 }
 
 /** Area-and-stretch weighted centre (parameter space) of the most stretched triangles. */
-function stretchHotspot(pm: PieceMesh, flat: FlattenResult): [number, number] {
+export function stretchHotspot(pm: PieceMesh, flat: FlattenResult): [number, number] {
   const st = flat.triStretch
   const sorted = Array.from(st).sort((a, b) => a - b)
   const thr = sorted[Math.floor(sorted.length * 0.8)] ?? 0

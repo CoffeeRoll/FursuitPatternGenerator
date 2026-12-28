@@ -510,20 +510,32 @@ the moving jaw.
 
 * **Move seam** and **Draw seam** work as for the fur (above), on the foam, and **Delete** removes a foam seam.
   **Paint** is off: foam has no colour.
-* **Arrange seams for less curve** (under *Less curve*) moves the foam seams so that no foam piece has to
-  curve much to lie on the head: the curve is shared out between the pieces rather than piled into one.
-  It tries moving each built-in seam's middle handles (and each point of a seam you drew that is not on
-  another seam) a step at a time, flattens the pieces each try changes the way the check does, and keeps a
-  move when the most curved piece gets flatter, then the others; the steps get smaller as the moves stop
-  helping. It keeps the same pieces (a move that adds or loses a piece, leaves a seam end loose or makes a
-  piece narrower than 20 mm is never kept), it does not bend a seam into a wiggle for a little less curve,
-  and the mouth line and a moving jaw's cut stay where they are. It runs in the background for up to a
-  minute and a bar shows how far it has got and the most curved piece so far; **Stop and keep** applies the
-  best layout found so far, **Cancel** leaves the seams as they were. When it finishes, the new layout is
-  applied as one undo step and a note gives the most curved piece before and after (on the default head,
-  about 13% before and 5–6% after). If moving the seams does not help, nothing changes and the note says
-  to add a seam or a dart instead; if you change the design while it runs, nothing is applied. When the
-  foam check finds a snug or too-curved piece, *Check* (on the foam pieces) shows the same button.
+* **Auto seams** lays out the foam seams for you and adds darts where they are needed, so the foam can be
+  assembled from the same pieces with as little curve in each as it can manage:
+  1. *Seams*: starting from the standard foam seams, it moves each seam's middle handles a step at a time,
+     flattens the pieces each try changes the way the check does, and keeps a move when the most curved piece
+     gets flatter, then the others; the steps get smaller as the moves stop helping. It keeps the same pieces
+     (a move that adds or loses a piece, leaves a seam end loose or makes a piece narrower than 20 mm is never
+     kept), it does not bend a seam into a wiggle for a little less curve, and the mouth line and a moving
+     jaw's cut stay where they are.
+  2. *Darts*: each piece still more curved than snug (6%) gets a dart from its edge towards the spot where it
+     is most strained (the check's red dot). It tries a few starting points on different sides of that spot and
+     two lengths, flattens each, and keeps the dart that leaves the piece flattest, if it takes a point or more
+     off; a mirrored pair of pieces gets a mirrored dart. Up to three darts a piece, until every piece is snug or
+     no dart helps. A dart only helps a piece that domes (curves the same way in both directions); a saddle-shaped
+     piece, such as some muzzle sides, gets none and keeps what the seams gave it.
+
+  **Add darts where needed** (on at first) turns step 2 off. With foam seams of your own, **Keep my seams, only
+  move them** moves those instead of starting from the standard seams (and adds any darts to yours); otherwise
+  Auto seams replaces your foam seams and darts, after asking. It runs in the background for up to a minute and
+  a half (usually under one), with a bar and the most curved piece so far; **Stop and keep** applies the best
+  layout found so far, **Cancel** leaves the seams as they were. When it finishes, the new layout is applied as
+  one undo step, and a note gives the most curved piece before and after and how many darts there are to glue
+  closed (on the default head: 13% before, about 5% after, with 4 darts; the dragon goes from 19% to 9%). If it
+  finds nothing flatter than what you have, nothing changes and the note says so; if you change the design while
+  it runs, nothing is applied. The darts it adds are ordinary darts: move or delete them like any other, and they
+  are cut open on the pattern and glued in the guide's *Close the darts* step. When the foam check finds a snug or
+  too-curved piece, *Check* (on the foam pieces) shows the same button.
 * **Copy fur seams to foam** gives the foam the fur's seams, moved and removed built-in seams included (not its
   colours or marking edges), in one undo step; it is off when the foam already has them. **Reset foam seams**
   goes back to the built-in foam seams.
