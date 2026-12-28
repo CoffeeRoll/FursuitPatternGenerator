@@ -44,21 +44,47 @@ describe('wearer mannequin', () => {
     expect(open / edges.size).toBeLessThan(0.002)
   })
 
-  it('has a smooth face as deep as a real one: a nose in front, the pupils under the face, ears at the sides', () => {
-    expect(headSdf(0, -31, 109)).toBeLessThan(0.5) // nose tip
-    expect(headSdf(0, -31, 114)).toBeGreaterThan(0)
-    expect(headSdf(0, -62, 89)).toBeLessThan(0.5) // over the mouth
-    // No eye sockets: the face runs smoothly over the eyes, a little in front of the pupils.
+  it('has a plain egg for a head: no nose or ears, the face as deep as a real one, the pupils under it', () => {
+    // No nose and no ears.
+    expect(headSdf(0, -31, 105)).toBeGreaterThan(0)
+    expect(headSdf(78, -14, -14)).toBeGreaterThan(0)
+    // Down the middle of the face the egg only ever curves back: no nose, lips or chin standing out.
+    let last = faceZ(0, 0)
+    for (let y = -5; y >= -90; y -= 5) {
+      const z = faceZ(0, y)
+      expect(z).toBeLessThan(last + 0.2)
+      last = z
+    }
+    // Still about as deep as a real face, where the foam might come close.
+    expect(faceZ(0, -60)).toBeGreaterThan(88)
+    expect(faceZ(0, -85)).toBeGreaterThan(82)
+    // The face runs smoothly over the eyes, a little in front of the pupils.
     const front = faceZ(TEMPLATE_EYE[0], TEMPLATE_EYE[1])
     expect(front - TEMPLATE_EYE[2]).toBeGreaterThan(2)
-    expect(front - TEMPLATE_EYE[2]).toBeLessThan(14)
+    expect(front - TEMPLATE_EYE[2]).toBeLessThan(16)
     for (let z = TEMPLATE_EYE[2]; z < front - 0.5; z += 1) expect(headSdf(TEMPLATE_EYE[0], TEMPLATE_EYE[1], z)).toBeLessThan(0)
-    expect(headSdf(78, -14, -14)).toBeLessThan(0.5) // ear
     expect(headSdf(0, -200, -20)).toBeGreaterThan(0) // neck is not part of the head
     expect(mannequinSdf(0, -200, -20)).toBeLessThan(0)
   })
 
-  it('draws a :3 on the face: dot eyes where the wearer’s eyes are, and an ω mouth under the nose', () => {
+  it('has shoulders that slope out from the neck and meet in the middle without a crease', () => {
+    // Sloping down and out from the neck to the tips of the shoulders.
+    const top = (x: number) => {
+      for (let y = -100; y > -350; y -= 0.5) if (mannequinSdf(x, y, -16) < 0) return y
+      return -Infinity
+    }
+    for (let x = 60; x < 180; x += 20) expect(top(x + 20)).toBeLessThan(top(x))
+    expect(top(180)).toBeGreaterThan(-230)
+    expect(top(210)).toBe(-Infinity)
+    // Across the middle of the chest and the back the surface is level, not creased.
+    for (const z of [-40, 0, 40])
+      for (const y of [-200, -230, -260]) {
+        const d0 = mannequinSdf(0, y, z)
+        expect(Math.abs(mannequinSdf(0.5, y, z) - d0)).toBeLessThan(0.02)
+      }
+  })
+
+  it('draws a :3 on the face: dot eyes where the wearer’s eyes are, and an ω mouth under them', () => {
     const face = mannequinFace(TEMPLATE_EYE[0])
     const { L, R } = face.eyes
     for (const e of [L, R]) {
@@ -76,7 +102,7 @@ describe('wearer mannequin', () => {
     for (const line of [left, right]) {
       for (const q of line) {
         expect(Math.abs(headSdf(...q))).toBeLessThan(0.5)
-        expect(q[1]).toBeLessThan(-40) // under the nose
+        expect(q[1]).toBeLessThan(-40) // well under the eyes
         expect(q[1]).toBeGreaterThan(-60)
       }
       // From a corner to the middle, dipping lower in between than at either end.

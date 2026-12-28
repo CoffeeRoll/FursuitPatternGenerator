@@ -346,26 +346,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "526335bca783107e",
-    "shape": "ae87d32905bbcee4"
+    "piece": "0de83fb5e5913138",
+    "shape": "c46b90c17499a627"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "a8773bc4578858d1",
-    "shape": "b7341a7011f9102a"
+    "piece": "ecaf1350275d6892",
+    "shape": "033d3fc47f3c6cf9"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "7989b8980f5b2c13",
-    "shape": "a1d1715a24cb4859"
+    "piece": "5fd75d7ae4550735",
+    "shape": "847ee9f934344d5e"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "4490d8646d9702a8",
-    "shape": "f8588f2688c5c16e"
+    "piece": "7ac9273c496cb4a2",
+    "shape": "c679e37587719931"
    },
    {
     "id": "fur:hair-whole",
@@ -392,7 +392,7 @@
     "shape": "74605d5c4ef3500b"
    }
   ],
-  "seams": "01d5cbf912070e87",
+  "seams": "5e1e5635c9ffe54a",
   "warnings": [],
   "guide": [
    {
@@ -854,26 +854,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "af7de15db080a56d",
-    "shape": "5f6e523fbebd0d51"
+    "piece": "cebb31db09d452cd",
+    "shape": "c2e2bede44d054ba"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "a85759df52b5b831",
-    "shape": "ee5ffd1ba15669be"
+    "piece": "4e11c85260181c66",
+    "shape": "9389ab6dc44fce28"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "a725e70ea7f15b63",
-    "shape": "a7bb4cd1eee59cb5"
+    "piece": "586ca5df3121d459",
+    "shape": "9f20815d2202fe10"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "02b39821f6bdd65e",
-    "shape": "102ee3927df2d9fb"
+    "piece": "612dad87e85e8f0b",
+    "shape": "a8c68d7456edd899"
    },
    {
     "id": "fur:hair-whole",
@@ -900,7 +900,7 @@
     "shape": "ca84e915e89732ae"
    }
   ],
-  "seams": "d9b7bf6f5e25d27d",
+  "seams": "b82e65a65f85dca1",
   "warnings": [
    "Cheek (fur) needs up to 17% stretch to fit; consider adding a dart or a marking seam.",
    "Cheek (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam."
@@ -1400,26 +1400,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "0ec704813caae34e",
-    "shape": "5df33670e8ddf024"
+    "piece": "4d308c30a4d0d792",
+    "shape": "953c0eb5cfc3277b"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "087f5b89cdcbee5c",
-    "shape": "b87058acb0056b24"
+    "piece": "da1c392375bc25f5",
+    "shape": "f12b97050c08b426"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "4348e3eda4dcd3bc",
-    "shape": "ce8d5dcc0821d95d"
+    "piece": "7c2aa35ecc1a4be0",
+    "shape": "38c8ab07c7f83cad"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "035eb7931a143a29",
-    "shape": "020c4197c0b97f2e"
+    "piece": "ecb7f58b2b7b4595",
+    "shape": "0c55c3a7a25aa7cf"
    },
    {
     "id": "fur:hair-whole",
@@ -1446,7 +1446,7 @@
     "shape": "e0a913ed448fd51f"
    }
   ],
-  "seams": "e1b15d657986d775",
+  "seams": "76bedc2a688e591a",
   "warnings": [
    "Muzzle side (foam) needs up to 25% stretch to fit; consider adding a dart or a marking seam."
   ],
@@ -1921,26 +1921,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "f2cea788a8eb11e9",
-    "shape": "ef79368de4f5d533"
+    "piece": "475d5f046713686c",
+    "shape": "c2e07703c9c49029"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "4397a7d21d066c5e",
-    "shape": "570a64e2961e587f"
+    "piece": "9cac5e64e61ad0f8",
+    "shape": "5ea933b135b907eb"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "f3243696cea47d87",
-    "shape": "2961e72426df2883"
+    "piece": "59b746247bcf55d4",
+    "shape": "3d7f8e8a5eca7411"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "ffda533d03af8329",
-    "shape": "090198b0f639918a"
+    "piece": "ed92c3556dcf9460",
+    "shape": "2bb327321acd736f"
    },
    {
     "id": "fur:hair-whole",
@@ -1967,7 +1967,7 @@
     "shape": "8871250425410c29"
    }
   ],
-  "seams": "eff1eacf816dde53",
+  "seams": "b62ce087438c2099",
   "warnings": [
    "Muzzle side (foam) needs up to 15% stretch to fit; consider adding a dart or a marking seam."
   ],
@@ -2416,26 +2416,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "5806b5870c938120",
-    "shape": "0a6e006d4b7126ae"
+    "piece": "83c4288b941806bd",
+    "shape": "034bfc84ab8692f2"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "cd38c82cce03f37f",
-    "shape": "88220251f42a2916"
+    "piece": "d5d2c28a819d8612",
+    "shape": "7a19499cf269bd06"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "bd81d8a89e678503",
-    "shape": "9dfe674ce0f62081"
+    "piece": "1b2fafe8124d4bad",
+    "shape": "bfa2a76f419a94f2"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "65e68ab0e98015f6",
-    "shape": "2ff3575bd2179eb8"
+    "piece": "a9f0bcb81865f234",
+    "shape": "45ecd6069ebaa880"
    },
    {
     "id": "fur:hair-whole",
@@ -2462,7 +2462,7 @@
     "shape": "13769052863e1a3a"
    }
   ],
-  "seams": "7d733bcdf870ba23",
+  "seams": "a979ef0efbf1b576",
   "warnings": [],
   "guide": [
    {
@@ -2993,26 +2993,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "ec3249c3a3180792",
-    "shape": "c410a71e599c26d4"
+    "piece": "84f1e037c6a3ba14",
+    "shape": "f2227bb13e2b1598"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "f0486fcb2b71ba5b",
-    "shape": "12936ff9a18a287f"
+    "piece": "fceb87f31fd39920",
+    "shape": "aadf1e85ffca9c55"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "1105ad610878c00c",
-    "shape": "00b77a0a1e2071b3"
+    "piece": "f4a508f124e82373",
+    "shape": "bc101d78a3c4a31c"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "702ce4764991f2af",
-    "shape": "d785fa52f326cab3"
+    "piece": "e2358ac490e97052",
+    "shape": "a895be7a8dbe69ed"
    },
    {
     "id": "fur:hair-whole",
@@ -3039,7 +3039,7 @@
     "shape": "c502d1219b9ac7a3"
    }
   ],
-  "seams": "47de4aeeaeac0062",
+  "seams": "af671b3d09dfb50c",
   "warnings": [],
   "guide": [
    {
@@ -3512,26 +3512,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "1d703def4ee77801",
-    "shape": "5b64f4a32004756e"
+    "piece": "a0d811e85902b656",
+    "shape": "0a54e8471cbb0510"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "f7ec3b3a46c6ff3d",
-    "shape": "1864b4b8f8e30364"
+    "piece": "6cde2f0fb14465a4",
+    "shape": "da7aace40db9dfc1"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "331a02dcf091e8a1",
-    "shape": "7e11fd0222d43cd6"
+    "piece": "d24369705b6539fe",
+    "shape": "f274a689d1d39bce"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "93e0012797db50dc",
-    "shape": "4d21fc07b2d6e6e6"
+    "piece": "19c3d46594aa4d3c",
+    "shape": "1146351940bd3b4d"
    },
    {
     "id": "fur:hair-whole",
@@ -3558,7 +3558,7 @@
     "shape": "564fa861b090a73b"
    }
   ],
-  "seams": "91352fec6f77946d",
+  "seams": "83cbdac28bbd1d60",
   "warnings": [
    "Cheek (foam) needs up to 21% stretch to fit; consider adding a dart or a marking seam."
   ],
@@ -4043,26 +4043,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "a06f39236a884cab",
-    "shape": "44275f7028dacca9"
+    "piece": "9f91efae86d29a61",
+    "shape": "649d94554e5e90c1"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "374f635ead152d38",
-    "shape": "a21f9f5a432a9008"
+    "piece": "d8b1f069517aa785",
+    "shape": "f85c696f944eb129"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "359145d6aab6c8e3",
-    "shape": "0c2c1fe2595d6b5c"
+    "piece": "cebbe7a1e1c8fd71",
+    "shape": "5a3d0bb6b27a6d3b"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "691708cf28afd5da",
-    "shape": "d27a4e0db47e64c6"
+    "piece": "107579887d06dc7e",
+    "shape": "5c926b8de5e97adf"
    },
    {
     "id": "fur:hair-whole",
@@ -4089,7 +4089,7 @@
     "shape": "239a37f90b00d1d7"
    }
   ],
-  "seams": "33c33167d250f375",
+  "seams": "f1a3ca594a235ebb",
   "warnings": [],
   "guide": [
    {
@@ -4539,26 +4539,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "3eaba10dd5201f42",
-    "shape": "74e29826aa042cdb"
+    "piece": "aea1546e20009de9",
+    "shape": "d8f7c64bbab60ba4"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "457ec6b6266aeea5",
-    "shape": "e30ff4b95a431a79"
+    "piece": "c8a5ae12126f896c",
+    "shape": "5da41ca78f16abdd"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "325fb678e4e2a0c5",
-    "shape": "c5c3e66f6353d974"
+    "piece": "893c9c70267114c2",
+    "shape": "8f8ac1a161efe595"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "a0c96733632af0e2",
-    "shape": "291615146b2c17f1"
+    "piece": "058b9602edab8d95",
+    "shape": "dd188b1cc462090c"
    },
    {
     "id": "fur:hair-whole",
@@ -4585,7 +4585,7 @@
     "shape": "f3f1c962837efb21"
    }
   ],
-  "seams": "62a84df8906b0503",
+  "seams": "5628dd3165343a5f",
   "warnings": [
    "Muzzle side (foam) needs up to 18% stretch to fit; consider adding a dart or a marking seam.",
    "Cheek (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam.",
@@ -5038,26 +5038,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "7fa1d6bb06892041",
-    "shape": "ae08401ed2c9d00f"
+    "piece": "a15e08d51766fe51",
+    "shape": "86f9f16d4ac5b887"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "cec68937207ea9ab",
-    "shape": "85ef33030a77bbc5"
+    "piece": "f482b7485d60445f",
+    "shape": "9b10df8062ba5f65"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "3550cb048666b59b",
-    "shape": "98b099c67a5e9124"
+    "piece": "0a3913d18f816614",
+    "shape": "1f81495af6b2813e"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "62d6292819128176",
-    "shape": "2724dbd05eb9e68e"
+    "piece": "83b45672b4675212",
+    "shape": "c38b9296c3ce98bc"
    },
    {
     "id": "fur:hair-whole",
@@ -5084,7 +5084,7 @@
     "shape": "ec7be3376785f8c8"
    }
   ],
-  "seams": "e007ce96374a43d9",
+  "seams": "5e7f3c23d6ee7690",
   "warnings": [
    "Muzzle side (foam) needs up to 35% stretch to fit; consider adding a dart or a marking seam."
   ],
@@ -5667,26 +5667,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "350f70495ba02c54",
-    "shape": "f2f399f9c69b0742"
+    "piece": "07c88216a196f592",
+    "shape": "7228040c2a80340d"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "d5ce4ebd95b7b310",
-    "shape": "3fea9b9e91b4e100"
+    "piece": "0d997688d69113e2",
+    "shape": "d1fff6ec85558295"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "20d50530d74c3c62",
-    "shape": "0cf6b62a3328d148"
+    "piece": "7ce951196ff58e23",
+    "shape": "2b3e4571c08f0034"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "f3c5e6166b5a3e92",
-    "shape": "df60f009bddaaba1"
+    "piece": "e879c6a09fc6da59",
+    "shape": "580e47c234e12691"
    },
    {
     "id": "fur:hair-whole",
@@ -5713,7 +5713,7 @@
     "shape": "550ae7d7fd42c852"
    }
   ],
-  "seams": "3cfb9194de4176e4",
+  "seams": "f32ed923bdfbdf34",
   "warnings": [
    "Cheek (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam."
   ],
@@ -6164,26 +6164,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "711983489c7e93af",
-    "shape": "595661a26f9f9d5a"
+    "piece": "ce4ac5d5f4c3e5fb",
+    "shape": "b6af075df8f43267"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "2431ace59e727dd7",
-    "shape": "8f88451456c8876f"
+    "piece": "a32ce4cb70fbaa53",
+    "shape": "e84093912477e5da"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "145e801fa9e143b3",
-    "shape": "e78fdf57dd855e29"
+    "piece": "9faeda7265c06bcc",
+    "shape": "9ff63ea03e08b85c"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "b9ee9f0904692ace",
-    "shape": "cc27312c5e4ceda7"
+    "piece": "ee82b1f917f4d889",
+    "shape": "d4649cd455076653"
    },
    {
     "id": "fur:hair-whole",
@@ -6210,7 +6210,7 @@
     "shape": "aa239ee14af2fbc4"
    }
   ],
-  "seams": "b54cf54e9b749364",
+  "seams": "7e7549fe2952967a",
   "warnings": [
    "Cheek (foam) needs up to 16% stretch to fit; consider adding a dart or a marking seam."
   ],
@@ -6659,26 +6659,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "56caf963c7554824",
-    "shape": "bc4409aad15c3ac5"
+    "piece": "6c20186788cf49e4",
+    "shape": "400e8c30c9cd053c"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "ddc2aebaa186d507",
-    "shape": "edbd6010643269b4"
+    "piece": "30e67178c7021fe7",
+    "shape": "2c8ad6de94274ff0"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "a37e165d8463448b",
-    "shape": "a8304610fe89960d"
+    "piece": "e320a8e60ef7720c",
+    "shape": "ef9a405df69487e9"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "d7956e02baa7c9e1",
-    "shape": "ac1ce396b47b8842"
+    "piece": "7e7129f4cd53d8e4",
+    "shape": "0fd98f40fe0c4c11"
    },
    {
     "id": "fur:hair-whole",
@@ -6705,7 +6705,7 @@
     "shape": "65e619f6e7765289"
    }
   ],
-  "seams": "da9eeff098735d31",
+  "seams": "9c7a10c901cfe66d",
   "warnings": [],
   "guide": [
    {
@@ -7176,26 +7176,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "dea7b7d990049598",
-    "shape": "e8fd5b0a4f9c19c4"
+    "piece": "0f567fe6540b4a11",
+    "shape": "12c7673c0619572d"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "58c1e1f63689426a",
-    "shape": "541329800df6ad94"
+    "piece": "2632b7c8da08fa98",
+    "shape": "dcd7e28c7c56ddd2"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "044d0a607deaa5b2",
-    "shape": "659b860b9a8c97d5"
+    "piece": "71a6c3f8aba870bb",
+    "shape": "e79c1aae3611beb9"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "4a637255142f8a36",
-    "shape": "ff383c1b24ea2d12"
+    "piece": "2191a00f50ee1517",
+    "shape": "2ff59daae875509f"
    },
    {
     "id": "fur:hair-whole",
@@ -7222,7 +7222,7 @@
     "shape": "f3bcd1f5bca3e827"
    }
   ],
-  "seams": "c5ccd476d46a735f",
+  "seams": "2b4bf80863f28924",
   "warnings": [],
   "guide": [
    {
@@ -7734,26 +7734,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "edda77d20b03641c",
-    "shape": "3a2ccd2626ae5f6e"
+    "piece": "033af090e2604978",
+    "shape": "99523303ca8c6652"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "9ea6670bbce3c231",
-    "shape": "1f65793d36ef6eaf"
+    "piece": "5297309e1664276b",
+    "shape": "d5b67beee57b0e5b"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "83cb576f68f7d845",
-    "shape": "d9c5d55b9a3430f1"
+    "piece": "27a26c239454693f",
+    "shape": "cc628ff8d59de458"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "ae89fd5bdbc4aae8",
-    "shape": "8a3fcaef00e1036b"
+    "piece": "236f0a43eb71ccf6",
+    "shape": "f02c0908b5f98ea5"
    },
    {
     "id": "fur:hair-whole",
@@ -7780,7 +7780,7 @@
     "shape": "4c605ba4b3d66ad6"
    }
   ],
-  "seams": "e3490b2d84587146",
+  "seams": "d24ce7338c8dbae5",
   "warnings": [],
   "guide": [
    {
@@ -8256,26 +8256,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "71c17c0a7ce29171",
-    "shape": "d16104cac10fa556"
+    "piece": "a17948052544cd4d",
+    "shape": "c8dcfac846b64624"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "632c7485ec355274",
-    "shape": "095724c6a35d4ccf"
+    "piece": "b6178c8487924e31",
+    "shape": "6dfafbedab0557ac"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "1321acbb3f0cfc2d",
-    "shape": "d65fa31bd508b08c"
+    "piece": "4cc3bb3500f3de81",
+    "shape": "f0f5e15d07b3e4c9"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "b899d067a8f2756e",
-    "shape": "996be3f62df59239"
+    "piece": "4042ca9a8ea62feb",
+    "shape": "1af0a800222e878a"
    },
    {
     "id": "fur:hair-whole",
@@ -8302,7 +8302,7 @@
     "shape": "251cb212000ddbde"
    }
   ],
-  "seams": "e4888778e5216db6",
+  "seams": "94e67a6679ab1d4c",
   "warnings": [],
   "guide": [
    {
@@ -8752,26 +8752,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "594db27fc16d2717",
-    "shape": "246b5162b9ae28ec"
+    "piece": "629e3b0212d88188",
+    "shape": "1a2240b489cb73dc"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "689f8805b1693d3e",
-    "shape": "3bfcd18e73c4330e"
+    "piece": "3893cf1319c5bfa2",
+    "shape": "8140153e0b76f0d0"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "9ba87784e5e1e38a",
-    "shape": "720b6b34c0231028"
+    "piece": "29e0c2813f88aa77",
+    "shape": "bf4d4671e47458e0"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "4d88a432af0400b6",
-    "shape": "5301ca897a977bd7"
+    "piece": "18f13d1c0996586d",
+    "shape": "d4c038f6e4b2696e"
    },
    {
     "id": "fur:hair-whole",
@@ -8798,7 +8798,7 @@
     "shape": "a667cc27e38293f0"
    }
   ],
-  "seams": "b774308d04b9571b",
+  "seams": "09a29b8a890961b1",
   "warnings": [
    "Brow (fur) needs up to 18% stretch to fit; consider adding a dart or a marking seam.",
    "Brow (foam) needs up to 19% stretch to fit; consider adding a dart or a marking seam."
@@ -9320,26 +9320,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "69fd52e1f41e458f",
-    "shape": "b6af2723b22f0907"
+    "piece": "9c918b2e1f4fc688",
+    "shape": "b1e3f7e5386b2522"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "da3bd4c1fa18f190",
-    "shape": "8b1b32d7fe61a528"
+    "piece": "490ccb8e5ae4f74c",
+    "shape": "6a78ff26568f6275"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "2eaf8a7fa8269bfe",
-    "shape": "56daab6c57b66f82"
+    "piece": "d62fe3307120e669",
+    "shape": "3eedfc056961f7e0"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "d4707784a7a4a810",
-    "shape": "8b440caff46435db"
+    "piece": "bffceabcf0805522",
+    "shape": "020c7aa88a2dec3b"
    },
    {
     "id": "fur:hair-whole",
@@ -9366,7 +9366,7 @@
     "shape": "9897a838e2685408"
    }
   ],
-  "seams": "ff4b9a7f747d0930",
+  "seams": "46a991dcaa67792c",
   "warnings": [],
   "guide": [
    {
@@ -9825,26 +9825,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "bd845ee1437a60ac",
-    "shape": "9bbee67cb3b2224c"
+    "piece": "fa6b9ead76a4a913",
+    "shape": "0ed0e9d660ac8130"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "7a94a4f329bfe861",
-    "shape": "93d0ad5ccee80225"
+    "piece": "1c6d3a8ec99d10ce",
+    "shape": "733b4d7eeb8512c5"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "5851af2721539a6a",
-    "shape": "983e6346977e7755"
+    "piece": "7796068a157b67e6",
+    "shape": "561df086b2bbcfa7"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "058f0d2a3e8efe85",
-    "shape": "1846b8e963e1c39b"
+    "piece": "bdbd3cff9aaa879e",
+    "shape": "eb2b81702c99c74d"
    },
    {
     "id": "fur:hair-whole",
@@ -9871,7 +9871,7 @@
     "shape": "52acdabd4e6c39b0"
    }
   ],
-  "seams": "cddee0d6c9536b74",
+  "seams": "87675e2b960030a2",
   "warnings": [],
   "guide": [
    {
@@ -10354,26 +10354,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "6ea33485e152c60c",
-    "shape": "e844c627a6107958"
+    "piece": "c1c6d779dabfd707",
+    "shape": "fcfedf00376e51de"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "1cc74a8d430fe831",
-    "shape": "c09692bd0f77162b"
+    "piece": "0cad7e1f4f1bde1e",
+    "shape": "b7548503f756ad04"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "3602fb3a961dd13a",
-    "shape": "b5b4597220b5b185"
+    "piece": "b382b9dbc117f1c2",
+    "shape": "87335176a70221d9"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "98162e7b2f0ff40f",
-    "shape": "fa36545e73ed8298"
+    "piece": "5bf8062a2cd63207",
+    "shape": "7fc1d2e2963ef21f"
    },
    {
     "id": "fur:hair-whole",
@@ -10400,7 +10400,7 @@
     "shape": "d192fc0ff59c406c"
    }
   ],
-  "seams": "5367d9cba67d425d",
+  "seams": "32c6738480865abe",
   "warnings": [],
   "guide": [
    {
@@ -10847,26 +10847,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "759e1b2e33e6ab61",
-    "shape": "480b4660be056644"
+    "piece": "43181e1c9969d2f1",
+    "shape": "d211ad3177d02bd4"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "861ac7641dcccc35",
-    "shape": "b0fbf88f182deec8"
+    "piece": "486d989004a0db20",
+    "shape": "fa2db3fbde3072bb"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "04774b880264a99e",
-    "shape": "b914d11feb480333"
+    "piece": "73649cd7a8936684",
+    "shape": "1619073d679f4085"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "3fba4e2868b8572c",
-    "shape": "f621123dfd95ccd6"
+    "piece": "64569b5eaa1b19ec",
+    "shape": "29a0b54e52fc5d10"
    },
    {
     "id": "fur:hair-whole",
@@ -10893,7 +10893,7 @@
     "shape": "f29c85935962e615"
    }
   ],
-  "seams": "408ccee1d228e2cd",
+  "seams": "90f8d20c3d820f21",
   "warnings": [],
   "guide": [
    {
@@ -11340,26 +11340,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "3b5ce4b2a5f24ef7",
-    "shape": "caaf37e6e4f08eb0"
+    "piece": "d9e9ee1b7d4be530",
+    "shape": "7265ae5d7609903f"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "0f54014d6f45c768",
-    "shape": "68452b830224eb9a"
+    "piece": "b2ffe40557253b03",
+    "shape": "8967b8eec687298f"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "1148617e0ade6fbe",
-    "shape": "cc313410b9424532"
+    "piece": "09ff295de8702e4a",
+    "shape": "fc52a39c28170724"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "a02cfd8f8b6eaefb",
-    "shape": "a508ae0381ff25d0"
+    "piece": "5e98ec4197fbcef2",
+    "shape": "a0d129a1ab9227b7"
    },
    {
     "id": "fur:hair-whole",
@@ -11386,7 +11386,7 @@
     "shape": "94f39fba6ae4647c"
    }
   ],
-  "seams": "793e28fd545e84fc",
+  "seams": "23cd2fff1b6486b5",
   "warnings": [],
   "guide": [
    {
@@ -11943,26 +11943,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "61d8aa6b3aa51b2c",
-    "shape": "5ab8a9980c0ec05c"
+    "piece": "e8ae7d0a6a92d44f",
+    "shape": "acbda230d4a20ea5"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "0fd189bdbd9792e0",
-    "shape": "d73890f59f5b18bd"
+    "piece": "83a3e741429bd692",
+    "shape": "30fcea41b4451c8c"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "2de2288fd020ffd3",
-    "shape": "29d4ebf9a20e6e24"
+    "piece": "70ac735766916b46",
+    "shape": "74b954d4c1348440"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "572b3016f4d9c514",
-    "shape": "e27e6e0375261bdc"
+    "piece": "ec1155bb0e769af2",
+    "shape": "132374aa0a270a08"
    },
    {
     "id": "fur:hair-whole",
@@ -11989,7 +11989,7 @@
     "shape": "510f1ba2ef59b64e"
    }
   ],
-  "seams": "cb3e2dc2ba48c495",
+  "seams": "db01f3775e82bd13",
   "warnings": [
    "Muzzle side (foam) needs up to 15% stretch to fit; consider adding a dart or a marking seam."
   ],
@@ -12438,26 +12438,26 @@
    {
     "id": "fur:skirt-upper-front",
     "name": "Upper neck front",
-    "piece": "aeb495060fde0cd1",
-    "shape": "b81acb3ca250dc7f"
+    "piece": "3983f5c9db7556c1",
+    "shape": "1a30223e66ef3503"
    },
    {
     "id": "fur:skirt-upper-back",
     "name": "Upper neck back",
-    "piece": "1d8f4ae3dbfaf719",
-    "shape": "4847aeb4fea77139"
+    "piece": "e59d92504018bb9b",
+    "shape": "a88b30eb22f2e769"
    },
    {
     "id": "fur:skirt-lower-front",
     "name": "Lower neck front",
-    "piece": "deb7c029a02d7878",
-    "shape": "e601ae429e5a3037"
+    "piece": "3d5e1471406145f4",
+    "shape": "3dae269ad13ffb6d"
    },
    {
     "id": "fur:skirt-lower-back",
     "name": "Lower neck back",
-    "piece": "4df2c82414219e1d",
-    "shape": "a431a989ba36cbd5"
+    "piece": "4d80d3fcf117812b",
+    "shape": "403526b2fba4ca36"
    },
    {
     "id": "fur:hair-whole",
@@ -12484,7 +12484,7 @@
     "shape": "b57f34d57944c6df"
    }
   ],
-  "seams": "8f3f07402cf0208e",
+  "seams": "5850de366b17c0a5",
   "warnings": [],
   "guide": [
    {
