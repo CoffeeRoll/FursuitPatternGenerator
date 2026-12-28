@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import type { ParamDef } from '../model/params'
 import { useCoarsePointer } from '../hooks/useLayoutMode'
 import { selectedTitle, sliderTouchInput, sliderTouchMove, sliderTouchStart, type SliderTouch } from '../viewTools'
@@ -17,6 +17,7 @@ export function Slider({
   step,
   display,
   hint,
+  howTo,
   onStart,
   onChange,
   onReset,
@@ -28,6 +29,8 @@ export function Slider({
   step: number
   display: string
   hint?: string
+  /** How to measure it (a body measurement): shown under the slider from an ⓘ next to the label. */
+  howTo?: ReactNode
   onStart?: () => void
   onChange: (v: number) => void
   onReset?: () => void
@@ -36,6 +39,8 @@ export function Slider({
   // With a finger: a reset button and a hint toggle stand in for the double-click and the hover tooltip.
   const coarse = useCoarsePointer()
   const [hintOpen, setHintOpen] = useState(false)
+  const [howToOpen, setHowToOpen] = useState(false)
+  const howToId = useId()
   // A finger that lands on the slider may only be scrolling the panel: the value follows it (and the undo checkpoint
   // is taken) once it moves sideways, so a vertical swipe scrolls without the thumb jumping to where it landed.
   const touch = useRef<SliderTouch | null>(null)
@@ -44,10 +49,28 @@ export function Slider({
       {display}
     </span>
   )
-  return (
+  const slider = (
     <label className="slider" title={hint}>
       <span className="slider-head">
-        {coarse && hint ? (
+        {howTo ? (
+          <span className="slider-label has-howto">
+            {label}
+            <button
+              type="button"
+              className="howto-toggle"
+              aria-label={`How to measure your ${label.toLowerCase()}`}
+              aria-expanded={howToOpen}
+              aria-controls={howToId}
+              title="How to measure"
+              onClick={(e) => {
+                e.preventDefault()
+                setHowToOpen((o) => !o)
+              }}
+            >
+              <span aria-hidden="true">i</span>
+            </button>
+          </span>
+        ) : coarse && hint ? (
           <span className="slider-label">
             {label}
             <button
@@ -85,7 +108,7 @@ export function Slider({
           valueEl
         )}
       </span>
-      {coarse && hint && hintOpen ? <span className="slider-hint">{hint}</span> : null}
+      {coarse && hint && hintOpen && !howTo ? <span className="slider-hint">{hint}</span> : null}
       <input
         type="range"
         min={min}
@@ -114,6 +137,18 @@ export function Slider({
         }}
       />
     </label>
+  )
+  if (!howTo) return slider
+  // The card sits outside the label, so a click on it does not reach the slider.
+  return (
+    <>
+      {slider}
+      {howToOpen && (
+        <div id={howToId} className="howto-card" role="region" aria-label={`How to measure your ${label.toLowerCase()}`}>
+          {howTo}
+        </div>
+      )}
+    </>
   )
 }
 

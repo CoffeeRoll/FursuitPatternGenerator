@@ -1,6 +1,6 @@
 {
  "toony/base": {
-  "saved": "f80c01e5d71f2fe9",
+  "saved": "ec14e76edff9b376",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -221,7 +221,7 @@
   ]
  },
  "toony/base+neck+hair+cheeks": {
-  "saved": "fa083462c9b5f1bd",
+  "saved": "efedf67343793486",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -493,7 +493,7 @@
   ]
  },
  "toony/bear": {
-  "saved": "f8aa0d816659b080",
+  "saved": "3a5b63189c4107cf",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -723,7 +723,7 @@
   ]
  },
  "toony/bear+neck+hair+cheeks": {
-  "saved": "1d07888641c9684a",
+  "saved": "1997179d38e55a48",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -1004,7 +1004,7 @@
   ]
  },
  "toony/cat": {
-  "saved": "92586bca7d89c5c7",
+  "saved": "a295fce1330f6d76",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@2#0",
@@ -1251,7 +1251,7 @@
   ]
  },
  "toony/cat+neck+hair+cheeks": {
-  "saved": "80917dcb18b45b84",
+  "saved": "3f81881e250011fe",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@2#0",
@@ -1549,7 +1549,7 @@
   ]
  },
  "toony/deer": {
-  "saved": "3d4873af91a211b2",
+  "saved": "68e75c5251285f0a",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -1784,7 +1784,7 @@
   ]
  },
  "toony/deer+neck+hair+cheeks": {
-  "saved": "10977a645db50028",
+  "saved": "4c29cb3f9a5a4ffc",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -2070,7 +2070,7 @@
   ]
  },
  "toony/dragon": {
-  "saved": "751179c1cfacf9fd",
+  "saved": "f35b3bea834b55f6",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -2291,7 +2291,7 @@
   ]
  },
  "toony/dragon+neck+hair+cheeks": {
-  "saved": "e591f6c6e6168a26",
+  "saved": "298a52b75d785b3c",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -2563,7 +2563,7 @@
   ]
  },
  "toony/ferret": {
-  "saved": "dc6b5239fd293721",
+  "saved": "723ec4241df50971",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id1>@1#0",
@@ -2826,7 +2826,7 @@
   ]
  },
  "toony/ferret+neck+hair+cheeks": {
-  "saved": "9d087ddeaaacec8a",
+  "saved": "e92bc831c44ad183",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id1>@1#0",
@@ -3140,7 +3140,7 @@
   ]
  },
  "toony/fox": {
-  "saved": "f4953ccfd13da019",
+  "saved": "606385b29bd2c3ad",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -3375,7 +3375,7 @@
   ]
  },
  "toony/fox+neck+hair+cheeks": {
-  "saved": "b9da3084cbdfa5f6",
+  "saved": "b73b1d9f9d204ebe",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -3661,7 +3661,7 @@
   ]
  },
  "toony/husky": {
-  "saved": "b3d0a144340ec1e9",
+  "saved": "81b1f6af93cb176d",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -3900,7 +3900,7 @@
   ]
  },
  "toony/husky+neck+hair+cheeks": {
-  "saved": "c46d64d17b05b299",
+  "saved": "a39f2364585125fd",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -4190,7 +4190,7 @@
   ]
  },
  "toony/otter": {
-  "saved": "d76ff06b9154d8b1",
+  "saved": "d3f13506b3243ccc",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -4414,7 +4414,7 @@
   ]
  },
  "toony/otter+neck+hair+cheeks": {
-  "saved": "c1a9602815be61af",
+  "saved": "e3b4894b1fd0bd74",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -4690,7 +4690,7 @@
   ]
  },
  "toony/rabbit": {
-  "saved": "54219b33e34e90fa",
+  "saved": "983ec56ce7f4749c",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -4913,7 +4913,7 @@
   ]
  },
  "toony/rabbit+neck+hair+cheeks": {
-  "saved": "1e9d6090c417f46e",
+  "saved": "7de27f194ca5fe97",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -5187,7 +5187,7 @@
   ]
  },
  "toony/raccoon": {
-  "saved": "26718a201f69e55c",
+  "saved": "12db3c7ff50023e3",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@3#0",
@@ -5476,7 +5476,7 @@
   ]
  },
  "toony/raccoon+neck+hair+cheeks": {
-  "saved": "50787d451ca4a415",
+  "saved": "68c0b0d4676ab15f",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@3#0",
@@ -5816,7 +5816,7 @@
   ]
  },
  "toony/wolf": {
-  "saved": "7ee618698f3f60e4",
+  "saved": "cd3a2b72e249f384",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -6039,7 +6039,7 @@
   ]
  },
  "toony/wolf+neck+hair+cheeks": {
-  "saved": "409189ae72649c32",
+  "saved": "62ae985f66807ecd",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -6313,7 +6313,7 @@
   ]
  },
  "realistic/base": {
-  "saved": "e78011c02c777822",
+  "saved": "ada557d30c3f3bfe",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -6534,7 +6534,7 @@
   ]
  },
  "realistic/base+neck+hair+cheeks": {
-  "saved": "df14fa65be433930",
+  "saved": "6d224530a7e09ff0",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -6806,7 +6806,7 @@
   ]
  },
  "realistic/bear": {
-  "saved": "4b090b9eee3c05c9",
+  "saved": "e828374bf0dcbbff",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -7039,7 +7039,7 @@
   ]
  },
  "realistic/bear+neck+hair+cheeks": {
-  "saved": "4fd65e0392f85b7b",
+  "saved": "25740788ba1e3fd2",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -7323,7 +7323,7 @@
   ]
  },
  "realistic/cat": {
-  "saved": "50bf652a52d730da",
+  "saved": "4c6624c1a44a2a10",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@2#0",
@@ -7579,7 +7579,7 @@
   ]
  },
  "realistic/cat+neck+hair+cheeks": {
-  "saved": "7f3e642b37f3c548",
+  "saved": "5ecdd6fe016162a7",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@2#0",
@@ -7886,7 +7886,7 @@
   ]
  },
  "realistic/deer": {
-  "saved": "bd849d2a140fa2df",
+  "saved": "453b9263872f256d",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -8119,7 +8119,7 @@
   ]
  },
  "realistic/deer+neck+hair+cheeks": {
-  "saved": "bc9d35f74547aec1",
+  "saved": "bbcdb1a0fa9a7f47",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -8403,7 +8403,7 @@
   ]
  },
  "realistic/dragon": {
-  "saved": "1f96fde1759767b5",
+  "saved": "e7d94d8ae235af21",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -8627,7 +8627,7 @@
   ]
  },
  "realistic/dragon+neck+hair+cheeks": {
-  "saved": "e9db02e691f66024",
+  "saved": "4fd228578cc27f79",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -8902,7 +8902,7 @@
   ]
  },
  "realistic/ferret": {
-  "saved": "22e120e28cff90f5",
+  "saved": "c725cc83b3df2035",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id1>@2#0",
@@ -9159,7 +9159,7 @@
   ]
  },
  "realistic/ferret+neck+hair+cheeks": {
-  "saved": "18afb2af912afd14",
+  "saved": "b553cb40af2ce248",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id1>@2#0",
@@ -9467,7 +9467,7 @@
   ]
  },
  "realistic/fox": {
-  "saved": "a19fd278df287522",
+  "saved": "f32b98a9d8f22776",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -9694,7 +9694,7 @@
   ]
  },
  "realistic/fox+neck+hair+cheeks": {
-  "saved": "c4891cfd6461f37e",
+  "saved": "03f8edee03918743",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -9972,7 +9972,7 @@
   ]
  },
  "realistic/husky": {
-  "saved": "2d144354158c8718",
+  "saved": "ea68da1fa4e79fc6",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -10211,7 +10211,7 @@
   ]
  },
  "realistic/husky+neck+hair+cheeks": {
-  "saved": "11dd30813c58d258",
+  "saved": "2108a774e92ed2ac",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -10501,7 +10501,7 @@
   ]
  },
  "realistic/otter": {
-  "saved": "67a765c571c8fd03",
+  "saved": "79fec450d5740cb9",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -10722,7 +10722,7 @@
   ]
  },
  "realistic/otter+neck+hair+cheeks": {
-  "saved": "50130042d4563238",
+  "saved": "5e621395ca352eb4",
   "pieces": [
    {
     "id": "fur:muzzleTop-C-<id0>@1#0",
@@ -10994,7 +10994,7 @@
   ]
  },
  "realistic/rabbit": {
-  "saved": "e8eae33c83f8d491",
+  "saved": "f96db6b72db2ecfd",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -11215,7 +11215,7 @@
   ]
  },
  "realistic/rabbit+neck+hair+cheeks": {
-  "saved": "1592bb894b2bb5fa",
+  "saved": "600a510c3c29e472",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -11487,7 +11487,7 @@
   ]
  },
  "realistic/raccoon": {
-  "saved": "4f376d2ee4ebf65c",
+  "saved": "1c76da4506768f82",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@3#0",
@@ -11764,7 +11764,7 @@
   ]
  },
  "realistic/raccoon+neck+hair+cheeks": {
-  "saved": "bca453330628b688",
+  "saved": "5b440dc2f98c672e",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@3#0",
@@ -12092,7 +12092,7 @@
   ]
  },
  "realistic/wolf": {
-  "saved": "76fac658be0b60db",
+  "saved": "33f1a793ed7a1ee9",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",
@@ -12313,7 +12313,7 @@
   ]
  },
  "realistic/wolf+neck+hair+cheeks": {
-  "saved": "f548d1ddf7bbda32",
+  "saved": "a3c437f0aae88862",
   "pieces": [
    {
     "id": "fur:muzzleTop-C@2#0",

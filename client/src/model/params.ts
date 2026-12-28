@@ -97,6 +97,8 @@ export interface HeadParams {
   // Fit / construction
   foamThickness: number
   wearerCircumference: number
+  /** The wearer's pupillary distance: between the centres of the pupils (mm). */
+  wearerEyeSpacing: number
   wearerOffsetY: number
   wearerOffsetZ: number
   neckOpeningExtra: number
@@ -226,9 +228,10 @@ export const PARAM_DEFS: ParamDef[] = [
   d('earWrapTip', 'Wrap near the tip', 'ears', 0, 60, 20, 1, 'mm', 'How far the back fur wraps onto the front near the tip, curling round the top as round the sides; the inner ear ends where the borders meet'),
 
   d('foamThickness', 'Foam thickness', 'fit', 6, 26, 12.7, 0.1, 'mm', 'Thickness of the foam base walls. Foam pattern pieces are sized for it.'),
-  d('wearerCircumference', 'Wearer head circumference', 'fit', 480, 660, 570, 1, 'mm', 'Measured around the forehead'),
-  d('wearerOffsetY', 'Wearer height offset', 'fit', -80, 80, 0, 1, 'mm'),
-  d('wearerOffsetZ', 'Wearer front/back offset', 'fit', -80, 80, 0, 1, 'mm'),
+  d('wearerCircumference', 'Head circumference', 'fit', 480, 660, 570, 1, 'mm', 'Around your head, just above the eyebrows and the tops of the ears'),
+  d('wearerEyeSpacing', 'Eye spacing', 'fit', 50, 80, 63, 1, 'mm', 'Between the centres of your pupils (PD on a glasses prescription)'),
+  d('wearerOffsetY', 'Height offset', 'fit', -80, 80, 0, 1, 'mm', 'Moves your head up (+) or down (−) from where it rests against the top of the foam'),
+  d('wearerOffsetZ', 'Front/back offset', 'fit', -80, 80, 0, 1, 'mm', 'Moves your head forward (+) or back (−) from where it rests against the back of the foam'),
   d('neckOpeningExtra', 'Neck opening ease', 'fit', 0, 80, 25, 1, 'mm', 'Extra room around the wearer’s head at the opening'),
 ]
 

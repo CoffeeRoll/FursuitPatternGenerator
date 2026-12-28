@@ -14,6 +14,8 @@ import { loadStyledPresets } from './presetLoader'
  * The fingerprints in seamsBaseline.json were taken from the code before that change. To take them
  * again (only ever from that code):
  *   SEAMS_BASELINE_WRITE=1 npx vitest run tests/seamsBaseline.test.ts
+ * Only the saved-design hashes have been retaken since, when the wearer's eye spacing was added (a
+ * new fit setting every saved design now holds); the pieces, seams, warnings and guide steps did not change.
  */
 const FILE = new URL('./seamsBaseline.json', import.meta.url)
 const WRITE = !!process.env.SEAMS_BASELINE_WRITE

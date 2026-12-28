@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { isPhoneMode, isStackedMode, useLayoutMode } from '../../hooks/useLayoutMode'
 import { useStore } from '../../state/store'
 import { ColorField, Choice, Group, Slider, Toggle } from '../Controls'
+import { MeasureGuide } from '../MeasureGuide'
+import type { MeasureId } from '../measures'
 import { Icon, type IconName } from '../Icons'
 import { defaultHandpaws, PAW_RANGES, TOE_IDS, toeName, type HandpawDesign, type PawRange, type ToeId } from '../../handpaws/design'
 import { bodyHalfWidth, palmPadLobes, pawShape, toeReach } from '../../handpaws/shape'
@@ -37,6 +39,7 @@ function PawSlider({
   put,
   display,
   hint,
+  measure,
 }: {
   label: string
   range: PawRange
@@ -44,6 +47,8 @@ function PawSlider({
   put: (d: HandpawDesign, v: number) => HandpawDesign
   display: (v: number) => string
   hint?: string
+  /** A body measurement: an ⓘ by the label shows how to take it. */
+  measure?: MeasureId
 }) {
   const value = useStore((s) => get(s.handpaws))
   const editPaws = useStore((s) => s.editPaws)
@@ -57,6 +62,7 @@ function PawSlider({
       step={range.step}
       display={display(value)}
       hint={hint}
+      howTo={measure && <MeasureGuide id={measure} />}
       onStart={checkpoint}
       onChange={(v) => editPaws((d) => put(d, v))}
       onReset={() => {
@@ -83,8 +89,8 @@ function HandTab() {
     <>
       <Group title="The wearer’s hand">
         <p className="muted small">
-          Measure the hand that goes inside: from the crease where the palm meets the wrist to the tip of the middle finger, and straight across the
-          knuckles (not the thumb). The paw is sized around it.
+          The paw is sized around the hand that goes inside. The <span className="howto-inline">i</span> next to each measurement shows how to
+          take it.
         </p>
         <PawSlider
           label="Hand length"
@@ -93,6 +99,7 @@ function HandTab() {
           put={(d, v) => ({ ...d, hand: { ...d.hand, length: v } })}
           display={mmIn}
           hint="Wrist crease to the tip of the middle finger"
+          measure="handLength"
         />
         <PawSlider
           label="Hand width"
@@ -101,6 +108,7 @@ function HandTab() {
           put={(d, v) => ({ ...d, hand: { ...d.hand, width: v } })}
           display={mmIn}
           hint="Across the knuckles, without the thumb"
+          measure="handWidth"
         />
       </Group>
       <Group title="Room for the fingers">

@@ -22,19 +22,42 @@ const fox = (): HeadParams => loadStyledPresets('toony').find((p) => p.id === 'f
 const changed = (a: HeadParams, b: HeadParams) => (Object.keys(a) as (keyof HeadParams)[]).filter((k) => a[k] !== b[k]).sort()
 
 describe('wearer vision', { timeout: 60000 }, () => {
-  it('puts the wearer’s eyes on the mannequin’s eyes, a pupil distance apart', () => {
-    expect(Math.abs(headSdf(...TEMPLATE_EYE))).toBeLessThan(3)
+  it('puts the wearer’s eyes in the mannequin’s face, the measured eye spacing apart', () => {
+    // Just under the smooth face.
+    expect(headSdf(...TEMPLATE_EYE)).toBeLessThan(0)
+    expect(headSdf(...TEMPLATE_EYE)).toBeGreaterThan(-15)
     const model = new HeadModel(defaultParams())
     const { L, R } = wearerEyes(model)
     const { center, scale } = wearerFrame(model)
     expect(L[0]).toBeCloseTo(-R[0], 6)
     expect(L[1]).toBeCloseTo(R[1], 6)
-    // About 62 mm between the pupils for an average head.
-    expect(L[0] - R[0]).toBeGreaterThan(55)
-    expect(L[0] - R[0]).toBeLessThan(70)
+    expect(L[0] - R[0]).toBeCloseTo(defaultParams().wearerEyeSpacing, 6)
+    expect(defaultParams().wearerEyeSpacing).toBe(63)
     // Near the middle of the wearer's head height, at the front of the face.
     expect(Math.abs(L[1] - center[1])).toBeLessThan(15 * scale)
     expect(L[2]).toBeGreaterThan(center[2] + 60 * scale)
+  })
+
+  it('takes the eye spacing as measured, whatever the head circumference', () => {
+    for (const wearerCircumference of [500, 570, 640])
+      for (const wearerEyeSpacing of [52, 63, 78]) {
+        const { L, R } = wearerEyes(new HeadModel({ ...defaultParams(), wearerCircumference, wearerEyeSpacing }))
+        expect(L[0] - R[0]).toBeCloseTo(wearerEyeSpacing, 6)
+      }
+    // Pupils set wider apart follow the face back round its sides; the height stays.
+    const near = wearerEyes(new HeadModel({ ...defaultParams(), wearerEyeSpacing: 52 })).L
+    const far = wearerEyes(new HeadModel({ ...defaultParams(), wearerEyeSpacing: 78 })).L
+    expect(far[2]).toBeLessThan(near[2])
+    expect(far[1]).toBeCloseTo(near[1], 6)
+  })
+
+  it('looks out from the measured eyes: wider-set eyes move the sight lines out', () => {
+    const narrow = computeVision(new HeadModel({ ...defaultParams(), wearerEyeSpacing: 54 }))
+    const wide = computeVision(new HeadModel({ ...defaultParams(), wearerEyeSpacing: 74 }))
+    expect(wide.lines.L.from[0] - narrow.lines.L.from[0]).toBeCloseTo(10, 6)
+    expect(wide.lines.R.from[0] - narrow.lines.R.from[0]).toBeCloseTo(-10, 6)
+    // The front-view gap to the middle of the opening shrinks by as much as the eye moved out.
+    expect(narrow.offset.x - wide.offset.x).toBeCloseTo(10, 0)
   })
 
   it('finds the fox preset’s eye openings above the wearer’s line of sight', () => {

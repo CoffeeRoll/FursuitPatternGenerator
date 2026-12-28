@@ -218,11 +218,15 @@ Fit › Fit check also gives the finished size with the fur on (assuming combed 
 its pile length) and the fur length at the edge of the eye openings, with a warning above 8 mm,
 where it starts to hang into the wearer's view. Fur does not change the inside fit.
 
-**Wearer and Scale to fit (Fit › Wearer, Fit › Scale to fit).** Enter your head circumference (measured around the forehead)
-and the fit check measures the room between the inside of the foam and a mannequin of that size.
-Turn on **Wearer** under Show above the 3D view to see the mannequin (head, neck and shoulders) inside the
-see-through shell; its head turns amber where the foam is closer than 8 mm and red where the foam
-would press in. The fur is hidden while the wearer shows: a note on the view says so, and **Show the fur**
+**Wearer and Scale to fit (Fit › Wearer, Fit › Scale to fit).** Enter your measurements under *Your measurements*: your
+head circumference (around your head just above the eyebrows and the tops of the ears) and your eye spacing (between the
+middles of your pupils, the PD on a glasses prescription). The **i** next to each opens a card with a small drawing, the
+steps to take it and the usual range for adults; the handpaws' hand length and width have the same. The fit check
+measures the room between the inside of the foam and a mannequin of your size, and the vision check looks out from its
+eyes, set your eye spacing apart. *Where your head sits* has the height and front/back offsets, and *Foam* the foam
+thickness and the neck opening's ease. Turn on **Wearer** under Show above the 3D view to see the mannequin (head, neck
+and shoulders, with a :3 for a face: dot eyes where your eyes are and an ω mouth) inside the see-through shell; its head
+turns amber where the foam is closer than 8 mm and red where the foam would press in. The fur is hidden while the wearer shows: a note on the view says so, and **Show the fur**
 on it turns the wearer off. Going to any tab other than Eyes › Vision and the Fit tabs turns it off too, and leaves
 the **Eyes** camera, so the fur comes back by itself. The wearer rests 14 mm under the inside of the foam above and behind the head (the
 height and front/back offsets move it from there). The fit check only measures; it does not change
@@ -233,8 +237,8 @@ tells you if a size hit its slider limit. Undo puts the old size back.
 
 **Eyes & vision (Eyes › Vision).** Most heads let the wearer look out through the character's eyes, so
 the eye openings have to sit in front of the wearer's eyes. The check follows sight lines from the
-mannequin's eyes through the foam and says whether each eye sees straight ahead through an
-opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
+mannequin's eyes (your eye spacing apart, with a link to change it) through the foam and says whether each eye sees
+straight ahead through an opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
 clear view is. A map of the wearer's field of view shows where they see out with both eyes or
 one, where their own head (the muzzle or cheeks) is in the way further out, and where the foam
 blocks the view. **Line up the eyes** fixes it, in one of four ways:
@@ -613,7 +617,7 @@ colours (the body fur, the ear backs' colour for the toes, the inner ears' for t
 The paw's design page works like the head's, with four panels:
 
 * **Size.** *Hand*: the length (wrist crease to the tip of the middle finger) and width (across the knuckles) of the
-  hand that goes inside; the paw is sized around it. *Fit & cuff*: how plump the paw is, the cuff's length below the
+  hand that goes inside; the paw is sized around it. The **i** by each shows how to measure it. *Fit & cuff*: how plump the paw is, the cuff's length below the
   wrist, and a ribbed cuff band or a plain elastic hem. It warns when the cuff opening gets too tight to put a hand
   through. *Room for the fingers* (on the Hand tab, and short on the Toes tab): how much room each finger has inside
   the paw, the glove and batting included, with a warning naming a finger that has less than 3 mm (and the sliders that
@@ -948,10 +952,17 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   outside face.
 * The fit check compares the inside of the foam shell (shell minus foam thickness) with a
   mannequin head scaled from the wearer's head circumference (a smooth signed-distance model,
-  meshed with surface nets for the Wearer view), and checks the neck opening. The muzzle in front
+  meshed with surface nets for the Wearer view), and checks the neck opening. The mannequin's
+  face is smooth (no eye sockets) but as deep as a real one where it matters for the fit: a
+  soft nose and a low mound over the mouth. Its :3 is drawn on separately (dark ovals for the
+  eyes, two tubes for the ω mouth), laid onto the face along z, so the eyes can follow the
+  eye spacing without rebuilding the mesh. The muzzle in front
   of the wearer's face is not counted. Scale to fit searches the scale (0.7-1.5x) by bisection in
   a fit worker.
-* Vision: the wearer's eyes are the mannequin's pupils (about 62 mm apart for an average head).
+* Vision: the wearer's eyes are the mannequin's pupils, the measured eye spacing apart (63 mm
+  by default) whatever the head circumference, at the mannequin's eye height. Each pupil sits as
+  far behind the front of the face as at the average spacing, so wider-set eyes follow the face
+  round to the sides.
   Each sight line is sphere-traced through the head's volume to where it leaves the inside of the
   foam and then the outside; it is clear when both points lie in the same eye opening, tested in
   the eye's own tangent plane (the surface parameters fold over near the inner corner of the eye).
