@@ -1,6 +1,6 @@
 /**
  * A plain display mannequin standing in for the wearer: an egg-shaped head with a
- * :3 drawn on, a neck and shoulders. It is a signed distance field built in a
+ * nose, ears and a :3 drawn on, a neck and shoulders. It is a signed distance field built in a
  * template frame whose head spans the same box as the wearer estimate from
  * `HeadBase.wearerHead()` (80 × 116 × 100 mm half-sizes), so it is placed and
  * scaled with that box.
@@ -56,19 +56,25 @@ function capsule(x: number, y: number, z: number, a: Vec3, b: Vec3, r: number): 
 
 /**
  * Signed distance to the head alone (no neck or shoulders), template frame: a plain egg that
- * narrows to a rounded chin, with no nose, brow or ears (the :3 is drawn on, see `mannequinFace`).
- * The fit check measures the gap to this egg. The skull sets the top and back, where the wearer
+ * narrows to a rounded chin, with a soft nose and ears (the :3 is drawn on, see `mannequinFace`).
+ * The fit check measures the gap to this head. The skull sets the top and back, where the wearer
  * rests against the foam, and the sides; the softly blended parts keep the face and chin as big as
- * a real head's, within a few millimetres. A real nose stands about 13 mm proud of the egg and the
- * ears about 5 mm; neither is in the shape.
+ * a real head's, within a few millimetres, and the nose and ears stand out as far as real ones.
  */
 export function headSdf(x: number, y: number, z: number): number {
+  const ax = Math.abs(x)
   // Skull.
   let d = ellipsoid(x, y, z, 0, 16, -3, 80, 100, 97)
   // Lower face, chin and front of the face, blended in so softly that the egg stays smooth.
   d = smin(d, ellipsoid(x, y, z, 0, -48, 16, 60, 56, 55), 42)
   d = smin(d, ellipsoid(x, y, z, 0, -74, 60, 30, 40, 26), 45)
   d = smin(d, ellipsoid(x, y, z, 0, 2, 38, 55, 30, 50), 45)
+  // A soft button nose: the bridge mostly sinks into the egg, the tip about 13 mm proud of it.
+  let nose = capsule(x, y, z, [0, 2, 84], [0, -26, 99], 8)
+  nose = smin(nose, ellipsoid(x, y, z, 0, -31, 99, 13, 11, 11), 8)
+  d = smin(d, nose, 10)
+  // Ears.
+  d = smin(d, ellipsoid(ax, y, z, 71, -14, -14, 9, 30, 18), 6)
   return d
 }
 
@@ -112,7 +118,7 @@ export function pupilZ(x: number): number {
   return TEMPLATE_EYE[2] + faceZ(Math.abs(x), TEMPLATE_EYE[1]) - faceAtEye
 }
 
-/** The mouth of the :3: where the two curves meet, below the eyes, how wide and how far they dip (template mm). */
+/** The mouth of the :3: where the two curves meet under the nose, how wide and how far they dip (template mm). */
 export const MOUTH = { y: -47, halfWidth: 16, dip: 7 }
 
 export interface FaceDot {
@@ -135,8 +141,8 @@ function onFace(x: number, y: number): FaceDot {
 }
 
 /**
- * The :3 face: two dot eyes `eyeHalf` (template mm) either side of the middle, and below them
- * a mouth of two curves that dip down from where they meet in the middle (an ω).
+ * The :3 face: two dot eyes `eyeHalf` (template mm) either side of the middle, and under the
+ * nose a mouth of two curves that dip down from where they meet in the middle (an ω).
  */
 export function mannequinFace(eyeHalf: number, steps = 14): MannequinFace {
   const curve = (side: 1 | -1): Vec3[] => {

@@ -44,17 +44,23 @@ describe('wearer mannequin', () => {
     expect(open / edges.size).toBeLessThan(0.002)
   })
 
-  it('has a plain egg for a head: no nose or ears, the face as deep as a real one, the pupils under it', () => {
-    // No nose and no ears.
-    expect(headSdf(0, -31, 105)).toBeGreaterThan(0)
-    expect(headSdf(78, -14, -14)).toBeGreaterThan(0)
-    // Down the middle of the face the egg only ever curves back: no nose, lips or chin standing out.
-    let last = faceZ(0, 0)
-    for (let y = -5; y >= -90; y -= 5) {
-      const z = faceZ(0, y)
-      expect(z).toBeLessThan(last + 0.2)
-      last = z
+  it('has an egg for a head with a soft nose and ears, the face as deep as a real one, the pupils under it', () => {
+    expect(headSdf(0, -31, 109)).toBeLessThan(0.5) // nose tip
+    expect(headSdf(0, -31, 114)).toBeGreaterThan(0)
+    expect(headSdf(78, -14, -14)).toBeLessThan(0.5) // ear
+    expect(headSdf(84, -14, -14)).toBeGreaterThan(0)
+    // Up from the eyes and down from under the nose the egg only ever curves back: no brow ridge,
+    // lips or chin standing out.
+    const curvesBack = (from: number, step: number, to: number) => {
+      let last = faceZ(0, from)
+      for (let y = from + step; step > 0 ? y <= to : y >= to; y += step) {
+        const z = faceZ(0, y)
+        expect(z).toBeLessThan(last + 0.2)
+        last = z
+      }
     }
+    curvesBack(0, 5, 60)
+    curvesBack(-50, -5, -90)
     // Still about as deep as a real face, where the foam might come close.
     expect(faceZ(0, -60)).toBeGreaterThan(88)
     expect(faceZ(0, -85)).toBeGreaterThan(82)

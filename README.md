@@ -224,9 +224,9 @@ middles of your pupils, the PD on a glasses prescription). The **i** next to eac
 steps to take it and the usual range for adults; the handpaws' hand length and width have the same. The fit check
 measures the room between the inside of the foam and a mannequin of your size, and the vision check looks out from its
 eyes, set your eye spacing apart. *Where your head sits* has the height and front/back offsets, and *Foam* the foam
-thickness and the neck opening's ease. Turn on **Wearer** under Show above the 3D view to see the mannequin (a plain egg
-of a head on a neck and shoulders, with a :3 for a face: dot eyes where your eyes are and an ω mouth) inside the
-see-through shell; its head
+thickness and the neck opening's ease. Turn on **Wearer** under Show above the 3D view to see the mannequin (an egg
+of a head with a soft nose and ears, on a neck and shoulders, with a :3 for a face: dot eyes where your eyes are and an
+ω mouth) inside the see-through shell; its head
 turns amber where the foam is closer than 8 mm and red where the foam would press in. The fur is hidden while the wearer shows: a note on the view says so, and **Show the fur**
 on it turns the wearer off. Going to any tab other than Eyes › Vision and the Fit tabs turns it off too, and leaves
 the **Eyes** camera, so the fur comes back by itself. The wearer rests 14 mm under the inside of the foam above and behind the head (the
@@ -954,10 +954,9 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
 * The fit check compares the inside of the foam shell (shell minus foam thickness) with a
   mannequin head scaled from the wearer's head circumference (a smooth signed-distance model,
   meshed with surface nets for the Wearer view), and checks the neck opening. The mannequin's
-  head is a plain egg that narrows to a rounded chin: the skull's top, back and sides, with a
-  face and chin blended in softly so they are as deep as a real head's within a few millimetres.
-  It has no nose (a real one stands about 13 mm proud of it) or ears (about 5 mm); on the
-  presets the foam is at least 27 mm from where a nose would be. Its :3 is drawn on separately (dark ovals for the
+  head is an egg that narrows to a rounded chin: the skull's top, back and sides, with a face
+  and chin blended in softly so they are as deep as a real head's within a few millimetres, a
+  soft button nose and ears that stand out as far as real ones. Its :3 is drawn on separately (dark ovals for the
   eyes, two tubes for the ω mouth), laid onto the face along z, so the eyes can follow the
   eye spacing without rebuilding the mesh. The muzzle in front
   of the wearer's face is not counted. Scale to fit searches the scale (0.7-1.5x) by bisection in

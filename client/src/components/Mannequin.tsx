@@ -105,7 +105,7 @@ function EyeDot({ dot }: { dot: FaceDot }) {
 
 /**
  * The :3 face (template frame): two dot eyes where the wearer's eyes are, at their measured
- * spacing, and the two curves of the mouth below them.
+ * spacing, and the two curves of the mouth under the nose.
  */
 function Face({ eyeHalf }: { eyeHalf: number }) {
   const face = useMemo(() => mannequinFace(eyeHalf), [eyeHalf])
