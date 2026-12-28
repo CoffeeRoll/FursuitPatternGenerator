@@ -3,6 +3,7 @@ import type { PdfJpeg } from '../printout/pdfDocument'
 import type { GuideImages } from '../guide/renderSteps'
 import type { HandpawDesign } from './design'
 import type { PawMesh } from './mesh'
+import { FUR_LAYER } from '../render/furMaterial'
 import { buildPawObjects } from './pawObjects'
 import { pawShape } from './shape'
 import type { PawGuide, PawView } from './guide'
@@ -50,6 +51,8 @@ export async function renderPawGuideImages(
   const centre = (shape.hi[1] + shape.lo[1]) / 2
   const height = shape.hi[1] - shape.lo[1]
   const camera = new PerspectiveCamera(30, W / H, 5, 6000)
+  // the finished paw's fur shells are on their own layer
+  camera.layers.enable(FUR_LAYER)
   const shot = async (view: PawView, fresh: (number | 'claws')[], finished: boolean): Promise<PdfJpeg | null> => {
     const scene = new Scene()
     scene.add(new HemisphereLight('#ffffff', '#b9bcc4', 1.7), new AmbientLight('#ffffff', 0.25))

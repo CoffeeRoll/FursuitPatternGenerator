@@ -41,6 +41,10 @@ export interface HandpawDesign {
   cuffLength: number
   /** Toe size (1 = as the reference). */
   toeSize: number
+  /** Toe length along each toe, for long fingers (1 = default). */
+  toeLength: number
+  /** The low side toes' size, for the thumb and little finger (1 = default). */
+  sideToes: number
   /** Palm pad size (1 = default). */
   padSize: number
   /** Toe bean size (1 = default). */
@@ -72,6 +76,8 @@ export const PAW_RANGES = {
   plump: { min: 0.85, max: 1.25, step: 0.01, default: 1 },
   cuffLength: { min: 15, max: 110, step: 1, default: 42 },
   toeSize: { min: 0.8, max: 1.2, step: 0.01, default: 1 },
+  toeLength: { min: 0.85, max: 1.3, step: 0.01, default: 1 },
+  sideToes: { min: 0.8, max: 1.15, step: 0.01, default: 1 },
   padSize: { min: 0.6, max: 1.35, step: 0.01, default: 1 },
   beanSize: { min: 0.75, max: 1.2, step: 0.01, default: 1 },
   padPuff: { min: 0, max: 12, step: 0.5, default: 6 },
@@ -124,6 +130,8 @@ export function defaultHandpaws(head?: Design | null): HandpawDesign {
     plump: PAW_RANGES.plump.default,
     cuffLength: PAW_RANGES.cuffLength.default,
     toeSize: PAW_RANGES.toeSize.default,
+    toeLength: PAW_RANGES.toeLength.default,
+    sideToes: PAW_RANGES.sideToes.default,
     padSize: PAW_RANGES.padSize.default,
     beanSize: PAW_RANGES.beanSize.default,
     padPuff: PAW_RANGES.padPuff.default,
@@ -160,6 +168,8 @@ export function sanitizeHandpaws(input: unknown): HandpawDesign {
     plump: num(s.plump, R.plump, d.plump),
     cuffLength: num(s.cuffLength, R.cuffLength, d.cuffLength),
     toeSize: num(s.toeSize, R.toeSize, d.toeSize),
+    toeLength: num(s.toeLength, R.toeLength, d.toeLength),
+    sideToes: num(s.sideToes, R.sideToes, d.sideToes),
     padSize: num(s.padSize, R.padSize, d.padSize),
     beanSize: num(s.beanSize, R.beanSize, d.beanSize),
     padPuff: num(s.padPuff, R.padPuff, d.padPuff),

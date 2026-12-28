@@ -14,13 +14,12 @@ import { DEG, clamp, dot, sub, type Vec3 } from '../geometry/vec'
 import { baseDef, type BaseDef } from './bases'
 import type { BaseId, HeadBase } from './headBase'
 import { pointInRing } from './paramPath'
-import { wearerFrame } from './mannequin'
+import { TEMPLATE_EYE, pupilZ, wearerFrame } from './mannequin'
 import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Marking } from './design'
 import { buildEyeRing, stripeSize, stripeWidth } from './regions'
 
-/** The front of the mannequin's left eye (pupil), template frame (see `mannequin.ts`). */
-export const TEMPLATE_EYE: Vec3 = [31, -1, 82]
+export { TEMPLATE_EYE }
 
 /** Sight directions sampled for the vision map (degrees). */
 export const YAW_RANGE = 80
@@ -71,11 +70,16 @@ export interface VisionReport {
   map: VisionMap
 }
 
-/** Where the wearer's eyes are, in head coordinates. */
+/**
+ * Where the wearer's eyes are, in head coordinates: the measured eye spacing apart, at the
+ * mannequin's eye height and depth (which follow the head circumference and the face's curve).
+ */
 export function wearerEyes(model: HeadBase): { L: Vec3; R: Vec3 } {
   const { center, scale } = wearerFrame(model)
-  const at = (x: number): Vec3 => [center[0] + x * scale, center[1] + TEMPLATE_EYE[1] * scale, center[2] + TEMPLATE_EYE[2] * scale]
-  return { L: at(TEMPLATE_EYE[0]), R: at(-TEMPLATE_EYE[0]) }
+  const half = model.p.wearerEyeSpacing / 2
+  const z = pupilZ(half / scale)
+  const at = (x: number): Vec3 => [center[0] + x, center[1] + TEMPLATE_EYE[1] * scale, center[2] + z * scale]
+  return { L: at(half), R: at(-half) }
 }
 
 function direction(yawDeg: number, pitchDeg: number): Vec3 {

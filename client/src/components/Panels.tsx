@@ -19,6 +19,8 @@ import { EAR_STYLES, activeEarStyle, applyEarStyle, type EarStyle } from '../mod
 import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle } from '../model/baseStyle'
 import { Choice, ColorField, Group, More, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
+import { MeasureGuide } from './MeasureGuide'
+import { measureFor } from './measures'
 import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
 import { EAR_HANDLE_KEYS, EarModel } from '../model/earModel'
 import { EAR_FLUFF_LIMITS, defaultEarFluff, earWrap, flatFrontLayers, flatPoint, fluffSpan, fluffTop, type EarFluff, type FrontLook } from '../model/earWrap'
@@ -50,6 +52,7 @@ export function ParamSlider({ k }: { k: ParamKey }) {
   const setParam = (key: ParamKey, v: number) => (ear ? setEarParams(side, { [key]: v }) : setParamRaw(key, v))
   const checkpoint = useStore((s) => s.checkpoint)
   if (!def) return null
+  const measure = measureFor(k)
   return (
     <Slider
       label={def.label}
@@ -58,6 +61,7 @@ export function ParamSlider({ k }: { k: ParamKey }) {
       max={def.max}
       step={def.step}
       hint={def.hint}
+      howTo={measure && <MeasureGuide id={measure} />}
       display={formatValue(def, value)}
       onStart={checkpoint}
       onChange={(v) => setParam(k, v)}
@@ -1350,6 +1354,8 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
   const showToast = useStore((s) => s.showToast)
   const showWearer = useStore((s) => s.view.showWearer)
   const setView = useStore((s) => s.setView)
+  const setCategory = useStore((s) => s.setCategory)
+  const eyeSpacing = useStore((s) => s.design.params.wearerEyeSpacing)
   const v = fit?.vision
   const run = async () => {
     if (!v) return
@@ -1426,6 +1432,13 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
         <div className="fit">
           <div className={`fit-status ${v.status === 'clear' ? 'ok' : v.status === 'one' ? 'tight' : 'collision'}`}>{visionHeadline(v)}</div>
           <dl>
+            <dt>Your eyes</dt>
+            <dd>
+              {mmText(eyeSpacing)} apart{' '}
+              <button type="button" className="link" onClick={() => setCategory('fit', 'wearer')}>
+                change
+              </button>
+            </dd>
             <dt>Eye openings</dt>
             <dd>
               {Math.abs(v.offset.y) < 3 ? 'level with your eyes' : `${mmText(Math.abs(v.offset.y))} ${v.offset.y > 0 ? 'above' : 'below'} your eyes (middle)`}
@@ -1461,10 +1474,22 @@ export function WearerTab() {
   const setView = useStore((s) => s.setView)
   const showWearer = useStore((s) => s.view.showWearer)
   return (
-    <Group>
-      <GroupSliders group="fit" />
-      <Toggle label="Show the wearer in the 3D view" checked={showWearer} onChange={(v) => setView({ showWearer: v })} />
-    </Group>
+    <>
+      <Group title="Your measurements">
+        <p className="muted small">
+          The wearer model and the fit check are built from these. The <span className="howto-inline">i</span> next to each shows how
+          to measure it.
+        </p>
+        <GroupSliders group="fit" only={['wearerCircumference', 'wearerEyeSpacing']} />
+        <Toggle label="Show the wearer in the 3D view" checked={showWearer} onChange={(v) => setView({ showWearer: v })} />
+      </Group>
+      <Group title="Where your head sits">
+        <GroupSliders group="fit" only={['wearerOffsetY', 'wearerOffsetZ']} />
+      </Group>
+      <Group title="Foam">
+        <GroupSliders group="fit" only={['foamThickness', 'neckOpeningExtra']} />
+      </Group>
+    </>
   )
 }
 

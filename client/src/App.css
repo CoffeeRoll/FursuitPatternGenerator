@@ -297,6 +297,130 @@
   border: 2px solid var(--accent);
   cursor: pointer;
 }
+
+/* ---------------------------------------------------------------- how to measure (the i by a body measurement) */
+.slider-label.has-howto {
+  display: inline-flex;
+  align-items: center;
+}
+.howto-toggle {
+  display: inline-grid;
+  place-items: center;
+  margin-left: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.howto-toggle > span,
+.howto-inline {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: italic 700 10px/1 Georgia, 'Times New Roman', serif;
+}
+.howto-inline {
+  vertical-align: -3px;
+  color: var(--muted);
+}
+.howto-toggle:hover,
+.howto-toggle[aria-expanded='true'] {
+  color: var(--accent);
+}
+.howto-toggle[aria-expanded='true'] > span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.howto-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.howto-card {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  align-items: start;
+  margin: -2px 0 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.howto-card .mg-figure {
+  width: 92px;
+  height: 92px;
+  background: var(--panel);
+  border-radius: 8px;
+}
+.howto-card ol {
+  margin: 0;
+  padding-left: 16px;
+}
+.howto-card li + li {
+  margin-top: 4px;
+}
+.howto-card .mg-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.mg-skin {
+  fill: #ead9c8;
+}
+.mg-skin-stroke {
+  fill: none;
+  stroke: #ead9c8;
+  stroke-linecap: round;
+}
+.mg-shade {
+  fill: #dcc4ae;
+}
+.mg-ink {
+  fill: #2a2127;
+}
+.mg-line,
+.mg-crease {
+  fill: none;
+  stroke: #2a2127;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mg-crease {
+  stroke: #b89a80;
+  stroke-width: 1.5;
+}
+.mg-tape {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.mg-tape.back {
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+.mg-dim {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.mg-arrow-head {
+  fill: var(--accent);
+}
+.mg-guide {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
 .field {
   display: flex;
   align-items: center;

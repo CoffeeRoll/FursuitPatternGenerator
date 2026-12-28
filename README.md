@@ -218,11 +218,16 @@ Fit › Fit check also gives the finished size with the fur on (assuming combed 
 its pile length) and the fur length at the edge of the eye openings, with a warning above 8 mm,
 where it starts to hang into the wearer's view. Fur does not change the inside fit.
 
-**Wearer and Scale to fit (Fit › Wearer, Fit › Scale to fit).** Enter your head circumference (measured around the forehead)
-and the fit check measures the room between the inside of the foam and a mannequin of that size.
-Turn on **Wearer** under Show above the 3D view to see the mannequin (head, neck and shoulders) inside the
-see-through shell; its head turns amber where the foam is closer than 8 mm and red where the foam
-would press in. The fur is hidden while the wearer shows: a note on the view says so, and **Show the fur**
+**Wearer and Scale to fit (Fit › Wearer, Fit › Scale to fit).** Enter your measurements under *Your measurements*: your
+head circumference (around your head just above the eyebrows and the tops of the ears) and your eye spacing (between the
+middles of your pupils, the PD on a glasses prescription). The **i** next to each opens a card with a small drawing, the
+steps to take it and the usual range for adults; the handpaws' hand length and width have the same. The fit check
+measures the room between the inside of the foam and a mannequin of your size, and the vision check looks out from its
+eyes, set your eye spacing apart. *Where your head sits* has the height and front/back offsets, and *Foam* the foam
+thickness and the neck opening's ease. Turn on **Wearer** under Show above the 3D view to see the mannequin (an egg
+of a head with a soft nose and ears, on a neck and shoulders, with a :3 for a face: dot eyes where your eyes are and an
+ω mouth) inside the see-through shell; its head
+turns amber where the foam is closer than 8 mm and red where the foam would press in. The fur is hidden while the wearer shows: a note on the view says so, and **Show the fur**
 on it turns the wearer off. Going to any tab other than Eyes › Vision and the Fit tabs turns it off too, and leaves
 the **Eyes** camera, so the fur comes back by itself. The wearer rests 14 mm under the inside of the foam above and behind the head (the
 height and front/back offsets move it from there). The fit check only measures; it does not change
@@ -233,8 +238,8 @@ tells you if a size hit its slider limit. Undo puts the old size back.
 
 **Eyes & vision (Eyes › Vision).** Most heads let the wearer look out through the character's eyes, so
 the eye openings have to sit in front of the wearer's eyes. The check follows sight lines from the
-mannequin's eyes through the foam and says whether each eye sees straight ahead through an
-opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
+mannequin's eyes (your eye spacing apart, with a link to change it) through the foam and says whether each eye sees
+straight ahead through an opening, how far the openings are above or below the wearer's eyes, and how wide and tall the
 clear view is. A map of the wearer's field of view shows where they see out with both eyes or
 one, where their own head (the muzzle or cheeks) is in the way further out, and where the foam
 blocks the view. **Line up the eyes** fixes it, in one of four ways:
@@ -606,17 +611,24 @@ seams are edited the pieces are traced from them, so a piece you did not touch c
 
 Toony four-toed handpaws, after the store-bought kind with plastic claws: a puffy paw over a stretchy glove, the
 fingers inside the toes so they can still move. Two fingers share a toe and the thumb and little finger each have a low
-toe of their own. Choose **Handpaws** on the start page; in a project that already has a head the paws start in its
+toe of their own. The sides run straight up from the cuff to the side toes, which are as big as the middle ones, and
+the toes are long ovals with oval beans. Choose **Handpaws** on the start page; in a project that already has a head the paws start in its
 colours (the body fur, the ear backs' colour for the toes, the inner ears' for the pads) and its pile.
 
 The paw's design page works like the head's, with four panels:
 
 * **Size.** *Hand*: the length (wrist crease to the tip of the middle finger) and width (across the knuckles) of the
-  hand that goes inside; the paw is sized around it. *Fit & cuff*: how plump the paw is, the cuff's length below the
+  hand that goes inside; the paw is sized around it. The **i** by each shows how to measure it. *Fit & cuff*: how plump the paw is, the cuff's length below the
   wrist, and a ribbed cuff band or a plain elastic hem. It warns when the cuff opening gets too tight to put a hand
-  through.
+  through. *Room for the fingers* (on the Hand tab, and short on the Toes tab): how much room each finger has inside
+  the paw, the glove and batting included, with a warning naming a finger that has less than 3 mm (and the sliders that
+  help: bigger or longer toes, a plumper paw). **Show the hand inside** draws the wearer's hand in a see-through paw,
+  a tight finger in red, so you can see where each finger goes without finger escapes.
 * **Toes & pads.** Which fingers share a toe (*Middle & ring*, the default, or *Index & middle*), drawn on a small map of
-  the palm; toe size; plastic claws on or off. *Pads*: the palm pad's and the toe beans' size and how puffy they are.
+  the palm; toe size, *toe length* (longer toes for long fingers) and *side toes* (the size of the thumb's and little
+  finger's low toes); plastic claws on or off. *Pads*: the palm pad's and the toe beans' size and how puffy they are.
+  The palm pad is shaped like an upside-down Mickey Mouse head: a big round lobe toward the toes and two smaller ones
+  below it, spread out to the sides toward the wrist.
   The pads always stay at least 7 mm apart: a bean shrinks where it would come closer to its neighbour or to the palm
   pad, and the palm pad never touches the toe beans.
 * **Colour & fur.** The body fur, the toe fur (or one colour for the whole paw), pads, claws and cuff, with a button to
@@ -626,8 +638,11 @@ The paw's design page works like the head's, with four panels:
   flap and the fingertip pushes out (presets for *Pinch (thumb + index)* and *All toes*). *Flip-top*: the palm side of
   the toes is a separate faced flap and the palm's top edge is hemmed, so the whole hand slides out under the flap.
 
-The 3D view shows the paw with its fur (or without), on its own or as a pair, from ¾, the back, the palm or the side. It
-reshapes quickly while you drag a slider and refines a moment after you stop.
+The 3D view shows the paw on its own or as a pair, from ¾, the back, the palm or the side. It reshapes quickly while you
+drag a slider and refines a moment after you stop. **Fur** picks how the fur is drawn, as on the head: *Colours* (flat,
+the fastest), *Fluffy* (a quick fur preview, the default) or *Realistic* (individual hair strands, refined while the
+view is still, with the same quality setting, progress panel and **Save image** as the head's; on a phone the choice is
+a dropdown and a thin line along the bottom shows the progress).
 
 **2 · Pattern** lays the paw out flat: a back and a palm, each with its toe piece when the toes have their own colour,
 the palm pad, a bean per toe (cut twice for each paw when it is a bean flap), the cuff band and, for a flip-top, the flap
@@ -728,7 +743,7 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   guide/      assembly guide: build order from the pattern's seams, step pictures (offscreen
               three.js, JPEG) and the guide PDF
   handpaws/   the paw: design data, shape (a signed distance field), mesh, flat pattern pieces,
-              its 3D objects and its assembly guide
+              its 3D objects, its assembly guide and the wearer's hand inside it (finger room)
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
@@ -882,14 +897,41 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    surface nets (a coarse pass to find the surface, a fine pass near it, then one step onto the surface) and colours the
    mesh by region. The pattern does not flatten a mesh: a paw is close to a flat pillow, so each side is cut from the
    paw's outline seen from the back, let out by how far the fabric wraps round the paw's thickness at each point
-   ((π/2 − 1) × the half-thickness beyond the silhouette's edge). The toe line is a field of its own: circles around
-   the toes blended together, everything past the toe centres between neighbouring toes, and on the palm side a patch
-   that stays 11 mm clear of the palm pad and turns into the back's line within 14 mm of the rim, so the back's and the
-   palm's toe lines meet the rim at the same points. All the fields are sampled once on a 0.6 mm grid and traced with
+   ((π/2 − 1) × the half-thickness beyond the silhouette's edge). The body's outline runs straight up the cuff, eases
+   out over 30 mm and then slants out in a straight line to its widest at the side toes, its top an ellipse; the toes
+   are ellipsoids along their fan directions. (The ellipse's distance is the gradient-scaled estimate, not the radius
+   ratio: that one understated the distance badly in a wide, low ellipse, so the let-out outline once ran off the
+   pattern's grid and the pieces came out as slivers.) The toe line is a field of its own: circles around the toes
+   blended together (stretched into ovals along long toes, so they cover the tip's side wall once it is let out),
+   everything past the toe centres between neighbouring toes and a 10 mm band along the rim between them, and on the
+   palm side a ring 10 mm round each bean that stays 11 mm clear of the palm pad, so the body fur comes up between the
+   toes as on the reference, and turns into the back's line within 14 mm of the rim, so the back's and the palm's toe
+   lines meet the rim at the same points. The rim band measures how deep a point is from the paw's field divided by the
+   field's slope: in the valley between two toes the field is a blend that understates the depth several times over,
+   and the band once came 35 mm down into the body there. The palm pad is three ellipses (a big one toward the toes, two
+   smaller ones below it to the sides) joined with a smooth minimum, and its pattern piece has a dart into each lobe
+   and one into the dip between the lower two. All the fields are sampled once on a 0.6 mm grid and traced with
    marching squares; each traced edge is sorted into rim, toe tips, toe line or cuff by whichever field it lies on, and
    its length is measured on both pieces it joins. The tests check that every seam's two sides agree (within 2 %, at
    least 2 mm, for where each piece's toe edge ends at a shallow corner) across the sliders' ranges, and that no two
    pads come closer than 6.5 mm.
+   The wearer's hand (`handpaws/hand.ts`) is capsules in proportion to the hand's length and width: a palm from the
+   wrist to the knuckles, three bones for the thumb from low on the palm's side, and each finger's length and knuckle
+   from typical hand proportions (the middle finger the hand length less the palm, the little finger shortest and set
+   lowest). Each finger aims at the middle of its toe (two fingers sharing a toe sit side by side in it), within how far
+   it can spread from its resting angle. The room for a finger is the smallest distance, along its outer bone, from the
+   finger's surface to the paw's, found by casting rays along the axes and diagonals (the paw's field alone understates
+   it where the toes join the body). The tests check that every finger has more than 6 mm by default with either
+   pairing, more than 3 mm for the hands at the ends of the size ranges, that a slim paw with small toes warns, and
+   that the pattern carries the same warning.
+   The paw's fur views keep the fluffy preview quick: the shells grow from the quick 2.6 mm surface rather than the
+   fine 1.5 mm one (a third of the triangles; the fur hides the difference), use diffuse lighting only, and are drawn
+   on a layer of their own that the contact shadow leaves out (it used to redraw every shell a second time each frame;
+   the head's shells are kept out of it too). Together that is about 5× fewer triangles a frame. On a slow device
+   (a few slow frames in a row while the view moves) half the shells are drawn, twice as far apart, until the view
+   rests. The realistic view grows strands on the body and toe fur of the fine surface (not the pads or the ribbing),
+   darkens the skin under them as on the head, and draws a pair by placing the same strands twice, the left paw
+   mirrored.
 
 ## Design notes and assumptions
 
@@ -911,10 +953,18 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   outside face.
 * The fit check compares the inside of the foam shell (shell minus foam thickness) with a
   mannequin head scaled from the wearer's head circumference (a smooth signed-distance model,
-  meshed with surface nets for the Wearer view), and checks the neck opening. The muzzle in front
+  meshed with surface nets for the Wearer view), and checks the neck opening. The mannequin's
+  head is an egg that narrows to a rounded chin: the skull's top, back and sides, with a face
+  and chin blended in softly so they are as deep as a real head's within a few millimetres, a
+  soft button nose and ears that stand out as far as real ones. Its :3 is drawn on separately (dark ovals for the
+  eyes, two tubes for the ω mouth), laid onto the face along z, so the eyes can follow the
+  eye spacing without rebuilding the mesh. The muzzle in front
   of the wearer's face is not counted. Scale to fit searches the scale (0.7-1.5x) by bisection in
   a fit worker.
-* Vision: the wearer's eyes are the mannequin's pupils (about 62 mm apart for an average head).
+* Vision: the wearer's eyes are the mannequin's pupils, the measured eye spacing apart (63 mm
+  by default) whatever the head circumference, at the mannequin's eye height. Each pupil sits as
+  far behind the front of the face as at the average spacing, so wider-set eyes follow the face
+  round to the sides.
   Each sight line is sphere-traced through the head's volume to where it leaves the inside of the
   foam and then the outside; it is clear when both points lie in the same eye opening, tested in
   the eye's own tangent plane (the surface parameters fold over near the inner corner of the eye).

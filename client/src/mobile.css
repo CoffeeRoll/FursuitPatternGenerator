@@ -963,6 +963,17 @@
   .hint-toggle[aria-expanded='true'] {
     color: var(--accent);
   }
+  /* the i keeps its small circle in a finger-sized button */
+  .howto-toggle {
+    width: 32px;
+    height: 32px;
+    margin-left: 0;
+  }
+  .howto-toggle > span {
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+  }
   .choice-help {
     display: block;
     font-size: 12px;

@@ -3,8 +3,8 @@ import { HeadModel, WEARER_PADDING } from '../src/model/headModel'
 import { buildRegions } from '../src/model/regions'
 import { computeFit } from '../src/model/fit'
 import { defaultDesign } from '../src/model/design'
-import { defaultParams } from '../src/model/params'
-import { TEMPLATE_RADII, headSdf, mannequinMesh, mannequinSdf, wearerFrame } from '../src/model/mannequin'
+import { PARAM_DEF_MAP, defaultParams, sanitizeParams } from '../src/model/params'
+import { TEMPLATE_EYE, TEMPLATE_RADII, faceZ, headSdf, mannequinFace, mannequinMesh, mannequinSdf, pupilZ, wearerFrame } from '../src/model/mannequin'
 import { clearanceFor, scaleParams, scaleToFit } from '../src/model/scaleToFit'
 
 describe('wearer mannequin', () => {
@@ -44,12 +44,83 @@ describe('wearer mannequin', () => {
     expect(open / edges.size).toBeLessThan(0.002)
   })
 
-  it('has a face: nose in front, eyes set back, ears at the sides', () => {
-    expect(headSdf(0, -31, 110)).toBeLessThan(0.5) // nose tip
-    expect(headSdf(31, 1, 84)).toBeGreaterThan(0) // eye socket is hollow in front of the eye
+  it('has an egg for a head with a soft nose and ears, the face as deep as a real one, the pupils under it', () => {
+    expect(headSdf(0, -31, 109)).toBeLessThan(0.5) // nose tip
+    expect(headSdf(0, -31, 114)).toBeGreaterThan(0)
     expect(headSdf(78, -14, -14)).toBeLessThan(0.5) // ear
+    expect(headSdf(84, -14, -14)).toBeGreaterThan(0)
+    // Up from the eyes and down from under the nose the egg only ever curves back: no brow ridge,
+    // lips or chin standing out.
+    const curvesBack = (from: number, step: number, to: number) => {
+      let last = faceZ(0, from)
+      for (let y = from + step; step > 0 ? y <= to : y >= to; y += step) {
+        const z = faceZ(0, y)
+        expect(z).toBeLessThan(last + 0.2)
+        last = z
+      }
+    }
+    curvesBack(0, 5, 60)
+    curvesBack(-50, -5, -90)
+    // Still about as deep as a real face, where the foam might come close.
+    expect(faceZ(0, -60)).toBeGreaterThan(88)
+    expect(faceZ(0, -85)).toBeGreaterThan(82)
+    // The face runs smoothly over the eyes, a little in front of the pupils.
+    const front = faceZ(TEMPLATE_EYE[0], TEMPLATE_EYE[1])
+    expect(front - TEMPLATE_EYE[2]).toBeGreaterThan(2)
+    expect(front - TEMPLATE_EYE[2]).toBeLessThan(16)
+    for (let z = TEMPLATE_EYE[2]; z < front - 0.5; z += 1) expect(headSdf(TEMPLATE_EYE[0], TEMPLATE_EYE[1], z)).toBeLessThan(0)
     expect(headSdf(0, -200, -20)).toBeGreaterThan(0) // neck is not part of the head
     expect(mannequinSdf(0, -200, -20)).toBeLessThan(0)
+  })
+
+  it('has shoulders that slope out from the neck and meet in the middle without a crease', () => {
+    // Sloping down and out from the neck to the tips of the shoulders.
+    const top = (x: number) => {
+      for (let y = -100; y > -350; y -= 0.5) if (mannequinSdf(x, y, -16) < 0) return y
+      return -Infinity
+    }
+    for (let x = 60; x < 180; x += 20) expect(top(x + 20)).toBeLessThan(top(x))
+    expect(top(180)).toBeGreaterThan(-230)
+    expect(top(210)).toBe(-Infinity)
+    // Across the middle of the chest and the back the surface is level, not creased.
+    for (const z of [-40, 0, 40])
+      for (const y of [-200, -230, -260]) {
+        const d0 = mannequinSdf(0, y, z)
+        expect(Math.abs(mannequinSdf(0.5, y, z) - d0)).toBeLessThan(0.02)
+      }
+  })
+
+  it('draws a :3 on the face: dot eyes where the wearer’s eyes are, and an ω mouth under them', () => {
+    const face = mannequinFace(TEMPLATE_EYE[0])
+    const { L, R } = face.eyes
+    for (const e of [L, R]) {
+      expect(Math.abs(headSdf(...e.at))).toBeLessThan(0.5)
+      expect(e.normal[2]).toBeGreaterThan(0.6) // facing forward
+      expect(e.at[1]).toBeCloseTo(TEMPLATE_EYE[1], 6)
+      // In front of the wearer's pupil.
+      expect(e.at[2]).toBeGreaterThan(pupilZ(e.at[0]))
+    }
+    expect(L.at[0]).toBeCloseTo(TEMPLATE_EYE[0], 6)
+    expect(R.at[0]).toBeCloseTo(-TEMPLATE_EYE[0], 6)
+    // Wider-set eyes sit further round the face.
+    expect(mannequinFace(40).eyes.L.at[2]).toBeLessThan(L.at[2])
+    const [left, right] = face.mouth
+    for (const line of [left, right]) {
+      for (const q of line) {
+        expect(Math.abs(headSdf(...q))).toBeLessThan(0.5)
+        expect(q[1]).toBeLessThan(-40) // well under the eyes
+        expect(q[1]).toBeGreaterThan(-60)
+      }
+      // From a corner to the middle, dipping lower in between than at either end.
+      const mid = line[line.length - 1]
+      expect(mid[0]).toBeCloseTo(0, 6)
+      const lowest = Math.min(...line.map((q) => q[1]))
+      expect(lowest).toBeLessThan(mid[1] - 4)
+      expect(lowest).toBeLessThan(line[0][1] - 4)
+    }
+    // The two halves mirror each other and meet in the middle.
+    expect(left[0][0]).toBeCloseTo(-right[0][0], 6)
+    expect(left[left.length - 1][1]).toBeCloseTo(right[right.length - 1][1], 6)
   })
 
   it('rests the wearer the padding gap under the top and in front of the back', () => {
@@ -82,6 +153,20 @@ describe('wearer mannequin', () => {
   })
 })
 
+describe('wearer measurements', () => {
+  it('gives designs saved before the eye spacing an average one, and keeps it in range', () => {
+    const old = { ...defaultParams() } as Partial<Record<string, unknown>>
+    delete old.wearerEyeSpacing
+    expect(sanitizeParams(old).wearerEyeSpacing).toBe(63)
+    expect(sanitizeParams({ ...old, wearerEyeSpacing: 120 }).wearerEyeSpacing).toBe(PARAM_DEF_MAP.wearerEyeSpacing.max)
+    expect(sanitizeParams({ ...old, wearerEyeSpacing: 10 }).wearerEyeSpacing).toBe(PARAM_DEF_MAP.wearerEyeSpacing.min)
+    // Covers nearly every adult (about 50–78 mm).
+    expect(PARAM_DEF_MAP.wearerEyeSpacing.min).toBeLessThanOrEqual(50)
+    expect(PARAM_DEF_MAP.wearerEyeSpacing.max).toBeGreaterThanOrEqual(78)
+    expect(PARAM_DEF_MAP.wearerEyeSpacing.group).toBe('fit')
+  })
+})
+
 describe('scale to fit', () => {
   it('scales every length but not the fit settings, ratios or angles', () => {
     const p = defaultDesign().params
@@ -90,6 +175,7 @@ describe('scale to fit', () => {
     expect(params.eyeSize).toBeCloseTo(p.eyeSize * 1.1, 0)
     expect(params.foamThickness).toBe(p.foamThickness)
     expect(params.wearerCircumference).toBe(p.wearerCircumference)
+    expect(params.wearerEyeSpacing).toBe(p.wearerEyeSpacing)
     expect(params.followMeDepth).toBe(p.followMeDepth)
     expect(params.craniumRoundness).toBe(p.craniumRoundness)
     expect(params.earTiltOut).toBe(p.earTiltOut)

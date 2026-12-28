@@ -22,14 +22,14 @@ import { useStore, type CameraView } from '../state/store'
 import type { HeadScene, MouthScene } from '../hooks/useHeadScene'
 import { poseMesh } from '../render/splitHead'
 import { DEG, type Vec3, cross, normalize, sub } from '../geometry/vec'
-import { furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
+import { FUR_LAYER, furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
 import { sampleFlow, type FlowField } from '../render/furFlow'
 import { HEAD_FUR_FLOW, maxPile } from '../model/fur'
 import { PILE_MAX } from '../model/design'
 import { useFurFlow } from '../hooks/useFurFlow'
 import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
 import { phoneFraming } from '../viewTools'
-import { RealisticFur, type FurSurface } from './RealisticFur'
+import { RealisticFur, SeeFurLayer, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
 import type { SeamLayer } from '../model/regions'
 import { PickOutline, PiecePicker } from './PiecePicker'
@@ -100,6 +100,8 @@ function FurShells({
     const id = new Matrix4()
     for (let i = 0; i < layers; i++) m.setMatrixAt(i, id)
     m.frustumCulled = false
+    // kept out of the contact shadow (each shell redraws the whole surface): the camera draws the fur layer
+    m.layers.set(FUR_LAYER)
     return m
   }, [geom, fur, layers])
   useEffect(() => () => inst.dispose(), [inst])
@@ -873,6 +875,7 @@ export default function Viewport({
       />
       <CameraRig framing={framing} eyes={eyesAt} />
       <RedrawOnChange />
+      <SeeFurLayer />
     </Canvas>
   )
 }

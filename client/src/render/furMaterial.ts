@@ -1,4 +1,4 @@
-import { Color, MeshStandardMaterial, type Texture, Vector3 } from 'three'
+import { Color, MeshLambertMaterial, MeshStandardMaterial, type Texture, Vector3 } from 'three'
 import type { Vec3 } from '../geometry/vec'
 
 /**
@@ -8,6 +8,12 @@ import type { Vec3 } from '../geometry/vec'
  * Strands come from a 3D cell noise on the undisplaced surface position, so
  * they need no texture coordinates and do not pinch at the poles.
  */
+/**
+ * three.js layer for fur drawn over a surface (shells and strands). The view's camera draws it; contact shadows and
+ * other passes that only need the surface leave it out (each fur shell redraws the whole surface).
+ */
+export const FUR_LAYER = 1
+
 export interface FurUniforms {
   uFurLen: { value: number }
   uFurLayers: { value: number }
@@ -16,8 +22,14 @@ export interface FurUniforms {
   uFurMask: { value: Texture | null }
 }
 
-export function makeFurMaterial(opts: { map?: Texture | null; color?: string; mask?: Texture | null }): {
-  material: MeshStandardMaterial
+export function makeFurMaterial(opts: {
+  map?: Texture | null
+  color?: string
+  mask?: Texture | null
+  /** Plain diffuse lighting: much cheaper per pixel, and fur this rough barely shines anyway. */
+  lambert?: boolean
+}): {
+  material: MeshStandardMaterial | MeshLambertMaterial
   uniforms: FurUniforms
 } {
   const uniforms: FurUniforms = {
@@ -27,12 +39,10 @@ export function makeFurMaterial(opts: { map?: Texture | null; color?: string; ma
     uFurSpacing: { value: 1.1 },
     uFurMask: { value: opts.mask ?? null },
   }
-  const material = new MeshStandardMaterial({
-    map: opts.map ?? null,
-    color: new Color(opts.map ? '#ffffff' : (opts.color ?? '#888888')),
-    roughness: 0.95,
-    metalness: 0,
-  })
+  const color = new Color(opts.map ? '#ffffff' : (opts.color ?? '#888888'))
+  const material = opts.lambert
+    ? new MeshLambertMaterial({ map: opts.map ?? null, color })
+    : new MeshStandardMaterial({ map: opts.map ?? null, color, roughness: 0.95, metalness: 0 })
   if (opts.mask) material.defines = { FUR_MASK: '' }
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
@@ -98,7 +108,7 @@ diffuseColor.rgb *= mix(0.45, 1.1, vFurH);
 diffuseColor.a = 1.0;`,
       )
   }
-  material.customProgramCacheKey = () => (opts.mask ? 'fur-mask' : 'fur')
+  material.customProgramCacheKey = () => (opts.mask ? 'fur-mask' : 'fur') + (opts.lambert ? '-lambert' : '')
   return { material, uniforms }
 }
 

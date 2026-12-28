@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react'
-import { BufferAttribute, BufferGeometry } from 'three'
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Quaternion, TubeGeometry, Vector3 } from 'three'
 import type { HeadBase } from '../model/headBase'
 import { TIGHT } from '../model/fit'
-import { mannequinMesh, wearerFrame } from '../model/mannequin'
+import { mannequinFace, mannequinMesh, wearerFrame, type FaceDot } from '../model/mannequin'
 
 const SKIN: [number, number, number] = [0.84, 0.82, 0.78]
 const AMBER: [number, number, number] = [0.98, 0.66, 0.16]
@@ -82,10 +82,63 @@ function paintGaps(colors: Float32Array, model: HeadBase, samples: Float32Array 
   }
 }
 
+/** Colour of the :3 drawn on the face. */
+const INK = '#2a2127'
+/** Half-sizes of an eye dot (template mm): across, up and into the face. */
+const EYE_DOT: [number, number, number] = [7.5, 9.5, 5]
+/** Thickness of the mouth line (template mm). */
+const MOUTH_LINE = 1.9
+
+/** An eye dot: an oval sunk a little into the face, facing out along the surface. */
+function EyeDot({ dot }: { dot: FaceDot }) {
+  const n = new Vector3(...dot.normal)
+  const q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), n)
+  const sink = EYE_DOT[2] * 0.45
+  const at: [number, number, number] = [dot.at[0] - n.x * sink, dot.at[1] - n.y * sink, dot.at[2] - n.z * sink]
+  return (
+    <mesh position={at} quaternion={q} scale={EYE_DOT}>
+      <sphereGeometry args={[1, 24, 16]} />
+      <meshStandardMaterial color={INK} roughness={0.25} metalness={0} />
+    </mesh>
+  )
+}
+
 /**
- * The wearer as a display mannequin (head, neck and shoulders), sized from the
- * head circumference and placed where the fit check puts the wearer. The head
- * turns amber where the foam is closer than the tight limit and red where it
+ * The :3 face (template frame): two dot eyes where the wearer's eyes are, at their measured
+ * spacing, and the two curves of the mouth under the nose.
+ */
+function Face({ eyeHalf }: { eyeHalf: number }) {
+  const face = useMemo(() => mannequinFace(eyeHalf), [eyeHalf])
+  const tubes = useMemo(
+    () => face.mouth.map((line) => new TubeGeometry(new CatmullRomCurve3(line.map((v) => new Vector3(...v))), 28, MOUTH_LINE, 8, false)),
+    [face],
+  )
+  useEffect(() => () => tubes.forEach((t) => t.dispose()), [tubes])
+  // Round ends: the two corners, and where the curves meet in the middle.
+  const ends = [face.mouth[0][0], face.mouth[1][0], face.mouth[0][face.mouth[0].length - 1]]
+  return (
+    <group>
+      <EyeDot dot={face.eyes.L} />
+      <EyeDot dot={face.eyes.R} />
+      {tubes.map((g, i) => (
+        <mesh key={i} geometry={g}>
+          <meshStandardMaterial color={INK} roughness={0.5} metalness={0} />
+        </mesh>
+      ))}
+      {ends.map((e, i) => (
+        <mesh key={`end${i}`} position={e} scale={MOUTH_LINE}>
+          <sphereGeometry args={[1, 12, 8]} />
+          <meshStandardMaterial color={INK} roughness={0.5} metalness={0} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/**
+ * The wearer as a display mannequin (head, neck and shoulders) with a :3 face, sized from the
+ * head circumference, its eyes at the measured eye spacing, and placed where the fit check puts
+ * the wearer. The head turns amber where the foam is closer than the tight limit and red where it
  * would press in.
  */
 export function Mannequin({ model, samples }: { model: HeadBase; samples: Float32Array | null }) {
@@ -106,9 +159,14 @@ export function Mannequin({ model, samples }: { model: HeadBase; samples: Float3
     attr.needsUpdate = true
   }, [geometry, model, samples])
   const { center, scale } = wearerFrame(model)
+  // The eyes keep their measured spacing whatever the head's size: in the template frame that is this far out.
+  const eyeHalf = Math.round((model.p.wearerEyeSpacing / 2 / scale) * 10) / 10
   return (
-    <mesh geometry={geometry} position={center} scale={scale}>
-      <meshStandardMaterial vertexColors roughness={0.7} metalness={0} />
-    </mesh>
+    <group position={center} scale={scale}>
+      <mesh geometry={geometry}>
+        <meshStandardMaterial vertexColors roughness={0.7} metalness={0} />
+      </mesh>
+      <Face eyeHalf={eyeHalf} />
+    </group>
   )
 }
