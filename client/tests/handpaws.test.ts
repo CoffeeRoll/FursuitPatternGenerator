@@ -4,6 +4,9 @@ import { defaultDesign } from '../src/model/design'
 import { defaultHandpaws, PAW_RANGES, sanitizeHandpaws, toeColor, type HandpawDesign } from '../src/handpaws/design'
 import { pawShape } from '../src/handpaws/shape'
 import { buildPawMesh, REGION } from '../src/handpaws/mesh'
+import { InstancedMesh, Mesh, type BufferGeometry } from 'three'
+import { buildPawObjects, pawFurSurfaces, pawPlacements, SKIN_UNDER_STRANDS } from '../src/handpaws/pawObjects'
+import { FUR_LAYER } from '../src/render/furMaterial'
 import { buildHandpawPattern, type HandpawPattern } from '../src/handpaws/pattern'
 import { buildPawGuide } from '../src/handpaws/guide'
 import { pawRequest } from '../src/handpaws/request'
@@ -101,6 +104,32 @@ describe('handpaw shape', () => {
     for (const c of cases) expect(padGap({ ...d, ...c }), JSON.stringify(c)).toBeGreaterThan(6.5)
   })
 
+  it('the palm pad is an upside-down Mickey: one big lobe toward the toes, two smaller ones toward the wrist', () => {
+    const p = pawShape(defaultHandpaws())
+    const pad = p.pads[0]
+    const { x: px, y: py, w, h } = p.palmPad
+    // the lowest point of the pad in each column, and how wide it is along a row
+    const lowest = (x: number) => {
+      for (let y = py - h; y < py + h; y += 0.1) if (pad.f(x, y) < 0) return y
+      return Infinity
+    }
+    const width = (y: number) => {
+      let n = 0
+      for (let x = px - w; x <= px + w; x += 0.25) if (pad.f(x, y) < 0) n++
+      return n * 0.25
+    }
+    const ear = lowest(px + w * 0.34)
+    expect(Math.abs(lowest(px - w * 0.34) - ear)).toBeLessThan(0.3)
+    // the edge toward the wrist dips up between the two small lobes
+    expect(lowest(px) - ear).toBeGreaterThan(1)
+    // narrow on top, widest across the small lobes
+    expect(width(py + h * 0.3)).toBeLessThan(w * 0.66)
+    expect(width(py - h * 0.25)).toBeGreaterThan(w * 0.9)
+    // the pattern piece has a dart into each lobe and one into the dip
+    const piece = buildHandpawPattern(defaultHandpaws(), { seamAllowance: SA }).pieces.find((q) => q.id === 'paw-pad')!
+    expect(piece.guides.length).toBe(4)
+  })
+
   it('the centre pad stays clear of the toe beans by default', () => {
     expect(padGap(defaultHandpaws())).toBeGreaterThan(8)
   })
@@ -125,6 +154,90 @@ describe('handpaw shape', () => {
       }
     const open = [...edges.values()].filter((c) => c !== 2).length
     expect(open / edges.size).toBeLessThan(0.002)
+  })
+})
+
+describe('handpaw 3D view', () => {
+  const d = defaultHandpaws()
+  const shape = pawShape(d)
+  const fine = buildPawMesh(shape, 2.2)
+  const coarse = buildPawMesh(shape, 3.2)
+  const shellsOf = (o: { group: import('three').Group }) => {
+    const found: InstancedMesh[] = []
+    o.group.traverse((x) => {
+      if (x instanceof InstancedMesh) found.push(x)
+    })
+    return found
+  }
+
+  it('fluffy: the shells grow from the coarse surface, on the fur layer (out of the contact shadow)', () => {
+    const o = buildPawObjects(fine, d, { furry: true, shellMesh: coarse })
+    const [shells] = shellsOf(o)
+    expect(shells).toBeDefined()
+    expect(shells.geometry.getAttribute('position').count).toBe(coarse.region.length)
+    expect(shells.layers.isEnabled(FUR_LAYER)).toBe(true)
+    expect(shells.layers.isEnabled(0)).toBe(false)
+    // the skin itself stays on the default layer and casts the realistic view's shadow
+    const skin = o.group.children[0].children.find((x) => x instanceof Mesh && x.userData.skin) as Mesh
+    expect(skin.geometry.getAttribute('position').count).toBe(fine.region.length)
+    expect(skin.layers.isEnabled(0)).toBe(true)
+    // slow devices: half the shells while the view moves, all of them again once it rests
+    const all = shells.count
+    o.thinShells!(true)
+    expect(shells.count).toBe(Math.ceil(all / 2))
+    o.thinShells!(false)
+    expect(shells.count).toBe(all)
+    o.dispose()
+  })
+
+  it('realistic: no shells, the skin under the fur darkened, the pads keep their colour', () => {
+    const o = buildPawObjects(fine, d, { furry: true, strands: true })
+    expect(shellsOf(o)).toHaveLength(0)
+    expect(o.thinShells).toBeNull()
+    const skin = o.group.children[0].children[0] as Mesh
+    const col = (skin.geometry as BufferGeometry).getAttribute('color')
+    const plain = buildPawObjects(fine, d, { furry: false })
+    const base = ((plain.group.children[0].children[0] as Mesh).geometry as BufferGeometry).getAttribute('color')
+    const at = (r: number) => fine.region.findIndex((x) => x === r)
+    const fur = at(REGION.fur)
+    const pad = at(REGION.pad)
+    expect(col.getX(fur)).toBeCloseTo(base.getX(fur) * SKIN_UNDER_STRANDS, 5)
+    expect(col.getX(pad)).toBeCloseTo(base.getX(pad), 5)
+    o.dispose()
+    plain.dispose()
+  })
+
+  it('the strands grow on the body and toe fur only, in their colours', () => {
+    const surfaces = pawFurSurfaces(fine, { ...d, toeFur: true })
+    expect(surfaces.map((s) => s.color)).toEqual([d.colors.fur, d.colors.toes])
+    let tris = 0
+    for (const s of surfaces) {
+      const n = s.mesh.positions.length / 3
+      expect(s.mesh.normals.length).toBe(n * 3)
+      expect(s.mesh.uvs.length).toBe(n * 2)
+      expect(Math.max(...s.mesh.indices)).toBeLessThan(n)
+      expect(s.pile).toBe(d.pile)
+      tris += s.mesh.indices.length / 3
+    }
+    // the pads and the ribbing are left bare
+    let bare = 0
+    for (let t = 0; t < fine.indices.length; t += 3) {
+      const rs = [0, 1, 2].map((k) => fine.region[fine.indices[t + k]])
+      if (rs.some((r) => r === REGION.pad || r === REGION.band)) bare++
+    }
+    expect(bare).toBeGreaterThan(0)
+    expect(tris).toBe(fine.indices.length / 3 - bare)
+    // one-colour paws: the toes take the body colour
+    expect(pawFurSurfaces(fine, { ...d, toeFur: false }).every((s) => s.color === d.colors.fur)).toBe(true)
+  })
+
+  it('a pair: the left paw is the right one mirrored', () => {
+    const [one] = pawPlacements(shape, false)
+    expect(one.determinant()).toBeCloseTo(1)
+    const [right, left] = pawPlacements(shape, true)
+    expect(right.determinant()).toBeCloseTo(1)
+    expect(left.determinant()).toBeCloseTo(-1)
+    expect(right.elements[12]).toBeCloseTo(-left.elements[12])
   })
 })
 

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { isPhoneMode, useLayoutMode } from '../../hooks/useLayoutMode'
 import { useStore } from '../../state/store'
+import { RenderHairline, RenderPanel } from '../RenderPanel'
 import { PawEditor } from './PawEditor'
 import { PawViewport } from './PawViewport'
-import { usePawUi, type PawCamera } from './pawUi'
+import { usePawUi, type PawCamera, type PawLook } from './pawUi'
 import './paws.css'
 
 const CAMERAS: { id: PawCamera; label: string; title: string }[] = [
@@ -13,13 +14,19 @@ const CAMERAS: { id: PawCamera; label: string; title: string }[] = [
   { id: 'side', label: 'Side', title: 'From the thumb side' },
 ]
 
+const LOOKS: { id: PawLook; label: string; title: string }[] = [
+  { id: 'colours', label: 'Colours', title: 'Flat colours: the fastest view' },
+  { id: 'fluffy', label: 'Fluffy', title: 'A quick fur pile preview' },
+  { id: 'realistic', label: 'Realistic', title: 'Individual hair strands, refined while the view is still (slow)' },
+]
+
 /** The handpaws' design page: the panel on the left, the 3D paw on the right. */
 export function PawDesignPage() {
   const setPage = useStore((s) => s.setPage)
   const camera = usePawUi((s) => s.camera.view)
   const setCamera = usePawUi((s) => s.setCamera)
-  const furry = usePawUi((s) => s.furry)
-  const setFurry = usePawUi((s) => s.setFurry)
+  const look = usePawUi((s) => s.look)
+  const setLook = usePawUi((s) => s.setLook)
   const pair = usePawUi((s) => s.pair)
   const setPair = usePawUi((s) => s.setPair)
   const mode = useLayoutMode()
@@ -32,11 +39,28 @@ export function PawDesignPage() {
       <main className="viewport">
         <PawViewport />
         <div className="view-toolbar paw-toolbar">
+          {phone ? (
+            // phones: a dropdown keeps the tool bar to one row
+            <div className="seg seg-select">
+              <select aria-label="Fur" value={look} onChange={(e) => setLook(e.target.value as PawLook)}>
+                {LOOKS.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="seg" role="group" aria-label="Fur">
+              <span className="seg-label">Fur</span>
+              {LOOKS.map((l) => (
+                <button key={l.id} type="button" className={look === l.id ? 'active' : ''} aria-pressed={look === l.id} title={l.title} onClick={() => setLook(l.id)}>
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="seg" role="group" aria-label="Show">
-            {!phone && <span className="seg-label">Show</span>}
-            <button type="button" className={furry ? 'active' : ''} aria-pressed={furry} title="Show the fur" onClick={() => setFurry(!furry)}>
-              Fur
-            </button>
             <button type="button" className={pair ? 'active' : ''} aria-pressed={pair} title="Show both paws" onClick={() => setPair(!pair)}>
               Pair
             </button>
@@ -49,6 +73,8 @@ export function PawDesignPage() {
             ))}
           </div>
         </div>
+        {!phone && look === 'realistic' && <RenderPanel />}
+        {phone && look === 'realistic' && <RenderHairline />}
         {mode === 'tablet' && (
           <button type="button" className="cvb-btn cvb-full" aria-pressed={viewFull} aria-label={viewFull ? 'Back to the panel' : 'Full screen view'} onClick={() => setFull(!full)}>
             {viewFull ? '⤡' : '⤢'}

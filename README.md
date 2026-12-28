@@ -617,6 +617,8 @@ The paw's design page works like the head's, with four panels:
   through.
 * **Toes & pads.** Which fingers share a toe (*Middle & ring*, the default, or *Index & middle*), drawn on a small map of
   the palm; toe size; plastic claws on or off. *Pads*: the palm pad's and the toe beans' size and how puffy they are.
+  The palm pad is shaped like an upside-down Mickey Mouse head: a big round lobe toward the toes and two smaller ones
+  below it, spread out to the sides toward the wrist.
   The pads always stay at least 7 mm apart: a bean shrinks where it would come closer to its neighbour or to the palm
   pad, and the palm pad never touches the toe beans.
 * **Colour & fur.** The body fur, the toe fur (or one colour for the whole paw), pads, claws and cuff, with a button to
@@ -626,8 +628,11 @@ The paw's design page works like the head's, with four panels:
   flap and the fingertip pushes out (presets for *Pinch (thumb + index)* and *All toes*). *Flip-top*: the palm side of
   the toes is a separate faced flap and the palm's top edge is hemmed, so the whole hand slides out under the flap.
 
-The 3D view shows the paw with its fur (or without), on its own or as a pair, from ¾, the back, the palm or the side. It
-reshapes quickly while you drag a slider and refines a moment after you stop.
+The 3D view shows the paw on its own or as a pair, from ¾, the back, the palm or the side. It reshapes quickly while you
+drag a slider and refines a moment after you stop. **Fur** picks how the fur is drawn, as on the head: *Colours* (flat,
+the fastest), *Fluffy* (a quick fur preview, the default) or *Realistic* (individual hair strands, refined while the
+view is still, with the same quality setting, progress panel and **Save image** as the head's; on a phone the choice is
+a dropdown and a thin line along the bottom shows the progress).
 
 **2 · Pattern** lays the paw out flat: a back and a palm, each with its toe piece when the toes have their own colour,
 the palm pad, a bean per toe (cut twice for each paw when it is a bean flap), the cuff band and, for a flip-top, the flap
@@ -885,11 +890,21 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    ((π/2 − 1) × the half-thickness beyond the silhouette's edge). The toe line is a field of its own: circles around
    the toes blended together, everything past the toe centres between neighbouring toes, and on the palm side a patch
    that stays 11 mm clear of the palm pad and turns into the back's line within 14 mm of the rim, so the back's and the
-   palm's toe lines meet the rim at the same points. All the fields are sampled once on a 0.6 mm grid and traced with
+   palm's toe lines meet the rim at the same points. The palm pad is three ellipses (a big one toward the toes, two
+   smaller ones below it to the sides) joined with a smooth minimum, and its pattern piece has a dart into each lobe
+   and one into the dip between the lower two. All the fields are sampled once on a 0.6 mm grid and traced with
    marching squares; each traced edge is sorted into rim, toe tips, toe line or cuff by whichever field it lies on, and
    its length is measured on both pieces it joins. The tests check that every seam's two sides agree (within 2 %, at
    least 2 mm, for where each piece's toe edge ends at a shallow corner) across the sliders' ranges, and that no two
    pads come closer than 6.5 mm.
+   The paw's fur views keep the fluffy preview quick: the shells grow from the quick 2.6 mm surface rather than the
+   fine 1.5 mm one (a third of the triangles; the fur hides the difference), use diffuse lighting only, and are drawn
+   on a layer of their own that the contact shadow leaves out (it used to redraw every shell a second time each frame;
+   the head's shells are kept out of it too). Together that is about 5× fewer triangles a frame. On a slow device
+   (a few slow frames in a row while the view moves) half the shells are drawn, twice as far apart, until the view
+   rests. The realistic view grows strands on the body and toe fur of the fine surface (not the pads or the ribbing),
+   darkens the skin under them as on the head, and draws a pair by placing the same strands twice, the left paw
+   mirrored.
 
 ## Design notes and assumptions
 

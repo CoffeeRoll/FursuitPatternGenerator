@@ -3,7 +3,7 @@ import type { PatternLabel, PatternNotch, PatternPiece, SeamInfo } from '../patt
 import { colorName } from '../pattern/colorNames'
 import { pileText } from '../model/fur'
 import { toeColor, toeName, type HandpawDesign } from './design'
-import { evalPaw, pawShape, toeField, type PawShape, type V2 } from './shape'
+import { evalPaw, palmPadLobes, pawShape, toeField, type PawShape, type V2 } from './shape'
 
 /**
  * The paw's pattern: a back and a palm (each split at the toes when the toe fur has its own colour), puffy pads with
@@ -510,14 +510,25 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
     const mirrored = ccw(l.map(([x, y]) => [-(x - q.cx) * grow, (y - q.cy) * grow] as V2))
     const guides: Poly[] = []
     if (puff >= 2) {
-      const n = q.toe ? 3 : 4
-      for (let k = 0; k < n; k++) {
-        const ang = (k / n) * Math.PI * 2 + Math.PI / 2
+      // a bean: three darts evenly round it; the palm pad: one into each lobe, out from the lobe's middle, and one
+      // into the dip between the lower two
+      const at = (x: number, y: number): V2 => [-(x - q.cx) * grow, (y - q.cy) * grow]
+      const darts: { from: V2; ang: number }[] = q.toe
+        ? [0, 1, 2].map((k) => ({ from: [0, 0] as V2, ang: (k / 3) * Math.PI * 2 + Math.PI / 2 }))
+        : palmPadLobes(p.palmPad).flatMap((lobe, k): { from: V2; ang: number }[] => {
+            const from = at(lobe.x, lobe.y)
+            return k === 0 ? [{ from, ang: Math.PI / 2 }, { from, ang: -Math.PI / 2 }] : [{ from, ang: Math.atan2(from[1], from[0]) }]
+          })
+      for (const { from, ang } of darts) {
         const ux = Math.cos(ang)
         const uy = Math.sin(ang)
-        const edge = rayHit(mirrored, [ux, uy])
-        if (!edge) continue
-        const len = Math.hypot(edge[0], edge[1]) * 0.3 * Math.min(1, puff / 6)
+        const hit = rayHit(
+          mirrored.map(([x, y]) => [x - from[0], y - from[1]] as V2),
+          [ux, uy],
+        )
+        if (!hit) continue
+        const edge: V2 = [hit[0] + from[0], hit[1] + from[1]]
+        const len = Math.hypot(hit[0], hit[1]) * 0.3 * Math.min(1, puff / 6)
         const half = len * 0.26
         guides.push([
           [edge[0] - uy * half, edge[1] + ux * half],

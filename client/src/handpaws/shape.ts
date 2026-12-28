@@ -85,16 +85,44 @@ function ellipsoid(x: number, y: number, z: number, rx: number, ry: number, rz: 
   return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(rx, ry, rz)
 }
 
+/** An ellipse in the palm plane. */
+export interface PadLobe {
+  x: number
+  y: number
+  rx: number
+  ry: number
+}
+
+/**
+ * The palm pad's lobes, like an upside-down Mickey Mouse head: a big round lobe toward the toes and two smaller ones
+ * below it, toward the wrist, spread out to the sides. Together they fill the pad's box (w across, h along the hand).
+ */
+export function palmPadLobes(pad: PawShape['palmPad']): PadLobe[] {
+  const { x, y, w, h } = pad
+  // the big lobe's bottom sits a little above the small lobes', so the edge toward the wrist dips between them
+  return [
+    { x, y: y + h * 0.03, rx: w * 0.31, ry: h * 0.47 },
+    { x: x - w * 0.34, y: y - h * 0.24, rx: w * 0.16, ry: h * 0.26 },
+    { x: x + w * 0.34, y: y - h * 0.24, rx: w * 0.16, ry: h * 0.26 },
+  ]
+}
+
+/** How far the palm pad's lobes blend into each other (mm, for a pad w across). */
+export const palmPadBlend = (w: number) => w * 0.05
+
 function padParts(p: Omit<PawShape, 'pads' | 'lo' | 'hi'>, beanSize: number): PadPart[] {
   const { x: px, y: py, w, h } = p.palmPad
-  const s = w / 74
-  const lobes = [-0.29, 0, 0.29].map((lx) => [px + lx * w, py - h * 0.26] as V2)
+  const lobes = palmPadLobes(p.palmPad)
+  const k = palmPadBlend(w)
   const palm: PadPart = {
     name: 'Palm pad',
-    // rounded toward the toes, three lobes toward the wrist
+    // a big lobe toward the toes, two smaller ones toward the wrist, blended
     f: (x, y) => {
-      let d = ellipse(x - px, y - py - h * 0.12, w * 0.48, h * 0.4)
-      for (const [lx, ly] of lobes) d = smin(d, Math.hypot(x - lx, y - ly) - 13 * s, 7 * s)[0]
+      let d = Infinity
+      for (const l of lobes) {
+        const e = ellipse(x - l.x, y - l.y, l.rx, l.ry)
+        d = d === Infinity ? e : smin(d, e, k)[0]
+      }
       return d
     },
     cx: px,
@@ -170,7 +198,7 @@ export function pawShape(d: HandpawDesign): PawShape {
     { id: 'third', x: pairing === 'middleRing' ? 24 : 26, y: 181, r: wide === 'third' ? 28 : 26, thick: wide === 'third' ? 49 : 47 },
     { id: 'fourth', x: 54, y: 147, r: 22, thick: 44 },
   ]
-  const palmPad = { x: 0, y: 111 * sy, w: 64 * sx * d.padSize, h: 40 * sy * d.padSize }
+  const palmPad = { x: 0, y: 111 * sy, w: 64 * sx * d.padSize, h: 37 * sy * d.padSize }
   const fanY = 60 * sy
   const toes: Toe[] = base.map((t) => {
     const x = t.x * sx

@@ -8,7 +8,7 @@ import { useStore } from '../../state/store'
 import { ColorField, Choice, Group, Slider, Toggle } from '../Controls'
 import { Icon, type IconName } from '../Icons'
 import { defaultHandpaws, PAW_RANGES, TOE_IDS, toeName, type HandpawDesign, type PawRange, type ToeId } from '../../handpaws/design'
-import { pawShape } from '../../handpaws/shape'
+import { palmPadLobes, pawShape } from '../../handpaws/shape'
 import { pileText } from '../../model/fur'
 import { usePawUi, type PawCategory } from './pawUi'
 
@@ -163,7 +163,9 @@ function FingerMap({ d }: { d: HandpawDesign }) {
   return (
     <svg className="finger-map" viewBox={`${-W} 0 ${2 * W} ${top - bottom}`} role="img" aria-label="Which fingers go in which toe">
       <path d={body} className="fm-body" />
-      <ellipse cx={X(pad.x)} cy={Y(pad.y)} rx={pad.w / 2} ry={pad.h / 2} className="fm-pad" />
+      {palmPadLobes(pad).map((l, i) => (
+        <ellipse key={i} cx={X(l.x)} cy={Y(l.y)} rx={l.rx} ry={l.ry} className="fm-pad" />
+      ))}
       {p.toes.map((t) => {
         const words = toeName(d.pairing, t.id).split(' & ')
         const shared = words.length > 1

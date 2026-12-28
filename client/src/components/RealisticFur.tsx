@@ -5,6 +5,7 @@ import {
   Color,
   DoubleSide,
   DepthTexture,
+  FrontSide,
   Group,
   HalfFloatType,
   Matrix4,
@@ -31,6 +32,7 @@ import { generateStrandsAsync } from '../render/runStrands'
 import { buildStrandChunks, makeStrandMaterial, type StrandLights } from '../render/strandMaterial'
 import { useStore, type RealisticQuality, type RenderStatus } from '../state/store'
 import { PILE_MAX } from '../model/design'
+import { FUR_LAYER } from '../render/furMaterial'
 
 /**
  * Strand counts and refining passes. The render is a preview of the finished fur, not a
@@ -133,13 +135,17 @@ export function RealisticFur({
   furMask,
   version,
   quality,
+  copies,
 }: {
   surfaces: FurSurface[]
-  texture: Texture
-  furMask: Texture
+  /** The painted colour and pile textures, for textured surfaces (the head). */
+  texture?: Texture
+  furMask?: Texture
   /** Changes whenever the painted textures were redrawn. */
   version: number
   quality: RealisticQuality
+  /** Where to draw the strands: one placement per copy (say, a pair of paws, one mirrored). Default: once, as grown. */
+  copies?: Matrix4[]
 }) {
   const setRender = useStore((s) => s.setRender)
   const q = QUALITY[quality]
@@ -156,15 +162,16 @@ export function RealisticFur({
   useEffect(() => {
     let cancelled = false
     const h = window.setTimeout(() => {
-      const color = imageOf(texture)
-      const mask = imageOf(furMask)
-      if (!color || !mask) return
+      const textured = surfaces.some((s) => s.textured)
+      const color = textured && texture ? imageOf(texture) : null
+      const mask = textured && furMask ? imageOf(furMask) : null
+      if (textured && (!color || !mask)) return
       const sources: StrandSource[] = surfaces.map((s) =>
         s.textured
-          ? { mesh: s.mesh, flow: s.flow, colorImage: color, maskImage: mask, maskScale: PILE_MAX }
+          ? { mesh: s.mesh, flow: s.flow, colorImage: color!, maskImage: mask!, maskScale: PILE_MAX }
           : { mesh: s.mesh, flow: s.flow, color: hexToRgb(s.color ?? '#888888'), pile: s.pile ?? 0, lift: s.lift },
       )
-      generateStrandsAsync(sources, { maxStrands: q.strands, density: 12, seed: 7 }, [color.data.buffer, mask.data.buffer])
+      generateStrandsAsync(sources, { maxStrands: q.strands, density: 12, seed: 7 }, color && mask ? [color.data.buffer, mask.data.buffer] : [])
         .then((r) => {
           if (!cancelled && r) setGrown({ set: r, request })
         })
@@ -181,23 +188,37 @@ export function RealisticFur({
 
   useEffect(() => () => setRender({ phase: 'idle', samples: 0, strands: 0 }), [setRender])
 
-  const strand = useMemo(() => makeStrandMaterial(STRAND_LIGHTS), [])
+  // a mirrored copy turns its ribbons' faces around (three.js flips the winding for it): draw both sides then
+  const mirrored = !!copies?.some((m) => m.determinant() < 0)
+  const strand = useMemo(() => {
+    const made = makeStrandMaterial(STRAND_LIGHTS)
+    made.material.side = mirrored ? DoubleSide : FrontSide
+    return made
+  }, [mirrored])
   useEffect(() => () => strand.material.dispose(), [strand])
   const group = useMemo(() => {
     if (!set || !set.count) return null
     const g = new Group()
+    const places = copies?.length ? copies : [null]
+    // each chunk once per copy, side by side, so the light preview (the first few chunks) shows every copy
     for (const geom of buildStrandChunks(set, CHUNK)) {
-      const m = new Mesh(geom, strand.material)
-      m.frustumCulled = false
-      // Kept out of the contact shadow and anything else that renders the scene's default layer.
-      m.layers.set(STRAND_LAYER)
-      m.visible = false
-      g.add(m)
+      for (const place of places) {
+        const m = new Mesh(geom, strand.material)
+        if (place) {
+          m.matrixAutoUpdate = false
+          m.matrix.copy(place)
+        }
+        m.frustumCulled = false
+        // Kept out of the contact shadow and anything else that renders the scene's default layer.
+        m.layers.set(STRAND_LAYER)
+        m.visible = false
+        g.add(m)
+      }
     }
-    g.userData.strands = set.count
+    g.userData.strands = set.count * places.length
     return g
-  }, [set, strand])
-  useEffect(() => () => group?.children.forEach((m) => (m as Mesh).geometry.dispose()), [group])
+  }, [set, strand, copies])
+  useEffect(() => () => new Set(group?.children.map((m) => (m as Mesh).geometry)).forEach((g) => g.dispose()), [group])
   useEffect(() => {
     if (group) setRender({ strands: group.userData.strands as number })
   }, [group, setRender])
@@ -260,7 +281,16 @@ void main() {
 `
 
 /** three.js layer of the strand meshes: drawn by the viewport camera, skipped by the contact shadow. */
-export const STRAND_LAYER = 1
+export const STRAND_LAYER = FUR_LAYER
+
+/** The view's camera draws the fur layer (fur shells and strands, which the contact shadow leaves out). */
+export function SeeFurLayer() {
+  const camera = useThree((s) => s.camera)
+  useEffect(() => {
+    camera.layers.enable(FUR_LAYER)
+  }, [camera])
+  return null
+}
 
 /**
  * Progressive render: each pass draws every strand with a slightly jittered camera into a
@@ -355,7 +385,7 @@ function Accumulator({
   useEffect(
     () =>
       useStore.subscribe((now, prev) => {
-        if (now.design !== prev.design) lastEdit.current = performance.now()
+        if (now.design !== prev.design || now.handpaws !== prev.handpaws) lastEdit.current = performance.now()
       }),
     [],
   )
@@ -511,7 +541,8 @@ function Accumulator({
       // show the average so far
       const bgColor = scene.background instanceof Color ? scene.background : new Color('#eef0f4')
       tools.display.uniforms.tAcc.value = tools.acc[0].texture
-      ;(tools.display.uniforms.uBackground.value as Color).copy(bgColor).convertSRGBToLinear()
+      // three keeps colours in linear light already (the display shader converts its output for the screen)
+      ;(tools.display.uniforms.uBackground.value as Color).copy(bgColor)
       tools.quad.material = tools.display
       gl.setRenderTarget(null)
       gl.render(tools.quadScene, tools.quadCam)
