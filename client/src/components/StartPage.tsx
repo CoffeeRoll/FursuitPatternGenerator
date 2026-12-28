@@ -4,6 +4,7 @@ import { deleteDesign, getDesign, listDesigns, type DesignSummary } from '../sta
 import { PIECES, UNTITLED_PROJECT, type PieceId } from '../state/project'
 import { exportProject, importProjectFile, okToReplaceProject, saveProject } from '../state/projectActions'
 import { Icon, type IconName } from './Icons'
+import { AboutButton } from './About'
 import './StartPage.css'
 
 /**
@@ -287,6 +288,7 @@ export default function StartPage() {
           ◆
         </span>
         Fursuit Designer
+        <AboutButton className="btn ghost start-about" />
       </header>
       <main className="start-main">{step === 'pieces' ? <PiecesStep /> : <ProjectStep />}</main>
     </div>

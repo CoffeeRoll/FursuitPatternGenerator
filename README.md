@@ -68,6 +68,10 @@ there to the projects), and **File** has the same: *Projects and pieces*, *Impor
 and *Save as a new project*. The name field at the top is the project's name, and the head takes it. Undo and redo work
 on the piece that is open: each piece keeps its own history.
 
+**About** (at the top right of the start page, and at the end of the **File** menu, or the **⋯** menu on a phone) shows
+the version, the commit it was built from and the day, and the open-source packages the app is built with, each with
+its version and licence; open one for its licence text and a link to it.
+
 Files and saves from before projects still open: a head design file imports as a project with that head, a head saved
 in this browser opens the same way, and a head left in progress becomes the project to continue.
 
@@ -671,7 +675,7 @@ Android browser). A desktop window wider than about 1024 px is unchanged; a narr
 phone layout, with a mouse too.
 
 - **Where things are:** the top bar is one row with **◆** (back to the project's pieces), the three steps, Undo, Redo
-  and a **⋯** menu (the project name, Save, the project page, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
+  and a **⋯** menu (the project name, Save, the project page, import, export and About; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
   tabs run across under it and the panel scrolls below; held sideways, the rail and panel are on the left and the view
   on the right. **Make pattern →** ends every panel. Tablets held sideways get the desktop layout.
 - **3D view controls:** **Tool** picks Orbit, Paint, Draw seam, Move seam or Add dart; **View** holds the look, *Show*,
@@ -728,6 +732,12 @@ If Windows refuses to run the script ("running scripts is disabled on this syste
 `client/dist` can be served from any static host and from any folder, since asset paths are
 relative. In Visual Studio or VS Code, open the `client` folder and run the `dev` script.
 
+**Version and open-source list:** the About box's version is the `version` in `client/package.json` (change it there for
+a release), with the commit and day of the build added. The build also writes `licenses.json` next to `index.html`: every
+open-source package whose code is in the built app, its workers included, with its licence text, read from the bundles
+themselves so only what ships is listed (`client/build/openSource.ts`). The dev server serves a fuller list, everything
+the app depends on, since it does not bundle.
+
 **GitHub Pages:** `.github/workflows/pages.yml` runs `build.sh` and deploys the site on every push
 to `main`. Turn it on once in the repository's **Settings > Pages > Build and deployment >
 Source: GitHub Actions**. The site is then at `https://<owner>.github.io/<repository>/`.
@@ -758,6 +768,7 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   state/      editor state (zustand), projects (one file for every piece) and saved projects
               (browser local storage)
   workers/    head, strand, pattern, printout, print and fit jobs run in Web Workers
+  build/      (beside src) the build's list of open-source packages and their licences, for About
 ```
 
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
