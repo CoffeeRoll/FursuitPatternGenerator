@@ -6,7 +6,8 @@ import type { PawMesh } from './mesh'
 import { FUR_LAYER } from '../render/furMaterial'
 import { buildPawObjects } from './pawObjects'
 import { pawShape } from './shape'
-import type { PawGuide, PawView } from './guide'
+import { openPaw, type OpenPaw } from './escapes'
+import type { PawGuide, PawScene, PawView } from './guide'
 
 const FRESH = '#ff7a1a'
 const VIEW_DIR: Record<PawView, [number, number, number]> = {
@@ -53,17 +54,25 @@ export async function renderPawGuideImages(
   const camera = new PerspectiveCamera(30, W / H, 5, 6000)
   // the finished paw's fur shells are on their own layer
   camera.layers.enable(FUR_LAYER)
-  const shot = async (view: PawView, fresh: (number | 'claws')[], finished: boolean): Promise<PdfJpeg | null> => {
+  // the escapes, opened and shut, made once
+  const opened = new Map<'open' | 'shut', OpenPaw>()
+  const escapes = (e: 'open' | 'shut') => {
+    if (!opened.has(e)) opened.set(e, openPaw(mesh, shape, design, e === 'open' ? 1 : 0))
+    return opened.get(e)!
+  }
+  const shot = async ({ view, fresh, finished = false, escapes: e }: PawScene): Promise<PdfJpeg | null> => {
     const scene = new Scene()
     scene.add(new HemisphereLight('#ffffff', '#b9bcc4', 1.7), new AmbientLight('#ffffff', 0.25))
     const key = new DirectionalLight('#fff6ee', 2.2)
     const fill = new DirectionalLight('#ffffff', 0.7)
     scene.add(key, fill)
     const regions = fresh.filter((f): f is number => typeof f === 'number')
-    const objects = buildPawObjects(mesh, design, {
+    const open = e ? escapes(e) : null
+    const objects = buildPawObjects(open?.mesh ?? mesh, design, {
       furry: finished,
       pair: finished,
-      highlight: finished ? null : { regions, color: FRESH, claws: fresh.includes('claws') },
+      highlight: finished ? null : { regions, color: FRESH, claws: fresh.includes('claws'), flaps: fresh.includes('flaps') },
+      open,
     })
     scene.add(objects.group)
     const [x, y, z] = VIEW_DIR[view]
@@ -83,12 +92,11 @@ export async function renderPawGuideImages(
     const steps: (PdfJpeg | null)[] = []
     const total = g.scenes.length + 1
     for (let i = 0; i < g.scenes.length; i++) {
-      const s = g.scenes[i]
-      steps.push(await shot(s.view, s.fresh, !!s.finished))
+      steps.push(await shot(g.scenes[i]))
       opts.onProgress?.(i + 1, total)
       await idle()
     }
-    const cover = await shot('three', [], true)
+    const cover = await shot({ view: 'three', fresh: [], finished: true })
     opts.onProgress?.(total, total)
     return { cover, steps }
   } finally {

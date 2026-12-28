@@ -1,6 +1,8 @@
 import {
+  BackSide,
   BufferAttribute,
   BufferGeometry,
+  CapsuleGeometry,
   Color,
   ConeGeometry,
   DataTexture,
@@ -10,6 +12,8 @@ import {
   Matrix4,
   Mesh,
   MeshStandardMaterial,
+  Quaternion,
+  SphereGeometry,
   Vector3,
   type Material,
 } from 'three'
@@ -19,6 +23,8 @@ import type { MeshArrays } from '../render/headGeometry'
 import { toeColor, type HandpawDesign } from './design'
 import { REGION, type PawMesh } from './mesh'
 import { clawLength, clawPlacements, pawShape, type PawShape } from './shape'
+import { foldYZ, turnYZ, type BeanFlap, type OpenPaw } from './escapes'
+import { wearerHand, type FingerName, type WearerHand } from './hand'
 
 /** The parts of the design that change the paw's shape (the rest only recolour it). */
 export function pawShapeKey(d: HandpawDesign): string {
@@ -44,7 +50,9 @@ export interface PawObjectOptions {
   /** A see-through paw in flat colours, to look at the hand inside. */
   seeThrough?: boolean
   /** Regions drawn in this colour instead of their own (a guide picture's highlight), and the rest greyed. */
-  highlight?: { regions: number[]; color: string; claws?: boolean } | null
+  highlight?: { regions: number[]; color: string; claws?: boolean; flaps?: boolean } | null
+  /** The finger escapes opened (`mesh` is then the opened surface): the bean flaps, fingertips, hand and folded claws. */
+  open?: OpenPaw | null
 }
 
 export interface PawObjects {
@@ -58,6 +66,7 @@ export interface PawObjects {
 }
 
 const LINING = '#d8d2c8'
+const SKIN = '#e7b494'
 
 /** Linear-light multiplier for the skin under hair strands (as on the head). */
 export const SKIN_UNDER_STRANDS = 0.045
@@ -82,6 +91,8 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     [REGION.toes]: new Color(toeColor(design)),
     [REGION.pad]: new Color(design.colors.pads),
     [REGION.band]: new Color(design.cuffBand ? design.colors.cuff : design.colors.fur),
+    // the fur trimmed down to the backing round the slit under a bean flap
+    [REGION.slit]: new Color(toeColor(design)).multiplyScalar(0.55),
   }
   const hl = opts.highlight
   const grey = new Color('#c9ccd3')
@@ -124,10 +135,18 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
   // the realistic view's key-light shadow is cast by the skin
   body.userData.skin = true
   paw.add(body)
+  const open = opts.open ?? null
+  if (open?.fold && !see) {
+    // inside the opening: the lining
+    const lining = new MeshStandardMaterial({ color: LINING, roughness: 0.9, side: BackSide })
+    disposables.push(lining)
+    paw.add(new Mesh(g, lining))
+  }
   if (furry) {
     const shellMesh = opts.shellMesh && opts.shellMesh !== mesh ? opts.shellMesh : null
     const sg = shellMesh ? geometryOf(shellMesh, false) : g
-    sg.setAttribute('furDir', new BufferAttribute(furDirections((shellMesh ?? mesh).normals, PAW_FLOW, undefined, 0.35), 3))
+    const sm = shellMesh ?? mesh
+    sg.setAttribute('furDir', new BufferAttribute(furDirections(sm.normals, PAW_FLOW, sm.flow, 0.35), 3))
     const mask = new DataTexture(new Uint8Array([0, 0, 0, 255, 255, 255, 255, 255]), 2, 1)
     mask.magFilter = LinearFilter
     mask.minFilter = LinearFilter
@@ -179,10 +198,44 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     const up = new Vector3(0, 1, 0)
     for (const c of clawPlacements(shape)) {
       const claw = new Mesh(cone, mat)
-      claw.position.set(...c.base)
-      claw.quaternion.setFromUnitVectors(up, new Vector3(...c.dir))
+      let { base, dir } = c
+      if (open?.fold) {
+        // on the folded-back toes
+        const f = foldYZ(open.fold, base[1], base[2], open.amount)
+        base = [base[0], f.y, f.z]
+        dir = turnYZ(dir, f.turn)
+      }
+      claw.position.set(...base)
+      claw.quaternion.setFromUnitVectors(up, new Vector3(...dir))
       paw.add(claw)
     }
+  }
+  if (open && (open.flaps.length || open.tips.length)) {
+    const ball = new SphereGeometry(1, 32, 16)
+    disposables.push(ball)
+    const flapMat: Material = new MeshStandardMaterial({ color: hl ? (hl.flaps ? hl.color : '#9da2ad') : design.colors.pads, roughness: 0.8 })
+    const tipMat: Material = new MeshStandardMaterial({ color: hl ? grey.clone().lerp(new Color(SKIN), 0.25) : SKIN, roughness: 0.7 })
+    if (see) [flapMat, tipMat].forEach(seeThroughMaterial)
+    disposables.push(flapMat, tipMat)
+    const place = (o: BeanFlap, m: Material) => {
+      const e = new Mesh(ball, m)
+      e.matrixAutoUpdate = false
+      e.matrix
+        .makeBasis(new Vector3(...o.along), new Vector3(...o.across), new Vector3(...o.normal))
+        .scale(new Vector3(...o.size))
+        .setPosition(...o.centre)
+      paw.add(e)
+    }
+    for (const f of open.flaps) place(f, flapMat)
+    for (const t of open.tips) place(t, tipMat)
+  }
+  if (open?.hand && !see) {
+    // the fingers out of an open flip-top
+    const skinMat = new MeshStandardMaterial({ color: hl ? grey.clone().lerp(new Color(SKIN), 0.25) : SKIN, roughness: 0.7 })
+    disposables.push(skinMat)
+    const hand = handGroup(wearerHand(design, pawShape(design)), () => skinMat)
+    disposables.push(hand)
+    paw.add(hand.group)
   }
   if (opts.pair) {
     const gap = pairGap(pawShape(design))
@@ -193,6 +246,35 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     group.add(paw, left)
   } else group.add(paw)
   return { group, thinShells, dispose: () => disposables.forEach((d) => d.dispose()) }
+}
+
+/** The wearer's hand as capsules: the fingers (each in the material `mat` gives it) and the palm. */
+export function handGroup(hand: WearerHand, mat: (finger: FingerName | 'palm') => Material): { group: Group; dispose: () => void } {
+  const group = new Group()
+  const geometries: BufferGeometry[] = []
+  const up = new Vector3(0, 1, 0)
+  for (const f of hand.fingers)
+    for (const c of f.bones) {
+      const a = new Vector3(...c.a)
+      const b = new Vector3(...c.b)
+      const geo = new CapsuleGeometry(c.r, a.distanceTo(b), 8, 16)
+      geometries.push(geo)
+      const m = new Mesh(geo, mat(f.name))
+      m.position.copy(a).add(b).multiplyScalar(0.5)
+      m.quaternion.copy(new Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize()))
+      group.add(m)
+    }
+  // the palm: a capsule flattened to the hand's width
+  const { palm } = hand
+  const pa = new Vector3(...palm.a)
+  const pb = new Vector3(...palm.b)
+  const geo = new CapsuleGeometry(palm.halfThick, pa.distanceTo(pb), 8, 24)
+  geometries.push(geo)
+  const pm = new Mesh(geo, mat('palm'))
+  pm.position.copy(pa).add(pb).multiplyScalar(0.5)
+  pm.scale.set(palm.halfWidth / palm.halfThick, 1, 1)
+  group.add(pm)
+  return { group, dispose: () => geometries.forEach((g) => g.dispose()) }
 }
 
 /** A faint, see-through surface that leaves what is inside it in view. */
@@ -237,17 +319,23 @@ export function pawFurSurfaces(mesh: PawMesh, design: HandpawDesign): PawFurSurf
     const a = region[indices[t]]
     const b = region[indices[t + 1]]
     const c = region[indices[t + 2]]
-    // a corner on a pad or the band keeps the triangle bare
-    if ([a, b, c].some((r) => r === REGION.pad || r === REGION.band)) return -1
+    // a corner on a pad, the band or a slit keeps the triangle bare
+    if ([a, b, c].some((r) => r === REGION.pad || r === REGION.band || r === REGION.slit)) return -1
     return a === b || a === c ? a : b
   }
-  return parts
-    .map(({ region: want, color }) => {
+  // an open flip-top's folded toes lie the other way: a surface of their own
+  const flow = mesh.flow
+  const folded = (t: number) => !!flow && flow[indices[t] * 3 + 1] < 0
+  const groups = parts.flatMap((p) => (flow ? [false, true] : [false]).map((f) => ({ ...p, folded: f })))
+  return groups
+    .map(({ region: want, color, folded: wantFolded }) => {
       const remap = new Int32Array(region.length).fill(-1)
       const tris: number[] = []
       let n = 0
+      const sum: Vec3 = [0, 0, 0]
       for (let t = 0; t < indices.length; t += 3) {
-        if (owner(t) !== want) continue
+        if (owner(t) !== want || folded(t) !== wantFolded) continue
+        if (flow) for (let k = 0; k < 3; k++) sum[k] += flow[indices[t] * 3 + k]
         for (let k = 0; k < 3; k++) {
           const v = indices[t + k]
           if (remap[v] < 0) remap[v] = n++
@@ -264,9 +352,10 @@ export function pawFurSurfaces(mesh: PawMesh, design: HandpawDesign): PawFurSurf
           normals[i * 3 + k] = mesh.normals[v * 3 + k]
         }
       }
+      const l = Math.hypot(...sum)
       return {
         mesh: { positions, normals, uvs: new Float32Array(n * 2), indices: new Uint32Array(tris) },
-        flow: PAW_FLOW,
+        flow: flow && l > 0 ? ([sum[0] / l, sum[1] / l, sum[2] / l] as Vec3) : PAW_FLOW,
         color,
         pile: design.pile,
       }

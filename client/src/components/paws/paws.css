@@ -13,6 +13,18 @@
 .paw-page .view-toolbar.paw-toolbar {
   left: 12px;
 }
+.seg button.seg-icon {
+  display: inline-grid;
+  place-items: center;
+}
+/* phones: the finger escapes' open switch, in the 3D view's corner */
+.paw-open-fab {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 0;
+  width: 40px;
+}
 .seg-select select {
   border: 0;
   background: none;

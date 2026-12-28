@@ -1,7 +1,10 @@
 import { evalPaw, nearestPad, toeField, type PawShape } from './shape'
 
-/** What covers each part of the paw: body fur, toe fur, a bare pad, or the cuff's ribbing band. */
-export const REGION = { fur: 0, toes: 1, pad: 2, band: 3 } as const
+/**
+ * What covers each part of the paw: body fur, toe fur, a bare pad, or the cuff's ribbing band; and, with a bean flap
+ * open, the trimmed patch with the slit under it.
+ */
+export const REGION = { fur: 0, toes: 1, pad: 2, band: 3, slit: 4 } as const
 
 export interface PawMesh {
   positions: Float32Array
@@ -9,6 +12,8 @@ export interface PawMesh {
   indices: Uint32Array
   /** REGION per vertex. */
   region: Uint8Array
+  /** Which way the fur lies at each vertex, where it isn't toward the toes (the folded-back toes of an open flip-top). */
+  flow?: Float32Array
 }
 
 const CORNERS = [

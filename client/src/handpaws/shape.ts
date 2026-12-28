@@ -32,6 +32,8 @@ export interface PadPart {
   cx: number
   cy: number
   reach: number
+  /** A bean's oval: its long axis (along the toe) and its half-length and half-width. */
+  oval?: { u: V2; ru: number; rv: number }
 }
 
 export interface PawShape {
@@ -206,6 +208,7 @@ function padParts(p: Omit<PawShape, 'pads' | 'lo' | 'hi'>, beanSize: number): Pa
         cx,
         cy,
         reach: ru * 1.1,
+        oval: { u: [ux, uy], ru, rv },
       }
     }),
   ]

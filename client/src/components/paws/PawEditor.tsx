@@ -88,10 +88,6 @@ function HandTab() {
   return (
     <>
       <Group title="The wearer’s hand">
-        <p className="muted small">
-          The paw is sized around the hand that goes inside. The <span className="howto-inline">i</span> next to each measurement shows how to
-          take it.
-        </p>
         <PawSlider
           label="Hand length"
           range={R.handLength}
@@ -375,12 +371,20 @@ const BEAN_PRESETS: { label: string; toes: ToeId[] }[] = [
 function GripTab() {
   const d = useStore((s) => s.handpaws)
   const edit = usePawEdit()
+  const setCamera = usePawUi((s) => s.setCamera)
+  const setOpen = usePawUi((s) => s.setOpen)
   const mode = d.escapes.flip ? 'flip' : d.escapes.beans.length ? 'beans' : 'none'
-  const setMode = (m: string) =>
+  const setMode = (m: string) => {
     edit((x) => ({
       ...x,
       escapes: m === 'flip' ? { beans: [], flip: true } : m === 'beans' ? { beans: x.escapes.beans.length ? x.escapes.beans : ['thumb', 'second'], flip: false } : { beans: [], flip: false },
     }))
+    // show it open, from the side it opens on
+    if (m !== 'none') {
+      setOpen(true)
+      setCamera(m === 'beans' ? 'palm' : 'three')
+    }
+  }
   const toggleToe = (id: ToeId, on: boolean) =>
     edit((x) => {
       const beans = TOE_IDS.filter((t) => (t === id ? on : x.escapes.beans.includes(t)))
@@ -389,7 +393,6 @@ function GripTab() {
   return (
     <>
       <Group title="Finger escapes">
-        <p className="muted small">Ways to get fingers out of the paws to pick things up, use a phone or open a door, without taking them off.</p>
         <Choice
           label="Escape"
           value={mode}
@@ -403,11 +406,6 @@ function GripTab() {
       </Group>
       {mode === 'beans' && (
         <Group title="Bean flaps">
-          <p className="muted small">
-            A slit across the palm side of the toe, under its bean. The bean is sewn down along its outer edge only, so it lifts like a flap and the
-            fingertip pushes out through the slit. A small magnet or a dot of hook-and-loop under the bean keeps it shut. Cut the glove’s fingertips
-            off on those fingers.
-          </p>
           {TOE_IDS.map((id) => (
             <Toggle key={id} label={toeName(d.pairing, id)} checked={d.escapes.beans.includes(id)} onChange={(v) => toggleToe(id, v)} />
           ))}
@@ -418,14 +416,6 @@ function GripTab() {
               </button>
             ))}
           </div>
-        </Group>
-      )}
-      {mode === 'flip' && (
-        <Group title="Flip-top">
-          <p className="muted small">
-            The seam between the palm and the toes is left open. The toe flap gets a lining facing and the palm edge a hem with a little elastic. The
-            toes fold back over the back of the paw and all the fingers come out, like flip-top mittens. Use a fingerless glove inside.
-          </p>
         </Group>
       )}
     </>

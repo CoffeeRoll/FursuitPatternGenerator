@@ -1476,10 +1476,6 @@ export function WearerTab() {
   return (
     <>
       <Group title="Your measurements">
-        <p className="muted small">
-          The wearer model and the fit check are built from these. The <span className="howto-inline">i</span> next to each shows how
-          to measure it.
-        </p>
         <GroupSliders group="fit" only={['wearerCircumference', 'wearerEyeSpacing']} />
         <Toggle label="Show the wearer in the 3D view" checked={showWearer} onChange={(v) => setView({ showWearer: v })} />
       </Group>

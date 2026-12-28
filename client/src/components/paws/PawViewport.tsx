@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
-import { CapsuleGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type PerspectiveCamera } from 'three'
+import { Group, Matrix4, MeshStandardMaterial, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useStore, type RealisticQuality } from '../../state/store'
 import type { HandpawDesign } from '../../handpaws/design'
 import type { PawMesh } from '../../handpaws/mesh'
-import { buildPawObjects, pawFurSurfaces, pawPlacements, pawShapeKey } from '../../handpaws/pawObjects'
+import { buildPawObjects, handGroup, pawFurSurfaces, pawPlacements, pawShapeKey } from '../../handpaws/pawObjects'
+import { escapesKey, hasEscapes, openPaw, type OpenPaw } from '../../handpaws/escapes'
 import { buildPawMeshAsync } from '../../handpaws/run'
 import { pawShape, type PawShape } from '../../handpaws/shape'
-import { fingerFit, TIGHT_ROOM, wearerHand, type Capsule } from '../../handpaws/hand'
+import { fingerFit, TIGHT_ROOM, wearerHand } from '../../handpaws/hand'
 import { RealisticFur, SeeFurLayer, type FurSurface } from '../RealisticFur'
 import { usePawUi, type PawCamera, type PawLook } from './pawUi'
 
@@ -62,9 +63,28 @@ function usePawMesh(design: HandpawDesign): { mesh: PawMesh | null; coarse: PawM
   return { mesh: built?.mesh ?? null, coarse, busy: !built || built.key !== key || !built.fine }
 }
 
+/** The paw's surfaces with the finger escapes opened, when they are shown open. */
+function useOpenPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, open: boolean): { open: OpenPaw | null; coarse: PawMesh | null } {
+  const show = open && hasEscapes(design)
+  const key = `${escapesKey(design)} ${design.pile}`
+  const opened = useMemo(
+    () => (show && mesh ? openPaw(mesh, pawShape(design), design) : null),
+    // the opening follows the surface, the escapes and the fur's length (the folded toes rest on the fur)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mesh, show, key],
+  )
+  const openedCoarse = useMemo(
+    () => (show && coarse ? openPaw(coarse, pawShape(design), design).mesh : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [coarse, show, key],
+  )
+  return { open: opened, coarse: opened ? openedCoarse : coarse }
+}
+
 function PawModel({
   mesh,
   coarse,
+  open,
   design,
   look,
   pair,
@@ -72,6 +92,7 @@ function PawModel({
 }: {
   mesh: PawMesh
   coarse: PawMesh | null
+  open: OpenPaw | null
   design: HandpawDesign
   look: PawLook
   pair: boolean
@@ -79,10 +100,10 @@ function PawModel({
 }) {
   const colours = JSON.stringify([design.colors, design.toeFur, design.cuffBand, design.claws, design.pile, design.toeSize, design.toeLength, design.sideToes, design.hand, design.plump, design.pairing])
   const objects = useMemo(
-    () => buildPawObjects(mesh, design, { furry: look === 'fluffy', strands: look === 'realistic', shellMesh: coarse ?? undefined, pair, seeThrough }),
+    () => buildPawObjects(open?.mesh ?? mesh, design, { furry: look === 'fluffy', strands: look === 'realistic', shellMesh: coarse ?? undefined, pair, seeThrough, open }),
     // rebuilt when the surface or its look changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mesh, coarse, colours, look, pair, seeThrough],
+    [mesh, coarse, open, colours, look, pair, seeThrough],
   )
   useEffect(() => () => objects.dispose(), [objects])
   return (
@@ -146,33 +167,10 @@ function HandModel({ design, shape, pair }: { design: HandpawDesign; shape: PawS
     const fit = fingerFit(design, shape, hand)
     const skin = new MeshStandardMaterial({ color: SKIN, roughness: 0.7 })
     const tight = new MeshStandardMaterial({ color: TIGHT, roughness: 0.7 })
-    const parts: { c: Capsule; tight: boolean }[] = [
-      ...hand.fingers.flatMap((f) => {
-        const t = (fit.find((q) => q.name === f.name)?.room ?? Infinity) < TIGHT_ROOM
-        return f.bones.map((c) => ({ c, tight: t }))
-      }),
-    ]
+    const one = handGroup(hand, (name) => ((fit.find((q) => q.name === name)?.room ?? Infinity) < TIGHT_ROOM ? tight : skin))
     const hands = new Group()
-    const up = new Vector3(0, 1, 0)
-    const one = new Group()
-    for (const { c, tight: t } of parts) {
-      const a = new Vector3(...c.a)
-      const b = new Vector3(...c.b)
-      const m = new Mesh(new CapsuleGeometry(c.r, a.distanceTo(b), 8, 16), t ? tight : skin)
-      m.position.copy(a).add(b).multiplyScalar(0.5)
-      m.quaternion.copy(new Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize()))
-      one.add(m)
-    }
-    // the palm: a capsule flattened to the hand's width
-    const { palm } = hand
-    const pa = new Vector3(...palm.a)
-    const pb = new Vector3(...palm.b)
-    const pm = new Mesh(new CapsuleGeometry(palm.halfThick, pa.distanceTo(pb), 8, 24), skin)
-    pm.position.copy(pa).add(pb).multiplyScalar(0.5)
-    pm.scale.set(palm.halfWidth / palm.halfThick, 1, 1)
-    one.add(pm)
     for (const place of pawPlacements(shape, pair)) {
-      const copy = one.clone()
+      const copy = one.group.clone()
       copy.matrixAutoUpdate = false
       copy.matrix.copy(place)
       hands.add(copy)
@@ -180,7 +178,7 @@ function HandModel({ design, shape, pair }: { design: HandpawDesign; shape: PawS
     hands.userData.dispose = () => {
       skin.dispose()
       tight.dispose()
-      one.traverse((o) => (o as Mesh).geometry?.dispose())
+      one.dispose()
     }
     return hands
   }, [design, shape, pair])
@@ -240,8 +238,10 @@ export function PawViewport() {
   const look = usePawUi((s) => s.look)
   const pair = usePawUi((s) => s.pair)
   const showHand = usePawUi((s) => s.showHand)
+  const openUi = usePawUi((s) => s.open)
   const quality = useStore((s) => s.view.realisticQuality)
-  const { mesh, coarse, busy } = usePawMesh(design)
+  const { mesh, coarse: coarseShut, busy } = usePawMesh(design)
+  const { open, coarse } = useOpenPaw(design, mesh, coarseShut, openUi)
   const shape = useMemo(() => pawShape(design), [design])
   const centre = (shape.hi[1] + shape.lo[1]) / 2
   const height = shape.hi[1] - shape.lo[1]
@@ -261,8 +261,8 @@ export function PawViewport() {
         <directionalLight position={[-400, 150, -500]} intensity={0.9} />
         <directionalLight position={[0, -300, 400]} intensity={0.35} />
         <SeeFurLayer />
-        {mesh && <PawModel mesh={mesh} coarse={coarse} design={design} look={look} pair={pair} seeThrough={showHand} />}
-        {mesh && look === 'realistic' && !showHand && <PawStrands mesh={mesh} design={design} shape={shape} pair={pair} quality={quality} />}
+        {mesh && <PawModel mesh={mesh} coarse={coarse} open={open} design={design} look={look} pair={pair} seeThrough={showHand} />}
+        {mesh && look === 'realistic' && !showHand && <PawStrands mesh={open?.mesh ?? mesh} design={design} shape={shape} pair={pair} quality={quality} />}
         {showHand && <HandModel design={design} shape={shape} pair={pair} />}
         <ContactShadows position={[0, shape.lo[1] - 4, 0]} opacity={0.3} scale={700} blur={2.6} far={300} resolution={512} />
         <OrbitControls makeDefault enableDamping dampingFactor={0.2} minDistance={180} maxDistance={2200} target={[0, centre, 0]} />

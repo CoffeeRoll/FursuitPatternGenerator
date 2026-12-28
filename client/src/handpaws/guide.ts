@@ -17,10 +17,12 @@ export type PawView = 'palm' | 'back' | 'three' | 'side'
 /** What a step's picture shows: the paw from one side, with some parts highlighted. */
 export interface PawScene {
   view: PawView
-  /** Regions (REGION values) to highlight, and the claws. */
-  fresh: (number | 'claws')[]
+  /** Regions (REGION values) to highlight, the claws and the bean flaps. */
+  fresh: (number | 'claws' | 'flaps')[]
   /** The finished pair with fur, for the cover and the last step. */
   finished?: boolean
+  /** The finger escapes: drawn open, or shut with the bean flaps as parts of their own (to highlight them). */
+  escapes?: 'open' | 'shut'
 }
 
 export interface PawGuide {
@@ -151,20 +153,21 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
       padIds,
       { view: 'palm', fresh: [REGION.pad] },
     )
-  if (beans.length) {
-    const list = beans.map((id) => toeName(design.pairing, id).toLowerCase())
-    const names = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0]
+  const beanList = beans.map((id) => toeName(design.pairing, id).toLowerCase())
+  const beanNames = beanList.length > 1 ? `${beanList.slice(0, -1).join(', ')} and ${beanList[beanList.length - 1]}` : beanList[0]
+  const flapFingers = beans.flatMap((id) => toeFingers(design.pairing)[id])
+  const fingerNames = flapFingers.length > 1 ? `${flapFingers.slice(0, -1).join(', ')} and ${flapFingers[flapFingers.length - 1]}` : flapFingers[0]
+  if (beans.length)
     add(
       'pads',
       'Make the bean flaps',
       [
-        `The ${names} bean${beans.length > 1 ? 's are' : ' is'} cut twice for each paw. Sew each pair right sides together around the edge, leaving a short gap at the outer side; turn it through and close the gap.`,
-        'Sew one half of a magnet or a hook-and-loop dot inside the flap, near the slit side. The other half goes on the palm in the next step.',
+        `The ${beanNames} bean${beans.length > 1 ? 's are' : ' is'} cut twice for each paw. Sew each pair right sides together round the edge, leaving a short gap at the end toward the toe tip; turn it through and close the gap.`,
+        'Sew one half of a magnet or a hook-and-loop dot inside each flap, near its other end (toward the wrist): that end lifts, and the magnet holds it shut.',
       ],
       beans.map((id) => `paw-bean-${id}`),
-      { view: 'palm', fresh: [REGION.pad] },
+      { view: 'palm', fresh: ['flaps'], escapes: 'shut' },
     )
-  }
   if (split && !flip && L.toesPalm)
     add(
       'pads',
@@ -176,32 +179,49 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
       ['paw-palm', 'paw-palm-toes'],
       { view: 'palm', fresh: [REGION.toes] },
     )
-  if (flip)
+  if (flip) {
     add(
       'pads',
-      'Face the toe flap and hem the palm',
+      'Face the toe flap',
       [
-        'Sew Flap facing to Palm toe flap along the faced edge (the lower edge), right sides together. Turn it, press the edge flat with your fingers and topstitch close to it. Baste the other edges together.',
-        'On Palm, fold the open toe edge under by the seam allowance over a strip of elastic, stretched a little, and sew it down. The palm edge now hugs the hand.',
+        'Put Flap facing on Palm toe flap, right side to the fur side, and sew them together along the edge marked \u201cfaced edge\u201d. Turn the facing to the back, press the edge flat with your fingers and topstitch close to it. Baste the other edges together inside the seam allowance.',
+        'The faced edge is the top of the opening: the toe flap folds back from it.',
       ],
-      ['paw-palm-toes', 'paw-flap-facing', 'paw-palm'],
+      ['paw-palm-toes', 'paw-flap-facing'],
       { view: 'palm', fresh: [REGION.toes] },
     )
+    add(
+      'pads',
+      'Hem the palm opening',
+      [
+        'On Palm, fold the edge marked \u201copen: hem\u201d to the back by the seam allowance over a strip of elastic, stretched a little, and zigzag it down from notch to notch. This edge is the bottom of the opening; the elastic keeps it snug across the back of the fingers.',
+      ],
+      ['paw-palm'],
+      { view: 'palm', fresh: [REGION.fur], escapes: 'open' },
+    )
+  }
   add(
     'pads',
     'Sew the pads on',
     [
-      'Lay each pad in its dotted outline on the palm side, matching it to the pad it names. Trim the fur inside the outline down to the backing first, so the pad sits flat and the fur does not poke through.',
+      `Lay each pad in its dotted outline on the palm side, matching it to the pad it names${beans.length ? ' (the bean flaps come next)' : ''}. Trim the fur inside the outline down to the backing first, so the pad sits flat and the fur does not poke through.`,
       'Sew the pads down by hand with small ladder stitches, or with a narrow zigzag close to the edge. Before closing the last few centimetres, push in a pinch of fiberfill to puff each pad.',
-      ...(beans.length
-        ? [
-            'For the bean flaps: cut the slits marked across those toes first. Sew each flap down along its outer edge only (the dotted line on the outline), so it lifts toward the palm and the slit opens under it. Sew the other halves of the magnets or dots under the flaps.',
-          ]
-        : []),
     ],
-    padIds,
-    { view: 'palm', fresh: [REGION.pad] },
+    padIds.filter((id) => !beans.some((b) => id === `paw-bean-${b}`)),
+    { view: 'palm', fresh: [REGION.pad], ...(beans.length ? { escapes: 'shut' as const } : {}) },
   )
+  if (beans.length)
+    add(
+      'pads',
+      'Cut the slits and sew the flaps on',
+      [
+        'Trim the fur inside each flap bean\u2019s dotted outline down to the backing. Cut along the slit line across the toe, through the backing only; it will not fray, but a row of small zigzag round the slit stops it stretching.',
+        'Lay each flap in its outline and sew it down across its end toward the toe tip only, with small ladder stitches. The rest stays free: the flap lifts from the wrist end like a lid, and the fingertip comes out through the slit under it.',
+        'Sew the other half of each magnet or dot to the palm under the flap\u2019s free end, so the two halves meet when it is shut.',
+      ],
+      beans.map((id) => `paw-bean-${id}`),
+      { view: 'palm', fresh: ['flaps', REGION.slit], escapes: 'open' },
+    )
   if (split && L.toesBack)
     add(
       'pads',
@@ -227,7 +247,7 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
     [
       `Put the back and the palm fur sides together. Pin around the edge: seam ${L.rim}${L.tips && L.tips !== L.rim ? ` along the sides and seam ${L.tips} round the toe tips` : ''}, matching the notches between the toes. Leave the cuff open.`,
       flip
-        ? 'The palm\u2019s hemmed edge and the toe flap\u2019s faced edge meet but are not sewn together: that is the opening.'
+        ? 'The palm\u2019s hemmed edge and the toe flap\u2019s faced edge meet but are not sewn together: that is the opening. Sew all round, and backstitch over the notches at its ends, which take the strain each time it opens. Clip into the allowance between the toes so the curves turn smoothly.'
         : 'Sew all round, slowly over the toes. Clip into the allowance between the toes, close to the stitching, so the curves turn smoothly.',
       'Turn the paw right side out through the cuff and pick the fur out of the seams with a pin or the slicker brush.',
     ],
@@ -259,11 +279,34 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
     [
       `Put the glove on. ${design.pairing === 'middleRing' ? 'The middle and ring fingers go together into the wide centre toe' : 'The index and middle fingers go together into one centre toe'}; the thumb and little finger go into the low toes at the sides.`,
       'Wrap a thin layer of batting round the back of the gloved hand and a little into the tops of the toes, then slide the paw on over it. Add or take away batting until the paw is plump but the fingers can still bend.',
-      'Take the paw off and tack the batting to the glove with a few loose stitches, and the glove\u2019s fingertips to the inside of the toes, so everything stays in place when you pull your hand out.',
+      flip
+        ? 'Take the paw off and tack the batting to the glove with a few loose stitches. Leave the glove free of the toes: the fingers have to slide out of them.'
+        : 'Take the paw off and tack the batting to the glove with a few loose stitches, and the glove\u2019s fingertips to the inside of the toes, so everything stays in place when you pull your hand out.',
+      ...(beans.length ? [`Cut the ${fingerNames} fingertip${flapFingers.length > 1 ? 's' : ''} off the glove just past the last joint, and keep the batting clear of the slits so the fingertips find them.`] : []),
     ],
     [],
     { view: 'three', fresh: [] },
   )
+  if (beans.length)
+    add(
+      'finish',
+      'Using the bean flaps',
+      [
+        'Lift a flap by its wrist end and push the fingertip out through the slit. To close it, draw the fingertip back in and press the flap down until the magnet catches.',
+      ],
+      [],
+      { view: 'palm', fresh: [], finished: true, escapes: 'open' },
+    )
+  if (flip)
+    add(
+      'finish',
+      'Using the flip-top',
+      [
+        'Draw the fingers back out of the toes and out through the opening across the palm, then fold the toes back over the back of the paw. To close it, fold the toes forward and slide the fingers back in.',
+      ],
+      [],
+      { view: 'three', fresh: [], finished: true, escapes: 'open' },
+    )
   add(
     'finish',
     'Brush and trim',
