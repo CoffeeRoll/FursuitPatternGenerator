@@ -54,3 +54,36 @@
 .paw-page .group .btn-row {
   margin-top: 6px;
 }
+
+/* room around each finger inside the paw */
+.finger-room {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 10px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.finger-room li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 11px;
+}
+.finger-room li span:first-child {
+  color: var(--muted);
+}
+.finger-room li span:last-child {
+  font-weight: 700;
+}
+.finger-room li.tight {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.finger-room li.tight span:first-child {
+  color: var(--warn);
+}

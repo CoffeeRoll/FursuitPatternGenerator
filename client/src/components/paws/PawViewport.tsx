@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
-import { Matrix4, Vector3, type PerspectiveCamera } from 'three'
+import { CapsuleGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useStore, type RealisticQuality } from '../../state/store'
 import type { HandpawDesign } from '../../handpaws/design'
@@ -9,6 +9,7 @@ import type { PawMesh } from '../../handpaws/mesh'
 import { buildPawObjects, pawFurSurfaces, pawPlacements, pawShapeKey } from '../../handpaws/pawObjects'
 import { buildPawMeshAsync } from '../../handpaws/run'
 import { pawShape, type PawShape } from '../../handpaws/shape'
+import { fingerFit, TIGHT_ROOM, wearerHand, type Capsule } from '../../handpaws/hand'
 import { RealisticFur, SeeFurLayer, type FurSurface } from '../RealisticFur'
 import { usePawUi, type PawCamera, type PawLook } from './pawUi'
 
@@ -61,13 +62,27 @@ function usePawMesh(design: HandpawDesign): { mesh: PawMesh | null; coarse: PawM
   return { mesh: built?.mesh ?? null, coarse, busy: !built || built.key !== key || !built.fine }
 }
 
-function PawModel({ mesh, coarse, design, look, pair }: { mesh: PawMesh; coarse: PawMesh | null; design: HandpawDesign; look: PawLook; pair: boolean }) {
-  const colours = JSON.stringify([design.colors, design.toeFur, design.cuffBand, design.claws, design.pile, design.toeSize, design.hand, design.plump, design.pairing])
+function PawModel({
+  mesh,
+  coarse,
+  design,
+  look,
+  pair,
+  seeThrough,
+}: {
+  mesh: PawMesh
+  coarse: PawMesh | null
+  design: HandpawDesign
+  look: PawLook
+  pair: boolean
+  seeThrough: boolean
+}) {
+  const colours = JSON.stringify([design.colors, design.toeFur, design.cuffBand, design.claws, design.pile, design.toeSize, design.toeLength, design.sideToes, design.hand, design.plump, design.pairing])
   const objects = useMemo(
-    () => buildPawObjects(mesh, design, { furry: look === 'fluffy', strands: look === 'realistic', shellMesh: coarse ?? undefined, pair }),
+    () => buildPawObjects(mesh, design, { furry: look === 'fluffy', strands: look === 'realistic', shellMesh: coarse ?? undefined, pair, seeThrough }),
     // rebuilt when the surface or its look changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mesh, coarse, colours, look, pair],
+    [mesh, coarse, colours, look, pair, seeThrough],
   )
   useEffect(() => () => objects.dispose(), [objects])
   return (
@@ -121,6 +136,58 @@ function ShellDetail({ thinShells }: { thinShells: (thin: boolean) => void }) {
   return null
 }
 
+const SKIN = '#e7b494'
+const TIGHT = '#e0533d'
+
+/** The wearer's hand inside the paw (both paws of a pair): skin colour, a finger with too little room in red. */
+function HandModel({ design, shape, pair }: { design: HandpawDesign; shape: PawShape; pair: boolean }) {
+  const group = useMemo(() => {
+    const hand = wearerHand(design, shape)
+    const fit = fingerFit(design, shape, hand)
+    const skin = new MeshStandardMaterial({ color: SKIN, roughness: 0.7 })
+    const tight = new MeshStandardMaterial({ color: TIGHT, roughness: 0.7 })
+    const parts: { c: Capsule; tight: boolean }[] = [
+      ...hand.fingers.flatMap((f) => {
+        const t = (fit.find((q) => q.name === f.name)?.room ?? Infinity) < TIGHT_ROOM
+        return f.bones.map((c) => ({ c, tight: t }))
+      }),
+    ]
+    const hands = new Group()
+    const up = new Vector3(0, 1, 0)
+    const one = new Group()
+    for (const { c, tight: t } of parts) {
+      const a = new Vector3(...c.a)
+      const b = new Vector3(...c.b)
+      const m = new Mesh(new CapsuleGeometry(c.r, a.distanceTo(b), 8, 16), t ? tight : skin)
+      m.position.copy(a).add(b).multiplyScalar(0.5)
+      m.quaternion.copy(new Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize()))
+      one.add(m)
+    }
+    // the palm: a capsule flattened to the hand's width
+    const { palm } = hand
+    const pa = new Vector3(...palm.a)
+    const pb = new Vector3(...palm.b)
+    const pm = new Mesh(new CapsuleGeometry(palm.halfThick, pa.distanceTo(pb), 8, 24), skin)
+    pm.position.copy(pa).add(pb).multiplyScalar(0.5)
+    pm.scale.set(palm.halfWidth / palm.halfThick, 1, 1)
+    one.add(pm)
+    for (const place of pawPlacements(shape, pair)) {
+      const copy = one.clone()
+      copy.matrixAutoUpdate = false
+      copy.matrix.copy(place)
+      hands.add(copy)
+    }
+    hands.userData.dispose = () => {
+      skin.dispose()
+      tight.dispose()
+      one.traverse((o) => (o as Mesh).geometry?.dispose())
+    }
+    return hands
+  }, [design, shape, pair])
+  useEffect(() => () => (group.userData.dispose as () => void)(), [group])
+  return <primitive object={group} />
+}
+
 /** The realistic view's hair strands over the paw (or both paws), grown from the fine surface. */
 function PawStrands({ mesh, design, shape, pair, quality }: { mesh: PawMesh; design: HandpawDesign; shape: PawShape; pair: boolean; quality: RealisticQuality }) {
   const fur = JSON.stringify([design.colors.fur, design.colors.toes, design.toeFur, design.pile])
@@ -172,6 +239,7 @@ export function PawViewport() {
   const design = useStore((s) => s.handpaws)
   const look = usePawUi((s) => s.look)
   const pair = usePawUi((s) => s.pair)
+  const showHand = usePawUi((s) => s.showHand)
   const quality = useStore((s) => s.view.realisticQuality)
   const { mesh, coarse, busy } = usePawMesh(design)
   const shape = useMemo(() => pawShape(design), [design])
@@ -193,8 +261,9 @@ export function PawViewport() {
         <directionalLight position={[-400, 150, -500]} intensity={0.9} />
         <directionalLight position={[0, -300, 400]} intensity={0.35} />
         <SeeFurLayer />
-        {mesh && <PawModel mesh={mesh} coarse={coarse} design={design} look={look} pair={pair} />}
-        {mesh && look === 'realistic' && <PawStrands mesh={mesh} design={design} shape={shape} pair={pair} quality={quality} />}
+        {mesh && <PawModel mesh={mesh} coarse={coarse} design={design} look={look} pair={pair} seeThrough={showHand} />}
+        {mesh && look === 'realistic' && !showHand && <PawStrands mesh={mesh} design={design} shape={shape} pair={pair} quality={quality} />}
+        {showHand && <HandModel design={design} shape={shape} pair={pair} />}
         <ContactShadows position={[0, shape.lo[1] - 4, 0]} opacity={0.3} scale={700} blur={2.6} far={300} resolution={512} />
         <OrbitControls makeDefault enableDamping dampingFactor={0.2} minDistance={180} maxDistance={2200} target={[0, centre, 0]} />
         <CameraRig centre={centre} distance={distance} />

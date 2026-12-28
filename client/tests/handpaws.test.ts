@@ -2,7 +2,8 @@ import { inflateSync } from 'node:zlib'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { defaultDesign } from '../src/model/design'
 import { defaultHandpaws, PAW_RANGES, sanitizeHandpaws, toeColor, type HandpawDesign } from '../src/handpaws/design'
-import { pawShape } from '../src/handpaws/shape'
+import { bodyHalfWidth, evalPaw, pawShape, type PadPart } from '../src/handpaws/shape'
+import { fingerFit, TIGHT_ROOM, wearerHand } from '../src/handpaws/hand'
 import { buildPawMesh, REGION } from '../src/handpaws/mesh'
 import { InstancedMesh, Mesh, type BufferGeometry } from 'three'
 import { buildPawObjects, pawFurSurfaces, pawPlacements, SKIN_UNDER_STRANDS } from '../src/handpaws/pawObjects'
@@ -72,6 +73,7 @@ describe('handpaw design', () => {
     expect(d.colors.fur).toBe('#123456')
     expect(d.colors.pads).toBe(defaultHandpaws().colors.pads)
     expect(d.escapes).toEqual({ beans: ['thumb', 'second'], flip: false })
+    expect(sanitizeHandpaws({ toeLength: 1.2, sideToes: 9 })).toMatchObject({ toeLength: 1.2, sideToes: R.sideToes.max })
     expect(sanitizeHandpaws(null)).toEqual(defaultHandpaws())
   })
 
@@ -130,6 +132,71 @@ describe('handpaw shape', () => {
     expect(piece.guides.length).toBe(4)
   })
 
+  it('straight sides from the cuff out to the side toes, with no dent below them', () => {
+    const d = defaultHandpaws()
+    const p = pawShape(d)
+    // the outline's half-width, row by row, across the palm plane
+    const half = (y: number) => {
+      let x = 0
+      while (evalPaw(p, x, y, 0, true).d < 0) x += 0.25
+      return x
+    }
+    const side = Math.min(...p.toes.filter((t) => t.id === 'thumb' || t.id === 'fourth').map((t) => t.y))
+    let last = half(5)
+    for (let y = 10; y <= side; y += 5) {
+      const w = half(y)
+      expect(w, `y ${y}`).toBeGreaterThan(last - 0.3)
+      last = w
+    }
+    // the body's sides run straight up the cuff, then slant out in a straight line
+    for (let y = -20; y < 0; y += 5) expect(bodyHalfWidth(p, y)).toBeCloseTo(p.wristWidth / 2, 5)
+    const a = bodyHalfWidth(p, 40)
+    const b = bodyHalfWidth(p, 70)
+    const c = bodyHalfWidth(p, 100)
+    expect(c - b).toBeCloseTo(b - a, 5)
+    expect(bodyHalfWidth(p, p.shoulderY)).toBeCloseTo(p.bodyWidth / 2, 5)
+  })
+
+  it('the toes are longer than they are wide, and the beans oval along them', () => {
+    const d = defaultHandpaws()
+    const p = pawShape(d)
+    // how far a bean reaches from its centre, along its toe and across it
+    const reach = (b: PadPart, ux: number, uy: number) => {
+      let t = 0
+      while (b.f(b.cx + ux * t, b.cy + uy * t) < 0) t += 0.1
+      return t
+    }
+    for (const [k, t] of p.toes.entries()) {
+      expect(t.len / t.r, t.id).toBeGreaterThan(1.15)
+      const bean = p.pads[k + 1]
+      const along = reach(bean, t.dir[0], t.dir[1]) + reach(bean, -t.dir[0], -t.dir[1])
+      const across = reach(bean, -t.dir[1], t.dir[0]) + reach(bean, t.dir[1], -t.dir[0])
+      expect(along / across, t.id).toBeGreaterThan(1.25)
+    }
+    // the side toes are as wide as the middle ones by default
+    const [thumb, second] = p.toes
+    expect(thumb.r).toBeCloseTo(second.r, 5)
+  })
+
+  it('toe length and side toes change only what they say', () => {
+    const d = defaultHandpaws()
+    const p = pawShape(d)
+    const long = pawShape({ ...d, toeLength: R.toeLength.max })
+    for (const [k, t] of long.toes.entries()) {
+      expect(t.len).toBeGreaterThan(p.toes[k].len * 1.25)
+      expect(t.r).toBeCloseTo(p.toes[k].r, 5)
+      // the toe grows out from the paw, not into it
+      expect((t.x - p.toes[k].x) * t.dir[0] + (t.y - p.toes[k].y) * t.dir[1]).toBeGreaterThan(0)
+    }
+    expect(long.hi[1]).toBeGreaterThan(p.hi[1] + 10)
+    const small = pawShape({ ...d, sideToes: R.sideToes.min })
+    for (const [k, t] of small.toes.entries()) {
+      const side = t.id === 'thumb' || t.id === 'fourth'
+      if (side) expect(t.r).toBeLessThan(p.toes[k].r * 0.85)
+      else expect(t).toEqual(p.toes[k])
+    }
+  })
+
   it('the centre pad stays clear of the toe beans by default', () => {
     expect(padGap(defaultHandpaws())).toBeGreaterThan(8)
   })
@@ -154,6 +221,51 @@ describe('handpaw shape', () => {
       }
     const open = [...edges.values()].filter((c) => c !== 2).length
     expect(open / edges.size).toBeLessThan(0.002)
+  })
+})
+
+describe('the wearer’s hand inside', () => {
+  it('has room for every finger by default, each reaching into its toe', () => {
+    for (const pairing of ['middleRing', 'indexMiddle'] as const) {
+      const d = { ...defaultHandpaws(), pairing }
+      const fit = fingerFit(d, pawShape(d))
+      expect(fit.map((f) => f.name)).toEqual(['thumb', 'index', 'middle', 'ring', 'little'])
+      for (const f of fit) {
+        expect(f.room, `${pairing} ${f.name}`).toBeGreaterThan(TIGHT_ROOM + 3)
+        expect(f.inToe, `${pairing} ${f.name}`).toBe(true)
+      }
+      // the shared toe holds both its fingers
+      const shared = pairing === 'middleRing' ? 'third' : 'second'
+      expect(fit.filter((f) => f.toe === shared).length).toBe(2)
+    }
+  })
+
+  it('fits the hands at the ends of the size ranges', () => {
+    const d = defaultHandpaws()
+    for (const hand of [
+      { length: R.handLength.min, width: R.handWidth.min },
+      { length: R.handLength.max, width: R.handWidth.max },
+      { length: R.handLength.max, width: R.handWidth.min },
+    ]) {
+      const fit = fingerFit({ ...d, hand }, pawShape({ ...d, hand }))
+      for (const f of fit) expect(f.room, `${JSON.stringify(hand)} ${f.name}`).toBeGreaterThan(TIGHT_ROOM)
+    }
+  })
+
+  it('warns about a slim paw with small toes, and plumper or bigger toes give the fingers more room', () => {
+    const d = { ...defaultHandpaws(), plump: R.plump.min, toeSize: R.toeSize.min }
+    const tight = fingerFit(d, pawShape(d))
+    expect(tight.some((f) => f.room < TIGHT_ROOM)).toBe(true)
+    const least = (x: HandpawDesign) => Math.min(...fingerFit(x, pawShape(x)).map((f) => f.room))
+    expect(least({ ...d, toeSize: 1 })).toBeGreaterThan(least(d) + 2)
+    expect(least({ ...d, plump: 1 })).toBeGreaterThan(least(d) + 2)
+  })
+
+  it('the hand sits inside the paw: the palm and finger bones start inside it', () => {
+    const d = defaultHandpaws()
+    const p = pawShape(d)
+    const h = wearerHand(d, p)
+    for (const q of [h.palm.a, h.palm.b, ...h.fingers.map((f) => f.bones[0].a)]) expect(evalPaw(p, q[0], q[1], q[2], true).d).toBeLessThan(-5)
   })
 })
 
@@ -239,6 +351,22 @@ describe('handpaw 3D view', () => {
     expect(left.determinant()).toBeCloseTo(-1)
     expect(right.elements[12]).toBeCloseTo(-left.elements[12])
   })
+
+  it('see-through: a faint paw in flat colours, with no fur over it, to show the hand', () => {
+    const o = buildPawObjects(fine, d, { furry: true, strands: true, shellMesh: coarse, seeThrough: true })
+    expect(shellsOf(o).length).toBe(0)
+    const mats: import('three').Material[] = []
+    o.group.traverse((x) => {
+      if (x instanceof Mesh) mats.push(x.material as import('three').Material)
+    })
+    expect(mats.length).toBeGreaterThan(0)
+    for (const m of mats) {
+      expect(m.transparent).toBe(true)
+      expect(m.opacity).toBeLessThan(0.5)
+      expect(m.depthWrite).toBe(false)
+    }
+    o.dispose()
+  })
 })
 
 describe('handpaw pattern', () => {
@@ -287,6 +415,8 @@ describe('handpaw pattern', () => {
       { cuffLength: R.cuffLength.max, cuffBand: false },
       // toes far apart: the body fur once reached the rim between the two middle toes and cut the toe piece in two
       { hand: { length: 175, width: R.handWidth.max }, plump: 1.14, toeSize: R.toeSize.min, pairing: 'indexMiddle' },
+      { toeLength: R.toeLength.max, sideToes: R.sideToes.max, toeSize: R.toeSize.max },
+      { toeLength: R.toeLength.min, sideToes: R.sideToes.min, toeSize: R.toeSize.min },
     ]
     for (const c of cases) {
       const p = buildHandpawPattern({ ...d, ...c }, { seamAllowance: SA })
@@ -299,6 +429,12 @@ describe('handpaw pattern', () => {
   it('warns when the cuff is too tight to get a hand through', () => {
     const p = buildHandpawPattern({ ...d, plump: R.plump.min, hand: { length: R.handLength.min, width: R.handWidth.max } }, { seamAllowance: SA })
     expect(p.notes.join(' ')).toMatch(/cuff/i)
+  })
+
+  it('warns when a finger has little room inside, and not by default', () => {
+    expect(buildHandpawPattern(d, { seamAllowance: SA }).notes.join(' ')).not.toMatch(/finger/)
+    const p = buildHandpawPattern({ ...d, plump: R.plump.min, toeSize: R.toeSize.min }, { seamAllowance: SA })
+    expect(p.notes.join(' ')).toMatch(/room for the .*finger/)
   })
 
   it('one-colour paws have no toe pieces or toe seams', () => {

@@ -2,13 +2,15 @@
  * The handpaw designer's side panel: a rail of four categories (size, toes and pads, colour and fur, grip), each with
  * a few short sub-tabs, laid out like the head's editor.
  */
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { isPhoneMode, isStackedMode, useLayoutMode } from '../../hooks/useLayoutMode'
 import { useStore } from '../../state/store'
 import { ColorField, Choice, Group, Slider, Toggle } from '../Controls'
 import { Icon, type IconName } from '../Icons'
 import { defaultHandpaws, PAW_RANGES, TOE_IDS, toeName, type HandpawDesign, type PawRange, type ToeId } from '../../handpaws/design'
-import { palmPadLobes, pawShape } from '../../handpaws/shape'
+import { bodyHalfWidth, palmPadLobes, pawShape, toeReach } from '../../handpaws/shape'
+import { fingerFit, TIGHT_ROOM, type FingerName } from '../../handpaws/hand'
+import { pawShapeKey } from '../../handpaws/pawObjects'
 import { pileText } from '../../model/fur'
 import { usePawUi, type PawCategory } from './pawUi'
 
@@ -101,6 +103,54 @@ function HandTab() {
           hint="Across the knuckles, without the thumb"
         />
       </Group>
+      <Group title="Room for the fingers">
+        <FingerRoom detail />
+      </Group>
+    </>
+  )
+}
+
+const FINGER_WORD: Record<FingerName, string> = { thumb: 'Thumb', index: 'Index', middle: 'Middle', ring: 'Ring', little: 'Little' }
+
+/**
+ * How much room each finger has inside the paw (before batting), with a warning when one is tight, and the switch that
+ * draws the hand inside a see-through paw.
+ */
+function FingerRoom({ detail = false }: { detail?: boolean }) {
+  const d = useStore((s) => s.handpaws)
+  const showHand = usePawUi((s) => s.showHand)
+  const setShowHand = usePawUi((s) => s.setShowHand)
+  const key = pawShapeKey(d)
+  const fit = useMemo(
+    () => fingerFit(d, pawShape(d)),
+    // the fit follows the paw's shape and the hand
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  )
+  const tight = fit.filter((f) => f.room < TIGHT_ROOM)
+  const least = Math.min(...fit.map((f) => f.room))
+  const names = (l: typeof fit) => l.map((f) => FINGER_WORD[f.name].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')
+  return (
+    <>
+      {tight.length ? (
+        <p className="warn small">
+          Tight for the {names(tight)} finger{tight.length > 1 ? 's' : ''}
+          {tight.some((f) => f.room < 0) ? ' (it pokes out)' : ''}. Make the toes bigger or longer, or the paw plumper.
+        </p>
+      ) : (
+        <p className="muted small">Every finger fits, with at least {Math.floor(least)} mm to spare around it for the glove and batting.</p>
+      )}
+      {detail && (
+        <ul className="finger-room">
+          {fit.map((f) => (
+            <li key={f.name} className={f.room < TIGHT_ROOM ? 'tight' : ''}>
+              <span>{FINGER_WORD[f.name]}</span>
+              <span>{f.room < 0 ? 'pokes out' : `${Math.round(f.room)} mm`}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Toggle label="Show the hand inside" checked={showHand} onChange={setShowHand} />
     </>
   )
 }
@@ -151,14 +201,16 @@ function FitTab() {
 /** The palm side of the right paw at true scale (mm): which fingers go in which toe. */
 function FingerMap({ d }: { d: HandpawDesign }) {
   const p = pawShape({ ...defaultHandpaws(), pairing: d.pairing })
-  const top = Math.max(...p.toes.map((t) => t.y + t.r)) + 4
+  const top = Math.max(...p.toes.map((t) => t.y + toeReach(t)[1])) + 4
   const bottom = p.shoulderY - 70
-  const W = Math.max(p.bodyWidth / 2, ...p.toes.map((t) => Math.abs(t.x) + t.r)) + 4
+  const W = Math.max(p.bodyWidth / 2, ...p.toes.map((t) => Math.abs(t.x) + toeReach(t)[0])) + 4
   // the palm side: x is mirrored, y runs down the page
   const X = (x: number) => -x
   const Y = (y: number) => top - y
   const bw = p.bodyWidth / 2
-  const body = `M${-bw} ${Y(bottom)} L${-bw} ${Y(p.shoulderY)} Q${-bw} ${Y(p.bodyTop)} 0 ${Y(p.bodyTop)} Q${bw} ${Y(p.bodyTop)} ${bw} ${Y(p.shoulderY)} L${bw} ${Y(bottom)} Z`
+  const lw = bodyHalfWidth(p, bottom)
+  // straight sides out to the side toes, then the rounded top
+  const body = `M${-lw} ${Y(bottom)} L${-bw} ${Y(p.shoulderY)} Q${-bw} ${Y(p.bodyTop)} 0 ${Y(p.bodyTop)} Q${bw} ${Y(p.bodyTop)} ${bw} ${Y(p.shoulderY)} L${lw} ${Y(bottom)} Z`
   const pad = p.palmPad
   return (
     <svg className="finger-map" viewBox={`${-W} 0 ${2 * W} ${top - bottom}`} role="img" aria-label="Which fingers go in which toe">
@@ -172,7 +224,7 @@ function FingerMap({ d }: { d: HandpawDesign }) {
         const size = shared ? 8.5 : 9.5
         return (
           <g key={t.id} className={shared ? 'fm-toe shared' : 'fm-toe'}>
-            <ellipse cx={X(t.x)} cy={Y(t.y)} rx={t.r} ry={t.r * 1.06} />
+            <ellipse cx={X(t.x)} cy={Y(t.y)} rx={t.r} ry={t.len} transform={`rotate(${(Math.atan2(-t.dir[0], t.dir[1]) * 180) / Math.PI} ${X(t.x)} ${Y(t.y)})`} />
             <text x={X(t.x)} y={Y(t.y) + size * 0.35 - (shared ? size * 0.55 : 0)} textAnchor="middle" fontSize={size}>
               {words.map((w, i) => (
                 <tspan key={w} x={X(t.x)} dy={i ? size * 1.1 : 0}>
@@ -208,8 +260,27 @@ function ToesTab() {
       </Group>
       <Group title="Toes">
         <PawSlider label="Toe size" range={R.toeSize} get={(d) => d.toeSize} put={(d, v) => ({ ...d, toeSize: v })} display={(v) => `${Math.round(v * 100)}%`} />
+        <PawSlider
+          label="Toe length"
+          range={R.toeLength}
+          get={(d) => d.toeLength}
+          put={(d, v) => ({ ...d, toeLength: v })}
+          display={(v) => `${Math.round(v * 100)}%`}
+          hint="Longer toes reach further out: more room at the fingertips for long fingers"
+        />
+        <PawSlider
+          label="Side toes"
+          range={R.sideToes}
+          get={(d) => d.sideToes}
+          put={(d, v) => ({ ...d, sideToes: v })}
+          display={(v) => `${Math.round(v * 100)}%`}
+          hint="The low toes for the thumb and little finger, on the corners of the paw"
+        />
         <Toggle label="Plastic claws" checked={d.claws} onChange={(v) => edit((x) => ({ ...x, claws: v }))} />
         {d.claws && <p className="muted small">Bought claws, sewn into the seam at the tip of each toe (8 for a pair).</p>}
+      </Group>
+      <Group title="Room for the fingers">
+        <FingerRoom />
       </Group>
     </>
   )

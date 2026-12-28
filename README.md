@@ -606,7 +606,8 @@ seams are edited the pieces are traced from them, so a piece you did not touch c
 
 Toony four-toed handpaws, after the store-bought kind with plastic claws: a puffy paw over a stretchy glove, the
 fingers inside the toes so they can still move. Two fingers share a toe and the thumb and little finger each have a low
-toe of their own. Choose **Handpaws** on the start page; in a project that already has a head the paws start in its
+toe of their own. The sides run straight up from the cuff to the side toes, which are as big as the middle ones, and
+the toes are long ovals with oval beans. Choose **Handpaws** on the start page; in a project that already has a head the paws start in its
 colours (the body fur, the ear backs' colour for the toes, the inner ears' for the pads) and its pile.
 
 The paw's design page works like the head's, with four panels:
@@ -614,9 +615,13 @@ The paw's design page works like the head's, with four panels:
 * **Size.** *Hand*: the length (wrist crease to the tip of the middle finger) and width (across the knuckles) of the
   hand that goes inside; the paw is sized around it. *Fit & cuff*: how plump the paw is, the cuff's length below the
   wrist, and a ribbed cuff band or a plain elastic hem. It warns when the cuff opening gets too tight to put a hand
-  through.
+  through. *Room for the fingers* (on the Hand tab, and short on the Toes tab): how much room each finger has inside
+  the paw, the glove and batting included, with a warning naming a finger that has less than 3 mm (and the sliders that
+  help: bigger or longer toes, a plumper paw). **Show the hand inside** draws the wearer's hand in a see-through paw,
+  a tight finger in red, so you can see where each finger goes without finger escapes.
 * **Toes & pads.** Which fingers share a toe (*Middle & ring*, the default, or *Index & middle*), drawn on a small map of
-  the palm; toe size; plastic claws on or off. *Pads*: the palm pad's and the toe beans' size and how puffy they are.
+  the palm; toe size, *toe length* (longer toes for long fingers) and *side toes* (the size of the thumb's and little
+  finger's low toes); plastic claws on or off. *Pads*: the palm pad's and the toe beans' size and how puffy they are.
   The palm pad is shaped like an upside-down Mickey Mouse head: a big round lobe toward the toes and two smaller ones
   below it, spread out to the sides toward the wrist.
   The pads always stay at least 7 mm apart: a bean shrinks where it would come closer to its neighbour or to the palm
@@ -733,7 +738,7 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   guide/      assembly guide: build order from the pattern's seams, step pictures (offscreen
               three.js, JPEG) and the guide PDF
   handpaws/   the paw: design data, shape (a signed distance field), mesh, flat pattern pieces,
-              its 3D objects and its assembly guide
+              its 3D objects, its assembly guide and the wearer's hand inside it (finger room)
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
@@ -887,16 +892,33 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    surface nets (a coarse pass to find the surface, a fine pass near it, then one step onto the surface) and colours the
    mesh by region. The pattern does not flatten a mesh: a paw is close to a flat pillow, so each side is cut from the
    paw's outline seen from the back, let out by how far the fabric wraps round the paw's thickness at each point
-   ((π/2 − 1) × the half-thickness beyond the silhouette's edge). The toe line is a field of its own: circles around
-   the toes blended together, everything past the toe centres between neighbouring toes, and on the palm side a patch
-   that stays 11 mm clear of the palm pad and turns into the back's line within 14 mm of the rim, so the back's and the
-   palm's toe lines meet the rim at the same points. The palm pad is three ellipses (a big one toward the toes, two
+   ((π/2 − 1) × the half-thickness beyond the silhouette's edge). The body's outline runs straight up the cuff, eases
+   out over 30 mm and then slants out in a straight line to its widest at the side toes, its top an ellipse; the toes
+   are ellipsoids along their fan directions. (The ellipse's distance is the gradient-scaled estimate, not the radius
+   ratio: that one understated the distance badly in a wide, low ellipse, so the let-out outline once ran off the
+   pattern's grid and the pieces came out as slivers.) The toe line is a field of its own: circles around the toes
+   blended together (stretched into ovals along long toes, so they cover the tip's side wall once it is let out),
+   everything past the toe centres between neighbouring toes and a 10 mm band along the rim between them, and on the
+   palm side a ring 10 mm round each bean that stays 11 mm clear of the palm pad, so the body fur comes up between the
+   toes as on the reference, and turns into the back's line within 14 mm of the rim, so the back's and the palm's toe
+   lines meet the rim at the same points. The rim band measures how deep a point is from the paw's field divided by the
+   field's slope: in the valley between two toes the field is a blend that understates the depth several times over,
+   and the band once came 35 mm down into the body there. The palm pad is three ellipses (a big one toward the toes, two
    smaller ones below it to the sides) joined with a smooth minimum, and its pattern piece has a dart into each lobe
    and one into the dip between the lower two. All the fields are sampled once on a 0.6 mm grid and traced with
    marching squares; each traced edge is sorted into rim, toe tips, toe line or cuff by whichever field it lies on, and
    its length is measured on both pieces it joins. The tests check that every seam's two sides agree (within 2 %, at
    least 2 mm, for where each piece's toe edge ends at a shallow corner) across the sliders' ranges, and that no two
    pads come closer than 6.5 mm.
+   The wearer's hand (`handpaws/hand.ts`) is capsules in proportion to the hand's length and width: a palm from the
+   wrist to the knuckles, three bones for the thumb from low on the palm's side, and each finger's length and knuckle
+   from typical hand proportions (the middle finger the hand length less the palm, the little finger shortest and set
+   lowest). Each finger aims at the middle of its toe (two fingers sharing a toe sit side by side in it), within how far
+   it can spread from its resting angle. The room for a finger is the smallest distance, along its outer bone, from the
+   finger's surface to the paw's, found by casting rays along the axes and diagonals (the paw's field alone understates
+   it where the toes join the body). The tests check that every finger has more than 6 mm by default with either
+   pairing, more than 3 mm for the hands at the ends of the size ranges, that a slim paw with small toes warns, and
+   that the pattern carries the same warning.
    The paw's fur views keep the fluffy preview quick: the shells grow from the quick 2.6 mm surface rather than the
    fine 1.5 mm one (a third of the triangles; the fur hides the difference), use diffuse lighting only, and are drawn
    on a layer of their own that the contact shadow leaves out (it used to redraw every shell a second time each frame;

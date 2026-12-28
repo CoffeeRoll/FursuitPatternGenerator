@@ -14,7 +14,10 @@ export interface Toe {
   id: ToeId
   x: number
   y: number
+  /** Half-width across the toe. */
   r: number
+  /** Half-length along the toe (its direction). */
+  len: number
   thick: number
   /** Outward direction (the toes fan out from a point low in the palm). */
   dir: V2
@@ -32,11 +35,12 @@ export interface PadPart {
 }
 
 export interface PawShape {
+  /** The body's width where its sides end, under the side toes (its widest). */
   bodyWidth: number
   wristWidth: number
   /** Top of the body (centre line) under the toes. */
   bodyTop: number
-  /** Where the body's top starts rounding in. */
+  /** Where the body's straight sides end and its top starts rounding in, under the side toes. */
   shoulderY: number
   thick: number
   wristThick: number
@@ -132,10 +136,11 @@ function padParts(p: Omit<PawShape, 'pads' | 'lo' | 'hi'>, beanSize: number): Pa
   // the outer toes' beans sit in from the edge so they stay on the palm face
   const beans = p.toes.map((t) => ({
     t,
-    cx: t.x + t.dir[0] * t.r * 0.12 - t.x * 0.1,
-    cy: t.y + t.dir[1] * t.r * 0.12,
-    ru: t.r * 0.84 * beanSize,
-    rv: t.r * 0.68 * beanSize,
+    cx: t.x + t.dir[0] * t.len * 0.1 - t.x * 0.1,
+    cy: t.y + t.dir[1] * t.len * 0.1,
+    // oval, longer along the toe
+    ru: t.len * 0.72 * beanSize,
+    rv: t.r * 0.62 * beanSize,
   }))
   // big beans on big toes (or a big palm pad) would run into each other: shrink a bean to keep a gap around it
   const GAP = 7
@@ -160,6 +165,29 @@ function padParts(p: Omit<PawShape, 'pads' | 'lo' | 'hi'>, beanSize: number): Pa
       scale[k] = Math.min(scale[k], s)
       scale[k + 1] = Math.min(scale[k + 1], s)
     }
+  }
+  // the palm pad has lobes, so its nearest point may not lie toward its centre: check the bean's whole outline
+  const nearestOnOutline = (b: (typeof beans)[number], s: number, f: (x: number, y: number) => number) => {
+    const [ux, uy] = b.t.dir
+    let m = Infinity
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2
+      const u = b.ru * s * Math.cos(a)
+      const v = b.rv * s * Math.sin(a)
+      m = Math.min(m, f(b.cx + u * ux - v * uy, b.cy + u * uy + v * ux))
+    }
+    return m
+  }
+  for (let k = 0; k < beans.length; k++) {
+    if (nearestOnOutline(beans[k], scale[k], palm.f) >= GAP) continue
+    let lo = 0.4
+    let hi = scale[k]
+    for (let it = 0; it < 12; it++) {
+      const mid = (lo + hi) / 2
+      if (nearestOnOutline(beans[k], mid, palm.f) >= GAP) lo = mid
+      else hi = mid
+    }
+    scale[k] = lo
   }
   return [
     palm,
@@ -192,25 +220,35 @@ export function pawShape(d: HandpawDesign): PawShape {
   const pairing = d.pairing
   // the centre toe that holds two fingers is a little wider
   const wide: ToeId = pairing === 'middleRing' ? 'third' : 'second'
+  // The side toes sit low at the top corners, on the ends of the body's straight sides, and nearly as big as the centre
+  // ones; every toe is a little longer (along its own direction) than it is wide.
   const base: Omit<Toe, 'dir'>[] = [
-    { id: 'thumb', x: -54, y: 146, r: 22, thick: 44 },
-    { id: 'second', x: pairing === 'middleRing' ? -26 : -24, y: 181, r: wide === 'second' ? 28 : 26, thick: wide === 'second' ? 49 : 47 },
-    { id: 'third', x: pairing === 'middleRing' ? 24 : 26, y: 181, r: wide === 'third' ? 28 : 26, thick: wide === 'third' ? 49 : 47 },
-    { id: 'fourth', x: 54, y: 147, r: 22, thick: 44 },
+    { id: 'thumb', x: -56, y: 134, r: 25, len: 30, thick: 46 },
+    { id: 'second', x: pairing === 'middleRing' ? -24 : -22, y: 182, r: wide === 'second' ? 27 : 25, len: wide === 'second' ? 34 : 33, thick: wide === 'second' ? 49 : 47 },
+    { id: 'third', x: pairing === 'middleRing' ? 22 : 24, y: 182, r: wide === 'third' ? 27 : 25, len: wide === 'third' ? 34 : 33, thick: wide === 'third' ? 49 : 47 },
+    { id: 'fourth', x: 56, y: 135, r: 25, len: 30, thick: 46 },
   ]
   const palmPad = { x: 0, y: 111 * sy, w: 64 * sx * d.padSize, h: 37 * sy * d.padSize }
   const fanY = 60 * sy
   const toes: Toe[] = base.map((t) => {
-    const x = t.x * sx
-    const y = t.y * sy
-    const l = Math.hypot(x - palmPad.x, y - fanY)
-    return { id: t.id, x, y, r: t.r * sr, thick: t.thick * sz * d.toeSize, dir: [(x - palmPad.x) / l, (y - fanY) / l] }
+    const side = t.id === 'thumb' || t.id === 'fourth'
+    const k = side ? d.sideToes : 1
+    const x0 = t.x * sx
+    const y0 = t.y * sy
+    const l0 = Math.hypot(x0 - palmPad.x, y0 - fanY)
+    const dir: V2 = [(x0 - palmPad.x) / l0, (y0 - fanY) / l0]
+    const r = t.r * sr * k
+    const len0 = t.len * sr * k
+    const len = len0 * d.toeLength
+    // a longer toe reaches further out: its tip moves out by more than its base moves in
+    const out = (len - len0) * 0.5 + (side ? (r - t.r * sr) * 0.6 : 0)
+    return { id: t.id, x: x0 + dir[0] * out, y: y0 + dir[1] * out, r, len, thick: t.thick * sz * d.toeSize * Math.sqrt(k), dir }
   })
   const core = {
-    bodyWidth: 134 * sx,
-    wristWidth: 100 * sx,
-    bodyTop: 176 * sy,
-    shoulderY: 108 * sy,
+    bodyWidth: 148 * sx,
+    wristWidth: 114 * sx,
+    bodyTop: 172 * sy,
+    shoulderY: 128 * sy,
     thick: 54 * sz,
     wristThick: 42 * sz,
     cuffLength: d.cuffLength,
@@ -226,8 +264,9 @@ export function pawShape(d: HandpawDesign): PawShape {
   let top = core.bodyTop
   let side = core.bodyWidth / 2
   for (const t of toes) {
-    top = Math.max(top, t.y + t.r * 1.1)
-    side = Math.max(side, Math.abs(t.x) + t.r * 1.1)
+    const [hx, hy] = toeReach(t)
+    top = Math.max(top, t.y + hy * 1.05)
+    side = Math.max(side, Math.abs(t.x) + hx * 1.05)
   }
   const zMax = Math.max(core.thick, ...toes.map((t) => t.thick)) / 2
   return {
@@ -238,9 +277,24 @@ export function pawShape(d: HandpawDesign): PawShape {
   }
 }
 
+/** How far a toe reaches from its centre across (x) and along (y) the paw, in the palm plane. */
+export function toeReach(t: Toe): V2 {
+  const [ux, uy] = t.dir
+  return [Math.hypot(t.len * ux, t.r * uy), Math.hypot(t.len * uy, t.r * ux)]
+}
+
+/** Above the wrist the sides ease into a straight slant for this far (mm). */
+const EASE = 30
+
+/** Half the body's width at height y: straight up the cuff, then a straight slant out to the side toes. */
+export function bodyHalfWidth(p: PawShape, y: number): number {
+  const flare = (p.bodyWidth - p.wristWidth) / 2 / (p.shoulderY - EASE / 2)
+  const ramp = y <= 0 ? 0 : y < EASE ? (y * y) / (2 * EASE) : y - EASE / 2
+  return p.wristWidth / 2 + flare * Math.min(ramp, p.shoulderY - EASE / 2)
+}
+
 function body2D(p: PawShape, x: number, y: number): number {
-  const t = smoothstep(-5, p.shoulderY, y)
-  const hw = p.wristWidth / 2 + (p.bodyWidth / 2 - p.wristWidth / 2) * t
+  const hw = bodyHalfWidth(p, y)
   const rc = 14
   const qx = Math.abs(x) - hw + rc
   const qy = Math.max(-p.cuffLength - 30 - y, y - p.shoulderY) + rc
@@ -248,7 +302,8 @@ function body2D(p: PawShape, x: number, y: number): number {
   const cy = p.shoulderY - 12
   const rx = p.bodyWidth / 2
   const ry = p.bodyTop - cy
-  const upper = (Math.hypot(x / rx, (y - cy) / ry) - 1) * Math.min(rx, ry)
+  // a true-ish distance: the body's top is wider than it is tall, and the pattern lets the flat pieces out by it
+  const upper = ellipse(x, y - cy, rx, ry)
   return smin(lower, upper, 14)[0]
 }
 
@@ -289,7 +344,10 @@ export function evalPaw(p: PawShape, x: number, y: number, z: number, flat = fal
   let tr = 0
   for (const t of p.toes) {
     const rz = t.thick / 2
-    const td = ellipsoid(x - t.x, y - t.y, zs, t.r, t.r * 1.06, rz)
+    // along the toe (u) and across it (v)
+    const u = (x - t.x) * t.dir[0] + (y - t.y) * t.dir[1]
+    const v = -(x - t.x) * t.dir[1] + (y - t.y) * t.dir[0]
+    const td = ellipsoid(v, u, zs, t.r, t.len, rz)
     if (tu === Infinity) {
       tu = td
       tr = rz
@@ -313,6 +371,11 @@ export function evalPaw(p: PawShape, x: number, y: number, z: number, flat = fal
   return { d, r }
 }
 
+/** How far the toe fur reaches past each toe's outline on the palm (mm): a ring round the bean, body fur between. */
+const PALM_TOE_MARGIN = 10
+/** Toe fur runs at least this far in from the rim between two toes (mm), so each toe piece stays in one piece. */
+const RIM_BAND = 10
+
 /**
  * The toe fur's patch (negative inside). It runs out past the seam at the toe tips, so the toe pieces take the top
  * edge. On the back it covers the toe bumps down to about their middles; on the palm it rings the beans and stops
@@ -323,24 +386,33 @@ export function evalPaw(p: PawShape, x: number, y: number, z: number, flat = fal
 export function toeField(p: PawShape, x: number, y: number, palm: boolean): number {
   let back = Infinity
   let own = Infinity
-  for (const t of p.toes) {
+  for (let k = 0; k < p.toes.length; k++) {
+    const t = p.toes[k]
     const [ux, uy] = t.dir
-    // a circle shifted out along the toe: reaches half a radius below the toe's centre and well past its tip
+    // a circle shifted out along the toe: reaches half a radius below the toe's centre and well past its tip, the tip's
+    // side wall included (a long toe stretches it into an oval along the toe)
     const R = 0.75 * t.r + 18
-    const a = 0.25 * t.r + 18
-    const e = Math.hypot(x - t.x - ux * a, y - t.y - uy * a) - R
+    const Ru = Math.max(R, (t.len + 0.3 * t.thick + 8 + 0.5 * t.r) / 2)
+    const a = Ru - 0.5 * t.r
+    const dx = x - t.x - ux * a
+    const dy = y - t.y - uy * a
+    const e = Ru > R ? ellipse(-dx * uy + dy * ux, dx * ux + dy * uy, R, Ru) : Math.hypot(dx, dy) - R
     back = back === Infinity ? e : smin(back, e, 16)[0]
     if (palm) {
-      const q = Math.min(e, ellipse(x - t.x, y - t.y, t.r, t.r * 1.06) - 16)
+      // a ring round the toe's bean, and the toe's top
+      const q = Math.min(e, p.pads[k + 1].f(x, y) - PALM_TOE_MARGIN)
       own = own === Infinity ? q : smin(own, q, 16)[0]
     }
   }
   // Between two neighbouring toes, everything out past the line through the toes' centres is toe as well: where the toes
   // sit far apart (a wide hand with small toes) or the rim's valley between them reaches past their circles (a big,
-  // plump paw), the body fur would otherwise reach the rim between them and cut the toe piece in two.
+  // plump paw), the body fur would otherwise reach the rim between them and cut the toe piece in two. On the palm too,
+  // where the rings round two beans would leave a gap between them.
   const [fx, fy] = p.fan
   const ang = Math.atan2(x - fx, y - fy)
   const rho = Math.hypot(x - fx, y - fy)
+  // how deep inside the outline (seen from the back), worked out only between toes
+  let depth = NaN
   for (let k = 0; k + 1 < p.toes.length; k++) {
     const a = p.toes[k]
     const b = p.toes[k + 1]
@@ -348,9 +420,15 @@ export function toeField(p: PawShape, x: number, y: number, palm: boolean): numb
     const ab = Math.atan2(b.dir[0], b.dir[1])
     const t = (ang - aa) / (ab - aa)
     if (!(t >= 0 && t <= 1)) continue
-    const ra = Math.hypot(a.x - fx, a.y - fy) + 0.1 * a.r
-    const rb = Math.hypot(b.x - fx, b.y - fy) + 0.1 * b.r
-    back = Math.min(back, ra + (rb - ra) * t - rho)
+    const ra = Math.hypot(a.x - fx, a.y - fy) + 0.1 * a.len
+    const rb = Math.hypot(b.x - fx, b.y - fy) + 0.1 * b.len
+    // and along the rim between them, however deep the valley there dips below that line
+    // (the band tapers off toward each toe, which covers the rim there itself)
+    const band = RIM_BAND * Math.min(1, 5 * t * (1 - t))
+    if (Number.isNaN(depth)) depth = rimDepth(p, x, y, band)
+    const between = Math.min(ra + (rb - ra) * t - rho, depth - band)
+    back = Math.min(back, between)
+    if (palm) own = Math.min(own, between + 0.1 * (a.len + b.len) / 2)
   }
   if (!palm) return back
   let bean = Infinity
@@ -362,13 +440,26 @@ export function toeField(p: PawShape, x: number, y: number, palm: boolean): numb
   return own + (back - own) * w
 }
 
+/**
+ * How far inside the outline (seen from the back) a point is, when that is less than `near`. In the valleys between
+ * the toes the paw's field is a blend that understates the distance, several times over; dividing by its slope there
+ * comes much closer.
+ */
+function rimDepth(p: PawShape, x: number, y: number, near: number): number {
+  const d = evalPaw(p, x, y, 0, true).d
+  if (-d >= near) return -d
+  const e = 0.5
+  const g = Math.hypot(evalPaw(p, x + e, y, 0, true).d - d, evalPaw(p, x, y + e, 0, true).d - d) / e
+  return -d / Math.max(0.25, Math.min(1, g))
+}
+
 /** Where each claw sits and points: on the toe's tip, tipped a little toward the back. */
 export function clawPlacements(p: PawShape): { toe: ToeId; base: V3; dir: V3 }[] {
   return p.toes.map((t) => {
     const [ux, uy] = t.dir
     const d: V3 = [ux * 0.4, uy * 0.4 + 0.65, 0.15]
     const l = Math.hypot(...d)
-    return { toe: t.id, base: [t.x + ux * t.r * 0.8, t.y + uy * t.r * 0.86, 6 * (t.thick / 44)], dir: [d[0] / l, d[1] / l, d[2] / l] }
+    return { toe: t.id, base: [t.x + ux * t.len * 0.82, t.y + uy * t.len * 0.82, 6 * (t.thick / 44)], dir: [d[0] / l, d[1] / l, d[2] / l] }
   })
 }
 

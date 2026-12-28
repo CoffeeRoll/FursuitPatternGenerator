@@ -22,8 +22,8 @@ import { clawLength, clawPlacements, pawShape, type PawShape } from './shape'
 
 /** The parts of the design that change the paw's shape (the rest only recolour it). */
 export function pawShapeKey(d: HandpawDesign): string {
-  const { hand, pairing, plump, cuffLength, toeSize, padSize, beanSize, padPuff, cuffBand } = d
-  return JSON.stringify({ hand, pairing, plump, cuffLength, toeSize, padSize, beanSize, padPuff, cuffBand })
+  const { hand, pairing, plump, cuffLength, toeSize, toeLength, sideToes, padSize, beanSize, padPuff, cuffBand } = d
+  return JSON.stringify({ hand, pairing, plump, cuffLength, toeSize, toeLength, sideToes, padSize, beanSize, padPuff, cuffBand })
 }
 
 export interface PawObjectOptions {
@@ -41,6 +41,8 @@ export interface PawObjectOptions {
   shellMesh?: PawMesh
   /** Both paws, side by side (the left one mirrored), instead of the right one. */
   pair?: boolean
+  /** A see-through paw in flat colours, to look at the hand inside. */
+  seeThrough?: boolean
   /** Regions drawn in this colour instead of their own (a guide picture's highlight), and the rest greyed. */
   highlight?: { regions: number[]; color: string; claws?: boolean } | null
 }
@@ -84,8 +86,9 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
   const hl = opts.highlight
   const grey = new Color('#c9ccd3')
   const hlColor = hl ? new Color(hl.color) : null
-  const strands = !!opts.strands && !hl
-  const furry = opts.furry && !hl && !strands
+  const see = !!opts.seeThrough && !hl
+  const strands = !!opts.strands && !hl && !see
+  const furry = opts.furry && !hl && !strands && !see
   const colorsOf = (m: PawMesh, shade: boolean) => {
     const colors = new Float32Array(m.region.length * 3)
     for (let i = 0; i < m.region.length; i++) {
@@ -112,6 +115,7 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
   }
   const g = geometryOf(mesh, strands)
   const skin = new MeshStandardMaterial({ vertexColors: true, roughness: furry || strands ? 0.75 : 0.85 })
+  if (see) seeThroughMaterial(skin)
   disposables.push(skin)
 
   const paw = new Group()
@@ -160,6 +164,7 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     const shape = pawShape(design)
     const len = furry || strands ? clawLength(design.pile) : 17
     const mat: Material = new MeshStandardMaterial({ color: hl ? (hl.claws ? hl.color : '#9da2ad') : design.colors.claws, roughness: 0.35, metalness: 0.05 })
+    if (see) seeThroughMaterial(mat)
     disposables.push(mat)
     const cone = new ConeGeometry(7, len, 18, 8)
     // curved toward the palm
@@ -188,6 +193,13 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     group.add(paw, left)
   } else group.add(paw)
   return { group, thinShells, dispose: () => disposables.forEach((d) => d.dispose()) }
+}
+
+/** A faint, see-through surface that leaves what is inside it in view. */
+function seeThroughMaterial(m: Material) {
+  m.transparent = true
+  m.opacity = 0.28
+  m.depthWrite = false
 }
 
 /** How far each paw of a pair sits from the middle (mm). */

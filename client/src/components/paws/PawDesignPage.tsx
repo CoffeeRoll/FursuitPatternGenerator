@@ -26,6 +26,7 @@ export function PawDesignPage() {
   const camera = usePawUi((s) => s.camera.view)
   const setCamera = usePawUi((s) => s.setCamera)
   const look = usePawUi((s) => s.look)
+  const showHand = usePawUi((s) => s.showHand)
   const setLook = usePawUi((s) => s.setLook)
   const pair = usePawUi((s) => s.pair)
   const setPair = usePawUi((s) => s.setPair)
@@ -73,8 +74,8 @@ export function PawDesignPage() {
             ))}
           </div>
         </div>
-        {!phone && look === 'realistic' && <RenderPanel />}
-        {phone && look === 'realistic' && <RenderHairline />}
+        {!phone && look === 'realistic' && !showHand && <RenderPanel />}
+        {phone && look === 'realistic' && !showHand && <RenderHairline />}
         {mode === 'tablet' && (
           <button type="button" className="cvb-btn cvb-full" aria-pressed={viewFull} aria-label={viewFull ? 'Back to the panel' : 'Full screen view'} onClick={() => setFull(!full)}>
             {viewFull ? '⤡' : '⤢'}
