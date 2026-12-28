@@ -1,8 +1,8 @@
 import { evalPaw, nearestPad, toeField, type PawShape } from './shape'
 
 /**
- * What covers each part of the paw: body fur, toe fur, a bare pad, or the cuff's ribbing band; and, with a bean flap
- * open, the trimmed patch with the slit under it.
+ * What covers each part of the paw: body fur, toe fur, a bare pad, or the cuff's ribbing band; and a buttonhole's slit
+ * (the finger escapes add those, see `openPaw`).
  */
 export const REGION = { fur: 0, toes: 1, pad: 2, band: 3, slit: 4 } as const
 

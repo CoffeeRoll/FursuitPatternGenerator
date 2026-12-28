@@ -6,7 +6,7 @@ import type { PawMesh } from './mesh'
 import { FUR_LAYER } from '../render/furMaterial'
 import { buildPawObjects } from './pawObjects'
 import { pawShape } from './shape'
-import { openPaw, type OpenPaw } from './escapes'
+import { hasEscapes, openPaw, type OpenPaw } from './escapes'
 import type { PawGuide, PawScene, PawView } from './guide'
 
 const FRESH = '#ff7a1a'
@@ -67,11 +67,12 @@ export async function renderPawGuideImages(
     const fill = new DirectionalLight('#ffffff', 0.7)
     scene.add(key, fill)
     const regions = fresh.filter((f): f is number => typeof f === 'number')
-    const open = e ? escapes(e) : null
+    // a paw with escapes is always drawn with them (shut, unless the step shows them open): they change its colours
+    const open = e || hasEscapes(design) ? escapes(e ?? 'shut') : null
     const objects = buildPawObjects(open?.mesh ?? mesh, design, {
       furry: finished,
       pair: finished,
-      highlight: finished ? null : { regions, color: FRESH, claws: fresh.includes('claws'), flaps: fresh.includes('flaps') },
+      highlight: finished ? null : { regions, color: FRESH, claws: fresh.includes('claws') },
       open,
     })
     scene.add(objects.group)

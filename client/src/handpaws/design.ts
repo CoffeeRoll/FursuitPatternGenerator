@@ -25,10 +25,15 @@ export interface HandpawColors {
 }
 
 export interface HandpawEscapes {
-  /** Toes whose bean lifts as a flap so the fingertip can come out. */
+  /** Toes with a buttonhole in the palm just below the bean, for the fingertip to poke out through. */
   beans: ToeId[]
-  /** The palm opens under the toes and the toes fold back (flip-top mittens). */
+  /** The palm opens across under the toes and the toes fold back (flip-top mittens). */
   flip: boolean
+  /**
+   * A flip-top with toe fur of its own colour: the toe fur keeps its own border on the palm, a seam above the opening
+   * (more sewing), instead of starting at the opening.
+   */
+  toeBorder: boolean
 }
 
 export interface HandpawDesign {
@@ -140,7 +145,7 @@ export function defaultHandpaws(head?: Design | null): HandpawDesign {
     cuffBand: true,
     colors: { fur, toes, pads: padColor, claws: '#1d1c1f', cuff: '#2a2a2e' },
     pile,
-    escapes: { beans: [], flip: false },
+    escapes: { beans: [], flip: false, toeBorder: false },
   }
 }
 
@@ -187,6 +192,7 @@ export function sanitizeHandpaws(input: unknown): HandpawDesign {
     escapes: {
       beans: Array.isArray(escapes.beans) ? TOE_IDS.filter((id) => (escapes.beans as unknown[]).includes(id)) : [],
       flip: escapes.flip === true,
+      toeBorder: escapes.toeBorder === true,
     },
   }
 }

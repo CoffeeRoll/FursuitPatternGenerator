@@ -23,7 +23,7 @@ import type { MeshArrays } from '../render/headGeometry'
 import { toeColor, type HandpawDesign } from './design'
 import { REGION, type PawMesh } from './mesh'
 import { clawLength, clawPlacements, pawShape, type PawShape } from './shape'
-import { foldYZ, turnYZ, type BeanFlap, type OpenPaw } from './escapes'
+import { foldYZ, turnYZ, type OpenPaw } from './escapes'
 import { wearerHand, type FingerName, type WearerHand } from './hand'
 
 /** The parts of the design that change the paw's shape (the rest only recolour it). */
@@ -50,8 +50,8 @@ export interface PawObjectOptions {
   /** A see-through paw in flat colours, to look at the hand inside. */
   seeThrough?: boolean
   /** Regions drawn in this colour instead of their own (a guide picture's highlight), and the rest greyed. */
-  highlight?: { regions: number[]; color: string; claws?: boolean; flaps?: boolean } | null
-  /** The finger escapes opened (`mesh` is then the opened surface): the bean flaps, fingertips, hand and folded claws. */
+  highlight?: { regions: number[]; color: string; claws?: boolean } | null
+  /** The finger escapes, open or shut (`mesh` is then their surface): the fingertips, hand and folded claws. */
   open?: OpenPaw | null
 }
 
@@ -91,8 +91,8 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     [REGION.toes]: new Color(toeColor(design)),
     [REGION.pad]: new Color(design.colors.pads),
     [REGION.band]: new Color(design.cuffBand ? design.colors.cuff : design.colors.fur),
-    // the fur trimmed down to the backing round the slit under a bean flap
-    [REGION.slit]: new Color(toeColor(design)).multiplyScalar(0.55),
+    // a buttonhole's slit: the shadow inside it, or on dark fur a pale line, so it shows
+    [REGION.slit]: slitColor(toeColor(design)),
   }
   const hl = opts.highlight
   const grey = new Color('#c9ccd3')
@@ -136,7 +136,7 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
   body.userData.skin = true
   paw.add(body)
   const open = opts.open ?? null
-  if (open?.fold && !see) {
+  if (open?.fold && open.amount > 0 && !see) {
     // inside the opening: the lining
     const lining = new MeshStandardMaterial({ color: LINING, roughness: 0.9, side: BackSide })
     disposables.push(lining)
@@ -210,15 +210,15 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
       paw.add(claw)
     }
   }
-  if (open && (open.flaps.length || open.tips.length)) {
+  if (open?.tips.length) {
+    // the fingertips out through the buttonholes
     const ball = new SphereGeometry(1, 32, 16)
     disposables.push(ball)
-    const flapMat: Material = new MeshStandardMaterial({ color: hl ? (hl.flaps ? hl.color : '#9da2ad') : design.colors.pads, roughness: 0.8 })
     const tipMat: Material = new MeshStandardMaterial({ color: hl ? grey.clone().lerp(new Color(SKIN), 0.25) : SKIN, roughness: 0.7 })
-    if (see) [flapMat, tipMat].forEach(seeThroughMaterial)
-    disposables.push(flapMat, tipMat)
-    const place = (o: BeanFlap, m: Material) => {
-      const e = new Mesh(ball, m)
+    if (see) seeThroughMaterial(tipMat)
+    disposables.push(tipMat)
+    for (const o of open.tips) {
+      const e = new Mesh(ball, tipMat)
       e.matrixAutoUpdate = false
       e.matrix
         .makeBasis(new Vector3(...o.along), new Vector3(...o.across), new Vector3(...o.normal))
@@ -226,8 +226,6 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
         .setPosition(...o.centre)
       paw.add(e)
     }
-    for (const f of open.flaps) place(f, flapMat)
-    for (const t of open.tips) place(t, tipMat)
   }
   if (open?.hand && !see) {
     // the fingers out of an open flip-top
@@ -364,3 +362,9 @@ export function pawFurSurfaces(mesh: PawMesh, design: HandpawDesign): PawFurSurf
 }
 
 export { LINING }
+
+/** The colour a buttonhole's slit is drawn in on fur of this colour: darker, or lighter when the fur is too dark to show a shadow. */
+export function slitColor(fur: string): Color {
+  const c = new Color(fur)
+  return c.getHSL({ h: 0, s: 0, l: 0 }).l < 0.22 ? c.lerp(new Color('#ffffff'), 0.4) : c.multiplyScalar(0.3)
+}

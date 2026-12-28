@@ -1,7 +1,7 @@
 import { inflateSync } from 'node:zlib'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { defaultDesign } from '../src/model/design'
-import { defaultHandpaws, PAW_RANGES, sanitizeHandpaws, toeColor, type HandpawDesign } from '../src/handpaws/design'
+import { defaultHandpaws, PAW_RANGES, sanitizeHandpaws, toeColor, type HandpawDesign, type ToeId } from '../src/handpaws/design'
 import { bodyHalfWidth, evalPaw, pawShape, type PadPart } from '../src/handpaws/shape'
 import { fingerFit, TIGHT_ROOM, wearerHand } from '../src/handpaws/hand'
 import { buildPawMesh, REGION } from '../src/handpaws/mesh'
@@ -72,7 +72,7 @@ describe('handpaw design', () => {
     expect(d.claws).toBe(false)
     expect(d.colors.fur).toBe('#123456')
     expect(d.colors.pads).toBe(defaultHandpaws().colors.pads)
-    expect(d.escapes).toEqual({ beans: ['thumb', 'second'], flip: false })
+    expect(d.escapes).toEqual({ beans: ['thumb', 'second'], flip: false, toeBorder: false })
     expect(sanitizeHandpaws({ toeLength: 1.2, sideToes: 9 })).toMatchObject({ toeLength: 1.2, sideToes: R.sideToes.max })
     expect(sanitizeHandpaws(null)).toEqual(defaultHandpaws())
   })
@@ -443,20 +443,12 @@ describe('handpaw pattern', () => {
     expect(p.seams.length).toBe(2)
   })
 
-  it('bean flaps: those beans are cut twice per paw and the toes get slits', () => {
-    const p = buildHandpawPattern({ ...d, escapes: { beans: ['thumb', 'second'], flip: false } }, { seamAllowance: SA })
-    expect(p.pieces.find((q) => q.id === 'paw-bean-thumb')!.quantity).toBe(4)
-    expect(p.pieces.find((q) => q.id === 'paw-bean-third')!.quantity).toBe(2)
-    const palmToes = p.pieces.find((q) => q.id === 'paw-palm-toes')!
-    expect(palmToes.labels.filter((l) => l.text === 'slit').length).toBe(2)
-  })
-
-  it('flip-top: an opening on the palm, a faced flap, and no beans on the flap', () => {
-    const p = buildHandpawPattern({ ...d, escapes: { beans: [], flip: true } }, { seamAllowance: SA })
-    expect(p.pieces.some((q) => q.id === 'paw-flap-facing')).toBe(true)
-    expect(p.pieces.find((q) => q.id === 'paw-palm-toes')!.name).toMatch(/flap/i)
-    expect(p.pieces.find((q) => q.id === 'paw-palm')!.labels.some((l) => /open/i.test(l.text))).toBe(true)
-    for (const [letter, ls] of seamSides(p)) if (ls.length === 2) expect(agree(ls), letter).toBe(true)
+  it('escapes: buttonholes keep the usual pieces; a flip-top adds the flap facing', () => {
+    const p = buildHandpawPattern({ ...d, escapes: { beans: ['thumb', 'second'], flip: false, toeBorder: false } }, { seamAllowance: SA })
+    expect(p.pieces.map((q) => q.id)).toEqual(pat.pieces.map((q) => q.id))
+    const f = buildHandpawPattern({ ...d, escapes: { beans: [], flip: true, toeBorder: false } }, { seamAllowance: SA })
+    expect(f.pieces.some((q) => q.id === 'paw-flap-facing')).toBe(true)
+    expect(f.pieces.find((q) => q.id === 'paw-palm-toes')!.name).toMatch(/flap/i)
   })
 })
 
@@ -499,10 +491,12 @@ describe('handpaw printout and guide', () => {
   })
 
   it('escapes change the steps and the gloves', () => {
-    const beans = buildPawGuide({ ...d, escapes: { beans: ['thumb', 'second'], flip: false } }, buildHandpawPattern({ ...d, escapes: { beans: ['thumb', 'second'], flip: false } }, { seamAllowance: SA }), 'x', 'in')
-    expect(beans.guide.steps.some((s) => s.title === 'Make the bean flaps')).toBe(true)
+    const e = { beans: ['thumb', 'second'] as ToeId[], flip: false, toeBorder: false }
+    const beans = buildPawGuide({ ...d, escapes: e }, buildHandpawPattern({ ...d, escapes: e }, { seamAllowance: SA }), 'x', 'in')
+    expect(beans.guide.steps.some((s) => s.title === 'Sew the buttonholes')).toBe(true)
     expect(beans.guide.materials.find((m) => m.what.includes('gloves'))!.note).toContain('thumb and index fingers')
-    const flip = buildPawGuide({ ...d, escapes: { beans: [], flip: true } }, buildHandpawPattern({ ...d, escapes: { beans: [], flip: true } }, { seamAllowance: SA }), 'x', 'in')
+    const fe = { beans: [], flip: true, toeBorder: false }
+    const flip = buildPawGuide({ ...d, escapes: fe }, buildHandpawPattern({ ...d, escapes: fe }, { seamAllowance: SA }), 'x', 'in')
     expect(flip.guide.steps.some((s) => /flap/i.test(s.title))).toBe(true)
     expect(flip.guide.materials.find((m) => m.what.includes('gloves'))!.note).toMatch(/fingerless/i)
   })

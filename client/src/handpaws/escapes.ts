@@ -1,23 +1,24 @@
-import type { HandpawDesign, ToeId } from './design'
+import { toeFingers, type HandpawDesign, type ToeId } from './design'
 import { REGION, type PawMesh } from './mesh'
-import { evalPaw, nearestPad, smoothstep, toeField, type PawShape, type V3 } from './shape'
+import { buttonholes, keepsToeBorder, openingField, openingFor, palmToeField, type FlipOpening } from './opening'
+import { evalPaw, smoothstep, type PawShape, type V3 } from './shape'
 
 /**
  * The finger escapes opened up, for the 3D view and the guide's pictures.
  *
- * Flip-top: the palm opens along the toe flap's faced edge (the toe patch's line on the palm, as the pattern cuts it),
- * and the toes, with the back above a line level with where that opening meets the paw's edge, fold back over the back
- * of the paw. Near its line the fold curls round, so the back stays in one piece; the palm and the sides come apart
- * along the opening, and the lining shows inside.
+ * Flip-top: the palm opens along the arched opening across it, and the toes, with the back above a line level with the
+ * opening's ends, fold back over the back of the paw. Near the line the fold curls round, so the back stays in one
+ * piece; the palm and the sides come apart along the opening, and the lining shows inside.
  *
- * Bean flaps: each flap bean lifts from its wrist end, sewn down at its end toward the toe tip. Under it are the
- * trimmed fur, the slit and the fingertip pushed out through it.
+ * Buttonholes: a slit across each chosen toe just below its bean, a dark line when shut; open, it gapes round the
+ * fingertip pushed out through it.
+ *
+ * Shut, the paw is drawn with the escapes' colours: with a flip-top whose toe fur starts at the opening, the palm above it
+ * is toe fur; with toe fur round the buttonholes, the toe patch reaches round each one.
  */
 
 /** How far an open flip-top's toes fold back (radians): nearly flat over the back of the paw. */
 export const FLIP_FOLD = (172 * Math.PI) / 180
-/** How far an open bean flap lifts (radians). */
-export const FLAP_LIFT = (125 * Math.PI) / 180
 
 export interface FlipHinge {
   /** The fold line across the back of the paw: its height along the hand and how far out of the back it lies. */
@@ -27,20 +28,17 @@ export interface FlipHinge {
   curl: number
 }
 
-/** An open bean flap: where it sits, turned up about its sewn end. */
-export interface BeanFlap {
+/** A fingertip out through a buttonhole: an oval dome out of the palm. */
+export interface Fingertip {
   toe: ToeId
-  /** Its middle, and its axes: along the toe (toward the tip when shut), across it, and out of its top face. */
+  /** Its middle, and its axes: along the toe, across it, and out of the palm. */
   centre: V3
   along: V3
   across: V3
   normal: V3
-  /** Half-length, half-width and half-thickness. */
+  /** Half-sizes along those axes. */
   size: V3
 }
-
-/** A fingertip out through a bean flap's slit: an oval dome out of the palm, with the same fields as a flap. */
-export type Fingertip = Omit<BeanFlap, 'toe'> & { toe: ToeId }
 
 export interface OpenPaw {
   /** The paw's surface, opened. */
@@ -49,7 +47,6 @@ export interface OpenPaw {
   fold: FlipHinge | null
   /** How far open, 0 (shut) to 1. */
   amount: number
-  flaps: BeanFlap[]
   tips: Fingertip[]
   /** The fingers are out of an open flip-top: draw the hand. */
   hand: boolean
@@ -58,8 +55,8 @@ export interface OpenPaw {
 /** Whether the design has a finger escape to open. */
 export const hasEscapes = (d: HandpawDesign) => d.escapes.flip || d.escapes.beans.length > 0
 
-/** The escapes that change the paw when opened, as a key for caching. */
-export const escapesKey = (d: HandpawDesign) => JSON.stringify(d.escapes.flip ? 'flip' : d.escapes.beans)
+/** What changes the paw's opened surface and colours, as a key for caching. */
+export const escapesKey = (d: HandpawDesign) => JSON.stringify(d.escapes.flip ? ['flip', keepsToeBorder(d), d.toeFur] : [d.escapes.beans, d.toeFur])
 
 const flatD = (p: PawShape, x: number, y: number, z: number) => evalPaw(p, x, y, z, true).d
 
@@ -89,28 +86,14 @@ export function palmPoint(p: PawShape, x: number, y: number): { at: V3; n: V3 } 
 }
 
 /**
- * The flip-top's fold line: level with where the opening reaches the paw's edge (the lower of the two sides), across
- * the back's surface. It lies a little out from the back, more for long fur, so the folded toes rest on the fur.
+ * The flip-top's fold line: level with the opening's ends at the paw's edges, across the back's surface. It lies a
+ * little out from the back, more for long fur, so the folded toes rest on the fur.
  */
-export function flipHinge(p: PawShape, pile: number): FlipHinge {
-  let y = Infinity
-  const from = p.palmPad.y - p.palmPad.h / 2
-  for (const side of [-1, 1])
-    for (let yy = from; yy < p.bodyTop; yy += 1) {
-      let edge = 0
-      for (let x = 0; x < p.hi[0]; x += 0.5) {
-        if (flatD(p, side * x, yy, 0) > 0) break
-        edge = side * x
-      }
-      if (toeField(p, edge, yy, true) < 0) {
-        y = Math.min(y, yy)
-        break
-      }
-    }
-  if (!Number.isFinite(y)) y = p.shoulderY
+export function flipHinge(p: PawShape, design: HandpawDesign): FlipHinge {
+  const y = openingFor(p, design).h
   let z = 0
   while (z < p.hi[2] && flatD(p, 0, y, z) < 0) z += 0.25
-  return { y, z: z + 1 + 0.2 * pile, curl: 18 + 0.4 * pile }
+  return { y, z: z + 1 + 0.2 * design.pile, curl: 18 + 0.4 * design.pile }
 }
 
 /** A point of the folded part after the fold (y and z: the fold turns about a line across the paw), and its turn. */
@@ -130,20 +113,10 @@ export function turnYZ(v: V3, turn: number): V3 {
   return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c]
 }
 
-/** Whether a point of the surface folds back with the toes: on the back above the fold line, on the palm the toe flap. */
-function folds(p: PawShape, h: FlipHinge, x: number, y: number, z: number, region: number): boolean {
+/** Whether a point of the surface folds back with the toes: on the back above the fold line, on the palm above the opening. */
+function folds(o: FlipOpening, h: FlipHinge, x: number, y: number, z: number): boolean {
   if (z >= 0) return y > h.y
-  if (region === REGION.toes) return true
-  return region === REGION.pad && nearestPad(p, x, y).i > 0
-}
-
-/** Rodrigues: v turned by `a` about the unit axis k. */
-function rotate(v: V3, k: V3, a: number): V3 {
-  const c = Math.cos(a)
-  const s = Math.sin(a)
-  const kv = k[0] * v[0] + k[1] * v[1] + k[2] * v[2]
-  const x: V3 = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]]
-  return [0, 1, 2].map((i) => v[i] * c + x[i] * s + k[i] * kv * (1 - c)) as V3
+  return openingField(o, x, y) < 0
 }
 
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
@@ -153,7 +126,10 @@ const unit = (a: V3): V3 => {
 }
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 
-/** The design's escapes opened (`amount` 1) or shut (0: the bean flaps drawn as flaps of their own, in place). */
+/** Half the width of a shut buttonhole's dark line in the 3D view (mm). */
+const SLIT_SHUT = 1.6
+
+/** The design's escapes opened (`amount` 1) or shut (0), on the paw's surface. */
 export function openPaw(mesh: PawMesh, p: PawShape, design: HandpawDesign, amount = 1): OpenPaw {
   const n = mesh.region.length
   const positions = new Float32Array(mesh.positions)
@@ -162,20 +138,26 @@ export function openPaw(mesh: PawMesh, p: PawShape, design: HandpawDesign, amoun
   let indices = mesh.indices
   let flow: Float32Array | undefined
   let fold: FlipHinge | null = null
-  const flaps: BeanFlap[] = []
   const tips: Fingertip[] = []
+  const palmSide = (v: number) => positions[v * 3 + 2] < 0 && normals[v * 3 + 2] < 0.3
 
   if (design.escapes.flip) {
-    const h = flipHinge(p, design.pile)
+    const o = openingFor(p, design)
+    // the toe fur starts at the opening: the palm above it is toe fur, the palm below it body fur
+    if (design.toeFur && !keepsToeBorder(design))
+      for (let v = 0; v < n; v++) {
+        if (positions[v * 3 + 2] >= 0 || (region[v] !== REGION.fur && region[v] !== REGION.toes)) continue
+        region[v] = openingField(o, positions[v * 3], positions[v * 3 + 1]) < 0 ? REGION.toes : REGION.fur
+      }
+    const h = flipHinge(p, design)
     fold = h
     flow = new Float32Array(n * 3)
     const moved = new Uint8Array(n)
     for (let v = 0; v < n; v++) {
-      const x = positions[v * 3]
       const y = positions[v * 3 + 1]
       const z = positions[v * 3 + 2]
       flow[v * 3 + 1] = 1
-      if (!folds(p, h, x, y, z, region[v])) continue
+      if (!folds(o, h, positions[v * 3], y, z)) continue
       moved[v] = 1
       const f = foldYZ(h, y, z, amount)
       positions[v * 3 + 1] = f.y
@@ -207,70 +189,48 @@ export function openPaw(mesh: PawMesh, p: PawShape, design: HandpawDesign, amoun
     indices = new Uint32Array(kept)
   }
 
-  const beans = design.escapes.flip ? [] : design.escapes.beans
-  if (beans.length) {
-    const flapPad = (i: number) => i > 0 && beans.includes(p.pads[i].toe!)
-    // the flap beans come off the palm: the surface under them is the flat palm, the fur trimmed and the slit cut
+  const holes = buttonholes(p, design)
+  if (holes.length) {
     for (let v = 0; v < n; v++) {
+      if (!palmSide(v) || region[v] === REGION.pad || region[v] === REGION.band) continue
       const x = positions[v * 3]
       const y = positions[v * 3 + 1]
-      const z = positions[v * 3 + 2]
-      if (z >= 0) continue
-      const near = nearestPad(p, x, y)
-      if (!flapPad(near.i) || near.d > 2.5) continue
-      const d = flatD(p, x, y, z)
-      const g = flatNormal(p, x, y, z)
-      positions.set([x - g[0] * d, y - g[1] * d, z - g[2] * d], v * 3)
-      normals.set(g, v * 3)
-      if (near.d < 0) region[v] = REGION.slit
+      // toe fur round the boxes
+      if (design.toeFur && region[v] === REGION.fur && palmToeField(p, holes, x, y) < 0) region[v] = REGION.toes
+      // the slits: a dark line, gaping round the fingertip when open
+      for (const b of holes) {
+        const dx = x - b.c[0]
+        const dy = y - b.c[1]
+        const a = (dx * b.u[0] + dy * b.u[1]) / (SLIT_SHUT + amount * b.finger * 0.75)
+        const c = (dx * b.across[0] + dy * b.across[1]) / b.half
+        if (a * a + c * c < 1) region[v] = REGION.slit
+      }
     }
-    for (const id of beans) {
-      const pad = p.pads.find((q) => q.toe === id)
-      const toe = p.toes.find((t) => t.id === id)
-      if (!pad?.oval || !toe) continue
-      const { u, ru, rv } = pad.oval
-      const under = palmPoint(p, pad.cx, pad.cy)
-      const nrm = under.n
-      // along the toe, in the palm's surface; across it, so along × across points out of the palm
-      const along0: V3 = [u[0], u[1], 0]
-      const k = along0[0] * nrm[0] + along0[1] * nrm[1] + along0[2] * nrm[2]
-      const along = unit(add(along0, nrm, -k))
-      const across = cross(nrm, along)
-      // two layers of minky, turned through: thin
-      const rh = 2.2 + 0.08 * p.beanRaise
-      // sewn down at its end toward the toe tip: it turns up about that end
-      const hinge = palmPoint(p, pad.cx + u[0] * ru * 0.8, pad.cy + u[1] * ru * 0.8).at
-      const shut = add(under.at, nrm, rh * 0.8)
-      const a = FLAP_LIFT * amount
-      flaps.push({
-        toe: id,
-        centre: add(hinge, rotate(add(shut, hinge, -1), across, a)),
-        along: rotate(along, across, a),
-        across,
-        normal: rotate(nrm, across, a),
-        size: [ru, rv, rh],
-      })
-      if (amount <= 0) continue
-      // the fingertip, out through the slit across the toe's middle
-      const sx = toe.x - toe.dir[0] * toe.r * 0.05
-      const sy = toe.y - toe.dir[1] * toe.r * 0.05
-      const slit = palmPoint(p, sx, sy)
-      tips.push({
-        toe: id,
-        centre: add(slit.at, slit.n, -1.5),
-        along,
-        across,
-        normal: slit.n,
-        size: [toe.r * 0.48, toe.r * 0.36, 8 * amount],
-      })
-    }
+    if (amount > 0)
+      for (const b of holes) {
+        const at = palmPoint(p, b.c[0], b.c[1])
+        const nrm = at.n
+        // along the toe, in the palm's surface; across it, so along × across points out of the palm
+        const along0: V3 = [b.u[0], b.u[1], 0]
+        const k = along0[0] * nrm[0] + along0[1] * nrm[1] + along0[2] * nrm[2]
+        const along = unit(add(along0, nrm, -k))
+        const across = cross(nrm, along)
+        const fingers = toeFingers(design.pairing)[b.toe].length
+        tips.push({
+          toe: b.toe,
+          centre: add(at.at, nrm, -2),
+          along,
+          across,
+          normal: nrm,
+          size: [b.finger * 0.8, (b.half - 2) * (fingers > 1 ? 0.92 : 0.8), 11 * amount],
+        })
+      }
   }
 
   return {
     mesh: { positions, normals, indices, region, ...(flow ? { flow } : {}) },
     fold,
     amount,
-    flaps,
     tips,
     hand: !!fold && amount > 0.5,
   }

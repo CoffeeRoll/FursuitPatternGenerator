@@ -63,20 +63,21 @@ function usePawMesh(design: HandpawDesign): { mesh: PawMesh | null; coarse: PawM
   return { mesh: built?.mesh ?? null, coarse, busy: !built || built.key !== key || !built.fine }
 }
 
-/** The paw's surfaces with the finger escapes opened, when they are shown open. */
+/** The paw's surfaces with the finger escapes, open or shut (they change its colours too). */
 function useOpenPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, open: boolean): { open: OpenPaw | null; coarse: PawMesh | null } {
-  const show = open && hasEscapes(design)
+  const has = hasEscapes(design)
+  const amount = has && open ? 1 : 0
   const key = `${escapesKey(design)} ${design.pile}`
   const opened = useMemo(
-    () => (show && mesh ? openPaw(mesh, pawShape(design), design) : null),
+    () => (has && mesh ? openPaw(mesh, pawShape(design), design, amount) : null),
     // the opening follows the surface, the escapes and the fur's length (the folded toes rest on the fur)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mesh, show, key],
+    [mesh, has, amount, key],
   )
   const openedCoarse = useMemo(
-    () => (show && coarse ? openPaw(coarse, pawShape(design), design).mesh : null),
+    () => (has && coarse ? openPaw(coarse, pawShape(design), design, amount).mesh : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [coarse, show, key],
+    [coarse, has, amount, key],
   )
   return { open: opened, coarse: opened ? openedCoarse : coarse }
 }

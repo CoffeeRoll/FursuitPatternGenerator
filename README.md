@@ -637,15 +637,20 @@ The paw's design page works like the head's, with four panels:
   pad, and the palm pad never touches the toe beans.
 * **Colour & fur.** The body fur, the toe fur (or one colour for the whole paw), pads, claws and cuff, with a button to
   match the head's colours again, and the pile length.
-* **Grip.** Finger escapes, so the wearer can pick things up without taking the paws off. *Bean flaps*: a slit across
-  the palm side of the chosen toes, under their bean; the bean is sewn down at its end toward the toe tip only, so it
-  lifts like a lid and the fingertip pushes out (presets for *Pinch (thumb + index)* and *All toes*). *Flip-top*: the
-  palm side of the toes is a separate faced flap and the palm's top edge is hemmed, so the fingers come out across the
-  palm and the toes fold back over the back of the paw. Opening this panel shows the escapes open in the 3D view, and
-  picking one turns the view to where it opens (the palm for bean flaps): each bean flap lifted over the trimmed patch
-  with the fingertip out through the slit, or the flip-top's toes folded back with the lining showing inside and the
-  fingers out. The escapes shut again when you leave the panel; the open switch by **Pair** (in the corner of the view
-  on a phone) opens them anywhere.
+* **Grip.** Finger escapes, so the wearer can pick things up without taking the paws off. *Buttonholes*: a buttonhole
+  across the palm just below the bean of each chosen toe, as long as the fingertips in that toe are wide, for the
+  fingertip to poke out through (presets for *Pinch (thumb + index)* and *All toes*). It slides sideways if it would come
+  too close to the palm pad or a neighbour, and with toe fur the toe colour grows round it so it is not cut through a
+  colour seam. *Flip-top*: the palm opens across under the toes along one smooth curve, fitted to arch over the palm pad
+  and run under the beans, so the fingers come out across the palm and the toes fold back over the back of the paw. The
+  palm side of the toes is a faced flap and the palm's top edge is hemmed over elastic. With toe fur, the toe colour
+  starts at the opening (no seam above it); **Keep toe border** keeps the toe fur's own border on the palm instead, a
+  strip of body fur on the flap and one more seam. Every flip-top is held on by an elastic strap across the palm, a thumb
+  loop, a fingerless glove tacked in along the opening, and magnets that hold the folded toes down on the back. Opening
+  this panel shows the escapes open in the 3D view, and picking one turns the view to where it opens: the fingertips
+  out through the buttonholes, or the flip-top's toes folded back with the lining showing inside and the fingers out.
+  Shut, each buttonhole shows as a slit. The escapes shut again when you leave the panel; the open switch by **Pair**
+  (in the corner of the view on a phone) opens them anywhere.
 
 The 3D view shows the paw on its own or as a pair, from ¾, the back, the palm or the side. It reshapes quickly while you
 drag a slider and refines a moment after you stop. **Fur** picks how the fur is drawn, as on the head: *Colours* (flat,
@@ -654,19 +659,21 @@ view is still, with the same quality setting, progress panel and **Save image** 
 a dropdown and a thin line along the bottom shows the progress).
 
 **2 · Pattern** lays the paw out flat: a back and a palm, each with its toe piece when the toes have their own colour,
-the palm pad, a bean per toe (cut twice for each paw when it is a bean flap), the cuff band and, for a flip-top, the flap
-facing. Every fur piece is cut twice, once as drawn and once flipped, for the left and right paws. The pieces have seam
-letters in sewing order (A the rim between the back and the palm, then the toe tips, the two toe lines and the cuff),
-notches between the toes, on each toe's centre line and at the cuff, the claw positions, the pads' outlines on the palm,
-the bean slits, and nap arrows pointing toward the toes. Domed pads get darts. The printing settings are shared with the
-head's pattern. The **tiled PDF** and **1:1 SVG** work as for the head (the PDF's cover gives the finished paw's size and
-the paw's sewing order), and the **assembly guide** has what to buy (fur by colour with yardage, minky, ribbing, claws,
-stretchy gloves, batting, elastic, and magnets or hook-and-loop dots for bean flaps), a cutting checklist, and the build
-step by step: dome the pads, make the bean flaps, join the toe pieces, sew the pads on, cut the slits and sew the bean
-flaps on, place the claws, sew the back to the palm, the cuff, then the glove and batting. A flip-top has its own steps
-for facing the toe flap and hemming the palm opening, and the seam round the paw leaves the opening unsewn. Each step's
-picture shows the paw with the step's parts in orange, with the escapes open where that helps (the flaps and slits, the
-hemmed opening), and a last picture shows how each escape is used.
+the palm pad, a bean per toe, the cuff band and, for a flip-top, the flap facing (and the strip of body fur on the flap
+when it keeps the toe border). Every fur piece is cut twice, once as drawn and once flipped, for the left and right paws.
+The pieces have seam letters in sewing order (A the rim between the back and the palm, then the toe tips, the short rim
+seams where a flip-top's flap meets the back, the toe lines and the cuff), notches between the toes, on each toe's centre
+line and at the cuff, the claw positions, the pads' outlines on the palm, a box and slit for each buttonhole, and nap
+arrows pointing toward the toes. A flip-top's palm also has the hemmed edge and its end notches, the strap notches, the
+thumb loop and the magnet spots. Domed pads get darts. The printing settings are shared with the head's pattern. The
+**tiled PDF** and **1:1 SVG** work as for the head (the PDF's cover gives the finished paw's size and the paw's sewing
+order), and the **assembly guide** has what to buy (fur by colour with yardage, minky, ribbing, claws, stretchy gloves,
+batting, elastic, stabilizer for buttonholes, magnets for a flip-top), a cutting checklist, and the build step by step:
+dome the pads, join the toe pieces, sew the buttonholes, sew the pads on, place the claws, sew the back to the palm, the
+cuff, then the glove and batting. A flip-top has its own steps for facing the flap, hemming the palm opening, the
+magnets, and the hand strap and thumb loop, and the seam round the paw leaves the opening unsewn. Each step's picture
+shows the paw with the step's parts in orange, with the escapes open where that helps, and a last picture shows how each
+escape is used.
 
 ## On a phone or tablet
 

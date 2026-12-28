@@ -377,7 +377,11 @@ function GripTab() {
   const setMode = (m: string) => {
     edit((x) => ({
       ...x,
-      escapes: m === 'flip' ? { beans: [], flip: true } : m === 'beans' ? { beans: x.escapes.beans.length ? x.escapes.beans : ['thumb', 'second'], flip: false } : { beans: [], flip: false },
+      escapes: {
+        ...x.escapes,
+        beans: m === 'beans' ? (x.escapes.beans.length ? x.escapes.beans : ['thumb', 'second']) : [],
+        flip: m === 'flip',
+      },
     }))
     // show it open, from the side it opens on
     if (m !== 'none') {
@@ -398,20 +402,25 @@ function GripTab() {
           value={mode}
           options={[
             { value: 'none', label: 'None', title: 'Closed paws' },
-            { value: 'beans', label: 'Bean flaps', title: 'Fingertips push out under the toe beans' },
+            { value: 'beans', label: 'Buttonholes', title: 'Fingertips poke out under the beans' },
             { value: 'flip', label: 'Flip-top', title: 'The toes fold back and the whole hand comes out' },
           ]}
           onChange={setMode}
         />
       </Group>
+      {mode === 'flip' && d.toeFur && (
+        <Group title="Flip-top">
+          <Toggle label="Keep toe border" checked={d.escapes.toeBorder} onChange={(v) => edit((x) => ({ ...x, escapes: { ...x.escapes, toeBorder: v } }))} />
+        </Group>
+      )}
       {mode === 'beans' && (
-        <Group title="Bean flaps">
+        <Group title="Buttonholes">
           {TOE_IDS.map((id) => (
             <Toggle key={id} label={toeName(d.pairing, id)} checked={d.escapes.beans.includes(id)} onChange={(v) => toggleToe(id, v)} />
           ))}
           <div className="btn-row">
             {BEAN_PRESETS.map((p) => (
-              <button key={p.label} type="button" className="btn small" onClick={() => edit((x) => ({ ...x, escapes: { beans: p.toes, flip: false } }))}>
+              <button key={p.label} type="button" className="btn small" onClick={() => edit((x) => ({ ...x, escapes: { ...x.escapes, beans: p.toes, flip: false } }))}>
                 {p.label}
               </button>
             ))}
