@@ -1,8 +1,8 @@
 import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'polygon-clipping'
 import { THETA_MOUTH, type SurfaceParam } from './headModel'
 import type { HeadBase } from './headBase'
-import { defaultFoamLayout, foamLayoutEdited, type Design, type FurFill, type Marking } from './design'
-import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, type BuiltinSeamId, type FurFace, type SeamLayout, type UV } from './furSeams'
+import { defaultFoamLayout, foamLayoutEdited, type Design, type FoamLayout, type FurFill, type Marking } from './design'
+import { evaluateSeams, nameFaces, paramArea, samplePoly, seamFaces, usesMarks, type BuiltinSeamId, type FurFace, type MarkOutlines, type SeamLayout, type UV } from './furSeams'
 import { type Vec3, DEG, add, clamp, cross, len, lerp, scale, smoothstep, sub } from '../geometry/vec'
 import { cutDarts, evaluateDarts, type DartCut, type EvalDart } from './darts'
 import { PathBuilder, mirrorPoly, mirrorRing, panelGeometry, pointInPoly, ringArea, type SeamKeyLike } from './paramPath'
@@ -477,46 +477,21 @@ export function buildRegions(model: HeadBase, design: Design): HeadRegions {
   // edited keeps exactly its foam pieces from before the foam layout), then the faces between the foam seams,
   // traced and named like the fur's. With a moving jaw the jaw cut (the lip line and the jaw back) is fixed.
   const lipSeam = design.features.movingJaw ? (lip as UV[]) : null
-  const foamSeams = evaluateFoamSeams(model, key, design, lipSeam)
-  let foamFaces: FurFace[] = panels.map((p) => ({ id: p.id, name: p.name, side: p.side, poly: p.poly }))
-  let foamDangling: string[] = []
-  let foamLayoutFailed = false
-  if (foamLayoutEdited(design.foamLayout)) {
-    try {
-      const res = furFaces(model, foamSeams, panels)
-      foamFaces = res.faces
-      foamDangling = res.dangling
-    } catch {
-      foamLayoutFailed = true
-    }
-  }
-  const foam: Region[] = []
-  for (const f of foamFaces) {
-    let foamGeom: MultiPolygon
-    try {
-      foamGeom = clean(polygonClipping.difference(f.poly, foamHoles), model).big
-    } catch {
-      continue
-    }
-    if (foamGeom.length) {
-      foam.push({
-        id: `${f.id}-${f.side}`,
-        panelId: f.id,
-        panelName: f.name,
-        side: f.side,
-        name: f.name,
-        color: '#e8d36a',
-        geom: foamGeom,
-      })
-    }
-  }
+  const {
+    seams: foamSeams,
+    foam,
+    dangling: foamDangling,
+    failed: foamLayoutFailed,
+  } = foamRegionsFor({ model, key, panels, holes: foamHoles, lip: lipSeam }, design.foamLayout)
 
   // Darts: thin wedges cut from the foam pieces, from the edge to the tip (only an edited foam layout has darts).
   const foamDarts = evaluateDarts(foamSeams, design.foamLayout?.darts ?? [])
   const dartCuts = foamDarts.length ? cutDarts(model, foam, foamDarts) : []
 
-  // Fur pieces come from the fur seam layout (the built-in seams follow the panels).
-  const furSeams = evaluateSeams(model, key, design.furLayout, lipSeam)
+  // Fur pieces come from the fur seam layout (the built-in seams follow the panels). Seams can end on the edge of a
+  // marking: that edge then divides the pieces as well.
+  const markGeoms = markingGeoms(model, design)
+  const furSeams = evaluateSeams(model, key, design.furLayout, lipSeam, [], markGeoms)
   let faces: FurFace[]
   let danglingSeams: string[] = []
   let furLayoutFailed = false
@@ -552,15 +527,8 @@ export function buildRegions(model: HeadBase, design: Design): HeadRegions {
   }
 
   for (const mk of design.markings) {
-    if (!mk.enabled || mk.type === 'earTips') continue
-    let mg: MultiPolygon
-    try {
-      mg = buildMarkingGeom(model, mk)
-    } catch {
-      continue
-    }
-    if (mk.side !== 'both') mg = polygonClipping.intersection(mg, sideMask(mk.side))
-    if (!mg.length) continue
+    const mg = markGeoms.get(mk.id)
+    if (!mg) continue
     const next: Region[] = []
     for (const r of fur) {
       let inter: MultiPolygon
@@ -639,6 +607,76 @@ export function buildRegions(model: HeadBase, design: Design): HeadRegions {
   }
 }
 
+/**
+ * Each marking that cuts the fur, as it lies on the head (one-sided markings on their side only), by marking id:
+ * the areas the fur regions are cut by, and the edges that seams can end on.
+ */
+export function markingGeoms(model: HeadBase, design: Pick<Design, 'markings'>): Map<string, MultiPolygon> {
+  const out = new Map<string, MultiPolygon>()
+  for (const mk of design.markings) {
+    if (!mk.enabled || mk.type === 'earTips') continue
+    let mg: MultiPolygon
+    try {
+      mg = buildMarkingGeom(model, mk)
+      if (mk.side !== 'both') mg = polygonClipping.intersection(mg, sideMask(mk.side))
+    } catch {
+      continue
+    }
+    if (mg.length) out.set(mk.id, mg)
+  }
+  return out
+}
+
+/** What the foam pieces are cut from besides the foam seams: the head, its panels and its openings. */
+export interface FoamContext {
+  model: HeadBase
+  key: SeamKeyLike
+  /** The built-in panels (with a moving jaw, as the jaw cut leaves them). */
+  panels: PanelDef[]
+  /** The eye and neck openings. */
+  holes: MultiPolygon
+  /** The moving jaw's lip line (left side), or null. */
+  lip: UV[] | null
+}
+
+/**
+ * The foam pieces of a foam layout: the panels themselves while it is the built-in one (undefined, or `traced`
+ * false and unedited), so a design whose foam seams were never edited keeps exactly its foam pieces from before
+ * the foam layout; else the faces between the foam seams, traced and named like the fur's. With a moving jaw the
+ * jaw cut (the lip line and the jaw back) is fixed.
+ */
+export function foamRegionsFor(
+  ctx: FoamContext,
+  layout: FoamLayout | undefined,
+  traced = false,
+): { seams: SeamLayout; foam: Region[]; dangling: string[]; failed: boolean } {
+  const { model, key, panels, holes, lip } = ctx
+  const seams = evaluateSeams(model, key, layout ?? defaultFoamLayout(), lip, lip ? FOAM_JAW_FIXED : [])
+  let faces: FurFace[] = panels.map((p) => ({ id: p.id, name: p.name, side: p.side, poly: p.poly }))
+  let dangling: string[] = []
+  let failed = false
+  if (traced || foamLayoutEdited(layout)) {
+    try {
+      const res = furFaces(model, seams, panels)
+      faces = res.faces
+      dangling = res.dangling
+    } catch {
+      failed = true
+    }
+  }
+  const foam: Region[] = []
+  for (const f of faces) {
+    let geom: MultiPolygon
+    try {
+      geom = clean(polygonClipping.difference(f.poly, holes), model).big
+    } catch {
+      continue
+    }
+    if (geom.length) foam.push({ id: `${f.id}-${f.side}`, panelId: f.id, panelName: f.name, side: f.side, name: f.name, color: '#e8d36a', geom })
+  }
+  return { seams, foam, dangling, failed }
+}
+
 /** Smallest fur piece kept on its own (mm^2); smaller faces join a neighbour. */
 const MIN_FACE_AREA = 150
 
@@ -679,10 +717,10 @@ export function furFaces(
     polys = polys.filter((_, j) => j !== i && j !== best)
     polys.push(big)
   }
-  return { faces: nameFaces(polys, panels), dangling: [...res.dangling] }
+  return { faces: nameFaces(polys, panels, layout.marks), dangling: [...res.dangling] }
 }
 
-/** The user's fills: the piece under each fill point takes its colour (and pile). */
+/** The user's fills: the piece under each fill point takes its colour (and pile, and name). */
 function applyFills(fur: Region[], fills: FurFill[]): Region[] {
   let out = fur
   for (const f of fills) {
@@ -697,6 +735,7 @@ function applyFills(fur: Region[], fills: FurFill[]): Region[] {
         ...r,
         id: `${r.id}-${f.id}`,
         fill: f,
+        name: f.name ?? r.name,
         color: f.color ?? r.color,
         geom: [r.geom[pi]],
       }
@@ -716,7 +755,10 @@ export function evaluateFurSeams(model: HeadBase, design: Design): SeamLayout {
 export function evaluateLayerSeams(model: HeadBase, design: Design, layer: SeamLayer): SeamLayout {
   const key = buildSeamKey(model)
   const lip = design.features.movingJaw ? (buildLip(model) as UV[]) : null
-  return layer === 'foam' ? evaluateFoamSeams(model, key, design, lip) : evaluateSeams(model, key, design.furLayout, lip)
+  if (layer === 'foam') return evaluateFoamSeams(model, key, design, lip)
+  // the markings' outlines only when a seam ends on one (they take a moment to build)
+  const marks: MarkOutlines | undefined = usesMarks(design.furLayout) ? markingGeoms(model, design) : undefined
+  return evaluateSeams(model, key, design.furLayout, lip, [], marks)
 }
 
 /** The foam layout's darts on a head (what buildRegions cuts), for the seam editor. */

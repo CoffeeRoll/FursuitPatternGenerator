@@ -1010,7 +1010,8 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return
-    const h = window.setTimeout(() => showToast(null), 3000)
+    // long enough to read: a longer message stays longer
+    const h = window.setTimeout(() => showToast(null), Math.max(3000, toast.length * 55))
     return () => window.clearTimeout(h)
   }, [toast, showToast])
 

@@ -28,6 +28,7 @@ import {
   type FoamLayout,
 } from '../model/design'
 import { FOAM_JAW_FIXED, type SeamLayer } from '../model/regions'
+import { blankEdits } from '../model/furSeams'
 import { type HeadParams, type ParamKey } from '../model/params'
 import { baseDef } from '../model/bases'
 import { initialRealisticQuality } from '../viewTools'
@@ -404,6 +405,17 @@ interface State {
   /** Change a fill (callers checkpoint first). */
   updateFill: (id: string, patch: Partial<FurFill>) => void
   resetFurLayout: () => void
+  /**
+   * Start the active layer's seams from scratch: every built-in seam removed, the drawn seams (and the fur's fills
+   * and piece names, or the foam's darts) gone. One undo step.
+   */
+  clearSeamLayout: () => void
+  /** Give a drawn seam of the active layer its own name (null: back to "Seam n"). One undo step. */
+  renameSeam: (id: string, name: string | null) => void
+  /** The fur's fills after a change made elsewhere (naming a piece, painting it): one undo step. */
+  setFurFills: (fills: FurFill[]) => void
+  /** The foam layout becomes this one (Arrange seams for less curve): one undo step. */
+  setFoamLayout: (layout: FoamLayout) => void
   /** Back to the built-in foam seams (the design then builds its foam exactly as before the foam layout). */
   resetFoamLayout: () => void
   /**
@@ -834,6 +846,39 @@ export const useStore = create<State>((set, get) => {
       get().checkpoint()
       edit((d) => ({ ...d, furLayout: defaultFurLayout() }))
       get().setSeamEditor({ selected: null })
+    },
+    clearSeamLayout: () => {
+      get().checkpoint()
+      const layer = activeSeamLayer(get())
+      edit((d) =>
+        layer === 'fur'
+          ? { ...d, furLayout: { edits: blankEdits(), seams: [], fills: [] } }
+          : withFoamLayout(d, { edits: blankEdits(), seams: [], darts: [] }),
+      )
+      get().setSeamEditor({ selected: null })
+    },
+    renameSeam: (id, name) => {
+      get().checkpoint()
+      edit((d) =>
+        withLayerLayout(d, activeSeamLayer(get()), (l) => ({
+          ...l,
+          seams: l.seams.map((s) => {
+            if (s.id !== id) return s
+            const out = { ...s }
+            if (name) out.name = name
+            else delete out.name
+            return out
+          }),
+        })),
+      )
+    },
+    setFurFills: (fills) => {
+      get().checkpoint()
+      edit((d) => ({ ...d, furLayout: { ...d.furLayout, fills } }))
+    },
+    setFoamLayout: (layout) => {
+      get().checkpoint()
+      edit((d) => withFoamLayout(d, layout))
     },
     resetFoamLayout: () => {
       get().checkpoint()

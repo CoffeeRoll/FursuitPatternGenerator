@@ -161,6 +161,8 @@ export interface FurSeam {
   closed: boolean
   start: SeamEnd | null
   end: SeamEnd | null
+  /** The seam's own name in the seam list (unset: "Seam 1", "Seam 2", ...). */
+  name?: string
 }
 
 /** A fur colour for the piece that contains a point (like a paint bucket). */
@@ -174,6 +176,8 @@ export interface FurFill {
   mirror: boolean
   /** Pile for this piece in mm, or null to keep the base or marking pile. */
   pile: number | null
+  /** The piece's own name (on the pattern, in the guide and the piece lists), or unset to keep the one it gets. */
+  name?: string
 }
 
 /** How the fur is divided into pieces, on top of the built-in seams. */
@@ -648,11 +652,21 @@ function pt(v: unknown): [number, number] | null {
   return [Math.max(-UV_LIMIT, Math.min(UV_LIMIT, v[0])), Math.max(-1, Math.min(2, v[1]))]
 }
 
+/** The longest name a piece or a seam can have. */
+export const PIECE_NAME_MAX = 40
+
+/** A name given to a piece or a seam: trimmed, at most PIECE_NAME_MAX characters, or null when there is none. */
+export function pieceName(v: unknown): string | null {
+  if (typeof v !== 'string') return null
+  const t = v.replace(/\s+/g, ' ').trim().slice(0, PIECE_NAME_MAX).trim()
+  return t || null
+}
+
 function seamEnd(v: unknown): SeamEnd | null {
   if (!v || typeof v !== 'object') return null
   const o = v as Record<string, unknown>
   if (typeof o.seam !== 'string' || !o.seam || !finite(o.t)) return null
-  const end: SeamEnd = { seam: o.seam.slice(0, 40), t: Math.max(0, Math.min(1, o.t)) }
+  const end: SeamEnd = { seam: o.seam.slice(0, 60), t: Math.max(0, Math.min(1, o.t)) }
   if (o.flip === true) end.flip = true
   return end
 }
@@ -682,14 +696,17 @@ export function sanitizeFurLayout(input: unknown): FurLayout {
       const points = Array.isArray(s.points) ? s.points.slice(0, 200).map(pt).filter((p): p is [number, number] => !!p) : []
       const closed = s.closed === true
       if (points.length < (closed ? 3 : 2)) continue
-      out.seams.push({
+      const seam: FurSeam = {
         id: typeof s.id === 'string' && s.id ? s.id.slice(0, 40) : newSeamId(),
         points,
         mirror: s.mirror !== false,
         closed,
         start: closed ? null : seamEnd(s.start),
         end: closed ? null : seamEnd(s.end),
-      })
+      }
+      const name = pieceName(s.name)
+      if (name) seam.name = name
+      out.seams.push(seam)
     }
   }
   if (Array.isArray(src.fills)) {
@@ -698,14 +715,17 @@ export function sanitizeFurLayout(input: unknown): FurLayout {
       const f = raw as Record<string, unknown>
       const p = pt([f.u, f.v])
       if (!p) continue
-      out.fills.push({
+      const fill: FurFill = {
         id: typeof f.id === 'string' && f.id ? f.id.slice(0, 40) : newSeamId('f'),
         u: p[0],
         v: p[1],
         color: f.color === null ? null : color(f.color, '#f4efe6'),
         mirror: f.mirror !== false,
         pile: finite(f.pile) ? clampPile(f.pile) : null,
-      })
+      }
+      const name = pieceName(f.name)
+      if (name) fill.name = name
+      out.fills.push(fill)
     }
   }
   return out

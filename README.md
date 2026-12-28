@@ -471,10 +471,25 @@ left it while the page is open (it is not saved with the design).
   built-in seams are stored as offsets from where the head shape puts them, so they keep following
   the head when you reshape it later. **Delete** removes a seam (the pieces on both sides become
   one), or toggle *Seam in use* back on. Each seam and the whole layout can be reset.
-* **Draw seam**: click points on the head. Start on a seam and finish on a seam (the point snaps
-  when it is close) to split a piece in two, or click the first point again to close a loop into a
-  patch, which becomes its own piece. Seams are mirrored onto the other side unless *Both sides* is
-  off. Double-click a drawn seam to add a point, or a point to remove it.
+* **Draw seam**: click points on the head. Start on a line and finish on a line (the point snaps
+  when it is close, and the line it would snap to lights up in cyan) to split a piece in two, or click
+  the first point again to close a loop into a patch, which becomes its own piece. A seam can start or end
+  on a blue seam, on a colour edge (the black lines: a marking's edge, so a marking's colour can be split
+  further) or on the centre line down the middle of the head, which is drawn dotted while you draw (and
+  while a seam's handles show) since it is not a seam itself. An end on a marking's edge stays on it when
+  the marking is resized; if the marking is turned off or deleted, the end comes loose. Seams are mirrored
+  onto the other side unless *Both sides* is off. Double-click a drawn seam to add a point, or a point to
+  remove it. A seam you drew has a **Name** box on its card (it is *Seam 1*, *Seam 2*… until you name it).
+* **Pieces**: below the seam list, every fur piece is listed front to back with its colour and how it is
+  cut (×2 for a mirrored pair, centre, left or right). Click the swatch to select the piece on the head
+  (Move seam also selects a piece when you click inside it); type in its name box to name it, and that
+  name is printed on the pattern, in the cut list and in the guide. Clearing the name goes back to the
+  name the seams give it. A patch you have just closed is selected with its name box ready, so you can
+  type its name straight away. Painting a named piece keeps its name; resetting its paint keeps it too.
+* **Start from scratch** (under the reset buttons) removes every fur seam, paint fill and piece name, so
+  the fur is one piece (with a moving jaw, the lip line stays) and Draw seam is picked, to lay out the
+  seams your own way. It asks first, and Undo brings everything back. On *Foam seams* it does the same
+  for the foam seams and darts.
 * **Paint**: click pieces (markings included) to paint them one colour after another, on one side
   or both, optionally setting their pile too. Together with drawn seams this is how to add colours
   that the marking shapes do not cover. With the Orbit tool, clicking a piece opens its colour and
@@ -495,6 +510,32 @@ the moving jaw.
 
 * **Move seam** and **Draw seam** work as for the fur (above), on the foam, and **Delete** removes a foam seam.
   **Paint** is off: foam has no colour.
+* **Auto seams** lays out the foam seams for you and adds darts where they are needed, so the foam can be
+  assembled from the same pieces with as little curve in each as it can manage:
+  1. *Seams*: starting from the standard foam seams, it moves each seam's middle handles a step at a time,
+     flattens the pieces each try changes the way the check does, and keeps a move when the most curved piece
+     gets flatter, then the others; the steps get smaller as the moves stop helping. It keeps the same pieces
+     (a move that adds or loses a piece, leaves a seam end loose or makes a piece narrower than 20 mm is never
+     kept), it does not bend a seam into a wiggle for a little less curve, and the mouth line and a moving
+     jaw's cut stay where they are.
+  2. *Darts*: each piece still more curved than snug (6%) gets a dart from its edge towards the spot where it
+     is most strained (the check's red dot). It tries a few starting points on different sides of that spot and
+     two lengths, flattens each, and keeps the dart that leaves the piece flattest, if it takes a point or more
+     off; a mirrored pair of pieces gets a mirrored dart. Up to three darts a piece, until every piece is snug or
+     no dart helps. A dart only helps a piece that domes (curves the same way in both directions); a saddle-shaped
+     piece, such as some muzzle sides, gets none and keeps what the seams gave it.
+
+  **Add darts where needed** (on at first) turns step 2 off. With foam seams of your own, **Keep my seams, only
+  move them** moves those instead of starting from the standard seams (and adds any darts to yours); otherwise
+  Auto seams replaces your foam seams and darts, after asking. It runs in the background for up to a minute and
+  a half (usually under one), with a bar and the most curved piece so far; **Stop and keep** applies the best
+  layout found so far, **Cancel** leaves the seams as they were. When it finishes, the new layout is applied as
+  one undo step, and a note gives the most curved piece before and after and how many darts there are to glue
+  closed (on the default head: 13% before, about 5% after, with 4 darts; the dragon goes from 19% to 9%). If it
+  finds nothing flatter than what you have, nothing changes and the note says so; if you change the design while
+  it runs, nothing is applied. The darts it adds are ordinary darts: move or delete them like any other, and they
+  are cut open on the pattern and glued in the guide's *Close the darts* step. When the foam check finds a snug or
+  too-curved piece, *Check* (on the foam pieces) shows the same button.
 * **Copy fur seams to foam** gives the foam the fur's seams, moved and removed built-in seams included (not its
   colours or marking edges), in one undo step; it is off when the foam already has them. **Reset foam seams**
   goes back to the built-in foam seams.

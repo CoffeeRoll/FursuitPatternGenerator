@@ -229,7 +229,7 @@ function headSurface(model: HeadBase): ParamSurface {
  * the middle (the outside stretches, the inside squashes), so foam pieces are
  * flattened from here.
  */
-function foamMidSurface(model: HeadBase, thickness: number): ParamSurface {
+export function foamMidSurface(model: HeadBase, thickness: number): ParamSurface {
   const h = thickness / 2
   return {
     eval: (u, v) => {
@@ -452,7 +452,7 @@ function meshArea(pm: PieceMesh): number {
 }
 
 /** Area-and-stretch weighted centre (parameter space) of the most stretched triangles. */
-function stretchHotspot(pm: PieceMesh, flat: FlattenResult): [number, number] {
+export function stretchHotspot(pm: PieceMesh, flat: FlattenResult): [number, number] {
   const st = flat.triStretch
   const sorted = Array.from(st).sort((a, b) => a - b)
   const thr = sorted[Math.floor(sorted.length * 0.8)] ?? 0
@@ -1936,6 +1936,16 @@ export function checkMesh(surface: ParamSurface, poly: Polygon): { pm: PieceMesh
   throw error
 }
 
+/** A piece as the seam check measures it: flattened at draft quality, its stretch and its width (mm). */
+export function measurePiece(surface: ParamSurface, poly: Polygon): { pm: PieceMesh; flat: FlattenResult; stretch: number; width: number } {
+  const { pm, flat } = checkMesh(surface, poly)
+  const stretch = stretchOf(pm, flat)
+  const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
+  const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))
+  const width = 2 * (polylabel([ring, ...holes], 0.5) as unknown as { distance: number }).distance
+  return { pm, flat, stretch, width }
+}
+
 /**
  * The seam check in two steps: `check` has the stretch and width of every piece (as quick as the
  * check without cuts; `check.cuts` is empty), and `search` finds the cuts the pattern makes by
@@ -1977,11 +1987,7 @@ export function checkFurStaged(
       const key = `${r.id}#${i}`
       const base = { key, name: r.name + (r.geom.length > 1 ? ` (${i + 1})` : ''), side: r.side, color: r.color, pair }
       try {
-        const { pm, flat } = checkMesh(surface, poly)
-        const stretch = stretchOf(pm, flat)
-        const ring = pm.rings[0].map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number])
-        const holes = pm.rings.slice(1).map((h) => h.map((vi) => [flat.uv[2 * vi], flat.uv[2 * vi + 1]] as [number, number]))
-        const width = 2 * (polylabel([ring, ...holes], 0.5) as unknown as { distance: number }).distance
+        const { pm, flat, stretch, width } = measurePiece(surface, poly)
         const status: PieceStatus = stretch > lim.limit ? 'stretch' : width < lim.narrow ? 'narrow' : stretch > lim.snug ? 'snug' : 'ok'
         pieces.push({ ...base, area: meshArea(pm), stretch, width, status, hotspot: stretchHotspot(pm, flat) })
       } catch {

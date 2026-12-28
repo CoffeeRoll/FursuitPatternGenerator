@@ -17,10 +17,10 @@ function LineChip({ dashed }: { dashed?: boolean }) {
   )
 }
 
-function PlainChip({ color, dashed, thin }: { color: string; dashed?: boolean; thin?: boolean }) {
+function PlainChip({ color, dashed, dotted, thin }: { color: string; dashed?: boolean; dotted?: boolean; thin?: boolean }) {
   return (
     <svg className="legend-line" width="24" height="10" aria-hidden="true">
-      <line x1="1" y1="5" x2="23" y2="5" stroke={color} strokeWidth={thin ? 2 : 3} strokeDasharray={dashed ? '4 3' : undefined} />
+      <line x1="1" y1="5" x2="23" y2="5" stroke={color} strokeWidth={thin ? 2 : 3} strokeDasharray={dotted ? '2 3' : dashed ? '4 3' : undefined} />
     </svg>
   )
 }
@@ -43,6 +43,7 @@ const ROWS: Record<SeamKeyRow, { chip: ReactNode; text: string }> = {
   cut: { chip: <LineChip dashed />, text: 'Pattern splits it here (too curved)' },
   hidden: { chip: <PlainChip color={SEAM_COLORS.hidden} dashed thin />, text: 'Hidden seam, not sewn' },
   open: { chip: <PlainChip color={SEAM_COLORS.dangling} />, text: 'Loose end: divides nothing' },
+  guide: { chip: <PlainChip color={SEAM_COLORS.guide} dotted thin />, text: 'Centre line: seams can end on it' },
   dart: { chip: <VChip color={FOAM_SEAM_COLORS.builtin} />, text: 'Dart, glued closed' },
   dartBad: { chip: <VChip color={SEAM_COLORS.dangling} dashed />, text: 'Dart not cut (see its card)' },
   other: { chip: <PlainChip color={FAINT_SEAM_COLORS.foam} thin />, text: 'Foam seams, faint (edit them in Foam seams)' },
@@ -77,6 +78,8 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
   const layer = useStore(activeSeamLayer)
   const check = useStore((s) => storedCheck(s, layer))
   const other = useStore(otherLayerShown) !== null
+  // the dotted centre lines: while drawing a seam, or while a seam's handles are out (as the 3D view draws them)
+  const ed = useStore((s) => s.seamEditor)
   const foam = layer === 'foam'
   const key = useMemo(() => furCheckKey(design, settings, layer), [design, settings, layer])
   const cuts = check.key === key && !!check.result?.cuts.length
@@ -84,9 +87,12 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
   const worst = check.result?.layer === layer && check.result.pieces.some((p) => p.status === 'stretch')
   const lim = checkLimits(layer)
   const pc = (x: number) => Math.round(x * 100)
+  const seamsNow = (foam ? regions?.foamSeams : regions?.furSeams) ?? null
+  const guide = ed.tool === 'draw' || (ed.tool === 'select' && !!ed.selected && !!seamsNow?.byId.get(ed.selected) && !seamsNow.byId.get(ed.selected)!.hidden)
   const rows = useMemo(
     () =>
       seamKeyRows({
+        guide,
         seams: (foam ? regions?.foamSeams.seams : regions?.furSeams.seams) ?? [],
         dangling: (foam ? regions?.foamDangling.length : regions?.danglingSeams.length) ?? 0,
         centre: !foam && !!regions && colourSeamsOf(regions).some((c) => c.kind === 'centre'),
@@ -95,7 +101,7 @@ export function SeamLegend({ regions }: { regions: HeadRegions | null }) {
         darts: foam ? dartCounts(regions) : undefined,
         other,
       }),
-    [regions, cuts, foam, layer, other],
+    [regions, cuts, foam, layer, other, guide],
   )
   const text = foam ? FOAM_ROWS : ROWS
   // Phones: the key folds into a button at the view's top right, so it does not cover the small view.
