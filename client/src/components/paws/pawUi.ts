@@ -14,11 +14,14 @@ interface PawUi {
   pair: boolean
   /** The wearer's hand drawn inside a see-through paw, to check the fit. */
   showHand: boolean
+  /** The finger escapes drawn open. */
+  open: boolean
   setCategory: (c: PawCategory, sub?: string) => void
   setCamera: (v: PawCamera) => void
   setLook: (v: PawLook) => void
   setPair: (v: boolean) => void
   setShowHand: (v: boolean) => void
+  setOpen: (v: boolean) => void
 }
 
 export const usePawUi = create<PawUi>((set, get) => ({
@@ -28,9 +31,17 @@ export const usePawUi = create<PawUi>((set, get) => ({
   look: 'fluffy',
   pair: false,
   showHand: false,
-  setCategory: (category, sub) => set({ category, subTab: sub ? { ...get().subTab, [category]: sub } : get().subTab }),
+  open: false,
+  // the escapes open on the way into the Grip panel and shut on the way out
+  setCategory: (category, sub) =>
+    set({
+      category,
+      subTab: sub ? { ...get().subTab, [category]: sub } : get().subTab,
+      open: (category === 'grip') === (get().category === 'grip') ? get().open : category === 'grip',
+    }),
   setCamera: (view) => set({ camera: { view, nonce: get().camera.nonce + 1 } }),
   setLook: (look) => set({ look }),
   setPair: (pair) => set({ pair }),
   setShowHand: (showHand) => set({ showHand }),
+  setOpen: (open) => set({ open }),
 }))

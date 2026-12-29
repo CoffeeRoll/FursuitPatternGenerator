@@ -68,6 +68,10 @@ there to the projects), and **File** has the same: *Projects and pieces*, *Impor
 and *Save as a new project*. The name field at the top is the project's name, and the head takes it. Undo and redo work
 on the piece that is open: each piece keeps its own history.
 
+**About** (at the top right of the start page, and at the end of the **File** menu, or the **⋯** menu on a phone) shows
+the version, the commit it was built from and the day, and the open-source packages the app is built with, each with
+its version and licence; open one for its licence text and a link to it.
+
 Files and saves from before projects still open: a head design file imports as a project with that head, a head saved
 in this browser opens the same way, and a head left in progress becomes the project to continue.
 
@@ -633,10 +637,27 @@ The paw's design page works like the head's, with four panels:
   pad, and the palm pad never touches the toe beans.
 * **Colour & fur.** The body fur, the toe fur (or one colour for the whole paw), pads, claws and cuff, with a button to
   match the head's colours again, and the pile length.
-* **Grip.** Finger escapes, so the wearer can pick things up without taking the paws off. *Bean flaps*: a slit across
-  the palm side of the chosen toes, under their bean; the bean is sewn down along its outer edge only, so it lifts like a
-  flap and the fingertip pushes out (presets for *Pinch (thumb + index)* and *All toes*). *Flip-top*: the palm side of
-  the toes is a separate faced flap and the palm's top edge is hemmed, so the whole hand slides out under the flap.
+* **Grip.** *Style*: the *Full paw* (the mitten described here), or a paw worn on the back of the hand, which looks
+  like a paw from the back while the palm and fingertips stay bare: *Loops* is held on by elastic loops round each
+  finger's first and middle bones and the thumb, and straps across the palm and the wrist; *Half glove* is sewn onto a
+  fingerless glove, with a cap over each fingertip. The toes lie along the backs of the fingers and follow them as they
+  bend. A back-of-hand paw has no pads, cuff band or finger escapes, so those settings are hidden; its lining is a darker
+  shade of the body fur and the cuff colour is the elastic's or the glove's. Picking one turns the view to the side with
+  the fingers bent into a relaxed grip, and the **Fingers bent** switch by **Pair** straightens them.
+  The full paw has finger escapes, so the wearer can pick things up without taking the paws off. *Buttonholes*: a buttonhole
+  across the palm just below the bean of each chosen toe, as long as the fingertips in that toe are wide, for the
+  fingertip to poke out through (presets for *Pinch (thumb + index)* and *All toes*). It slides sideways if it would come
+  too close to the palm pad or a neighbour, and with toe fur the toe colour grows round it so it is not cut through a
+  colour seam. *Flip-top*: the palm opens across under the toes along one smooth curve, fitted to arch over the palm pad
+  and run under the beans, so the fingers come out across the palm and the toes fold back over the back of the paw. The
+  palm side of the toes is a faced flap and the palm's top edge is hemmed over elastic. With toe fur, the toe colour
+  starts at the opening (no seam above it); **Keep toe border** keeps the toe fur's own border on the palm instead, a
+  strip of body fur on the flap and one more seam. Every flip-top is held on by an elastic strap across the palm, a thumb
+  loop, a fingerless glove tacked in along the opening, and magnets that hold the folded toes down on the back. Opening
+  this panel shows the escapes open in the 3D view, and picking one turns the view to where it opens: the fingertips
+  out through the buttonholes, or the flip-top's toes folded back with the lining showing inside and the fingers out.
+  Shut, each buttonhole shows as a slit. The escapes shut again when you leave the panel; the open switch by **Pair**
+  (in the corner of the view on a phone) opens them anywhere.
 
 The 3D view shows the paw on its own or as a pair, from ¾, the back, the palm or the side. It reshapes quickly while you
 drag a slider and refines a moment after you stop. **Fur** picks how the fur is drawn, as on the head: *Colours* (flat,
@@ -645,16 +666,30 @@ view is still, with the same quality setting, progress panel and **Save image** 
 a dropdown and a thin line along the bottom shows the progress).
 
 **2 · Pattern** lays the paw out flat: a back and a palm, each with its toe piece when the toes have their own colour,
-the palm pad, a bean per toe (cut twice for each paw when it is a bean flap), the cuff band and, for a flip-top, the flap
-facing. Every fur piece is cut twice, once as drawn and once flipped, for the left and right paws. The pieces have seam
-letters in sewing order (A the rim between the back and the palm, then the toe tips, the two toe lines and the cuff),
-notches between the toes, on each toe's centre line and at the cuff, the claw positions, the pads' outlines on the palm,
-the bean slits, and nap arrows pointing toward the toes. Domed pads get darts. The printing settings are shared with the
-head's pattern. The **tiled PDF** and **1:1 SVG** work as for the head (the PDF's cover gives the finished paw's size and
-the paw's sewing order), and the **assembly guide** has what to buy (fur by colour with yardage, minky, ribbing, claws,
-stretchy gloves, batting, elastic, and magnets or hook-and-loop dots for bean flaps), a cutting checklist, and the build
-step by step: dome the pads, make the bean flaps, join the toe pieces, sew the pads on, place the claws, sew the back to
-the palm, the cuff, then the glove and batting. Each step's picture shows the paw with the step's parts in orange.
+the palm pad, a bean per toe, the cuff band and, for a flip-top, the flap facing (and the strip of body fur on the flap
+when it keeps the toe border). Every fur piece is cut twice, once as drawn and once flipped, for the left and right paws.
+The pieces have seam letters in sewing order (A the rim between the back and the palm, then the toe tips, the short rim
+seams where a flip-top's flap meets the back, the toe lines and the cuff), notches between the toes, on each toe's centre
+line and at the cuff, the claw positions, the pads' outlines on the palm, a box and slit for each buttonhole, and nap
+arrows pointing toward the toes. A flip-top's palm also has the hemmed edge and its end notches, the strap notches, the
+thumb loop and the magnet spots. Domed pads get darts. The printing settings are shared with the head's pattern. The
+**tiled PDF** and **1:1 SVG** work as for the head (the PDF's cover gives the finished paw's size and the paw's sewing
+order), and the **assembly guide** has what to buy (fur by colour with yardage, minky, ribbing, claws, stretchy gloves,
+batting, elastic, stabilizer for buttonholes, magnets for a flip-top), a cutting checklist, and the build step by step:
+dome the pads, join the toe pieces, sew the buttonholes, sew the pads on, place the claws, sew the back to the palm, the
+cuff, then the glove and batting. A flip-top has its own steps for facing the flap, hemming the palm opening, the
+magnets, and the hand strap and thumb loop, and the seam round the paw leaves the opening unsewn. Each step's picture
+shows the paw with the step's parts in orange, with the escapes open where that helps, and a last picture shows how each
+escape is used.
+
+A back-of-hand paw's pattern is a back (with its toe piece when the toes have their own colour) and a lining in minky
+or fleece, and for the half glove a half-moon cap per toe. Seam A joins the back to the lining round the sides and the
+wrist, B the toe piece to the lining round the toe tips, and C the toe piece to the back. The lining is marked with a
+short line for each finger loop and notches for the straps' ends (loops), or a curve for each cap (half glove); the toe
+piece has the claw positions. Its guide buys the elastic by width with each loop's and strap's length worked out from
+the hand, or the fingerless gloves, and builds it: join the toes, place the claws, sew the loops and straps (or the
+caps) onto the lining, sew the back to the lining and turn it, a little batting, and for the half glove sew the lining
+to the glove across the back of the hand. Its last pictures show the paw worn with the fingers bent.
 
 ## On a phone or tablet
 
@@ -663,7 +698,7 @@ Android browser). A desktop window wider than about 1024 px is unchanged; a narr
 phone layout, with a mouse too.
 
 - **Where things are:** the top bar is one row with **◆** (back to the project's pieces), the three steps, Undo, Redo
-  and a **⋯** menu (the project name, Save, the project page, import and export; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
+  and a **⋯** menu (the project name, Save, the project page, import, export and About; an orange dot means unsaved changes). Held upright, the 3D view is at the top, the rail's
   tabs run across under it and the panel scrolls below; held sideways, the rail and panel are on the left and the view
   on the right. **Make pattern →** ends every panel. Tablets held sideways get the desktop layout.
 - **3D view controls:** **Tool** picks Orbit, Paint, Draw seam, Move seam or Add dart; **View** holds the look, *Show*,
@@ -720,6 +755,12 @@ If Windows refuses to run the script ("running scripts is disabled on this syste
 `client/dist` can be served from any static host and from any folder, since asset paths are
 relative. In Visual Studio or VS Code, open the `client` folder and run the `dev` script.
 
+**Version and open-source list:** the About box's version is the `version` in `client/package.json` (change it there for
+a release), with the commit and day of the build added. The build also writes `licenses.json` next to `index.html`: every
+open-source package whose code is in the built app, its workers included, with its licence text, read from the bundles
+themselves so only what ships is listed (`client/build/openSource.ts`). The dev server serves a fuller list, everything
+the app depends on, since it does not bundle.
+
 **GitHub Pages:** `.github/workflows/pages.yml` runs `build.sh` and deploys the site on every push
 to `main`. Turn it on once in the repository's **Settings > Pages > Build and deployment >
 Source: GitHub Actions**. The site is then at `https://<owner>.github.io/<repository>/`.
@@ -743,13 +784,15 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   guide/      assembly guide: build order from the pattern's seams, step pictures (offscreen
               three.js, JPEG) and the guide PDF
   handpaws/   the paw: design data, shape (a signed distance field), mesh, flat pattern pieces,
-              its 3D objects, its assembly guide and the wearer's hand inside it (finger room)
+              its 3D objects, its assembly guide and the wearer's hand inside it (finger room);
+              the back-of-hand paw (backPaw.ts) with its own pattern and guide
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
   state/      editor state (zustand), projects (one file for every piece) and saved projects
               (browser local storage)
   workers/    head, strand, pattern, printout, print and fit jobs run in Web Workers
+  build/      (beside src) the build's list of open-source packages and their licences, for About
 ```
 
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
@@ -932,6 +975,22 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    rests. The realistic view grows strands on the body and toe fur of the fine surface (not the pads or the ribbing),
    darkens the skin under them as on the head, and draws a pair by placing the same strands twice, the left paw
    mirrored.
+   The back-of-hand paw (`handpaws/backPaw.ts`) is the full paw's field above an underside that lies on the hand: a
+   height over each point of the hand's plane, a pillow over the palm and the wrist and the rounded tops of the fingers
+   past the knuckles, and never below the hand's real top, which is traced once per design on a 1.5 mm grid (the
+   model alone ran up to 10 mm under it where the thumb and the fingers join the palm). It never comes below the paw's
+   widest line either, so the paw's top is one height over each point. The half glove's caps bring the underside down
+   over the fingertips, and the fingers, let out by 1.2 mm, are cut out of the paw. The hand is capsules along a chain
+   for each finger (three joints; the thumb's base low on the palm) and is drawn with the paw, the straps and the glove
+   as one mesh. Bending is smooth skinning: each point turns about its finger's joints, outermost first, each bend spread
+   over a few millimetres, weighted by how close it is to each finger's axis; on a loops paw the paw rides stiff on the
+   first two bones. Its pattern is flattened from the surface, unlike the full paw's: the outline and the toe line are
+   traced on a grid of the paw's footprint, meshed, and flattened (conformal, then as-rigid-as-possible) from the
+   underside for the lining and from the top for the back. The back is flattened whole and then cut at the toe line,
+   so both sides of seam C come from the same flattening and agree within 3 %. The back is domed over the toes and the
+   lining nearly flat, so round the edge the back comes out a little longer (2 % by default, up to 8 % on the smallest
+   hand), and the guide says to ease it in between the notches. The tests check that the paw never cuts into the hand,
+   covers every finger, bends each bone whole, that the seams agree, and the guide's steps and loop lengths.
 
 ## Design notes and assumptions
 

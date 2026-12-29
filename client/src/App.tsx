@@ -17,6 +17,7 @@ import type { SeamLayer } from './model/regions'
 import { exportProject, importProjectFile, okToReplaceProject, saveProject } from './state/projectActions'
 import { PIECES } from './state/project'
 import StartPage from './components/StartPage'
+import { AboutDialog } from './components/About'
 import { PawDesignPage } from './components/paws/PawDesignPage'
 import { PawPatternView } from './components/paws/PawPatternView'
 import { PILE_MAX, PILE_MIN, type Design } from './model/design'
@@ -71,11 +72,13 @@ function FileMenu({
   onImport,
   onExport,
   onSaveAsNew,
+  onAbout,
 }: {
   onHome: () => void
   onImport: () => void
   onExport: () => void
   onSaveAsNew: (() => void) | null
+  onAbout: () => void
 }) {
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
@@ -104,6 +107,9 @@ function FileMenu({
               Save as a new project
             </button>
           )}
+          <button type="button" role="menuitem" className="menu-about" aria-haspopup="dialog" onClick={run(onAbout)}>
+            About
+          </button>
         </div>
       )}
     </div>
@@ -123,6 +129,7 @@ function MoreMenu({
   onHome,
   onImport,
   onExport,
+  onAbout,
 }: {
   name: string
   onName: (name: string) => void
@@ -132,6 +139,7 @@ function MoreMenu({
   onHome: () => void
   onImport: () => void
   onExport: () => void
+  onAbout: () => void
 }) {
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
@@ -174,6 +182,9 @@ function MoreMenu({
           <button type="button" onClick={run(onExport)}>
             Export the project (.json)
           </button>
+          <button type="button" className="menu-about" aria-haspopup="dialog" onClick={run(onAbout)}>
+            About
+          </button>
         </div>
       )}
     </div>
@@ -194,6 +205,7 @@ function TopBar() {
   const savedId = useStore((s) => s.savedId)
   const dirty = useStore((s) => s.dirty)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [about, setAbout] = useState(false)
   // phones and narrow tablets: one row with short step names; the name and file actions move into the ⋯ menu
   const compact = useCompactBar()
   const pieceName = PIECES.find((p) => p.id === piece)?.name ?? 'Head'
@@ -248,10 +260,18 @@ function TopBar() {
           onHome={home}
           onImport={pickFile}
           onExport={exportProject}
+          onAbout={() => setAbout(true)}
         />
       ) : (
-        <FileMenu onHome={home} onImport={pickFile} onExport={exportProject} onSaveAsNew={savedId ? () => saveProject(true) : null} />
+        <FileMenu
+          onHome={home}
+          onImport={pickFile}
+          onExport={exportProject}
+          onSaveAsNew={savedId ? () => saveProject(true) : null}
+          onAbout={() => setAbout(true)}
+        />
       )}
+      {about && <AboutDialog onClose={() => setAbout(false)} />}
       <input
         ref={fileRef}
         type="file"

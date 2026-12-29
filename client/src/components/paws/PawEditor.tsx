@@ -9,7 +9,7 @@ import { ColorField, Choice, Group, Slider, Toggle } from '../Controls'
 import { MeasureGuide } from '../MeasureGuide'
 import type { MeasureId } from '../measures'
 import { Icon, type IconName } from '../Icons'
-import { defaultHandpaws, PAW_RANGES, TOE_IDS, toeName, type HandpawDesign, type PawRange, type ToeId } from '../../handpaws/design'
+import { defaultHandpaws, isBackPaw, PAW_RANGES, TOE_IDS, toeName, type HandpawDesign, type PawRange, type PawStyle, type ToeId } from '../../handpaws/design'
 import { bodyHalfWidth, palmPadLobes, pawShape, toeReach } from '../../handpaws/shape'
 import { fingerFit, TIGHT_ROOM, type FingerName } from '../../handpaws/hand'
 import { pawShapeKey } from '../../handpaws/pawObjects'
@@ -20,6 +20,8 @@ interface SubTab {
   id: string
   label: string
   render: () => ReactNode
+  /** Only for some designs (the pads: not on a paw worn on the back of the hand). */
+  when?: (d: HandpawDesign) => boolean
 }
 
 interface CategoryDef {
@@ -85,13 +87,10 @@ function usePawEdit() {
 
 function HandTab() {
   const R = PAW_RANGES
+  const back = useStore((s) => isBackPaw(s.handpaws))
   return (
     <>
       <Group title="The wearer’s hand">
-        <p className="muted small">
-          The paw is sized around the hand that goes inside. The <span className="howto-inline">i</span> next to each measurement shows how to
-          take it.
-        </p>
         <PawSlider
           label="Hand length"
           range={R.handLength}
@@ -111,9 +110,11 @@ function HandTab() {
           measure="handWidth"
         />
       </Group>
-      <Group title="Room for the fingers">
-        <FingerRoom detail />
-      </Group>
+      {!back && (
+        <Group title="Room for the fingers">
+          <FingerRoom detail />
+        </Group>
+      )}
     </>
   )
 }
@@ -170,6 +171,7 @@ function FitTab() {
   const p = pawShape(d)
   const opening = 2 * (p.wristWidth - p.wristThick) + Math.PI * p.wristThick
   const tight = opening < d.hand.width * 2.75
+  const back = isBackPaw(d)
   return (
     <>
       <Group title="Shape">
@@ -181,15 +183,18 @@ function FitTab() {
           display={(v) => `${Math.round(v * 100)}%`}
           hint="How much room there is around the hand: more makes a rounder, toonier paw"
         />
-        <PawSlider
-          label="Cuff length"
-          range={R.cuffLength}
-          get={(d) => d.cuffLength}
-          put={(d, v) => ({ ...d, cuffLength: v })}
-          display={mmIn}
-          hint="How far the paw reaches down the wrist, below the crease"
-        />
+        {!back && (
+          <PawSlider
+            label="Cuff length"
+            range={R.cuffLength}
+            get={(d) => d.cuffLength}
+            put={(d, v) => ({ ...d, cuffLength: v })}
+            display={mmIn}
+            hint="How far the paw reaches down the wrist, below the crease"
+          />
+        )}
       </Group>
+      {!back && (
       <Group title="Cuff">
         <Toggle label="Ribbing cuff band" checked={d.cuffBand} onChange={(v) => edit((x) => ({ ...x, cuffBand: v }))} />
         <p className="muted small">
@@ -201,6 +206,7 @@ function FitTab() {
           The cuff opening is about {Math.round(opening)} mm around{tight ? ': tight for this hand. Make the paw plumper.' : '.'}
         </p>
       </Group>
+      )}
     </>
   )
 }
@@ -287,9 +293,11 @@ function ToesTab() {
         <Toggle label="Plastic claws" checked={d.claws} onChange={(v) => edit((x) => ({ ...x, claws: v }))} />
         {d.claws && <p className="muted small">Bought claws, sewn into the seam at the tip of each toe (8 for a pair).</p>}
       </Group>
-      <Group title="Room for the fingers">
-        <FingerRoom />
-      </Group>
+      {!isBackPaw(d) && (
+        <Group title="Room for the fingers">
+          <FingerRoom />
+        </Group>
+      )}
     </>
   )
 }
@@ -332,9 +340,11 @@ function ColourTab() {
         <div className="color-grid">
           <ColorField label="Fur" value={d.colors.fur} onStart={checkpoint} onChange={setColor('fur')} />
           {d.toeFur && <ColorField label="Toe fur" value={d.colors.toes} onStart={checkpoint} onChange={setColor('toes')} />}
-          <ColorField label="Pads" value={d.colors.pads} onStart={checkpoint} onChange={setColor('pads')} />
+          {!isBackPaw(d) && <ColorField label="Pads" value={d.colors.pads} onStart={checkpoint} onChange={setColor('pads')} />}
           {d.claws && <ColorField label="Claws" value={d.colors.claws} onStart={checkpoint} onChange={setColor('claws')} />}
-          {d.cuffBand && <ColorField label="Cuff band" value={d.colors.cuff} onStart={checkpoint} onChange={setColor('cuff')} />}
+          {(d.cuffBand || isBackPaw(d)) && (
+            <ColorField label={d.style === 'loops' ? 'Elastic' : d.style === 'glove' ? 'Glove' : 'Cuff band'} value={d.colors.cuff} onStart={checkpoint} onChange={setColor('cuff')} />
+          )}
         </div>
         <Toggle label="Toes in a colour of their own" checked={d.toeFur} onChange={(v) => edit((x) => ({ ...x, toeFur: v }))} />
         <p className="muted small">
@@ -375,57 +385,84 @@ const BEAN_PRESETS: { label: string; toes: ToeId[] }[] = [
 function GripTab() {
   const d = useStore((s) => s.handpaws)
   const edit = usePawEdit()
+  const setCamera = usePawUi((s) => s.setCamera)
+  const setOpen = usePawUi((s) => s.setOpen)
   const mode = d.escapes.flip ? 'flip' : d.escapes.beans.length ? 'beans' : 'none'
-  const setMode = (m: string) =>
+  const setMode = (m: string) => {
     edit((x) => ({
       ...x,
-      escapes: m === 'flip' ? { beans: [], flip: true } : m === 'beans' ? { beans: x.escapes.beans.length ? x.escapes.beans : ['thumb', 'second'], flip: false } : { beans: [], flip: false },
+      escapes: {
+        ...x.escapes,
+        beans: m === 'beans' ? (x.escapes.beans.length ? x.escapes.beans : ['thumb', 'second']) : [],
+        flip: m === 'flip',
+      },
     }))
+    // show it open, from the side it opens on
+    if (m !== 'none') {
+      setOpen(true)
+      setCamera(m === 'beans' ? 'palm' : 'three')
+    }
+  }
+  const setStyle = (v: PawStyle) => {
+    edit((x) => ({ ...x, style: v }))
+    // a paw on the back of the hand: show the fingers bent, from the side, the toes riding on them
+    if (v !== 'mitten') {
+      setOpen(true)
+      setCamera('side')
+    }
+  }
   const toggleToe = (id: ToeId, on: boolean) =>
     edit((x) => {
       const beans = TOE_IDS.filter((t) => (t === id ? on : x.escapes.beans.includes(t)))
       return { ...x, escapes: { ...x.escapes, beans } }
     })
+  const styleGroup = (
+    <Group title="Style">
+      <Choice
+        label="Paw"
+        value={d.style}
+        options={[
+          { value: 'mitten', label: 'Full paw', title: 'A mitten over the whole hand' },
+          { value: 'loops', label: 'Loops', title: 'On the back of the hand, held by elastic loops round the fingers' },
+          { value: 'glove', label: 'Half glove', title: 'On the back of the hand, sewn to a fingerless glove, with caps over the fingertips' },
+        ]}
+        onChange={setStyle}
+      />
+    </Group>
+  )
+  if (isBackPaw(d)) return styleGroup
   return (
     <>
+      {styleGroup}
       <Group title="Finger escapes">
-        <p className="muted small">Ways to get fingers out of the paws to pick things up, use a phone or open a door, without taking them off.</p>
         <Choice
           label="Escape"
           value={mode}
           options={[
             { value: 'none', label: 'None', title: 'Closed paws' },
-            { value: 'beans', label: 'Bean flaps', title: 'Fingertips push out under the toe beans' },
+            { value: 'beans', label: 'Buttonholes', title: 'Fingertips poke out under the beans' },
             { value: 'flip', label: 'Flip-top', title: 'The toes fold back and the whole hand comes out' },
           ]}
           onChange={setMode}
         />
       </Group>
+      {mode === 'flip' && d.toeFur && (
+        <Group title="Flip-top">
+          <Toggle label="Keep toe border" checked={d.escapes.toeBorder} onChange={(v) => edit((x) => ({ ...x, escapes: { ...x.escapes, toeBorder: v } }))} />
+        </Group>
+      )}
       {mode === 'beans' && (
-        <Group title="Bean flaps">
-          <p className="muted small">
-            A slit across the palm side of the toe, under its bean. The bean is sewn down along its outer edge only, so it lifts like a flap and the
-            fingertip pushes out through the slit. A small magnet or a dot of hook-and-loop under the bean keeps it shut. Cut the glove’s fingertips
-            off on those fingers.
-          </p>
+        <Group title="Buttonholes">
           {TOE_IDS.map((id) => (
             <Toggle key={id} label={toeName(d.pairing, id)} checked={d.escapes.beans.includes(id)} onChange={(v) => toggleToe(id, v)} />
           ))}
           <div className="btn-row">
             {BEAN_PRESETS.map((p) => (
-              <button key={p.label} type="button" className="btn small" onClick={() => edit((x) => ({ ...x, escapes: { beans: p.toes, flip: false } }))}>
+              <button key={p.label} type="button" className="btn small" onClick={() => edit((x) => ({ ...x, escapes: { ...x.escapes, beans: p.toes, flip: false } }))}>
                 {p.label}
               </button>
             ))}
           </div>
-        </Group>
-      )}
-      {mode === 'flip' && (
-        <Group title="Flip-top">
-          <p className="muted small">
-            The seam between the palm and the toes is left open. The toe flap gets a lining facing and the palm edge a hem with a little elastic. The
-            toes fold back over the back of the paw and all the fingers come out, like flip-top mittens. Use a fingerless glove inside.
-          </p>
         </Group>
       )}
     </>
@@ -448,11 +485,11 @@ const CATEGORIES: CategoryDef[] = [
     icon: 'handpaw',
     tabs: [
       { id: 'toes', label: 'Toes', render: () => <ToesTab /> },
-      { id: 'pads', label: 'Pads', render: () => <PadsTab /> },
+      { id: 'pads', label: 'Pads', render: () => <PadsTab />, when: (d) => !isBackPaw(d) },
     ],
   },
   { id: 'color', label: 'Colour & fur', icon: 'color', tabs: [{ id: 'colour', label: 'Colour & fur', render: () => <ColourTab /> }] },
-  { id: 'grip', label: 'Grip', icon: 'grip', tabs: [{ id: 'grip', label: 'Finger escapes', render: () => <GripTab /> }] },
+  { id: 'grip', label: 'Grip', icon: 'grip', tabs: [{ id: 'grip', label: 'Grip', render: () => <GripTab /> }] },
 ]
 
 export function PawEditor() {
@@ -460,7 +497,9 @@ export function PawEditor() {
   const subTab = usePawUi((s) => s.subTab)
   const setCategory = usePawUi((s) => s.setCategory)
   const setPage = useStore((s) => s.setPage)
-  const cat = CATEGORIES.find((c) => c.id === category) ?? CATEGORIES[0]
+  const design = useStore((s) => s.handpaws)
+  const found = CATEGORIES.find((c) => c.id === category) ?? CATEGORIES[0]
+  const cat = { ...found, tabs: found.tabs.filter((t) => !t.when || t.when(design)) }
   const tab = cat.tabs.find((t) => t.id === subTab[cat.id]) ?? cat.tabs[0]
   const mode = useLayoutMode()
   const railRef = useRef<HTMLElement>(null)

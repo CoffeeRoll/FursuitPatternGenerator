@@ -16,6 +16,11 @@
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
+.start-top .start-about {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-weight: 600;
+}
 .start-main {
   flex: 1;
   width: 100%;

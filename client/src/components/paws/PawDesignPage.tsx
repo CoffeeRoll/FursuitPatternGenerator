@@ -5,6 +5,9 @@ import { RenderHairline, RenderPanel } from '../RenderPanel'
 import { PawEditor } from './PawEditor'
 import { PawViewport } from './PawViewport'
 import { usePawUi, type PawCamera, type PawLook } from './pawUi'
+import { hasEscapes } from '../../handpaws/escapes'
+import { isBackPaw } from '../../handpaws/design'
+import { Icon } from '../Icons'
 import './paws.css'
 
 const CAMERAS: { id: PawCamera; label: string; title: string }[] = [
@@ -30,6 +33,13 @@ export function PawDesignPage() {
   const setLook = usePawUi((s) => s.setLook)
   const pair = usePawUi((s) => s.pair)
   const setPair = usePawUi((s) => s.setPair)
+  const open = usePawUi((s) => s.open)
+  const setOpen = usePawUi((s) => s.setOpen)
+  const escapes = useStore((s) => hasEscapes(s.handpaws))
+  const back = useStore((s) => isBackPaw(s.handpaws))
+  // the switch opens the finger escapes, or bends the fingers of a paw worn on the back of the hand
+  const switchLabel = back ? 'Fingers bent' : 'Finger escapes open'
+  const hasSwitch = escapes || back
   const mode = useLayoutMode()
   const phone = isPhoneMode(mode)
   const [full, setFull] = useState(false)
@@ -65,6 +75,11 @@ export function PawDesignPage() {
             <button type="button" className={pair ? 'active' : ''} aria-pressed={pair} title="Show both paws" onClick={() => setPair(!pair)}>
               Pair
             </button>
+            {hasSwitch && !phone && (
+              <button type="button" className={open ? 'seg-icon active' : 'seg-icon'} aria-pressed={open} aria-label={switchLabel} title={switchLabel} onClick={() => setOpen(!open)}>
+                <Icon name="grip" size={16} />
+              </button>
+            )}
           </div>
           <div className="seg" role="group" aria-label="Camera">
             {CAMERAS.map((c) => (
@@ -74,8 +89,14 @@ export function PawDesignPage() {
             ))}
           </div>
         </div>
-        {!phone && look === 'realistic' && !showHand && <RenderPanel />}
-        {phone && look === 'realistic' && !showHand && <RenderHairline />}
+        {hasSwitch && phone && (
+          // phones: out of the tool bar, which then stays on one row
+          <button type="button" className="cvb-btn paw-open-fab" aria-pressed={open} aria-label={switchLabel} onClick={() => setOpen(!open)}>
+            <Icon name="grip" size={20} />
+          </button>
+        )}
+        {!phone && look === 'realistic' && (!showHand || back) && <RenderPanel />}
+        {phone && look === 'realistic' && (!showHand || back) && <RenderHairline />}
         {mode === 'tablet' && (
           <button type="button" className="cvb-btn cvb-full" aria-pressed={viewFull} aria-label={viewFull ? 'Back to the panel' : 'Full screen view'} onClick={() => setFull(!full)}>
             {viewFull ? '⤡' : '⤢'}

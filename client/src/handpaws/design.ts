@@ -14,6 +14,13 @@ export const TOE_IDS: ToeId[] = ['thumb', 'second', 'third', 'fourth']
 /** Which two fingers share a centre toe: middle and ring (they're joined by tendons and move together anyway), or index and middle. */
 export type Pairing = 'middleRing' | 'indexMiddle'
 
+/**
+ * How the paw is worn: a full paw (a mitten over the whole hand), or a paw on the back of the hand, the palm side
+ * the wearer's own hand, each toe riding on its finger: held by little elastic loops round the fingers (with straps
+ * across the palm and round the wrist), or sewn to a fingerless glove with a cap over each fingertip.
+ */
+export type PawStyle = 'mitten' | 'loops' | 'glove'
+
 export interface HandpawColors {
   /** The body fur. */
   fur: string
@@ -21,17 +28,24 @@ export interface HandpawColors {
   toes: string
   pads: string
   claws: string
+  /** The cuff band; on a paw worn on the back of the hand, the elastic or the glove. */
   cuff: string
 }
 
 export interface HandpawEscapes {
-  /** Toes whose bean lifts as a flap so the fingertip can come out. */
+  /** Toes with a buttonhole in the palm just below the bean, for the fingertip to poke out through. */
   beans: ToeId[]
-  /** The palm opens under the toes and the toes fold back (flip-top mittens). */
+  /** The palm opens across under the toes and the toes fold back (flip-top mittens). */
   flip: boolean
+  /**
+   * A flip-top with toe fur of its own colour: the toe fur keeps its own border on the palm, a seam above the opening
+   * (more sewing), instead of starting at the opening.
+   */
+  toeBorder: boolean
 }
 
 export interface HandpawDesign {
+  style: PawStyle
   /** The wearer's hand: wrist crease to the tip of the middle finger, and across the knuckles (mm). */
   hand: { length: number; width: number }
   pairing: Pairing
@@ -125,6 +139,7 @@ export function defaultHandpaws(head?: Design | null): HandpawDesign {
   const padColor = Math.abs(luminance(pads) - luminance(fur)) < 0.06 && pads.toLowerCase() === fur.toLowerCase() ? '#f3a5b5' : pads
   const pile = head ? Math.min(PAW_RANGES.pile.max, Math.max(PAW_RANGES.pile.min, head.fur.pile)) : PAW_RANGES.pile.default
   return {
+    style: 'mitten',
     hand: { length: PAW_RANGES.handLength.default, width: PAW_RANGES.handWidth.default },
     pairing: 'middleRing',
     plump: PAW_RANGES.plump.default,
@@ -140,7 +155,7 @@ export function defaultHandpaws(head?: Design | null): HandpawDesign {
     cuffBand: true,
     colors: { fur, toes, pads: padColor, claws: '#1d1c1f', cuff: '#2a2a2e' },
     pile,
-    escapes: { beans: [], flip: false },
+    escapes: { beans: [], flip: false, toeBorder: false },
   }
 }
 
@@ -163,6 +178,7 @@ export function sanitizeHandpaws(input: unknown): HandpawDesign {
   const escapes = (s.escapes ?? {}) as Record<string, unknown>
   const R = PAW_RANGES
   return {
+    style: s.style === 'loops' || s.style === 'glove' ? s.style : 'mitten',
     hand: { length: num(hand.length, R.handLength, d.hand.length), width: num(hand.width, R.handWidth, d.hand.width) },
     pairing: s.pairing === 'indexMiddle' ? 'indexMiddle' : 'middleRing',
     plump: num(s.plump, R.plump, d.plump),
@@ -187,13 +203,22 @@ export function sanitizeHandpaws(input: unknown): HandpawDesign {
     escapes: {
       beans: Array.isArray(escapes.beans) ? TOE_IDS.filter((id) => (escapes.beans as unknown[]).includes(id)) : [],
       flip: escapes.flip === true,
+      toeBorder: escapes.toeBorder === true,
     },
   }
 }
 
+/** A paw worn on the back of the hand (no palm, pads or cuff; no finger escapes needed). */
+export const isBackPaw = (d: HandpawDesign): boolean => d.style !== 'mitten'
+
 /** The toe fur's colour as the paw shows it: the body fur's when the toes have no colour of their own. */
 export function toeColor(d: HandpawDesign): string {
   return d.toeFur ? d.colors.toes : d.colors.fur
+}
+
+/** A back-of-hand paw's lining: a darker shade of the fur, so the underside reads as fur colour, not a pad. */
+export function liningColor(d: HandpawDesign): string {
+  return darker(d.colors.fur, 0.62)
 }
 
 /** Stable key for “has the paw design changed since its pattern was made”. */

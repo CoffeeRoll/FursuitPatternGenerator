@@ -2,15 +2,21 @@ import polylabel from 'polylabel'
 import type { PatternLabel, PatternNotch, PatternPiece, SeamInfo } from '../pattern/buildPattern'
 import { colorName } from '../pattern/colorNames'
 import { pileText } from '../model/fur'
-import { toeColor, toeName, type HandpawDesign } from './design'
+import { isBackPaw, toeColor, toeName, type HandpawDesign } from './design'
+import { buildBackPawPattern } from './backPattern'
+import { flipHinge } from './escapes'
 import { evalPaw, palmPadLobes, pawShape, toeField, toeReach, type PawShape, type V2 } from './shape'
-import { fingerFit, TIGHT_ROOM } from './hand'
+import { fingerFit, TIGHT_ROOM, wearerHand } from './hand'
+import { BOX_HALF, buttonholes, keepsToeBorder, openingField, openingFor, palmToeField } from './opening'
 
 /**
  * The paw's pattern: a back and a palm (each split at the toes when the toe fur has its own colour), puffy pads with
  * darts, and a ribbing cuff band. The back and palm are the paw's outline grown by how far the fabric wraps around
  * its rounded edge, so the seam runs around the paw's rim. Pieces are drawn fur side up; the palm is seen from the
  * palm side, so it is the back's mirror image. Every piece is cut once per paw.
+ *
+ * The finger escapes: buttonholes are marked on the palm under their beans; a flip-top's palm is cut across along its
+ * opening, the flap above it faced, and the holds marked (the hand strap's ends, the thumb loop, the flap's magnets).
  */
 
 export interface HandpawPattern {
@@ -34,7 +40,7 @@ const GRID = 0.6
 // ------------------------------------------------------------------ 2D helpers
 
 /** Marching squares on a grid of values; closed loops of value 0, the inside on the left, longest first. */
-function contourGrid(v: Float64Array, nx: number, ny: number, lo: V2, h: number): Poly[] {
+export function contourGrid(v: Float64Array, nx: number, ny: number, lo: V2, h: number): Poly[] {
   const segs = new Map<number, number>()
   const pts = new Map<number, V2>()
   // an edge's id: its lower node and whether it runs along x (0) or y (1)
@@ -92,7 +98,7 @@ function contourGrid(v: Float64Array, nx: number, ny: number, lo: V2, h: number)
 }
 
 /** Drops points closer than `tol` to the last one kept. */
-function thin(poly: Poly, tol: number): Poly {
+export function thin(poly: Poly, tol: number): Poly {
   const out: Poly = [poly[0]]
   for (const p of poly) {
     const q = out[out.length - 1]
@@ -104,7 +110,7 @@ function thin(poly: Poly, tol: number): Poly {
   return out
 }
 
-function signedArea(poly: Poly): number {
+export function signedArea(poly: Poly): number {
   let a = 0
   for (let i = 0; i < poly.length; i++) {
     const p = poly[i]
@@ -114,9 +120,9 @@ function signedArea(poly: Poly): number {
   return a / 2
 }
 
-const ccw = (poly: Poly): Poly => (signedArea(poly) < 0 ? [...poly].reverse() : poly)
+export const ccw = (poly: Poly): Poly => (signedArea(poly) < 0 ? [...poly].reverse() : poly)
 
-function pathLength(poly: Poly, closed: boolean): number {
+export function pathLength(poly: Poly, closed: boolean): number {
   let s = 0
   for (let i = 0; i < poly.length - (closed ? 0 : 1); i++) {
     const p = poly[i]
@@ -127,7 +133,7 @@ function pathLength(poly: Poly, closed: boolean): number {
 }
 
 /** The point halfway along an open polyline. */
-function midpoint(run: Poly): V2 {
+export function midpoint(run: Poly): V2 {
   const half = pathLength(run, false) / 2
   let s = 0
   for (let i = 0; i < run.length - 1; i++) {
@@ -165,7 +171,7 @@ function rayHit(poly: Poly, dir: V2): V2 | null {
 }
 
 /** Runs of a closed polygon's points with the same tag, each as an open polyline (with its tag). */
-function tagRuns<T>(poly: Poly, tag: (p: V2) => T): { tag: T; pts: Poly }[] {
+export function tagRuns<T>(poly: Poly, tag: (p: V2) => T): { tag: T; pts: Poly }[] {
   const tags = poly.map(tag)
   const n = poly.length
   const start = tags.findIndex((t, i) => t !== tags[(i + n - 1) % n])
@@ -196,7 +202,7 @@ function gradient(f: (x: number, y: number) => number, x: number, y: number): V2
   return [gx / l, gy / l]
 }
 
-function saText(mm: number): string {
+export function saText(mm: number): string {
   const frac = Math.round((mm / 25.4) * 16)
   const g = (a: number, b: number): number => (b ? g(b, a % b) : a)
   const d = g(frac, 16) || 1
@@ -205,10 +211,7 @@ function saText(mm: number): string {
 
 // ------------------------------------------------------------------ pieces
 
-/** What a stretch of a fur piece's sewing line is sewn to: the other side at the rim or at the toe tips, the cuff band, or the toe piece. */
-type Edge = 'rim' | 'tips' | 'cuff' | 'toes'
-
-interface Draft {
+export interface Draft {
   id: string
   name: string
   material: string
@@ -229,15 +232,22 @@ export interface HandpawPatternOptions {
 
 /** The pattern pieces for a paw design. */
 export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternOptions): HandpawPattern {
+  if (isBackPaw(design)) return buildBackPawPattern(design, opts)
   const t0 = performance.now()
   const p = pawShape(design)
   const SA = opts.seamAllowance
   const flip = design.escapes.flip
-  const beans = flip ? [] : design.escapes.beans
   const split = design.toeFur
   const cuffEnd = -p.cuffLength + p.bandHeight
 
-  // the flat pieces' fields on one grid: the rim, and the toe patch on each side
+  // the escapes' openings in the palm
+  const holes = buttonholes(p, design)
+  const opening = flip ? openingFor(p, design) : null
+  const border = keepsToeBorder(design)
+  const palmToe = (x: number, y: number) => (holes.length ? palmToeField(p, holes, x, y) : toeField(p, x, y, true))
+  const openAt = (x: number, y: number) => (opening ? openingField(opening, x, y) : 1)
+
+  // the flat pieces' fields on one grid: the rim, the toe patch on each side and the flip-top's opening
   const side = Math.max(p.bodyWidth / 2, ...p.toes.map((t) => Math.abs(t.x) + toeReach(t)[0])) + 30
   const top = Math.max(p.bodyTop, ...p.toes.map((t) => t.y + toeReach(t)[1])) + 40
   const lo: V2 = [-side, cuffEnd - 6]
@@ -251,17 +261,19 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
   const F = new Float64Array(nx * ny)
   const TB = new Float64Array(nx * ny)
   const TP = new Float64Array(nx * ny)
+  const OP = new Float64Array(nx * ny)
   for (let j = 0; j < ny; j++)
     for (let i = 0; i < nx; i++) {
       const x = lo[0] + i * GRID
       const y = lo[1] + j * GRID
       const k = i + nx * j
       F[k] = flatAt(x, y)
-      // the toe patch only matters inside the outline
-      if (split || flip) {
+      // the toe patch and the opening only matter inside the outline
+      if (split) {
         TB[k] = F[k] > 3 ? 1 : toeField(p, x, y, false)
-        TP[k] = F[k] > 3 ? 1 : toeField(p, x, y, true)
+        TP[k] = F[k] > 3 ? 1 : palmToe(x, y)
       }
+      if (opening) OP[k] = F[k] > 3 ? 1 : openAt(x, y)
     }
   const outlineOf = (combine: (k: number) => number): Poly | null => {
     const g = new Float64Array(nx * ny)
@@ -326,62 +338,125 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
     return q
   }
 
-  // seam letters, in sewing order
+  /** A piece of the back or the palm: the flat outline, cut by the toe fur's border and by the opening. */
+  interface Part {
+    id: string
+    name: string
+    color: string
+    /** Where it is cut: it keeps the side where the field times `sign` is negative, and its edge there is tagged `tag`. */
+    cuts: { tag: 'toes' | 'open'; f: (x: number, y: number) => number; g: Float64Array; sign: 1 | -1 }[]
+  }
+  const toeB = { tag: 'toes' as const, f: (x: number, y: number) => toeField(p, x, y, false), g: TB }
+  const toeP = { tag: 'toes' as const, f: palmToe, g: TP }
+  const opened = { tag: 'open' as const, f: openAt, g: OP }
+  const fur = design.colors.fur
+  const backParts: Part[] = split
+    ? [
+        { id: 'paw-back', name: 'Back', color: fur, cuts: [{ ...toeB, sign: -1 }] },
+        { id: 'paw-back-toes', name: 'Back toes', color: toeCol, cuts: [{ ...toeB, sign: 1 }] },
+      ]
+    : [{ id: 'paw-back', name: 'Back', color: fur, cuts: [] }]
+  const palmParts: Part[] = !flip
+    ? split
+      ? [
+          { id: 'paw-palm', name: 'Palm', color: fur, cuts: [{ ...toeP, sign: -1 }] },
+          { id: 'paw-palm-toes', name: 'Palm toes', color: toeCol, cuts: [{ ...toeP, sign: 1 }] },
+        ]
+      : [{ id: 'paw-palm', name: 'Palm', color: fur, cuts: [] }]
+    : border
+      ? [
+          { id: 'paw-palm', name: 'Palm', color: fur, cuts: [{ ...opened, sign: -1 }] },
+          { id: 'paw-palm-flap', name: 'Palm flap', color: fur, cuts: [{ ...opened, sign: 1 }, { ...toeP, sign: -1 }] },
+          { id: 'paw-palm-toes', name: 'Palm toes', color: toeCol, cuts: [{ ...toeP, sign: 1 }, { ...opened, sign: 1 }] },
+        ]
+      : [
+          { id: 'paw-palm', name: 'Palm', color: fur, cuts: [{ ...opened, sign: -1 }] },
+          { id: 'paw-palm-toes', name: 'Palm toe flap', color: toeCol, cuts: [{ ...opened, sign: 1 }] },
+        ]
+  const cutsAt = (part: Part, x: number, y: number) => (part.cuts.length ? Math.max(...part.cuts.map((c) => c.sign * c.f(x, y))) : -Infinity)
+  /** Which of a side's pieces a point of the rim belongs to. */
+  const ownerOf = (parts: Part[], x: number, y: number): Part => {
+    let best = parts[0]
+    let least = Infinity
+    for (const part of parts) {
+      const v = cutsAt(part, x, y)
+      if (v < least) {
+        least = v
+        best = part
+      }
+    }
+    return best
+  }
+  const pairAt = (x: number, y: number) => `${ownerOf(backParts, x, y).id}|${ownerOf(palmParts, x, y).id}`
+
+  // seam letters, in sewing order: round the rim, one for each pair of back and palm pieces that meet along it (the
+  // sides first, then round the toe tips, then any short stretches where the two sides' pieces end at different
+  // heights), then the toe seams and the cuff
   let next = 0
   const letter = () => String.fromCharCode(65 + next++)
-  const toesSplit = split || flip
+  const flat = outlineOf((k) => F[k])!
+  const pairs = new Set<string>()
+  for (const run of tagRuns(flat, ([x, y]) => (rimAt(x, y) >= cuffEnd - y ? pairAt(x, y) : ''))) if (run.tag && pathLength(run.pts, false) >= 10) pairs.add(run.tag)
+  const RIM = new Map<string, string>()
+  for (const k of ['paw-back|paw-palm', `${backParts[backParts.length - 1].id}|paw-palm-toes`, ...pairs]) if (pairs.has(k) && !RIM.has(k)) RIM.set(k, letter())
   const LETTER = {
-    rim: letter(),
-    tips: toesSplit ? letter() : '',
     toesBack: split ? letter() : '',
-    toesPalm: split && !flip ? letter() : '',
+    toesPalm: split && (!flip || border) ? letter() : '',
     cuff: p.bandHeight > 0 ? letter() : '',
   }
   /** Edge lengths by seam letter and piece. */
   const edgeLength = new Map<string, number>()
   const addEdge = (letter: string, id: string, len: number) => edgeLength.set(`${letter} ${id}`, (edgeLength.get(`${letter} ${id}`) ?? 0) + len)
 
-  /** One side, back or palm: its body piece and its toe piece when the toes are split off. */
-  const makeSide = (palm: boolean) => {
-    const T = palm ? TP : TB
-    const tf = (x: number, y: number) => toeField(p, x, y, palm)
-    const name = palm ? 'Palm' : 'Back'
-    const parts: { id: string; name: string; toes: boolean; f: (x: number, y: number) => number; grid: (k: number) => number }[] = []
-    const splitHere = split || (palm && flip)
-    if (splitHere) {
-      parts.push({ id: palm ? 'paw-palm' : 'paw-back', name, toes: false, f: (x, y) => Math.max(flatAt(x, y), -tf(x, y)), grid: (k) => Math.max(F[k], -T[k]) })
-      parts.push({
-        id: palm ? 'paw-palm-toes' : 'paw-back-toes',
-        name: palm && flip ? 'Palm toe flap' : `${name} toes`,
-        toes: true,
-        f: (x, y) => Math.max(flatAt(x, y), tf(x, y)),
-        grid: (k) => Math.max(F[k], T[k]),
-      })
-    } else parts.push({ id: palm ? 'paw-palm' : 'paw-back', name, toes: false, f: flatAt, grid: (k) => F[k] })
+  // a flip-top's holds: the hand strap's ends on the palm's sides, the thumb loop inside the palm, and magnets in the
+  // two middle toe tips with their partners on the back where the tips land when the toes fold back
+  const hinge = flip ? flipHinge(p, design) : null
+  const strapY = opening ? Math.min(opening.h - 15, 0.4 * design.hand.length) : 0
+  const thumbBone = flip ? wearerHand(design, p).fingers.find((f) => f.name === 'thumb')!.bones[0].b : null
+  const magnets: { toe: V2; back: V2 }[] = []
+  if (hinge)
+    for (const t of p.toes.slice(1, 3)) {
+      const tip = marchOut([t.x, t.y], t.dir)
+      const inToe: V2 = [tip[0] - t.dir[0] * 16, tip[1] - t.dir[1] * 16]
+      // folded flat about the fold line, the tip lands as far below it as it was above; never on the cuff
+      const land = Math.max(2 * hinge.y - inToe[1], cuffEnd + 14)
+      magnets.push({ toe: [inToe[0], 2 * hinge.y - land], back: [inToe[0], land] })
+    }
 
+  const makeSide = (palm: boolean) => {
+    const parts = palm ? palmParts : backParts
     for (const part of parts) {
-      const outline = outlineOf(part.grid)
+      const f = (x: number, y: number) => Math.max(flatAt(x, y), cutsAt(part, x, y))
+      const outline = outlineOf((k) => Math.max(F[k], ...part.cuts.map((c) => c.sign * c.g[k])))
       if (!outline || Math.abs(signedArea(outline)) < 200) continue
       const labels: PatternLabel[] = []
       const notches: PatternNotch[] = []
       const guides: Poly[] = []
       const info: string[] = []
-      const inside = (q: V2) => part.f(q[0], q[1]) < 0
-      const normal = (q: V2): V2 => gradient(part.f, q[0], q[1])
+      const inside = (q: V2) => f(q[0], q[1]) < 0
+      const normal = (q: V2): V2 => gradient(f, q[0], q[1])
       const notchAt = (q: V2) => {
         const hit = nearest(outline, q)
         if (hit.d > 1.5) return
         const n = normal(hit.at)
         notches.push({ x: hit.at[0], y: hit.at[1], nx: n[0], ny: n[1] })
       }
-      const edgeOf = ([x, y]: V2): Edge => {
+      const ring = (c: V2, r: number): Poly => Array.from({ length: 17 }, (_, a) => [c[0] + r * Math.cos((a / 16) * Math.PI * 2), c[1] + r * Math.sin((a / 16) * Math.PI * 2)] as V2)
+      const edgeOf = ([x, y]: V2): string => {
+        let tag = ''
+        let cut = -Infinity
+        for (const c of part.cuts) {
+          const v = c.sign * c.f(x, y)
+          if (v > cut) {
+            cut = v
+            tag = c.tag
+          }
+        }
         const rim = rimAt(x, y)
         const cuff = cuffEnd - y
-        const toe = splitHere ? (part.toes ? tf(x, y) : -tf(x, y)) : -Infinity
-        if (toe >= rim && toe >= cuff) return 'toes'
+        if (cut >= rim && cut >= cuff) return tag
         if (cuff >= rim) return 'cuff'
-        // the rim at the toe tips is a seam of its own when the toes are separate pieces on either side
-        return toesSplit && toeField(p, x, y, false) < 0 ? 'tips' : 'rim'
+        return `rim ${pairAt(x, y)}`
       }
       for (const run of tagRuns(outline, edgeOf)) {
         const len = pathLength(run.pts, false)
@@ -389,45 +464,55 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
         const mid = midpoint(run.pts)
         const n = normal(mid)
         const label = (text: string, size: number) => labels.push({ x: mid[0] - n[0] * 7, y: mid[1] - n[1] * 7, text, size })
-        if (run.tag === 'toes' && palm && flip) {
-          if (part.toes) label('faced edge', 6)
-          else {
+        if (run.tag === 'open') {
+          if (part.id === 'paw-palm') {
             label('open: hem', 6)
             for (const end of [run.pts[0], run.pts[run.pts.length - 1]]) notchAt(end)
-          }
+          } else label('faced edge', 6)
           continue
         }
-        const text = run.tag === 'rim' ? LETTER.rim : run.tag === 'tips' ? LETTER.tips : run.tag === 'cuff' ? LETTER.cuff : palm ? LETTER.toesPalm : LETTER.toesBack
+        const text = run.tag.startsWith('rim ') ? (RIM.get(run.tag.slice(4)) ?? '') : run.tag === 'cuff' ? LETTER.cuff : palm ? LETTER.toesPalm : LETTER.toesBack
         if (!text) continue
         if (len > 25) label(text, 9)
         addEdge(text, part.id, len)
       }
       // notches: between the toes on the rim, at each toe's middle on the toe line, the cuff's centre
       for (const v of valleys) notchAt(v)
-      if (splitHere && !(palm && flip))
+      const toeCut = part.cuts.find((c) => c.tag === 'toes')
+      if (toeCut)
         for (const t of p.toes) {
           // where the toe line crosses the toe's centre line, coming up from the palm
           for (let s = -t.r * 2; s < t.r * 2; s += 0.25) {
             const q: V2 = [t.x + t.dir[0] * s, t.y + t.dir[1] * s]
-            if (tf(q[0], q[1]) < 0) {
+            if (toeCut.f(q[0], q[1]) < 0) {
               if (flatAt(q[0], q[1]) < 0) notchAt(q)
               break
             }
           }
         }
-      if (!part.toes || parts.length === 1) notchAt([0, cuffEnd])
+      if (part.id === 'paw-back' || part.id === 'paw-palm') notchAt([0, cuffEnd])
       // claws, at the toe tips on the back
       if (design.claws && !palm) {
         let any = false
         for (const tip of tips) {
           const c: V2 = [tip.at[0] - tip.toe.dir[0] * 5, tip.at[1] - tip.toe.dir[1] * 5]
           if (!inside(c)) continue
-          const ring: Poly = []
-          for (let a = 0; a <= 16; a++) ring.push([c[0] + 2.5 * Math.cos((a / 16) * Math.PI * 2), c[1] + 2.5 * Math.sin((a / 16) * Math.PI * 2)])
-          guides.push(ring)
+          guides.push(ring(c, 2.5))
           any = true
         }
         if (any) info.push('Small circles: where the claws go')
+      }
+      // a flip-top's magnets
+      if (!palm && magnets.length) {
+        let any = false
+        for (const m of magnets)
+          for (const c of [m.toe, m.back]) {
+            if (!inside(c)) continue
+            guides.push(ring(c, 6))
+            labels.push({ x: c[0], y: c[1] - 10, text: 'magnet', size: 5 })
+            any = true
+          }
+        if (any) info.push('Circles marked magnet: a magnet on the back of the fur')
       }
       if (palm) {
         // the pads' places
@@ -439,39 +524,41 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
           any = true
         }
         if (any) info.push('Dotted outlines: where the pads go')
-        // bean flaps: a slit across the toe under the bean
-        let slits = false
-        for (const id of beans) {
-          const t = p.toes.find((q) => q.id === id)!
-          const bean = p.pads.find((q) => q.toe === id)!
-          const [ux, uy] = t.dir
-          const c: V2 = [t.x - ux * t.r * 0.05, t.y - uy * t.r * 0.05]
-          if (!inside(c)) continue
-          const half = t.r * 0.5
-          guides.push([
-            [c[0] - uy * half, c[1] + ux * half],
-            [c[0] + uy * half, c[1] - ux * half],
-          ])
-          labels.push({ x: c[0] - ux * 5, y: c[1] - uy * 5, text: 'slit', size: 6 })
-          slits = true
-          // the bean's outer edge, where it is sewn down
-          const l = padOutline(bean.f, bean.cx, bean.cy, bean.reach)
-          if (l) {
-            const run = tagRuns(l, (q) => (q[0] - c[0]) * ux + (q[1] - c[1]) * uy > t.r * 0.32)
-              .filter((r) => r.tag)
-              .sort((a, b) => b.pts.length - a.pts.length)[0]
-            if (run && run.pts.length > 2) guides.push(run.pts)
-          }
+        // buttonholes: a box across each toe under its bean, and the slit along its middle
+        let boxes = false
+        for (const h of holes) {
+          if (!inside(h.c)) continue
+          const at = (a: number, b: number): V2 => [h.c[0] + h.u[0] * a + h.across[0] * b, h.c[1] + h.u[1] * a + h.across[1] * b]
+          guides.push([at(-BOX_HALF, -h.half), at(BOX_HALF, -h.half), at(BOX_HALF, h.half), at(-BOX_HALF, h.half), at(-BOX_HALF, -h.half)])
+          guides.push([at(0, -h.half + 2), at(0, h.half - 2)])
+          const l = at(-BOX_HALF - 5, 0)
+          labels.push({ x: l[0], y: l[1], text: 'slit', size: 6 })
+          boxes = true
         }
-        if (slits) info.push('Cut the slits under the flap beans; sew those beans down along their outer edge only')
+        if (boxes) info.push('Boxes under the beans: buttonholes')
+        // a flip-top's hand strap and thumb loop
+        if (part.id === 'paw-palm' && opening) {
+          for (const sx of [-1, 1]) {
+            let edge: V2 | null = null
+            for (const q of outline) if (Math.sign(q[0]) === sx && Math.abs(q[1] - strapY) < 1.5 && (!edge || Math.abs(q[0]) > Math.abs(edge[0]))) edge = q
+            if (!edge) continue
+            notchAt(edge)
+            labels.push({ x: edge[0] - sx * 12, y: edge[1], text: 'strap', size: 5 })
+          }
+          if (thumbBone && inside([thumbBone[0], thumbBone[1]])) {
+            guides.push(ring([thumbBone[0], thumbBone[1]], 3))
+            labels.push({ x: thumbBone[0], y: thumbBone[1] - 8, text: 'thumb loop', size: 5 })
+          }
+          info.push('The top edge stays open: hem it over a strip of elastic')
+        }
       }
-      if (palm && flip) info.push(part.toes ? 'The lower edge is faced with the flap facing' : 'The toe edge stays open: hem it over a strip of elastic')
-      const color = part.toes ? toeCol : design.colors.fur
+      if (part.cuts.some((c) => c.tag === 'open' && c.sign === 1) && part.cuts.every((c) => c.tag !== 'toes' || c.sign === -1))
+        info.push('The lower edge is faced with the flap facing')
       pieces.push({
         id: part.id,
         name: part.name,
         material: 'Faux fur',
-        color,
+        color: part.color,
         quantity: 2,
         mirrored: true,
         outline,
@@ -479,27 +566,31 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
         labels,
         guides,
         napUp: true,
-        info: [furInfo(color), ...info],
+        info: [furInfo(part.color), ...info],
       })
-      if (palm && flip && part.toes)
-        pieces.push({
-          id: 'paw-flap-facing',
-          name: 'Flap facing',
-          material: 'Lining',
-          color: '#d8d2c8',
-          quantity: 2,
-          mirrored: true,
-          outline,
-          notches: [],
-          labels: [],
-          guides: [],
-          napUp: false,
-          info: ['Lining or fleece', 'Sew it to the toe flap along the lower edge, fur side to the right side, then turn it inside'],
-        })
     }
   }
   makeSide(false)
   makeSide(true)
+  // the flip-top's flap, faced: a lining as big as everything above the opening
+  if (opening) {
+    const outline = outlineOf((k) => Math.max(F[k], OP[k]))
+    if (outline)
+      pieces.push({
+        id: 'paw-flap-facing',
+        name: 'Flap facing',
+        material: 'Lining',
+        color: '#d8d2c8',
+        quantity: 2,
+        mirrored: true,
+        outline,
+        notches: [],
+        labels: [],
+        guides: [],
+        napUp: false,
+        info: ['Lining or fleece', 'Sew it to the flap along the lower edge, fur side to the right side, then turn it inside'],
+      })
+  }
 
   // pads, domed: cut a little bigger than they sit, with darts to cup them
   const puff = design.padPuff
@@ -538,17 +629,15 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
         ])
       }
     }
-    const flap = !!q.toe && beans.includes(q.toe)
     const info = [`Minky: ${colorName(design.colors.pads)}`]
     if (guides.length) info.push('Sew the darts (V marks) first to cup the pad')
     if (puff >= 2) info.push('Stuff lightly with fiberfill as you sew it down')
-    if (flap) info.push('A flap: sew two together, turn, and sew down along the outer edge only')
     pieces.push({
       id: q.toe ? `paw-bean-${q.toe}` : 'paw-pad',
       name: q.name,
       material: 'Minky',
       color: design.colors.pads,
-      quantity: flap ? 4 : 2,
+      quantity: 2,
       mirrored: false,
       outline: mirrored,
       notches: [],
@@ -598,26 +687,24 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
 
   // the seam key
   const seamLen = (l: string, id: string) => Math.round(edgeLength.get(`${l} ${id}`) ?? 0)
-  seams.push({ group: 'fur', label: LETTER.rim, a: 'Back', b: 'Palm', ids: ['paw-back', 'paw-palm'], length: seamLen(LETTER.rim, 'paw-back') })
-  if (LETTER.tips)
-    seams.push({
-      group: 'fur',
-      label: LETTER.tips,
-      a: split ? 'Back toes' : 'Back',
-      b: flip ? 'Palm toe flap' : 'Palm toes',
-      ids: [split ? 'paw-back-toes' : 'paw-back', 'paw-palm-toes'],
-      length: seamLen(LETTER.tips, 'paw-palm-toes'),
-    })
+  const partName = (id: string) => [...backParts, ...palmParts].find((q) => q.id === id)!.name
+  for (const [pair, l] of RIM) {
+    const [a, b] = pair.split('|')
+    seams.push({ group: 'fur', label: l, a: partName(a), b: partName(b), ids: [a, b], length: seamLen(l, b) })
+  }
   if (LETTER.toesBack) seams.push({ group: 'fur', label: LETTER.toesBack, a: 'Back', b: 'Back toes', ids: ['paw-back', 'paw-back-toes'], length: seamLen(LETTER.toesBack, 'paw-back') })
-  if (LETTER.toesPalm) seams.push({ group: 'fur', label: LETTER.toesPalm, a: 'Palm', b: 'Palm toes', ids: ['paw-palm', 'paw-palm-toes'], length: seamLen(LETTER.toesPalm, 'paw-palm') })
+  if (LETTER.toesPalm) {
+    const a = border ? 'paw-palm-flap' : 'paw-palm'
+    seams.push({ group: 'fur', label: LETTER.toesPalm, a: partName(a), b: 'Palm toes', ids: [a, 'paw-palm-toes'], length: seamLen(LETTER.toesPalm, a) })
+  }
   if (LETTER.cuff) seams.push({ group: 'fur', label: LETTER.cuff, a: 'Back and palm', b: 'Cuff band', ids: ['paw-back', 'paw-cuff'], length: seamLen(LETTER.cuff, 'paw-back') + seamLen(LETTER.cuff, 'paw-palm') })
 
   // will the hand go in?
-  const opening = 2 * (p.wristWidth - p.wristThick) + Math.PI * p.wristThick
+  const cuffRound = 2 * (p.wristWidth - p.wristThick) + Math.PI * p.wristThick
   const needs = design.hand.width * 2.75
-  if (opening < needs)
+  if (cuffRound < needs)
     notes.push(
-      `The cuff opening (${Math.round(opening)} mm around) is tight for a ${Math.round(design.hand.width)} mm wide hand: make the paw plumper or the hand measurements a little bigger.`,
+      `The cuff opening (${Math.round(cuffRound)} mm around) is tight for a ${Math.round(design.hand.width)} mm wide hand: make the paw plumper or the hand measurements a little bigger.`,
     )
   // and the fingers, without escapes?
   const tight = fingerFit(design, p).filter((f) => f.room < TIGHT_ROOM)
@@ -625,6 +712,14 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
     notes.push(
       `Little room for the ${tight.map((f) => f.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} finger${tight.length > 1 ? 's' : ''} inside the paw: make the toes bigger or longer, or the paw plumper.`,
     )
+  // and the escapes' openings: room round them to sew their edges
+  const cramped = holes.filter((h) => h.room < 1)
+  if (cramped.length)
+    notes.push(
+      `Little room round the ${cramped.map((h) => toeName(design.pairing, h.toe).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')} buttonhole${cramped.length > 1 ? 's' : ''}: make the pads or the beans smaller.`,
+    )
+  if (opening && opening.clearance < 3)
+    notes.push(`The flip-top's opening passes close to the pads${border ? ' or the toe border' : ''}: make the pads or the beans smaller.`)
 
   let width = 0
   let length = 0
@@ -645,8 +740,9 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
 }
 
 /** A draft as a pattern piece: the palm side mirrored, label anchor, nap arrow and info lines. */
-function finish(d: Draft, SA: number): PatternPiece {
-  const mirror = d.id.startsWith('paw-palm') || d.id === 'paw-flap-facing'
+export function finish(d: Draft, SA: number): PatternPiece {
+  // the palm side, and a back-of-hand paw's lining and caps (their right side faces the hand), are seen from below
+  const mirror = d.id.startsWith('paw-palm') || d.id === 'paw-flap-facing' || d.id === 'paw-lining' || d.id.startsWith('paw-cap')
   const mx = (q: V2): V2 => (mirror ? [-q[0], q[1]] : q)
   const outline = mirror ? ccw(d.outline.map(mx)) : d.outline
   const anchor = polylabel([outline], 0.5) as unknown as [number, number]
