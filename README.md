@@ -643,7 +643,7 @@ The paw's design page works like the head's, with four panels:
   fingerless glove, with a cap over each fingertip. The toes lie along the backs of the fingers and follow them as they
   bend. A back-of-hand paw has no pads, cuff band or finger escapes, so those settings are hidden; its lining is a darker
   shade of the body fur and the cuff colour is the elastic's or the glove's. Picking one turns the view to the side with
-  the fingers bent into a relaxed grip, and the **Fingers bent** switch by **Pair** straightens them.
+  the fingers bent into a relaxed grip; the **Bend** slider under the paw (or **Preview bend** in the Grip panel) bends them anywhere from straight to a fist, for the preview only.
   The full paw has finger escapes, so the wearer can pick things up without taking the paws off. *Buttonholes*: a buttonhole
   across the palm just below the bean of each chosen toe, as long as the fingertips in that toe are wide, for the
   fingertip to poke out through (presets for *Pinch (thumb + index)* and *All toes*). It slides sideways if it would come

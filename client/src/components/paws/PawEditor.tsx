@@ -382,11 +382,16 @@ const BEAN_PRESETS: { label: string; toes: ToeId[] }[] = [
   { label: 'All toes', toes: [...TOE_IDS] },
 ]
 
+/** How far the fingers are shown bent on choosing a paw worn on the back of the hand. */
+const DEFAULT_BEND = 0.7
+
 function GripTab() {
   const d = useStore((s) => s.handpaws)
   const edit = usePawEdit()
   const setCamera = usePawUi((s) => s.setCamera)
   const setOpen = usePawUi((s) => s.setOpen)
+  const bend = usePawUi((s) => s.bend)
+  const setBend = usePawUi((s) => s.setBend)
   const mode = d.escapes.flip ? 'flip' : d.escapes.beans.length ? 'beans' : 'none'
   const setMode = (m: string) => {
     edit((x) => ({
@@ -407,7 +412,7 @@ function GripTab() {
     edit((x) => ({ ...x, style: v }))
     // a paw on the back of the hand: show the fingers bent, from the side, the toes riding on them
     if (v !== 'mitten') {
-      setOpen(true)
+      if (!isBackPaw(d) || bend === 0) setBend(DEFAULT_BEND)
       setCamera('side')
     }
   }
@@ -428,6 +433,7 @@ function GripTab() {
         ]}
         onChange={setStyle}
       />
+      {isBackPaw(d) && <Slider label="Preview bend" value={Math.round(bend * 100)} min={0} max={100} step={1} display={`${Math.round(bend * 100)}%`} onChange={(v) => setBend(v / 100)} />}
     </Group>
   )
   if (isBackPaw(d)) return styleGroup

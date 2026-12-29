@@ -35,11 +35,12 @@ export function PawDesignPage() {
   const setPair = usePawUi((s) => s.setPair)
   const open = usePawUi((s) => s.open)
   const setOpen = usePawUi((s) => s.setOpen)
-  const escapes = useStore((s) => hasEscapes(s.handpaws))
+  const bend = usePawUi((s) => s.bend)
+  const setBend = usePawUi((s) => s.setBend)
   const back = useStore((s) => isBackPaw(s.handpaws))
-  // the switch opens the finger escapes, or bends the fingers of a paw worn on the back of the hand
-  const switchLabel = back ? 'Fingers bent' : 'Finger escapes open'
-  const hasSwitch = escapes || back
+  // the switch opens the finger escapes; a paw on the back of the hand has a bend slider instead
+  const switchLabel = 'Finger escapes open'
+  const hasSwitch = useStore((s) => hasEscapes(s.handpaws)) && !back
   const mode = useLayoutMode()
   const phone = isPhoneMode(mode)
   const [full, setFull] = useState(false)
@@ -94,6 +95,13 @@ export function PawDesignPage() {
           <button type="button" className="cvb-btn paw-open-fab" aria-pressed={open} aria-label={switchLabel} onClick={() => setOpen(!open)}>
             <Icon name="grip" size={20} />
           </button>
+        )}
+        {back && (
+          <label className="jaw-control paw-bend" title="Preview only: how far the fingers bend">
+            <span>Bend</span>
+            <input type="range" min={0} max={100} step={1} value={Math.round(bend * 100)} onChange={(e) => setBend(Number(e.target.value) / 100)} />
+            <span className="jaw-value">{Math.round(bend * 100)}%</span>
+          </label>
         )}
         {!phone && look === 'realistic' && (!showHand || back) && <RenderPanel />}
         {phone && look === 'realistic' && (!showHand || back) && <RenderHairline />}

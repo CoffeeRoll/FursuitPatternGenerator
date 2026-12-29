@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { Group, Matrix4, MeshStandardMaterial, Vector3, type PerspectiveCamera } from 'three'
@@ -64,10 +64,10 @@ function usePawMesh(design: HandpawDesign): { mesh: PawMesh | null; coarse: PawM
   return { mesh: built?.mesh ?? null, coarse, busy: !built || built.key !== key || !built.fine }
 }
 
-/** A back-of-hand paw's surfaces with the fingers bent (`open`) or straight. */
-function useBentPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, open: boolean): { mesh: PawMesh | null; coarse: PawMesh | null; bend: number } {
+/** A back-of-hand paw's surfaces with the fingers bent by `amount` (0 straight, 1 fully bent). */
+function useBentPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, amount: number): { mesh: PawMesh | null; coarse: PawMesh | null; bend: number } {
   const back = isBackPaw(design)
-  const bend = back && open ? 1 : 0
+  const bend = back ? amount : 0
   const key = pawShapeKey(design)
   const bent = useMemo(
     () => (back && mesh && bend ? bendMesh(mesh, backPaw(design), bend) : mesh),
@@ -266,7 +266,9 @@ export function PawViewport() {
   const openUi = usePawUi((s) => s.open)
   const quality = useStore((s) => s.view.realisticQuality)
   const { mesh: built, coarse: builtCoarse, busy } = usePawMesh(design)
-  const { mesh, coarse: coarseShut, bend } = useBentPaw(design, built, builtCoarse, openUi)
+  // the bend follows the slider as fast as the paw can be redrawn
+  const bendUi = useDeferredValue(usePawUi((s) => s.bend))
+  const { mesh, coarse: coarseShut, bend } = useBentPaw(design, built, builtCoarse, bendUi)
   const { open, coarse } = useOpenPaw(design, mesh, coarseShut, openUi)
   const shape = useMemo(() => pawShape(design), [design])
   const centre = (shape.hi[1] + shape.lo[1]) / 2

@@ -487,3 +487,18 @@ describe('the open switch', () => {
     expect(ui().open).toBe(false)
   })
 })
+
+describe('the bend slider', () => {
+  it('keeps the preview bend between straight and fully bent, whatever panel is open', () => {
+    const ui = () => usePawUi.getState()
+    ui().setBend(0.4)
+    expect(ui().bend).toBe(0.4)
+    ui().setCategory('size')
+    ui().setCategory('grip')
+    expect(ui().bend).toBe(0.4)
+    ui().setBend(1.7)
+    expect(ui().bend).toBe(1)
+    ui().setBend(-1)
+    expect(ui().bend).toBe(0)
+  })
+})
