@@ -12,9 +12,9 @@ import type { HandpawPattern } from './pattern'
 const round5 = (mm: number) => Math.round(mm / 5) * 5
 
 /**
- * The assembly guide for a paw worn on the back of the hand: the toes sewn to the back, then the back and its lining
- * sewn together and turned, with the finger loops and straps (or the fingertip caps) sewn on the lining first, then a
- * little batting, and for the half glove, the paw sewn to the glove.
+ * The assembly guide for a paw worn on the back of the hand: the back and its lining sewn together and turned, with
+ * the finger loops and straps (or the fingertip caps) sewn on the lining first, then a little batting, and for the
+ * half glove, the paw sewn to the glove.
  */
 export function buildBackPawGuide(design: HandpawDesign, pattern: HandpawPattern, title: string, units: Units): PawGuide {
   const bp = backPaw(design)
@@ -24,17 +24,7 @@ export function buildBackPawGuide(design: HandpawDesign, pattern: HandpawPattern
   const split = design.toeFur
   const loops = bp.style === 'loops'
   const letter = (a: string, b: string) => pattern.seams.find((s) => s.ids?.[0] === a && s.ids?.[1] === b)?.label ?? ''
-  const seam = (test: (a: string, b: string) => boolean) => pattern.seams.find((s) => s.ids && test(s.ids[0], s.ids[1]))?.label ?? ''
-  const L = {
-    rim: letter('paw-back', 'paw-lining'),
-    base: seam((a, b) => a === 'paw-back' && b !== 'paw-lining'),
-    tips: seam((a, b) => a !== 'paw-back' && b === 'paw-lining'),
-    toes: seam((a, b) => a.startsWith('paw-finger-') && b.startsWith('paw-toe-')),
-  }
-  const ids = (prefix: string) => pieces.filter((p) => p.id.startsWith(prefix)).map((p) => p.id)
-  const toePieces = ids('paw-toe-')
-  const fingerPieces = ids('paw-finger-')
-  const darts = pieces.some((p) => p.info.some((i) => i.startsWith('V: a dart')))
+  const L = { rim: letter('paw-back', 'paw-lining'), tips: letter('paw-back-toes', 'paw-lining'), toes: letter('paw-back', 'paw-back-toes') }
   const furBody = pieces.filter((p) => p.material === 'Faux fur' && p.color === design.colors.fur)
   const furToes = pieces.filter((p) => p.material === 'Faux fur' && p.color !== design.colors.fur)
   const mm = (v: number) => (units === 'in' ? `${(v / 25.4).toFixed(1)}"` : `${v} mm`)
@@ -121,46 +111,24 @@ export function buildBackPawGuide(design: HandpawDesign, pattern: HandpawPattern
   if (split && L.toes)
     add(
       'pads',
-      'Join the toes',
+      'Join the back toes',
       [
-        `Pin each toe to its finger along seam ${L.toes}, fur sides together, matching the notches. Push the fur in away from the edge as you pin.`,
+        `Pin Back toes to Back along seam ${L.toes}, fur sides together, matching the notches at each toe. Push the fur in away from the edge as you pin.`,
         `Sew ${sa.toFixed(0)} mm in from the edge. Open the seam and brush the fur out of it from the right side.`,
       ],
-      [...fingerPieces, ...toePieces],
+      ['paw-back', 'paw-back-toes'],
       { view: 'back', fresh: [REGION.toes] },
-    )
-  if (darts)
-    add(
-      'pads',
-      'The darts',
-      [
-        'The V at the top of Back between each pair of toes is a dart, and so is the V near the end of each toe. Fold each one in half, fur sides together, so its two sides lie on each other, and sew from the open end to the point.',
-        'They take in the fullness, so the back domes over the knuckles and the toes round off at the end.',
-      ],
-      ['paw-back', ...toePieces],
-      { view: 'back', fresh: [REGION.fur, REGION.toes] },
     )
   if (design.claws)
     add(
       'pads',
       'Place the claws',
       [
-        'On each toe, put each claw on the fur side at its small circle, pointing inward (toward the wrist), its base at the edge. Stitch through the base or its hole so it stays put.',
+        `On ${split ? 'Back toes' : 'Back'}, put each claw on the fur side at its small circle, pointing inward (toward the wrist), its base at the edge. Stitch through the base or its hole so it stays put.`,
         'They are sewn into the seam with the lining and point out when the paw is turned right side out.',
       ],
-      toePieces,
+      [split ? 'paw-back-toes' : 'paw-back'],
       { view: 'back', fresh: ['claws'] },
-    )
-  if (L.base)
-    add(
-      'pads',
-      'Sew the toes to the back',
-      [
-        `Pin each ${split ? 'finger' : 'toe'} to the top edge of Back along seam ${L.base}, fur sides together, matching the notch in its middle. Each one runs from the point between two toes to the next (or to the edge).`,
-        'Sew each one, starting and stopping exactly at those points, so the stitching of neighbouring toes meets there. Open the seams and brush the fur out.',
-      ],
-      ['paw-back', ...(split ? fingerPieces : toePieces)],
-      { view: 'back', fresh: [REGION.toes] },
     )
   if (loops) {
     const byFinger = new Map<string, number[]>()
@@ -201,13 +169,12 @@ export function buildBackPawGuide(design: HandpawDesign, pattern: HandpawPattern
     'paw',
     'Sew the back to the lining',
     [
-      'Cut Lining down between the toes, along the lines, to the notches.',
-      `Put the back and the lining right sides together, ${loops ? 'the loops and straps' : 'the caps'} inside between them. Pin round the edge: seam ${L.rim} along the sides and the wrist end${L.tips ? ` and seam ${L.tips} round each toe` : ''}, matching the notches.`,
-      'The fur side is a little longer round the edge than the lining, to give the paw its shape: ease it in between the notches.',
-      'Sew all round, slowly over the toes, turning the work at the bottom of each cut, and leave 8 cm open at the wrist end. Clip into the allowance round the curves and at the bottom of each cut, close to the stitching.',
-      'Turn the paw right side out through the opening, pushing each toe out with a chopstick, and pick the fur out of the seams with a pin or the slicker brush.',
+      `Put the back and the lining right sides together, ${loops ? 'the loops and straps' : 'the caps'} inside between them. Pin round the edge: seam ${L.rim} along the sides and the wrist end${L.tips ? ` and seam ${L.tips} round the toe tips` : ''}, matching the notches between the toes.`,
+      'The back is a little longer round the toes than the lining, to give them their shape: ease it in between the notches.',
+      'Sew all round, slowly over the toes, leaving 8 cm open at the wrist end. Clip into the allowance between the toes, close to the stitching, so the curves turn smoothly.',
+      'Turn the paw right side out through the opening and pick the fur out of the seams with a pin or the slicker brush.',
     ],
-    ['paw-back', ...fingerPieces, ...toePieces, 'paw-lining'],
+    ['paw-back', 'paw-back-toes', 'paw-lining'],
     { view: 'three', fresh: [REGION.fur, REGION.toes] },
   )
   add(
@@ -246,7 +213,7 @@ export function buildBackPawGuide(design: HandpawDesign, pattern: HandpawPattern
     'finish',
     'Brush and trim',
     [
-      'Brush all the seams. Trim the fur a little shorter between the toes to show that they are apart.',
+      'Brush all the seams. Trim the fur a little shorter between the toes to show their shape.',
       'Make the second paw the same way, with the pieces cut flipped.',
     ],
     [],
