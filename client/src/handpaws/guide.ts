@@ -2,7 +2,7 @@ import type { CutGroup, Guide, GuideStep, MaterialLine, StepScene } from '../gui
 import type { PatternPiece } from '../pattern/buildPattern'
 import { colorName } from '../pattern/colorNames'
 import { pileText } from '../model/fur'
-import { isBackPaw, toeColor, toeFingers, toeName, type HandpawDesign } from './design'
+import { isBackPaw, toeColor, type HandpawDesign } from './design'
 import { buildBackPawGuide } from './backGuide'
 import { REGION } from './mesh'
 import { keepsToeBorder, openingFor, openingY } from './opening'
@@ -79,7 +79,7 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
   const letter = (a: string, b: string) => pattern.seams.find((s) => s.ids?.[0] === a && s.ids?.[1] === b)?.label ?? ''
   const sa = pieces[0]?.seamAllowance ?? 6.35
   const flip = design.escapes.flip
-  const beans = flip ? [] : design.escapes.beans
+  const holes = flip ? [] : design.escapes.holes
   const border = keepsToeBorder(design)
   const split = design.toeFur
   const pads = pieces.filter((p) => p.material === 'Minky')
@@ -134,8 +134,8 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
     amount: '1 pair',
     note: flip
       ? 'Fingerless gloves, or gloves with the fingers cut off at the knuckles. Sewn in, they hold the paw on.'
-      : beans.length
-        ? `Thin knit gloves. Cut the fingertips off the ${beans.map((id) => toeName(design.pairing, id).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')} finger${beans.reduce((n, id) => n + toeFingers(design.pairing)[id].length, 0) > 1 ? 's' : ''}.`
+      : holes.length
+        ? `Thin knit gloves. Cut the fingertips off the ${holes.join(', ').replace(/, ([^,]*)$/, ' and $1')} finger${holes.length > 1 ? 's' : ''}.`
         : 'Thin knit gloves, in a colour close to the fur.',
   })
   materials.push({ what: 'Polyester batting and fiberfill', amount: 'A handful', note: 'A thin layer of batting gives the plump shape; a pinch of fiberfill domes each pad.' })
@@ -146,7 +146,7 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
       note: [flip ? 'For the hems at the palm openings, the hand straps and the thumb loops.' : '', design.cuffBand ? '' : 'For the cuff hems.'].filter(Boolean).join(' '),
     })
   if (flip) materials.push({ what: 'Small sew-in magnets', amount: '8 (4 per paw)', note: 'Strong ones (neodymium): they hold through two layers of fur.' })
-  if (beans.length) materials.push({ what: 'Tear-away stabilizer, or scraps of lining', amount: 'A few scraps', note: 'Behind the buttonholes while you sew them.' })
+  if (holes.length) materials.push({ what: 'Tear-away stabilizer, or scraps of lining', amount: 'A few scraps', note: 'Behind the buttonholes while you sew them.' })
   materials.push({ what: 'Thread', amount: 'Polyester, matching the fur and the pads', note: 'Strong thread: the paws get pulled on and off a lot.' })
   const tools = [
     'Sharp craft knife or small pointed scissors (cut fur from the back, through the backing only)',
@@ -189,8 +189,7 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
       padIds,
       { view: 'palm', fresh: [REGION.pad] },
     )
-  const holeFingers = beans.flatMap((id) => toeFingers(design.pairing)[id])
-  const fingerNames = names(holeFingers)
+  const fingerNames = names(holes)
   const holePieces = pieces.filter((p) => p.id.startsWith('paw-palm') && p.labels.some((l) => l.text === 'slit')).map((p) => p.id)
   if (split && (!flip || border) && L.toesPalm)
     add(
@@ -203,12 +202,12 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
       [palmJoin, 'paw-palm-toes'],
       { view: 'palm', fresh: [REGION.toes] },
     )
-  if (beans.length)
+  if (holes.length)
     add(
       'pads',
       'Sew the buttonholes',
       [
-        `The boxes under the beans on ${names(holePieces.map(nameOf))} are buttonholes. Trim the fur inside each box down to the backing and pin a scrap of stabilizer or lining behind it.`,
+        `The boxes under the beans on ${names(holePieces.map(nameOf))} are buttonholes, one for each fingertip (two side by side under a toe that holds two fingers). Trim the fur inside each box down to the backing and pin a scrap of stabilizer or lining behind it.`,
         'Sew round each box with a buttonhole stitch, or a narrow, close zigzag down the long sides and a wide one across the ends. Cut it open along the slit line, between the stitching.',
       ],
       holePieces,
@@ -240,7 +239,7 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
     'pads',
     'Sew the pads on',
     [
-      `Lay each pad in its dotted outline on the palm side, matching it to the pad it names${beans.length ? ', each bean just above its buttonhole' : ''}. Trim the fur inside the outline down to the backing first, so the pad sits flat and the fur does not poke through.`,
+      `Lay each pad in its dotted outline on the palm side, matching it to the pad it names${holes.length ? ', each bean just above its buttonhole' : ''}. Trim the fur inside the outline down to the backing first, so the pad sits flat and the fur does not poke through.`,
       'Sew the pads down by hand with small ladder stitches, or with a narrow zigzag close to the edge. Before closing the last few centimetres, push in a pinch of fiberfill to puff each pad.',
     ],
     padIds,
@@ -327,12 +326,12 @@ export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, ti
       flip
         ? 'Take the paw off and tack the batting to the glove with a few loose stitches. Then tack the glove inside the paw round the cuff and along the palm\u2019s hemmed opening, so the paw stays on with the toes folded back. Leave the glove free of the toes: the fingers have to slide out of them.'
         : 'Take the paw off and tack the batting to the glove with a few loose stitches, and the glove\u2019s fingertips to the inside of the toes, so everything stays in place when you pull your hand out.',
-      ...(beans.length ? [`Cut the ${fingerNames} fingertip${holeFingers.length > 1 ? 's' : ''} off the glove just past the last joint, and keep the batting clear of the buttonholes so the fingertips find them.`] : []),
+      ...(holes.length ? [`Cut the ${fingerNames} fingertip${holes.length > 1 ? 's' : ''} off the glove just past the last joint, and keep the batting clear of the buttonholes so the fingertips find them.`] : []),
     ],
     [],
     { view: 'three', fresh: [] },
   )
-  if (beans.length)
+  if (holes.length)
     add(
       'finish',
       'Using the buttonholes',

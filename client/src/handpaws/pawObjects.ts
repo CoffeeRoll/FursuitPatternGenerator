@@ -248,8 +248,8 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
       }
     }
   }
-  if (open?.tips.length) {
-    // the fingertips out through the buttonholes
+  if (open?.tips.length && !see) {
+    // the fingertips out through the buttonholes (seen through, the hand's own fingers come out through them)
     const ball = new SphereGeometry(1, 32, 16)
     disposables.push(ball)
     const tipMat: Material = new MeshStandardMaterial({ color: hl ? grey.clone().lerp(new Color(SKIN), 0.25) : SKIN, roughness: 0.7 })

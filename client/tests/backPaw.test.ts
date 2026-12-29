@@ -63,7 +63,7 @@ describe('the back-of-hand paw style', () => {
   })
 
   it('has no finger escapes: the fingertips are free already', () => {
-    const e = { beans: ['thumb' as const], flip: true, toeBorder: false }
+    const e = { holes: ['thumb' as const], flip: true, toeBorder: false }
     expect(hasEscapes({ ...base, escapes: e })).toBe(true)
     expect(hasEscapes({ ...loops, escapes: e })).toBe(false)
   })

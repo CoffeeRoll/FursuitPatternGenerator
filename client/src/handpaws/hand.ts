@@ -1,4 +1,4 @@
-import { toeFingers, type HandpawDesign, type ToeId } from './design'
+import { toeFingers, type FingerName, type HandpawDesign, type ToeId } from './design'
 import { evalPaw, type PawShape, type V3 } from './shape'
 
 /**
@@ -12,7 +12,7 @@ import { evalPaw, type PawShape, type V3 } from './shape'
  * fabric shell, before batting.
  */
 
-export type FingerName = 'thumb' | 'index' | 'middle' | 'ring' | 'little'
+export type { FingerName }
 
 /** A segment with a radius: a finger bone and its flesh. */
 export interface Capsule {

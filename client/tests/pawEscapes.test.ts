@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { BackSide, CapsuleGeometry, ConeGeometry, Mesh, MeshStandardMaterial, SphereGeometry, type Object3D } from 'three'
-import { defaultHandpaws, PAW_RANGES as R, toeFingers, type HandpawDesign, type ToeId } from '../src/handpaws/design'
+import { defaultHandpaws, PAW_RANGES as R, sanitizeHandpaws, type FingerName, type HandpawDesign } from '../src/handpaws/design'
 import { evalPaw, pawShape, toeField } from '../src/handpaws/shape'
 import { buildPawMesh, REGION, type PawMesh } from '../src/handpaws/mesh'
-import { escapesKey, FLIP_FOLD, flipHinge, foldYZ, hasEscapes, openPaw } from '../src/handpaws/escapes'
+import { escapesKey, FLIP_FOLD, flipHinge, foldYZ, handThroughHoles, hasEscapes, openPaw } from '../src/handpaws/escapes'
 import { BOX_HALF, boxDistance, buttonholes, flipOpening, keepsToeBorder, openingField, openingFor, openingY, palmToeField } from '../src/handpaws/opening'
 import { wearerHand } from '../src/handpaws/hand'
 import { buildPawObjects, pawFurSurfaces } from '../src/handpaws/pawObjects'
@@ -12,10 +12,10 @@ import { buildPawGuide } from '../src/handpaws/guide'
 import { usePawUi } from '../src/components/paws/pawUi'
 
 const base = defaultHandpaws()
-const escapes = (e: Partial<HandpawDesign['escapes']>): HandpawDesign['escapes'] => ({ beans: [], flip: false, toeBorder: false, ...e })
+const escapes = (e: Partial<HandpawDesign['escapes']>): HandpawDesign['escapes'] => ({ holes: [], flip: false, toeBorder: false, ...e })
 const flip: HandpawDesign = { ...base, escapes: escapes({ flip: true }) }
 const flipBorder: HandpawDesign = { ...base, escapes: escapes({ flip: true, toeBorder: true }) }
-const beans: HandpawDesign = { ...base, escapes: escapes({ beans: ['thumb', 'second'] }) }
+const beans: HandpawDesign = { ...base, escapes: escapes({ holes: ['thumb', 'index'] }) }
 const shape = pawShape(base)
 const mesh = buildPawMesh(shape, 2.2)
 
@@ -97,28 +97,52 @@ describe('the flip-top’s opening', () => {
 })
 
 describe('buttonholes', () => {
-  const all: ToeId[] = ['thumb', 'second', 'third', 'fourth']
-  const every = { ...base, escapes: escapes({ beans: all }) }
+  const all: FingerName[] = ['thumb', 'index', 'middle', 'ring', 'little']
+  const every = { ...base, escapes: escapes({ holes: all }) }
 
-  it('one across each chosen toe, just below its bean, as long as its fingertips are wide', () => {
+  it('one for each chosen finger, across its toe just below the bean, as long as its fingertip is wide', () => {
     const holes = buttonholes(shape, every)
-    expect(holes.map((h) => h.toe)).toEqual(all)
+    expect(holes.map((h) => h.finger)).toEqual(all)
+    expect(holes.map((h) => h.toe)).toEqual(['thumb', 'second', 'third', 'third', 'fourth'])
     const hand = wearerHand(every, shape)
     for (const h of holes) {
       const bean = shape.pads.find((q) => q.toe === h.toe)!
       const { u, ru } = bean.oval!
       // toward the wrist from the bean, its box clear of the bean but close to it
       const below = (bean.cx - h.c[0]) * u[0] + (bean.cy - h.c[1]) * u[1]
-      expect(below, h.toe).toBeGreaterThan(ru + BOX_HALF)
-      expect(below, h.toe).toBeLessThan(ru + BOX_HALF + 3)
+      expect(below, h.finger).toBeGreaterThan(ru + BOX_HALF)
+      expect(below, h.finger).toBeLessThan(ru + BOX_HALF + 3)
       // across the toe
       expect(Math.abs(h.across[0] * u[0] + h.across[1] * u[1])).toBeLessThan(1e-9)
-      const width = toeFingers(every.pairing)[h.toe].reduce((s, name) => s + 2 * hand.fingers.find((f) => f.name === name)!.bones.at(-1)!.r, 0)
-      expect(2 * h.half, h.toe).toBeCloseTo(width + 6, 6)
-      expect(h.room, h.toe).toBeGreaterThan(1)
+      const r = hand.fingers.find((f) => f.name === h.finger)!.bones.at(-1)!.r
+      expect(h.r).toBe(r)
+      expect(2 * h.half, h.finger).toBeCloseTo(2 * r + 6, 6)
+      expect(h.room, h.finger).toBeGreaterThan(1)
     }
-    // the middle and ring fingers share a toe: its buttonhole is the longest
-    expect(holes[2].half).toBeGreaterThan(Math.max(holes[0].half, holes[1].half, holes[3].half))
+    // the middle and ring fingers share a toe: two holes side by side, the middle's on the thumb side, with fabric
+    // between their boxes
+    const [middle, ring] = holes.filter((h) => h.toe === 'third')
+    const apart = (ring.c[0] - middle.c[0]) * middle.across[0] + (ring.c[1] - middle.c[1]) * middle.across[1]
+    expect(Math.abs((ring.c[0] - middle.c[0]) * middle.u[0] + (ring.c[1] - middle.c[1]) * middle.u[1])).toBeLessThan(1e-6)
+    expect(Math.abs(apart)).toBeGreaterThanOrEqual(middle.half + ring.half + 4 - 1e-6)
+    expect(middle.c[0]).toBeLessThan(ring.c[0])
+  })
+
+  it('a hole lies where its finger runs, whichever toe the finger shares', () => {
+    for (const pairing of ['middleRing', 'indexMiddle'] as const) {
+      const d = { ...every, pairing }
+      const s = pawShape(d)
+      const hand = wearerHand(d, s)
+      for (const h of buttonholes(s, d)) {
+        const tip = hand.fingers.find((f) => f.name === h.finger)!.bones.at(-1)!
+        // the finger's line passes within a fingertip's width of the hole's middle
+        const dx = tip.b[0] - tip.a[0]
+        const dy = tip.b[1] - tip.a[1]
+        const t = Math.max(0, Math.min(1, ((h.c[0] - tip.a[0]) * dx + (h.c[1] - tip.a[1]) * dy) / (dx * dx + dy * dy)))
+        const off = Math.hypot(h.c[0] - tip.a[0] - dx * t, h.c[1] - tip.a[1] - dy * t)
+        expect(off, `${pairing} ${h.finger}`).toBeLessThan(2 * tip.r + 2)
+      }
+    }
   })
 
   it('with toe fur, each box sits in toe fur, off the colour seam; and there are none with a flip-top', () => {
@@ -129,10 +153,18 @@ describe('buttonholes', () => {
           const x = h.c[0] + h.u[0] * a + h.across[0] * b
           const y = h.c[1] + h.u[1] * a + h.across[1] * b
           expect(boxDistance(h, x, y)).toBeLessThanOrEqual(1e-9)
-          expect(palmToeField(shape, holes, x, y), `${h.toe} at ${x},${y}`).toBeLessThan(-3)
+          expect(palmToeField(shape, holes, x, y), `${h.finger} at ${x},${y}`).toBeLessThan(-3)
         }
-    expect(buttonholes(shape, { ...every, escapes: escapes({ beans: all, flip: true }) })).toEqual([])
+    expect(buttonholes(shape, { ...every, escapes: escapes({ holes: all, flip: true }) })).toEqual([])
     expect(buttonholes(shape, base)).toEqual([])
+  })
+
+  it('reads an older design\'s buttonholes, one for each toe, as one for each of its fingers', () => {
+    const old = (beans: string[], pairing = 'middleRing') => sanitizeHandpaws({ ...base, pairing, escapes: { beans, flip: false } }).escapes.holes
+    expect(old(['thumb', 'second'])).toEqual(['thumb', 'index'])
+    expect(old(['third'])).toEqual(['middle', 'ring'])
+    expect(old(['second'], 'indexMiddle')).toEqual(['index', 'middle'])
+    expect(sanitizeHandpaws({ ...base, escapes: { holes: ['ring', 'pinky', 'thumb'] } }).escapes.holes).toEqual(['thumb', 'ring'])
   })
 })
 
@@ -244,6 +276,33 @@ describe('finger escapes opened', () => {
     expect(across).toBeGreaterThan(20)
   })
 
+  it('seen through, each finger out through a buttonhole curls to it, its tip out of the palm where the dome was', () => {
+    const o = openPaw(mesh, shape, beans)
+    const hand = wearerHand(beans, shape)
+    const curled = handThroughHoles(hand, o.tips)
+    for (const f of curled.fingers) {
+      const t = o.tips.find((q) => q.finger === f.name)
+      const before = hand.fingers.find((g) => g.name === f.name)!
+      if (!t) {
+        expect(f).toBe(before)
+        continue
+      }
+      const end = f.bones.at(-1)!.b
+      // out of the palm along its normal, inside the dome
+      const out = (end[0] - t.centre[0]) * t.normal[0] + (end[1] - t.centre[1]) * t.normal[1] + (end[2] - t.centre[2]) * t.normal[2]
+      expect(out, f.name).toBeGreaterThan(0)
+      expect(out, f.name).toBeLessThanOrEqual(t.size[2] + 1e-9)
+      expect(Math.hypot(end[0] - t.centre[0], end[1] - t.centre[1], end[2] - t.centre[2]), f.name).toBeLessThan(t.size[2] + 1)
+      // it starts at its knuckle as before
+      expect(f.bones[0].a).toEqual(before.bones[0].a)
+    }
+    expect(handThroughHoles(hand, [])).toBe(hand)
+    // seen through, the hand's own fingertips stand in for the domes
+    const see = buildPawObjects(o.mesh, beans, { furry: false, open: o, seeThrough: true })
+    expect(meshes(see.group).filter((x) => x.geometry instanceof SphereGeometry)).toHaveLength(0)
+    see.dispose()
+  })
+
   it('buttonholes: a dark slit under each bean, gaping round the fingertip pushed out through it when open', () => {
     const holes = buttonholes(shape, beans)
     const slits = (m: PawMesh) => m.region.filter((r) => r === REGION.slit).length
@@ -252,6 +311,7 @@ describe('finger escapes opened', () => {
     expect(o.fold).toBeNull()
     expect(o.hand).toBe(false)
     expect(shut.tips).toHaveLength(0)
+    expect(o.tips.map((t) => t.finger)).toEqual(['thumb', 'index'])
     expect(o.tips.map((t) => t.toe)).toEqual(['thumb', 'second'])
     expect(slits(shut.mesh)).toBeGreaterThan(4)
     expect(slits(o.mesh)).toBeGreaterThan(2 * slits(shut.mesh))
@@ -397,7 +457,7 @@ describe('finger escapes in the pattern', () => {
       { toeLength: R.toeLength.max, sideToes: R.sideToes.max, toeSize: R.toeSize.max },
     ]
     for (const c of cases)
-      for (const e of [escapes({ flip: true }), escapes({ flip: true, toeBorder: true }), escapes({ beans: ['thumb', 'second', 'third', 'fourth'] })]) {
+      for (const e of [escapes({ flip: true }), escapes({ flip: true, toeBorder: true }), escapes({ holes: ['thumb', 'index', 'middle', 'ring', 'little'] })]) {
         const p = buildHandpawPattern({ ...base, ...c, escapes: e }, { seamAllowance: SA })
         const s = sides(p)
         expect([...s.keys()].sort(), JSON.stringify([c, e])).toEqual(p.seams.map((q) => q.label).sort())
@@ -407,7 +467,12 @@ describe('finger escapes in the pattern', () => {
 
   it('warns when a buttonhole or the opening has little room', () => {
     const big = { ...base, padSize: R.padSize.max, beanSize: R.beanSize.max }
-    expect(buildHandpawPattern({ ...big, escapes: escapes({ beans: ['thumb', 'fourth'] }) }, { seamAllowance: SA }).notes.join(' ')).toMatch(/room round the thumb and little buttonholes/)
+    const d = { ...big, escapes: escapes({ holes: ['thumb', 'index', 'little'] as FingerName[] }) }
+    const cramped = buttonholes(pawShape(d), d)
+      .filter((h) => h.room < 1)
+      .map((h) => h.finger)
+    expect(cramped).toContain('little')
+    expect(buildHandpawPattern(d, { seamAllowance: SA }).notes.join(' ')).toContain(`room round the ${cramped.join(', ').replace(/, ([^,]*)$/, ' and $1')} buttonhole`)
   })
 })
 

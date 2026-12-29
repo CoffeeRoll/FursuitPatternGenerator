@@ -9,9 +9,9 @@ import { ColorField, Choice, Group, Slider, Toggle } from '../Controls'
 import { MeasureGuide } from '../MeasureGuide'
 import type { MeasureId } from '../measures'
 import { Icon, type IconName } from '../Icons'
-import { defaultHandpaws, isBackPaw, PAW_RANGES, TOE_IDS, toeName, type HandpawDesign, type PawRange, type PawStyle, type ToeId } from '../../handpaws/design'
+import { defaultHandpaws, FINGER_NAMES, fingerLabel, isBackPaw, PAW_RANGES, toeName, type FingerName, type HandpawDesign, type PawRange, type PawStyle } from '../../handpaws/design'
 import { bodyHalfWidth, palmPadLobes, pawShape, toeReach } from '../../handpaws/shape'
-import { fingerFit, TIGHT_ROOM, type FingerName } from '../../handpaws/hand'
+import { fingerFit, TIGHT_ROOM } from '../../handpaws/hand'
 import { pawShapeKey } from '../../handpaws/pawObjects'
 import { pileText } from '../../model/fur'
 import { usePawUi, type PawCategory } from './pawUi'
@@ -377,9 +377,9 @@ function ColourTab() {
   )
 }
 
-const BEAN_PRESETS: { label: string; toes: ToeId[] }[] = [
-  { label: 'Pinch (thumb + index)', toes: ['thumb', 'second'] },
-  { label: 'All toes', toes: [...TOE_IDS] },
+const HOLE_PRESETS: { label: string; fingers: FingerName[] }[] = [
+  { label: 'Pinch', fingers: ['thumb', 'index'] },
+  { label: 'All', fingers: [...FINGER_NAMES] },
 ]
 
 /** How far the fingers are shown bent on choosing a paw worn on the back of the hand. */
@@ -392,13 +392,15 @@ function GripTab() {
   const setOpen = usePawUi((s) => s.setOpen)
   const bend = usePawUi((s) => s.bend)
   const setBend = usePawUi((s) => s.setBend)
-  const mode = d.escapes.flip ? 'flip' : d.escapes.beans.length ? 'beans' : 'none'
+  const showHand = usePawUi((s) => s.showHand)
+  const setShowHand = usePawUi((s) => s.setShowHand)
+  const mode = d.escapes.flip ? 'flip' : d.escapes.holes.length ? 'beans' : 'none'
   const setMode = (m: string) => {
     edit((x) => ({
       ...x,
       escapes: {
         ...x.escapes,
-        beans: m === 'beans' ? (x.escapes.beans.length ? x.escapes.beans : ['thumb', 'second']) : [],
+        holes: m === 'beans' ? (x.escapes.holes.length ? x.escapes.holes : ['thumb', 'index']) : [],
         flip: m === 'flip',
       },
     }))
@@ -416,10 +418,10 @@ function GripTab() {
       setCamera('side')
     }
   }
-  const toggleToe = (id: ToeId, on: boolean) =>
+  const toggleFinger = (f: FingerName, on: boolean) =>
     edit((x) => {
-      const beans = TOE_IDS.filter((t) => (t === id ? on : x.escapes.beans.includes(t)))
-      return { ...x, escapes: { ...x.escapes, beans } }
+      const holes = FINGER_NAMES.filter((g) => (g === f ? on : x.escapes.holes.includes(g)))
+      return { ...x, escapes: { ...x.escapes, holes } }
     })
   const styleGroup = (
     <Group title="Style">
@@ -459,16 +461,17 @@ function GripTab() {
       )}
       {mode === 'beans' && (
         <Group title="Buttonholes">
-          {TOE_IDS.map((id) => (
-            <Toggle key={id} label={toeName(d.pairing, id)} checked={d.escapes.beans.includes(id)} onChange={(v) => toggleToe(id, v)} />
+          {FINGER_NAMES.map((f) => (
+            <Toggle key={f} label={fingerLabel(f)} checked={d.escapes.holes.includes(f)} onChange={(v) => toggleFinger(f, v)} />
           ))}
           <div className="btn-row">
-            {BEAN_PRESETS.map((p) => (
-              <button key={p.label} type="button" className="btn small" onClick={() => edit((x) => ({ ...x, escapes: { ...x.escapes, beans: p.toes, flip: false } }))}>
+            {HOLE_PRESETS.map((p) => (
+              <button key={p.label} type="button" className="btn small" onClick={() => edit((x) => ({ ...x, escapes: { ...x.escapes, holes: p.fingers, flip: false } }))}>
                 {p.label}
               </button>
             ))}
           </div>
+          <Toggle label="Show the hand inside" checked={showHand} onChange={setShowHand} />
         </Group>
       )}
     </>
