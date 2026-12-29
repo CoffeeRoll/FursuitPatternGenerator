@@ -5,7 +5,7 @@ import { evalPaw, nearestPad, toeField, type PawShape } from './shape'
  * (the finger escapes add those, see `openPaw`). A paw worn on the back of the hand (see backPaw) adds its lining,
  * and the wearer's hand, the elastic straps and the glove drawn with it.
  */
-export const REGION = { fur: 0, toes: 1, pad: 2, band: 3, slit: 4, lining: 5, skin: 6, strap: 7, glove: 8 } as const
+export const REGION = { fur: 0, toes: 1, pad: 2, band: 3, slit: 4, lining: 5, skin: 6, strap: 7, glove: 8, cap: 9 } as const
 
 export interface PawMesh {
   positions: Float32Array

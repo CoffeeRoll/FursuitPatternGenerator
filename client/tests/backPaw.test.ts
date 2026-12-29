@@ -24,29 +24,32 @@ const meshes = (o: Object3D) => {
   return out
 }
 
-/** Each seam letter's edge lengths on its two sides (mm). */
+/**
+ * Each seam letter's edge lengths on its two sides, summed over the pieces (mm): the piece that is eased in first,
+ * then the one it is sewn to. A: back, lining. B: fingers (or toes), back. C: fingers and toes, lining. D: fingers,
+ * toes.
+ */
 function seamSides(p: HandpawPattern): Map<string, number[]> {
   const m = new Map<string, number[]>()
   for (const [k, len] of Object.entries(p.edges)) {
     const [letter, id] = k.split(' ')
-    const ls = m.get(letter) ?? []
-    // the lining's side last
-    if (id === 'paw-lining') ls.push(len)
-    else ls.unshift(len)
+    const ls = m.get(letter) ?? [0, 0]
+    const second = letter === 'B' ? id === 'paw-back' : letter === 'D' ? id.startsWith('paw-toe-') : id === 'paw-lining'
+    ls[second ? 1 : 0] += len
     m.set(letter, ls)
   }
   return m
 }
 /**
- * Whether a seam's two sides agree. The toe seam joins two parts of the same flattened back: within 3% (it ends on
- * rounded corners). The back is domed over the toes and the lining nearly flat, so round the edge the back may be
- * up to 8% longer, eased in between the notches; never shorter.
+ * Whether a seam's two sides agree. The back is domed over the knuckles and each toe round at its end, and the
+ * lining nearly flat, so the fur side may be longer, eased in between the notches: up to 12% round the back, 16% round
+ * the toes, 10% where the toes join the back. Never more than a few percent shorter. A finger and its toe within 8%.
  */
 function agree(letter: string, ls: number[]): boolean {
-  if (ls.length !== 2) return false
-  if (letter === 'C') return Math.abs(ls[0] - ls[1]) <= Math.max(3, 0.03 * Math.min(ls[0], ls[1]))
-  const [back, lining] = ls
-  return back >= lining * 0.98 - 2 && back <= lining * 1.08 + 2
+  const [eased, other] = ls
+  const most = { A: 1.12, B: 1.1, C: 1.16, D: 1.08 }[letter] ?? 1.03
+  const least = letter === 'D' ? 1 / 1.08 : 0.97
+  return eased >= other * least - 2 && eased <= other * most + 2
 }
 
 describe('the back-of-hand paw style', () => {
@@ -198,10 +201,19 @@ describe('the back-of-hand paw pattern', { timeout: 60000 }, () => {
   const lp = buildHandpawPattern(loops, { seamAllowance: SA })
   const gp = buildHandpawPattern(glove, { seamAllowance: SA })
 
-  it('a back, its toes and a lining; the glove paw adds a cap for each toe', () => {
-    expect(lp.pieces.map((p) => p.id)).toEqual(['paw-back', 'paw-back-toes', 'paw-lining'])
-    expect(gp.pieces.map((p) => p.id)).toEqual(['paw-back', 'paw-back-toes', 'paw-lining', 'paw-cap-thumb', 'paw-cap-second', 'paw-cap-third', 'paw-cap-fourth'])
-    const lining = lp.pieces.find((p) => p.id === 'paw-lining')!
+  const TOES = ['thumb', 'second', 'third', 'fourth']
+  const toePieces = TOES.flatMap((t) => [`paw-finger-${t}`, `paw-toe-${t}`])
+
+  it('a back, a finger and a toe for each toe, and a lining; the glove paw adds a cap for each toe', () => {
+    expect(lp.pieces.map((p) => p.id)).toEqual(['paw-back', ...toePieces, 'paw-lining'])
+    expect(gp.pieces.map((p) => p.id)).toEqual(['paw-back', ...toePieces, 'paw-lining', ...TOES.map((t) => `paw-cap-${t}`)])
+    // with the toes in the fur colour, each toe is one piece
+    const plain = buildHandpawPattern({ ...loops, toeFur: false }, { seamAllowance: SA })
+    expect(plain.pieces.map((p) => p.id)).toEqual(['paw-back', ...TOES.map((t) => `paw-toe-${t}`), 'paw-lining'])
+    const piece = (id: string) => lp.pieces.find((p) => p.id === id)!
+    expect(piece('paw-finger-second').color).toBe(loops.colors.fur)
+    expect(piece('paw-toe-second').color).toBe(loops.colors.toes)
+    const lining = piece('paw-lining')
     expect(lining.material).toBe('Lining')
     expect(lining.color).not.toBe(loops.colors.fur)
     for (const p of gp.pieces) expect(p.stats.area, p.id).toBeGreaterThan(200)
@@ -210,7 +222,7 @@ describe('the back-of-hand paw pattern', { timeout: 60000 }, () => {
 
   it('the lining covers the same ground as the back', () => {
     const area = (p: HandpawPattern, ids: string[]) => p.pieces.filter((q) => ids.includes(q.id)).reduce((n, q) => n + q.stats.area, 0)
-    const back = area(lp, ['paw-back', 'paw-back-toes'])
+    const back = area(lp, ['paw-back', ...toePieces])
     const lining = area(lp, ['paw-lining'])
     // the back is cut over the paw's rounded top, so it is a little bigger
     expect(back).toBeGreaterThan(lining * 0.95)
@@ -223,7 +235,8 @@ describe('the back-of-hand paw pattern', { timeout: 60000 }, () => {
       expect([...sides.keys()].sort()).toEqual(p.seams.map((s) => s.label).sort())
       for (const [letter, ls] of sides) expect(agree(letter, ls), `${letter}: ${ls.map(Math.round).join('/')}`).toBe(true)
     }
-    expect(lp.seams.map((s) => s.label)).toEqual(['A', 'B', 'C'])
+    // one line of the seam key for each letter
+    expect(lp.seams.map((s) => s.label)).toEqual(['A', 'B', 'C', 'D'])
   })
 
   it('the seams still match at the extremes of the ranges', () => {
@@ -240,14 +253,24 @@ describe('the back-of-hand paw pattern', { timeout: 60000 }, () => {
 
   it('marks where the loops, straps and caps go on the lining, and the claws on the toes', () => {
     const lining = (p: HandpawPattern) => p.pieces.find((q) => q.id === 'paw-lining')!
-    // a short line across the lining for each loop
+    // a short line across the lining for each loop, and a line down between each pair of toes to cut along
     expect(lining(lp).guides?.filter((g) => g.length === 2).length).toBe(9)
+    expect(lining(lp).guides?.filter((g) => g.length > 2).length).toBe(3)
     expect(lining(lp).labels.filter((l) => l.text === 'strap').length).toBe(4)
     expect(lining(gp).labels.filter((l) => l.text === 'cap').length).toBe(4)
-    expect(lining(gp).guides?.length).toBe(4)
-    // a small circle for each claw, on the toe piece
-    expect(lp.pieces.find((q) => q.id === 'paw-back-toes')!.guides?.length).toBe(4)
+    expect(lining(gp).guides?.length).toBe(4 + 3)
+    // a small circle for the claw on each toe piece
+    for (const t of TOES) expect(lp.pieces.find((q) => q.id === `paw-toe-${t}`)!.guides?.length, t).toBe(1)
     expect(lp.pieces.find((q) => q.id === 'paw-back')!.guides ?? []).toEqual([])
+    expect(lp.pieces.find((q) => q.id === 'paw-finger-second')!.guides ?? []).toEqual([])
+  })
+
+  it('darts take in the back between the toes and round off each toe', () => {
+    const dart = (id: string) => lp.pieces.find((q) => q.id === id)!.info.some((i) => i.startsWith('V:'))
+    expect(dart('paw-back')).toBe(true)
+    for (const t of TOES) expect(dart(`paw-toe-${t}`), t).toBe(true)
+    expect(dart('paw-finger-second')).toBe(false)
+    expect(dart('paw-lining')).toBe(false)
   })
 })
 

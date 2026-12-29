@@ -85,7 +85,7 @@ export function ellipse(x: number, y: number, rx: number, ry: number): number {
   return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(rx, ry)
 }
 
-function ellipsoid(x: number, y: number, z: number, rx: number, ry: number, rz: number): number {
+export function ellipsoid(x: number, y: number, z: number, rx: number, ry: number, rz: number): number {
   const k0 = Math.hypot(x / rx, y / ry, z / rz)
   const k1 = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz))
   return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(rx, ry, rz)
@@ -360,9 +360,12 @@ export function evalPaw(p: PawShape, x: number, y: number, z: number, flat = fal
       tr = tr * (1 - w) + rz * w
     }
   }
-  const [m, w] = smin(d, tu, 16)
-  d = m
-  r = r * (1 - w) + tr * w
+  // (a paw with no toes is its body alone)
+  if (tu < Infinity) {
+    const [m, w] = smin(d, tu, 16)
+    d = m
+    r = r * (1 - w) + tr * w
+  }
   if (!flat && z < 0) {
     // puffy pads stand off the palm
     const near = nearestPad(p, x, y)

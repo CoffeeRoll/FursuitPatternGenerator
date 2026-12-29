@@ -1,15 +1,16 @@
 /**
- * A paw worn on the back of the hand: from the back it is the full paw, but the palm side is the wearer's own hand.
- * The paw is the full paw's shape above a lining that lies on the hand: over the back of the palm and on the tops of
- * the fingers, each toe riding on its finger(s). It is held on by little elastic loops round the fingers and straps
- * across the palm and round the wrist (`loops`), or sewn to a fingerless glove with a cap over each fingertip
- * (`glove`), so the toes follow the fingers when they bend.
+ * A paw worn on the back of the hand: from the back it looks like a paw, but the palm side is the wearer's own hand.
+ * The paw lies on a lining over the back of the hand and the tops of the fingers: the full paw's body, cut off at the
+ * knuckles and the sides of the hand, and a toe over each finger (two fingers share one), apart from each other past
+ * the knuckles so each follows its own finger(s) when they bend. It is held on by little elastic loops round the
+ * fingers and straps across the palm and round the wrist (`loops`), or sewn to a fingerless glove with a cap over each
+ * fingertip (`glove`).
  *
  * Same frame as the full paw: the right hand seen from the back, x across (thumb side −x), y along the hand from the
  * wrist crease, z out of the back.
  */
-import { isBackPaw, type HandpawDesign, type ToeId } from './design'
-import { clawPlacements, evalPaw, pawShape, toeField, type PawShape, type V2, type V3 } from './shape'
+import { isBackPaw, toeFingers, type HandpawDesign, type ToeId } from './design'
+import { clawPlacements, ellipsoid, evalPaw, pawShape, type PawShape, type V2, type V3 } from './shape'
 import { wearerHand, type FingerName } from './hand'
 import { meshField, mergeMeshes, REGION, type PawMesh } from './mesh'
 
@@ -32,6 +33,9 @@ function smin(a: number, b: number, k: number) {
   return Math.min(a, b) - h * h * k * 0.25
 }
 const smax = (a: number, b: number, k: number) => -smin(-a, -b, k)
+/** Catmull-Rom between b and c (t from 0 to 1), with their neighbours a and d. */
+const catmull = (a: number, b: number, c: number, d: number, t: number) =>
+  b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))
 /** p turned about the line through c along the unit axis by angle (Rodrigues). */
 function rotate(p: V3, c: V3, axis: V3, angle: number): V3 {
   if (angle === 0) return p
@@ -124,6 +128,22 @@ export interface BackPaw {
   underside: (x: number, y: number, caps?: boolean) => number
   /** The paw's distance field. */
   shell: (p: V3) => number
+  /** The paw's shape before it is cut off at the lining: the body and the toes. */
+  paw: (p: V3) => number
+  /** The paw with no slits between the toes (the lining's flattening spans them). */
+  joined: (p: V3) => number
+  /** The two toes nearest a point of the hand's plane, and how much nearer the first is (mm): the slit between them is where that is 0. */
+  toePair: (x: number, y: number) => [number, number, number]
+  /** The toes: which toe of the full paw each is, and the fingers (chains) under it. */
+  toes: { id: ToeId; chains: number[] }[]
+  /** Which toe a point of the hand's plane belongs to (the one over the nearest finger). */
+  toeAt: (x: number, y: number) => number
+  /** The toe fur's line on toe `k` (negative toward its tip); with no `k`, on the toe the point belongs to. */
+  toeLine: (x: number, y: number, k?: number) => number
+  /** How much each finger moves a point of the paw (`paw`) or of the hand, the straps, the glove and the caps. */
+  weights: (p: V3, paw: boolean) => Weights
+  /** The fingers under a toe, each moving it equally. */
+  toeWeights: (toe: ToeId) => Weights
   /** What covers a point of the paw's surface (with its normal): fur, toe fur or the lining. */
   region: (p: V3, n: V3) => number
   hand: (p: V3) => number
@@ -131,6 +151,8 @@ export interface BackPaw {
   straps: (p: V3) => number
   /** The fingerless glove (the glove paw). */
   glove: (p: V3) => number
+  /** The pocket over each fingertip that holds the toe on (the glove paw). */
+  caps: (p: V3) => number
   /** The elastic loops round the fingers: which chain, and how far along it. */
   loops: { chain: number; u: number }[]
   claws: { toe: ToeId; base: V3; dir: V3 }[]
@@ -145,6 +167,22 @@ export interface BackPaw {
   lo: V3
   hi: V3
 }
+
+/** Which fingers (indices into the chains) move a point, and by how much (the weights add up to 1). */
+export type Weights = { chain: number; w: number }[]
+
+/** How far a fingertip cap reaches back from the end of the finger (mm). */
+export const CAP_DEPTH = 16
+/** The caps' fabric, drawn as a layer round the fingertip (mm). */
+const CAP_LAYER = 1.8
+/** The slit between two toes (mm). */
+const TOE_GAP = 2.5
+/** How much the slit between two toes widens for each mm it rises from the lining. */
+const SLIT_BEVEL = 0.6
+/** The body's least thickness over the hand (mm). */
+const MIN_COVER = 7
+/** How far the paw's body runs past the back of the hand's outline at its sides and knuckles (mm). */
+const BODY_MARGIN = 12
 
 /** The underside never comes below the paw's widest line (its middle), so the paw's top is one height over each point. */
 const FLOOR = 0.4
@@ -305,6 +343,23 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
         wsum += w
       }
     }
+    // smooth (Catmull-Rom) where the 4 × 4 columns round the point are all over the hand, so its top shows no facets
+    if (i > 0 && j > 0 && i < gw - 2 && j < gh - 2) {
+      let ok = true
+      const row = (jj: number): number => {
+        const a = handTop[jj * gw + i - 1]
+        const b = handTop[jj * gw + i]
+        const c = handTop[jj * gw + i + 1]
+        const d = handTop[jj * gw + i + 2]
+        if (a === -Infinity || b === -Infinity || c === -Infinity || d === -Infinity) ok = false
+        return catmull(a, b, c, d, u)
+      }
+      const r0 = row(j - 1)
+      const r1 = row(j)
+      const r2 = row(j + 1)
+      const r3 = row(j + 2)
+      if (ok) return catmull(r0, r1, r2, r3, v)
+    }
     corner(j * gw + i, (1 - u) * (1 - v))
     corner(j * gw + i + 1, u * (1 - v))
     corner((j + 1) * gw + i, (1 - u) * v)
@@ -339,8 +394,122 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
   }
   const caps = style === 'glove'
   const wristEnd = -0.115 * L
+
+  // ---- the lining's surface smoothed (a blur of it on a grid), for the slits' sides to rise from without its creases
+  const SG = 2
+  const sx0 = shape.lo[0] - 10
+  const sy0 = wristEnd - 10
+  const sw = Math.ceil((shape.hi[0] + 10 - sx0) / SG) + 1
+  const sh = Math.ceil((shape.hi[1] + 10 - sy0) / SG) + 1
+  let lin = new Float32Array(sw * sh)
+  for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) lin[j * sw + i] = underside(sx0 + i * SG, sy0 + j * SG, caps)
+  for (let pass = 0; pass < 2; pass++)
+    for (const [di, dj] of [
+      [1, 0],
+      [0, 1],
+    ]) {
+      const out = new Float32Array(sw * sh)
+      for (let j = 0; j < sh; j++)
+        for (let i = 0; i < sw; i++) {
+          const at = (a: number, b: number) => lin[Math.max(0, Math.min(sh - 1, b)) * sw + Math.max(0, Math.min(sw - 1, a))]
+          out[j * sw + i] = 0.25 * at(i - di, j - dj) + 0.5 * at(i, j) + 0.25 * at(i + di, j + dj)
+        }
+      lin = out
+    }
+  const smoothUnder = (x: number, y: number): number => {
+    const fx = Math.max(1, Math.min(sw - 3, (x - sx0) / SG))
+    const fy = Math.max(1, Math.min(sh - 3, (y - sy0) / SG))
+    const i = Math.floor(fx)
+    const j = Math.floor(fy)
+    const row = (jj: number) => catmull(lin[jj * sw + i - 1], lin[jj * sw + i], lin[jj * sw + i + 1], lin[jj * sw + i + 2], fx - i)
+    return catmull(row(j - 1), row(j), row(j + 1), row(j + 2), fy - j)
+  }
+
+  // ---- the paw: the full paw's body, cut off past the back of the hand's outline, and a toe over each finger (pair)
+  const bodyShape: PawShape = { ...shape, toes: [] }
+  // its sides lean in as they rise from the lining (about the middle of the hand), like a pillow's, rather than standing straight up
+  const BEVEL = 0.85
+  const body = (p: V3): number =>
+    smax(evalPaw(bodyShape, p[0], p[1], p[2], true).d, (polyDist(CUT_OUTLINE, p[0], p[1]) - BODY_MARGIN + (p[2] - Z0 - 4) * BEVEL) / Math.hypot(1, BEVEL), 8)
+  const fingersOf = toeFingers(design.pairing)
+  const toes = shape.toes.map((t) => {
+    const cs = fingersOf[t.id].map((name) => chains.findIndex((c) => c.name === name))
+    // the toe runs down its finger(s) to the knuckles (the thumb's to the end of its first bone) as a stem
+    const bases = cs.map((i) => chainAt(chains[i], chains[i] === thumb ? thumb.joints[0] : 0))
+    const base: V2 = [bases.reduce((a, b) => a + b[0], 0) / bases.length, bases.reduce((a, b) => a + b[1], 0) / bases.length]
+    const spread = Math.max(...bases.map((b) => Math.hypot(b[0] - base[0], b[1] - base[1])))
+    const rf = Math.max(...cs.map((i) => chains[i].radii[0]))
+    return { id: t.id, toe: t, chains: cs, base, rb: spread + rf + 4, rt: t.r * 0.8, hb: rf + 6, ht: t.thick * 0.42 }
+  })
+  /** One toe: its tip (the full paw's toe) and the stem down its finger(s), rounder at the knuckle. */
+  const toeSdf = (k: number, p: V3): number => {
+    const T = toes[k]
+    const t = T.toe
+    const zs = p[2] < 0 ? p[2] * 1.1 : p[2]
+    const u = (p[0] - t.x) * t.dir[0] + (p[1] - t.y) * t.dir[1]
+    const v = -(p[0] - t.x) * t.dir[1] + (p[1] - t.y) * t.dir[0]
+    const tip = ellipsoid(v, u, zs, t.r, t.len, t.thick / 2)
+    // the stem: a cone from the knuckle to the toe's middle, its cross-section an ellipse that thins toward the toe
+    const ax = t.x - T.base[0]
+    const ay = t.y - T.base[1]
+    const l2 = ax * ax + ay * ay
+    const f = Math.max(0, Math.min(1, ((p[0] - T.base[0]) * ax + (p[1] - T.base[1]) * ay) / l2))
+    const cx = T.base[0] + ax * f
+    const cy = T.base[1] + ay * f
+    const r = T.rb + (T.rt - T.rb) * f
+    const h = T.hb + (T.ht - T.hb) * f
+    const zc = Z0 * (1 - f)
+    const stem = (Math.hypot(Math.hypot(p[0] - cx, p[1] - cy) / r, (p[2] - zc) / h) - 1) * Math.min(r, h)
+    return smin(tip, stem, 10)
+  }
+  /** Each toe's nearest finger distance in the hand's plane, and the two nearest toes. */
+  const segDist = (c: Chain, x: number, y: number): number => {
+    const vx = x - c.base[0]
+    const vy = y - c.base[1]
+    const u = Math.max(0, Math.min(c.len, vx * c.dir[0] + vy * c.dir[1]))
+    return Math.hypot(vx - c.dir[0] * u, vy - c.dir[1] * u)
+  }
+  const nearestToes = (x: number, y: number): [number, number, number, number] => {
+    let k1 = 0
+    let k2 = 0
+    let d1 = Infinity
+    let d2 = Infinity
+    for (let k = 0; k < toes.length; k++) {
+      let d = Infinity
+      for (const i of toes[k].chains) d = Math.min(d, segDist(chains[i], x, y))
+      if (d < d1) {
+        k2 = k1
+        d2 = d1
+        k1 = k
+        d1 = d
+      } else if (d < d2) {
+        k2 = k
+        d2 = d
+      }
+    }
+    return [k1, d1, k2, d2]
+  }
+  const toeAt = (x: number, y: number) => nearestToes(x, y)[0]
+  /** The toes, each its own shape, with a slit halfway between neighbouring fingers. */
+  const toesSdf = (p: V3): number => {
+    const [k1, d1, , d2] = nearestToes(p[0], p[1])
+    // the slit widens as it rises from the lining (smoothed), so each toe's side slopes all the way, not a cliff
+    const rise = Math.max(0, p[2] - smoothUnder(p[0], p[1]))
+    return smax(toeSdf(k1, p), (TOE_GAP / 2 + rise * SLIT_BEVEL - (d2 - d1) / 2) / Math.hypot(1, SLIT_BEVEL), 4)
+  }
+  /** The body and the toes; the body at least a little thick over the hand everywhere (the full paw's is thin at the wrist). */
+  const slab = (p: V3): number => Math.max(p[2] - underside(p[0], p[1], caps) - MIN_COVER, body([p[0], p[1], Z0]))
+  const paw = (p: V3): number => smin(smin(body(p), toesSdf(p), 8), slab(p), 3)
+  /** The same with no slits between the toes. */
+  const joined = (p: V3): number => smin(smin(body(p), toeSdf(toeAt(p[0], p[1]), p), 8), slab(p), 3)
+  /** Toe fur covers each toe from a little below its middle to the tip. */
+  const toeLine = (x: number, y: number, k?: number): number => {
+    const t = toes[k ?? toeAt(x, y)].toe
+    return -0.35 * t.len - ((x - t.x) * t.dir[0] + (y - t.y) * t.dir[1])
+  }
+
   const shell = (p: V3): number => {
-    let d = evalPaw(shape, p[0], p[1], p[2], true).d
+    let d = paw(p)
     d = smax(d, underside(p[0], p[1], caps) - p[2], 1.5)
     d = smax(d, wristEnd - p[1], 3)
     if (caps) d = smax(d, -(fingersSdf(p) - 1.2), 1)
@@ -349,8 +518,48 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
   const region = (p: V3, n: V3): number => {
     const under = p[2] - underside(p[0], p[1], caps)
     if ((under < 1.4 && n[2] < 0.2) || (caps && fingersSdf(p) < 2.2)) return REGION.lining
-    return toeField(shape, p[0], p[1], false) < 0 ? REGION.toes : REGION.fur
+    return toeLine(p[0], p[1]) < 0 ? REGION.toes : REGION.fur
   }
+
+  // ---- how the fingers move each point when they bend
+  /** The hand's own: each finger by how close the point is to its axis, the nearest most (however far it is). */
+  const handWeights = (p: V3): Weights => {
+    const near = chains.map((c) => {
+      const { u, lat } = onChain(c, p)
+      return c === thumb && u < -6 ? Infinity : (lat / 11) ** 2
+    })
+    const best = Math.min(...near)
+    const out: Weights = []
+    let sum = 0
+    near.forEach((q, i) => {
+      const w = Math.exp(best - q)
+      if (w > 1e-6) {
+        out.push({ chain: i, w })
+        sum += w
+      }
+    })
+    for (const o of out) o.w /= sum
+    return out
+  }
+  const toeWeights = (id: ToeId): Weights => {
+    const cs = toes.find((t) => t.id === id)!.chains
+    return cs.map((chain) => ({ chain, w: 1 / cs.length }))
+  }
+  /** The paw's: a toe moves wholly with its finger(s); the body with the hand, blending into the toes at the knuckles. */
+  const pawWeights = (p: V3): Weights => {
+    const k = toeAt(p[0], p[1])
+    const s = smoothstep(-6, 6, body(p) - toeSdf(k, p))
+    const toe = toeWeights(toes[k].id)
+    if (s >= 1) return toe
+    const out = handWeights(p).map((o) => ({ chain: o.chain, w: o.w * (1 - s) }))
+    for (const t of toe) {
+      const o = out.find((q) => q.chain === t.chain)
+      if (o) o.w += t.w * s
+      else out.push({ chain: t.chain, w: t.w * s })
+    }
+    return out
+  }
+  const weights = (p: V3, onPaw: boolean): Weights => (onPaw ? pawWeights(p) : handWeights(p))
   const strapAt = style === 'loops' ? [{ y: 0.3 * L, width: 19 }, { y: wristEnd + 12, width: 25 }] : []
   const straps = (p: V3): number => {
     if (!strapAt.length) return Infinity
@@ -374,6 +583,22 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
     }
     return d
   }
+  const capsSdf = (p: V3): number => {
+    if (style !== 'glove') return Infinity
+    let d = Infinity
+    for (const t of toes) {
+      // a layer round the end of the toe's finger(s), over the tips: one pocket for two fingers that share a toe
+      let f = Infinity
+      let cut = Infinity
+      for (const i of t.chains) {
+        const c = chains[i]
+        f = smin(f, chainSdf(c, p), 8)
+        cut = Math.min(cut, c.len - CAP_DEPTH - onChain(c, p).u)
+      }
+      d = Math.min(d, Math.max(f - CAP_LAYER, cut))
+    }
+    return d
+  }
   const loops: BackPaw['loops'] = []
   if (style === 'loops')
     chains.forEach((c, i) => {
@@ -391,10 +616,22 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
     chains,
     underside,
     shell,
+    paw,
+    joined,
+    toes: toes.map((t) => ({ id: t.id, chains: t.chains })),
+    toeAt,
+    toePair: (x: number, y: number): [number, number, number] => {
+      const [k1, d1, k2, d2] = nearestToes(x, y)
+      return [k1, k2, d2 - d1]
+    },
+    toeLine,
+    weights,
+    toeWeights,
     region,
     hand: handSdf,
     straps,
     glove,
+    caps: capsSdf,
     loops,
     claws,
     wristEnd,
@@ -408,6 +645,35 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
 
 // ------------------------------------------------------------------------------------------------ bending
 
+/** How far along each joint's bend a point is, on one finger (0 before the joint, 1 past it, blended over a few mm). */
+function jointShares(c: Chain, p: V3): [number, number, number] {
+  const { u } = onChain(c, p)
+  return [0, 1, 2].map((k) => smoothstep(c.joints[k] - c.blend[k], c.joints[k] + c.blend[k], u)) as [number, number, number]
+}
+
+/** A point (and, turned the same way, direction vectors) carried by one finger bending `amount` of the grip. */
+function turnBy(c: Chain, p: V3, shares: number[], amount: number, stiffTip: boolean, vecs: V3[] = []): { p: V3; vecs: V3[] } {
+  const angles = GRIP[c.name]
+  let q = p
+  let vs = vecs
+  for (let k = 2; k >= 0; k--) {
+    if (k === 2 && stiffTip) continue
+    const a = angles[k] * DEG * amount * shares[k]
+    if (a === 0) continue
+    q = rotate(q, chainAt(c, c.joints[k]), c.axis, a)
+    vs = vs.map((v) => rotate(v, [0, 0, 0], c.axis, a))
+  }
+  return { p: q, vecs: vs }
+}
+
+/** Where a point goes when the fingers move it with these weights, bending `amount` (0 to 1) of a relaxed grip. */
+export function bendBy(bp: BackPaw, p: V3, amount: number, weights: Weights, stiffTip = false): V3 {
+  if (amount === 0) return p
+  let out: V3 = [0, 0, 0]
+  for (const { chain, w } of weights) out = add(out, mul(turnBy(bp.chains[chain], p, jointShares(bp.chains[chain], p), amount, stiffTip).p, w))
+  return out
+}
+
 /**
  * Where a point of the straight hand goes when the fingers bend into a relaxed grip (`amount` 0 to 1): each finger
  * it belongs to (by how close it is to the finger's axis) turns it about its joints, the outermost first, each bend
@@ -416,40 +682,48 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
  */
 export function bend(bp: BackPaw, p: V3, amount: number, stiffTip = false, only?: Chain): V3 {
   if (amount === 0) return p
-  const chains = only ? [only] : bp.chains
-  let wsum = 0
-  const ws: number[] = []
-  let moves = false
-  for (const c of chains) {
-    const { u, lat } = onChain(c, p)
-    const w = only ? 1 : c.name === 'thumb' && u < -6 ? 0 : Math.exp(-((lat / 11) ** 2))
-    ws.push(w)
-    wsum += w
-    if (w > 1e-6 && u > c.joints[0] - c.blend[0]) moves = true
-  }
-  if (wsum < 1e-9 || !moves) return p
-  let out: V3 = [0, 0, 0]
-  chains.forEach((c, i) => {
-    if (ws[i] === 0) return
-    const angles = GRIP[c.name]
-    const { u } = onChain(c, p)
-    let q = p
-    for (let k = 2; k >= 0; k--) {
-      if (k === 2 && stiffTip) continue
-      const f = smoothstep(c.joints[k] - c.blend[k], c.joints[k] + c.blend[k], u)
-      q = rotate(q, chainAt(c, c.joints[k]), c.axis, angles[k] * DEG * amount * f)
-    }
-    out = add(out, mul(q, ws[i] / wsum))
-  })
-  return out
+  const weights = only ? [{ chain: bp.chains.indexOf(only), w: 1 }] : bp.weights(p, false)
+  return bendBy(bp, p, amount, weights, stiffTip)
 }
 
-/** Does a vertex of this region belong to the paw itself (which rides stiff-tipped on a loops paw's fingers)? */
+/** Does a vertex of this region belong to the paw itself (the body and the toes, which bend with their fingers)? */
 const onPaw = (r: number) => r === REGION.fur || r === REGION.toes || r === REGION.lining
+
+/** Each vertex's two strongest fingers, their weights and how far along each joint it is: worked out once per mesh. */
+interface Skin {
+  bp: BackPaw
+  chain: Int8Array
+  w: Float32Array
+  share: Float32Array
+  stiff: Uint8Array
+}
+const skins = new WeakMap<PawMesh, Skin>()
+
+function skinOf(mesh: PawMesh, bp: BackPaw): Skin {
+  const hit = skins.get(mesh)
+  if (hit && hit.bp === bp) return hit
+  const n = mesh.region.length
+  const skin: Skin = { bp, chain: new Int8Array(n * 2).fill(-1), w: new Float32Array(n * 2), share: new Float32Array(n * 6), stiff: new Uint8Array(n) }
+  for (let v = 0; v < n; v++) {
+    const p: V3 = [mesh.positions[v * 3], mesh.positions[v * 3 + 1], mesh.positions[v * 3 + 2]]
+    const paw = onPaw(mesh.region[v])
+    skin.stiff[v] = bp.style === 'loops' && paw ? 1 : 0
+    const ws = bp.weights(p, paw).sort((a, b) => b.w - a.w).slice(0, 2)
+    const sum = ws.reduce((a, b) => a + b.w, 0)
+    ws.forEach((o, i) => {
+      skin.chain[v * 2 + i] = o.chain
+      skin.w[v * 2 + i] = o.w / sum
+      skin.share.set(jointShares(bp.chains[o.chain], p), v * 6 + i * 3)
+    })
+  }
+  skins.set(mesh, skin)
+  return skin
+}
 
 /** The mesh with the fingers bent (`amount` 0 to 1): positions, normals and which way the fur lies. */
 export function bendMesh(mesh: PawMesh, bp: BackPaw, amount: number): PawMesh {
   if (amount === 0) return mesh
+  const skin = skinOf(mesh, bp)
   const n = mesh.region.length
   const positions = new Float32Array(n * 3)
   const normals = new Float32Array(n * 3)
@@ -457,26 +731,32 @@ export function bendMesh(mesh: PawMesh, bp: BackPaw, amount: number): PawMesh {
   for (let v = 0; v < n; v++) {
     const p: V3 = [mesh.positions[v * 3], mesh.positions[v * 3 + 1], mesh.positions[v * 3 + 2]]
     const nn: V3 = [mesh.normals[v * 3], mesh.normals[v * 3 + 1], mesh.normals[v * 3 + 2]]
-    const stiff = bp.style === 'loops' && onPaw(mesh.region[v])
-    const q = bend(bp, p, amount, stiff)
-    positions.set(q, v * 3)
-    if (q === p) {
-      normals.set(nn, v * 3)
-      flow.set([0, 1, 0], v * 3)
-      continue
+    let q: V3 = [0, 0, 0]
+    let qn: V3 = [0, 0, 0]
+    let qf: V3 = [0, 0, 0]
+    for (let i = 0; i < 2; i++) {
+      const ci = skin.chain[v * 2 + i]
+      if (ci < 0) continue
+      const w = skin.w[v * 2 + i]
+      const sh = skin.share.subarray(v * 6 + i * 3, v * 6 + i * 3 + 3)
+      const t = turnBy(bp.chains[ci], p, sh as unknown as number[], amount, skin.stiff[v] === 1, [nn, [0, 1, 0]])
+      q = add(q, mul(t.p, w))
+      qn = add(qn, mul(t.vecs[0], w))
+      qf = add(qf, mul(t.vecs[1], w))
     }
-    const e = 0.5
-    normals.set(norm(sub(bend(bp, add(p, mul(nn, e)), amount, stiff), q)), v * 3)
-    flow.set(norm(sub(bend(bp, [p[0], p[1] + e, p[2]], amount, stiff), q)), v * 3)
+    positions.set(q, v * 3)
+    normals.set(norm(qn), v * 3)
+    flow.set(norm(qf), v * 3)
   }
   return { positions, normals, indices: mesh.indices, region: mesh.region, flow }
 }
 
-/** Where a claw goes when the fingers bend: its base, and which way it points. */
-export function bentClaw(bp: BackPaw, c: { base: V3; dir: V3 }, amount: number): { base: V3; dir: V3 } {
+/** Where a claw goes when the fingers bend: its base, and which way it points. It rides on its toe. */
+export function bentClaw(bp: BackPaw, c: { toe: ToeId; base: V3; dir: V3 }, amount: number): { base: V3; dir: V3 } {
   const stiff = bp.style === 'loops'
-  const base = bend(bp, c.base, amount, stiff)
-  const tip = bend(bp, add(c.base, mul(c.dir, 8)), amount, stiff)
+  const ws = bp.toeWeights(c.toe)
+  const base = bendBy(bp, c.base, amount, ws, stiff)
+  const tip = bendBy(bp, add(c.base, mul(c.dir, 8)), amount, ws, stiff)
   return { base, dir: norm(sub(tip, base)) }
 }
 
@@ -510,6 +790,14 @@ export function buildBackPawMesh(design: HandpawDesign, h = 1.6): PawMesh {
   if (bp.style === 'loops') {
     const ys = bp.strapAt.map((s) => s.y)
     parts.push(meshField(f3(bp.straps), [lo[0], Math.min(...ys) - 16, lo[2]], [hi[0], Math.max(...ys) + 16, hi[2]], Math.min(h, 1.6), () => REGION.strap))
-  } else parts.push(meshField(f3(bp.glove), [lo[0], bp.wristEnd - 44, lo[2]], hi, Math.max(h, 1.8), () => REGION.glove))
+  } else {
+    parts.push(meshField(f3(bp.glove), [lo[0], bp.wristEnd - 44, lo[2]], hi, Math.max(h, 1.8), () => REGION.glove))
+    // the caps over the fingertips, round the ends of the fingers
+    const tips = bp.chains.map((c) => chainAt(c, c.len))
+    const m = CAP_DEPTH + 14
+    const capLo: V3 = [Math.min(...tips.map((t) => t[0])) - m, Math.min(...tips.map((t) => t[1])) - m, lo[2]]
+    const capHi: V3 = [Math.max(...tips.map((t) => t[0])) + m, Math.max(...tips.map((t) => t[1])) + m, hi[2]]
+    parts.push(meshField(f3(bp.caps), capLo, capHi, Math.min(h, 1.2), () => REGION.cap))
+  }
   return mergeMeshes(parts)
 }

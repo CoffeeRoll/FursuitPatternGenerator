@@ -102,6 +102,7 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     [REGION.skin]: new Color(SKIN),
     [REGION.strap]: new Color(design.colors.cuff),
     [REGION.glove]: new Color(design.colors.cuff),
+    [REGION.cap]: new Color(liningColor(design)),
   }
   const hl = opts.highlight
   const grey = new Color('#c9ccd3')
