@@ -1,12 +1,13 @@
 import { AmbientLight, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import type { PdfJpeg } from '../printout/pdfDocument'
 import type { GuideImages } from '../guide/renderSteps'
-import type { HandpawDesign } from './design'
+import { isBackPaw, type HandpawDesign } from './design'
 import type { PawMesh } from './mesh'
 import { FUR_LAYER } from '../render/furMaterial'
 import { buildPawObjects } from './pawObjects'
 import { pawShape } from './shape'
 import { hasEscapes, openPaw, type OpenPaw } from './escapes'
+import { backPaw, bendMesh } from './backPaw'
 import type { PawGuide, PawScene, PawView } from './guide'
 
 const FRESH = '#ff7a1a'
@@ -60,7 +61,10 @@ export async function renderPawGuideImages(
     if (!opened.has(e)) opened.set(e, openPaw(mesh, shape, design, e === 'open' ? 1 : 0))
     return opened.get(e)!
   }
-  const shot = async ({ view, fresh, finished = false, escapes: e }: PawScene): Promise<PdfJpeg | null> => {
+  // a back-of-hand paw with its fingers bent, made once
+  let bentMesh: PawMesh | null = null
+  const bent = () => (bentMesh ??= bendMesh(mesh, backPaw(design), 1))
+  const shot = async ({ view, fresh, finished = false, escapes: e, bent: b = false }: PawScene): Promise<PdfJpeg | null> => {
     const scene = new Scene()
     scene.add(new HemisphereLight('#ffffff', '#b9bcc4', 1.7), new AmbientLight('#ffffff', 0.25))
     const key = new DirectionalLight('#fff6ee', 2.2)
@@ -69,11 +73,13 @@ export async function renderPawGuideImages(
     const regions = fresh.filter((f): f is number => typeof f === 'number')
     // a paw with escapes is always drawn with them (shut, unless the step shows them open): they change its colours
     const open = e || hasEscapes(design) ? escapes(e ?? 'shut') : null
-    const objects = buildPawObjects(open?.mesh ?? mesh, design, {
+    const bend = b && isBackPaw(design) ? 1 : 0
+    const objects = buildPawObjects(open?.mesh ?? (bend ? bent() : mesh), design, {
       furry: finished,
       pair: finished,
-      highlight: finished ? null : { regions, color: FRESH, claws: fresh.includes('claws') },
+      highlight: finished ? null : { regions, color: FRESH, claws: fresh.includes('claws'), loops: fresh.includes('loops') },
       open,
+      bend,
     })
     scene.add(objects.group)
     const [x, y, z] = VIEW_DIR[view]

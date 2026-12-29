@@ -2,7 +2,8 @@ import type { CutGroup, Guide, GuideStep, MaterialLine, StepScene } from '../gui
 import type { PatternPiece } from '../pattern/buildPattern'
 import { colorName } from '../pattern/colorNames'
 import { pileText } from '../model/fur'
-import { toeColor, toeFingers, toeName, type HandpawDesign } from './design'
+import { isBackPaw, toeColor, toeFingers, toeName, type HandpawDesign } from './design'
+import { buildBackPawGuide } from './backGuide'
 import { REGION } from './mesh'
 import { keepsToeBorder, openingFor, openingY } from './opening'
 import { shapeFor, type HandpawPattern } from './pattern'
@@ -19,12 +20,14 @@ export type PawView = 'palm' | 'back' | 'three' | 'side'
 /** What a step's picture shows: the paw from one side, with some parts highlighted. */
 export interface PawScene {
   view: PawView
-  /** Regions (REGION values) to highlight, and the claws. */
-  fresh: (number | 'claws')[]
+  /** Regions (REGION values) to highlight, the claws, and a back-of-hand paw's finger loops. */
+  fresh: (number | 'claws' | 'loops')[]
   /** The finished pair with fur, for the cover and the last step. */
   finished?: boolean
   /** The finger escapes drawn open (they are drawn shut otherwise). */
   escapes?: 'open' | 'shut'
+  /** A paw worn on the back of the hand, its fingers bent. */
+  bent?: boolean
 }
 
 export interface PawGuide {
@@ -34,12 +37,12 @@ export interface PawGuide {
 }
 
 /** The head's step pictures are drawn from this; the paws draw their own (see `scenes`). */
-const NO_SCENE: StepScene = { done: [], fresh: [], base: false, eyes: false, nose: false }
+export const NO_SCENE: StepScene = { done: [], fresh: [], base: false, eyes: false, nose: false }
 
-type Units = 'mm' | 'in'
+export type Units = 'mm' | 'in'
 
 /** Fabric to buy for some pieces: length off a 150 cm (60") wide bolt, in quarter metres or yards, with room to lay them out. */
-function yardage(pieces: PatternPiece[], sa: number, units: Units): string {
+export function yardage(pieces: PatternPiece[], sa: number, units: Units): string {
   let area = 0
   for (const p of pieces) {
     let per = 0
@@ -69,6 +72,7 @@ function yardage(pieces: PatternPiece[], sa: number, units: Units): string {
 }
 
 export function buildPawGuide(design: HandpawDesign, pattern: HandpawPattern, title: string, units: Units): PawGuide {
+  if (isBackPaw(design)) return buildBackPawGuide(design, pattern, title, units)
   const pieces = pattern.pieces
   const byId = (id: string) => pieces.find((p) => p.id === id)
   const has = (id: string) => !!byId(id)

@@ -637,7 +637,14 @@ The paw's design page works like the head's, with four panels:
   pad, and the palm pad never touches the toe beans.
 * **Colour & fur.** The body fur, the toe fur (or one colour for the whole paw), pads, claws and cuff, with a button to
   match the head's colours again, and the pile length.
-* **Grip.** Finger escapes, so the wearer can pick things up without taking the paws off. *Buttonholes*: a buttonhole
+* **Grip.** *Style*: the *Full paw* (the mitten described here), or a paw worn on the back of the hand, which looks
+  like a paw from the back while the palm and fingertips stay bare: *Loops* is held on by elastic loops round each
+  finger's first and middle bones and the thumb, and straps across the palm and the wrist; *Half glove* is sewn onto a
+  fingerless glove, with a cap over each fingertip. The toes lie along the backs of the fingers and follow them as they
+  bend. A back-of-hand paw has no pads, cuff band or finger escapes, so those settings are hidden; its lining is a darker
+  shade of the body fur and the cuff colour is the elastic's or the glove's. Picking one turns the view to the side with
+  the fingers bent into a relaxed grip, and the **Fingers bent** switch by **Pair** straightens them.
+  The full paw has finger escapes, so the wearer can pick things up without taking the paws off. *Buttonholes*: a buttonhole
   across the palm just below the bean of each chosen toe, as long as the fingertips in that toe are wide, for the
   fingertip to poke out through (presets for *Pinch (thumb + index)* and *All toes*). It slides sideways if it would come
   too close to the palm pad or a neighbour, and with toe fur the toe colour grows round it so it is not cut through a
@@ -674,6 +681,15 @@ cuff, then the glove and batting. A flip-top has its own steps for facing the fl
 magnets, and the hand strap and thumb loop, and the seam round the paw leaves the opening unsewn. Each step's picture
 shows the paw with the step's parts in orange, with the escapes open where that helps, and a last picture shows how each
 escape is used.
+
+A back-of-hand paw's pattern is a back (with its toe piece when the toes have their own colour) and a lining in minky
+or fleece, and for the half glove a half-moon cap per toe. Seam A joins the back to the lining round the sides and the
+wrist, B the toe piece to the lining round the toe tips, and C the toe piece to the back. The lining is marked with a
+short line for each finger loop and notches for the straps' ends (loops), or a curve for each cap (half glove); the toe
+piece has the claw positions. Its guide buys the elastic by width with each loop's and strap's length worked out from
+the hand, or the fingerless gloves, and builds it: join the toes, place the claws, sew the loops and straps (or the
+caps) onto the lining, sew the back to the lining and turn it, a little batting, and for the half glove sew the lining
+to the glove across the back of the hand. Its last pictures show the paw worn with the fingers bent.
 
 ## On a phone or tablet
 
@@ -768,7 +784,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   guide/      assembly guide: build order from the pattern's seams, step pictures (offscreen
               three.js, JPEG) and the guide PDF
   handpaws/   the paw: design data, shape (a signed distance field), mesh, flat pattern pieces,
-              its 3D objects, its assembly guide and the wearer's hand inside it (finger room)
+              its 3D objects, its assembly guide and the wearer's hand inside it (finger room);
+              the back-of-hand paw (backPaw.ts) with its own pattern and guide
   printout/   seam allowance (Clipper2), skyline packing, page tiling, a small dependency-free
               PDF 1.4 writer, and the tiled PDF and 1:1 SVG renderers
   presets/    species presets (JSON), bundled into the app
@@ -958,6 +975,22 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    rests. The realistic view grows strands on the body and toe fur of the fine surface (not the pads or the ribbing),
    darkens the skin under them as on the head, and draws a pair by placing the same strands twice, the left paw
    mirrored.
+   The back-of-hand paw (`handpaws/backPaw.ts`) is the full paw's field above an underside that lies on the hand: a
+   height over each point of the hand's plane, a pillow over the palm and the wrist and the rounded tops of the fingers
+   past the knuckles, and never below the hand's real top, which is traced once per design on a 1.5 mm grid (the
+   model alone ran up to 10 mm under it where the thumb and the fingers join the palm). It never comes below the paw's
+   widest line either, so the paw's top is one height over each point. The half glove's caps bring the underside down
+   over the fingertips, and the fingers, let out by 1.2 mm, are cut out of the paw. The hand is capsules along a chain
+   for each finger (three joints; the thumb's base low on the palm) and is drawn with the paw, the straps and the glove
+   as one mesh. Bending is smooth skinning: each point turns about its finger's joints, outermost first, each bend spread
+   over a few millimetres, weighted by how close it is to each finger's axis; on a loops paw the paw rides stiff on the
+   first two bones. Its pattern is flattened from the surface, unlike the full paw's: the outline and the toe line are
+   traced on a grid of the paw's footprint, meshed, and flattened (conformal, then as-rigid-as-possible) from the
+   underside for the lining and from the top for the back. The back is flattened whole and then cut at the toe line,
+   so both sides of seam C come from the same flattening and agree within 3 %. The back is domed over the toes and the
+   lining nearly flat, so round the edge the back comes out a little longer (2 % by default, up to 8 % on the smallest
+   hand), and the guide says to ease it in between the notches. The tests check that the paw never cuts into the hand,
+   covers every finger, bends each bone whole, that the seams agree, and the guide's steps and loop lengths.
 
 ## Design notes and assumptions
 

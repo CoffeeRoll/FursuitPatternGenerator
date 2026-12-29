@@ -2,7 +2,8 @@ import polylabel from 'polylabel'
 import type { PatternLabel, PatternNotch, PatternPiece, SeamInfo } from '../pattern/buildPattern'
 import { colorName } from '../pattern/colorNames'
 import { pileText } from '../model/fur'
-import { toeColor, toeName, type HandpawDesign } from './design'
+import { isBackPaw, toeColor, toeName, type HandpawDesign } from './design'
+import { buildBackPawPattern } from './backPattern'
 import { flipHinge } from './escapes'
 import { evalPaw, palmPadLobes, pawShape, toeField, toeReach, type PawShape, type V2 } from './shape'
 import { fingerFit, TIGHT_ROOM, wearerHand } from './hand'
@@ -39,7 +40,7 @@ const GRID = 0.6
 // ------------------------------------------------------------------ 2D helpers
 
 /** Marching squares on a grid of values; closed loops of value 0, the inside on the left, longest first. */
-function contourGrid(v: Float64Array, nx: number, ny: number, lo: V2, h: number): Poly[] {
+export function contourGrid(v: Float64Array, nx: number, ny: number, lo: V2, h: number): Poly[] {
   const segs = new Map<number, number>()
   const pts = new Map<number, V2>()
   // an edge's id: its lower node and whether it runs along x (0) or y (1)
@@ -97,7 +98,7 @@ function contourGrid(v: Float64Array, nx: number, ny: number, lo: V2, h: number)
 }
 
 /** Drops points closer than `tol` to the last one kept. */
-function thin(poly: Poly, tol: number): Poly {
+export function thin(poly: Poly, tol: number): Poly {
   const out: Poly = [poly[0]]
   for (const p of poly) {
     const q = out[out.length - 1]
@@ -109,7 +110,7 @@ function thin(poly: Poly, tol: number): Poly {
   return out
 }
 
-function signedArea(poly: Poly): number {
+export function signedArea(poly: Poly): number {
   let a = 0
   for (let i = 0; i < poly.length; i++) {
     const p = poly[i]
@@ -119,9 +120,9 @@ function signedArea(poly: Poly): number {
   return a / 2
 }
 
-const ccw = (poly: Poly): Poly => (signedArea(poly) < 0 ? [...poly].reverse() : poly)
+export const ccw = (poly: Poly): Poly => (signedArea(poly) < 0 ? [...poly].reverse() : poly)
 
-function pathLength(poly: Poly, closed: boolean): number {
+export function pathLength(poly: Poly, closed: boolean): number {
   let s = 0
   for (let i = 0; i < poly.length - (closed ? 0 : 1); i++) {
     const p = poly[i]
@@ -132,7 +133,7 @@ function pathLength(poly: Poly, closed: boolean): number {
 }
 
 /** The point halfway along an open polyline. */
-function midpoint(run: Poly): V2 {
+export function midpoint(run: Poly): V2 {
   const half = pathLength(run, false) / 2
   let s = 0
   for (let i = 0; i < run.length - 1; i++) {
@@ -170,7 +171,7 @@ function rayHit(poly: Poly, dir: V2): V2 | null {
 }
 
 /** Runs of a closed polygon's points with the same tag, each as an open polyline (with its tag). */
-function tagRuns<T>(poly: Poly, tag: (p: V2) => T): { tag: T; pts: Poly }[] {
+export function tagRuns<T>(poly: Poly, tag: (p: V2) => T): { tag: T; pts: Poly }[] {
   const tags = poly.map(tag)
   const n = poly.length
   const start = tags.findIndex((t, i) => t !== tags[(i + n - 1) % n])
@@ -201,7 +202,7 @@ function gradient(f: (x: number, y: number) => number, x: number, y: number): V2
   return [gx / l, gy / l]
 }
 
-function saText(mm: number): string {
+export function saText(mm: number): string {
   const frac = Math.round((mm / 25.4) * 16)
   const g = (a: number, b: number): number => (b ? g(b, a % b) : a)
   const d = g(frac, 16) || 1
@@ -210,7 +211,7 @@ function saText(mm: number): string {
 
 // ------------------------------------------------------------------ pieces
 
-interface Draft {
+export interface Draft {
   id: string
   name: string
   material: string
@@ -231,6 +232,7 @@ export interface HandpawPatternOptions {
 
 /** The pattern pieces for a paw design. */
 export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternOptions): HandpawPattern {
+  if (isBackPaw(design)) return buildBackPawPattern(design, opts)
   const t0 = performance.now()
   const p = pawShape(design)
   const SA = opts.seamAllowance
@@ -738,8 +740,9 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
 }
 
 /** A draft as a pattern piece: the palm side mirrored, label anchor, nap arrow and info lines. */
-function finish(d: Draft, SA: number): PatternPiece {
-  const mirror = d.id.startsWith('paw-palm') || d.id === 'paw-flap-facing'
+export function finish(d: Draft, SA: number): PatternPiece {
+  // the palm side, and a back-of-hand paw's lining and caps (their right side faces the hand), are seen from below
+  const mirror = d.id.startsWith('paw-palm') || d.id === 'paw-flap-facing' || d.id === 'paw-lining' || d.id.startsWith('paw-cap')
   const mx = (q: V2): V2 => (mirror ? [-q[0], q[1]] : q)
   const outline = mirror ? ccw(d.outline.map(mx)) : d.outline
   const anchor = polylabel([outline], 0.5) as unknown as [number, number]

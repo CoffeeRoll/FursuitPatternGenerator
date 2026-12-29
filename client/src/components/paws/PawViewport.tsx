@@ -4,11 +4,12 @@ import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { Group, Matrix4, MeshStandardMaterial, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useStore, type RealisticQuality } from '../../state/store'
-import type { HandpawDesign } from '../../handpaws/design'
+import { isBackPaw, type HandpawDesign } from '../../handpaws/design'
 import type { PawMesh } from '../../handpaws/mesh'
 import { buildPawObjects, handGroup, pawFurSurfaces, pawPlacements, pawShapeKey } from '../../handpaws/pawObjects'
 import { escapesKey, hasEscapes, openPaw, type OpenPaw } from '../../handpaws/escapes'
 import { buildPawMeshAsync } from '../../handpaws/run'
+import { backPaw, bendMesh } from '../../handpaws/backPaw'
 import { pawShape, type PawShape } from '../../handpaws/shape'
 import { fingerFit, TIGHT_ROOM, wearerHand } from '../../handpaws/hand'
 import { RealisticFur, SeeFurLayer, type FurSurface } from '../RealisticFur'
@@ -63,6 +64,25 @@ function usePawMesh(design: HandpawDesign): { mesh: PawMesh | null; coarse: PawM
   return { mesh: built?.mesh ?? null, coarse, busy: !built || built.key !== key || !built.fine }
 }
 
+/** A back-of-hand paw's surfaces with the fingers bent (`open`) or straight. */
+function useBentPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, open: boolean): { mesh: PawMesh | null; coarse: PawMesh | null; bend: number } {
+  const back = isBackPaw(design)
+  const bend = back && open ? 1 : 0
+  const key = pawShapeKey(design)
+  const bent = useMemo(
+    () => (back && mesh && bend ? bendMesh(mesh, backPaw(design), bend) : mesh),
+    // the bend follows the surface and the hand's shape
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mesh, back, bend, key],
+  )
+  const bentCoarse = useMemo(
+    () => (back && coarse && bend ? bendMesh(coarse, backPaw(design), bend) : coarse),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [coarse, back, bend, key],
+  )
+  return { mesh: bent, coarse: bentCoarse, bend }
+}
+
 /** The paw's surfaces with the finger escapes, open or shut (they change its colours too). */
 function useOpenPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, open: boolean): { open: OpenPaw | null; coarse: PawMesh | null } {
   const has = hasEscapes(design)
@@ -90,6 +110,7 @@ function PawModel({
   look,
   pair,
   seeThrough,
+  bend,
 }: {
   mesh: PawMesh
   coarse: PawMesh | null
@@ -98,13 +119,14 @@ function PawModel({
   look: PawLook
   pair: boolean
   seeThrough: boolean
+  bend: number
 }) {
-  const colours = JSON.stringify([design.colors, design.toeFur, design.cuffBand, design.claws, design.pile, design.toeSize, design.toeLength, design.sideToes, design.hand, design.plump, design.pairing])
+  const colours = JSON.stringify([design.style, design.colors, design.toeFur, design.cuffBand, design.claws, design.pile, design.toeSize, design.toeLength, design.sideToes, design.hand, design.plump, design.pairing])
   const objects = useMemo(
-    () => buildPawObjects(open?.mesh ?? mesh, design, { furry: look === 'fluffy', strands: look === 'realistic', shellMesh: coarse ?? undefined, pair, seeThrough, open }),
+    () => buildPawObjects(open?.mesh ?? mesh, design, { furry: look === 'fluffy', strands: look === 'realistic', shellMesh: coarse ?? undefined, pair, seeThrough, open, bend }),
     // rebuilt when the surface or its look changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mesh, coarse, open, colours, look, pair, seeThrough],
+    [mesh, coarse, open, colours, look, pair, seeThrough, bend],
   )
   useEffect(() => () => objects.dispose(), [objects])
   return (
@@ -238,10 +260,13 @@ export function PawViewport() {
   const design = useStore((s) => s.handpaws)
   const look = usePawUi((s) => s.look)
   const pair = usePawUi((s) => s.pair)
-  const showHand = usePawUi((s) => s.showHand)
+  const back = isBackPaw(design)
+  // a back-of-hand paw always shows the hand: there is nothing to see through
+  const showHand = usePawUi((s) => s.showHand) && !back
   const openUi = usePawUi((s) => s.open)
   const quality = useStore((s) => s.view.realisticQuality)
-  const { mesh, coarse: coarseShut, busy } = usePawMesh(design)
+  const { mesh: built, coarse: builtCoarse, busy } = usePawMesh(design)
+  const { mesh, coarse: coarseShut, bend } = useBentPaw(design, built, builtCoarse, openUi)
   const { open, coarse } = useOpenPaw(design, mesh, coarseShut, openUi)
   const shape = useMemo(() => pawShape(design), [design])
   const centre = (shape.hi[1] + shape.lo[1]) / 2
@@ -262,7 +287,7 @@ export function PawViewport() {
         <directionalLight position={[-400, 150, -500]} intensity={0.9} />
         <directionalLight position={[0, -300, 400]} intensity={0.35} />
         <SeeFurLayer />
-        {mesh && <PawModel mesh={mesh} coarse={coarse} open={open} design={design} look={look} pair={pair} seeThrough={showHand} />}
+        {mesh && <PawModel mesh={mesh} coarse={coarse} open={open} design={design} look={look} pair={pair} seeThrough={showHand} bend={bend} />}
         {mesh && look === 'realistic' && !showHand && <PawStrands mesh={open?.mesh ?? mesh} design={design} shape={shape} pair={pair} quality={quality} />}
         {showHand && <HandModel design={design} shape={shape} pair={pair} />}
         <ContactShadows position={[0, shape.lo[1] - 4, 0]} opacity={0.3} scale={700} blur={2.6} far={300} resolution={512} />

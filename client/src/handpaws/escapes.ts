@@ -1,4 +1,4 @@
-import { toeFingers, type HandpawDesign, type ToeId } from './design'
+import { isBackPaw, toeFingers, type HandpawDesign, type ToeId } from './design'
 import { REGION, type PawMesh } from './mesh'
 import { buttonholes, keepsToeBorder, openingField, openingFor, palmToeField, type FlipOpening } from './opening'
 import { evalPaw, smoothstep, type PawShape, type V3 } from './shape'
@@ -52,8 +52,8 @@ export interface OpenPaw {
   hand: boolean
 }
 
-/** Whether the design has a finger escape to open. */
-export const hasEscapes = (d: HandpawDesign) => d.escapes.flip || d.escapes.beans.length > 0
+/** Whether the design has a finger escape to open (a paw on the back of the hand has no need of one). */
+export const hasEscapes = (d: HandpawDesign) => !isBackPaw(d) && (d.escapes.flip || d.escapes.beans.length > 0)
 
 /** What changes the paw's opened surface and colours, as a key for caching. */
 export const escapesKey = (d: HandpawDesign) => JSON.stringify(d.escapes.flip ? ['flip', keepsToeBorder(d), d.toeFur] : [d.escapes.beans, d.toeFur])

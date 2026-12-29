@@ -14,22 +14,24 @@ import {
   MeshStandardMaterial,
   Quaternion,
   SphereGeometry,
+  TorusGeometry,
   Vector3,
   type Material,
 } from 'three'
 import { FUR_LAYER, furDirections, furLayers, makeFurMaterial } from '../render/furMaterial'
 import type { Vec3 } from '../geometry/vec'
 import type { MeshArrays } from '../render/headGeometry'
-import { toeColor, type HandpawDesign } from './design'
+import { isBackPaw, liningColor, toeColor, type HandpawDesign } from './design'
 import { REGION, type PawMesh } from './mesh'
 import { clawLength, clawPlacements, pawShape, type PawShape } from './shape'
 import { foldYZ, turnYZ, type OpenPaw } from './escapes'
 import { wearerHand, type FingerName, type WearerHand } from './hand'
+import { backPaw, bentClaw, bentLoop, radiusAt } from './backPaw'
 
 /** The parts of the design that change the paw's shape (the rest only recolour it). */
 export function pawShapeKey(d: HandpawDesign): string {
-  const { hand, pairing, plump, cuffLength, toeSize, toeLength, sideToes, padSize, beanSize, padPuff, cuffBand } = d
-  return JSON.stringify({ hand, pairing, plump, cuffLength, toeSize, toeLength, sideToes, padSize, beanSize, padPuff, cuffBand })
+  const { style, hand, pairing, plump, cuffLength, toeSize, toeLength, sideToes, padSize, beanSize, padPuff, cuffBand } = d
+  return JSON.stringify({ style, hand, pairing, plump, cuffLength, toeSize, toeLength, sideToes, padSize, beanSize, padPuff, cuffBand })
 }
 
 export interface PawObjectOptions {
@@ -50,9 +52,11 @@ export interface PawObjectOptions {
   /** A see-through paw in flat colours, to look at the hand inside. */
   seeThrough?: boolean
   /** Regions drawn in this colour instead of their own (a guide picture's highlight), and the rest greyed. */
-  highlight?: { regions: number[]; color: string; claws?: boolean } | null
+  highlight?: { regions: number[]; color: string; claws?: boolean; loops?: boolean } | null
   /** The finger escapes, open or shut (`mesh` is then their surface): the fingertips, hand and folded claws. */
   open?: OpenPaw | null
+  /** A back-of-hand paw's fingers bent this far (0 to 1; `mesh` is then bent to match): its claws and loops follow. */
+  bend?: number
 }
 
 export interface PawObjects {
@@ -93,6 +97,11 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     [REGION.band]: new Color(design.cuffBand ? design.colors.cuff : design.colors.fur),
     // a buttonhole's slit: the shadow inside it, or on dark fur a pale line, so it shows
     [REGION.slit]: slitColor(toeColor(design)),
+    // a back-of-hand paw: its lining, the wearer's hand, and the elastic or the glove
+    [REGION.lining]: new Color(liningColor(design)),
+    [REGION.skin]: new Color(SKIN),
+    [REGION.strap]: new Color(design.colors.cuff),
+    [REGION.glove]: new Color(design.colors.cuff),
   }
   const hl = opts.highlight
   const grey = new Color('#c9ccd3')
@@ -105,7 +114,8 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     for (let i = 0; i < m.region.length; i++) {
       const r = m.region[i]
       let c = regionColor[r] ?? regionColor[REGION.fur]
-      if (hl) c = hl.regions.includes(r) ? hlColor! : grey.clone().lerp(c, 0.25)
+      // the wearer's hand isn't part of what is sewn: kept in a paler skin colour
+      if (hl) c = hl.regions.includes(r) ? hlColor! : grey.clone().lerp(c, r === REGION.skin ? 0.6 : 0.25)
       const k = shade && (r === REGION.fur || r === REGION.toes) ? SKIN_UNDER_STRANDS : 1
       colors[i * 3] = c.r * k
       colors[i * 3 + 1] = c.g * k
@@ -129,6 +139,8 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
   if (see) seeThroughMaterial(skin)
   disposables.push(skin)
 
+  const back = isBackPaw(design)
+  const bend = opts.bend ?? 0
   const paw = new Group()
   let thinShells: PawObjects['thinShells'] = null
   const body = new Mesh(g, skin)
@@ -143,7 +155,9 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     paw.add(new Mesh(g, lining))
   }
   if (furry) {
-    const shellMesh = opts.shellMesh && opts.shellMesh !== mesh ? opts.shellMesh : null
+    let shellMesh = opts.shellMesh && opts.shellMesh !== mesh ? opts.shellMesh : null
+    // a back-of-hand paw's hand, straps and glove grow no fur: shells over the paw alone draw far quicker
+    if (back) shellMesh = furredPart(shellMesh ?? mesh)
     const sg = shellMesh ? geometryOf(shellMesh, false) : g
     const sm = shellMesh ?? mesh
     sg.setAttribute('furDir', new BufferAttribute(furDirections(sm.normals, PAW_FLOW, sm.flow, 0.35), 3))
@@ -196,9 +210,10 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
     cone.translate(0, len / 2, 0)
     disposables.push(cone)
     const up = new Vector3(0, 1, 0)
-    for (const c of clawPlacements(shape)) {
+    const bp = back ? backPaw(design) : null
+    for (const c of bp ? bp.claws : clawPlacements(shape)) {
       const claw = new Mesh(cone, mat)
-      let { base, dir } = c
+      let { base, dir } = bp ? bentClaw(bp, c, bend) : c
       if (open?.fold) {
         // on the folded-back toes
         const f = foldYZ(open.fold, base[1], base[2], open.amount)
@@ -208,6 +223,28 @@ export function buildPawObjects(mesh: PawMesh, design: HandpawDesign, opts: PawO
       claw.position.set(...base)
       claw.quaternion.setFromUnitVectors(up, new Vector3(...dir))
       paw.add(claw)
+    }
+  }
+  if (back) {
+    // the elastic loops round the fingers
+    const bp = backPaw(design)
+    if (bp.loops.length) {
+      const mat = new MeshStandardMaterial({ color: hl ? (hl.loops ? hl.color : grey.clone().lerp(new Color(design.colors.cuff), 0.25)) : design.colors.cuff, roughness: 0.6 })
+      disposables.push(mat)
+      for (const l of bp.loops) {
+        const c = bp.chains[l.chain]
+        const tube = 1.6
+        const ring = new TorusGeometry(radiusAt(c, l.u) + tube * 0.7, tube, 8, 36)
+        disposables.push(ring)
+        const f = bentLoop(bp, l, bend)
+        const m = new Mesh(ring, mat)
+        m.matrixAutoUpdate = false
+        // the torus lies in its xy plane: x across the finger, z along it
+        const side = new Vector3(...f.axis)
+        const along = new Vector3(...f.along)
+        m.matrix.makeBasis(side, along.clone().cross(side).normalize(), along).setPosition(...f.centre)
+        paw.add(m)
+      }
     }
   }
   if (open?.tips.length) {
@@ -317,8 +354,8 @@ export function pawFurSurfaces(mesh: PawMesh, design: HandpawDesign): PawFurSurf
     const a = region[indices[t]]
     const b = region[indices[t + 1]]
     const c = region[indices[t + 2]]
-    // a corner on a pad, the band or a slit keeps the triangle bare
-    if ([a, b, c].some((r) => r === REGION.pad || r === REGION.band || r === REGION.slit)) return -1
+    // a corner off the fur (a pad, the band, a slit; a back-of-hand paw's lining, hand, straps or glove) keeps the triangle bare
+    if ([a, b, c].some((r) => r !== REGION.fur && r !== REGION.toes)) return -1
     return a === b || a === c ? a : b
   }
   // an open flip-top's folded toes lie the other way: a surface of their own
@@ -362,6 +399,36 @@ export function pawFurSurfaces(mesh: PawMesh, design: HandpawDesign): PawFurSurf
 }
 
 export { LINING }
+
+/** The triangles of a mesh with fur on all their corners, as a mesh of their own. */
+function furredPart(mesh: PawMesh): PawMesh {
+  const { region, indices } = mesh
+  const furred = (r: number) => r === REGION.fur || r === REGION.toes
+  const remap = new Int32Array(region.length).fill(-1)
+  const tris: number[] = []
+  let n = 0
+  for (let t = 0; t < indices.length; t += 3) {
+    if (!furred(region[indices[t]]) && !furred(region[indices[t + 1]]) && !furred(region[indices[t + 2]])) continue
+    for (let k = 0; k < 3; k++) {
+      const v = indices[t + k]
+      if (remap[v] < 0) remap[v] = n++
+      tris.push(remap[v])
+    }
+  }
+  const out: PawMesh = { positions: new Float32Array(n * 3), normals: new Float32Array(n * 3), indices: new Uint32Array(tris), region: new Uint8Array(n) }
+  if (mesh.flow) out.flow = new Float32Array(n * 3)
+  for (let v = 0; v < region.length; v++) {
+    const i = remap[v]
+    if (i < 0) continue
+    out.region[i] = region[v]
+    for (let k = 0; k < 3; k++) {
+      out.positions[i * 3 + k] = mesh.positions[v * 3 + k]
+      out.normals[i * 3 + k] = mesh.normals[v * 3 + k]
+      if (mesh.flow) out.flow![i * 3 + k] = mesh.flow[v * 3 + k]
+    }
+  }
+  return out
+}
 
 /** The colour a buttonhole's slit is drawn in on fur of this colour: darker, or lighter when the fur is too dark to show a shadow. */
 export function slitColor(fur: string): Color {

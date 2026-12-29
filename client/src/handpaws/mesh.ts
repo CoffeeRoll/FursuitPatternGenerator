@@ -2,9 +2,10 @@ import { evalPaw, nearestPad, toeField, type PawShape } from './shape'
 
 /**
  * What covers each part of the paw: body fur, toe fur, a bare pad, or the cuff's ribbing band; and a buttonhole's slit
- * (the finger escapes add those, see `openPaw`).
+ * (the finger escapes add those, see `openPaw`). A paw worn on the back of the hand (see backPaw) adds its lining,
+ * and the wearer's hand, the elastic straps and the glove drawn with it.
  */
-export const REGION = { fur: 0, toes: 1, pad: 2, band: 3, slit: 4 } as const
+export const REGION = { fur: 0, toes: 1, pad: 2, band: 3, slit: 4, lining: 5, skin: 6, strap: 7, glove: 8 } as const
 
 export interface PawMesh {
   positions: Float32Array
@@ -43,15 +44,34 @@ const EDGES = [
 
 /**
  * The paw's surface as a triangle mesh (surface nets on a grid of `h` mm, vertices projected onto the surface).
- * Open at the cuff. The field is sampled on a coarse grid first and only near the surface on the fine one.
+ * Open at the cuff.
  */
 export function buildPawMesh(p: PawShape, h = 1.6): PawMesh {
   const cutY = -p.cuffLength
   const f = (x: number, y: number, z: number) => Math.max(evalPaw(p, x, y, z).d, cutY - y)
-  const lo = p.lo
-  const nx = Math.ceil((p.hi[0] - lo[0]) / h) + 1
-  const ny = Math.ceil((p.hi[1] - lo[1]) / h) + 1
-  const nz = Math.ceil((p.hi[2] - lo[2]) / h) + 1
+  return meshField(f, p.lo, p.hi, h, (x, y, z, n) => {
+    if (y < cutY + p.bandHeight) return REGION.band
+    if (n[2] < -0.3 && nearestPad(p, x, y).d < 0) return REGION.pad
+    if (toeField(p, x, y, z < 0) < 0) return REGION.toes
+    return REGION.fur
+  })
+}
+
+/**
+ * The surface where a distance field `f` is zero, inside the box lo–hi, as a triangle mesh (surface nets on a grid of
+ * `h` mm, vertices projected onto the surface), each vertex in the region `regionOf` gives it. The field is sampled
+ * on a coarse grid first and only near the surface on the fine one.
+ */
+export function meshField(
+  f: (x: number, y: number, z: number) => number,
+  lo: [number, number, number],
+  hi: [number, number, number],
+  h: number,
+  regionOf: (x: number, y: number, z: number, n: [number, number, number]) => number,
+): PawMesh {
+  const nx = Math.ceil((hi[0] - lo[0]) / h) + 1
+  const ny = Math.ceil((hi[1] - lo[1]) / h) + 1
+  const nz = Math.ceil((hi[2] - lo[2]) / h) + 1
   const at = (i: number, j: number, k: number) => i + nx * (j + ny * k)
 
   // coarse pass: every third node
@@ -156,11 +176,25 @@ export function buildPawMesh(p: PawShape, h = 1.6): PawMesh {
     normals[v * 3] = gx
     normals[v * 3 + 1] = gy
     normals[v * 3 + 2] = gz
-    let r: number = REGION.fur
-    if (y < cutY + p.bandHeight) r = REGION.band
-    else if (gz < -0.3 && nearestPad(p, x, y).d < 0) r = REGION.pad
-    else if (toeField(p, x, y, z < 0) < 0) r = REGION.toes
-    region[v] = r
+    region[v] = regionOf(x, y, z, [gx, gy, gz])
   }
   return { positions, normals, indices: new Uint32Array(idx), region }
+}
+
+/** Several meshes as one (their vertices one after another). */
+export function mergeMeshes(parts: PawMesh[]): PawMesh {
+  const nv = parts.reduce((n, m) => n + m.region.length, 0)
+  const ni = parts.reduce((n, m) => n + m.indices.length, 0)
+  const out: PawMesh = { positions: new Float32Array(nv * 3), normals: new Float32Array(nv * 3), indices: new Uint32Array(ni), region: new Uint8Array(nv) }
+  let v = 0
+  let i = 0
+  for (const m of parts) {
+    out.positions.set(m.positions, v * 3)
+    out.normals.set(m.normals, v * 3)
+    out.region.set(m.region, v)
+    for (let k = 0; k < m.indices.length; k++) out.indices[i + k] = m.indices[k] + v
+    v += m.region.length
+    i += m.indices.length
+  }
+  return out
 }
