@@ -96,7 +96,8 @@ export function PawDesignPage() {
             <Icon name="grip" size={20} />
           </button>
         )}
-        {back && (
+        {back && !phone && (
+          // phones: the Grip panel's slider, under the view
           <label className="jaw-control paw-bend" title="Preview only: how far the fingers bend">
             <span>Bend</span>
             <input type="range" min={0} max={100} step={1} value={Math.round(bend * 100)} onChange={(e) => setBend(Number(e.target.value) / 100)} />
