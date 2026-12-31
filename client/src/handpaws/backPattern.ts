@@ -5,7 +5,7 @@ import { meshPolygon, type PieceMesh } from '../pattern/meshPiece'
 import { colorName } from '../pattern/colorNames'
 import { pileText } from '../model/fur'
 import { liningColor, toeColor, toeFingers, toeName, type HandpawDesign, type ToeId } from './design'
-import { backPaw, chainAt, radiusAt, type BackPaw, type Chain } from './backPaw'
+import { backPaw, CAP_DEPTH, chainAt, radiusAt, type BackPaw, type Chain } from './backPaw'
 import { evalPaw, toeField, toeReach, type V2, type V3 } from './shape'
 import { ccw, contourGrid, finish, midpoint, pathLength, signedArea, tagRuns, thin, type Draft, type HandpawPattern, type HandpawPatternOptions } from './pattern'
 
@@ -406,8 +406,6 @@ export function buildBackPawPattern(design: HandpawDesign, opts: HandpawPatternO
   }
 }
 
-/** How far a fingertip cap reaches back from the end of the finger (mm). */
-const CAP_DEPTH = 16
 
 /** The half glove's fingertip caps: one per toe, round the end of its finger(s), in the plane of the hand. */
 export function capPieces(bp: BackPaw, design: HandpawDesign): { toe: ToeId; centre: V3; along: V2; across: V2; half: number }[] {

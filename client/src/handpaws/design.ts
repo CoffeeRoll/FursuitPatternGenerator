@@ -9,6 +9,9 @@ import { PILE_MAX, PILE_MIN, type Design } from '../model/design'
 
 /** The toes from the thumb side: the low thumb toe, the two tall centre toes and the low toe on the far side. */
 export type ToeId = 'thumb' | 'second' | 'third' | 'fourth'
+/** The wearer's fingers. */
+export type FingerName = 'thumb' | 'index' | 'middle' | 'ring' | 'little'
+export const FINGER_NAMES: FingerName[] = ['thumb', 'index', 'middle', 'ring', 'little']
 export const TOE_IDS: ToeId[] = ['thumb', 'second', 'third', 'fourth']
 
 /** Which two fingers share a centre toe: middle and ring (they're joined by tendons and move together anyway), or index and middle. */
@@ -33,8 +36,8 @@ export interface HandpawColors {
 }
 
 export interface HandpawEscapes {
-  /** Toes with a buttonhole in the palm just below the bean, for the fingertip to poke out through. */
-  beans: ToeId[]
+  /** The wearer's fingers with a buttonhole in the palm, just below their toe's bean, for the fingertip to poke out through. */
+  holes: FingerName[]
   /** The palm opens across under the toes and the toes fold back (flip-top mittens). */
   flip: boolean
   /**
@@ -98,7 +101,7 @@ export const PAW_RANGES = {
   pile: { min: PILE_MIN, max: 60, step: 0.5, default: 22 },
 } satisfies Record<string, PawRange>
 
-export function toeFingers(pairing: Pairing): Record<ToeId, string[]> {
+export function toeFingers(pairing: Pairing): Record<ToeId, FingerName[]> {
   return pairing === 'middleRing'
     ? { thumb: ['thumb'], second: ['index'], third: ['middle', 'ring'], fourth: ['little'] }
     : { thumb: ['thumb'], second: ['index', 'middle'], third: ['ring'], fourth: ['little'] }
@@ -155,7 +158,7 @@ export function defaultHandpaws(head?: Design | null): HandpawDesign {
     cuffBand: true,
     colors: { fur, toes, pads: padColor, claws: '#1d1c1f', cuff: '#2a2a2e' },
     pile,
-    escapes: { beans: [], flip: false, toeBorder: false },
+    escapes: { holes: [], flip: false, toeBorder: false },
   }
 }
 
@@ -201,12 +204,29 @@ export function sanitizeHandpaws(input: unknown): HandpawDesign {
     },
     pile: Math.round(num(s.pile, { ...R.pile, max: PILE_MAX }, d.pile) * 2) / 2,
     escapes: {
-      beans: Array.isArray(escapes.beans) ? TOE_IDS.filter((id) => (escapes.beans as unknown[]).includes(id)) : [],
+      holes: holesOf(escapes, s.pairing === 'indexMiddle' ? 'indexMiddle' : 'middleRing'),
       flip: escapes.flip === true,
       toeBorder: escapes.toeBorder === true,
     },
   }
 }
+
+/** The fingers with buttonholes, from a saved design: older ones kept a buttonhole for each toe, now one for each of its fingers. */
+function holesOf(escapes: Record<string, unknown>, pairing: Pairing): FingerName[] {
+  const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+  if (Array.isArray(escapes.holes)) return FINGER_NAMES.filter((f) => list(escapes.holes).includes(f))
+  const toes = TOE_IDS.filter((id) => list(escapes.beans).includes(id))
+  return FINGER_NAMES.filter((f) => toes.some((id) => toeFingers(pairing)[id].includes(f)))
+}
+
+/** The toe a finger is in. */
+export function toeOf(pairing: Pairing, finger: FingerName): ToeId {
+  const map = toeFingers(pairing)
+  return TOE_IDS.find((id) => map[id].includes(finger))!
+}
+
+/** “Thumb”, “Index”…: a finger's name, capitalised. */
+export const fingerLabel = (f: FingerName): string => f[0].toUpperCase() + f.slice(1)
 
 /** A paw worn on the back of the hand (no palm, pads or cuff; no finger escapes needed). */
 export const isBackPaw = (d: HandpawDesign): boolean => d.style !== 'mitten'

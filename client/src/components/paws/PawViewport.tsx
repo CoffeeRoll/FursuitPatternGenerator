@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { Group, Matrix4, MeshStandardMaterial, Vector3, type PerspectiveCamera } from 'three'
@@ -7,7 +7,7 @@ import { useStore, type RealisticQuality } from '../../state/store'
 import { isBackPaw, type HandpawDesign } from '../../handpaws/design'
 import type { PawMesh } from '../../handpaws/mesh'
 import { buildPawObjects, handGroup, pawFurSurfaces, pawPlacements, pawShapeKey } from '../../handpaws/pawObjects'
-import { escapesKey, hasEscapes, openPaw, type OpenPaw } from '../../handpaws/escapes'
+import { escapesKey, handThroughHoles, hasEscapes, openPaw, type Fingertip, type OpenPaw } from '../../handpaws/escapes'
 import { buildPawMeshAsync } from '../../handpaws/run'
 import { backPaw, bendMesh } from '../../handpaws/backPaw'
 import { pawShape, type PawShape } from '../../handpaws/shape'
@@ -64,10 +64,10 @@ function usePawMesh(design: HandpawDesign): { mesh: PawMesh | null; coarse: PawM
   return { mesh: built?.mesh ?? null, coarse, busy: !built || built.key !== key || !built.fine }
 }
 
-/** A back-of-hand paw's surfaces with the fingers bent (`open`) or straight. */
-function useBentPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, open: boolean): { mesh: PawMesh | null; coarse: PawMesh | null; bend: number } {
+/** A back-of-hand paw's surfaces with the fingers bent by `amount` (0 straight, 1 fully bent). */
+function useBentPaw(design: HandpawDesign, mesh: PawMesh | null, coarse: PawMesh | null, amount: number): { mesh: PawMesh | null; coarse: PawMesh | null; bend: number } {
   const back = isBackPaw(design)
-  const bend = back && open ? 1 : 0
+  const bend = back ? amount : 0
   const key = pawShapeKey(design)
   const bent = useMemo(
     () => (back && mesh && bend ? bendMesh(mesh, backPaw(design), bend) : mesh),
@@ -183,11 +183,15 @@ function ShellDetail({ thinShells }: { thinShells: (thin: boolean) => void }) {
 const SKIN = '#e7b494'
 const TIGHT = '#e0533d'
 
+const NO_TIPS: Fingertip[] = []
+
 /** The wearer's hand inside the paw (both paws of a pair): skin colour, a finger with too little room in red. */
-function HandModel({ design, shape, pair }: { design: HandpawDesign; shape: PawShape; pair: boolean }) {
+function HandModel({ design, shape, pair, tips }: { design: HandpawDesign; shape: PawShape; pair: boolean; tips: Fingertip[] }) {
   const group = useMemo(() => {
-    const hand = wearerHand(design, shape)
-    const fit = fingerFit(design, shape, hand)
+    const straight = wearerHand(design, shape)
+    const fit = fingerFit(design, shape, straight)
+    // with the buttonholes open, the fingers out through them curl to their holes
+    const hand = handThroughHoles(straight, tips)
     const skin = new MeshStandardMaterial({ color: SKIN, roughness: 0.7 })
     const tight = new MeshStandardMaterial({ color: TIGHT, roughness: 0.7 })
     const one = handGroup(hand, (name) => ((fit.find((q) => q.name === name)?.room ?? Infinity) < TIGHT_ROOM ? tight : skin))
@@ -204,7 +208,7 @@ function HandModel({ design, shape, pair }: { design: HandpawDesign; shape: PawS
       one.dispose()
     }
     return hands
-  }, [design, shape, pair])
+  }, [design, shape, pair, tips])
   useEffect(() => () => (group.userData.dispose as () => void)(), [group])
   return <primitive object={group} />
 }
@@ -266,7 +270,9 @@ export function PawViewport() {
   const openUi = usePawUi((s) => s.open)
   const quality = useStore((s) => s.view.realisticQuality)
   const { mesh: built, coarse: builtCoarse, busy } = usePawMesh(design)
-  const { mesh, coarse: coarseShut, bend } = useBentPaw(design, built, builtCoarse, openUi)
+  // the bend follows the slider as fast as the paw can be redrawn
+  const bendUi = useDeferredValue(usePawUi((s) => s.bend))
+  const { mesh, coarse: coarseShut, bend } = useBentPaw(design, built, builtCoarse, bendUi)
   const { open, coarse } = useOpenPaw(design, mesh, coarseShut, openUi)
   const shape = useMemo(() => pawShape(design), [design])
   const centre = (shape.hi[1] + shape.lo[1]) / 2
@@ -289,7 +295,7 @@ export function PawViewport() {
         <SeeFurLayer />
         {mesh && <PawModel mesh={mesh} coarse={coarse} open={open} design={design} look={look} pair={pair} seeThrough={showHand} bend={bend} />}
         {mesh && look === 'realistic' && !showHand && <PawStrands mesh={open?.mesh ?? mesh} design={design} shape={shape} pair={pair} quality={quality} />}
-        {showHand && <HandModel design={design} shape={shape} pair={pair} />}
+        {showHand && <HandModel design={design} shape={shape} pair={pair} tips={open?.tips ?? NO_TIPS} />}
         <ContactShadows position={[0, shape.lo[1] - 4, 0]} opacity={0.3} scale={700} blur={2.6} far={300} resolution={512} />
         <OrbitControls makeDefault enableDamping dampingFactor={0.2} minDistance={180} maxDistance={2200} target={[0, centre, 0]} />
         <CameraRig centre={centre} distance={distance} />

@@ -1,6 +1,7 @@
-import { isBackPaw, toeFingers, type HandpawDesign, type ToeId } from './design'
+import { isBackPaw, type FingerName, type HandpawDesign, type ToeId } from './design'
 import { REGION, type PawMesh } from './mesh'
 import { buttonholes, keepsToeBorder, openingField, openingFor, palmToeField, type FlipOpening } from './opening'
+import type { WearerHand } from './hand'
 import { evalPaw, smoothstep, type PawShape, type V3 } from './shape'
 
 /**
@@ -10,8 +11,8 @@ import { evalPaw, smoothstep, type PawShape, type V3 } from './shape'
  * opening's ends, fold back over the back of the paw. Near the line the fold curls round, so the back stays in one
  * piece; the palm and the sides come apart along the opening, and the lining shows inside.
  *
- * Buttonholes: a slit across each chosen toe just below its bean, a dark line when shut; open, it gapes round the
- * fingertip pushed out through it.
+ * Buttonholes: a slit for each chosen finger across its toe just below the bean, a dark line when shut; open, it gapes
+ * round the fingertip pushed out through it.
  *
  * Shut, the paw is drawn with the escapes' colours: with a flip-top whose toe fur starts at the opening, the palm above it
  * is toe fur; with toe fur round the buttonholes, the toe patch reaches round each one.
@@ -30,6 +31,7 @@ export interface FlipHinge {
 
 /** A fingertip out through a buttonhole: an oval dome out of the palm. */
 export interface Fingertip {
+  finger: FingerName
   toe: ToeId
   /** Its middle, and its axes: along the toe, across it, and out of the palm. */
   centre: V3
@@ -53,10 +55,10 @@ export interface OpenPaw {
 }
 
 /** Whether the design has a finger escape to open (a paw on the back of the hand has no need of one). */
-export const hasEscapes = (d: HandpawDesign) => !isBackPaw(d) && (d.escapes.flip || d.escapes.beans.length > 0)
+export const hasEscapes = (d: HandpawDesign) => !isBackPaw(d) && (d.escapes.flip || d.escapes.holes.length > 0)
 
 /** What changes the paw's opened surface and colours, as a key for caching. */
-export const escapesKey = (d: HandpawDesign) => JSON.stringify(d.escapes.flip ? ['flip', keepsToeBorder(d), d.toeFur] : [d.escapes.beans, d.toeFur])
+export const escapesKey = (d: HandpawDesign) => JSON.stringify(d.escapes.flip ? ['flip', keepsToeBorder(d), d.toeFur] : [d.escapes.holes, d.toeFur])
 
 const flatD = (p: PawShape, x: number, y: number, z: number) => evalPaw(p, x, y, z, true).d
 
@@ -201,7 +203,7 @@ export function openPaw(mesh: PawMesh, p: PawShape, design: HandpawDesign, amoun
       for (const b of holes) {
         const dx = x - b.c[0]
         const dy = y - b.c[1]
-        const a = (dx * b.u[0] + dy * b.u[1]) / (SLIT_SHUT + amount * b.finger * 0.75)
+        const a = (dx * b.u[0] + dy * b.u[1]) / (SLIT_SHUT + amount * b.r * 0.75)
         const c = (dx * b.across[0] + dy * b.across[1]) / b.half
         if (a * a + c * c < 1) region[v] = REGION.slit
       }
@@ -215,14 +217,14 @@ export function openPaw(mesh: PawMesh, p: PawShape, design: HandpawDesign, amoun
         const k = along0[0] * nrm[0] + along0[1] * nrm[1] + along0[2] * nrm[2]
         const along = unit(add(along0, nrm, -k))
         const across = cross(nrm, along)
-        const fingers = toeFingers(design.pairing)[b.toe].length
         tips.push({
+          finger: b.finger,
           toe: b.toe,
           centre: add(at.at, nrm, -2),
           along,
           across,
           normal: nrm,
-          size: [b.finger * 0.8, (b.half - 2) * (fingers > 1 ? 0.92 : 0.8), 11 * amount],
+          size: [b.r * 0.8, b.r * 0.95, 11 * amount],
         })
       }
   }
@@ -233,5 +235,31 @@ export function openPaw(mesh: PawMesh, p: PawShape, design: HandpawDesign, amoun
     amount,
     tips,
     hand: !!fold && amount > 0.5,
+  }
+}
+
+/**
+ * The wearer's hand with each finger that is out through a buttonhole curled to it: straight from the knuckle to just
+ * short of the hole, then down through the palm to the fingertip out of it.
+ */
+export function handThroughHoles(hand: WearerHand, tips: Fingertip[]): WearerHand {
+  if (!tips.length) return hand
+  return {
+    ...hand,
+    fingers: hand.fingers.map((f) => {
+      const t = tips.find((q) => q.finger === f.name)
+      if (!t) return f
+      const last = f.bones[f.bones.length - 1]
+      const r = last.r
+      // the fingertip's end, inside the dome out of the palm
+      const end = add(t.centre, t.normal, Math.max(0, t.size[2] - r * 0.8))
+      // the bend: on the finger, level with the hole along the toe, set back by the finger's radius
+      const d: V3 = [last.b[0] - last.a[0], last.b[1] - last.a[1], last.b[2] - last.a[2]]
+      const len = Math.hypot(...d) || 1
+      const dir: V3 = [d[0] / len, d[1] / len, d[2] / len]
+      const s = (t.centre[0] - last.a[0]) * dir[0] + (t.centre[1] - last.a[1]) * dir[1] + (t.centre[2] - last.a[2]) * dir[2]
+      const joint = add(last.a, dir, Math.max(len * 0.25, Math.min(len, s - r)))
+      return { ...f, bones: [...f.bones.slice(0, -1), { a: last.a, b: joint, r }, { a: joint, b: end, r: r * 0.95 }] }
+    }),
   }
 }

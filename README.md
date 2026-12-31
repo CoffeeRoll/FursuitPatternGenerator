@@ -640,15 +640,18 @@ The paw's design page works like the head's, with four panels:
 * **Grip.** *Style*: the *Full paw* (the mitten described here), or a paw worn on the back of the hand, which looks
   like a paw from the back while the palm and fingertips stay bare: *Loops* is held on by elastic loops round each
   finger's first and middle bones and the thumb, and straps across the palm and the wrist; *Half glove* is sewn onto a
-  fingerless glove, with a cap over each fingertip. The toes lie along the backs of the fingers and follow them as they
-  bend. A back-of-hand paw has no pads, cuff band or finger escapes, so those settings are hidden; its lining is a darker
+  fingerless glove, with a cap over each fingertip that holds its toe on. The toes lie along the backs of the fingers
+  and follow them as they bend. A back-of-hand paw has no pads, cuff band or finger escapes, so those settings are
+  hidden; its lining is a darker
   shade of the body fur and the cuff colour is the elastic's or the glove's. Picking one turns the view to the side with
-  the fingers bent into a relaxed grip, and the **Fingers bent** switch by **Pair** straightens them.
-  The full paw has finger escapes, so the wearer can pick things up without taking the paws off. *Buttonholes*: a buttonhole
-  across the palm just below the bean of each chosen toe, as long as the fingertips in that toe are wide, for the
-  fingertip to poke out through (presets for *Pinch (thumb + index)* and *All toes*). It slides sideways if it would come
-  too close to the palm pad or a neighbour, and with toe fur the toe colour grows round it so it is not cut through a
-  colour seam. *Flip-top*: the palm opens across under the toes along one smooth curve, fitted to arch over the palm pad
+  the fingers bent into a relaxed grip; **Preview bend** in the Grip panel (and on a computer or tablet the **Bend** slider under the paw) bends them anywhere from straight to a fist, for the preview only.
+  The full paw has finger escapes, so the wearer can pick things up without taking the paws off. *Buttonholes*: one buttonhole
+  for each chosen finger (presets *Pinch*, thumb and index, and *All*), across the palm just below its toe's bean where
+  the wearer's finger runs, a little longer than the fingertip is wide, for it to poke out through. Two fingers sharing a
+  toe get two holes side by side, spread apart enough to leave fabric between them. A toe's holes slide sideways together
+  if they would come too close to the palm pad or a neighbour, and with toe fur the toe colour grows round them so they
+  are not cut through a colour seam. Designs saved with a buttonhole per toe open with one for each finger in it. **Show
+  the hand inside** sits with the buttonholes too: with them open, each finger curls down and out through its hole. *Flip-top*: the palm opens across under the toes along one smooth curve, fitted to arch over the palm pad
   and run under the beans, so the fingers come out across the palm and the toes fold back over the back of the paw. The
   palm side of the toes is a faced flap and the palm's top edge is hemmed over elastic. With toe fur, the toe colour
   starts at the opening (no seam above it); **Keep toe border** keeps the toe fur's own border on the palm instead, a
@@ -980,7 +983,8 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
    past the knuckles, and never below the hand's real top, which is traced once per design on a 1.5 mm grid (the
    model alone ran up to 10 mm under it where the thumb and the fingers join the palm). It never comes below the paw's
    widest line either, so the paw's top is one height over each point. The half glove's caps bring the underside down
-   over the fingertips, and the fingers, let out by 1.2 mm, are cut out of the paw. The hand is capsules along a chain
+   over the fingertips, and the fingers, let out by 1.2 mm, are cut out of the paw; each cap is drawn as a thin pocket
+   of lining round the end of its toe's fingers. The hand is capsules along a chain
    for each finger (three joints; the thumb's base low on the palm) and is drawn with the paw, the straps and the glove
    as one mesh. Bending is smooth skinning: each point turns about its finger's joints, outermost first, each bend spread
    over a few millimetres, weighted by how close it is to each finger's axis; on a loops paw the paw rides stiff on the

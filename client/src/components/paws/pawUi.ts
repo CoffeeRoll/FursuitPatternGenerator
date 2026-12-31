@@ -16,12 +16,15 @@ interface PawUi {
   showHand: boolean
   /** The finger escapes drawn open. */
   open: boolean
+  /** How far the fingers of a paw worn on the back of the hand are drawn bent, 0 (straight) to 1. Preview only. */
+  bend: number
   setCategory: (c: PawCategory, sub?: string) => void
   setCamera: (v: PawCamera) => void
   setLook: (v: PawLook) => void
   setPair: (v: boolean) => void
   setShowHand: (v: boolean) => void
   setOpen: (v: boolean) => void
+  setBend: (v: number) => void
 }
 
 export const usePawUi = create<PawUi>((set, get) => ({
@@ -32,6 +35,7 @@ export const usePawUi = create<PawUi>((set, get) => ({
   pair: false,
   showHand: false,
   open: false,
+  bend: 0,
   // the escapes open on the way into the Grip panel and shut on the way out
   setCategory: (category, sub) =>
     set({
@@ -44,4 +48,5 @@ export const usePawUi = create<PawUi>((set, get) => ({
   setPair: (pair) => set({ pair }),
   setShowHand: (showHand) => set({ showHand }),
   setOpen: (open) => set({ open }),
+  setBend: (bend) => set({ bend: Math.min(1, Math.max(0, bend)) }),
 }))

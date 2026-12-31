@@ -8,7 +8,7 @@
  * Same frame as the full paw: the right hand seen from the back, x across (thumb side −x), y along the hand from the
  * wrist crease, z out of the back.
  */
-import { isBackPaw, type HandpawDesign, type ToeId } from './design'
+import { isBackPaw, toeFingers, type HandpawDesign, type ToeId } from './design'
 import { clawPlacements, evalPaw, pawShape, toeField, type PawShape, type V2, type V3 } from './shape'
 import { wearerHand, type FingerName } from './hand'
 import { meshField, mergeMeshes, REGION, type PawMesh } from './mesh'
@@ -131,6 +131,8 @@ export interface BackPaw {
   straps: (p: V3) => number
   /** The fingerless glove (the glove paw). */
   glove: (p: V3) => number
+  /** The glove paw's fingertip caps: a lining pocket round the end of each toe's finger(s), holding the toe on. */
+  caps: (p: V3) => number
   /** The elastic loops round the fingers: which chain, and how far along it. */
   loops: { chain: number; u: number }[]
   claws: { toe: ToeId; base: V3; dir: V3 }[]
@@ -145,6 +147,10 @@ export interface BackPaw {
   lo: V3
   hi: V3
 }
+
+/** How far back from the fingertip a half glove's cap reaches (mm), and how thick it is drawn. */
+export const CAP_DEPTH = 16
+const CAP_LAYER = 1.8
 
 /** The underside never comes below the paw's widest line (its middle), so the paw's top is one height over each point. */
 const FLOOR = 0.4
@@ -374,6 +380,23 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
     }
     return d
   }
+  // which fingers each toe holds, as chains
+  const toeChains = (Object.entries(toeFingers(design.pairing)) as [ToeId, FingerName[]][]).map(([, names]) => chains.filter((c) => names.includes(c.name)))
+  const capsSdf = (p: V3): number => {
+    if (style !== 'glove') return Infinity
+    let d = Infinity
+    for (const cs of toeChains) {
+      // a layer round the end of the toe's finger(s), over the tips: one pocket for two fingers that share a toe
+      let f = Infinity
+      let cut = Infinity
+      for (const c of cs) {
+        f = smin(f, chainSdf(c, p), 8)
+        cut = Math.min(cut, c.len - CAP_DEPTH - onChain(c, p).u)
+      }
+      d = Math.min(d, Math.max(f - CAP_LAYER, cut))
+    }
+    return d
+  }
   const loops: BackPaw['loops'] = []
   if (style === 'loops')
     chains.forEach((c, i) => {
@@ -395,6 +418,7 @@ function makeBackPaw(design: HandpawDesign): BackPaw {
     hand: handSdf,
     straps,
     glove,
+    caps: capsSdf,
     loops,
     claws,
     wristEnd,
@@ -428,6 +452,13 @@ export function bend(bp: BackPaw, p: V3, amount: number, stiffTip = false, only?
     if (w > 1e-6 && u > c.joints[0] - c.blend[0]) moves = true
   }
   if (wsum < 1e-9 || !moves) return p
+  // fingers with a negligible share leave the point where the others take it (and save the work)
+  let kept = 0
+  for (let i = 0; i < ws.length; i++) {
+    if (ws[i] < wsum * 1e-4) ws[i] = 0
+    kept += ws[i]
+  }
+  wsum = kept
   let out: V3 = [0, 0, 0]
   chains.forEach((c, i) => {
     if (ws[i] === 0) return
@@ -510,6 +541,14 @@ export function buildBackPawMesh(design: HandpawDesign, h = 1.6): PawMesh {
   if (bp.style === 'loops') {
     const ys = bp.strapAt.map((s) => s.y)
     parts.push(meshField(f3(bp.straps), [lo[0], Math.min(...ys) - 16, lo[2]], [hi[0], Math.max(...ys) + 16, hi[2]], Math.min(h, 1.6), () => REGION.strap))
-  } else parts.push(meshField(f3(bp.glove), [lo[0], bp.wristEnd - 44, lo[2]], hi, Math.max(h, 1.8), () => REGION.glove))
+  } else {
+    parts.push(meshField(f3(bp.glove), [lo[0], bp.wristEnd - 44, lo[2]], hi, Math.max(h, 1.8), () => REGION.glove))
+    // the fingertip caps, round the ends of the fingers
+    const tips = bp.chains.map((c) => chainAt(c, c.len))
+    const m = CAP_DEPTH + 14
+    const capLo: V3 = [Math.min(...tips.map((t) => t[0])) - m, Math.min(...tips.map((t) => t[1])) - m, lo[2]]
+    const capHi: V3 = [Math.max(...tips.map((t) => t[0])) + m, Math.max(...tips.map((t) => t[1])) + m, hi[2]]
+    parts.push(meshField(f3(bp.caps), capLo, capHi, Math.min(h, 1.2), () => REGION.cap))
+  }
   return mergeMeshes(parts)
 }

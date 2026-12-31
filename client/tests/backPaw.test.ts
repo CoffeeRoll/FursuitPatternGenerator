@@ -60,7 +60,7 @@ describe('the back-of-hand paw style', () => {
   })
 
   it('has no finger escapes: the fingertips are free already', () => {
-    const e = { beans: ['thumb' as const], flip: true, toeBorder: false }
+    const e = { holes: ['thumb' as const], flip: true, toeBorder: false }
     expect(hasEscapes({ ...base, escapes: e })).toBe(true)
     expect(hasEscapes({ ...loops, escapes: e })).toBe(false)
   })
@@ -167,9 +167,10 @@ describe('the back-of-hand paw mesh and 3D view', { timeout: 60000 }, () => {
   it('draws the paw, its lining, the hand and the straps or the glove', () => {
     const l = regions(lm)
     for (const r of [REGION.fur, REGION.toes, REGION.lining, REGION.skin, REGION.strap]) expect(l.has(r), `loops ${r}`).toBe(true)
-    for (const r of [REGION.pad, REGION.band, REGION.slit, REGION.glove]) expect(l.has(r), `loops ${r}`).toBe(false)
+    for (const r of [REGION.pad, REGION.band, REGION.slit, REGION.glove, REGION.cap]) expect(l.has(r), `loops ${r}`).toBe(false)
     const g = regions(gm)
     expect(g.has(REGION.glove)).toBe(true)
+    expect(g.has(REGION.cap)).toBe(true)
     expect(g.has(REGION.strap)).toBe(false)
     for (const v of lm.positions) expect(Number.isFinite(v)).toBe(true)
   })

@@ -716,7 +716,7 @@ export function buildHandpawPattern(design: HandpawDesign, opts: HandpawPatternO
   const cramped = holes.filter((h) => h.room < 1)
   if (cramped.length)
     notes.push(
-      `Little room round the ${cramped.map((h) => toeName(design.pairing, h.toe).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')} buttonhole${cramped.length > 1 ? 's' : ''}: make the pads or the beans smaller.`,
+      `Little room round the ${cramped.map((h) => h.finger).join(', ').replace(/, ([^,]*)$/, ' and $1')} buttonhole${cramped.length > 1 ? 's' : ''}: make the pads or the beans smaller.`,
     )
   if (opening && opening.clearance < 3)
     notes.push(`The flip-top's opening passes close to the pads${border ? ' or the toe border' : ''}: make the pads or the beans smaller.`)

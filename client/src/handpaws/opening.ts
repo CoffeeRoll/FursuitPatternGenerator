@@ -1,4 +1,4 @@
-import { toeFingers, type HandpawDesign, type ToeId } from './design'
+import { FINGER_NAMES, TOE_IDS, type FingerName, type HandpawDesign, type ToeId } from './design'
 import { wearerHand } from './hand'
 import { evalPaw, smin, toeField, type PawShape, type V2 } from './shape'
 
@@ -72,14 +72,16 @@ export const openingFor = (p: PawShape, d: HandpawDesign) => flipOpening(p, keep
 
 /** A buttonhole across a toe, in the palm just below its bean (toward the wrist). */
 export interface Buttonhole {
+  /** The wearer's finger it lets out, and the toe it is under. */
+  finger: FingerName
   toe: ToeId
   /** Its middle in the palm's plane, and the way along the toe (toward its tip) and across it. */
   c: V2
   u: V2
   across: V2
-  /** Half its length (across the toe), and the thickest fingertip's radius (mm). */
+  /** Half its length (across the toe), and the fingertip's radius (mm). */
   half: number
-  finger: number
+  r: number
   /** The least room round its stitched box, from the pads, the paw's edge and the toe fur's seam (mm). */
   room: number
 }
@@ -90,6 +92,8 @@ const EASE = 6
 export const BOX_HALF = 3
 /** From a bean's edge to its buttonhole's box (mm): the bean, sewn on afterwards, comes down to just above it. */
 const UNDER_BEAN = 1.5
+/** The strip of fabric left between two buttonholes in one toe (mm). */
+const BETWEEN = 4
 /** Toe fur round a buttonhole's box, when the toes have a colour of their own (mm): the box stays off the colour seam. */
 export const TOE_AROUND = 4
 
@@ -110,55 +114,87 @@ export function palmToeField(p: PawShape, holes: Buttonhole[], x: number, y: num
 }
 
 /**
- * The design's buttonholes (none with a flip-top). Each is a straight slit across its toe, its stitched box just below
- * the bean, slid across the toe if it would come too close to another pad, an earlier buttonhole or the paw's edge.
+ * The design's buttonholes (none with a flip-top): one for each chosen finger, a straight slit across its toe with its
+ * stitched box just below the bean, where the wearer's finger runs (two fingers sharing a toe get two holes side by
+ * side, pushed apart to leave fabric between them). A toe's holes slide across it together if they would come too
+ * close to another pad, an earlier buttonhole or the paw's edge.
  */
 export function buttonholes(p: PawShape, design: HandpawDesign): Buttonhole[] {
-  if (design.escapes.flip || !design.escapes.beans.length) return []
+  if (design.escapes.flip || !design.escapes.holes.length) return []
   const hand = wearerHand(design, p)
   const out: Buttonhole[] = []
   // with toe fur, the fur round the box needs room from the palm pad as well
   const enough = design.toeFur ? TOE_AROUND + 3 : 3
-  for (const id of design.escapes.beans) {
-    const k = p.pads.findIndex((q) => q.toe === id)
+  for (const toe of TOE_IDS) {
+    const fingers = hand.fingers.filter((f) => f.toe === toe && design.escapes.holes.includes(f.name))
+    if (!fingers.length) continue
+    const k = p.pads.findIndex((q) => q.toe === toe)
     const bean = p.pads[k]
     if (!bean?.oval) continue
     const { u, ru } = bean.oval
     const across: V2 = [-u[1], u[0]]
-    const radii = toeFingers(design.pairing)[id].map((name) => {
-      const f = hand.fingers.find((g) => g.name === name)!
-      return f.bones[f.bones.length - 1].r
+    const below = ru + UNDER_BEAN + BOX_HALF
+    const c0: V2 = [bean.cx - u[0] * below, bean.cy - u[1] * below]
+    // each finger's hole, across the toe from c0 to where the finger crosses level with it
+    let holes = fingers.map((f) => {
+      const tip = f.bones[f.bones.length - 1]
+      const da = (tip.a[0] - c0[0]) * u[0] + (tip.a[1] - c0[1]) * u[1]
+      const db = (tip.b[0] - c0[0]) * u[0] + (tip.b[1] - c0[1]) * u[1]
+      const t = Math.abs(db - da) > 1e-6 ? Math.max(0, Math.min(1, da / (da - db))) : 1
+      const q: V2 = [tip.a[0] + (tip.b[0] - tip.a[0]) * t, tip.a[1] + (tip.b[1] - tip.a[1]) * t]
+      return { finger: f.name, r: tip.r, half: tip.r + EASE / 2, s: (q[0] - c0[0]) * across[0] + (q[1] - c0[1]) * across[1] }
     })
-    const half = (radii.reduce((s, r) => s + 2 * r, 0) + EASE) / 2
-    const make = (s: number, room: number): Buttonhole => ({
-      toe: id,
-      c: [bean.cx - u[0] * (ru + UNDER_BEAN + BOX_HALF) + across[0] * s, bean.cy - u[1] * (ru + UNDER_BEAN + BOX_HALF) + across[1] * s],
-      u: [u[0], u[1]],
-      across,
-      half,
-      finger: Math.max(...radii),
-      room,
-    })
-    // the least room round the box: from the other pads, its own bean's sides, the earlier boxes and the paw's edge
-    const room = (h: Buttonhole): number => {
+    holes.sort((a, b) => a.s - b.s)
+    // two in one toe: far enough apart for a strip of fabric between their boxes
+    if (holes.length === 2) {
+      const need = holes[0].half + holes[1].half + BETWEEN
+      const gap = holes[1].s - holes[0].s
+      if (gap < need) {
+        const mid = (holes[0].s + holes[1].s) / 2
+        holes = [
+          { ...holes[0], s: mid - need / 2 },
+          { ...holes[1], s: mid + need / 2 },
+        ]
+      }
+    }
+    const make = (o: number): Buttonhole[] =>
+      holes.map((h) => ({
+        finger: h.finger,
+        toe,
+        c: [c0[0] + across[0] * (h.s + o), c0[1] + across[1] * (h.s + o)],
+        u: [u[0], u[1]],
+        across,
+        half: h.half,
+        r: h.r,
+        room: -Infinity,
+      }))
+    // the least room round the boxes: from the other pads, their own bean's sides, the earlier boxes and the paw's edge
+    const room = (set: Buttonhole[]): number => {
       let least = Infinity
-      for (const a of [-BOX_HALF, 0, BOX_HALF])
-        for (let b = -half; b <= half + 1e-6; b += half / 6) {
-          const x = h.c[0] + h.u[0] * a + across[0] * b
-          const y = h.c[1] + h.u[1] * a + across[1] * b
-          for (let i = 0; i < p.pads.length; i++) least = Math.min(least, p.pads[i].f(x, y) + (i === k ? enough - UNDER_BEAN : 0))
-          for (const o of out) least = Math.min(least, boxDistance(o, x, y))
-          least = Math.min(least, -evalPaw(p, x, y, 0, true).d - 2)
-        }
+      for (const h of set)
+        for (const a of [-BOX_HALF, 0, BOX_HALF])
+          for (let b = -h.half; b <= h.half + 1e-6; b += h.half / 6) {
+            const x = h.c[0] + h.u[0] * a + across[0] * b
+            const y = h.c[1] + h.u[1] * a + across[1] * b
+            for (let i = 0; i < p.pads.length; i++) least = Math.min(least, p.pads[i].f(x, y) + (i === k ? enough - UNDER_BEAN : 0))
+            for (const o of out) least = Math.min(least, boxDistance(o, x, y))
+            least = Math.min(least, -evalPaw(p, x, y, 0, true).d - 2)
+          }
       return least
     }
-    let best = make(0, -Infinity)
-    for (const s of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10]) {
-      const h = make(s, 0)
-      h.room = room(h)
-      if (Math.min(h.room, enough) > Math.min(best.room, enough) + 0.25) best = h
+    let best = make(0)
+    let bestRoom = -Infinity
+    for (const o of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10]) {
+      const set = make(o)
+      const r = room(set)
+      if (Math.min(r, enough) > Math.min(bestRoom, enough) + 0.25) {
+        best = set
+        bestRoom = r
+      }
     }
-    out.push(best)
+    for (const h of best) h.room = bestRoom
+    // in the hand's order (thumb first)
+    out.push(...best.sort((a, b) => FINGER_NAMES.indexOf(a.finger) - FINGER_NAMES.indexOf(b.finger)))
   }
   return out
 }
