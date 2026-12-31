@@ -4,6 +4,7 @@ import type { SeamLayer } from '../model/regions'
 import type { FlowField } from '../render/furFlow'
 import type { ScaleToFit } from '../model/scaleToFit'
 import type { AlignMode, DesignAlignment } from '../model/vision'
+import type { RandomShape } from '../model/randomShape'
 
 type Kind = 'pattern' | 'fit'
 
@@ -75,6 +76,11 @@ export function findScaleToFit(design: Design, target: number): Promise<ScaleToF
 /** Eye openings moved so the wearer looks out through them (see `alignEyes`). */
 export function findEyeAlignment(design: Design, mode: AlignMode): Promise<DesignAlignment> {
   return send('fit', { design, align: mode })
+}
+
+/** A random variation of the head that can be built (and still fits the wearer, with `keepFit`): see `randomShape`. */
+export function findRandomShape(design: Design, keepFit: boolean): Promise<RandomShape> {
+  return send('fit', { design, random: { keepFit } })
 }
 
 function post<T>(design: Design, options: PatternOptions): Promise<T> {

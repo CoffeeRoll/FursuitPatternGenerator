@@ -17,6 +17,7 @@ import {
 import { buildEyeRing, stripeSize, stripeWidth } from '../src/model/regions'
 import { loadStyledPresets } from './presetLoader'
 import { clearanceFor } from '../src/model/scaleToFit'
+import { checkShape } from '../src/model/shapeCheck'
 
 const fox = (): HeadParams => loadStyledPresets('toony').find((p) => p.id === 'fox')!.design.params
 const changed = (a: HeadParams, b: HeadParams) => (Object.keys(a) as (keyof HeadParams)[]).filter((k) => a[k] !== b[k]).sort()
@@ -133,30 +134,56 @@ describe('wearer vision', { timeout: 60000 }, () => {
     expect(Math.abs(a.spacing)).toBeLessThanOrEqual(Math.abs(alignEyes(p, 'face').spacing))
   })
 
-  it('gives every preset a clear view with more head room, without crowding the wearer', () => {
+  it('gives every preset a clear view with more head room (or the eyes, where that would fold the head), without crowding the wearer', () => {
     for (const style of ['toony', 'realistic'] as const)
       for (const { id, design } of loadStyledPresets(style)) {
         const a = alignEyes(design.params, 'headroom')
         expect(a.reached, `${style} ${id}`).toBe(true)
+        expect(checkShape(new HeadModel(a.params)).ok, `${style} ${id}`).toBe(true)
         expect(a.taller, `${style} ${id}`).toBeLessThanOrEqual(50)
-        expect(Math.abs(a.spacing), `${style} ${id}`).toBeLessThanOrEqual(32)
-        // The wearer keeps their room in the head.
-        expect(clearanceFor(a.params), `${style} ${id}`).toBeGreaterThanOrEqual(Math.min(clearanceFor(design.params), 12))
+        // Where more head room would fold the head, the eyes move instead.
+        expect(Math.abs(a.spacing), `${style} ${id}`).toBeLessThanOrEqual(a.mode === 'headroom' ? 32 : 40)
+        // The wearer keeps their room in the head (moving the eyes can change it by a hair).
+        expect(clearanceFor(a.params), `${style} ${id}`).toBeGreaterThanOrEqual(Math.min(clearanceFor(design.params), 12) - 0.5)
       }
   }, 600000)
 
-  it('never takes head room away: openings below the eyes are left to the other modes', () => {
+  it('never takes head room away: openings below the eyes move the eyes instead', () => {
     const p = { ...fox(), wearerOffsetY: 70 }
     expect(computeVision(new HeadModel(p)).offset.y).toBeLessThan(-10)
     const a = alignEyes(p, 'headroom')
     expect(a.taller).toBe(0)
     expect(a.params.headHeight).toBe(p.headHeight)
+    expect(a.mode).toBe('eyes')
+    expect(a.reached).toBe(true)
+    expect(a.moved).toBeGreaterThan(0)
   })
 
   it('finds every preset’s eye openings sitting cleanly on the face', () => {
     for (const style of ['toony', 'realistic'] as const)
       for (const { id, design } of loadStyledPresets(style)) expect(eyeOpeningClean(new HeadModel(design.params)), `${style} ${id}`).toBe(true)
   })
+
+  it('makes eyes smaller when no place for them lets the wearer see out cleanly', () => {
+    // Very large eyes set close together: the openings run into each other wherever they go.
+    const p = { ...fox(), eyeSize: 150, eyeSpacing: 90 }
+    expect(eyeOpeningClean(new HeadModel(p))).toBe(false)
+    const a = alignEyes(p, 'face')
+    expect(a.reached).toBe(true)
+    expect(a.resized).toBeLessThan(0)
+    expect(a.params.eyeSize).toBe(p.eyeSize + a.resized)
+    const m = new HeadModel(a.params)
+    expect(eyeOpeningClean(m)).toBe(true)
+    expect(checkShape(m).ok).toBe(true)
+  }, 120000)
+
+  it('never lines the eyes up by folding the head', () => {
+    // Moving the toony cat's whole face down creases its muzzle where it meets the forehead.
+    const cat = loadStyledPresets('toony').find((x) => x.id === 'cat')!.design.params
+    const a = alignEyes(cat, 'face')
+    expect(a.reached).toBe(true)
+    expect(checkShape(new HeadModel(a.params)).ok).toBe(true)
+  }, 120000)
 
   it('flags eyes pushed into each other as torn', () => {
     const p = { ...fox(), eyeSpacing: 70 }

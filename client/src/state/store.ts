@@ -30,7 +30,6 @@ import {
 import { FOAM_JAW_FIXED, type SeamLayer } from '../model/regions'
 import { blankEdits } from '../model/furSeams'
 import { type HeadParams, type ParamKey } from '../model/params'
-import { baseDef } from '../model/bases'
 import { initialRealisticQuality } from '../viewTools'
 import type { FurCheck, PatternResult } from '../pattern/buildPattern'
 import type { PrintResult } from '../print/buildPrint'
@@ -374,7 +373,6 @@ interface State {
   /** Any change to the design (callers checkpoint first; slider drags do it on start). */
   editDesign: (fn: (d: Design) => Design) => void
   setPick: (p: State['pick']) => void
-  randomize: () => void
   setPage: (p: Page) => void
   /** Open a category of the side panel (and one of its sub-tabs). */
   setCategory: (c: Category, sub?: string) => void
@@ -713,21 +711,6 @@ export const useStore = create<State>((set, get) => {
     goStart: (startStep) => set({ page: 'start', startStep }),
     editDesign: (fn) => edit(fn),
     setPick: (pick) => set({ pick }),
-    randomize: () => {
-      get().checkpoint()
-      edit((d) => {
-        const params = { ...d.params }
-        for (const def of baseDef(d.base).paramDefs) {
-          if (def.group === 'fit' || def.key === 'earNotch') continue
-          const span = def.max - def.min
-          const centre = (params[def.key] as number) ?? def.default
-          // Nudge around the current value so results stay plausible.
-          const v = centre + (Math.random() - 0.5) * span * 0.35
-          params[def.key] = Math.round(Math.min(def.max, Math.max(def.min, v)) / def.step) * def.step
-        }
-        return { ...d, params }
-      })
-    },
     setPage: (page) => set({ page }),
     setCategory: (category, sub) => {
       const st = get()
