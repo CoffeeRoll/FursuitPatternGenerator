@@ -3,6 +3,8 @@ import { defaultDesign, sanitizeDesign, type Design } from '../src/model/design'
 import { filePieces, isProjectFile, projectFile, projectFileName, readProject, PROJECT_KIND, UNTITLED_PROJECT } from '../src/state/project'
 import { createDesign, getDesign, listDesigns } from '../src/state/savedDesigns'
 import { AUTOSAVE_KEY, currentProjectFile, loadAutosave, useStore } from '../src/state/store'
+import { defaultWearer, sanitizeWearer, wearerOf, WEARER_RANGES } from '../src/state/wearer'
+import { defaultHandpaws } from '../src/handpaws/design'
 import { findPreset } from '../src/presets'
 
 /** An in-memory Storage. */
@@ -123,7 +125,8 @@ describe('the project in progress', () => {
   it('new project → head → preset → rename → save state, kept in the browser', () => {
     const st = useStore.getState()
     st.newProject('')
-    expect(useStore.getState()).toMatchObject({ page: 'start', startStep: 'pieces', projectName: UNTITLED_PROJECT, started: {}, savedId: null })
+    // A new project asks for the wearer's measurements first.
+    expect(useStore.getState()).toMatchObject({ page: 'start', startStep: 'wearer', projectName: UNTITLED_PROJECT, started: {}, savedId: null })
 
     st.openPiece('head')
     expect(useStore.getState()).toMatchObject({ page: 'design', piece: 'head', started: { head: true }, category: 'start' })
@@ -173,5 +176,85 @@ describe('the project in progress', () => {
     const got = readProject(getDesign(rec.id)!.design)
     expect(got.name).toBe('Moss')
     expect(got.head!.params.headWidth).toBe(265)
+  })
+})
+
+describe('the wearer’s measurements', () => {
+  beforeEach(() => {
+    globalThis.localStorage = new MemoryStorage()
+    useStore.getState().setWearer(defaultWearer())
+  })
+
+  const wearer = () => wearerOf(useStore.getState().design, useStore.getState().handpaws)
+
+  it('are saved in the project file, even before any piece is started', () => {
+    const paws = { ...defaultHandpaws(), hand: { length: 205, width: 92 } }
+    const file = projectFile({ name: 'Ash', head: { ...head('Ash'), params: { ...head('Ash').params, wearerCircumference: 600, wearerEyeSpacing: 66 } }, handpaws: paws, started: {} })
+    expect(file.head).toBeNull()
+    expect(file.wearer).toEqual({ headCircumference: 600, eyeSpacing: 66, handLength: 205, handWidth: 92 })
+    const back = readProject(JSON.parse(JSON.stringify(file)))
+    expect(back.wearer).toEqual(file.wearer)
+    // not an unknown piece kept aside
+    expect(back.extra).toEqual({})
+  })
+
+  it('size both pieces from the file, and come from the pieces in files from before they were kept', () => {
+    const paws = { ...defaultHandpaws(), hand: { length: 170, width: 80 } }
+    const h = { ...head('Ash'), params: { ...head('Ash').params, wearerCircumference: 540, wearerEyeSpacing: 60 } }
+    const old = JSON.parse(JSON.stringify(projectFile({ name: 'Ash', head: h, handpaws: paws, started: { head: true, handpaws: true } })))
+    delete old.wearer
+    expect(readProject(old).wearer).toEqual({ headCircumference: 540, eyeSpacing: 60, handLength: 170, handWidth: 80 })
+    // the file's measurements win over the pieces' (a hand-edited file)
+    const edited = { ...old, wearer: { headCircumference: 610, eyeSpacing: 70, handLength: 999, handWidth: 'x' } }
+    const p = readProject(edited)
+    expect(p.wearer).toEqual({ headCircumference: 610, eyeSpacing: 70, handLength: WEARER_RANGES.handLength.max, handWidth: 80 })
+    expect(p.head!.params.wearerCircumference).toBe(610)
+    expect(p.head!.params.wearerEyeSpacing).toBe(70)
+    expect(p.handpaws!.hand).toEqual({ length: WEARER_RANGES.handLength.max, width: 80 })
+    // an old head design file
+    expect(readProject(JSON.parse(JSON.stringify(h))).wearer).toMatchObject({ headCircumference: 540, eyeSpacing: 60 })
+    expect(sanitizeWearer(null)).toBeNull()
+    expect(sanitizeWearer({ eyeSpacing: 63.4 })!.eyeSpacing).toBe(63)
+  })
+
+  it('size every piece, preset and head shape for the same person', () => {
+    const st = useStore.getState()
+    st.newProject('Ash')
+    expect(useStore.getState().startStep).toBe('wearer')
+    st.setWearer({ headCircumference: 610, eyeSpacing: 68, handLength: 200, handWidth: 95 })
+    // kept in the browser before any piece is started
+    expect(loadAutosave().project.wearer).toEqual({ headCircumference: 610, eyeSpacing: 68, handLength: 200, handWidth: 95 })
+
+    st.openPiece('head')
+    expect(useStore.getState().design.params).toMatchObject({ wearerCircumference: 610, wearerEyeSpacing: 68 })
+    // a preset doesn't reset them
+    st.loadDesign(sanitizeDesign(findPreset('fox')!.design))
+    expect(useStore.getState().design.presetId).toBe('fox')
+    expect(useStore.getState().design.params).toMatchObject({ wearerCircumference: 610, wearerEyeSpacing: 68 })
+
+    st.openPiece('handpaws')
+    expect(useStore.getState().handpaws.hand).toEqual({ length: 200, width: 95 })
+
+    // a new project for the same person starts with them
+    st.newProject('Pip')
+    expect(wearer()).toEqual({ headCircumference: 610, eyeSpacing: 68, handLength: 200, handWidth: 95 })
+  })
+
+  it('changed from the start page, stay changed through Undo in a piece', () => {
+    const st = useStore.getState()
+    st.newProject('Ash')
+    st.openPiece('head')
+    st.checkpoint()
+    st.setParam('headWidth', 281)
+    st.setWearer({ headCircumference: 600 })
+    useStore.getState().undo()
+    expect(useStore.getState().design.params.headWidth).not.toBe(281)
+    expect(useStore.getState().design.params.wearerCircumference).toBe(600)
+    // but a change made in the head's own Fit sliders undoes like any other
+    st.checkpoint()
+    st.setParam('wearerCircumference', 620)
+    expect(wearer().headCircumference).toBe(620)
+    useStore.getState().undo()
+    expect(wearer().headCircumference).toBe(600)
   })
 })

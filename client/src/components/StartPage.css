@@ -314,6 +314,61 @@ button.start-action:hover {
   background: var(--accent);
   color: var(--accent-ink);
 }
+/* the wearer's measurements */
+.wearer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.wearer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.wearer-card h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.wearer-next {
+  justify-content: flex-end;
+}
+.wearer-next .btn {
+  min-width: 140px;
+}
+.wearer-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: left;
+  cursor: pointer;
+}
+.wearer-summary:hover {
+  border-color: var(--accent);
+}
+.wearer-summary .piece-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  flex: none;
+}
+.wearer-summary .saved-text {
+  flex: 1;
+  min-width: 0;
+}
+
 .project-file-row {
   display: flex;
   align-items: center;
@@ -390,6 +445,13 @@ button.start-action:hover {
   }
   .new-form input {
     font-size: 16px;
+  }
+  .wearer-grid {
+    grid-template-columns: 1fr;
+  }
+  .wearer-next .btn {
+    flex: 1;
+    min-height: 44px;
   }
   .project-file-row .row-buttons {
     width: 100%;

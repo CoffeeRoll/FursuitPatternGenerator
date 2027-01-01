@@ -82,7 +82,7 @@ const CATEGORIES: CategoryDef[] = [
     label: 'Start',
     icon: 'start',
     tabs: [
-      { id: 'presets', label: 'Presets', render: () => <PresetsTab /> },
+      { id: 'presets', label: 'Presets', render: (c) => <PresetsTab fit={c.fit} /> },
     ],
   },
   {

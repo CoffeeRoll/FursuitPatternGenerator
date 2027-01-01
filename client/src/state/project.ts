@@ -1,5 +1,6 @@
 import { sanitizeDesign, type Design } from '../model/design'
 import { sanitizeHandpaws, type HandpawDesign } from '../handpaws/design'
+import { pawsWithWearer, sanitizeWearer, wearerOf, withWearer, type Wearer } from './wearer'
 
 /**
  * A project: everything made for one character (the head now; paws and a tail later), saved and exported as one
@@ -37,6 +38,8 @@ export interface ProjectFile {
   head: Design | null
   /** The handpaws, when the project has them. */
   handpaws?: HandpawDesign | null
+  /** The wearer's measurements (files from before they were kept take them from the head and paws). */
+  wearer?: Wearer
   /** Pieces this version doesn't know yet (from a newer file), kept so saving loses nothing. */
   [piece: string]: unknown
 }
@@ -46,6 +49,8 @@ export interface Project {
   name: string
   head: Design | null
   handpaws: HandpawDesign | null
+  /** The wearer's measurements; the head and paws above are already sized for them. */
+  wearer: Wearer
   started: Partial<Record<PieceId, boolean>>
   /** Unknown pieces from the file, written back unchanged. */
   extra: Record<string, unknown>
@@ -67,7 +72,7 @@ function isLegacyDesign(raw: unknown): boolean {
   return typeof d.params === 'object' || typeof d.colors === 'object' || typeof d.features === 'object'
 }
 
-const KNOWN_KEYS = new Set(['kind', 'version', 'name', 'head', 'handpaws'])
+const KNOWN_KEYS = new Set(['kind', 'version', 'name', 'head', 'handpaws', 'wearer'])
 
 /**
  * Reads a project file, or a head design file from before projects (it becomes a project with that head).
@@ -80,17 +85,28 @@ export function readProject(raw: unknown): Project {
     const head = raw.head && typeof raw.head === 'object' ? sanitizeDesign(raw.head) : null
     const handpaws = raw.handpaws && typeof raw.handpaws === 'object' ? sanitizeHandpaws(raw.handpaws) : null
     const name = projectName(raw.name)
-    return { name, head: head ? { ...head, name } : null, handpaws, started: { head: !!head, handpaws: !!handpaws }, extra }
+    const wearer = sanitizeWearer(raw.wearer, wearerOf(head, handpaws)) ?? wearerOf(head, handpaws)
+    return {
+      name,
+      head: head ? withWearer({ ...head, name }, wearer) : null,
+      handpaws: handpaws && pawsWithWearer(handpaws, wearer),
+      wearer,
+      started: { head: !!head, handpaws: !!handpaws },
+      extra,
+    }
   }
   if (isLegacyDesign(raw)) {
     const head = sanitizeDesign(raw)
     const name = projectName(head.name)
-    return { name, head: { ...head, name }, handpaws: null, started: { head: true }, extra: {} }
+    return { name, head: { ...head, name }, handpaws: null, wearer: wearerOf(head, null), started: { head: true }, extra: {} }
   }
   throw new Error('This is not a fursuit project or design file.')
 }
 
-/** The file for a project: each piece only when it has been started. */
+/**
+ * The file for a project: each piece only when it has been started, and the wearer's measurements (the head's and the
+ * paws' own, which the app keeps equal; pass the not-yet-started pieces too, as they hold the measurements meanwhile).
+ */
 export function projectFile(p: {
   name: string
   head: Design | null
@@ -105,6 +121,7 @@ export function projectFile(p: {
     version: PROJECT_VERSION,
     name,
     head: p.started.head && p.head ? { ...p.head, name } : null,
+    wearer: wearerOf(p.head, p.handpaws),
   }
   if (p.started.handpaws && p.handpaws) file.handpaws = p.handpaws
   return file
