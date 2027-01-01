@@ -803,6 +803,46 @@ the app depends on, since it does not bundle.
 to `main`. Turn it on once in the repository's **Settings > Pages > Build and deployment >
 Source: GitHub Actions**. The site is then at `https://<owner>.github.io/<repository>/`.
 
+**Bleeding edge on a k3s dev cluster:** on a k3s server set up with
+[DevClusterBuilder](https://github.com/CoffeeRoll/DevClusterBuilder) (`devcluster.sh`), `deploy-cluster.sh` runs the
+app as a container at `https://fursuit.<your devcluster domain>`, using the cluster's wildcard certificate and its
+Meshnet-only access rule, and can keep it on the newest commit of `main` by itself. On the server, from a checkout of
+this repository:
+
+```bash
+sudo ./deploy-cluster.sh                   # build this checkout and deploy it
+sudo ./deploy-cluster.sh auto-update on    # from now on, deploy every new commit on main
+```
+
+Auto-update is a systemd timer that runs `deploy-cluster.sh update` every 10 minutes (`--every 5m`, `1h`, ...). Each
+check fetches `main` and does nothing if that commit is already running. When there's a new one, it builds an image of
+it from a clean copy (the checkout's own files are left alone) and rolls it out. The new version starts before the old one
+stops. If it doesn't build, or doesn't become ready, the old one keeps running: the commit is tried 3 times, then
+skipped until `main` moves on. The image is built on the server ([`Dockerfile`](Dockerfile): the app built with Node,
+served by nginx as a non-root user) and loaded straight into k3s, so no registry is needed. The build uses Docker,
+Podman or Buildah, whichever is installed; if none is, it installs Buildah. The About box shows the deployed commit.
+
+- The repository is private, so the checkout has to fetch without anyone typing a password. Fetches run as the
+  checkout's owner, with their git settings. A read-only deploy key is the simplest way. As that user:
+
+  ```bash
+  ssh-keygen -t ed25519 -N '' -f ~/.ssh/fursuit_deploy      # add the .pub in GitHub: Settings › Deploy keys
+  git remote set-url origin git@github.com:CoffeeRoll/FursuitPatternGenerator.git
+  git config core.sshCommand 'ssh -i ~/.ssh/fursuit_deploy -o IdentitiesOnly=yes'
+  ```
+
+  `auto-update on` checks that the fetch works before turning anything on.
+- While auto-update is on, anything deployed by hand (uncommitted changes with `sudo ./deploy-cluster.sh`, another
+  branch) is replaced at the next check. Turn it off (`auto-update off`) while trying something, or follow another
+  branch with `--branch`.
+- The image always comes from `main`, but `deploy-cluster.sh` and the Kubernetes manifests in
+  [`deploy/k8s`](deploy/k8s) are the checkout's. `git pull` on the server after changing those; the timer's log says
+  when it's needed.
+
+Other commands are `update` (check now; `--force` rebuilds even if nothing changed), `auto-update status`, `status`
+(the running commit, the timer and the app's health), `logs`, `manifests` (prints what would be applied) and
+`uninstall`. Options such as `--host` and `--branch` are kept between runs. `./deploy-cluster.sh help` lists them all.
+
 Tests:
 
 ```bash
