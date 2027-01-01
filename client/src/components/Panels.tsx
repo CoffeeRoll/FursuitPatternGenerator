@@ -10,7 +10,8 @@ import { lipSliderKeys } from '../model/baseDef'
 import { useBaseDef } from '../hooks/useBaseDef'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
-import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
+import { findEyeAlignment, findRandomShape, findScaleToFit } from '../pattern/runPattern'
+import { loadKeepFit, saveKeepFit } from '../model/randomShape'
 import { scaleSizes } from '../model/scaleToFit'
 import { wearerOffsetForEyes, type AlignMode, type VisionMap, type VisionReport } from '../model/vision'
 import { FUR_LOFT, pileText } from '../model/fur'
@@ -432,7 +433,35 @@ export function PresetsTab() {
   const currentPreset = useStore((s) => s.design.presetId)
   const currentStyle = useStore((s) => s.design.baseStyle)
   const showToast = useStore((s) => s.showToast)
-  const randomize = useStore((s) => s.randomize)
+  const checkpoint = useStore((s) => s.checkpoint)
+  const editDesign = useStore((s) => s.editDesign)
+  const [keepFit, setKeepFitState] = useState(loadKeepFit)
+  const [rolling, setRolling] = useState(false)
+  const setKeepFit = (on: boolean) => {
+    setKeepFitState(on)
+    saveKeepFit(on)
+  }
+  const randomize = async () => {
+    const before = useStore.getState().design
+    setRolling(true)
+    try {
+      const r = await findRandomShape(before, keepFit)
+      if (useStore.getState().design.params !== before.params) return
+      if (!r.params) {
+        showToast(keepFit ? 'No variation kept the fit. Try again.' : 'No variation passed the shape check. Try again.')
+        return
+      }
+      const params = r.params
+      checkpoint()
+      // The right ear's own sizes (when it has them) grow with the head.
+      editDesign((d) => ({ ...d, params, earRight: d.earRight && r.grown !== 1 ? scaleSizes(d.earRight, r.grown, d.base) : d.earRight }))
+      if (!r.varied) showToast('Lined up the eyes for the wearer. Click again for a variation.')
+    } catch (e) {
+      showToast((e as Error).message)
+    } finally {
+      setRolling(false)
+    }
+  }
   const currentBase = useStore((s) => s.design.base ?? 'classic')
   // The kind of animal shown: the open design's at first; then its head shapes and its presets.
   const [cls, setCls] = useState<AnimalClass>(() => designClass(useStore.getState().design))
@@ -546,9 +575,10 @@ export function PresetsTab() {
         <p className="muted small">{`Presets replace the current design. Use ${undoName} to go back.`}</p>
       </Group>
       <Group title="Random variation">
-        <button type="button" className="btn wide" onClick={randomize}>
-          🎲 Randomise the shape
+        <button type="button" className="btn wide" disabled={rolling} onClick={randomize}>
+          {rolling ? '🎲 …' : '🎲 Randomise the shape'}
         </button>
+        <Toggle label="Keep fitting the wearer" checked={keepFit} onChange={setKeepFit} />
         <p className="muted small">Nudges every shape setting a little around the current design.</p>
       </Group>
     </>
@@ -1382,15 +1412,15 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
         showToast('The head changed while lining up the eyes. Try again.')
         return
       }
-      if (r.moved === 0 && r.spacing === 0 && r.taller === 0) {
+      if (r.moved === 0 && r.spacing === 0 && r.taller === 0 && r.resized === 0) {
         showToast(
           r.reached
             ? 'The eye openings are already lined up.'
-            : r.mode === 'headroom' && v.offset.y < 0
-              ? 'The eye openings are below your eyes, so more head room would not help. Line up by moving the face or the wearer instead.'
+            : r.folds
+              ? 'Lining up the eyes would crease the head. Try moving the wearer instead.'
               : r.crowded
-              ? 'The eyes can’t be lined up without pulling the openings onto the muzzle or into each other. Try smaller eyes, or move the wearer instead.'
-              : 'Could not find a better place for the eye openings.',
+                ? 'The eyes can’t be lined up without pulling the openings onto the muzzle or into each other. Try moving the wearer instead.'
+                : 'Could not find a better place for the eye openings.',
         )
         return
       }
@@ -1399,6 +1429,7 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
       setParams({
         eyeHeight: p.eyeHeight,
         eyeSpacing: p.eyeSpacing,
+        eyeSize: p.eyeSize,
         muzzleVertical: p.muzzleVertical,
         cheekHeight: p.cheekHeight,
         headHeight: p.headHeight,
@@ -1410,12 +1441,13 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
         if (r.taller) parts.push(`Made the head ${mmText(r.taller)} taller above the face, so the wearer sits ${mmText(r.taller)} higher`)
       } else if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
       if (r.spacing) parts.push(`${parts.length ? 'and set' : 'Set'} the eyes ${mmText(Math.abs(r.spacing))} ${r.spacing < 0 ? 'closer together' : 'further apart'}`)
-      let msg = `${parts.join(' ')}.`
+      if (r.resized) parts.push(`${parts.length ? 'and made them' : 'Made the eyes'} ${mmText(Math.abs(r.resized))} ${r.resized < 0 ? 'smaller' : 'larger'}`)
+      // Another way than the one asked for: say why first.
+      let msg = `${r.mode !== mode ? `${mode === 'headroom' ? 'More head room' : 'Moving the whole face'} would not work. ` : ''}${parts.join(' ')}.`
       if (r.blaze.length) {
         const was = before.markings.find((m) => m.id === r.blaze[0].id)?.size ?? r.blaze[0].size
         msg += ` The blaze ${r.blaze[0].size < was ? 'narrowed' : 'widened'} to keep its place between the eyes.`
       }
-      if (mode === 'face' && r.mode === 'eyes') msg += ' Moving the whole face would have crowded the eyes onto the muzzle, so only the eyes moved.'
       msg += r.reached ? ' The wearer sees straight ahead now.' : ' The wearer still can’t see straight ahead; try larger eyes or moving the wearer.'
       if (r.limited) msg += ' A slider limit held it back.'
       showToast(msg)

@@ -185,6 +185,20 @@ may still change, so a design saved on them may look different later. Bird eyes 
 the sides of the head, so Eyes › Vision has to bring them much closer together to line them up
 with the wearer's eyes (60–100 mm, against about 20 mm on a mammal), which changes the look a lot.
 
+**Random variation.** **Randomise the shape** (Start › Presets) nudges every shape slider a little
+around the current design (up to 17.5% of its range either way). It only keeps a head that can be
+built: one whose surface does not fold through itself (a muzzle pushed back into the forehead, a jaw
+up through the muzzle) and whose eye openings keep at least 20 mm of foam between them. When a
+nudge fails, it tries again, nudging less and fewer sliders each time (up to 16 tries in about three
+seconds); a head that already fails is nudged back toward the base's defaults. If nothing passes,
+the design is left as it is. With **Keep fitting the wearer** on (it is off unless you turn it on, and
+the choice is remembered in this browser), the new head must also leave room around the wearer and
+let them see straight ahead through both eye openings. A design that does not fit yet is first made
+to fit, once: grown evenly for room, then lined up as **Line up the eyes** does (so the first click
+can take several seconds), and later clicks vary that design. The eye height, spacing and size move
+less with it on, and an opening a little off the wearer's eye is moved back in one step. It runs in
+the fit worker, and the button waits while it does.
+
 The 3D view renders the head with fur: **Fluffy fur** (the default view) is a quick preview
 that follows every slider; **Realistic fur** draws individual hair strands and refines the picture over
 a few passes while the view is still. Moving the camera or editing the design shows a lighter
@@ -263,8 +277,15 @@ blocks the view. **Line up the eyes** fixes it, in one of four ways:
 Head room, Face and Eyes only also bring the eyes closer together when the openings' inner edges are outside
 the wearer's eyes, and pick the change that gives the widest clear view straight ahead. They never
 pull an opening onto the muzzle or into the other eye (a bridge of at least 20 mm is kept between
-them): when moving the whole face would do that to large eyes, as on the toony ferret and otter,
-only the eyes move, and if nothing works the head is left as it is and the message says why. A
+them), and never fold the head: on the toony cat, rabbit and otter, a taller head or a lower muzzle
+creases the muzzle where it meets the forehead. When Head room or Face can't line the eyes up
+(large eyes on a small face, as on the toony ferret and otter, a crease, or with Head room openings
+below the wearer's eyes), only the eyes move, and the message says so. When no place works for them
+either, the eyes are resized too: smaller when they would wrap round the face or run into each other,
+larger when the openings are too small to see out of (up to three sizes, each with a short search:
+85%, 72% and 60% of their width when they wrap, otherwise 120%, 140% and then 85%), and the message
+says by how much. If nothing works,
+the head is left as it is and the message says why. A
 centre stripe (blaze) follows the eyes: when they move closer together it narrows (further apart,
 it widens), so seen from the front at the inner corners of the eyes it keeps its share of the
 space between them. It never changes by more than the eye spacing does, since a stripe has one
@@ -1038,7 +1059,15 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   those within 80% of the best). Head room grows *Height* by the shift and moves the eyes, muzzle
   and cheeks down by half of it, since the head grows evenly about its middle. A candidate is thrown out when an eye opening
   comes within 10 mm of the centre line or its outline on the head is over 10% longer than the eye
-  shape's (the opening has folded over the surface).
+  shape's (the opening has folded over the surface). The best candidate, and if it folds the head
+  the next few, are checked for folds (unless the head already folds).
+* Shape check (`client/src/model/shapeCheck.ts`): the head's outside surface is sampled on a 96 × 80
+  grid of rings from the nose tip to the back, split into triangles, and every pair of triangles that
+  share no corner and whose boxes overlap (found through a 12 mm grid of cells) is tested for crossing
+  (each edge of one against the other). Any crossing fails the check, as does a gap of under 20 mm
+  between the two eye openings seen from the front. It takes 15-50 ms. Every preset passes on every
+  base it comes on. The head is built from rings across its length, so where a shape would need the
+  forehead to overhang the muzzle the rings cross instead: that is the crease the check catches.
 * **Lower taper** narrows the head below the cheeks, most strongly just above the neck opening, so
   the base doesn't flare out at the bottom. Above about 0.5 it also lifts the underside of the head
   toward the chin. **Cheek definition** sharpens the blend between the cheek pads and the head;

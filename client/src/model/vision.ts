@@ -18,6 +18,7 @@ import { TEMPLATE_EYE, pupilZ, wearerFrame } from './mannequin'
 import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Marking } from './design'
 import { buildEyeRing, stripeSize, stripeWidth } from './regions'
+import { MIN_EYE_BRIDGE, foldCount } from './shapeCheck'
 
 export { TEMPLATE_EYE }
 
@@ -260,6 +261,10 @@ export interface EyeAlignment {
    * muzzle or into each other (eyes too large for the face): nothing is changed then.
    */
   crowded: boolean
+  /** How much the eyes grew (mm of eye width, − smaller): when moving them alone could not line them up. */
+  resized: number
+  /** True when the places that would line the openings up all crease the head: nothing is changed then. */
+  folds: boolean
 }
 
 function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number, base: BaseDef): { params: HeadParams; limited: boolean } {
@@ -296,7 +301,7 @@ function moveFace(params: HeadParams, mode: AlignMode, dy: number, ds: number, b
 }
 
 /** Narrowest the bridge between the two eye openings may get (mm, front view, half of it each side). */
-export const MIN_BRIDGE = 20
+export const MIN_BRIDGE = MIN_EYE_BRIDGE
 
 /** How much longer than the eye's own outline an opening may be on the head before it counts as torn. */
 const OUTLINE_STRETCH = 1.1
@@ -371,7 +376,7 @@ export interface DesignAlignment extends EyeAlignment {
 /** `alignEyes` for a design: also keeps a blaze in proportion to the eyes' new spacing. */
 export function alignDesignEyes(design: { base?: BaseId; params: HeadParams; markings: Marking[] }, mode: AlignMode = 'face'): DesignAlignment {
   const r = alignEyes(design.params, mode, design.base)
-  const moved = r.moved !== 0 || r.spacing !== 0
+  const moved = r.moved !== 0 || r.spacing !== 0 || r.resized !== 0
   return { ...r, blaze: moved ? blazeFollowingEyes(design.markings, design.params, r.params, design.base) : [] }
 }
 
@@ -450,26 +455,95 @@ export function blazeFollowingEyes(markings: Marking[], from: HeadParams, to: He
 }
 
 /**
- * Moves the eye openings (with the muzzle and cheeks, for `face`) and changes their spacing
- * so the wearer's eyes look out through them: the change that gives the widest clear fan of
- * sight around straight ahead, the smallest change among equals.
+ * Moves the eye openings (with the muzzle and cheeks, for `face`; the head made taller above
+ * the face, for `headroom`) and changes their spacing so the wearer's eyes look out through
+ * them: the change that gives the widest clear fan of sight around straight ahead, the smallest
+ * change among equals, and never one that folds the head. When that way will not do, the eyes
+ * alone move (the result's `mode` says so); when no place will do for them either, they are
+ * resized as well: smaller when they would wrap round the face or run into each other where the
+ * wearer's eyes are, larger when the openings are too small to see out of.
  */
 export function alignEyes(params: HeadParams, mode: AlignMode = 'face', base?: BaseId): EyeAlignment {
   const r = searchAlignment(params, mode, base)
-  if (r.reached || mode !== 'face') return r
-  // Moving the whole face can crowd large eyes onto a small muzzle; the eyes alone may still go.
-  const eyes = searchAlignment(params, 'eyes', base)
-  return eyes.reached ? eyes : r
+  if (r.reached) return publicAlignment(r)
+  // Moving the whole face can crowd large eyes onto a small muzzle; it, or more head room, can
+  // crease the head where the muzzle meets the forehead; head room cannot bring the openings
+  // down. The eyes alone may still go.
+  const eyes = mode === 'eyes' ? r : searchAlignment(params, 'eyes', base)
+  if (eyes.reached) return publicAlignment(eyes)
+  // Resized, the eyes move with the face unless only the eyes were to move, or the face moving creases the head.
+  const sized = resizedAlignment(params, mode === 'eyes' || r.folds || eyes.folds ? 'eyes' : 'face', base, r.wraps || eyes.wraps)
+  return publicAlignment(sized ?? { ...r, crowded: r.crowded && eyes.crowded, folds: r.folds || eyes.folds })
 }
+
+function publicAlignment(r: Internal): EyeAlignment {
+  const { wraps: _wraps, ...out } = r
+  return out
+}
+
+/**
+ * Eye sizes to try, as shares of the current width (at most three, each one a short search):
+ * smaller first when the eyes wrap round the face, larger first otherwise.
+ */
+const SHRINK = [0.85, 0.72, 0.6]
+const GROW = [1.2, 1.4]
+const SIZES_TRIED = 3
+
+/**
+ * The line-up with the eyes resized: the first size (in order of how much it changes them) at
+ * which a place for the openings lets the wearer see straight ahead. Null when none does.
+ */
+function resizedAlignment(params: HeadParams, mode: AlignMode, base: BaseId | undefined, wraps: boolean): Internal | null {
+  const def = baseDef(base).paramDefMap.eyeSize ?? PARAM_DEF_MAP.eyeSize
+  const sizes = new Set<number>()
+  for (const f of wraps ? [...SHRINK, ...GROW] : [...GROW, ...SHRINK]) {
+    const want = params.eyeSize * f
+    const size = clamp(Math.round(want / def.step) * def.step, def.min, def.max)
+    if (Math.abs(size - params.eyeSize) < def.step || sizes.has(size)) continue
+    if (sizes.size >= SIZES_TRIED) break
+    sizes.add(size)
+    const r = searchAlignment({ ...params, eyeSize: size }, mode, base, true)
+    if (r.reached) return { ...r, resized: size - params.eyeSize, limited: r.limited || want < def.min || want > def.max }
+  }
+  return null
+}
+
+/** True when both of the wearer's eyes see straight ahead through eye openings that sit cleanly on the face. */
+export function seesAhead(model: HeadBase): boolean {
+  const s = sightScore(model)
+  return s.ahead && s.clean
+}
+
+/**
+ * One step of lining up, with no search: the face (or the eyes alone) moved and the eye spacing
+ * changed by the first guess at where the openings should be. Null when it would change nothing.
+ */
+export function firstGuessLineUp(params: HeadParams, mode: 'face' | 'eyes', base: BaseId | undefined, model: HeadBase): HeadParams | null {
+  const g = firstGuess(model)
+  const dy = Math.round(g.dy)
+  const ds = Math.round(g.ds / 2) * 2
+  if (dy === 0 && ds === 0) return null
+  return moveFace(params, mode, dy, ds, baseDef(base)).params
+}
+
+/** Places checked for folds, after the best one folds the head. */
+const FOLD_CHECKS = 6
 
 /** With more head room, a fan of sight this share of the best one is good enough to keep the eye spacing. */
 const NEAR_BEST = 0.8
 
-function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): EyeAlignment {
+/** A line-up as the search found it: also whether a place that sees straight ahead was only turned down as unclean. */
+interface Internal extends EyeAlignment {
+  wraps: boolean
+}
+
+/** The search for one mode. `quick` tries fewer places, mostly around the first guess (for each eye size tried). */
+function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId, quick = false): Internal {
   // No flat-eye option here (as before): the line-up is measured on the plain head.
   const build = (q: HeadParams) => baseDef(base).build(q, {})
-  const start = sightScore(build(params))
-  const g = firstGuess(build(params))
+  const model0 = build(params)
+  const start = sightScore(model0)
+  const g = firstGuess(model0)
   type Try = { dy: number; ds: number; score: number; ahead: boolean; clean: boolean; params: HeadParams; limited: boolean }
   const tried = new Map<string, Try>()
   const attempt = (dy: number, ds: number): Try => {
@@ -493,14 +567,16 @@ function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): Ey
   let best = start0
   // Spacings: the first guess's (narrower when the inner edges are outside the wearer's eyes),
   // either side of it, unchanged, and wider (to keep large eyes off a small muzzle).
-  const spacings = [...new Set([g.ds - 12, g.ds, g.ds + 12, 0, 12, 24].map((d) => Math.round(d / 2) * 2))]
-  for (const dy of [-12, -6, 0, 6, 12])
+  const spacings = quick
+    ? [...new Set([g.ds - 8, g.ds, g.ds + 8, 0, 16].map((d) => Math.round(d / 2) * 2))]
+    : [...new Set([g.ds - 12, g.ds, g.ds + 12, 0, 12, 24].map((d) => Math.round(d / 2) * 2))]
+  for (const dy of quick ? [-6, 0, 6] : [-12, -6, 0, 6, 12])
     for (const ds of spacings) {
       const t = attempt(g.dy + dy, ds)
       if (better(t, best)) best = t
     }
   // Refine around the best.
-  for (let step = 3; step >= 1; step -= 2)
+  for (let step = quick ? 2 : 3; step >= 1; step -= 2)
     for (const [dy, ds] of [[step, 0], [-step, 0], [0, 2 * step], [0, -2 * step]]) {
       const t = attempt(best.dy + dy, best.ds + ds)
       if (better(t, best)) best = t
@@ -512,8 +588,22 @@ function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): Ey
     good.sort((a, b) => Math.abs(a.ds) - Math.abs(b.ds) || Math.abs(a.dy) - Math.abs(b.dy))
     best = good[0]
   }
+  // A place that folds the head is no good either (moving a muzzle down can crease it at the
+  // stop): the best of the next few that see straight ahead without folding it, if any.
+  // (On a head that already folds, moving the eyes is not what folds it: no check then.)
+  let folds = false
+  if (best !== start0 && best.ahead && best.clean && foldCount(build(best.params), 1) > 0 && foldCount(model0, 1) === 0) {
+    const others = [...tried.values()].filter((t) => t !== best && t !== start0 && t.ahead && t.clean)
+    others.sort((a, b) => (better(a, b) ? -1 : better(b, a) ? 1 : 0))
+    const flat = others.slice(0, FOLD_CHECKS).find((t) => foldCount(build(t.params), 1) === 0)
+    if (flat) best = flat
+    else {
+      best = start0
+      folds = true
+    }
+  }
   // No clean way to do it: leave the head as it is.
-  const crowded = !best.clean
+  const crowded = !best.clean && !folds
   if (crowded) best = start0
   const tallKey = baseDef(base).roles.headroom
   return {
@@ -525,6 +615,9 @@ function searchAlignment(params: HeadParams, mode: AlignMode, base?: BaseId): Ey
     reached: best.ahead && best.clean,
     limited: best.limited,
     crowded,
+    resized: 0,
+    folds,
+    wraps: [...tried.values()].some((t) => t.ahead && !t.clean),
   }
 }
 

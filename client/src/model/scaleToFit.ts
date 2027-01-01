@@ -3,7 +3,7 @@
  * chosen amount of room inside the foam.
  */
 import { baseDef } from './bases'
-import type { BaseId } from './headBase'
+import type { BaseId, HeadBase } from './headBase'
 import { type HeadParams, type ParamDef, type ParamKey } from './params'
 import { buildEyeRing, buildNeck } from './regions'
 import { mirrorRing } from './paramPath'
@@ -55,7 +55,11 @@ export function scaleSizes<T extends Partial<HeadParams>>(values: T, s: number, 
 
 /** Smallest gap between the foam and the wearer for these params on that base (no fur or design needed). */
 export function clearanceFor(params: HeadParams, base?: BaseId): number {
-  const model = baseDef(base).build(params, {})
+  return modelClearance(baseDef(base).build(params, {}))
+}
+
+/** `clearanceFor` on a head already built. */
+export function modelClearance(model: HeadBase): number {
   const eye = buildEyeRing(model)
   return measureClearance(model, [[eye], [mirrorRing(eye)], ...buildNeck(model)], 60, 48).min
 }
