@@ -2,7 +2,7 @@ import { memo, useMemo, useState, type ReactNode } from 'react'
 import { useTouchUi } from '../hooks/useLayoutMode'
 import { PRESETS } from '../presets'
 import { BEAK_TIP_MAX, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
-import { PARAM_DEF_MAP, defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
+import { defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
 import { ANIMAL_CLASSES, animalClassDef, baseDef, chosenShape, designClass, headShape, presetBase, toonyBaseOverride, type AnimalClass } from '../model/bases'
 import { chooseHeadShape } from '../model/headShapeChoice'
 import type { BaseId } from '../model/headBase'
@@ -10,10 +10,10 @@ import { lipSliderKeys } from '../model/baseDef'
 import { useBaseDef } from '../hooks/useBaseDef'
 import { EYE_RIM_LIMIT, TIGHT, type FitReport } from '../model/fit'
 import { WEARER_PADDING } from '../model/headModel'
-import { findEyeAlignment, findRandomShape, findScaleToFit } from '../pattern/runPattern'
+import { findRandomShape } from '../pattern/runPattern'
 import { loadKeepFit, saveKeepFit } from '../model/randomShape'
 import { scaleSizes } from '../model/scaleToFit'
-import { wearerOffsetForEyes, type AlignMode, type VisionMap, type VisionReport } from '../model/vision'
+import type { AlignMode, VisionMap } from '../model/vision'
 import { FUR_LOFT, pileText } from '../model/fur'
 import { useStore } from '../state/store'
 import { EAR_STYLES, activeEarStyle, applyEarStyle, type EarStyle } from '../model/earStyles'
@@ -21,6 +21,8 @@ import { BASE_STYLES, loadBaseStyle, saveBaseStyle, styledPreset, type BaseStyle
 import { Choice, ColorField, Group, More, Slider, Toggle, formatValue } from './Controls'
 import { EyeShapeEditor } from './EyeShapeEditor'
 import { MeasureGuide } from './MeasureGuide'
+import { ALIGN_MODES, SCALE_ROOM, mmText, scaleLabel, useLineUpEyes, useScaleToFit, visionHeadline } from './fitActions'
+import { FitTheWearer } from './FitTheWearer'
 import { measureFor } from './measures'
 import { EarShapeEditor, EarSidePicker } from './EarShapeEditor'
 import { EAR_HANDLE_KEYS, EarModel } from '../model/earModel'
@@ -427,7 +429,7 @@ function useUndoName(): string {
   return useTouchUi() ? 'Undo' : 'Undo (Ctrl+Z)'
 }
 
-export function PresetsTab() {
+export function PresetsTab({ fit }: { fit: FitReport | null }) {
   const undoName = useUndoName()
   const loadDesign = useStore((s) => s.loadDesign)
   const currentPreset = useStore((s) => s.design.presetId)
@@ -574,6 +576,7 @@ export function PresetsTab() {
         </div>
         <p className="muted small">{`Presets replace the current design. Use ${undoName} to go back.`}</p>
       </Group>
+      <FitTheWearer fit={fit} />
       <Group title="Random variation">
         <button type="button" className="btn wide" disabled={rolling} onClick={randomize}>
           {rolling ? '🎲 …' : '🎲 Randomise the shape'}
@@ -1245,47 +1248,13 @@ export function AllColoursTab() {
 
 
 const mmIn = (mm: number) => `${Math.round(mm)} mm (${(mm / 25.4).toFixed(1)}")`
-const mmText = (mm: number) => `${Math.round(mm)} mm`
 
 /** Fit › Scale to fit. */
 export function ScaleTab({ fit }: { fit: FitReport | null }) {
   const undoName = useUndoName()
-  const [target, setTarget] = useState(10)
-  const [busy, setBusy] = useState(false)
-  const checkpoint = useStore((s) => s.checkpoint)
-  const editDesign = useStore((s) => s.editDesign)
-  const showToast = useStore((s) => s.showToast)
-  const run = async () => {
-    const before = useStore.getState().design
-    setBusy(true)
-    try {
-      const r = await findScaleToFit(before, target)
-      if (useStore.getState().design.params !== before.params) {
-        showToast('The head changed while sizing it. Try again.')
-        return
-      }
-      const pct = Math.round((r.scale - 1) * 1000) / 10
-      if (Math.abs(pct) < 0.5) {
-        showToast(`Already the right size: ${mmText(r.clearance)} of room.`)
-        return
-      }
-      checkpoint()
-      // The right ear's own sizes (when it has them) scale with the head.
-      editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale, d.base) }))
-      const parts = [`${pct > 0 ? 'Enlarged' : 'Shrunk'} the head by ${Math.abs(pct)}%: ${mmText(r.clearance)} of room now.`]
-      if (!r.reached) parts.push(`${mmText(target)} is not reachable by scaling.`)
-      if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => (baseDef(useStore.getState().design.base).paramDefMap[k] ?? PARAM_DEF_MAP[k]).label.toLowerCase()).join(', ')}.`)
-      showToast(parts.join(' '))
-    } catch (e) {
-      showToast(`Could not size the head: ${(e as Error).message}`)
-    } finally {
-      setBusy(false)
-    }
-  }
-  const room = fit?.minClearance
-  const grow = room !== undefined && room < target
-  // Already within a couple of millimetres over the target: nothing to do.
-  const settled = room !== undefined && room >= target && room < target + 2
+  const [target, setTarget] = useState(SCALE_ROOM)
+  const { busy, run } = useScaleToFit()
+  const { settled, label } = scaleLabel(fit?.minClearance, target)
   return (
     <Group>
       <p className="muted small">
@@ -1302,8 +1271,8 @@ export function ScaleTab({ fit }: { fit: FitReport | null }) {
         hint={`The wearer rests ${WEARER_PADDING} mm under the top and in front of the back, so more room than that needs the wearer offsets instead`}
         onChange={setTarget}
       />
-      <button type="button" className="btn primary scale-fit" disabled={busy || !fit || settled} onClick={run}>
-        {busy ? 'Sizing…' : settled ? 'Fits with that room' : grow ? 'Enlarge to fit' : 'Shrink to fit'}
+      <button type="button" className="btn primary scale-fit" disabled={busy || !fit || settled} onClick={() => run(target)}>
+        {busy ? 'Sizing…' : label}
       </button>
       <p className="muted small">{`${undoName} puts the old size back.`}</p>
     </Group>
@@ -1356,107 +1325,16 @@ function VisionChart({ map }: { map: VisionMap }) {
   )
 }
 
-function visionHeadline(v: VisionReport): string {
-  if (v.status === 'clear') return 'The wearer sees straight ahead through both eye openings.'
-  if (v.status === 'one') return `Only the wearer’s ${v.lines.L.clear ? 'left' : 'right'} eye sees straight ahead.`
-  return 'The wearer can’t see straight ahead through the eye openings.'
-}
-
-const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: string }[] = [
-  {
-    value: 'headroom',
-    label: 'Head room',
-    title: 'Make the head taller above the face so the wearer sits higher; the face keeps its shape and proportions',
-  },
-  { value: 'face', label: 'Face', title: 'Move the eyes, muzzle and cheeks together, so the face keeps its look' },
-  { value: 'eyes', label: 'Eyes only', title: 'Move only the eye openings' },
-  { value: 'wearer', label: 'Wearer', title: 'Move the wearer up or down inside the head instead (with padding)' },
-]
-
 /** Eyes › Vision: can the wearer see out, and lining the eyes up. */
 export function VisionTab({ fit }: { fit: FitReport | null }) {
   const undoName = useUndoName()
   const [mode, setMode] = useState<AlignMode | 'wearer'>('headroom')
-  const [busy, setBusy] = useState(false)
-  const checkpoint = useStore((s) => s.checkpoint)
-  const setParams = useStore((s) => s.setParams)
-  const updateMarking = useStore((s) => s.updateMarking)
-  const showToast = useStore((s) => s.showToast)
+  const { busy, run } = useLineUpEyes()
   const showWearer = useStore((s) => s.view.showWearer)
   const setView = useStore((s) => s.setView)
   const setCategory = useStore((s) => s.setCategory)
   const eyeSpacing = useStore((s) => s.design.params.wearerEyeSpacing)
   const v = fit?.vision
-  const run = async () => {
-    if (!v) return
-    const before = useStore.getState().design
-    if (mode === 'wearer') {
-      const r = wearerOffsetForEyes(before.params, v)
-      const dy = r.wearerOffsetY - before.params.wearerOffsetY
-      if (Math.abs(dy) < 1) {
-        showToast('The wearer’s eyes are already level with the eye openings.')
-        return
-      }
-      checkpoint()
-      setParams({ wearerOffsetY: r.wearerOffsetY })
-      const parts = [`Moved the wearer ${dy > 0 ? 'up' : 'down'} ${mmText(Math.abs(dy))}.`]
-      if (r.limited) parts.push('That is as far as the wearer offset goes.')
-      parts.push(dy > 0 ? 'Check the fit: there may not be room above their head.' : 'Pad the top of the head to hold them there.')
-      showToast(parts.join(' '))
-      return
-    }
-    setBusy(true)
-    try {
-      const r = await findEyeAlignment(before, mode)
-      if (useStore.getState().design.params !== before.params) {
-        showToast('The head changed while lining up the eyes. Try again.')
-        return
-      }
-      if (r.moved === 0 && r.spacing === 0 && r.taller === 0 && r.resized === 0) {
-        showToast(
-          r.reached
-            ? 'The eye openings are already lined up.'
-            : r.folds
-              ? 'Lining up the eyes would crease the head. Try moving the wearer instead.'
-              : r.crowded
-                ? 'The eyes can’t be lined up without pulling the openings onto the muzzle or into each other. Try moving the wearer instead.'
-                : 'Could not find a better place for the eye openings.',
-        )
-        return
-      }
-      checkpoint()
-      const p = r.params
-      setParams({
-        eyeHeight: p.eyeHeight,
-        eyeSpacing: p.eyeSpacing,
-        eyeSize: p.eyeSize,
-        muzzleVertical: p.muzzleVertical,
-        cheekHeight: p.cheekHeight,
-        headHeight: p.headHeight,
-      })
-      for (const b of r.blaze) updateMarking(b.id, { size: b.size })
-      const what = r.mode === 'face' ? 'face' : 'eyes'
-      const parts: string[] = []
-      if (r.mode === 'headroom') {
-        if (r.taller) parts.push(`Made the head ${mmText(r.taller)} taller above the face, so the wearer sits ${mmText(r.taller)} higher`)
-      } else if (r.moved) parts.push(`Moved the ${what} ${r.moved < 0 ? 'down' : 'up'} ${mmText(Math.abs(r.moved))}`)
-      if (r.spacing) parts.push(`${parts.length ? 'and set' : 'Set'} the eyes ${mmText(Math.abs(r.spacing))} ${r.spacing < 0 ? 'closer together' : 'further apart'}`)
-      if (r.resized) parts.push(`${parts.length ? 'and made them' : 'Made the eyes'} ${mmText(Math.abs(r.resized))} ${r.resized < 0 ? 'smaller' : 'larger'}`)
-      // Another way than the one asked for: say why first.
-      let msg = `${r.mode !== mode ? `${mode === 'headroom' ? 'More head room' : 'Moving the whole face'} would not work. ` : ''}${parts.join(' ')}.`
-      if (r.blaze.length) {
-        const was = before.markings.find((m) => m.id === r.blaze[0].id)?.size ?? r.blaze[0].size
-        msg += ` The blaze ${r.blaze[0].size < was ? 'narrowed' : 'widened'} to keep its place between the eyes.`
-      }
-      msg += r.reached ? ' The wearer sees straight ahead now.' : ' The wearer still can’t see straight ahead; try larger eyes or moving the wearer.'
-      if (r.limited) msg += ' A slider limit held it back.'
-      showToast(msg)
-    } catch (e) {
-      showToast(`Could not line up the eyes: ${(e as Error).message}`)
-    } finally {
-      setBusy(false)
-    }
-  }
   return (
     <Group>
       {!v && <p className="muted">Calculating…</p>}
@@ -1489,7 +1367,7 @@ export function VisionTab({ fit }: { fit: FitReport | null }) {
           <VisionChart map={v.map} />
           <Toggle label="Show the wearer and sight lines" checked={showWearer} onChange={(on) => setView({ showWearer: on })} />
           <Choice label="Line up by moving" value={mode} options={ALIGN_MODES} onChange={setMode} />
-          <button type="button" className="btn primary scale-fit" disabled={busy} onClick={run}>
+          <button type="button" className="btn primary scale-fit" disabled={busy} onClick={() => run(mode, v)}>
             {busy ? 'Lining up…' : 'Line up the eyes'}
           </button>
           <p className="muted small">

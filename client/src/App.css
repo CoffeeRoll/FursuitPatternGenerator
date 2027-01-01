@@ -1297,6 +1297,9 @@ input[type='color'] {
   width: 100%;
   margin-top: 6px;
 }
+.fit-wearer .btn.scale-fit {
+  margin: 0 0 14px;
+}
 
 .vision-chart {
   margin: 4px 0 10px;

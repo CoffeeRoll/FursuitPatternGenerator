@@ -7,7 +7,7 @@ import { isPhoneMode, isStackedMode, useLayoutMode } from '../../hooks/useLayout
 import { useStore } from '../../state/store'
 import { ColorField, Choice, Group, Slider, Toggle } from '../Controls'
 import { MeasureGuide } from '../MeasureGuide'
-import type { MeasureId } from '../measures'
+import { MEASURES, mmIn, type MeasureId } from '../measures'
 import { Icon, type IconName } from '../Icons'
 import { defaultHandpaws, FINGER_NAMES, fingerLabel, isBackPaw, PAW_RANGES, toeName, type FingerName, type HandpawDesign, type PawRange, type PawStyle } from '../../handpaws/design'
 import { bodyHalfWidth, palmPadLobes, pawShape, toeReach } from '../../handpaws/shape'
@@ -31,7 +31,6 @@ interface CategoryDef {
   tabs: SubTab[]
 }
 
-const mmIn = (v: number) => `${Math.round(v)} mm · ${(v / 25.4).toFixed(1)}"`
 
 /** A slider on one number of the paw design: undoable, double-click (or ↺) resets it. */
 function PawSlider({
@@ -92,21 +91,21 @@ function HandTab() {
     <>
       <Group title="The wearer’s hand">
         <PawSlider
-          label="Hand length"
+          label={MEASURES.handLength.label}
           range={R.handLength}
           get={(d) => d.hand.length}
           put={(d, v) => ({ ...d, hand: { ...d.hand, length: v } })}
           display={mmIn}
-          hint="Wrist crease to the tip of the middle finger"
+          hint={MEASURES.handLength.hint}
           measure="handLength"
         />
         <PawSlider
-          label="Hand width"
+          label={MEASURES.handWidth.label}
           range={R.handWidth}
           get={(d) => d.hand.width}
           put={(d, v) => ({ ...d, hand: { ...d.hand, width: v } })}
           display={mmIn}
-          hint="Across the knuckles, without the thumb"
+          hint={MEASURES.handWidth.hint}
           measure="handWidth"
         />
       </Group>

@@ -59,9 +59,14 @@ The app opens on the start page:
    visits, saved or not, and says when it has unsaved changes). *Start a new project* asks for a name. *Import a project
    file* opens a `.fursuit.json`. Projects saved with **Save** are listed under *Saved in this browser*; ✕ deletes one.
    Replacing a project that has unsaved changes asks first, since the browser keeps only one project in progress.
-2. **Choose the piece** to design. A piece already in the project says *Continue* and opens where it was left; pieces
-   still to come say *Coming soon*. The project's name can be changed here, and *Save project* / *Export* work on the
-   whole project.
+2. **Your measurements** (straight after starting a project): head circumference and eye spacing for the head, hand
+   length and width for the paws, each with an **i** that shows how to take it. They are the project's, not a piece's:
+   every piece, every preset and every head shape is sized for them, so a base can be tried on before any designing.
+   A new project starts with the measurements of the one before (usually the same wearer). They are saved in the project
+   file; a file from before they were kept takes them from its head and paws.
+3. **Choose the piece** to design. A piece already in the project says *Continue* and opens where it was left; pieces
+   still to come say *Coming soon*. The measurements are shown above the pieces; click them to change them. The
+   project's name can be changed here, and *Save project* / *Export* work on the whole project.
 
 In the designer, the **◆ Head** (or **◆ Handpaws**) button at the top left goes back to the project's pieces (and from
 there to the projects), and **File** has the same: *Projects and pieces*, *Import a project file*, *Export the project*
@@ -82,7 +87,7 @@ Settings that are rarely needed fold away under **More…**.
 
 | Tab | Sub-tabs |
 | --- | --- |
-| **Start** | *Presets* (animal, base style, head shape, species presets, randomise the shape) |
+| **Start** | *Presets* (animal, base style, head shape, species presets, fit the wearer, randomise the shape) |
 | **Head** | *Shape* · *Cheeks* · *Base* (foam or 3D printed, foam thickness) |
 | **Muzzle** | *Muzzle* · *Nose* · *Mouth* (moving jaw, teeth, tongue; their sliders show once they are on) |
 | **Eyes** | *Shape* (shape editor, size, spacing) · *Look* (eye style, colours, follow-me) · *Vision* |
@@ -236,7 +241,16 @@ Fit › Fit check also gives the finished size with the fur on (assuming combed 
 its pile length) and the fur length at the edge of the eye openings, with a warning above 8 mm,
 where it starts to hang into the wearer's view. Fur does not change the inside fit.
 
-**Wearer and Scale to fit (Fit › Wearer, Fit › Scale to fit).** Enter your measurements under *Your measurements*: your
+**Fit the wearer (Start › Presets).** A new head starts on Start › Presets, and under the presets **Fit the wearer** shows
+how the loaded preset (or the current head) fits: your measurements (with a link to change them), whether the foam
+leaves room around your head, and whether you see straight ahead through the eye openings. **Enlarge to fit** (or
+**Shrink to fit**) sizes the whole head to leave 10 mm of room, as Fit › Scale to fit does, and **Line up the eyes**
+moves the eye openings to your eyes in the chosen way, as Eyes › Vision does (the button for a problem is the
+highlighted one). **Show the wearer and sight lines** stays on while you try presets. So a base can be fitted and seen on
+the wearer before the rest of the design is built on it; loading another preset keeps your measurements.
+
+**Wearer and Scale to fit (Fit › Wearer, Fit › Scale to fit).** Your measurements, as entered on the start page, are also
+under *Your measurements* here (changing them in either place changes both): your
 head circumference (around your head just above the eyebrows and the tops of the ears) and your eye spacing (between the
 middles of your pupils, the PD on a glasses prescription). The **i** next to each opens a card with a small drawing, the
 steps to take it and the usual range for adults; the handpaws' hand length and width have the same. The fit check

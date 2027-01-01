@@ -5,11 +5,15 @@ import { PIECES, UNTITLED_PROJECT, type PieceId } from '../state/project'
 import { exportProject, importProjectFile, okToReplaceProject, saveProject } from '../state/projectActions'
 import { Icon, type IconName } from './Icons'
 import { AboutButton } from './About'
+import { Slider } from './Controls'
+import { MeasureGuide } from './MeasureGuide'
+import { MEASURES, mmIn } from './measures'
+import { WEARER_RANGES, type WearerKey } from '../state/wearer'
 import './StartPage.css'
 
 /**
  * The start page: first open a project (continue the one in progress, open a saved one, import a file or start a
- * new one), then choose the piece of the fursuit to design.
+ * new one), then the wearer's measurements (straight after starting a project), then choose the piece to design.
  */
 
 const PIECE_ICON: Record<PieceId, IconName> = { head: 'head', handpaws: 'handpaw', feetpaws: 'feetpaw', tail: 'tail' }
@@ -136,7 +140,7 @@ function ProjectStep() {
             <button type="button" className="start-action" onClick={() => setNaming(true)}>
               <Icon name="plus" size={26} />
               <strong>Start a new project</strong>
-              <span className="muted small">A fresh character: name it, then choose a piece.</span>
+              <span className="muted small">A fresh character: name it, check your measurements, then choose a piece.</span>
             </button>
           )}
           <button
@@ -221,6 +225,97 @@ function ProjectStep() {
   )
 }
 
+/** One measurement, read straight from the piece that keeps it. */
+function useMeasure(k: WearerKey): number {
+  return useStore((s) =>
+    k === 'headCircumference'
+      ? s.design.params.wearerCircumference
+      : k === 'eyeSpacing'
+        ? s.design.params.wearerEyeSpacing
+        : k === 'handLength'
+          ? s.handpaws.hand.length
+          : s.handpaws.hand.width,
+  )
+}
+
+function MeasureSlider({ k }: { k: WearerKey }) {
+  const value = useMeasure(k)
+  const setWearer = useStore((s) => s.setWearer)
+  const r = WEARER_RANGES[k]
+  const m = MEASURES[k]
+  return (
+    <Slider
+      label={m.label}
+      value={value}
+      min={r.min}
+      max={r.max}
+      step={r.step}
+      hint={m.hint}
+      howTo={<MeasureGuide id={k} />}
+      display={k === 'eyeSpacing' ? `${Math.round(value)} mm` : mmIn(value)}
+      onChange={(v) => setWearer({ [k]: v })}
+      onReset={() => setWearer({ [k]: r.default })}
+    />
+  )
+}
+
+/** The wearer's measurements: asked for after starting a project, and changed from the pieces step. */
+function WearerStep() {
+  const goStart = useStore((s) => s.goStart)
+  return (
+    <div className="start-step">
+      <button type="button" className="back-link" onClick={() => goStart('project')}>
+        ← Projects
+      </button>
+      <div className="start-intro">
+        <h1>Your measurements</h1>
+        <p>Every piece is sized for them, so you can see how a design fits before you start.</p>
+      </div>
+      <div className="wearer-grid">
+        <section className="wearer-card" aria-labelledby="wearer-head">
+          <h2 id="wearer-head">Head</h2>
+          <MeasureSlider k="headCircumference" />
+          <MeasureSlider k="eyeSpacing" />
+        </section>
+        <section className="wearer-card" aria-labelledby="wearer-hands">
+          <h2 id="wearer-hands">Hands</h2>
+          <MeasureSlider k="handLength" />
+          <MeasureSlider k="handWidth" />
+        </section>
+      </div>
+      <div className="row-buttons wearer-next">
+        <button type="button" className="btn primary" onClick={() => goStart('pieces')}>
+          Continue
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** The measurements on the pieces step, with the way back to change them. */
+function WearerSummary() {
+  const goStart = useStore((s) => s.goStart)
+  const head = useMeasure('headCircumference')
+  const eyes = useMeasure('eyeSpacing')
+  const length = useMeasure('handLength')
+  const width = useMeasure('handWidth')
+  return (
+    <button type="button" className="wearer-summary" onClick={() => goStart('wearer')}>
+      <span className="piece-icon">
+        <Icon name="fit" size={26} />
+      </span>
+      <span className="saved-text">
+        <strong>Your measurements</strong>
+        <span className="muted small">
+          {MEASURES.headCircumference.label} {Math.round(head)} mm · {MEASURES.eyeSpacing.label.toLowerCase()} {Math.round(eyes)} mm · hand{' '}
+          {Math.round(length)} × {Math.round(width)} mm
+        </span>
+      </span>
+      <span className="start-tag">Change</span>
+    </button>
+  )
+}
+
 function PiecesStep() {
   const projectName = useStore((s) => s.projectName)
   const setName = useStore((s) => s.setName)
@@ -241,6 +336,7 @@ function PiecesStep() {
         </label>
         <p>What would you like to design?</p>
       </div>
+      <WearerSummary />
       <div className="piece-grid">
         {PIECES.map((p) => {
           const inProject = !!started[p.id]
@@ -290,7 +386,7 @@ export default function StartPage() {
         Fursuit Designer
         <AboutButton className="btn ghost start-about" />
       </header>
-      <main className="start-main">{step === 'pieces' ? <PiecesStep /> : <ProjectStep />}</main>
+      <main className="start-main">{step === 'pieces' ? <PiecesStep /> : step === 'wearer' ? <WearerStep /> : <ProjectStep />}</main>
     </div>
   )
 }

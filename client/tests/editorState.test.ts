@@ -56,6 +56,7 @@ describe('editor tabs and 3D view tools', () => {
     expect(isWearerTab('eyes', 'vision')).toBe(true)
     expect(isWearerTab('fit', undefined)).toBe(true)
     expect(isWearerTab('fit', 'check')).toBe(true)
+    expect(isWearerTab('start', 'presets')).toBe(true)
     expect(isWearerTab('eyes', 'shape')).toBe(false)
     expect(isWearerTab('eyes', undefined)).toBe(false)
     expect(isWearerTab('muzzle', 'muzzle')).toBe(false)

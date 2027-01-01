@@ -38,13 +38,14 @@ import type { EarFluff } from '../model/earWrap'
 import type { PatternLayout } from '../printout'
 import { projectFile, projectName, readProject, UNTITLED_PROJECT, type PieceId, type Project } from './project'
 import { defaultHandpaws, type HandpawDesign } from '../handpaws/design'
+import { defaultWearer, pawsWithWearer, wearerOf, withWearer, type Wearer } from './wearer'
 import type { HandpawPattern } from '../handpaws/pattern'
 
 /** `start`: the start page (continue, import or start a project, then choose a piece); the rest are the designer's steps. */
 export type Page = 'start' | 'design' | 'pattern' | 'print'
 
 /** The start page's two steps: open a project, then pick the piece to design. */
-export type StartStep = 'project' | 'pieces'
+export type StartStep = 'project' | 'wearer' | 'pieces'
 /** The parts of the editor's side panel, one per part of the head (plus start, colour, seams and fit). */
 export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'color' | 'seams' | 'fit'
 
@@ -118,7 +119,8 @@ export function viewTool(st: Pick<State, 'tool' | 'category' | 'subTab' | 'desig
  * camera belong to them, so going to any other tab turns both off and the fur shows again.
  */
 export function isWearerTab(category: Category, sub: string | undefined): boolean {
-  return category === 'fit' || (category === 'eyes' && sub === 'vision')
+  // Start › Presets has Fit the wearer, with its own wearer toggle.
+  return category === 'fit' || category === 'start' || (category === 'eyes' && sub === 'vision')
 }
 
 export function activeSeamLayer(st: {
@@ -236,7 +238,7 @@ export interface Autosave {
 }
 
 function emptyProject(): Project {
-  return { name: UNTITLED_PROJECT, head: null, handpaws: null, started: {}, extra: {} }
+  return { name: UNTITLED_PROJECT, head: null, handpaws: null, wearer: defaultWearer(), started: {}, extra: {} }
 }
 
 export function loadAutosave(): Autosave {
@@ -364,8 +366,10 @@ interface State {
   loadDesign: (design: unknown, savedId?: string | null) => void
   /** Open a project (or a head file from before projects) and go to its pieces; throws on data that's neither. */
   loadProject: (raw: unknown, savedId?: string | null) => void
-  /** Start an empty project and go to its pieces. */
+  /** Start an empty project (for the same wearer) and go to its measurements. */
   newProject: (name?: string) => void
+  /** Change the wearer's measurements: every piece (and its undo history) is sized for them. */
+  setWearer: (w: Partial<Wearer>) => void
   /** Design one of the project's pieces (adding it to the project if new). */
   openPiece: (piece: PieceId) => void
   /** Back to the start page, at one of its steps. */
@@ -483,7 +487,7 @@ export const useStore = create<State>((set, get) => {
   }
   const freshPawPattern = (): State['pawPattern'] => ({ result: null, key: null, layout: null, busy: false, error: null })
   return {
-    design: initial.project.head ?? { ...defaultDesign(), name: initial.project.name },
+    design: withWearer(initial.project.head ?? { ...defaultDesign(), name: initial.project.name }, initial.project.wearer),
     projectName: initial.project.name,
     started: initial.project.started,
     projectExtra: initial.project.extra,
@@ -494,7 +498,7 @@ export const useStore = create<State>((set, get) => {
     dirty: initial.dirty,
     past: [],
     future: [],
-    handpaws: initial.project.handpaws ?? defaultHandpaws(initial.project.head),
+    handpaws: pawsWithWearer(initial.project.handpaws ?? defaultHandpaws(initial.project.head), initial.project.wearer),
     pawPast: [],
     pawFuture: [],
     pawPattern: freshPawPattern(),
@@ -628,7 +632,8 @@ export const useStore = create<State>((set, get) => {
     loadDesign: (raw, savedId) => {
       get().checkpoint()
       const st = get()
-      const d = sanitizeDesign(raw)
+      // A preset or another head shape, for the same wearer.
+      const d = withWearer(sanitizeDesign(raw), wearerOf(st.design, st.handpaws))
       // An untitled project takes the preset's name; a named one keeps its name.
       const untitled = st.projectName.trim() === '' || st.projectName === UNTITLED_PROJECT
       const name = untitled && d.name.trim() ? projectName(d.name) : st.projectName
@@ -647,8 +652,8 @@ export const useStore = create<State>((set, get) => {
     loadProject: (raw, savedId = null) => {
       const p = readProject(raw)
       const patch: Partial<State> = {
-        design: p.head ?? defaultDesign(),
-        handpaws: p.handpaws ?? defaultHandpaws(p.head),
+        design: withWearer(p.head ?? defaultDesign(), p.wearer),
+        handpaws: pawsWithWearer(p.handpaws ?? defaultHandpaws(p.head), p.wearer),
         projectName: p.name,
         started: p.started,
         projectExtra: p.extra,
@@ -667,9 +672,12 @@ export const useStore = create<State>((set, get) => {
       set({ ...patch, autosavedAt: persist(patch) })
     },
     newProject: (name) => {
+      // Usually the same person: the new project starts with the measurements it had (they're asked for next).
+      const st = get()
+      const wearer = wearerOf(st.design, st.handpaws)
       const patch: Partial<State> = {
-        design: { ...defaultDesign(), name: projectName(name) },
-        handpaws: defaultHandpaws(),
+        design: withWearer({ ...defaultDesign(), name: projectName(name) }, wearer),
+        handpaws: pawsWithWearer(defaultHandpaws(), wearer),
         projectName: projectName(name),
         started: {},
         projectExtra: {},
@@ -682,8 +690,28 @@ export const useStore = create<State>((set, get) => {
         pawPattern: freshPawPattern(),
         pick: null,
         page: 'start',
-        startStep: 'pieces',
+        startStep: 'wearer',
         category: 'start',
+      }
+      set({ ...patch, autosavedAt: persist(patch) })
+    },
+    setWearer: (w) => {
+      const st = get()
+      const wearer = { ...wearerOf(st.design, st.handpaws), ...w }
+      const head = (d: Design) => withWearer(d, wearer)
+      const paws = (d: HandpawDesign) => pawsWithWearer(d, wearer)
+      const design = head(st.design)
+      const handpaws = paws(st.handpaws)
+      if (design === st.design && handpaws === st.handpaws) return
+      // The history too, so Undo in a piece doesn't bring back the old measurements.
+      const patch: Partial<State> = {
+        design,
+        handpaws,
+        past: st.past.map(head),
+        future: st.future.map(head),
+        pawPast: st.pawPast.map(paws),
+        pawFuture: st.pawFuture.map(paws),
+        dirty: true,
       }
       set({ ...patch, autosavedAt: persist(patch) })
     },
@@ -692,15 +720,16 @@ export const useStore = create<State>((set, get) => {
       const isNew = !st.started[piece]
       const patch: Partial<State> = { piece, page: 'design', started: { ...st.started, [piece]: true } }
       // A new head starts at Start › Presets; a head already under way opens where it was left.
+      const wearer = wearerOf(st.design, st.handpaws)
       if (isNew && piece === 'head') {
         patch.category = 'start'
-        patch.design = { ...defaultDesign(), name: st.projectName }
+        patch.design = withWearer({ ...defaultDesign(), name: st.projectName }, wearer)
         patch.past = []
         patch.future = []
       }
       // New paws take the head's colours and pile when the project has a head.
       if (isNew && piece === 'handpaws') {
-        patch.handpaws = defaultHandpaws(st.started.head ? st.design : null)
+        patch.handpaws = pawsWithWearer(defaultHandpaws(st.started.head ? st.design : null), wearer)
         patch.pawPast = []
         patch.pawFuture = []
         patch.pawPattern = freshPawPattern()
