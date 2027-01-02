@@ -230,9 +230,10 @@ What comes out for details added on top:
 * **Placement lines.** Each add-on's outline is drawn, with its name, on the foam base pieces it
   lies on, so it is glued on in the right place.
 * **Cutting templates.** Every add-on gets a template (a mirror pair is cut twice): its footprint
-  flattened from the base, with its height as contour lines every 2 mm (5 or 10 mm on tall ones),
-  each labelled. Stack a layer of thin foam per line, or carve one thick piece down to them. They
-  are with the other templates on the pattern.
+  flattened from the base, with its height as contour lines every 2 mm (5 or 10 mm on tall ones).
+  The outermost line says its height and the piece's note says how far apart they are. Stack a
+  layer of thin foam per line, or carve one thick piece down to them. They are with the other
+  templates on the pattern.
 * **Printable parts.** The 3D print page adds each add-on as a part of its own (left and right of
   a pair), with its underside curved to sit on the base, whether the base is printed or foam.
 * The assembly guide gets a step for making and gluing them on.
