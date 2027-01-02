@@ -329,7 +329,7 @@ export default function PatternView() {
             ) : (
               <p className="muted small">3D-printed base: no foam pieces. Get the printable parts on the 3D print page.</p>
             )}
-            <Toggle label="Templates (eyes, ear inserts, teeth)" checked={settings.groups.template} onChange={(v) => setSettings({ groups: { ...settings.groups, template: v } })} />
+            <Toggle label="Templates (eyes, ear inserts, teeth, details)" checked={settings.groups.template} onChange={(v) => setSettings({ groups: { ...settings.groups, template: v } })} />
           </Section>
           <Section title="Download">
             <button type="button" className="btn primary wide" disabled={!request || !!downloading} onClick={() => download('pdf')}>

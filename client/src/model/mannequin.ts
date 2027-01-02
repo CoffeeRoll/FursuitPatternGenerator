@@ -78,6 +78,27 @@ export function headSdf(x: number, y: number, z: number): number {
   return d
 }
 
+/**
+ * Signed distance to the head as a hood lies over it, template frame: the same egg without the
+ * nose, and with the ears blended in more softly (fabric bridges the hollow round them). A mask
+ * head's back follows this, a little outside it.
+ */
+export function hoodSdf(x: number, y: number, z: number): number {
+  const ax = Math.abs(x)
+  let d = ellipsoid(x, y, z, 0, 16, -3, 80, 100, 97)
+  d = smin(d, ellipsoid(x, y, z, 0, -48, 16, 60, 56, 55), 42)
+  d = smin(d, ellipsoid(x, y, z, 0, -74, 60, 30, 40, 26), 45)
+  d = smin(d, ellipsoid(x, y, z, 0, 2, 38, 55, 30, 50), 45)
+  d = smin(d, ellipsoid(ax, y, z, 71, -14, -14, 9, 30, 18), 24)
+  return d
+}
+
+/**
+ * How far above the wearer's eyes the middle of an eye opening belongs (mm): the wearer looks out
+ * through the lower middle of each opening. Scale to fit aims for it, and a mask is worn there.
+ */
+export const EYES_BELOW_OPENING = 4
+
 /** Template z of the front of the head at (x, y), looking straight back from in front of the face. */
 export function faceZ(x: number, y: number): number {
   let lo = -20 // inside the head

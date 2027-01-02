@@ -16,6 +16,8 @@ out on printer pages. You get:
   Head › Base (or Fit › Wearer), and seams that have to turn a corner are marked with the bevel to cut (see below).
 * **Templates**: eye opening (mesh/buckram) with iris and pupil guides, ear inserts, tongue insert
   and teeth strips.
+* **Detail templates** (when the design has details added on top of the base): one per add-on, with
+  its height drawn as contour lines, and its outline drawn on the foam pieces it is glued to.
 * **Mouth pieces** (moving jaw): palate, lower mouth lining, mouth back and tongue.
 * **Fur neck pieces** (optional): the upper and lower neck (or a front and a back) that run from
   the neck opening over the neck and shoulders, with an optional throat panel.
@@ -96,6 +98,7 @@ Settings that are rarely needed fold away under **More…**.
 | **Eyes** | *Shape* (shape editor, size, spacing) · *Look* (eye style, colours, follow-me) · *Vision* |
 | **Ears** | *Shape* (styles and shape editor) · *Placement* · *Colour & fur* |
 | **Hair & neck** | *Hair* · *Fur neck* |
+| **Details** | *Shapes* (bumps, ridges, pads and hollows placed on the base) · *Sculpt* (brushes) |
 | **Colour & fur** | *Base fur* (colour, pile, trim) · *Markings* · *Pieces* (pieces with their own colour or pile) · *All colours* |
 | **Seams** | *Fur seams* (the fur pattern: seams and colours) · *Foam seams* (the foam base: seams and darts) · *Check* (stretch check of the fur or the foam pieces) |
 | **Fit** | *Wearer* · *Scale to fit* · *Fit check* |
@@ -160,6 +163,84 @@ realistic head, and for foam: broad, gently curved panels.
   both eye openings, and the openings' middles are within a few millimetres of the wearer's eyes.
   Sized for heads from 480 to 660 mm around they still are (the tests check every preset at 480,
   570, 607 and 660 mm).
+
+**Mask or helmet (Start › Presets, *Head shape*).** Most bases sold today are masks: a slim shell
+over the face that is open at the back, worn with a fabric hood, rather than a helmet that
+surrounds the whole head. A new mammal head now starts as a mask, and the Toony base above stays as
+the **Helmet** choice. Heads saved before keep the shape they were saved on. There are three takes
+on the mask to compare (`client/src/bases/mask`), all on the Toony base's face, sliders and seams:
+
+| Head shape | The shell covers | Made for |
+| --- | --- | --- |
+| **Mask A · Half head** (the default) | the face and the crown, to just behind the ears | ears that stand on the shell; the most helmet-like of the three |
+| **Mask B · Face** | the face only, from the forehead to the chin | the slimmest head; the ears stand on the hood |
+| **Mask C · Toony face** | the face, with full cheeks that wrap back under the ears | big toony cheeks and eyes on a slim head |
+
+* **How a mask sits.** The wearer is placed by their face: eyes behind the eye openings, with
+  **Face padding** (Fit › Wearer) between the face and the shell. Nothing has to go round the back
+  of the skull, so the head can be much slimmer than a helmet: the Red fox preset measures
+  354 × 311 × 363 mm (wide × tall × deep) on the helmet, and 268 × 277 × 306 mm on Mask A,
+  247 × 251 × 304 mm on Mask B and 299 × 266 × 310 mm on Mask C.
+* **The shell's edge.** Head › Shape has **Shell reach, top**, **sides** and **jaw**: how far back
+  from the brow the shell goes over the head, at eye level and along the jaw. The 3D view shows
+  the shell in the base's colour and the hood behind it dark on the Foam base and Printed base
+  views.
+* **The hood.** Behind the edge the head is the wearer's own head plus **Hood ease** (Fit ›
+  Wearer), down to the base of the skull, so the fur pattern still covers the whole head: the fur
+  pieces over the hood are sewn to the ones over the shell, and lie on a balaclava or a stitched
+  hood instead of on foam.
+* **What is made.** The foam pieces and the printed shell stop at the shell's edge (less foam, less
+  print time), and the fit check counts the shell only. The guide adds a step for padding the mask
+  and fitting the hood.
+* **Scale to fit** works on masks as on helmets. A mask needs far less scaling, because only the
+  face has to fit: the presets, made for a 570 mm head, grow by at most 2.5% for a 607 mm head and
+  by at most 7% for a 640 mm one.
+
+**Details (Details › Shapes, Details › Sculpt).** The sliders set the broad shape; the Details tab
+is for what they cannot reach: brow ridges, cheekbones, a stop at the nose bridge, a dent under
+the eye. A detail is a layer between the smooth base and the fur, and each one is built in one of
+two ways:
+
+* **In the base** (blue): the base itself is reshaped. This is for a 3D printed base, where the
+  print simply comes out with the detail in it, and it can raise or carve (up to 45 mm out, 25 mm
+  in). Foam pieces, the printed shell and the fit check all use the reshaped base.
+* **Added on top** (pink): the base stays smooth and the detail is extra material glued onto it,
+  as when a base is built from EVA or upholstery foam and the finer shapes are added afterwards in
+  thin foam or clay. It can only raise. The foam pieces and the shell are those of the smooth
+  base; the fur is cut for the surface with the add-ons on it.
+
+The tab shows the bare base (Foam base or Printed base) with the details on it, added material
+tinted pink. Details are mirrored: what is put on one side is on the other, and a shape on the
+middle line is one piece across it.
+
+* **Shapes** places ready-made forms: **Bump**, **Ridge**, **Pad** and **Hollow**. Each has a dot
+  on the head to drag it by and an outline, and **Height**, **Length**, **Width**, **Turn** and
+  **Edge** (soft to crisp) sliders, a name, and the *Build* choice. Click inside an outline to
+  select a shape, Delete removes it. A new shape starts on a free place on the base (the brow
+  first, then the cheek, the forehead and the jowl), clear of the eye openings, of the shapes
+  already there and, on a mask, of the hood (`client/src/model/detailSpots.ts`); drag it from
+  there. On a mask a detail belongs on the shell: one dragged onto the hood has no base under it.
+* **Sculpt** has brushes that work straight on the head: **Raise**, **Carve**, **Smooth** and
+  **Erase**, with a **Size** and a **Strength** (mm per pass), on either build. A ring shows the
+  brush under the pointer; drag over the head to stroke. Each stroke is one undo step. **Clear
+  sculpting** wipes one build's strokes.
+
+What comes out for details added on top:
+
+* **Placement lines.** Each add-on's outline is drawn, with its name, on the foam base pieces it
+  lies on, so it is glued on in the right place.
+* **Cutting templates.** Every add-on gets a template (a mirror pair is cut twice): its footprint
+  flattened from the base, with its height as contour lines every 2 mm (5 or 10 mm on tall ones).
+  The outermost line says its height and the piece's note says how far apart they are. Stack a
+  layer of thin foam per line, or carve one thick piece down to them. They are with the other
+  templates on the pattern.
+* **Printable parts.** The 3D print page adds each add-on as a part of its own (left and right of
+  a pair), with its underside curved to sit on the base, whether the base is printed or foam.
+* The assembly guide gets a step for making and gluing them on.
+
+An add-on that covers the tip of the nose, or that runs all the way round the head, gets a warning
+instead of a template. Details are available on the Toony helmet, the masks and the bird heads.
+The Realistic and classic heads (the dragon's among them) have no Details tab.
 
 The earlier toony heads (*classic*, *B · Cage* and *C · Profiles*) are no longer offered, but
 designs saved on them keep their base when you open them, with the status chip under the 3D view
@@ -886,6 +967,17 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   build/      (beside src) the build's list of open-source packages and their licences, for About
 ```
 
+0. **Masks and details** sit on the head model below without changing how the rest works. A mask
+   (`bases/mask/maskHead.ts`) is the cage head in front of the shell's edge and the wearer's head
+   plus ease behind it, blended over a band, as one closed surface; `regions.hood` marks what is
+   behind the edge, and the foam, print and fit leave it out. A detail (`model/details.ts`) is a
+   height along the surface normal: placed shapes are evaluated by walking the surface from the
+   shape's middle, brush strokes are kept as a 128 × 96 grid of heights (`model/sculpt.ts`). The
+   head is built twice when there are add-ons: with the base's own details (foam, print, fit) and
+   with everything (fur). In the app the details are applied on the main thread over the worker's
+   tables, so a brush stroke redraws in a few tens of milliseconds. `model/addOns.ts` finds each
+   patch of added material, its outline and its height contours, for the templates
+   (`pattern/buildPattern.ts`) and the printable parts (`print/addOnParts.ts`).
 1. **Head model.** The head is sculpted as one smooth volume (a signed distance field). The
    cranium is an ellipsoid that can be pushed toward a rounded box; the muzzle is a tapered section
    with a rounded front, flared where it meets the face; cheeks, cheek tufts and the nose are

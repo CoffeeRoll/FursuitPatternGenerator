@@ -1,6 +1,6 @@
 import { PARAM_DEF_MAP, type HeadParams, type ParamKey } from './params'
 import type { Design } from './design'
-import { TOONY_BASE, isHeadShape, presetBase, presetClass, toonyPresetParams, type AnimalClass } from './bases'
+import { DEFAULT_MAMMAL_SHAPE, isHeadShape, presetBase, presetClass, toonyPresetParams, type AnimalClass } from './bases'
 import type { BaseId } from './headBase'
 
 /**
@@ -136,9 +136,9 @@ export function saveHeadShape(cls: AnimalClass, id: BaseId) {
   }
 }
 
-/** The head shape the Toony mammal presets load on: the Toony head unless a stored value names one of `TOONY_HEAD_SHAPES`. */
+/** The head shape the Toony mammal presets load on: the first mask unless a stored value names one of `TOONY_HEAD_SHAPES`. */
 export function loadToonyHeadShape(): BaseId {
-  return loadHeadShape('mammal') ?? TOONY_BASE
+  return loadHeadShape('mammal') ?? DEFAULT_MAMMAL_SHAPE
 }
 
 export function saveToonyHeadShape(id: BaseId) {

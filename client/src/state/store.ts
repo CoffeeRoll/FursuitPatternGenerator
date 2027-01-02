@@ -1,3 +1,5 @@
+import { SHAPE_PRESETS, emptyDetails, newDetailId, type DetailLayer, type DetailShape, type Details, type SculptMap } from '../model/details'
+import type { BrushTool } from '../model/sculpt'
 import { create } from 'zustand'
 import {
   type BeakSettings,
@@ -47,7 +49,41 @@ export type Page = 'start' | 'design' | 'pattern' | 'print'
 /** The start page's two steps: open a project, then pick the piece to design. */
 export type StartStep = 'project' | 'wearer' | 'pieces'
 /** The parts of the editor's side panel, one per part of the head (plus start, colour, seams and fit). */
-export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'color' | 'seams' | 'fit'
+/** Head › Details: the tool in hand, the selected shape, the brush and the layer new work goes on. */
+export interface DetailEditorState {
+  selected: string | null
+  brush: BrushTool
+  /** The brush's radius and the height a stamp adds at its middle (mm). */
+  size: number
+  strength: number
+  layer: DetailLayer
+}
+
+/** The Details tab's tool on the 3D view: placing shapes or sculpting; null on every other tab and while a seam tool is in hand. */
+export function detailMode(st: { category: string; subTab: { details?: string }; tool: string }): 'shapes' | 'sculpt' | null {
+  if (st.category !== 'details' || st.tool !== 'orbit') return null
+  return st.subTab.details === 'sculpt' ? 'sculpt' : 'shapes'
+}
+
+/**
+ * Where new shapes start on the head, as (u, v), when no place was worked out from the head itself
+ * (see newShapeSpot): on the brow, on the cheek, on the forehead and on the jowl.
+ */
+const NEW_SHAPE_SPOTS: [number, number][] = [
+  [0.7, 0.49],
+  [1.75, 0.45],
+  [0.3, 0.58],
+  [1.95, 0.22],
+]
+
+/** A design with these details, or without the field when there are none left. */
+function withDetails(d: Design, details: Details | undefined): Design {
+  if (details && (details.shapes.length || details.sculpt.base || details.sculpt.added)) return { ...d, details }
+  const { details: _gone, ...rest } = d
+  return rest
+}
+
+export type Category = 'start' | 'head' | 'muzzle' | 'eyes' | 'ears' | 'hair' | 'details' | 'color' | 'seams' | 'fit'
 
 export type SeamTool = 'select' | 'draw' | 'fill' | 'dart'
 
@@ -317,6 +353,8 @@ interface State {
   toast: string | null
   render: RenderStatus
   seamEditor: SeamEditorState
+  /** Head › Details: what the 3D view's detail tools do. */
+  detailEditor: DetailEditorState
   furCheck: { result: FurCheck | null; key: string | null; busy: boolean; cutsPending: boolean; hadCuts: boolean }
   /**
    * The check of the foam pieces (Seams › Check › Foam pieces), kept apart from the fur's, so the status chips
@@ -392,6 +430,19 @@ interface State {
   markSaved: (id: string) => void
   showToast: (msg: string | null) => void
   setSeamEditor: (s: Partial<SeamEditorState>) => void
+  setDetailEditor: (s: Partial<DetailEditorState>) => void
+  /** Adds one of the offered shapes (see SHAPE_PRESETS) on the editor's layer and selects it. */
+  /** Add a shape from a preset, at (u, v) when given (else at the next of the usual places). */
+  addDetail: (preset: string, at?: [number, number] | null) => void
+  setDetail: (id: string, patch: Partial<DetailShape>) => void
+  removeDetail: (id: string) => void
+  /** Takes a layer's sculpting away (its placed shapes stay). */
+  clearSculpt: (layer: DetailLayer) => void
+  /**
+   * A brush stroke's height map for a layer. While the stroke runs it only changes the design (no
+   * save for every stamp); `done` saves it.
+   */
+  sculptTo: (layer: DetailLayer, map: SculptMap, done: boolean) => void
   /** Updates the stored check of a layer (default the fur's). */
   setFurCheck: (s: Partial<State['furCheck']>, layer?: SeamLayer) => void
   /** Change a built-in seam (callers checkpoint before a drag). */
@@ -764,6 +815,8 @@ export const useStore = create<State>((set, get) => {
       if (after !== 'foam' && tool === 'dart') tool = category === 'seams' ? 'move' : 'orbit'
       // A printed base's Foam seams sub-tab has nothing to edit: Orbit only.
       if (printedFoamTab({ category, subTab, design: st.design })) tool = 'orbit'
+      // The Details tab has its own tools on the 3D view.
+      if (category === 'details') tool = 'orbit'
       const selected = before === after ? st.seamEditor.selected : null
       // Leaving the wearer's tabs: the fur comes back (no Wearer view, and the Eyes camera gives way to the ¾ view).
       const wearer = isWearerTab(category, subTab[category])
@@ -797,6 +850,56 @@ export const useStore = create<State>((set, get) => {
     },
     showToast: (toast) => set({ toast }),
     setSeamEditor: (e) => set({ seamEditor: { ...get().seamEditor, ...e } }),
+    detailEditor: { selected: null, brush: 'raise', size: 22, strength: 1.5, layer: 'base' },
+    setDetailEditor: (e) => set({ detailEditor: { ...get().detailEditor, ...e } }),
+    addDetail: (preset, at) => {
+      const p = SHAPE_PRESETS.find((x) => x.id === preset) ?? SHAPE_PRESETS[0]
+      const { design, detailEditor } = get()
+      const details = design.details ?? emptyDetails()
+      const id = newDetailId(details.shapes.map((s) => s.id))
+      const layer = detailEditor.layer
+      // Each new shape starts at a place of its own (brow, cheek, forehead, jowl), to be dragged from there.
+      const [u, v] = at ?? NEW_SHAPE_SPOTS[details.shapes.length % NEW_SHAPE_SPOTS.length]
+      const shape: DetailShape = { id, name: p.label, layer, u, v, mirror: true, ...p.shape, height: layer === 'added' ? Math.abs(p.shape.height) : p.shape.height }
+      get().checkpoint()
+      edit((d) => ({ ...d, details: { ...details, shapes: [...details.shapes, shape] } }))
+      set({ detailEditor: { ...get().detailEditor, selected: id } })
+    },
+    setDetail: (id, patch) =>
+      edit((d) => {
+        if (!d.details) return d
+        const shapes = d.details.shapes.map((s) => {
+          if (s.id !== id) return s
+          const next = { ...s, ...patch }
+          // Added material only raises.
+          return next.layer === 'added' && next.height < 0 ? { ...next, height: -next.height } : next
+        })
+        return { ...d, details: { ...d.details, shapes } }
+      }),
+    removeDetail: (id) => {
+      get().checkpoint()
+      edit((d) => withDetails(d, d.details && { ...d.details, shapes: d.details.shapes.filter((s) => s.id !== id) }))
+      if (get().detailEditor.selected === id) set({ detailEditor: { ...get().detailEditor, selected: null } })
+    },
+    sculptTo: (layer, map, done) => {
+      const d = get().design
+      const details = d.details ?? emptyDetails()
+      const sculpt = { ...details.sculpt, [layer]: map }
+      // A stroke that leaves nothing (all erased) takes the layer's map away.
+      if (done && !map.some((h) => h !== 0)) delete sculpt[layer]
+      const design = withDetails(d, { ...details, sculpt })
+      if (done) edit(() => design)
+      else set({ design, dirty: true })
+    },
+    clearSculpt: (layer) => {
+      get().checkpoint()
+      edit((d) => {
+        if (!d.details) return d
+        const sculpt = { ...d.details.sculpt }
+        delete sculpt[layer]
+        return withDetails(d, { ...d.details, sculpt })
+      })
+    },
     setFurCheck: (c, layer = 'fur') =>
       set(layer === 'foam' ? { foamCheck: { ...get().foamCheck, ...c } } : { furCheck: { ...get().furCheck, ...c } }),
     editBuiltinSeam: (id, fn) =>

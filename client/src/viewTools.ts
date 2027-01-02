@@ -158,3 +158,6 @@ export const PHONE_DROP = -30
 export function phoneFraming<F extends { drop: number; zoom: number }>(f: F, phone: boolean): F {
   return phone ? { ...f, drop: f.drop + PHONE_DROP, zoom: Math.round(f.zoom * PHONE_ZOOM * 100) / 100 } : f
 }
+
+/** Details on the 3D view and in the panel: sculpted into the base, added on top of it, and the selected shape. */
+export const DETAIL_COLORS = { base: '#2f6fd6', added: '#d6487e', selected: '#f5b400' }

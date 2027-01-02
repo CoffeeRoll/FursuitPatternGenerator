@@ -4,6 +4,7 @@ import { TableSurface } from '../../model/tableSurface'
 import type { Vec3 } from '../../geometry/vec'
 import { ProtoBHead } from '../protoB/protoBHead'
 import { buildCage, own, type QuadCage } from '../protoB/cage'
+import type { QuadMesh } from '../protoB/subdiv'
 
 // The Toony head: the cage head's surface (protoB), with the seam landmarks placed as the
 // profile head (protoC) places them.
@@ -11,8 +12,8 @@ import { buildCage, own, type QuadCage } from '../protoB/cage'
 export class ToonyHead extends ProtoBHead {
   readonly base: string = 'toony'
 
-  constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables) {
-    super(p, opts, tables, toonyCage)
+  constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables, cage: (p: HeadParams) => QuadCage = toonyCage, finish?: (fine: QuadMesh) => void) {
+    super(p, opts, tables, cage, finish)
   }
 
   /** The stop, mouth corner and seam corner as on any table base (the profile head's rule). */

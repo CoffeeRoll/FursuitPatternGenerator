@@ -1,3 +1,4 @@
+import { isMaskBase } from '../model/bases'
 import type { Design } from '../model/design'
 import type { PatternPiece, PatternResult, PieceShape, SeamInfo } from '../pattern/buildPattern'
 import { foamThicknessText } from '../pattern/buildPattern'
@@ -81,12 +82,13 @@ export const stageTitle = (s: GuideStage) => STAGE_TITLE[s]
 
 // ------------------------------------------------------------------ pieces by kind
 
-export type PieceKind = 'foam' | 'coat' | 'hair' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
+export type PieceKind = 'foam' | 'coat' | 'hair' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'addOn' | 'other'
 
 export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   const id = p.id
   if (p.group === 'foam') return 'foam'
   if (id === 'template:eye') return 'eye'
+  if (id.startsWith('template:addon')) return 'addOn'
   if (id.startsWith('template:earInsert')) return 'earInsert'
   if (/^template:(teeth|fang|tongueInsert)/.test(id)) return 'teeth'
   if (/^fur:(palate|mouthBed|mouthBack|tongue)/.test(id)) return 'mouth'
@@ -271,6 +273,7 @@ export function buildGuide(
   const ids = (ps: PatternPiece[]) => ps.map((p) => p.id)
   const f = design.features
   const printed = f.baseType === 'printed'
+  const mask = isMaskBase(design.base)
   const steps: GuideStep[] = []
   const unit = (p: PatternPiece): Unit => ({ id: p.id, name: p.name, area: p.stats.area * p.quantity })
 
@@ -284,6 +287,7 @@ export function buildGuide(
   const teeth = kind('teeth')
   const eyeT = kind('eye')
   const earInsert = kind('earInsert')
+  const addOns = kind('addOn')
   const flatEyes = f.eyeStyle === 'flat'
   const followMe = f.eyeStyle === 'followMe'
 
@@ -389,6 +393,37 @@ export function buildGuide(
   // The base as later pictures show it.
   const baseScene = printed ? { done: [] as string[], base: true } : { done: [...foamDone], base: false }
 
+  // A mask: padding inside the shell, and a hood behind it.
+  if (mask) {
+    steps.push({
+      stage: 'base',
+      title: 'Pad the mask and add the hood',
+      text: [
+        'This base is a mask: a shell over the face that is open at the back. Glue soft foam padding inside at the forehead and the chin (and the cheeks, if it rocks) until it sits firmly with your eyes behind the openings.',
+        'Fit a snug fabric hood (a balaclava works) and glue or stitch its front edge inside the shell\'s rim, or add an elastic strap across the back of your head. Behind the shell\'s edge the fur will lie on the hood.',
+      ],
+      parts: [],
+      scene: { done: [...baseScene.done], fresh: [], base: baseScene.base, eyes: false, nose: false },
+    })
+  }
+
+  // Details added on top of the base: cut from their templates (or printed) and glued on.
+  if (addOns.length) {
+    const many = addOns.length > 1 || addOns[0].quantity > 1
+    steps.push({
+      stage: 'base',
+      title: 'Add the details on top of the base',
+      text: [
+        `Make ${listNames(addOns.map(pieceName))} from thin foam with ${addOns.length > 1 ? 'their templates' : 'its template'}. The lines inside a template are its height: stack a layer cut to each line, or carve one thick piece down to them, then sand the edge down to nothing. (The 3D print page also has ${many ? 'them as parts' : 'it as a part'} to print.)`,
+        printed
+          ? `Glue ${many ? 'each one' : 'it'} onto the base where the picture shows ${many ? 'them' : 'it'}.`
+          : `Glue ${many ? 'each one' : 'it'} onto the base inside ${many ? 'its' : 'the'} line drawn on the foam pieces.`,
+      ],
+      parts: ids(addOns),
+      scene: { done: [...baseScene.done], fresh: ids(addOns), base: baseScene.base, eyes: false, nose: false },
+    })
+  }
+
   // ---------------- eyes
   if (eyeT.length || followMe) {
     const text = flatEyes
@@ -473,6 +508,7 @@ export function buildGuide(
       text: [
         'Pull the coat over the base like a mask. Start at the muzzle and the eyes: line the eye openings up, then glue the fur down around them with fabric glue or hot glue, a little at a time.',
         'Work outward from the face to the back of the head, smoothing the coat as you go so it doesn\'t wrinkle. Glue the edges at the neck opening last, folding them over to the inside.',
+        ...(mask ? ['Behind the shell\'s edge the coat lies on the hood: stitch it to the hood there instead of gluing it, and leave the seam down the back of the head open, closed with a zipper or hook-and-loop, so the head goes on and off.'] : []),
         ...(f.movingJaw
           ? [
               'Moving jaw: glue the fur below the lip line to the lower jaw only, and leave it unglued for a finger\'s width around each hinge so the fur can stretch when the mouth opens. Open and close the jaw a few times while the glue sets.',

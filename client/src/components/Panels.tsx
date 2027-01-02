@@ -3,7 +3,7 @@ import { useTouchUi } from '../hooks/useLayoutMode'
 import { PRESETS } from '../presets'
 import { BEAK_TIP_MAX, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
-import { ANIMAL_CLASSES, animalClassDef, baseDef, chosenShape, designClass, headShape, presetBase, toonyBaseOverride, type AnimalClass } from '../model/bases'
+import { ANIMAL_CLASSES, animalClassDef, baseDef, chosenShape, designClass, headShape, ownKey, presetBase, toonyBaseOverride, type AnimalClass } from '../model/bases'
 import { chooseHeadShape, designWearer } from '../model/headShapeChoice'
 import { sizedForWearer } from '../model/wearerSize'
 import type { BaseId } from '../model/headBase'
@@ -1392,6 +1392,8 @@ export function WearerTab() {
       </Group>
       <Group title="Where your head sits">
         <GroupSliders group="fit" only={['wearerOffsetY', 'wearerOffsetZ']} />
+        {/* A mask head's own: the padding behind the shell and the hood's ease. */}
+        <GroupSliders group="fit" only={[ownKey('facePad'), ownKey('hoodEase')]} />
       </Group>
       <Group title="Foam">
         <GroupSliders group="fit" only={['foamThickness', 'neckOpeningExtra']} />

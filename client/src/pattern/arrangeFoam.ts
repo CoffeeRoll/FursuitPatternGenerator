@@ -1,4 +1,4 @@
-import polygonClipping, { type MultiPolygon, type Polygon } from 'polygon-clipping'
+import type { Polygon } from 'polygon-clipping'
 import {
   defaultFoamLayout,
   emptySeamEdit,
@@ -10,7 +10,7 @@ import {
   type SeamEnd,
 } from '../model/design'
 import { designHead } from '../model/designHead'
-import { buildRegions, foamRegionsFor, type FoamContext } from '../model/regions'
+import { baseHoles, buildRegions, foamRegionsFor, type FoamContext } from '../model/regions'
 import { seamEndAt, type SeamLayout, type UV } from '../model/furSeams'
 import { cutDarts, dartSideAt, evaluateDarts, DART_EDGE_TOL, MIN_DART_LENGTH, type DartCut } from '../model/darts'
 import type { HeadBase } from '../model/headBase'
@@ -180,14 +180,13 @@ function bendOf(layout: FoamLayout): number {
 
 /** Builds and measures the foam pieces of a foam layout on the design's head, each piece flattened once. */
 function foamEvaluator(design: Design) {
-  const model = designHead(design)
+  const model = designHead(design, undefined, 'base')
   const base = buildRegions(model, design)
-  const eyes: MultiPolygon = [[base.eyes.L], [base.eyes.R]]
   const ctx: FoamContext = {
     model,
     key: base.seamKey,
     panels: base.panels,
-    holes: polygonClipping.union(eyes, ...(base.neck.length ? [base.neck] : [])),
+    holes: baseHoles(base),
     lip: design.features.movingJaw ? (base.lip as UV[]) : null,
   }
   const surface = foamMidSurface(model, design.params.foamThickness)

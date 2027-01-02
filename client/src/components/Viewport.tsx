@@ -33,6 +33,7 @@ import { isPhoneMode, useLayoutMode } from '../hooks/useLayoutMode'
 import { phoneFraming } from '../viewTools'
 import { RealisticFur, SeeFurLayer, type FurSurface } from './RealisticFur'
 import { SeamEditor } from './SeamEditor'
+import { DetailEditor } from './DetailEditor'
 import type { SeamLayer } from '../model/regions'
 import { PickOutline, PiecePicker } from './PiecePicker'
 import type { PickTarget } from '../model/picking'
@@ -557,6 +558,7 @@ export default function Viewport({
   vision,
   regions,
   toolActive = false,
+  detailTool = null,
 }: {
   scene: HeadScene
   texture: Texture
@@ -580,6 +582,8 @@ export default function Viewport({
   regions?: HeadRegions | null
   /** A seam or paint tool is chosen: one finger is the tool only, two fingers turn and zoom the view. */
   toolActive?: boolean
+  /** The Details tab: its tool on the head (placing shapes or sculpting), on the bare base. */
+  detailTool?: 'shapes' | 'sculpt' | null
 }) {
   const storeView = useStore((s) => s.view)
   // The foam layer shows the bare foam base: the ears faint, and no fur neck, hair or cheek fluff.
@@ -588,9 +592,12 @@ export default function Viewport({
     ? { ...storeView, mode: foamLayer ? ('base' as const) : ('fur' as const), baseColors: false, fluffy: false, realistic: false, jawOpen: 0, showWearer: false, wireframe: false }
     : bareShell
       ? { ...storeView, mode: 'base' as const, baseColors: false, showSeams: false }
-      : storeView
+      : detailTool
+        ? // The Details tab shapes the base: the bare base, with no fur, wearer or open jaw in the way.
+          { ...storeView, mode: 'base' as const, baseColors: false, showSeams: false, fluffy: false, realistic: false, jawOpen: 0, showWearer: false }
+        : storeView
   // Looking out as the wearer: the head is solid and the eyes are see-through, like mesh.
-  const pov = useStore((s) => s.camera.view) === 'eyes' && !seamEditor
+  const pov = useStore((s) => s.camera.view) === 'eyes' && !seamEditor && !detailTool
   const ghost = view.showWearer && !pov
   const eyesAt = useMemo<Vec3>(() => {
     const { center, scale } = wearerFrame(scene.model)
@@ -863,6 +870,7 @@ export default function Viewport({
         {picking && <PiecePicker regions={regions ?? null} />}
         {picking && !realistic && <PickOutline model={scene.model} regions={regions ?? null} overFur={!!fur} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
+        {detailTool && !seamEditor && scene.model.plainAt && <DetailEditor model={scene.model} mode={detailTool} />}
         {view.ruler && !pov && bounds && <Measure3D lo={bounds.lo} hi={bounds.hi} />}
       </group>
       {/* A floor to look out at from the wearer's eyes, about where the wearer's feet are. */}

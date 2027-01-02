@@ -48,6 +48,11 @@ export interface HeadRegions {
   eyes: { L: Ring; R: Ring }
   nose: MultiPolygon
   neck: MultiPolygon
+  /**
+   * A mask head's hood: everything behind the shell's edge, where there is no base (foam or
+   * print) and the fur lies on a fabric hood. Empty on a helmet head.
+   */
+  hood: MultiPolygon
   /** Polylines (u, v) of every seam, for drawing on the 3D model. */
   seamKey: SeamKey
   /** Moving jaw only: the lower jaw region (it separates from the head along the lip line). */
@@ -275,6 +280,48 @@ export function buildNose(model: HeadBase): MultiPolygon {
   return [[ring]]
 }
 
+/**
+ * The hood of a mask head in (u, v): everything behind the shell's edge. Empty on a helmet head.
+ * `lead` starts it that much (in v) in front of the edge.
+ */
+export function buildHood(model: HeadBase, lead = 0): MultiPolygon {
+  const edge = model.shellEdge
+  if (!edge) return []
+  const behind = (th: number, v: number) => edge.behind(model.evalUV(th, v))
+  const n = 90
+  const half: Ring = []
+  for (let i = 0; i <= n; i++) {
+    const th = (Math.PI * i) / n
+    // The first crossing from the front, then a bisection.
+    let lo = 0
+    let hi = 1
+    for (let j = 1; j <= 120; j++) {
+      if (behind(th, j / 120) >= 0) {
+        hi = j / 120
+        break
+      }
+      lo = j / 120
+    }
+    for (let it = 0; it < 18; it++) {
+      const mid = (lo + hi) / 2
+      if (behind(th, mid) >= 0) hi = mid
+      else lo = mid
+    }
+    half.push([th, Math.max(0, hi - lead)])
+  }
+  const ring: Ring = []
+  for (let i = n; i >= 1; i--) ring.push([-half[i][0], half[i][1]])
+  for (const q of half) ring.push(q)
+  ring.push([Math.PI, 1], [-Math.PI, 1])
+  return [[ring]]
+}
+
+/** The places with no base on them: the eye and neck openings, and a mask's hood. */
+export function baseHoles(regions: Pick<HeadRegions, 'eyes' | 'neck' | 'hood'>): MultiPolygon {
+  const eyes: MultiPolygon = [[regions.eyes.L], [regions.eyes.R]]
+  return polygonClipping.union(eyes, ...(regions.neck.length ? [regions.neck] : []), ...(regions.hood.length ? [regions.hood] : []))
+}
+
 export function buildNeck(model: HeadBase): MultiPolygon {
   const p = model.p
   const wh = model.wearerHead()
@@ -296,7 +343,53 @@ export function buildNeck(model: HeadBase): MultiPolygon {
   }
   ring.push([Math.PI, model.vOfZ(z1)])
   ring.push([Math.PI, model.vOfZ(z0)])
-  return [[ring], [mirrorRing(ring)]]
+  const open: MultiPolygon = [[ring], [mirrorRing(ring)]]
+  // The hood from a hair in front of the shell's edge, so that the opening's outline crosses the
+  // hood's instead of lying on it (outlines that lie on each other make the clipping fail).
+  const hood = buildHood(model, 0.004)
+  if (!hood.length) return open
+  // On the hood, only what is under the base of the skull is open: the ring above reaches up the
+  // back of the head there (the hood is small round its back pole), which the hood covers.
+  const low = hoodLow(model)
+  if (!low.length) return polygonClipping.difference(open, hood)
+  const kept = polygonClipping.difference(hood, low)
+  const all = polygonClipping.union(open, polygonClipping.intersection(low, hood))
+  return kept.length ? polygonClipping.difference(all, kept) : all
+}
+
+/** How far down the hood of a mask head goes, as a share of the wearer's head below its middle. */
+const HOOD_DEPTH = 0.62
+
+/**
+ * On a mask head, what lies below the base of the wearer's skull: the hood is open there (it ends
+ * round the neck), so that part of it joins the neck opening.
+ */
+function hoodLow(model: HeadBase): MultiPolygon {
+  const wh = model.wearerHead()
+  const yCut = wh.center[1] - HOOD_DEPTH * wh.radii[1]
+  // Per slice, the angle below which the slice is under the cut; slices wholly above it are left out.
+  const n = 120
+  const right: Ring = []
+  for (let j = 1; j < n; j++) {
+    const v = j / n
+    const z = model.zOfV(v)
+    let lo = 0.3 * Math.PI
+    let hi = Math.PI
+    if (model.point(z, hi)[1] >= yCut) continue
+    if (model.point(z, lo)[1] < yCut) hi = lo
+    else
+      for (let it = 0; it < 20; it++) {
+        const mid = (lo + hi) / 2
+        if (model.point(z, mid)[1] < yCut) hi = mid
+        else lo = mid
+      }
+    right.push([(lo + hi) / 2, v])
+  }
+  if (right.length < 2) return []
+  // Closed past the bottom centre line, so that its edge does not lie on the hood's there.
+  const over = Math.PI + 0.2
+  right.push([over, right[right.length - 1][1]], [over, right[0][1]])
+  return [[right], [mirrorRing(right)]]
 }
 
 // ---------------------------------------------------------- markings
@@ -445,6 +538,7 @@ export function buildRegions(model: HeadBase, design: Design): HeadRegions {
   const eyeR = mirrorRing(eyeL)
   const nose = buildNose(model)
   const neck = buildNeck(model)
+  const hood = buildHood(model)
   const lip = buildLip(model)
 
   // Moving jaw: the jaw panel stops at the lip line under the nose; the part of
@@ -471,7 +565,7 @@ export function buildRegions(model: HeadBase, design: Design): HeadRegions {
   const eyes: MultiPolygon = [[eyeL], [eyeR]]
 
   const furHoles = polygonClipping.union(eyes, nose, ...(neck.length ? [neck] : []))
-  const foamHoles = polygonClipping.union(eyes, ...(neck.length ? [neck] : []))
+  const foamHoles = baseHoles({ eyes: { L: eyeL, R: eyeR }, neck, hood })
 
   // Foam pieces: the panels themselves until the foam seams are edited (so a design whose foam seams were never
   // edited keeps exactly its foam pieces from before the foam layout), then the faces between the foam seams,
@@ -593,6 +687,7 @@ export function buildRegions(model: HeadBase, design: Design): HeadRegions {
     eyes: { L: eyeL, R: eyeR },
     nose,
     neck,
+    hood,
     seamKey: key,
     jaw,
     lip,

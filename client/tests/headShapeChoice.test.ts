@@ -30,20 +30,21 @@ afterEach(() => {
 })
 
 describe('the Toony head shape', () => {
-  it('is the Toony head only: the earlier heads are no longer offered', () => {
-    expect(TOONY_HEAD_SHAPES.map((s) => s.id)).toEqual(['toony'])
-    expect(TOONY_HEAD_SHAPES[0].label).toBe('Toony')
+  it('is one of the masks or the Toony helmet, a mask first: the earlier heads are no longer offered', () => {
+    expect(TOONY_HEAD_SHAPES.map((s) => s.id)).toEqual(['maskCrown', 'maskFace', 'maskToony', 'toony'])
+    expect(TOONY_HEAD_SHAPES[3].label).toBe('Helmet')
     for (const id of ['classic', 'protoA', 'protoB', 'protoC', 'stub', 'nope', null, undefined]) expect(isToonyHeadShape(id)).toBe(false)
-    expect(toonyHeadShape('protoB').id).toBe('toony')
-    expect(toonyBase()).toBe('toony')
+    expect(toonyHeadShape('protoB').id).toBe('maskCrown')
+    expect(toonyBase()).toBe('maskCrown')
   })
 
   it('ignores a head shape stored by an earlier version', () => {
-    expect(loadToonyHeadShape()).toBe('toony')
+    expect(loadToonyHeadShape()).toBe('maskCrown')
     for (const old of ['classic', 'protoB', 'protoC', 'garbage', '']) {
       localStorage.setItem(KEY, old)
-      expect(loadToonyHeadShape()).toBe('toony')
+      expect(loadToonyHeadShape()).toBe('maskCrown')
     }
+    // Someone who had picked the helmet keeps it.
     saveToonyHeadShape('toony')
     expect(loadToonyHeadShape()).toBe('toony')
   })
@@ -98,10 +99,10 @@ describe('sized for the wearer', () => {
     expect(isUntouchedToonyPreset({ ...big, params: { ...big.params, headWidth: big.params.headWidth + 10 } })).toBe(false)
   })
 
-  it('starts a new head on the generic Toony head, sized for the wearer', () => {
+  it('starts a new head on the generic mask head, sized for the wearer', () => {
     const d = newHeadDesign(wearer, 'Ash')
     expect(d.name).toBe('Ash')
-    expect(d.base).toBe('toony')
+    expect(d.base).toBe('maskCrown')
     expect(d.presetId).toBe('base')
     expect(d.baseStyle).toBe('toony')
     expect(d.params.wearerCircumference).toBe(607)
@@ -110,7 +111,7 @@ describe('sized for the wearer', () => {
     st.setWearer({ headCircumference: 607, eyeSpacing: 66 })
     st.openPiece('head')
     const head = useStore.getState().design
-    expect(head.base).toBe('toony')
+    expect(head.base).toBe('maskCrown')
     expect(head.params.wearerCircumference).toBe(607)
     expect(head.params.headHeight).toBe(d.params.headHeight)
   })

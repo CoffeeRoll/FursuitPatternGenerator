@@ -26,10 +26,13 @@ export function loadPresets(): { id: string; design: Design; variants?: PresetVa
  */
 export function loadStyledPresets(style: BaseStyle, toonyBase?: BaseId): { id: string; design: Design }[] {
   const before = toonyBaseOverride('mammal')
-  if (toonyBase) setToonyBase(toonyBase)
+  // Without a base the Toony mammals load on the Toony helmet (the app starts a new head as a
+  // mask; the mask heads have their own tests), unless an override is already in effect.
+  const base = toonyBase ?? (before ? undefined : 'toony')
+  if (base) setToonyBase(base)
   try {
     return loadPresets().map(({ id, design, variants }) => ({ id, design: styledPreset(design, style, variants) }))
   } finally {
-    if (toonyBase) setToonyBase(before)
+    if (base) setToonyBase(before)
   }
 }

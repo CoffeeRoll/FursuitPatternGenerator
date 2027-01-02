@@ -2,7 +2,9 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Design } from '../model/design'
 import type { HeadBase } from '../model/headBase'
-import { designHead, headOptions } from '../model/designHead'
+import { designHead, hasAddedDetails, headOptions } from '../model/designHead'
+import type { HeadDesign } from '../model/bases'
+import { hasDetails } from '../model/details'
 import { buildRegions, type HeadRegions } from '../model/regions'
 import { buildHeadMesh, type MeshArrays } from '../render/headGeometry'
 import { buildEarParts, buildEyeMesh, mirrorX, type EarPart } from '../render/featureGeometry'
@@ -14,7 +16,10 @@ import { buildSplitHead, type SplitHead } from '../render/splitHead'
 import { buildHeadAsync } from '../render/runHead'
 
 export interface HeadScene {
+  /** The head under the fur: the base with every detail. */
   model: HeadBase
+  /** The base's own surface (without the details added on top of it); the same head as `model` until there are any. */
+  baseModel: HeadBase
   head: MeshArrays
   eyeL: MeshArrays
   eyeR: MeshArrays
@@ -35,13 +40,15 @@ export interface MouthScene {
 
 interface BuiltHead {
   key: string
+  /** What the model was built from (the sliders' head, without details). */
+  design: HeadDesign
   model: HeadBase
   head: MeshArrays
 }
 
-function buildHeadNow(key: string, head: Pick<Design, 'base' | 'params' | 'features'>): BuiltHead {
+function buildHeadNow(key: string, head: HeadDesign): BuiltHead {
   const model = designHead(head)
-  return { key, model, head: buildHeadMesh(model) }
+  return { key, design: head, model, head: buildHeadMesh(model) }
 }
 
 /**
@@ -54,6 +61,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const deferred = useDeferredValue(design)
   // The head's shape: its base, its parameters, and flat eyes (which flatten the head around them).
   const paramsKey = JSON.stringify([deferred.base ?? null, deferred.params, headOptions(deferred)])
+  const detailKey = JSON.stringify(deferred.details ?? null)
   const markingsKey = JSON.stringify(deferred.markings)
   const featuresKey = JSON.stringify(deferred.features)
   const furKey = JSON.stringify(deferred.fur)
@@ -68,7 +76,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
   const cf = deferred.cheekFluff
   const cheekKey = cf.enabled ? JSON.stringify([cf.style, cf.size, cf.length, cf.height, cf.offset]) : ''
 
-  const [built, setBuilt] = useState<BuiltHead>(() => buildHeadNow(paramsKey, deferred))
+  const [built, setBuilt] = useState<BuiltHead>(() => buildHeadNow(paramsKey, { base: deferred.base, params: deferred.params, features: deferred.features }))
   const wanted = useRef(paramsKey)
   useEffect(() => {
     wanted.current = paramsKey
@@ -82,7 +90,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
       return
     }
     buildHeadAsync(head.base, head.params, headOptions(head)).then(
-      (r) => r && wanted.current === paramsKey && setBuilt({ key: paramsKey, model: designHead(head, r.tables), head: r.head }),
+      (r) => r && wanted.current === paramsKey && setBuilt({ key: paramsKey, design: head, model: designHead(head, r.tables), head: r.head }),
       (e) => {
         console.error('Head worker failed, building here', e)
         fallback()
@@ -91,11 +99,24 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramsKey])
 
+  // The sculpted details go on here, on the tables the worker made for the sliders' head: a
+  // brush stroke or a moved shape rebuilds only the surface's mesh, not the tables.
+  const detailed = useMemo(() => {
+    const details = deferred.details
+    if (!hasDetails(details)) return { model: built.model, head: built.head, baseModel: built.model }
+    const design = { ...built.design, details }
+    const tables = { base: built.model.base, data: built.model.tables }
+    const model = designHead(design, tables)
+    return { model, head: buildHeadMesh(model), baseModel: hasAddedDetails(design) ? designHead(design, tables, 'base') : model }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [built, detailKey])
+
   const scene = useMemo<HeadScene>(() => {
-    const { model, head } = built
+    const { model, head, baseModel } = detailed
     const eye = buildEyeMesh(model, deferred.features.eyeStyle)
     return {
       model,
+      baseModel,
       head,
       eyeL: eye.mesh,
       eyeR: mirrorX(eye.mesh),
@@ -106,7 +127,7 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
       earsR: buildEarParts(model, deferred, 'right').map((e) => ({ ...e, mesh: mirrorX(e.mesh) })),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [built, markingsKey, furKey, earKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
+  }, [detailed, markingsKey, furKey, earKey, deferred.colors.earOuter, deferred.colors.innerEar, deferred.features.eyeStyle])
 
   const [regions, setRegions] = useState<HeadRegions | null>(null)
   const [mouthScene, setMouthScene] = useState<MouthScene | null>(null)
@@ -163,7 +184,8 @@ export function useHeadScene(design: Design, mode: ViewMode, showSeams: boolean,
         furMask.needsUpdate = true
         setRegions(r)
         setPainted((x) => x + 1)
-        setFit(computeFit(s.model, r, d))
+        // The wearer fits in the base: details added on top of it take no room inside.
+        setFit(computeFit(s.baseModel, r, d))
         const f = d.features
         if (f.movingJaw || f.teeth === 'fangs') {
           const mouth = buildMouth(s.model, r)

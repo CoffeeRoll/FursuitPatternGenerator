@@ -213,7 +213,7 @@ describe('scale to fit', () => {
   })
 
   it('leaves a Toony preset that already fits as it is', () => {
-    const fox = presetDesign('fox', 'toony')!.design
+    const fox = presetDesign('fox', 'toony', 'toony')!.design
     const r = scaleToFit(fox.params, 10, fox.base)
     expect(r.scale).toBe(1)
     expect(r.params).toBe(fox.params)
@@ -223,7 +223,7 @@ describe('scale to fit', () => {
 
   it('scales a head made for the default wearer to a bigger wearer: the eyes line up and it keeps its proportions', () => {
     // The user's case: a 607 mm head on a head made for 570 mm.
-    const fox = presetDesign('fox', 'toony')!.design
+    const fox = presetDesign('fox', 'toony', 'toony')!.design
     const p = { ...fox.params, wearerCircumference: 607 }
     const before = openingAboveEyes(buildHead({ ...fox, params: p }))
     const r = scaleToFit(p, 10, fox.base)
@@ -237,7 +237,7 @@ describe('scale to fit', () => {
   }, 60000)
 
   it('shrinks a head too big for the wearer until the eye openings come up to their eyes', () => {
-    const fox = presetDesign('fox', 'toony')!.design
+    const fox = presetDesign('fox', 'toony', 'toony')!.design
     const p = scaleHead(fox.params, 1.25, fox.base).params
     expect(eyesLinedUp(openingAboveEyes(buildHead({ ...fox, params: p })))).toBe(false)
     const r = scaleToFit(p, 10, fox.base)

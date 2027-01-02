@@ -15,9 +15,10 @@ import { activeSeamLayer, storedCheck } from '../state/store'
  * check never depends on the foam seams, and the foam pieces' only on the head and the foam seams.
  */
 export function furCheckKey(design: Design, settings: { quality: string; autoSplit: number }, layer: SeamLayer = 'fur'): string {
-  if (layer === 'foam') return JSON.stringify({ k: 'foam', p: design.params, f: design.features, fo: design.foamLayout, s: [settings.quality, settings.autoSplit] })
+  if (layer === 'foam') return JSON.stringify({ k: 'foam', p: design.params, d: design.details, f: design.features, fo: design.foamLayout, s: [settings.quality, settings.autoSplit] })
   return JSON.stringify({
     p: design.params,
+    d: design.details,
     m: design.markings,
     f: design.features,
     l: design.furLayout,

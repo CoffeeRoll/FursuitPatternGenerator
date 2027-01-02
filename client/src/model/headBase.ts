@@ -1,3 +1,4 @@
+import type { Details } from './details'
 import type { Vec3 } from '../geometry/vec'
 import type { EyeOutline } from './eyeShape'
 import type { HeadParams } from './params'
@@ -93,4 +94,21 @@ export interface HeadBase {
   readonly beak?: Beak
   /** True for a head without ears (birds): no ear parts, pattern pieces or printed ears. */
   readonly earless?: boolean
+  /** The head without its details at (u, v): what details are placed and sculpted on. With `setDetails`. */
+  plainAt?(u: number, v: number): Vec3
+  /** Puts a design's sculpted details on the head (see details.ts); absent on a base without them. */
+  setDetails?(details: Details | undefined, which: 'base' | 'all'): void
+  /**
+   * A mask head's shell edge: the base (foam or print) is a shell over the face that stops there,
+   * and a fabric hood covers the rest of the head. Absent on a helmet head (the base goes all round).
+   */
+  readonly shellEdge?: ShellEdge
+}
+
+/** Where a mask head's shell stops and its hood begins. */
+export interface ShellEdge {
+  /** How far (mm) a point of the head is behind the edge: negative on the shell, positive on the hood. */
+  behind(x: Vec3): number
+  /** Width (mm) of the band behind the edge over which the surface eases in to the hood. */
+  band: number
 }

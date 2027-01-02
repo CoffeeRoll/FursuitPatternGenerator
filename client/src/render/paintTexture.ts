@@ -1,3 +1,4 @@
+import { detailField, hasDetails } from '../model/details'
 import type { MultiPolygon, Ring } from 'polygon-clipping'
 import { HairModel } from '../model/hair'
 import { CheekFluffModel } from '../model/cheekFluff'
@@ -22,6 +23,48 @@ export interface PaintOptions {
   tint?: PieceTint | null
   /** The Foam seams layer: each foam piece in a foam shade of its own (the view menu's Foam base keeps its look). */
   shades?: boolean
+}
+
+/** The colour of material added on top of the base, on the bare base views. */
+export const ADDED_COLOR = '#e58fb0'
+
+/**
+ * Tints the head where details are added on top of the base: the deeper the added material, the
+ * stronger the tint (full from 2 mm).
+ */
+function paintAdded(ctx: Ctx, model: HeadBase, design: Design, W: number, H: number) {
+  if (!model.plainAt || !hasDetails(design.details, 'added')) return
+  const plain = { at: (u: number, v: number) => model.plainAt!(u, v) }
+  const field = detailField(plain, design.details, 'added')
+  if (!field) return
+  const NU = 256
+  const NV = 192
+  const cw = W / NU
+  const ch = H / NV
+  ctx.fillStyle = ADDED_COLOR
+  for (let j = 0; j < NV; j++) {
+    const v = (j + 0.5) / NV
+    let run = -1
+    let level = 0
+    const flush = (i: number) => {
+      if (run < 0) return
+      ctx.globalAlpha = level / 4
+      ctx.fillRect(run * cw, j * ch, (i - run) * cw + 0.5, ch + 0.5)
+      run = -1
+    }
+    for (let i = 0; i < NU; i++) {
+      const u = -Math.PI + (2 * Math.PI * (i + 0.5)) / NU
+      const h = field(plain.at(u, v), u, v)
+      const l = h <= 0.25 ? 0 : Math.min(4, Math.ceil(h * 2))
+      if (l !== level || run < 0) {
+        flush(i)
+        level = l
+        if (l > 0) run = i
+      }
+    }
+    flush(NU)
+  }
+  ctx.globalAlpha = 1
 }
 
 /** Foam shades for the Foam seams layer, so that pieces that meet can be told apart. */
@@ -119,7 +162,7 @@ function strokeGeom(ctx: Ctx, geom: MultiPolygon, W: number, H: number) {
  */
 export function paintHeadTexture(
   canvas: HTMLCanvasElement | OffscreenCanvas,
-  _model: HeadBase,
+  model: HeadBase,
   regions: HeadRegions,
   design: Design,
   opts: PaintOptions,
@@ -148,6 +191,13 @@ export function paintHeadTexture(
       fillGeom(ctx, r.geom, W, H)
     }
   }
+  // A mask's hood is fabric, not base: dark under every view of the base.
+  if (opts.mode !== 'fur' && regions.hood.length) {
+    ctx.fillStyle = '#4a4f5c'
+    fillGeom(ctx, regions.hood, W, H)
+  }
+  // Material added on top of the base (Details › Added on top), in its own colour on the bare base.
+  if (opts.mode !== 'fur' && !colored) paintAdded(ctx, model, design, W, H)
   if (opts.tint) {
     for (const r of list) {
       r.geom.forEach((poly, i) => {

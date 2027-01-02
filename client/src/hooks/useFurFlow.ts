@@ -15,6 +15,7 @@ export function useFurFlow(enabled: boolean): FlowField | null {
   // Only the shape and the piece layout matter, not colours or names.
   const key = JSON.stringify({
     p: design.params,
+    d: design.details,
     m: design.markings.map((m) => ({ ...m, name: '', color: '' })),
     f: design.features,
     l: { e: design.furLayout.edits, s: design.furLayout.seams },
