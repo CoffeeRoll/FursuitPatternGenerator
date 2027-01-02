@@ -2285,11 +2285,13 @@ function addOnWorks(base: HeadBase, design: Design, flatten: Flattener, headWork
         opening: () => '',
         side: a.pair ? 'L' : 'C',
         guidesParam: a.contours.flatMap((c) => c.lines),
-        guideNames: a.contours.flatMap((c) => c.lines.map((_, k) => (k === 0 ? formatMm(c.height) : ''))),
+        // Only the outermost line is labelled (the note says how far apart they are): a label on
+        // every line crowds a small template.
+        guideNames: a.contours.flatMap((c, n) => c.lines.map((_, k) => (n === 0 && k === 0 ? formatMm(c.height) : ''))),
         extraInfo: [
           `Up to ${formatMm(a.height)} thick, thinning to nothing at its edge`,
           layers > 1
-            ? `The lines inside are its height every ${formatMm(a.step)}: stack ${layers} layers of ${formatMm(a.step)} foam cut to them, or carve one thick piece down to them`
+            ? `The lines inside are its height, ${formatMm(a.step)} apart from the outermost in: stack ${layers} layers of ${formatMm(a.step)} foam cut to them, or carve one thick piece down to them`
             : `Cut it from ${formatMm(Math.max(1, Math.ceil(a.height)))} foam and round its edge over`,
           'Glue it onto the finished base inside its line',
         ],

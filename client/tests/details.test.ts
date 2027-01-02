@@ -282,7 +282,11 @@ describe('add-ons (details added on top of the base)', () => {
     expect(brow.stats.area).toBeGreaterThan(oval * 0.6)
     expect(brow.stats.area).toBeLessThan(oval * 1.05)
     expect(brow.guides).toHaveLength(3)
-    expect(brow.labels.map((l) => l.text).join(' ')).toMatch(/2\.0 mm.*4\.0 mm.*6\.0 mm/)
+    // The outermost line says its height; the note says how far apart the lines are.
+    const heights = brow.labels.map((l) => l.text).filter((t) => / mm/.test(t))
+    expect(heights).toHaveLength(1)
+    expect(heights[0]).toMatch(/^2\.0 mm/)
+    expect(brow.info.join(' ')).toMatch(/2\.0 mm[^,:]* apart from the outermost in/)
     expect(brow.info.join(' ')).toMatch(/Up to 7\.0 mm.*thick/)
     expect(brow.info.join(' ')).toMatch(/stack 4 layers/)
     expect(crest.guides).toHaveLength(2)

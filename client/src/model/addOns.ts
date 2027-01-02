@@ -154,6 +154,9 @@ const ringArea = (r: UV[]) => {
 }
 
 /** The add-ons of a design's details on a head (a base with `plainAt`): one per patch of added material. */
+/** Points of a contour closer together than this (in grid cells) count as one. */
+const NEAR = 0.35
+
 export function buildAddOns(model: HeadBase, details: Details | undefined): AddOns {
   const out: AddOns = { addOns: [], warnings: [] }
   if (!model.plainAt || !hasDetails(details, 'added')) return out
@@ -263,9 +266,26 @@ export function buildAddOns(model: HeadBase, details: Details | undefined): AddO
     const val = (i: number, j: number) => {
       if (j < 0 || j > NV) return 0
       const n = j * NU + (((i % NU) + NU) % NU)
-      return label[n] === id ? H[n] : 0
+      // The patch's own nodes, and the thin material round it (in no patch) at its real height, so
+      // that the outline is found between the two; another patch's nodes count as bare.
+      return label[n] === id || label[n] < 0 ? H[n] : 0
     }
-    const toUV = (loops: UV[][]) => loops.map((loop) => loop.map(([x, y]) => [uOf(x), y / NV] as UV))
+    // A loop that passes close by a node has two points almost on top of each other there: one
+    // of them goes (they make slivers when the outline is meshed).
+    const tidy = (loop: UV[]) => {
+      const kept: UV[] = []
+      for (const p of loop) {
+        const q = kept[kept.length - 1]
+        if (!q || Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > NEAR) kept.push(p)
+      }
+      while (kept.length > 3 && Math.abs(kept[0][0] - kept[kept.length - 1][0]) + Math.abs(kept[0][1] - kept[kept.length - 1][1]) <= NEAR) kept.pop()
+      return kept
+    }
+    const toUV = (loops: UV[][]) =>
+      loops
+        .map(tidy)
+        .filter((loop) => loop.length >= 4)
+        .map((loop) => loop.map(([x, y]) => [uOf(x), y / NV] as UV))
     const loopsAt = (level: number) => toUV(contourLoops(val, imin - 1, imax + 1, jmin - 1, jmax + 1, level))
     const rings = loopsAt(ADD_ON_EDGE).sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)))
     if (!rings.length) return

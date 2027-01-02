@@ -1,7 +1,7 @@
 import type { Vec3 } from '../geometry/vec'
 import type { AddOn } from '../model/addOns'
 import type { HeadBase } from '../model/headBase'
-import { meshPolygon } from '../pattern/meshPiece'
+import { meshPolygon, type PieceMesh } from '../pattern/meshPiece'
 import { orientOutward, type Solid } from './solid'
 
 // Printable add-ons: each detail added on top of the base as a solid of its own, between the
@@ -9,6 +9,27 @@ import { orientOutward, type Solid } from './solid'
 
 const TAU = 2 * Math.PI
 const wrap = (u: number) => ((((u + Math.PI) % TAU) + TAU) % TAU) - Math.PI
+
+/** Whether a mesh's open edges are exactly its rings' edges. */
+function endsOnRings(m: PieceMesh): boolean {
+  const n = m.param.length
+  const uses = new Map<number, number>()
+  const key = (a: number, b: number) => (a < b ? a * n + b : b * n + a)
+  for (const [i, j, k] of m.mesh.triangles) for (const e of [key(i, j), key(j, k), key(k, i)]) uses.set(e, (uses.get(e) ?? 0) + 1)
+  let open = 0
+  for (const c of uses.values()) {
+    if (c > 2) return false
+    if (c === 1) open++
+  }
+  let onRings = 0
+  for (const ring of m.rings) {
+    for (let r = 0; r < ring.length; r++) {
+      if (uses.get(key(ring[r], ring[(r + 1) % ring.length])) !== 1) return false
+      onRings++
+    }
+  }
+  return onRings === open
+}
 
 export interface AddOnSolid {
   /** In place on the head (the left one of a mirrored pair). */
@@ -22,14 +43,22 @@ export interface AddOnSolid {
  * it. Null when its outline cannot be meshed.
  */
 export function addOnSolid(base: HeadBase, top: HeadBase, addOn: AddOn, edge = 2.2): AddOnSolid | null {
-  let pm
-  try {
-    pm = meshPolygon({ eval: (u, v) => base.evalUV(wrap(u), v), orientation: 1 }, addOn.outline, { boundary: edge, interior: edge * 1.4 })
-  } catch {
-    return null
+  // The outline meshed: at another edge length when the mesh does not end on the outline (its
+  // walls would then leave gaps).
+  let pm: PieceMesh | null = null
+  for (const scale of [1, 1.3, 0.8, 1.7]) {
+    try {
+      const m = meshPolygon({ eval: (u, v) => base.evalUV(wrap(u), v), orientation: 1 }, addOn.outline, { boundary: edge * scale, interior: edge * scale * 1.4 })
+      if (m.param.length >= 3 && m.mesh.triangles.length && endsOnRings(m)) {
+        pm = m
+        break
+      }
+    } catch {
+      // try the next size
+    }
   }
+  if (!pm) return null
   const n = pm.param.length
-  if (n < 3 || !pm.mesh.triangles.length) return null
   const positions: number[] = []
   for (const [u, v] of pm.param) positions.push(...top.evalUV(wrap(u), v))
   for (const [u, v] of pm.param) positions.push(...base.evalUV(wrap(u), v))
