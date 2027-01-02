@@ -149,11 +149,14 @@ export function dependencyRoots(appRoot: string): string[] {
 /** The app's version (from its package.json), the commit it was built from and the day, for the About box. */
 export function buildInfo(appRoot: string): { version: string; commit: string; date: string } {
   const version: string = JSON.parse(readFileSync(join(appRoot, 'package.json'), 'utf8')).version
-  let commit = ''
-  try {
-    commit = execSync('git rev-parse --short HEAD', { cwd: appRoot, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
-  } catch {
-    // not a git checkout (a downloaded copy): no commit
+  // A container build has no .git: the deploy script passes the commit in APP_COMMIT instead.
+  let commit = (process.env.APP_COMMIT ?? '').trim()
+  if (!commit) {
+    try {
+      commit = execSync('git rev-parse --short HEAD', { cwd: appRoot, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    } catch {
+      // not a git checkout (a downloaded copy): no commit
+    }
   }
   return { version, commit, date: new Date().toISOString().slice(0, 10) }
 }
