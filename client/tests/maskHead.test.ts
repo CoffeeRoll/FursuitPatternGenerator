@@ -94,6 +94,42 @@ describe('the mask heads', () => {
     }
   })
 
+  it('close the hood over the back of the skull: it is open only below the skull’s base', () => {
+    for (const base of MASKS) {
+      const { design } = designs[base].find((d) => d.id === 'fox')!
+      const head = buildHead(design)
+      const regions = buildRegions(head, design)
+      const w = head.wearerHead()
+      const open = (u: number, v: number) => regions.neck.some((poly) => pointInPoly(u, v, poly))
+      let covered = 0
+      let low = 0
+      for (let i = 1; i < 48; i++) {
+        for (let j = 1; j < 60; j++) {
+          const u = (Math.PI * i) / 48
+          const v = j / 60
+          const x = head.evalUV(u, v)
+          if (head.shellEdge!.behind(x) < 2) continue
+          // On the hood: closed everywhere above the middle of the wearer's head...
+          if (x[1] > w.center[1]) {
+            covered++
+            expect(open(u, v), `${base} hood open at height ${x[1].toFixed(0)}`).toBe(false)
+          }
+          // ...and open near the bottom of it, where the neck comes out.
+          if (x[1] < w.center[1] - 0.8 * w.radii[1]) {
+            low++
+            expect(open(u, v), `${base} hood closed at height ${x[1].toFixed(0)}`).toBe(true)
+          }
+        }
+      }
+      expect(covered, base).toBeGreaterThan(100)
+      expect(low, base).toBeGreaterThan(5)
+      // The back of the head, level with the wearer's eyes, is hood.
+      const back = head.evalUV(Math.PI - 0.3, 0.9)
+      expect(back[1], base).toBeLessThan(w.center[1] + 40)
+      expect(open(Math.PI - 0.3, 0.9), base).toBe(false)
+    }
+  })
+
   it('sit the wearer from the parameters alone: the worker’s tables give the same head', () => {
     const { design } = designs.maskFace.find((d) => d.id === 'cat')!
     const a = BASES.maskFace.build(design.params, {}) as TableSurface

@@ -1,4 +1,7 @@
+import { newShapeSpot } from '../model/detailSpots'
 import { SHAPE_LIMITS, SHAPE_PRESETS, type DetailLayer, type DetailShape } from '../model/details'
+import type { HeadBase } from '../model/headBase'
+import type { HeadRegions } from '../model/regions'
 import type { BrushTool } from '../model/sculpt'
 import { useStore } from '../state/store'
 import { Choice, Group, Slider } from './Controls'
@@ -29,7 +32,7 @@ function LayerChoice() {
 }
 
 /** Details › Shapes. */
-export function DetailShapesTab() {
+export function DetailShapesTab({ model, regions }: { model: HeadBase; regions: HeadRegions | null }) {
   const shapes = useStore((s) => s.design.details?.shapes) ?? []
   const selectedId = useStore((s) => s.detailEditor.selected)
   const setEditor = useStore((s) => s.setDetailEditor)
@@ -64,7 +67,7 @@ export function DetailShapesTab() {
         <span className="choice-label">Add a shape</span>
         <div className="btn-row">
           {SHAPE_PRESETS.map((p) => (
-            <button key={p.id} type="button" className="btn" onClick={() => addDetail(p.id)}>
+            <button key={p.id} type="button" className="btn" onClick={() => addDetail(p.id, regions && newShapeSpot(model, regions.eyes.L, p.shape, shapes))}>
               {p.label}
             </button>
           ))}

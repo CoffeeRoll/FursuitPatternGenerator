@@ -3,6 +3,7 @@ import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'pol
 import { earParamsFor, earsDiffer, type Design, type Marking } from '../model/design'
 import { earTipFor, earTipZone } from '../render/featureGeometry'
 import type { HeadBase } from '../model/headBase'
+import { buildAddOns } from '../model/addOns'
 import { designHead, hasAddedDetails } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
@@ -1004,6 +1005,9 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   // ---------------- cheek fluff
   if (design.cheekFluff.enabled) works.push(...cheekFluffWorks(model, design, options, flatten, ghosts, works, warnings))
 
+  // ---------------- details added on top of the base
+  if (hasAddedDetails(design)) works.push(...addOnWorks(baseModel, design, flatten, works, warnings))
+
   // ---------------- templates
   const followMe = design.features.eyeStyle === 'followMe'
   if (followMe) works.push(...followMeTemplate(model, design, flatten))
@@ -1366,7 +1370,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     const maxStretch = percentile(w.flat.triStretch, triAreas, 0.97)
     const cut = w.mirrored ? `Cut ${w.quantity} (mirror pair)` : `Cut ${w.quantity}`
     // Foam is cut from whatever colour it comes in, so only its thickness matters.
-    const info = [cut, w.group === 'foam' ? w.material : `${w.material}: ${colorName(w.color)}${w.pile !== undefined ? ` · ${pileText(w.pile)}` : ''}`]
+    const info = [cut, w.group === 'foam' || w.surfaceId === 'addon' ? w.material : `${w.material}: ${colorName(w.color)}${w.pile !== undefined ? ` · ${pileText(w.pile)}` : ''}`]
     if (w.seamAllowance > 0) info.push(`Seam allowance ${formatMm(w.seamAllowance)} included`)
     if (maxStretch > 0.08) info.push(`Fit: stretch up to ${Math.round(maxStretch * 100)}%`)
     if (w.extraInfo) info.push(...w.extraInfo)
@@ -2241,6 +2245,73 @@ function hairWorks(
     w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), 'Hair line']
     if (w.mirrored && !symmetric)
       w.extraInfo = [...(w.extraInfo ?? []), 'The hair line is drawn for the left piece; the hair is not symmetric, so mark the right piece from the 3D view']
+  }
+  return out
+}
+
+/** The colour add-ons are drawn in (the 3D view's added material). */
+const ADD_ON_COLOR = '#e58fb0'
+
+/**
+ * Details added on top of the base (Details › Added on top): a cutting template for each add-on
+ * (its outline flattened from the base, with a contour line at every layer of its height), and
+ * its outline marked on the foam pieces of the base, where it is glued.
+ */
+function addOnWorks(base: HeadBase, design: Design, flatten: Flattener, headWorks: Work[], warnings: string[]): Work[] {
+  const { addOns, warnings: skipped } = buildAddOns(base, design.details)
+  warnings.push(...skipped)
+  const out: Work[] = []
+  const TAU = 2 * Math.PI
+  const wrap = (u: number) => ((((u + Math.PI) % TAU) + TAU) % TAU) - Math.PI
+  // An add-on across the back centre line has u past PI: the base is the same surface there.
+  const surface: ParamSurface = { eval: (u, v) => base.evalUV(wrap(u), v), orientation: 1 }
+  for (const a of addOns) {
+    const res = flatten(surface, a.outline)
+    if (res) {
+      const layers = a.contours.length + 1
+      out.push({
+        key: `template:${a.id}`,
+        baseKey: `template:${a.id}`,
+        group: 'template',
+        surfaceId: 'addon',
+        name: a.name,
+        material: 'Added on top of the base (thin foam or clay)',
+        color: ADD_ON_COLOR,
+        quantity: a.pair ? 2 : 1,
+        mirrored: a.pair,
+        seamAllowance: 0,
+        ...res,
+        furDir: null,
+        opening: () => '',
+        side: a.pair ? 'L' : 'C',
+        guidesParam: a.contours.flatMap((c) => c.lines),
+        guideNames: a.contours.flatMap((c) => c.lines.map((_, k) => (k === 0 ? formatMm(c.height) : ''))),
+        extraInfo: [
+          `Up to ${formatMm(a.height)} thick, thinning to nothing at its edge`,
+          layers > 1
+            ? `The lines inside are its height every ${formatMm(a.step)}: stack ${layers} layers of ${formatMm(a.step)} foam cut to them, or carve one thick piece down to them`
+            : `Cut it from ${formatMm(Math.max(1, Math.ceil(a.height)))} foam and round its edge over`,
+          'Glue it onto the finished base inside its line',
+        ],
+      })
+    } else warnings.push(`${a.name} could not be flattened into a cutting template`)
+    // Where it goes: its outline on the foam pieces of the base it lies on, both sides of the head.
+    const lines: [number, number][][] = []
+    for (const ring of a.outline) {
+      for (const sign of a.pair ? [1, -1] : [1]) {
+        // Also the same line one turn back, for a piece across the back centre line.
+        for (const turn of [0, -TAU]) lines.push(ring.map(([u, v]) => [sign * (u + turn), v] as [number, number]))
+      }
+    }
+    for (const w of headWorks) {
+      if (w.group !== 'foam' || w.surfaceId !== 'head') continue
+      for (const line of lines) {
+        if (!line.some(([u, v]) => paramToFlat(w, u, v) !== null)) continue
+        const names = w.guideNames ?? []
+        w.guidesParam = [...(w.guidesParam ?? []), line]
+        w.guideNames = [...names, ...Array<string>(w.guidesParam.length - 1 - names.length).fill(''), a.name]
+      }
+    }
   }
   return out
 }

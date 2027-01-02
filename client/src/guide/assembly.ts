@@ -82,12 +82,13 @@ export const stageTitle = (s: GuideStage) => STAGE_TITLE[s]
 
 // ------------------------------------------------------------------ pieces by kind
 
-export type PieceKind = 'foam' | 'coat' | 'hair' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'other'
+export type PieceKind = 'foam' | 'coat' | 'hair' | 'cheek' | 'ear' | 'neck' | 'mouth' | 'eye' | 'earInsert' | 'teeth' | 'addOn' | 'other'
 
 export function pieceKind(p: Pick<PatternPiece, 'id' | 'group'>): PieceKind {
   const id = p.id
   if (p.group === 'foam') return 'foam'
   if (id === 'template:eye') return 'eye'
+  if (id.startsWith('template:addon')) return 'addOn'
   if (id.startsWith('template:earInsert')) return 'earInsert'
   if (/^template:(teeth|fang|tongueInsert)/.test(id)) return 'teeth'
   if (/^fur:(palate|mouthBed|mouthBack|tongue)/.test(id)) return 'mouth'
@@ -286,6 +287,7 @@ export function buildGuide(
   const teeth = kind('teeth')
   const eyeT = kind('eye')
   const earInsert = kind('earInsert')
+  const addOns = kind('addOn')
   const flatEyes = f.eyeStyle === 'flat'
   const followMe = f.eyeStyle === 'followMe'
 
@@ -402,6 +404,23 @@ export function buildGuide(
       ],
       parts: [],
       scene: { done: [...baseScene.done], fresh: [], base: baseScene.base, eyes: false, nose: false },
+    })
+  }
+
+  // Details added on top of the base: cut from their templates (or printed) and glued on.
+  if (addOns.length) {
+    const many = addOns.length > 1 || addOns[0].quantity > 1
+    steps.push({
+      stage: 'base',
+      title: 'Add the details on top of the base',
+      text: [
+        `Make ${listNames(addOns.map(pieceName))} from thin foam with ${addOns.length > 1 ? 'their templates' : 'its template'}. The lines inside a template are its height: stack a layer cut to each line, or carve one thick piece down to them, then sand the edge down to nothing. (The 3D print page also has ${many ? 'them as parts' : 'it as a part'} to print.)`,
+        printed
+          ? `Glue ${many ? 'each one' : 'it'} onto the base where the picture shows ${many ? 'them' : 'it'}.`
+          : `Glue ${many ? 'each one' : 'it'} onto the base inside ${many ? 'its' : 'the'} line drawn on the foam pieces.`,
+      ],
+      parts: ids(addOns),
+      scene: { done: [...baseScene.done], fresh: ids(addOns), base: baseScene.base, eyes: false, nose: false },
     })
   }
 

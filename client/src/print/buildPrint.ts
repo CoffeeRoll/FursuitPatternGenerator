@@ -1,7 +1,9 @@
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping'
 import { earParamsFor, type Design } from '../model/design'
 import type { HeadBase } from '../model/headBase'
-import { designHead } from '../model/designHead'
+import { buildAddOns } from '../model/addOns'
+import { designHead, hasAddedDetails } from '../model/designHead'
+import { addOnSolid } from './addOnParts'
 import { EarModel } from '../model/earModel'
 import { buildRegions } from '../model/regions'
 import { HALF_DOMAIN, meshMirrored } from '../render/splitHead'
@@ -50,7 +52,7 @@ export interface PrintSettingsLike {
 export interface PrintPart {
   id: string
   name: string
-  kind: 'head' | 'jaw' | 'ear' | 'eye' | 'socket' | 'hinge'
+  kind: 'head' | 'jaw' | 'ear' | 'eye' | 'socket' | 'hinge' | 'addon'
   /** World-space positions for the assembled preview. */
   positions: Float32Array
   /** Positions laid out for printing (minimum corner at the origin, millimetres). */
@@ -572,6 +574,27 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
         : 'Print standing on its back end. Glue the flat eye over the back, then push the tube into the eye opening from behind and glue it to the edge of the opening.'
       parts.push(toPart('eye-socket-left', 'Eye socket left', 'socket', worldS, socket.solid, settings.bed, sNote))
       parts.push(toPart('eye-socket-right', 'Eye socket right', 'socket', mirrorSolidX(worldS), mirrorSolidX(socket.solid), settings.bed, sNote))
+    }
+  }
+
+  // ---- details added on top of the base, each a part of its own to glue on
+  if (hasAddedDetails(design)) {
+    const { addOns, warnings: skipped } = buildAddOns(model, design.details)
+    warnings.push(...skipped)
+    const top = designHead(design)
+    const note = 'Glue onto the base inside its line. Its underside is curved to sit on the base: print it with supports.'
+    for (const [n, a] of addOns.entries()) {
+      const s = addOnSolid(model, top, a, RES[settings.resolution].boundary * 0.6)
+      if (!s) {
+        warnings.push(`${a.name} could not be made into a printable part.`)
+        continue
+      }
+      const id = slug(a.name).startsWith('add-on') ? `${n + 1}` : `${n + 1}-${slug(a.name)}`
+      if (!a.pair) parts.push(toPart(`add-on-${id}`, a.name, 'addon', s.world, s.print, settings.bed, note))
+      else {
+        parts.push(toPart(`add-on-${id}-left`, `${a.name} left`, 'addon', s.world, s.print, settings.bed, note))
+        parts.push(toPart(`add-on-${id}-right`, `${a.name} right`, 'addon', mirrorSolidX(s.world), mirrorSolidX(s.print), settings.bed, note))
+      }
     }
   }
 

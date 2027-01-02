@@ -162,7 +162,7 @@ const CATEGORIES: CategoryDef[] = [
     label: 'Details',
     icon: 'details',
     tabs: [
-      { id: 'shapes', label: 'Shapes', render: () => <DetailShapesTab /> },
+      { id: 'shapes', label: 'Shapes', render: (c) => <DetailShapesTab model={c.model} regions={c.regions} /> },
       { id: 'sculpt', label: 'Sculpt', render: () => <DetailSculptTab /> },
     ],
   },

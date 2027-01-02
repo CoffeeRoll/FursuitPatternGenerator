@@ -65,12 +65,15 @@ export function detailMode(st: { category: string; subTab: { details?: string };
   return st.subTab.details === 'sculpt' ? 'sculpt' : 'shapes'
 }
 
-/** Where new shapes start on the head, as (u, v): over the eye, on the cheek, on the forehead, beside the muzzle. */
+/**
+ * Where new shapes start on the head, as (u, v), when no place was worked out from the head itself
+ * (see newShapeSpot): on the brow, on the cheek, on the forehead and on the jowl.
+ */
 const NEW_SHAPE_SPOTS: [number, number][] = [
-  [0.8, 0.4],
-  [1.7, 0.45],
-  [0.3, 0.55],
-  [1.2, 0.2],
+  [0.7, 0.49],
+  [1.75, 0.45],
+  [0.3, 0.58],
+  [1.95, 0.22],
 ]
 
 /** A design with these details, or without the field when there are none left. */
@@ -429,7 +432,8 @@ interface State {
   setSeamEditor: (s: Partial<SeamEditorState>) => void
   setDetailEditor: (s: Partial<DetailEditorState>) => void
   /** Adds one of the offered shapes (see SHAPE_PRESETS) on the editor's layer and selects it. */
-  addDetail: (preset: string) => void
+  /** Add a shape from a preset, at (u, v) when given (else at the next of the usual places). */
+  addDetail: (preset: string, at?: [number, number] | null) => void
   setDetail: (id: string, patch: Partial<DetailShape>) => void
   removeDetail: (id: string) => void
   /** Takes a layer's sculpting away (its placed shapes stay). */
@@ -848,14 +852,14 @@ export const useStore = create<State>((set, get) => {
     setSeamEditor: (e) => set({ seamEditor: { ...get().seamEditor, ...e } }),
     detailEditor: { selected: null, brush: 'raise', size: 22, strength: 1.5, layer: 'base' },
     setDetailEditor: (e) => set({ detailEditor: { ...get().detailEditor, ...e } }),
-    addDetail: (preset) => {
+    addDetail: (preset, at) => {
       const p = SHAPE_PRESETS.find((x) => x.id === preset) ?? SHAPE_PRESETS[0]
       const { design, detailEditor } = get()
       const details = design.details ?? emptyDetails()
       const id = newDetailId(details.shapes.map((s) => s.id))
       const layer = detailEditor.layer
-      // Each new shape starts at a place of its own (brow, cheek, forehead, muzzle), to be dragged from there.
-      const [u, v] = NEW_SHAPE_SPOTS[details.shapes.length % NEW_SHAPE_SPOTS.length]
+      // Each new shape starts at a place of its own (brow, cheek, forehead, jowl), to be dragged from there.
+      const [u, v] = at ?? NEW_SHAPE_SPOTS[details.shapes.length % NEW_SHAPE_SPOTS.length]
       const shape: DetailShape = { id, name: p.label, layer, u, v, mirror: true, ...p.shape, height: layer === 'added' ? Math.abs(p.shape.height) : p.shape.height }
       get().checkpoint()
       edit((d) => ({ ...d, details: { ...details, shapes: [...details.shapes, shape] } }))

@@ -348,18 +348,23 @@ export function buildNeck(model: HeadBase): MultiPolygon {
   // hood's instead of lying on it (outlines that lie on each other make the clipping fail).
   const hood = buildHood(model, 0.004)
   if (!hood.length) return open
-  const under = hoodUnder(model, hood)
-  return under.length ? polygonClipping.union(open, under) : open
+  // On the hood, only what is under the base of the skull is open: the ring above reaches up the
+  // back of the head there (the hood is small round its back pole), which the hood covers.
+  const low = hoodLow(model)
+  if (!low.length) return polygonClipping.difference(open, hood)
+  const kept = polygonClipping.difference(hood, low)
+  const all = polygonClipping.union(open, polygonClipping.intersection(low, hood))
+  return kept.length ? polygonClipping.difference(all, kept) : all
 }
 
 /** How far down the hood of a mask head goes, as a share of the wearer's head below its middle. */
 const HOOD_DEPTH = 0.62
 
 /**
- * On a mask head, the hood below the base of the wearer's skull: it is open there (the hood ends
- * round the neck), so it joins the neck opening.
+ * On a mask head, what lies below the base of the wearer's skull: the hood is open there (it ends
+ * round the neck), so that part of it joins the neck opening.
  */
-function hoodUnder(model: HeadBase, hood: MultiPolygon): MultiPolygon {
+function hoodLow(model: HeadBase): MultiPolygon {
   const wh = model.wearerHead()
   const yCut = wh.center[1] - HOOD_DEPTH * wh.radii[1]
   // Per slice, the angle below which the slice is under the cut; slices wholly above it are left out.
@@ -384,8 +389,7 @@ function hoodUnder(model: HeadBase, hood: MultiPolygon): MultiPolygon {
   // Closed past the bottom centre line, so that its edge does not lie on the hood's there.
   const over = Math.PI + 0.2
   right.push([over, right[right.length - 1][1]], [over, right[0][1]])
-  const low: MultiPolygon = [[right], [mirrorRing(right)]]
-  return polygonClipping.intersection(low, hood)
+  return [[right], [mirrorRing(right)]]
 }
 
 // ---------------------------------------------------------- markings
