@@ -274,11 +274,13 @@ prune_images() {
     # shellcheck disable=SC2086 # one image per word
     k3s_ctr images rm $old >/dev/null 2>&1 || true
   fi
-  case "$BUILDER" in
-    docker) docker images --format '{{.Repository}}:{{.Tag}}' "$LOCAL_IMAGE" ;;
-    podman) podman images --format '{{.Repository}}:{{.Tag}}' "$LOCAL_IMAGE" ;;
-    buildah) buildah images --format '{{.Name}}:{{.Tag}}' "$LOCAL_IMAGE" ;;
-  esac 2>/dev/null | grep -vx "$IMAGE" | while read -r ref; do
+  # (All images, then ours by name: Buildah and Podman read a bare repository name as :latest.)
+  old="$(case "$BUILDER" in
+      docker) docker images --format '{{.Repository}}:{{.Tag}}' ;;
+      podman) podman images --format '{{.Repository}}:{{.Tag}}' ;;
+      buildah) buildah images --format '{{.Name}}:{{.Tag}}' ;;
+    esac 2>/dev/null | grep "^$LOCAL_IMAGE:" | grep -vx "$IMAGE" || true)"
+  for ref in $old; do
     "$BUILDER" rmi "$ref" >/dev/null 2>&1 || true
   done
   # and the untagged layers those builds left behind

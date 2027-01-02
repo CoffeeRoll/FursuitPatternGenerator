@@ -3,7 +3,7 @@
 #   docker run --rm -p 8080:8080 fursuit-designer
 
 # ---- Build the app ----
-FROM node:22-alpine AS web
+FROM docker.io/library/node:22-alpine AS web
 WORKDIR /web
 COPY client/package.json client/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -13,7 +13,7 @@ ARG APP_COMMIT=""
 RUN APP_COMMIT="$APP_COMMIT" npm run build
 
 # ---- Serve it: nginx as a non-root user ----
-FROM nginxinc/nginx-unprivileged:stable-alpine
+FROM docker.io/nginxinc/nginx-unprivileged:stable-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=web /web/dist /usr/share/nginx/html
 EXPOSE 8080
