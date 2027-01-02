@@ -5,9 +5,10 @@
 import { baseDef } from './bases'
 import type { BaseId, HeadBase } from './headBase'
 import { type HeadParams, type ParamDef, type ParamKey } from './params'
-import { buildEyeRing, buildNeck } from './regions'
+import { buildEyeRing, buildHood, buildNeck } from './regions'
 import { mirrorRing } from './paramPath'
 import { measureClearance } from './fit'
+import { EYES_BELOW_OPENING } from './mannequin'
 import { openingAboveEyes } from './vision'
 
 /** Sizes that scale with the head: every length except the fit settings and the follow-me eye depth (a mechanism, not a shape). */
@@ -62,7 +63,7 @@ export function clearanceFor(params: HeadParams, base?: BaseId): number {
 /** `clearanceFor` on a head already built. */
 export function modelClearance(model: HeadBase): number {
   const eye = buildEyeRing(model)
-  return measureClearance(model, [[eye], [mirrorRing(eye)], ...buildNeck(model)], 60, 48).min
+  return measureClearance(model, [[eye], [mirrorRing(eye)], ...buildNeck(model), ...buildHood(model)], 60, 48).min
 }
 
 export interface ScaleToFit {
@@ -83,7 +84,7 @@ export interface ScaleToFit {
  * Where Scale to fit puts the middle of the eye openings: this far above the wearer's eyes (mm),
  * where the wearer looks out through the lower middle of each opening...
  */
-export const EYE_TARGET = 4
+export const EYE_TARGET = EYES_BELOW_OPENING
 /**
  * ...unless it is already within this of there (mm): a head that fits is left as it is. Every preset
  * sized for a wearer from 480 to 660 mm round is within it; a head made for the default wearer is not,

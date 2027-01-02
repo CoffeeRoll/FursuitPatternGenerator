@@ -1,3 +1,4 @@
+import { detailField, hasDetails, type DetailField, type Details } from './details'
 import type { HeadParams } from './params'
 import type { BaseId, HeadBase } from './headBase'
 import { EyeOutline } from './eyeShape'
@@ -159,6 +160,28 @@ export abstract class TableSurface implements HeadBase {
 
   /** Displacement (mm) along the table surface's normal at hull point b; none when absent. */
   protected displace?(b: Vec3): number
+
+  /** The design's sculpted details: a height along the normal over the plain surface (see details.ts). */
+  private detail: DetailField | null = null
+
+  /** The head without its details at (u, v): what the details are placed and sculpted on. */
+  /**
+   * Puts a design's details on the head: the base layer alone (the base's own surface) or every
+   * layer (the surface under the fur). The landmarks stay where the plain head has them, and the
+   * wearer sits as in the base: material added on top of it does not move them.
+   */
+  plainAt(u: number, v: number): Vec3 {
+    return this.hull(this.zOfV(v), u)
+  }
+
+  setDetails(details: Details | undefined, which: 'base' | 'all'): void {
+    const plain = { at: (u: number, v: number) => this.plainAt(u, v) }
+    this.detail = detailField(plain, details, 'base')
+    if (which === 'base') return
+    const all = detailField(plain, details, 'all')
+    if (all && hasDetails(details, 'added')) this.wearerHead()
+    this.detail = all
+  }
 
   /** The nose opening's edge on the left half: (theta, v), theta strictly increasing 0..pi. */
   abstract noseOutline(): [number, number][]
@@ -341,13 +364,15 @@ export abstract class TableSurface implements HeadBase {
   /** The table surface plus the displacement along its normal. */
   protected featured(z: number, theta: number): Vec3 {
     const b = this.hull(z, theta)
-    const disp = this.displace ? this.displace(b) : 0
+    const disp = (this.displace ? this.displace(b) : 0) + (this.detail ? this.detail(b, theta, this.vOfZ(z)) : 0)
     if (disp === 0) return b
     const dz = z - this.zBack > 1 ? -0.4 : 0.4
     const pz = this.hull(z + dz, theta)
+    // With details the slope round the head is taken evenly on both sides, so that the two halves
+    // of the head stay exact mirror images under a tall detail.
     const pt = this.hull(z, theta + 0.01)
     const Fz = scale(sub(pz, b), 1 / dz)
-    const Ft = scale(sub(pt, b), 100)
+    const Ft = scale(sub(pt, this.detail ? this.hull(z, theta - 0.01) : b), this.detail ? 50 : 100)
     if (h3(Ft[0], Ft[1], Ft[2]) < 1e-6) return b
     const n = normalize(cross(Fz, Ft), z > 0 ? [0, 0, 1] : [0, 0, -1])
     return [b[0] + n[0] * disp, b[1] + n[1] * disp, b[2] + n[2] * disp]

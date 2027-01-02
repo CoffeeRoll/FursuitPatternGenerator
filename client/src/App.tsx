@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { baseDef } from './model/bases'
+import { baseDef, baseHasDetails } from './model/bases'
 import Viewport from './components/Viewport'
 import { RenderHairline, RenderPanel, RenderSheetControls } from './components/RenderPanel'
 import { PickCard } from './components/PickCard'
@@ -12,7 +12,7 @@ import type { PieceTint } from './render/paintTexture'
 import PatternView from './components/PatternView'
 import PrintView from './components/PrintView'
 import { useHeadScene } from './hooks/useHeadScene'
-import { printedFoamTab, storedCheck, useStore, viewTool, type CameraView, type Category, type ViewOptions, type ViewTool } from './state/store'
+import { detailMode, printedFoamTab, storedCheck, useStore, viewTool, type CameraView, type Category, type ViewOptions, type ViewTool } from './state/store'
 import type { SeamLayer } from './model/regions'
 import { exportProject, importProjectFile, okToReplaceProject, saveProject } from './state/projectActions'
 import { PIECES } from './state/project'
@@ -445,6 +445,8 @@ const VIEW_LOCK_WHY = {
   foam: 'Foam seams edits the foam base, so it shows the foam pieces in foam shades; open another tab to change the view',
   tool: 'The seam and paint tools show flat fur colours; pick Orbit to change the view',
   printed: 'A printed base has no seams, so Foam seams shows the bare printed shell; open another tab to change the view',
+  details: 'The Details tab shapes the base, so it shows the bare foam base; open another tab to change the view',
+  detailsPrinted: 'The Details tab shapes the base, so it shows the bare printed base; open another tab to change the view',
 }
 
 /** The looks the view menu offers (and the phone View sheet), with the one in use. */
@@ -468,7 +470,14 @@ function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | nu
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
   const { current, items } = viewChoices(view, printed, setView)
-  const label = locked === 'foam' ? 'Foam base' : locked === 'printed' ? 'Printed base' : locked ? 'Fur colours' : items.find((i) => i.id === current)!.label
+  const label =
+    locked === 'foam' || locked === 'details'
+      ? 'Foam base'
+      : locked === 'printed' || locked === 'detailsPrinted'
+        ? 'Printed base'
+        : locked
+          ? 'Fur colours'
+          : items.find((i) => i.id === current)!.label
   return (
     <div className="menu-wrap" ref={ref}>
       <button
@@ -509,15 +518,28 @@ function ViewMenu({ locked, printed }: { locked: keyof typeof VIEW_LOCK_WHY | nu
 }
 
 /** The Show toggles (seams, the wearer's head, the mesh): in the view tool bar, and in the View sheet on phones. */
-function ShowToggles({ view, seamMode, furry, printedFoam }: { view: ViewOptions; seamMode: boolean; furry: boolean; printedFoam: boolean }) {
+function ShowToggles({
+  view,
+  seamMode,
+  furry,
+  printedFoam,
+  detailing = false,
+}: {
+  view: ViewOptions
+  seamMode: boolean
+  furry: boolean
+  printedFoam: boolean
+  /** The Details tab: the bare base, with no seams or wearer to show. */
+  detailing?: boolean
+}) {
   const setView = useStore((s) => s.setView)
   return (
     <>
       <button
         type="button"
-        className={seamMode || (view.showSeams && !furry) ? 'active' : ''}
-        aria-pressed={seamMode || (view.showSeams && !furry)}
-        disabled={furry || seamMode || printedFoam}
+        className={!detailing && (seamMode || (view.showSeams && !furry)) ? 'active' : ''}
+        aria-pressed={!detailing && (seamMode || (view.showSeams && !furry))}
+        disabled={furry || seamMode || printedFoam || detailing}
         title={seamsToggleWhy(furry, printedFoam) ?? 'Show the seams'}
         onClick={() => setView({ showSeams: !view.showSeams })}
       >
@@ -525,8 +547,9 @@ function ShowToggles({ view, seamMode, furry, printedFoam }: { view: ViewOptions
       </button>
       <button
         type="button"
-        className={view.showWearer ? 'active' : ''}
-        aria-pressed={view.showWearer}
+        className={view.showWearer && !detailing ? 'active' : ''}
+        aria-pressed={view.showWearer && !detailing}
+        disabled={detailing}
         title="Show the wearer’s head inside"
         onClick={() => setView({ showWearer: !view.showWearer })}
       >
@@ -772,7 +795,7 @@ function CompactViewBar({
           </div>
           <div className="sheet-label">Show</div>
           <div className="seg" role="group" aria-label="Show">
-            <ShowToggles view={view} seamMode={seamMode} furry={furry} printedFoam={printedFoam} />
+            <ShowToggles view={view} seamMode={seamMode} furry={furry} printedFoam={printedFoam} detailing={locked === 'details' || locked === 'detailsPrinted'} />
           </div>
           {!seamMode && seamsToggleWhy(furry, printedFoam) && <p className="sheet-note">{seamsToggleWhy(furry, printedFoam)}</p>}
           <div className="sheet-label">Camera</div>
@@ -855,10 +878,13 @@ function DesignPage() {
   // The seam and paint tools work on the flat fur colours; the Seams tab shows them too.
   const seamMode = tool !== 'orbit' || (category === 'seams' && !printedFoam)
   const draftBar = seamDraft && seamMode && (mode !== 'desktop' || coarse) ? seamDraft : null
+  // The Details tab shapes the bare base with tools of its own.
+  const detailTool = useStore(detailMode)
+  const detailing = !!detailTool && baseHasDetails(design.base)
   // Seams › Foam seams (and Check of the foam pieces) shows the foam base in foam shades, never the fur colours.
   const seamLayer = useStore(activeSeamLayer)
-  const paintMode = seamMode ? (seamLayer === 'foam' ? 'foam' : 'fur') : view.mode === 'fur' ? 'fur' : printed ? 'printed' : 'foam'
-  const furry = !seamMode && view.mode === 'fur' && (view.fluffy || view.realistic)
+  const paintMode = seamMode ? (seamLayer === 'foam' ? 'foam' : 'fur') : view.mode === 'fur' && !detailing ? 'fur' : printed ? 'printed' : 'foam'
+  const furry = !seamMode && !detailing && view.mode === 'fur' && (view.fluffy || view.realistic)
   useFurCheck(seamMode)
   // the check of the layer shown (each layer keeps its own; the status chips read the fur's)
   const furCheck = useStore((s) => storedCheck(s, seamLayer).result)
@@ -876,18 +902,18 @@ function DesignPage() {
     return m
   }, [tintShown, furCheck, seamLayer])
   // The base in the design's colours (no fur): a quick look at the finished colours on the base's panels.
-  const baseColors = !seamMode && view.mode === 'base' && view.baseColors
+  const baseColors = !seamMode && !detailing && view.mode === 'base' && view.baseColors
   const viewLock: keyof typeof VIEW_LOCK_WHY | null =
-    category === 'seams' ? (printedFoam ? 'printed' : seamLayer === 'foam' ? 'foam' : 'seams') : seamMode ? 'tool' : null
-  const realisticShown = !seamMode && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer
+    category === 'seams' ? (printedFoam ? 'printed' : seamLayer === 'foam' ? 'foam' : 'seams') : seamMode ? 'tool' : detailing ? (printed ? 'detailsPrinted' : 'details') : null
+  const realisticShown = !seamMode && !detailing && view.mode === 'fur' && view.realistic && !view.wireframe && !view.showWearer
   // The Wearer view (see-through head, no fur) or the Eyes camera: say so on the view, with a way back to the fur.
   const pov = cameraView === 'eyes'
-  const wearerShown = !seamMode && !printedFoam && (view.showWearer || pov)
+  const wearerShown = !seamMode && !detailing && !printedFoam && (view.showWearer || pov)
   const { scene, regions, texture, furMask, eyeTexture, eyeTextureR, fit, mouthScene, paintVersion } = useHeadScene(
     design,
     paintMode,
     // In seam mode the seam editor draws every seam of the fur pattern (layout and colour seams).
-    !seamMode && view.showSeams && !furry,
+    !seamMode && !detailing && view.showSeams && !furry,
     tint,
     baseColors,
     // Foam seams: each foam piece in a foam shade of its own.
@@ -908,7 +934,8 @@ function DesignPage() {
           mouthScene={design.features.movingJaw || design.features.teeth === 'fangs' ? mouthScene : null}
           baseColor={printed ? '#c3c8d1' : '#e3cf6a'}
           seamEditor={seamMode ? { regions, check: furCheck, layer: seamLayer } : null}
-          toolActive={seamMode && tool !== 'orbit'}
+          toolActive={(seamMode && tool !== 'orbit') || (detailing && detailTool === 'sculpt')}
+          detailTool={detailing && !seamMode ? detailTool : null}
           bareShell={printedFoam}
           wearerSamples={fit?.samples ?? null}
           vision={fit?.vision ?? null}
@@ -936,7 +963,7 @@ function DesignPage() {
             />
             <div className="seg" role="group" aria-label="Show">
               <span className="seg-label">Show</span>
-              <ShowToggles view={view} seamMode={seamMode} furry={furry} printedFoam={printedFoam} />
+              <ShowToggles view={view} seamMode={seamMode} furry={furry} printedFoam={printedFoam} detailing={detailing} />
             </div>
             <div className="seg" role="group" aria-label="Camera">
               {CAMERAS.map((c) => (

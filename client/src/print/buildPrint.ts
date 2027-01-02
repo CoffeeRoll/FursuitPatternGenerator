@@ -417,7 +417,8 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   const t0 = performance.now()
   const warnings: string[] = []
   const unsmoothed: SmoothingSkip[] = []
-  const model = designHead(design)
+  // The printed shell is the base's own surface: details added on top of it are not printed with it.
+  const model = designHead(design, undefined, 'base')
   const regions = buildRegions(model, design)
   const res = RES[settings.resolution]
   const smooth = smoothingParams(settings.smoothing, settings.resolution)
@@ -438,6 +439,7 @@ export function buildPrint(design: Design, settings: PrintSettingsLike): PrintRe
   const holes: MultiPolygon = polygonClipping.union(
     [regions.eyes.L],
     ...(regions.neck.length ? [regions.neck] : []),
+    ...(regions.hood.length ? [regions.hood] : []),
     ...(regions.jaw ? [[regions.jaw.L] as MultiPolygon] : []),
     ...(hinge ? [[[hinge.shellHole]] as MultiPolygon] : []),
   )

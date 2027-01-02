@@ -3,7 +3,7 @@ import polygonClipping, { type MultiPolygon, type Polygon, type Ring } from 'pol
 import { earParamsFor, earsDiffer, type Design, type Marking } from '../model/design'
 import { earTipFor, earTipZone } from '../render/featureGeometry'
 import type { HeadBase } from '../model/headBase'
-import { designHead } from '../model/designHead'
+import { designHead, hasAddedDetails } from '../model/designHead'
 import { EarModel } from '../model/earModel'
 import { earWrap, fluffRing, fluffTop, innerTipSplits, insetRing } from '../model/earWrap'
 import { buildRegions, mirrorPoly, onLowerJaw, pointInPoly, pointInRing, ringArea, surfaceEllipse, type HeadRegions, type Region, type Side, type SeamLayer } from '../model/regions'
@@ -706,6 +706,8 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
   const t0 = performance.now()
   const q = QUALITY[options.quality]
   const model = designHead(design)
+  // The foam is cut for the base's own surface: details added on top of it are not part of it.
+  const baseModel = hasAddedDetails(design) ? designHead(design, undefined, 'base') : model
   const regions = buildRegions(model, design)
   // The ear pieces' base edge follows the head's curve where it is sewn on. The right ear is
   // built in the left ear's frame (from its own shape when it has one) and mirrored.
@@ -749,7 +751,7 @@ export function buildPattern(design: Design, options: PatternOptions = DEFAULT_P
     return cuts.length ? (u: number, v: number) => dartSideAt(cuts, u, v) : undefined
   }
   const addHeadRegions = (list: Region[], group: PieceGroup) => {
-    const surface = group === 'foam' ? foamMidSurface(model, foamT) : hs
+    const surface = group === 'foam' ? foamMidSurface(baseModel, foamT) : hs
     list.forEach((r, ri) => {
       const twin = r.side === 'C' ? undefined : mirrorTwin(list, r)
       if (r.side === 'R' && twin) return // cut as the mirror of the left piece
@@ -1963,7 +1965,7 @@ export function checkFurStaged(
   const regions = buildRegions(model, design)
   const hs = headSurface(model)
   // Foam pieces are measured on the middle of the foam wall, where the pattern flattens them.
-  const surface = layer === 'foam' ? foamMidSurface(model, design.params.foamThickness) : hs
+  const surface = layer === 'foam' ? foamMidSurface(hasAddedDetails(design) ? designHead(design, undefined, 'base') : model, design.params.foamThickness) : hs
   const lim = checkLimits(layer)
   const pieces: PieceCheck[] = []
   const list = layer === 'foam' ? regions.foam : regions.fur

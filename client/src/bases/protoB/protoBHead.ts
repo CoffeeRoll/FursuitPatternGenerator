@@ -3,7 +3,7 @@ import type { HeadParams } from '../../model/params'
 import { TableSurface } from '../../model/tableSurface'
 import type { Vec3 } from '../../geometry/vec'
 import { buildCage, NOSE_RING, type CageLayout, type QuadCage } from './cage'
-import { limitPositions, sliceTables, smoothMesh } from './subdiv'
+import { limitPositions, sliceTables, smoothMesh, type QuadMesh } from './subdiv'
 
 // The cage head: a control cage (cage.ts) moved by the sliders, its Catmull-Clark limit surface
 // sliced into the scaffold's tables (subdiv.ts). The tables are the surface: `field` reads them
@@ -28,7 +28,18 @@ export class ProtoBHead extends TableSurface {
   /** Limit points of the cage's nose ring, right half, top centre to bottom centre. */
   private readonly noseRim: [number, number, number][] = []
 
-  constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables, cage: (p: HeadParams) => QuadCage = buildCage) {
+  /**
+   * `cage` builds the control cage. `finish` may reshape the dense mesh on the smooth surface
+   * before it is sliced into the tables (a mask head draws its back in to the wearer's head); it
+   * only runs when the tables are not given, so it must depend on the parameters alone.
+   */
+  constructor(
+    p: HeadParams,
+    opts: HeadOptions = {},
+    tables?: HeadTables,
+    cage: (p: HeadParams) => QuadCage = buildCage,
+    finish?: (fine: QuadMesh) => void,
+  ) {
     super(p, opts)
     const { mesh, layout } = cage(p)
     this.cage = layout
@@ -40,7 +51,12 @@ export class ProtoBHead extends TableSurface {
     this.B = layout.B
     this.C = layout.C
     this.zFace = layout.zFace
-    this.useTables(tables ?? sliceTables(smoothMesh(mesh, LEVELS), NW, NT, TIP_DEPTH))
+    if (tables) this.useTables(tables)
+    else {
+      const fine = smoothMesh(mesh, LEVELS)
+      finish?.(fine)
+      this.useTables(sliceTables(fine, NW, NT, TIP_DEPTH))
+    }
     this.buildArcLength()
 
     this.placeCheek(layout.cheek[2], layout.cheek[1])

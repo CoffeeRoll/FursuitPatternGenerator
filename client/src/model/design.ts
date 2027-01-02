@@ -1,3 +1,4 @@
+import { sanitizeDetails, type Details } from './details'
 import type { BaseId } from './headBase'
 import { baseHasBeak, isBaseId, presetClass, sanitizeBaseParams } from './bases'
 import { defaultParams, sanitizeParams, type HeadParams } from './params'
@@ -283,6 +284,8 @@ export interface Design {
   earFluff: EarFluff
   /** A bird's beak: its colours and whether it opens. On every design whose base has a beak (missing on the others, so they save as before). */
   beak?: BeakSettings
+  /** Sculpted details on top of the sliders' head (see details.ts); missing = none. */
+  details?: Details
 }
 
 /** A beak's colours (each half, and a band at the tip: a toucan's black tip) and whether it opens. */
@@ -579,6 +582,7 @@ export function sanitizeDesign(input: unknown): Design {
       ? sanitizeDesignParams(src)
       : sanitizeBaseParams(headBase, src.params && typeof src.params === 'object' ? (src.params as Record<string, unknown>) : undefined)
   const foamLayout = sanitizeFoamLayout(src.foamLayout)
+  const details = headBase === 'classic' ? undefined : sanitizeDetails(src.details)
   return {
     version: DESIGN_VERSION,
     name: typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 80) : base.name,
@@ -598,6 +602,7 @@ export function sanitizeDesign(input: unknown): Design {
     hair: sanitizeHair(src.hair),
     cheekFluff: sanitizeCheekFluff(src.cheekFluff),
     earFluff: sanitizeEarFluff(src.earFluff),
+    ...(details ? { details } : {}),
     ...beakOf(src, beaked),
   }
 }

@@ -22,9 +22,9 @@ describe('the base of the Toony presets', () => {
     setToonyBase(null)
   })
 
-  it('is the Toony head by default; Realistic presets stay classic', () => {
+  it('is the first mask by default (the test loader keeps the Toony helmet); Realistic presets stay classic', () => {
     expect(TOONY_BASE).toBe('toony')
-    expect(toonyBase()).toBe('toony')
+    expect(toonyBase()).toBe('maskCrown')
     for (const { id, design } of loadStyledPresets('toony')) expect(design.base, id).toBe(id === 'dragon' ? undefined : 'toony')
     for (const { design } of loadStyledPresets('realistic')) expect('base' in design).toBe(false)
   })
@@ -63,6 +63,6 @@ describe('the base of the Toony presets', () => {
 
   it('ignores an unknown base', () => {
     setToonyBase('nope')
-    expect(toonyBase()).toBe('toony')
+    expect(toonyBase()).toBe('maskCrown')
   })
 })

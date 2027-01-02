@@ -1,3 +1,4 @@
+import { isMaskBase } from '../model/bases'
 import type { Design } from '../model/design'
 import type { PatternPiece, PatternResult, PieceShape, SeamInfo } from '../pattern/buildPattern'
 import { foamThicknessText } from '../pattern/buildPattern'
@@ -271,6 +272,7 @@ export function buildGuide(
   const ids = (ps: PatternPiece[]) => ps.map((p) => p.id)
   const f = design.features
   const printed = f.baseType === 'printed'
+  const mask = isMaskBase(design.base)
   const steps: GuideStep[] = []
   const unit = (p: PatternPiece): Unit => ({ id: p.id, name: p.name, area: p.stats.area * p.quantity })
 
@@ -389,6 +391,20 @@ export function buildGuide(
   // The base as later pictures show it.
   const baseScene = printed ? { done: [] as string[], base: true } : { done: [...foamDone], base: false }
 
+  // A mask: padding inside the shell, and a hood behind it.
+  if (mask) {
+    steps.push({
+      stage: 'base',
+      title: 'Pad the mask and add the hood',
+      text: [
+        'This base is a mask: a shell over the face that is open at the back. Glue soft foam padding inside at the forehead and the chin (and the cheeks, if it rocks) until it sits firmly with your eyes behind the openings.',
+        'Fit a snug fabric hood (a balaclava works) and glue or stitch its front edge inside the shell\'s rim, or add an elastic strap across the back of your head. Behind the shell\'s edge the fur will lie on the hood.',
+      ],
+      parts: [],
+      scene: { done: [...baseScene.done], fresh: [], base: baseScene.base, eyes: false, nose: false },
+    })
+  }
+
   // ---------------- eyes
   if (eyeT.length || followMe) {
     const text = flatEyes
@@ -473,6 +489,7 @@ export function buildGuide(
       text: [
         'Pull the coat over the base like a mask. Start at the muzzle and the eyes: line the eye openings up, then glue the fur down around them with fabric glue or hot glue, a little at a time.',
         'Work outward from the face to the back of the head, smoothing the coat as you go so it doesn\'t wrinkle. Glue the edges at the neck opening last, folding them over to the inside.',
+        ...(mask ? ['Behind the shell\'s edge the coat lies on the hood: stitch it to the hood there instead of gluing it, and leave the seam down the back of the head open, closed with a zipper or hook-and-loop, so the head goes on and off.'] : []),
         ...(f.movingJaw
           ? [
               'Moving jaw: glue the fur below the lip line to the lower jaw only, and leave it unglued for a finger\'s width around each hinge so the fur can stretch when the mouth opens. Open and close the jaw a few times while the glue sets.',

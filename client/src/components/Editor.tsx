@@ -39,6 +39,8 @@ import {
   WearerTab,
 } from './Panels'
 import { Icon, type IconName } from './Icons'
+import { DetailShapesTab, DetailSculptTab } from './DetailsPanel'
+import { baseHasDetails } from '../model/bases'
 
 interface Ctx {
   model: HeadBase
@@ -156,6 +158,15 @@ const CATEGORIES: CategoryDef[] = [
     ],
   },
   {
+    id: 'details',
+    label: 'Details',
+    icon: 'details',
+    tabs: [
+      { id: 'shapes', label: 'Shapes', render: () => <DetailShapesTab /> },
+      { id: 'sculpt', label: 'Sculpt', render: () => <DetailSculptTab /> },
+    ],
+  },
+  {
     id: 'color',
     label: 'Colour & fur',
     icon: 'color',
@@ -200,14 +211,17 @@ const BEAK_CATEGORY: CategoryDef = {
   ],
 }
 
-/** The categories for a base: a bird has a beak and no ears. */
+/** The categories for a base: a bird has a beak and no ears; a base that cannot carry details has no Details. */
 function categoriesFor(def: BaseDef): CategoryDef[] {
-  if (def.animalClass !== 'bird') return CATEGORIES
-  return CATEGORIES.filter((c) => c.id !== 'ears').map((c) => (c.id === 'muzzle' ? BEAK_CATEGORY : c))
+  const all = baseHasDetails(def.id) ? CATEGORIES : CATEGORIES.filter((c) => c.id !== 'details')
+  if (def.animalClass !== 'bird') return all
+  return all.filter((c) => c.id !== 'ears').map((c) => (c.id === 'muzzle' ? BEAK_CATEGORY : c))
 }
 
-/** Categories after which the rail draws a divider. */
-const DIVIDE_AFTER: Category[] = ['hair', 'seams']
+/** Categories after which the rail draws a divider: the shape of the head, then its fur, then the fit. */
+function dividers(categories: CategoryDef[]): Category[] {
+  return [categories.some((c) => c.id === 'details') ? 'details' : 'hair', 'seams']
+}
 
 /** Problems to flag on the rail: the fit, and the wearer's view. */
 function railDots(fit: FitReport | null): Partial<Record<Category, 'tight' | 'collision'>> {
@@ -225,6 +239,7 @@ export function Editor({ model, regions, fit }: Ctx) {
   const cat = categories.find((c) => c.id === category) ?? categories[0]
   const tab = cat.tabs.find((t) => t.id === subTab[cat.id]) ?? cat.tabs[0]
   const dots = railDots(fit)
+  const divideAfter = dividers(categories)
   const mode = useLayoutMode()
   const setPage = useStore((s) => s.setPage)
   const railRef = useRef<HTMLElement>(null)
@@ -256,7 +271,7 @@ export function Editor({ model, regions, fit }: Ctx) {
               <span>{c.label}</span>
               {dots[c.id] && <span className={`dot ${dots[c.id]}`} />}
             </button>
-            {DIVIDE_AFTER.includes(c.id) && <div className="rail-sep" />}
+            {divideAfter.includes(c.id) && <div className="rail-sep" />}
           </div>
         ))}
       </nav>

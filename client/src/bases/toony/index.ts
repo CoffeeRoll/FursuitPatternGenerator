@@ -1,6 +1,6 @@
 import { defineBase } from '../../model/baseDef'
 import type { HeadTables } from '../../model/headModel'
-import type { ParamDef, ParamGroup, ParamKey } from '../../model/params'
+import type { HeadParams, ParamDef, ParamGroup, ParamKey } from '../../model/params'
 import { ToonyHead } from './toonyHead'
 
 // The Toony head (id `toony`): the cage head's smooth surface (bases/protoB) with the fur seams
@@ -23,7 +23,8 @@ const def = (key: ParamKey, label: string, group: ParamGroup, min: number, max: 
   hint,
 })
 
-const shapeDefs: ParamDef[] = [
+/** The Toony head's own sliders (the mask heads reuse them with their own defaults). */
+export const TOONY_SHAPE_DEFS: ParamDef[] = [
   def('headWidth', 'Width', 'head', 200, 360, 290, 1, 'mm', 'Side-to-side size of the skull'),
   def('headHeight', 'Height', 'head', 240, 400, 310, 1, 'mm', 'Top of the head to under the jaw'),
   def('headLength', 'Length (skull)', 'head', 220, 360, 275, 1, 'mm', 'Front-to-back length of the skull, snout excluded'),
@@ -51,11 +52,27 @@ const shapeDefs: ParamDef[] = [
   def('lipWidth', 'Lip width', 'mouth', 0.5, 1.6, 1, 0.01, undefined, 'Width of the upper lip curves, relative to the nose'),
 ]
 
+// The Toony presets on this base: `base` (the generic head) applies to every preset, then the
+// preset's own values (its own sliders, and shared ones where they should differ).
+export const TOONY_PRESETS: Partial<Record<string, Partial<HeadParams>>> = {
+  base: {},
+  fox: { muzzleLength: 82, muzzleWidth: 112, muzzleHeight: 98, noseWidth: 50, noseHeight: 40 },
+  wolf: { muzzleLength: 92, muzzleWidth: 130, muzzleHeight: 110, noseWidth: 62, noseHeight: 46 },
+  husky: { muzzleLength: 86, muzzleWidth: 132, muzzleHeight: 108, noseWidth: 60, noseHeight: 45 },
+  cat: { muzzleLength: 28, muzzleWidth: 118, muzzleHeight: 88, muzzleVertical: -70, noseWidth: 40, noseHeight: 30, cheekSize: 56, cheekHeight: -55 },
+  bear: { eyeSpacing: 128, headWidth: 285, muzzleLength: 56, muzzleWidth: 150, muzzleHeight: 116, noseWidth: 66, noseHeight: 46, cheekSpread: 125 },
+  deer: { eyeSpacing: 150, eyeHeight: 6, muzzleLength: 96, muzzleWidth: 104, muzzleHeight: 100, muzzleVertical: -70, noseWidth: 52, noseHeight: 40, cheekSize: 38 },
+  rabbit: { eyeHeight: 7, muzzleLength: 30, muzzleWidth: 114, muzzleHeight: 88, noseWidth: 32, noseHeight: 26, cheekSize: 60, cheekSpread: 130 },
+  raccoon: { eyeHeight: 12, muzzleLength: 56, muzzleWidth: 104, muzzleHeight: 88, noseWidth: 44, noseHeight: 34 },
+  otter: { eyeSpacing: 136, headWidth: 285, muzzleLength: 48, muzzleWidth: 152, muzzleHeight: 92, muzzleVertical: -70, noseWidth: 56, noseHeight: 36 },
+  ferret: { headWidth: 266, muzzleLength: 62, muzzleWidth: 98, muzzleHeight: 84, noseWidth: 44, noseHeight: 34, cheekSize: 42 },
+}
+
 export const toonyBase = defineBase({
   id: 'toony',
   label: 'Toony',
   hint: 'Toony head sized around the wearer, with wide, defined cheeks.',
-  shapeDefs,
+  shapeDefs: TOONY_SHAPE_DEFS,
   mainSliders: {
     head: { main: ['headWidth', 'headHeight', 'headLength'], more: 'More: crown and jowl width' },
     muzzle: { main: ['muzzleLength', 'muzzleWidth', 'muzzleHeight'], more: 'More: height on the face, taper, chin, whisker pads' },
@@ -63,20 +80,6 @@ export const toonyBase = defineBase({
   },
   // The face sits lower on this skull: the eyes in front of the default wearer's.
   sharedDefaults: { eyeHeight: 14, eyeSize: 106, eyeSpacing: 145 },
-  // The Toony presets on this base: `base` (the generic head) applies to every preset, then the
-  // preset's own values (its own sliders, and shared ones where they should differ).
-  toony: {
-    base: {},
-    fox: { muzzleLength: 82, muzzleWidth: 112, muzzleHeight: 98, noseWidth: 50, noseHeight: 40 },
-    wolf: { muzzleLength: 92, muzzleWidth: 130, muzzleHeight: 110, noseWidth: 62, noseHeight: 46 },
-    husky: { muzzleLength: 86, muzzleWidth: 132, muzzleHeight: 108, noseWidth: 60, noseHeight: 45 },
-    cat: { muzzleLength: 28, muzzleWidth: 118, muzzleHeight: 88, muzzleVertical: -70, noseWidth: 40, noseHeight: 30, cheekSize: 56, cheekHeight: -55 },
-    bear: { eyeSpacing: 128, headWidth: 285, muzzleLength: 56, muzzleWidth: 150, muzzleHeight: 116, noseWidth: 66, noseHeight: 46, cheekSpread: 125 },
-    deer: { eyeSpacing: 150, eyeHeight: 6, muzzleLength: 96, muzzleWidth: 104, muzzleHeight: 100, muzzleVertical: -70, noseWidth: 52, noseHeight: 40, cheekSize: 38 },
-    rabbit: { eyeHeight: 7, muzzleLength: 30, muzzleWidth: 114, muzzleHeight: 88, noseWidth: 32, noseHeight: 26, cheekSize: 60, cheekSpread: 130 },
-    raccoon: { eyeHeight: 12, muzzleLength: 56, muzzleWidth: 104, muzzleHeight: 88, noseWidth: 44, noseHeight: 34 },
-    otter: { eyeSpacing: 136, headWidth: 285, muzzleLength: 48, muzzleWidth: 152, muzzleHeight: 92, muzzleVertical: -70, noseWidth: 56, noseHeight: 36 },
-    ferret: { headWidth: 266, muzzleLength: 62, muzzleWidth: 98, muzzleHeight: 84, noseWidth: 44, noseHeight: 34, cheekSize: 42 },
-  },
+  toony: TOONY_PRESETS,
   build: (params, opts, tables) => new ToonyHead(params, opts, tables as HeadTables | undefined),
 })

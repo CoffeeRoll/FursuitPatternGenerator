@@ -100,8 +100,9 @@ export function measureClearance(model: HeadBase, holes: Polygon[], nu = 72, nv 
   return { min: minC, where, samples: new Float32Array(out) }
 }
 
-export function fitHoles(regions: Pick<HeadRegions, 'eyes' | 'neck'>): Polygon[] {
-  return [[regions.eyes.L], [regions.eyes.R], ...regions.neck]
+/** Where the fit is not measured: the openings, and a mask's hood (fabric, not the base). */
+export function fitHoles(regions: Pick<HeadRegions, 'eyes' | 'neck' | 'hood'>): Polygon[] {
+  return [[regions.eyes.L], [regions.eyes.R], ...regions.neck, ...regions.hood]
 }
 
 export function fitStatus(minClearance: number): FitReport['status'] {

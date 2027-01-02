@@ -10,6 +10,7 @@ import { protoABase } from '../bases/protoA'
 import { protoBBase } from '../bases/protoB'
 import { protoCBase } from '../bases/protoC'
 import { toonyBase as toonyBaseDef } from '../bases/toony'
+import { MASK_BASES, maskCrownBase, maskFaceBase, maskToonyBase } from '../bases/mask'
 import { BIRD_PRESETS, birdFaceBase, birdRoundBase, birdSleekBase, birdSleekFaceBase } from '../bases/bird'
 
 // The registry of head bases (`BASES`) and the one construction path, `buildHead`.
@@ -52,6 +53,9 @@ export const BASES: Record<BaseId, BaseDef> = {
   protoB: protoBBase,
   protoC: protoCBase,
   toony: toonyBaseDef,
+  maskFace: maskFaceBase,
+  maskCrown: maskCrownBase,
+  maskToony: maskToonyBase,
   birdRound: birdRoundBase,
   birdSleek: birdSleekBase,
   birdFace: birdFaceBase,
@@ -99,7 +103,7 @@ export function sanitizeBaseParams(id: BaseId | undefined, input: Partial<Record
 /** Presets whose Toony version loads on the Toony base: the mammals and the generic base (not the dragon). */
 export const TOONY_BASE_PRESETS = ['base', 'fox', 'wolf', 'husky', 'cat', 'bear', 'deer', 'rabbit', 'raccoon', 'otter', 'ferret']
 
-/** The base the Toony presets of `TOONY_BASE_PRESETS` load on. Realistic presets always load on classic. */
+/** The Toony helmet head: a base that goes all round the wearer's head. */
 export const TOONY_BASE: BaseId = toonyBaseDef.id
 
 /** A head shape offered in Start › Presets. */
@@ -110,11 +114,24 @@ export interface HeadShape {
 }
 
 /**
- * The head shapes offered for the Toony mammal presets in Start › Presets, in order: the Toony
- * head. Designs saved on the earlier toony heads (classic, and the prototypes B and C) still load
- * on them; those and the other prototypes (protoA, stub) are reachable by `?toonyBase=<id>`.
+ * The head shapes offered for the Toony mammal presets in Start › Presets, in order: the mask
+ * heads (a shell over the face with a hood behind it; the first is what a new head starts as),
+ * then the Toony helmet. Designs saved on the earlier toony heads (classic, and the prototypes B
+ * and C) still load on them; those and the other prototypes (protoA, stub) are reachable by
+ * `?toonyBase=<id>`.
  */
-export const TOONY_HEAD_SHAPES: HeadShape[] = [{ id: toonyBaseDef.id, label: toonyBaseDef.label, hint: toonyBaseDef.hint }]
+export const TOONY_HEAD_SHAPES: HeadShape[] = [
+  ...MASK_BASES.map((b) => ({ id: b.id, label: b.label, hint: b.hint })),
+  { id: toonyBaseDef.id, label: 'Helmet', hint: 'A foam or printed head all round yours: the Toony head, with wide, defined cheeks.' },
+]
+
+/** The head shape a new mammal head starts as: the first mask. */
+export const DEFAULT_MAMMAL_SHAPE: BaseId = TOONY_HEAD_SHAPES[0].id
+
+/** Whether a base is a mask: a shell over the face, with a hood over the rest of the head. */
+export function isMaskBase(id: BaseId | undefined): boolean {
+  return MASK_BASES.some((b) => b.id === id)
+}
 
 /** The classic head as a head shape: the dragons' (and every Realistic preset's). */
 const CLASSIC_SHAPE: HeadShape = { id: 'classic', label: 'Classic', hint: 'The original head base.' }
@@ -191,13 +208,13 @@ export function headShape(id: BaseId | undefined, cls: AnimalClass = baseClass(i
   return shapes.find((s) => s.id === id) ?? shapes[0]
 }
 
-/** The offered mammal head shape of that id (the Toony head for any other). */
+/** The offered mammal head shape of that id (the first, a mask, for any other). */
 export function toonyHeadShape(id: BaseId | undefined): HeadShape {
   return headShape(id, 'mammal')
 }
 
 const overrides: Partial<Record<AnimalClass, BaseId>> = {}
-const choices: Record<AnimalClass, BaseId> = { mammal: TOONY_BASE, bird: BIRD_HEAD_SHAPES[0].id, reptile: 'classic' }
+const choices: Record<AnimalClass, BaseId> = { mammal: DEFAULT_MAMMAL_SHAPE, bird: BIRD_HEAD_SHAPES[0].id, reptile: 'classic' }
 
 /**
  * Overrides the chosen head shape for comparing bases: the app's `?toonyBase=<id>` URL parameter,
@@ -220,7 +237,7 @@ export function setShapeChoice(cls: AnimalClass, id: string | null | undefined):
   choices[cls] = isHeadShape(id, cls) ? id : animalClassDef(cls).shapes[0].id
 }
 
-/** The head shape chosen for the Toony mammal presets (anything else means the Toony head). */
+/** The head shape chosen for the Toony mammal presets (anything else means the first, a mask). */
 export function setToonyChoice(id: string | null | undefined): void {
   setShapeChoice('mammal', id)
 }
@@ -230,7 +247,7 @@ export function chosenShape(cls: AnimalClass): BaseId {
   return overrides[cls] ?? choices[cls]
 }
 
-/** The base the Toony mammal presets load on: the override, else the chosen head shape (the Toony head by default). */
+/** The base the Toony mammal presets load on: the override, else the chosen head shape (the first mask by default). */
 export function toonyBase(): BaseId {
   return chosenShape('mammal')
 }
@@ -265,11 +282,28 @@ export function headOptions(design: Pick<Design, 'features'>): HeadOptions {
 
 /**
  * The head of a design: its base, built from its parameters and the shape options its features
- * call for. Tables made by another base are ignored.
+ * call for, with its sculpted details. Tables made by another base are ignored.
  */
-export function buildHead(design: Pick<Design, 'base' | 'params' | 'features'>, tables?: BaseTables): HeadBase {
+export function buildHead(design: HeadDesign, tables?: BaseTables, surface: HeadSurface = 'fur'): HeadBase {
   const def = baseDef(design.base)
-  return def.build(design.params, headOptions(design), tables && tables.base === def.id ? tables.data : undefined)
+  const head = def.build(design.params, headOptions(design), tables && tables.base === def.id ? tables.data : undefined)
+  if (design.details) head.setDetails?.(design.details, surface === 'base' ? 'base' : 'all')
+  return head
+}
+
+/** What of a design shapes its head. */
+export type HeadDesign = Pick<Design, 'base' | 'params' | 'features'> & Partial<Pick<Design, 'details'>>
+
+/**
+ * Which surface of a design's head: the one under the fur (the base with every detail, the
+ * default) or the base's own (without the details added on top of it: what is printed or cut
+ * from foam, and what the wearer fits in). They are the same head until details are added on top.
+ */
+export type HeadSurface = 'fur' | 'base'
+
+/** Whether a base can carry sculpted details. */
+export function baseHasDetails(id: BaseId | undefined): boolean {
+  return baseDef(id).id !== 'classic'
 }
 
 /** The typed arrays' buffers inside a base's tables (to transfer them from a worker). */

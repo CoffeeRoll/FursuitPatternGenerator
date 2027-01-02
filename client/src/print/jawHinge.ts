@@ -141,7 +141,7 @@ export function buildJawHinge(model: HeadBase, regions: HeadRegions, wall: numbe
       const q = rotateJaw([0, y, z], H, (HINGE.open * k) / 8)
       const s = surf(q[1], q[2])
       if (!s || s.x < 1 || onJaw(s)) continue
-      if (regions.neck.some((poly) => pointInPoly(s.th, model.vOfZ(s.z), poly))) continue
+      if ([...regions.neck, ...regions.hood].some((poly) => pointInPoly(s.th, model.vOfZ(s.z), poly))) continue
       lim = Math.min(lim, s.x - (inset + wall) / s.nx - HINGE.cheekGap)
     }
     return lim

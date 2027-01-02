@@ -13,6 +13,8 @@ export const ICON_PATHS = {
   hair: ['M6 20c0-6 1-11 6-15', 'M10.5 20c0-5 1.5-9 6.5-12', 'M15 20c0-3 1.5-6 5-8'],
   // A paint drop.
   color: ['M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z', 'M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5'],
+  // A mound raised on a surface, with a brush stroke over it.
+  details: ['M3 18.5h4c2 0 2.6-7 5-7s3 7 5 7h4', 'M8.5 7.5c2-2.2 5-2.2 7 0', 'M12 4v.01'],
   // A dashed seam line between two pieces.
   seams: ['M4 4c4 3 4 13 0 16', 'M20 4c-4 3-4 13 0 16', 'M12 4v2.5', 'M12 9.5v2.5', 'M12 15v2.5'],
   // A ruler.
