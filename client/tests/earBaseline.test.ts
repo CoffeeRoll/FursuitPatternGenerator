@@ -33,10 +33,10 @@ function plain(d: Design): Design {
 function designs(): { name: string; design: Design }[] {
   const out: { name: string; design: Design }[] = []
   for (const style of ['toony', 'realistic'] as const)
-    for (const p of loadStyledPresets(style)) out.push({ name: `${style}/${p.id}`, design: p.design })
+    for (const p of loadStyledPresets(style, 'classic')) out.push({ name: `${style}/${p.id}`, design: p.design })
   for (const s of EAR_STYLES) out.push({ name: `style/${s.id}`, design: applyEarStyle(defaultDesign(), s) })
   // A fox whose tips go onto the inner ear too, and on the left ear only.
-  const fox = loadStyledPresets('toony').find((p) => p.id === 'fox')!.design
+  const fox = loadStyledPresets('toony', 'classic').find((p) => p.id === 'fox')!.design
   const inner = structuredClone(fox)
   for (const m of inner.markings) if (m.type === 'earTips') m.extent = 0.7
   out.push({ name: 'extra/fox-inner-tips', design: inner })

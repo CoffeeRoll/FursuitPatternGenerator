@@ -19,7 +19,7 @@ import { loadStyledPresets } from './presetLoader'
 import { clearanceFor } from '../src/model/scaleToFit'
 import { checkShape } from '../src/model/shapeCheck'
 
-const fox = (): HeadParams => loadStyledPresets('toony').find((p) => p.id === 'fox')!.design.params
+const fox = (): HeadParams => loadStyledPresets('toony', 'classic').find((p) => p.id === 'fox')!.design.params
 const changed = (a: HeadParams, b: HeadParams) => (Object.keys(a) as (keyof HeadParams)[]).filter((k) => a[k] !== b[k]).sort()
 
 describe('wearer vision', { timeout: 60000 }, () => {
@@ -136,7 +136,7 @@ describe('wearer vision', { timeout: 60000 }, () => {
 
   it('gives every preset a clear view with more head room (or the eyes, where that would fold the head), without crowding the wearer', () => {
     for (const style of ['toony', 'realistic'] as const)
-      for (const { id, design } of loadStyledPresets(style)) {
+      for (const { id, design } of loadStyledPresets(style, 'classic')) {
         const a = alignEyes(design.params, 'headroom')
         expect(a.reached, `${style} ${id}`).toBe(true)
         expect(checkShape(new HeadModel(a.params)).ok, `${style} ${id}`).toBe(true)
@@ -161,7 +161,7 @@ describe('wearer vision', { timeout: 60000 }, () => {
 
   it('finds every preset’s eye openings sitting cleanly on the face', () => {
     for (const style of ['toony', 'realistic'] as const)
-      for (const { id, design } of loadStyledPresets(style)) expect(eyeOpeningClean(new HeadModel(design.params)), `${style} ${id}`).toBe(true)
+      for (const { id, design } of loadStyledPresets(style, 'classic')) expect(eyeOpeningClean(new HeadModel(design.params)), `${style} ${id}`).toBe(true)
   })
 
   it('makes eyes smaller when no place for them lets the wearer see out cleanly', () => {
@@ -179,7 +179,7 @@ describe('wearer vision', { timeout: 60000 }, () => {
 
   it('never lines the eyes up by folding the head', () => {
     // Moving the toony cat's whole face down creases its muzzle where it meets the forehead.
-    const cat = loadStyledPresets('toony').find((x) => x.id === 'cat')!.design.params
+    const cat = loadStyledPresets('toony', 'classic').find((x) => x.id === 'cat')!.design.params
     const a = alignEyes(cat, 'face')
     expect(a.reached).toBe(true)
     expect(checkShape(new HeadModel(a.params)).ok).toBe(true)
@@ -195,7 +195,7 @@ describe('wearer vision', { timeout: 60000 }, () => {
   it('never tears the face to line up large eyes; falls back to moving the eyes alone', () => {
     // The ferret's large eyes would run onto its small muzzle if the whole face moved down.
     for (const id of ['ferret', 'cat']) {
-      const p = loadStyledPresets('toony').find((x) => x.id === id)!.design.params
+      const p = loadStyledPresets('toony', 'classic').find((x) => x.id === id)!.design.params
       const a = alignEyes(p, 'face')
       const m = new HeadModel(a.params)
       expect(eyeOpeningClean(m), id).toBe(true)
@@ -209,7 +209,7 @@ describe('wearer vision', { timeout: 60000 }, () => {
   })
 
   it('can move the eyes alone', () => {
-    const p = loadStyledPresets('toony').find((x) => x.id === 'cat')!.design.params
+    const p = loadStyledPresets('toony', 'classic').find((x) => x.id === 'cat')!.design.params
     const a = alignEyes(p, 'eyes')
     for (const k of changed(p, a.params)) expect(['eyeHeight', 'eyeSpacing']).toContain(k)
     expect(computeVision(new HeadModel(a.params)).status === 'clear').toBe(a.reached)
@@ -234,7 +234,7 @@ describe('wearer vision', { timeout: 60000 }, () => {
   })
 
   describe('the blaze follows the eyes', () => {
-    const preset = (style: 'toony' | 'realistic', id: string) => loadStyledPresets(style).find((x) => x.id === id)!.design
+    const preset = (style: 'toony' | 'realistic', id: string) => loadStyledPresets(style, 'classic').find((x) => x.id === id)!.design
     const blaze = (d: { markings: { type: string; size: number }[] }) => d.markings.find((m) => m.type === 'stripe')!
 
     it('narrows with eyes set closer together, keeping its share of the gap', () => {
@@ -270,7 +270,7 @@ describe('wearer vision', { timeout: 60000 }, () => {
 
     it('never widens when the eyes come closer, nor changes more than they do', () => {
       for (const style of ['toony', 'realistic'] as const) {
-        for (const { design: d } of loadStyledPresets(style)) {
+        for (const { design: d } of loadStyledPresets(style, 'classic')) {
           if (!d.markings.some((m) => m.type === 'stripe')) continue
           const r = alignDesignEyes(d)
           const ratio = eyeInnerCorner(new HeadModel(r.params)).x / eyeInnerCorner(new HeadModel(d.params)).x

@@ -25,7 +25,7 @@ export function FitTheWearer({ fit }: { fit: FitReport | null }) {
   const head = useStore((s) => s.design.params.wearerCircumference)
   const eyes = useStore((s) => s.design.params.wearerEyeSpacing)
   const v = fit?.vision
-  const { settled, label } = scaleLabel(fit?.minClearance, SCALE_ROOM)
+  const { settled, label } = scaleLabel(fit?.minClearance, v?.offset.y, SCALE_ROOM)
   return (
     <Group title="Fit the wearer">
       {!fit ? (

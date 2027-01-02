@@ -5,9 +5,9 @@ import { buildRegions, evaluateFurSeams } from '../src/model/regions'
 import type { Design } from '../src/model/design'
 import { loadStyledPresets } from './presetLoader'
 
-const presets = [...loadStyledPresets('toony'), ...loadStyledPresets('realistic')]
+const presets = [...loadStyledPresets('toony', 'classic'), ...loadStyledPresets('realistic')]
 const find = (style: 'toony' | 'realistic', id: string): Design =>
-  structuredClone((style === 'toony' ? loadStyledPresets('toony') : loadStyledPresets('realistic')).find((p) => p.id === id)!.design)
+  structuredClone((style === 'toony' ? loadStyledPresets('toony', 'classic') : loadStyledPresets('realistic')).find((p) => p.id === id)!.design)
 
 describe('mouth lip line (the :3)', () => {
   it.each(presets.map((p) => [`${p.design.name}`, p.design] as const))('%s: separate from the nose, with two curves below a philtrum', (_name, design) => {

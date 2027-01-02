@@ -18,7 +18,6 @@ import {
   type SeamEdit,
   type MarkingType,
   createMarking,
-  defaultDesign,
   defaultFurLayout,
   defaultFoamLayout,
   emptySeamEdit,
@@ -39,6 +38,7 @@ import type { PatternLayout } from '../printout'
 import { projectFile, projectName, readProject, UNTITLED_PROJECT, type PieceId, type Project } from './project'
 import { defaultHandpaws, type HandpawDesign } from '../handpaws/design'
 import { defaultWearer, pawsWithWearer, wearerOf, withWearer, type Wearer } from './wearer'
+import { newHeadDesign } from '../model/headShapeChoice'
 import type { HandpawPattern } from '../handpaws/pattern'
 
 /** `start`: the start page (continue, import or start a project, then choose a piece); the rest are the designer's steps. */
@@ -180,6 +180,8 @@ export interface ViewOptions {
   realisticQuality: RealisticQuality
   /** Base view: paint the foam or printed base in the design's colours instead of plain foam. */
   baseColors: boolean
+  /** The ruler in the 3D views: the head's (or paw's) width, height and depth in mm. */
+  ruler: boolean
 }
 
 export type RealisticQuality = 'draft' | 'standard' | 'high'
@@ -439,6 +441,11 @@ interface State {
 }
 
 /** The design with the foam layout's darts changed (the layout stored only while it differs from the built-in). */
+/** A new head for this wearer: the generic Toony head, sized for them. */
+function newHead(wearer: Wearer, name: string): Design {
+  return newHeadDesign({ circumference: wearer.headCircumference, eyeSpacing: wearer.eyeSpacing }, name)
+}
+
 function withFoamDarts(d: Design, fn: (darts: FoamDart[]) => FoamDart[]): Design {
   const cur = d.foamLayout ?? defaultFoamLayout()
   return withFoamLayout(d, { ...cur, darts: fn(cur.darts) })
@@ -487,7 +494,7 @@ export const useStore = create<State>((set, get) => {
   }
   const freshPawPattern = (): State['pawPattern'] => ({ result: null, key: null, layout: null, busy: false, error: null })
   return {
-    design: withWearer(initial.project.head ?? { ...defaultDesign(), name: initial.project.name }, initial.project.wearer),
+    design: initial.project.head ? withWearer(initial.project.head, initial.project.wearer) : newHead(initial.project.wearer, initial.project.name),
     projectName: initial.project.name,
     started: initial.project.started,
     projectExtra: initial.project.extra,
@@ -506,7 +513,7 @@ export const useStore = create<State>((set, get) => {
     category: 'start',
     subTab: {},
     tool: 'orbit',
-    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: initialRealisticQuality(), baseColors: false },
+    view: { mode: 'fur', showSeams: true, showWearer: false, wireframe: false, jawOpen: 0, fluffy: true, realistic: false, realisticQuality: initialRealisticQuality(), baseColors: false, ruler: false },
     render: { phase: 'idle', samples: 0, target: 0, strands: 0 },
     camera: { view: 'three-quarter', nonce: 0 },
     pattern: {
@@ -652,7 +659,7 @@ export const useStore = create<State>((set, get) => {
     loadProject: (raw, savedId = null) => {
       const p = readProject(raw)
       const patch: Partial<State> = {
-        design: withWearer(p.head ?? defaultDesign(), p.wearer),
+        design: p.head ? withWearer(p.head, p.wearer) : newHead(p.wearer, p.name),
         handpaws: pawsWithWearer(p.handpaws ?? defaultHandpaws(p.head), p.wearer),
         projectName: p.name,
         started: p.started,
@@ -676,7 +683,7 @@ export const useStore = create<State>((set, get) => {
       const st = get()
       const wearer = wearerOf(st.design, st.handpaws)
       const patch: Partial<State> = {
-        design: withWearer({ ...defaultDesign(), name: projectName(name) }, wearer),
+        design: newHead(wearer, projectName(name)),
         handpaws: pawsWithWearer(defaultHandpaws(), wearer),
         projectName: projectName(name),
         started: {},
@@ -723,7 +730,7 @@ export const useStore = create<State>((set, get) => {
       const wearer = wearerOf(st.design, st.handpaws)
       if (isNew && piece === 'head') {
         patch.category = 'start'
-        patch.design = withWearer({ ...defaultDesign(), name: st.projectName }, wearer)
+        patch.design = newHead(wearer, st.projectName)
         patch.past = []
         patch.future = []
       }

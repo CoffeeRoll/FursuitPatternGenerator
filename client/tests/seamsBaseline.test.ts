@@ -35,7 +35,7 @@ function dressed(d: Design): Design {
 function designs(): { name: string; design: Design }[] {
   const out: { name: string; design: Design }[] = []
   for (const style of ['toony', 'realistic'] as const)
-    for (const p of loadStyledPresets(style)) {
+    for (const p of loadStyledPresets(style, 'classic')) {
       out.push({ name: `${style}/${p.id}`, design: p.design })
       out.push({ name: `${style}/${p.id}+neck+hair+cheeks`, design: dressed(p.design) })
     }

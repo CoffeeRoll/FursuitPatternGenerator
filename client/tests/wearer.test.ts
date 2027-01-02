@@ -5,7 +5,10 @@ import { computeFit } from '../src/model/fit'
 import { defaultDesign } from '../src/model/design'
 import { PARAM_DEF_MAP, defaultParams, sanitizeParams } from '../src/model/params'
 import { TEMPLATE_EYE, TEMPLATE_RADII, faceZ, headSdf, mannequinFace, mannequinMesh, mannequinSdf, pupilZ, wearerFrame } from '../src/model/mannequin'
-import { clearanceFor, scaleParams, scaleToFit } from '../src/model/scaleToFit'
+import { EYE_TARGET, clearanceFor, eyesLinedUp, scaleForRoom, scaleHead, scaleParams, scaleToFit } from '../src/model/scaleToFit'
+import { presetDesign } from '../src/model/headShapeChoice'
+import { buildHead } from '../src/model/bases'
+import { openingAboveEyes } from '../src/model/vision'
 
 describe('wearer mannequin', () => {
   it('meshes a closed head, neck and shoulders whose head fills the wearer box', () => {
@@ -181,24 +184,65 @@ describe('scale to fit', () => {
     expect(params.earTiltOut).toBe(p.earTiltOut)
   })
 
-  it('enlarges a head that is too small until the target room is reached', () => {
+  it('finds the smallest scale that leaves the room asked for', () => {
     const p = { ...scaleParams(defaultDesign().params, 0.85).params, wearerCircumference: 620 }
     expect(clearanceFor(p)).toBeLessThan(0)
-    const r = scaleToFit(p, 10)
+    const r = scaleForRoom(p, 10)
     expect(r.reached).toBe(true)
     expect(r.scale).toBeGreaterThan(1)
-    expect(r.clearance).toBeGreaterThanOrEqual(10)
+    expect(clearanceFor(scaleHead(p, r.scale).params)).toBeGreaterThanOrEqual(10)
     // Just enough: one step smaller would not fit.
-    expect(clearanceFor(scaleParams(p, r.scale - 0.02).params)).toBeLessThan(10)
+    expect(clearanceFor(scaleHead(p, r.scale - 0.02).params)).toBeLessThan(10)
   }, 30000)
 
-  it('shrinks a roomy head and reports a target it cannot reach', () => {
+  it('shrinks a roomy head to the room asked for, and reports a room it cannot reach', () => {
     const p = { ...defaultDesign().params, wearerCircumference: 520 }
-    const r = scaleToFit(p, 8)
+    const r = scaleForRoom(p, 8)
     expect(r.scale).toBeLessThan(1)
-    expect(r.clearance).toBeGreaterThanOrEqual(8)
-    const far = scaleToFit(defaultDesign().params, WEARER_PADDING + 6)
+    expect(clearanceFor(scaleHead(p, r.scale).params)).toBeGreaterThanOrEqual(8)
+    const far = scaleForRoom(defaultDesign().params, WEARER_PADDING + 6)
     expect(far.reached).toBe(false)
-    expect(far.clearance).toBeLessThan(WEARER_PADDING + 6)
   }, 30000)
+
+  it('keeps the eye openings beside the wearer’s eyes when it scales', () => {
+    const p = defaultDesign().params
+    const w = p.wearerEyeSpacing
+    const big = scaleHead(p, 1.2).params
+    expect(big.headWidth).toBeCloseTo(p.headWidth * 1.2, 0)
+    expect(big.eyeSpacing).toBeCloseTo(w + 1.2 * (p.eyeSpacing - w), 0)
+  })
+
+  it('leaves a Toony preset that already fits as it is', () => {
+    const fox = presetDesign('fox', 'toony')!.design
+    const r = scaleToFit(fox.params, 10, fox.base)
+    expect(r.scale).toBe(1)
+    expect(r.params).toBe(fox.params)
+    expect(r.clearance).toBeGreaterThanOrEqual(10)
+    expect(eyesLinedUp(r.eyes)).toBe(true)
+  }, 30000)
+
+  it('scales a head made for the default wearer to a bigger wearer: the eyes line up and it keeps its proportions', () => {
+    // The user's case: a 607 mm head on a head made for 570 mm.
+    const fox = presetDesign('fox', 'toony')!.design
+    const p = { ...fox.params, wearerCircumference: 607 }
+    const before = openingAboveEyes(buildHead({ ...fox, params: p }))
+    const r = scaleToFit(p, 10, fox.base)
+    expect(r.scale).toBeGreaterThan(1.02)
+    expect(r.scale).toBeLessThan(1.12)
+    expect(r.clearance).toBeGreaterThanOrEqual(10)
+    expect(Math.abs(r.eyes - EYE_TARGET)).toBeLessThan(Math.max(2, Math.abs(before - EYE_TARGET)))
+    expect(eyesLinedUp(r.eyes)).toBe(true)
+    // Evenly: the head is as tall for its width as before (no extra forehead).
+    expect(r.params.headHeight / r.params.headWidth).toBeCloseTo(p.headHeight / p.headWidth, 2)
+  }, 60000)
+
+  it('shrinks a head too big for the wearer until the eye openings come up to their eyes', () => {
+    const fox = presetDesign('fox', 'toony')!.design
+    const p = scaleHead(fox.params, 1.25, fox.base).params
+    expect(eyesLinedUp(openingAboveEyes(buildHead({ ...fox, params: p })))).toBe(false)
+    const r = scaleToFit(p, 10, fox.base)
+    expect(r.scale).toBeLessThan(0.9)
+    expect(r.clearance).toBeGreaterThanOrEqual(10)
+    expect(Math.abs(r.eyes - EYE_TARGET)).toBeLessThan(3)
+  }, 60000)
 })

@@ -353,6 +353,12 @@ function sightScore(model: HeadBase): { score: number; ahead: boolean; clean: bo
   return { score, ahead, clean: eyeOpeningClean(model, ring) }
 }
 
+/** How far the middle of the eye openings sits above the wearer's eyes (front view, mm; below is negative). */
+export function openingAboveEyes(model: HeadBase): number {
+  const [, my] = outlineMiddle(frontOutline(model, buildEyeRing(model)))
+  return my - wearerEyes(model).L[1]
+}
+
 /** Where to start: centre the openings on the wearer's eyes, and bring their inner edges past them. */
 function firstGuess(model: HeadBase): { dy: number; ds: number } {
   const eye = wearerEyes(model).L

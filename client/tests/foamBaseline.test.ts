@@ -27,7 +27,7 @@ const PRINT: PrintSettingsLike = { wall: 2.4, bed: [220, 220, 250], split: true,
 function designs(): { name: string; design: Design }[] {
   const out: { name: string; design: Design }[] = []
   for (const style of ['toony', 'realistic'] as const)
-    for (const p of loadStyledPresets(style))
+    for (const p of loadStyledPresets(style, 'classic'))
       for (const movingJaw of [false, true]) {
         const design = structuredClone(p.design)
         design.features = { ...design.features, baseType: 'foam', movingJaw }

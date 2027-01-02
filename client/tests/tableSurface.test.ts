@@ -153,7 +153,7 @@ const CASES: [string, string, boolean][] = [
 describe('TableSurface reproduces the classic head from its own tables', () => {
   for (const [style, id, flat] of CASES) {
     it(`${style} ${id}${flat ? ' (flat eyes)' : ''}`, () => {
-      const pr = loadStyledPresets(style as 'toony' | 'realistic').find((q) => q.id === id)
+      const pr = loadStyledPresets(style as 'toony' | 'realistic', 'classic').find((q) => q.id === id)
       expect(pr, id).toBeTruthy()
       const design = { ...pr!.design, features: { ...pr!.design.features, eyeStyle: flat ? 'flat' : pr!.design.features.eyeStyle } }
       const m = designHead(design)
@@ -166,7 +166,7 @@ describe('TableSurface reproduces the classic head from its own tables', () => {
 describe('TableSurface ray-marches the classic tables from the classic field', () => {
   for (const [style, id, flat] of CASES) {
     it(`${style} ${id}${flat ? ' (flat eyes)' : ''}`, () => {
-      const pr = loadStyledPresets(style as 'toony' | 'realistic').find((q) => q.id === id)!
+      const pr = loadStyledPresets(style as 'toony' | 'realistic', 'classic').find((q) => q.id === id)!
       const design = { ...pr.design, features: { ...pr.design.features, eyeStyle: flat ? 'flat' : pr.design.features.eyeStyle } }
       const m = designHead(design)
       const t = new Mirror(m, headOptions(design), true)

@@ -85,7 +85,7 @@ const hiddenAndDrawn: FoamLayout = {
 }
 
 function designs(): { name: string; design: Design }[] {
-  const pick = (style: 'toony' | 'realistic', id: string) => loadStyledPresets(style).find((p) => p.id === id)!.design
+  const pick = (style: 'toony' | 'realistic', id: string) => loadStyledPresets(style, 'classic').find((p) => p.id === id)!.design
   const cases: [string, 'toony' | 'realistic', string, FoamLayout][] = [
     ['cheek', 'toony', 'raccoon', cheekSeam],
     ['side', 'toony', 'fox', movedSide],

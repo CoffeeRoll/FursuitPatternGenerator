@@ -62,7 +62,7 @@ describe('random variation', () => {
   }, 600000)
 
   it('gets a head that already folds back to one that does not', () => {
-    const cat = presetDesign('cat', 'toony')!.design
+    const cat = presetDesign('cat', 'toony', 'classic')!.design
     const p = cat.params
     const folded = { ...p, headHeight: p.headHeight + 40, eyeHeight: p.eyeHeight - 20, muzzleVertical: p.muzzleVertical - 20, cheekHeight: p.cheekHeight - 20 }
     expect(checkShape(baseDef(cat.base).build(folded, {})).ok).toBe(false)
@@ -73,7 +73,7 @@ describe('random variation', () => {
 
   it('keeps fitting the wearer: room inside, and a clear view out through clean openings', () => {
     // The toony cat starts with the view blocked: the first click lines it up, then it stays fitting.
-    const d = presetDesign('cat', 'toony')!.design
+    const d = presetDesign('cat', 'toony', 'classic')!.design
     expect(computeVision(baseDef(d.base).build(d.params, {})).status).not.toBe('clear')
     clicks(d, 3, true, 7, (p, i) => {
       const m = baseDef(d.base).build(p, {})
@@ -85,7 +85,7 @@ describe('random variation', () => {
   }, 300000)
 
   it('grows a head that is too tight for the wearer when keeping the fit', () => {
-    const d = presetDesign('fox', 'toony')!.design
+    const d = presetDesign('fox', 'toony', 'classic')!.design
     const tight = { ...d.params, wearerCircumference: 645 }
     expect(clearanceFor(tight, d.base)).toBeLessThan(TIGHT)
     const r = randomShape({ base: d.base, params: tight }, { keepFit: true, random: seeded(2) })

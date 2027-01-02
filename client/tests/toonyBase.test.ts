@@ -22,12 +22,11 @@ describe('the base of the Toony presets', () => {
     setToonyBase(null)
   })
 
-  it('is classic by default, so every preset loads as before', () => {
-    expect(TOONY_BASE).toBe('classic')
-    expect(toonyBase()).toBe('classic')
-    for (const style of ['toony', 'realistic'] as const) {
-      for (const { design } of loadStyledPresets(style)) expect('base' in design).toBe(false)
-    }
+  it('is the Toony head by default; Realistic presets stay classic', () => {
+    expect(TOONY_BASE).toBe('toony')
+    expect(toonyBase()).toBe('toony')
+    for (const { id, design } of loadStyledPresets('toony')) expect(design.base, id).toBe(id === 'dragon' ? undefined : 'toony')
+    for (const { design } of loadStyledPresets('realistic')) expect('base' in design).toBe(false)
   })
 
   it('moves the mammals Toony presets to the chosen base, never the dragon or a Realistic preset', () => {
@@ -64,6 +63,6 @@ describe('the base of the Toony presets', () => {
 
   it('ignores an unknown base', () => {
     setToonyBase('nope')
-    expect(toonyBase()).toBe('classic')
+    expect(toonyBase()).toBe('toony')
   })
 })

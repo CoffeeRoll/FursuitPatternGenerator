@@ -90,7 +90,7 @@ describe('Keep as a seam follows the cut', () => {
   ]
   for (const [id, style, movingJaw, piece] of cases)
     it(`${style} ${id}${movingJaw ? ' with a moving jaw' : ''}: the ${piece} divides as the pattern divides it`, () => {
-      const d = structuredClone(loadStyledPresets(style).find((p) => p.id === id)!.design)
+      const d = structuredClone(loadStyledPresets(style, 'classic').find((p) => p.id === id)!.design)
       d.features = { ...d.features, baseType: 'foam', movingJaw }
       const opts = { seamAllowance: 6.35, quality: 'normal' as const, autoSplit: 0.12 }
       const { check, search } = checkFurStaged(d, { autoSplit: 0.12, quality: 'normal' }, undefined, 'foam')

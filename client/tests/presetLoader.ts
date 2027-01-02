@@ -1,7 +1,8 @@
 import { sanitizeDesign, type Design } from '../src/model/design'
 import { styledPreset, type BaseStyle, type PresetVariants } from '../src/model/baseStyle'
 import { PRESETS } from '../src/presets'
-import { setToonyBase } from '../src/model/bases'
+import { setToonyBase, toonyBaseOverride } from '../src/model/bases'
+import type { BaseId } from '../src/model/headBase'
 
 // Tests and tools can load the mammals' Toony presets on another base: TOONY_BASE=<id>.
 if (process.env.TOONY_BASE) setToonyBase(process.env.TOONY_BASE)
@@ -19,7 +20,16 @@ export function loadPresets(): { id: string; design: Design; variants?: PresetVa
     .map((p) => ({ id: p.id, design: sanitizeDesign(structuredClone(p.design)), variants: p.variants }))
 }
 
-/** Every preset in one set of base models, as the Presets panel loads it. */
-export function loadStyledPresets(style: BaseStyle): { id: string; design: Design }[] {
-  return loadPresets().map(({ id, design, variants }) => ({ id, design: styledPreset(design, style, variants) }))
+/**
+ * Every preset in one set of base models, as the Presets panel loads it; the Toony mammals on
+ * `toonyBase` when given (the baselines were recorded with them on the classic head).
+ */
+export function loadStyledPresets(style: BaseStyle, toonyBase?: BaseId): { id: string; design: Design }[] {
+  const before = toonyBaseOverride('mammal')
+  if (toonyBase) setToonyBase(toonyBase)
+  try {
+    return loadPresets().map(({ id, design, variants }) => ({ id, design: styledPreset(design, style, variants) }))
+  } finally {
+    if (toonyBase) setToonyBase(before)
+  }
 }
