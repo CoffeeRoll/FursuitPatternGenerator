@@ -2,18 +2,31 @@ import { sanitizeDesign, type Design } from './design'
 import { saveHeadShape, styledPreset, type BaseStyle } from './baseStyle'
 import { BIRD_PRESET_IDS, TOONY_BASE_PRESETS, baseClass, baseDef, chosenShape, presetClass, setShapeChoice, setToonyBase, toonyBaseOverride } from './bases'
 import type { BaseId } from './headBase'
+import { sizedForWearer, type WearerSize } from './wearerSize'
 import { PRESETS } from '../presets'
 
 // Start › Presets › Toony head shape: what changes for the current design when the shape changes.
 
 /**
- * A bundled preset's design in a style, as Start › Presets loads it (on the head shape in effect,
- * or on `onBase` when given).
+ * A bundled preset's design in a style, as Start › Presets loads it: on the head shape in effect
+ * (or on `onBase` when given), sized for the wearer when given (see `sizedForWearer`).
  */
-export function presetDesign(presetId: string, style: BaseStyle, onBase?: BaseId): { design: Design; name: string } | null {
+export function presetDesign(presetId: string, style: BaseStyle, onBase?: BaseId, wearer?: WearerSize): { design: Design; name: string } | null {
   const p = PRESETS.find((x) => x.id === presetId)
   if (!p) return null
-  return { design: styledPreset(sanitizeDesign(structuredClone(p.design)), style, p.variants, onBase), name: p.name }
+  const design = styledPreset(sanitizeDesign(structuredClone(p.design)), style, p.variants, onBase)
+  return { design: wearer ? sizedForWearer(design, wearer) : design, name: p.name }
+}
+
+/** The wearer a design is fitted to. */
+export function designWearer(design: Design): WearerSize {
+  return { circumference: design.params.wearerCircumference, eyeSpacing: design.params.wearerEyeSpacing }
+}
+
+/** A new head: the generic Toony head, sized for the wearer. */
+export function newHeadDesign(wearer: WearerSize, name: string): Design {
+  const fresh = presetDesign('base', 'toony', undefined, wearer)
+  return fresh ? { ...fresh.design, name } : sanitizeDesign({ name })
 }
 
 /** A design as text to compare with another: sanitized, generated ids left out, keys sorted. */
@@ -29,7 +42,7 @@ function designKey(design: Design): string {
 /** Whether a Toony preset design is still exactly as Start › Presets loads it on the design's own base (nothing edited). */
 export function isUntouchedToonyPreset(design: Design): boolean {
   if (design.baseStyle !== 'toony' || design.presetId === undefined) return false
-  const fresh = presetDesign(design.presetId, 'toony', design.base ?? 'classic')
+  const fresh = presetDesign(design.presetId, 'toony', design.base ?? 'classic', designWearer(design))
   return fresh !== null && designKey(fresh.design) === designKey(design)
 }
 
@@ -48,7 +61,7 @@ export function reloadOnHeadShape(design: Design, savedId: string | null): { des
   if (design.presetId === undefined || !follows.includes(design.presetId)) return null
   if ((design.base ?? 'classic') === chosenShape(cls)) return null
   if (!isUntouchedToonyPreset(design)) return null
-  return presetDesign(design.presetId, 'toony')
+  return presetDesign(design.presetId, 'toony', undefined, designWearer(design))
 }
 
 /** What picking a head shape does: the design to load (one undo step; null keeps the current one) and the toast. */

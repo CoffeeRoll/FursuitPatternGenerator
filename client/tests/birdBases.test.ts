@@ -141,17 +141,16 @@ describe('the animal picker', () => {
 
   it('loads the bird presets on the chosen bird shape (Toony even in Realistic), apart from the mammals', () => {
     expect(chosenShape('bird')).toBe('birdRound')
-    setToonyChoice('protoB')
     setShapeChoice('bird', 'birdSleek')
     expect(presetBase('crow', 'toony')).toBe('birdSleek')
     expect(presetBase('crow', 'realistic')).toBe('birdSleek')
-    expect(presetBase('fox', 'toony')).toBe('protoB')
-    expect(toonyBase()).toBe('protoB')
+    expect(presetBase('fox', 'toony')).toBe('toony')
+    expect(toonyBase()).toBe('toony')
     const realistic = birdPreset('toucan', 'birdFace', 'realistic')
     expect(realistic.base).toBe('birdFace')
     expect(realistic.baseStyle).toBe('toony')
     // A mammal head shape is no bird shape (and the other way round).
-    setShapeChoice('bird', 'protoC')
+    setShapeChoice('bird', 'toony')
     expect(chosenShape('bird')).toBe('birdRound')
   })
 
@@ -165,7 +164,6 @@ describe('the animal picker', () => {
   })
 
   it('moves an untouched bird preset to the shape picked, and leaves the mammal shape alone', () => {
-    setToonyChoice('protoC')
     const crow = birdPreset('crow', 'birdRound')
     const pick = chooseHeadShape('birdSleekFace', crow, null)
     expect(pick?.load?.base).toBe('birdSleekFace')
@@ -173,7 +171,7 @@ describe('the animal picker', () => {
     expect(pick?.toast).toMatch(/Crow/)
     expect(chosenShape('bird')).toBe('birdSleekFace')
     expect(loadHeadShape('bird')).toBe('birdSleekFace')
-    expect(toonyBase()).toBe('protoC')
+    expect(toonyBase()).toBe('toony')
     // A saved design stays where it is.
     const kept = chooseHeadShape('birdFace', crow, 'saved-1')
     expect(kept?.load).toBeNull()

@@ -38,7 +38,7 @@ describe('shape check', () => {
     for (const p of PRESETS)
       for (const style of ['toony', 'realistic'] as const) {
         if (p.animalClass === 'bird' && style === 'realistic') continue
-        const bases = p.animalClass === 'bird' ? (['birdRound', 'birdSleek', 'birdFace', 'birdSleekFace'] as const) : style === 'toony' ? (['classic', 'protoA', 'protoB', 'protoC'] as const) : (['classic'] as const)
+        const bases = p.animalClass === 'bird' ? (['birdRound', 'birdSleek', 'birdFace', 'birdSleekFace'] as const) : style === 'toony' ? (['classic', 'protoA', 'protoB', 'protoC', 'toony'] as const) : (['classic'] as const)
         for (const b of bases) {
           const d = presetDesign(p.id, style, b)!.design
           const c = checkShape(baseDef(d.base).build(d.params, {}))
@@ -50,13 +50,13 @@ describe('shape check', () => {
 
   it('fails a muzzle folded into the forehead and eye openings run together', () => {
     // A taller cat with the face moved down: the forehead overhangs the muzzle and creases it.
-    const cat = presetDesign('cat', 'toony')!.design
+    const cat = presetDesign('cat', 'toony', 'classic')!.design
     const p = cat.params
     const folded = { ...p, headHeight: p.headHeight + 40, eyeHeight: p.eyeHeight - 20, muzzleVertical: p.muzzleVertical - 20, cheekHeight: p.cheekHeight - 20 }
     const c = checkShape(baseDef(cat.base).build(folded, {}))
     expect(c.problems).toContain('folds')
     expect(c.ok).toBe(false)
-    const fox = presetDesign('fox', 'toony')!.design
+    const fox = presetDesign('fox', 'toony', 'classic')!.design
     const e = checkShape(baseDef(fox.base).build({ ...fox.params, eyeSpacing: 70 }, {}))
     expect(e.problems).toEqual(['eyes'])
     expect(e.bridge).toBeLessThan(MIN_EYE_BRIDGE)

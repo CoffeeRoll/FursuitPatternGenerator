@@ -7,6 +7,8 @@ import { useStore, type RealisticQuality } from '../../state/store'
 import { isBackPaw, type HandpawDesign } from '../../handpaws/design'
 import type { PawMesh } from '../../handpaws/mesh'
 import { buildPawObjects, handGroup, pawFurSurfaces, pawPlacements, pawShapeKey } from '../../handpaws/pawObjects'
+import { Measure3D } from '../Measure3D'
+import { meshBounds } from '../../geometry/bounds'
 import { escapesKey, handThroughHoles, hasEscapes, openPaw, type Fingertip, type OpenPaw } from '../../handpaws/escapes'
 import { buildPawMeshAsync } from '../../handpaws/run'
 import { backPaw, bendMesh } from '../../handpaws/backPaw'
@@ -269,6 +271,7 @@ export function PawViewport() {
   const showHand = usePawUi((s) => s.showHand) && !back
   const openUi = usePawUi((s) => s.open)
   const quality = useStore((s) => s.view.realisticQuality)
+  const ruler = useStore((s) => s.view.ruler)
   const { mesh: built, coarse: builtCoarse, busy } = usePawMesh(design)
   // the bend follows the slider as fast as the paw can be redrawn
   const bendUi = useDeferredValue(usePawUi((s) => s.bend))
@@ -278,6 +281,14 @@ export function PawViewport() {
   const centre = (shape.hi[1] + shape.lo[1]) / 2
   const height = shape.hi[1] - shape.lo[1]
   const distance = (pair ? 1.55 : 1) * height * 2.6
+  // The ruler measures one paw (the right one of a pair) as drawn.
+  const shown = open?.mesh ?? mesh
+  const bounds = useMemo(() => {
+    const b = ruler && shown ? meshBounds([shown]) : null
+    if (!b) return null
+    const dx = pawPlacements(shape, pair)[0].elements[12]
+    return { lo: [b.lo[0] + dx, b.lo[1], b.lo[2]] as [number, number, number], hi: [b.hi[0] + dx, b.hi[1], b.hi[2]] as [number, number, number] }
+  }, [ruler, shown, shape, pair])
   return (
     <>
       <Canvas
@@ -296,6 +307,7 @@ export function PawViewport() {
         {mesh && <PawModel mesh={mesh} coarse={coarse} open={open} design={design} look={look} pair={pair} seeThrough={showHand} bend={bend} />}
         {mesh && look === 'realistic' && !showHand && <PawStrands mesh={open?.mesh ?? mesh} design={design} shape={shape} pair={pair} quality={quality} />}
         {showHand && <HandModel design={design} shape={shape} pair={pair} tips={open?.tips ?? NO_TIPS} />}
+        {bounds && <Measure3D lo={bounds.lo} hi={bounds.hi} />}
         <ContactShadows position={[0, shape.lo[1] - 4, 0]} opacity={0.3} scale={700} blur={2.6} far={300} resolution={512} />
         <OrbitControls makeDefault enableDamping dampingFactor={0.2} minDistance={180} maxDistance={2200} target={[0, centre, 0]} />
         <CameraRig centre={centre} distance={distance} />

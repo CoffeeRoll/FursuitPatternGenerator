@@ -2,7 +2,7 @@ import { THETA_MOUTH, type HeadOptions, type HeadTables, type LipLine, type Surf
 import type { HeadParams } from '../../model/params'
 import { TableSurface } from '../../model/tableSurface'
 import type { Vec3 } from '../../geometry/vec'
-import { buildCage, NOSE_RING, type CageLayout } from './cage'
+import { buildCage, NOSE_RING, type CageLayout, type QuadCage } from './cage'
 import { limitPositions, sliceTables, smoothMesh } from './subdiv'
 
 // The cage head: a control cage (cage.ts) moved by the sliders, its Catmull-Clark limit surface
@@ -22,15 +22,15 @@ const MOUTH_ALONG = 0.4
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x))
 
 export class ProtoBHead extends TableSurface {
-  readonly base = 'protoB'
+  readonly base: string = 'protoB'
   /** Where the cage put its features (snout, nose, cheek), for the landmarks. */
   readonly cage: CageLayout
   /** Limit points of the cage's nose ring, right half, top centre to bottom centre. */
   private readonly noseRim: [number, number, number][] = []
 
-  constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables) {
+  constructor(p: HeadParams, opts: HeadOptions = {}, tables?: HeadTables, cage: (p: HeadParams) => QuadCage = buildCage) {
     super(p, opts)
-    const { mesh, layout } = buildCage(p)
+    const { mesh, layout } = cage(p)
     this.cage = layout
     // A cage vertex's limit point depends only on its ring of neighbours, so the cage alone
     // gives the nose rim exactly (also when the tables come from the worker).
@@ -69,7 +69,7 @@ export class ProtoBHead extends TableSurface {
    * Seen from the front: the split at height ySplit, the pad's lowest point `drop` below it at
    * xLobe, its outer side rising to xJoin.
    */
-  private lipLine(ySplit: number, drop: number, xLobe: number, xJoin: number): LipLine {
+  protected lipLine(ySplit: number, drop: number, xLobe: number, xJoin: number): LipLine {
     const at = (x: number, y: number): SurfaceParam => {
       const loc = this.frontLocate(Math.max(0.01, x), y)
       return { z: loc.z, theta: Math.abs(loc.theta) }
@@ -82,27 +82,7 @@ export class ProtoBHead extends TableSurface {
     // height, not by angle, as the slice centre behind a short snout lies lower (on a tall
     // face an equal angle put the corner far down the face).
     const pj = this.point(join.z, join.theta)
-    // Where the snout is too short or too high for that (the side at that height is the cheek's,
-    // far out), the corner falls back to a fixed angle below the join.
-    // On a short or tall snout the side at that depth can be the cheek's (far out): the corner
-    // then moves forward along the snout until it is on the snout's side, and only if that
-    // fails falls back to a fixed angle below the join.
-    // The search starts a fixed share forward (CORNER_FORWARD), not at the mouth depth itself:
-    // there the side was the snout's on some settings and the cheek's on others, so the cheek
-    // and head sliders flipped the corner between depths (8-11 mm moves, review leg 2).
-    let thCorner = join.theta + 0.18
-    const z0 = this.zMouthCorner
-    for (const t of [CORNER_FORWARD, 0.6, 0.8]) {
-      const z = z0 + t * (join.z - z0)
-      const th = this.cornerTheta(z, pj[1] - LIP_SIDE_DROP)
-      const qc = this.point(z, th)
-      if (Math.abs(qc[0]) <= 1.1 * this.cage.hw && Math.abs(qc[1] - pj[1]) <= 10) {
-        thCorner = th
-        this.zMouthCorner = z
-        this.zSeamCorner = Math.min(this.zSeamCorner, z)
-        break
-      }
-    }
+    const thCorner = this.cornerTheta0(join, pj)
     const thetaMouth = Math.min(this.layout?.thetaMouth ?? THETA_MOUTH, thCorner)
     this.layout = { ...this.layout, thetaMouth }
     const corner: SurfaceParam = { z: this.zMouthCorner, theta: thetaMouth }
@@ -141,11 +121,38 @@ export class ProtoBHead extends TableSurface {
   }
 
   /**
+   * The mouth corner's angle on the snout's side, level with the join of the lip pad (pj); may
+   * move the mouth corner (and the seam corner) forward along the snout to find the side there.
+   */
+  protected cornerTheta0(join: SurfaceParam, pj: Vec3): number {
+    // On a short or tall snout the side at that depth can be the cheek's (far out): the corner
+    // then moves forward along the snout until it is on the snout's side, and only if that
+    // fails falls back to a fixed angle below the join.
+    // The search starts a fixed share forward (CORNER_FORWARD), not at the mouth depth itself:
+    // there the side was the snout's on some settings and the cheek's on others, so the cheek
+    // and head sliders flipped the corner between depths (8-11 mm moves, review leg 2).
+    let thCorner = join.theta + 0.18
+    const z0 = this.zMouthCorner
+    for (const t of [CORNER_FORWARD, 0.6, 0.8]) {
+      const z = z0 + t * (join.z - z0)
+      const th = this.cornerTheta(z, pj[1] - LIP_SIDE_DROP)
+      const qc = this.point(z, th)
+      if (Math.abs(qc[0]) <= 1.1 * this.cage.hw && Math.abs(qc[1] - pj[1]) <= 10) {
+        thCorner = th
+        this.zMouthCorner = z
+        this.zSeamCorner = Math.min(this.zSeamCorner, z)
+        break
+      }
+    }
+    return thCorner
+  }
+
+  /**
    * The angle at depth z where the slice's near side first comes down to height y, scanning
    * from the top (the slice can bulge at the cheeks, so y is not monotone round it; the first
    * crossing is the one on the snout's side). THETA_MOUTH if it never does.
    */
-  private cornerTheta(z: number, y: number): number {
+  protected cornerTheta(z: number, y: number): number {
     const n = 48
     let prev = 0.05
     for (let i = 1; i <= n; i++) {

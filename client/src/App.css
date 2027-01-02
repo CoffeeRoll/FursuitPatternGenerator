@@ -2051,3 +2051,16 @@ input[type='color'] {
 .nowrap {
   white-space: nowrap;
 }
+
+/* The ruler's lengths in the 3D views. */
+.measure-label {
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2b3040;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 4px;
+  padding: 1px 5px;
+}

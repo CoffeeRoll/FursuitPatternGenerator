@@ -62,6 +62,9 @@ The app opens on the start page:
 2. **Your measurements** (straight after starting a project): head circumference and eye spacing for the head, hand
    length and width for the paws, each with an **i** that shows how to take it. They are the project's, not a piece's:
    every piece, every preset and every head shape is sized for them, so a base can be tried on before any designing.
+   The presets are made for the default measurements (570 mm around, eyes 63 mm apart) and load scaled by your head
+   round over 570 mm, every size evenly, so a big head is the same character grown rather than one with more forehead;
+   the eye openings keep their place beside your eyes rather than spreading with the head.
    A new project starts with the measurements of the one before (usually the same wearer). They are saved in the project
    file; a file from before they were kept takes them from its head and paws.
 3. **Choose the piece** to design. A piece already in the project says *Continue* and opens where it was left; pieces
@@ -87,7 +90,7 @@ Settings that are rarely needed fold away under **More…**.
 
 | Tab | Sub-tabs |
 | --- | --- |
-| **Start** | *Presets* (animal, base style, head shape, species presets, fit the wearer, randomise the shape) |
+| **Start** | *Presets* (animal, base style, head shape for birds, species presets, fit the wearer, randomise the shape) |
 | **Head** | *Shape* · *Cheeks* · *Base* (foam or 3D printed, foam thickness) |
 | **Muzzle** | *Muzzle* · *Nose* · *Mouth* (moving jaw, teeth, tongue; their sliders show once they are on) |
 | **Eyes** | *Shape* (shape editor, size, spacing) · *Look* (eye style, colours, follow-me) · *Vision* |
@@ -111,7 +114,9 @@ The tools on the left of the 3D view work from any tab:
 The paint and seam tools show the head in flat fur colours with its seams. Above the head, the view
 menu picks how the head is drawn (*Fur colours*, *Fluffy fur*, *Realistic fur*, the foam or
 printed base, or *Foam base under the fur colours*: the base's pieces (a foam base's cut along its own foam
-seams and darts) with its seams in brown and the fur colours where they fall, a quick preview without fur, with a one-line key on the view), **Show** turns on the seams, the wearer and the wireframe,
+seams and darts) with its seams in brown and the fur colours where they fall, a quick preview without fur, with a one-line key on the view), **Show** turns on the seams, the wearer, the wireframe and the **Ruler** (the width, height and depth of the head in mm
+along three edges of the box around it, with a tick every centimetre and a longer one every 5 cm; the view stands back a
+little to fit it in; the paws' 3D view has the same button, and it is one setting for both),
 and the camera buttons turn to a fixed view. Problems show as chips along the bottom of the 3D view
 (the fit, the wearer's view out of the eyes, fur over the eyes, and fur pieces that won't lie flat
 once the seam check has run); click one to open the tab that fixes it. The design's size sits next
@@ -130,38 +135,40 @@ cheeks so its tufts don't turn into jowls). The style only sets the starting sli
 can still be changed afterwards. **Lower taper** (Head) and **Definition** (Cheeks) are the two
 sliders that make the most difference between them.
 
-Every head is built on a **head base** (`client/src/model/bases.ts`). The original base is
-*classic*; a design saved on another base remembers it, and designs without one stay classic.
+Every head is built on a **head base** (`client/src/model/bases.ts`). Mammals start on the **Toony**
+base (below); the dragon and every Realistic preset are on the original *classic* base. A design
+saved on a base remembers it, and designs saved without one stay classic.
 
 **Kind of animal.** Start › Presets first picks the kind of animal, **Mammal**, **Bird** or
 **Reptile**, then shows that kind's head shapes and only its presets. It starts on the kind of the
-open design. Mammals have the Toony and Realistic base styles and the head shapes below; reptiles
+open design. Mammals have the Toony and Realistic base styles; reptiles
 (the dragon) have both styles on the classic head; birds come in Toony only, on their own head
 shapes.
 
-**Toony head shapes (experimental).** When the base style is Toony, Mammal also has a
-**Head shape** choice: **Classic** (the default, the toony heads described above), **B · Cage** and
-**C · Profiles**. B and C are two new toony heads being tried out as a base made for toony
-characters, rather than the realistic one reshaped:
+**The Toony base** (`client/src/bases/toony`) is the head the mammals' Toony presets, the generic
+head and every new head load on. It is made for toony characters rather than reshaped from a
+realistic head, and for foam: broad, gently curved panels.
 
-* **B · Cage** is a smooth control cage (a coarse net of points around the head, smoothed into a
-  round surface) that the sliders reshape.
-* **C · Profiles** is drawn from smooth side, top and front profile curves of the head.
+* Its shape is a smooth control cage (a coarse net of points around the head, smoothed into a round
+  surface) that the sliders reshape, like the earlier *B · Cage* prototype, with a wider crown and
+  wide, defined cheeks set high beside the muzzle, so the head reads wide rather than tall.
+  **Crown width** (Head, under More) widens the skull above the eyes only.
+* Its fur seams follow the earlier *C · Profiles* prototype: the mouth corners sit where C puts
+  them, so the muzzle, lip and cheek panels are laid out the same way.
+* Its defaults and its presets are made for the default wearer (570 mm around, eyes 63 mm apart):
+  at that size every preset leaves 10 mm or more of room, the wearer sees straight ahead through
+  both eye openings, and the openings' middles are within a few millimetres of the wearer's eyes.
+  Sized for heads from 480 to 660 mm around they still are (the tests check every preset at 480,
+  570, 607 and 660 mm).
 
-The mammals' Toony presets and the generic base load on the chosen shape; the dragon and every
-Realistic preset stay classic. Switching the shape while the design is one of those presets,
-unedited, reloads it on the new shape at once (Undo goes back). Any other design (edited, opened
-from a saved project, imported, Realistic or the dragon) stays as it is, and the choice applies to the next
-preset you load; a line under the choice says when the open design is on another shape. The
-choice is remembered in this browser, and the status chips under the 3D view show
-"Base: B · Cage" or "Base: C · Profiles" when a design is on one of them. Designs saved on B or C keep their shape when you open them again. Everything in the app (sliders, the editors, seams, the pattern,
-the assembly guide, the 3D print with or without the moving jaw) works on B and C, but they may
-still change, so a design saved on them may look different later. With the moving jaw, some
-presets on B and C have shallow jaw sides at the hinge, and the 3D print page says so.
+The earlier toony heads (*classic*, *B · Cage* and *C · Profiles*) are no longer offered, but
+designs saved on them keep their base when you open them, with the status chip under the 3D view
+saying which. Everything in the app works on the Toony base: sliders, the editors, seams, the
+pattern, the guide and the 3D print with or without the moving jaw.
 
 For comparing bases while they are being made, adding `?toonyBase=<id>` to the page address loads
-the mammals' Toony presets on that base (`protoA` and `stub` are reachable only this way); it wins
-over the stored choice while it is in the address, and picking a shape removes it.
+the mammals' Toony presets on that base (`classic`, `protoA`, `protoB`, `protoC` and `stub` are
+reachable this way).
 
 **Bird heads (experimental).** Under Bird, the **Crow**, **Macaw** and **Toucan** presets load on
 one of four bird head shapes, all prototypes to choose between (`client/src/bases/bird`):
@@ -244,7 +251,7 @@ where it starts to hang into the wearer's view. Fur does not change the inside f
 **Fit the wearer (Start › Presets).** A new head starts on Start › Presets, and under the presets **Fit the wearer** shows
 how the loaded preset (or the current head) fits: your measurements (with a link to change them), whether the foam
 leaves room around your head, and whether you see straight ahead through the eye openings. **Enlarge to fit** (or
-**Shrink to fit**) sizes the whole head to leave 10 mm of room, as Fit › Scale to fit does, and **Line up the eyes**
+**Shrink to fit**) scales the whole head evenly to your size, as Fit › Scale to fit does, and **Line up the eyes**
 moves the eye openings to your eyes in the chosen way, as Eyes › Vision does (the button for a problem is the
 highlighted one). **Show the wearer and sight lines** stays on while you try presets. So a base can be fitted and seen on
 the wearer before the rest of the design is built on it; loading another preset keeps your measurements.
@@ -263,10 +270,16 @@ turns amber where the foam is closer than 8 mm and red where the foam would pres
 on it turns the wearer off. Going to any tab other than Eyes › Vision and the Fit tabs turns it off too, and leaves
 the **Eyes** camera, so the fur comes back by itself. The wearer rests 14 mm under the inside of the foam above and behind the head (the
 height and front/back offsets move it from there). The fit check only measures; it does not change
-the head. **Scale to fit** does: pick the room to leave (4-14 mm) and press **Enlarge to fit** or
-**Shrink to fit** to scale every size of the head evenly (eyes, muzzle and ears included; the fit
-settings and follow-me depth stay as they are) to the smallest size that leaves that much room. It
-tells you if a size hit its slider limit. Undo puts the old size back.
+the head. **Scale to fit** does: it grows or shrinks every size of the head evenly (eyes, muzzle and
+ears included, so the head keeps its proportions; the fit settings and follow-me depth stay as they
+are) until the middle of the eye openings is 4 mm above your eyes, where you look out through the
+lower middle of each opening, and at least the room you pick (4-14 mm) is left inside. A head made
+for a smaller wearer sits with its eye openings above your eyes, so the button says **Enlarge to
+fit**; a head too big for you, **Shrink to fit**. A head whose openings are already within 8 mm of
+there with enough room says **Fits** and is left as it is (every preset, sized for you as it loads,
+does). The eye openings stay beside your eyes rather than spreading with the head. It tells you if a
+size hit its slider limit and if the openings are still off your eyes (Line up the eyes then moves
+them). Undo puts the old size back.
 
 **Eyes & vision (Eyes › Vision).** Most heads let the wearer look out through the character's eyes, so
 the eye openings have to sit in front of the wearer's eyes. The check follows sight lines from the
@@ -697,7 +710,7 @@ The paw's design page works like the head's, with four panels:
   Shut, each buttonhole shows as a slit. The escapes shut again when you leave the panel; the open switch by **Pair**
   (in the corner of the view on a phone) opens them anywhere.
 
-The 3D view shows the paw on its own or as a pair, from ¾, the back, the palm or the side. It reshapes quickly while you
+The 3D view shows the paw on its own or as a pair, from ¾, the back, the palm or the side, and **Ruler** measures it in mm. It reshapes quickly while you
 drag a slider and refines a moment after you stop. **Fur** picks how the fur is drawn, as on the head: *Colours* (flat,
 the fastest), *Fluffy* (a quick fur preview, the default) or *Realistic* (individual hair strands, refined while the
 view is still, with the same quality setting, progress panel and **Save image** as the head's; on a phone the choice is
@@ -1097,8 +1110,12 @@ client/ (React 19 + three.js / react-three-fiber, Vite)
   soft button nose and ears that stand out as far as real ones. Its :3 is drawn on separately (dark ovals for the
   eyes, two tubes for the ω mouth), laid onto the face along z, so the eyes can follow the
   eye spacing without rebuilding the mesh. The muzzle in front
-  of the wearer's face is not counted. Scale to fit searches the scale (0.7-1.5x) by bisection in
-  a fit worker.
+  of the wearer's face is not counted. Scale to fit (`client/src/model/scaleToFit.ts`) takes the
+  larger of two scales (0.7-1.5x): the one that brings the openings' middle to 4 mm above the
+  wearer's eyes (a secant search, since the offset changes almost linearly with the scale) and the
+  smallest that leaves the room asked for (bisection), in a fit worker. The eye spacing scales
+  about the wearer's own (`w + s × (spacing − w)`), so the openings keep their place beside the
+  eyes; presets load sized the same way (`client/src/model/wearerSize.ts`).
 * Vision: the wearer's eyes are the mannequin's pupils, the measured eye spacing apart (63 mm
   by default) whatever the head circumference, at the mannequin's eye height. Each pupil sits as
   far behind the front of the face as at the average spacing, so wider-set eyes follow the face

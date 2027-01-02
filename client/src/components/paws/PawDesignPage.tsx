@@ -33,6 +33,8 @@ export function PawDesignPage() {
   const setLook = usePawUi((s) => s.setLook)
   const pair = usePawUi((s) => s.pair)
   const setPair = usePawUi((s) => s.setPair)
+  const ruler = useStore((s) => s.view.ruler)
+  const setView = useStore((s) => s.setView)
   const open = usePawUi((s) => s.open)
   const setOpen = usePawUi((s) => s.setOpen)
   const bend = usePawUi((s) => s.bend)
@@ -75,6 +77,9 @@ export function PawDesignPage() {
           <div className="seg" role="group" aria-label="Show">
             <button type="button" className={pair ? 'active' : ''} aria-pressed={pair} title="Show both paws" onClick={() => setPair(!pair)}>
               Pair
+            </button>
+            <button type="button" className={ruler ? 'active' : ''} aria-pressed={ruler} title="Show the size in mm" onClick={() => setView({ ruler: !ruler })}>
+              Ruler
             </button>
             {hasSwitch && !phone && (
               <button type="button" className={open ? 'seg-icon active' : 'seg-icon'} aria-pressed={open} aria-label={switchLabel} title={switchLabel} onClick={() => setOpen(!open)}>

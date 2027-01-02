@@ -535,6 +535,9 @@ function ShowToggles({ view, seamMode, furry, printedFoam }: { view: ViewOptions
       <button type="button" className={view.wireframe ? 'active' : ''} aria-pressed={view.wireframe} title="Show the mesh" onClick={() => setView({ wireframe: !view.wireframe })}>
         Wire
       </button>
+      <button type="button" className={view.ruler ? 'active' : ''} aria-pressed={view.ruler} title="Show the size in mm" onClick={() => setView({ ruler: !view.ruler })}>
+        Ruler
+      </button>
     </>
   )
 }

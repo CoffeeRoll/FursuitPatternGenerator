@@ -4,7 +4,8 @@ import { PRESETS } from '../presets'
 import { BEAK_TIP_MAX, isEarSideKey, type EarSideKey, MARKING_INFO, PILE_MAX, PILE_MIN, SKIRT_LIMITS, defaultSkirt, sanitizeDesign, type DesignColors, type EyeStyle, type MarkingSide, type MarkingType, type NeckSkirt } from '../model/design'
 import { defaultParams, type HeadParams, type ParamGroup, type ParamKey } from '../model/params'
 import { ANIMAL_CLASSES, animalClassDef, baseDef, chosenShape, designClass, headShape, presetBase, toonyBaseOverride, type AnimalClass } from '../model/bases'
-import { chooseHeadShape } from '../model/headShapeChoice'
+import { chooseHeadShape, designWearer } from '../model/headShapeChoice'
+import { sizedForWearer } from '../model/wearerSize'
 import type { BaseId } from '../model/headBase'
 import { lipSliderKeys } from '../model/baseDef'
 import { useBaseDef } from '../hooks/useBaseDef'
@@ -542,9 +543,8 @@ export function PresetsTab({ fit }: { fit: FitReport | null }) {
               {override
                 ? `Set by the address (?toonyBase=${override}): ${baseDef(override).label}. Pick a shape to use one of these instead.`
                 : headShape(shape, cls).hint}{' '}
-              {cls === 'bird'
-                ? 'Experimental: the bird head shapes are prototypes to choose between and may still change, so designs saved on them may look different later. Beak pattern pieces and printed beaks come later.'
-                : 'Experimental: B and C may still change, and designs saved on them may look different later.'}
+              {cls === 'bird' &&
+                'Experimental: the bird head shapes are prototypes to choose between and may still change, so designs saved on them may look different later. Beak pattern pieces and printed beaks come later.'}
             </p>
             {currentBase !== shape && (
               <p className="muted small">
@@ -562,7 +562,8 @@ export function PresetsTab({ fit }: { fit: FitReport | null }) {
               className={`preset-card ${currentPreset === p.id && (currentStyle ?? 'realistic') === style && currentBase === presetBase(p.id, style) ? 'active' : ''}`}
               onClick={() => {
                 const onBase = presetBase(p.id, style)
-                loadDesign(styledPreset(sanitizeDesign(p.design), style, p.variants))
+                // Sized for the wearer: presets are made for the default measurements.
+                loadDesign(sizedForWearer(styledPreset(sanitizeDesign(p.design), style, p.variants), designWearer(useStore.getState().design)))
                 const on = onBase === 'classic' ? '' : baseDef(onBase).label
                 showToast(`Loaded preset: ${p.name} (${cls === 'bird' ? on : `${style}${on ? `, ${on}` : ''}`})`)
               }}
@@ -1254,12 +1255,12 @@ export function ScaleTab({ fit }: { fit: FitReport | null }) {
   const undoName = useUndoName()
   const [target, setTarget] = useState(SCALE_ROOM)
   const { busy, run } = useScaleToFit()
-  const { settled, label } = scaleLabel(fit?.minClearance, target)
+  const { settled, label } = scaleLabel(fit?.minClearance, fit?.vision?.offset.y, target)
   return (
     <Group>
       <p className="muted small">
-        Grows or shrinks the whole head evenly (every size, the eyes, muzzle and ears included) until the wearer has this much
-        room inside the foam at the tightest spot.
+        Grows or shrinks the whole head evenly until the eye openings are in front of the wearer’s eyes, with at least this
+        much room inside.
       </p>
       <Slider
         label="Room to leave"

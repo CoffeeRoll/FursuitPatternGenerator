@@ -451,8 +451,14 @@ const NOSE_APEX_Y = -41
  * rather than its top edge. */
 const LIP_HANG = [0, 0, 0, 0.3, 0.7, 1, 1, 1, 1]
 
+/** A cage and the layout of its features. */
+export interface QuadCage {
+  mesh: QuadMesh
+  layout: CageLayout
+}
+
 /** The cage for these sliders, and the layout of its features. */
-export function buildCage(p: HeadParams): { mesh: QuadMesh; layout: CageLayout } {
+export function buildCage(p: HeadParams): QuadCage {
   const A = p.headWidth / 2
   const B = p.headHeight / 2
   const C = p.headLength / 2

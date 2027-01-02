@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { PARAM_DEF_MAP } from '../model/params'
 import { baseDef } from '../model/bases'
 import { findEyeAlignment, findScaleToFit } from '../pattern/runPattern'
-import { scaleSizes } from '../model/scaleToFit'
+import { EYE_TARGET, eyesLinedUp, scaleSizes } from '../model/scaleToFit'
 import { wearerOffsetForEyes, type AlignMode, type VisionReport } from '../model/vision'
 import { useStore } from '../state/store'
 
@@ -33,7 +33,10 @@ export const ALIGN_MODES: { value: AlignMode | 'wearer'; label: string; title: s
   { value: 'wearer', label: 'Wearer', title: 'Move the wearer up or down inside the head instead (with padding)' },
 ]
 
-/** Grow or shrink the whole head evenly until the wearer has `target` mm of room (one undo step, a toast says what). */
+/**
+ * Grow or shrink the whole head evenly until it fits the wearer: `target` mm of room, and the eye openings in front of
+ * their eyes (one undo step, a toast says what).
+ */
 export function useScaleToFit() {
   const [busy, setBusy] = useState(false)
   const checkpoint = useStore((s) => s.checkpoint)
@@ -49,8 +52,9 @@ export function useScaleToFit() {
         return
       }
       const pct = Math.round((r.scale - 1) * 1000) / 10
+      const eyesOff = eyesLinedUp(r.eyes) ? '' : `The eye openings are ${mmText(Math.abs(r.eyes))} ${r.eyes > 0 ? 'above' : 'below'} the wearer’s eyes: Line up the eyes to move them.`
       if (Math.abs(pct) < 0.5) {
-        showToast(`Already the right size: ${mmText(r.clearance)} of room.`)
+        showToast(eyesOff || `Already the right size: ${mmText(r.clearance)} of room.`)
         return
       }
       checkpoint()
@@ -58,6 +62,7 @@ export function useScaleToFit() {
       editDesign((d) => ({ ...d, params: r.params, earRight: d.earRight && scaleSizes(d.earRight, r.scale, d.base) }))
       const parts = [`${pct > 0 ? 'Enlarged' : 'Shrunk'} the head by ${Math.abs(pct)}%: ${mmText(r.clearance)} of room now.`]
       if (!r.reached) parts.push(`${mmText(target)} is not reachable by scaling.`)
+      if (eyesOff) parts.push(eyesOff)
       if (r.limited.length) parts.push(`At their slider limit: ${r.limited.map((k) => (baseDef(useStore.getState().design.base).paramDefMap[k] ?? PARAM_DEF_MAP[k]).label.toLowerCase()).join(', ')}.`)
       showToast(parts.join(' '))
     } catch (e) {
@@ -69,11 +74,15 @@ export function useScaleToFit() {
   return { busy, run }
 }
 
-/** The label of the Scale to fit button for this much room, and whether there is anything to do. */
-export function scaleLabel(room: number | undefined, target: number): { label: string; settled: boolean } {
-  // Already within a couple of millimetres over the target: nothing to do.
-  const settled = room !== undefined && room >= target && room < target + 2
-  return { settled, label: settled ? 'Fits with that room' : room !== undefined && room < target ? 'Enlarge to fit' : 'Shrink to fit' }
+/**
+ * The label of the Scale to fit button for this much room and the eye openings this far above the wearer's eyes, and
+ * whether there is anything to do.
+ */
+export function scaleLabel(room: number | undefined, eyes: number | undefined, target: number): { label: string; settled: boolean } {
+  const settled = room !== undefined && room >= target && (eyes === undefined || eyesLinedUp(eyes))
+  // Short of room, or openings above the wearer's eyes: a bigger head.
+  const grow = (room !== undefined && room < target) || (eyes !== undefined && eyes > EYE_TARGET)
+  return { settled, label: settled ? 'Fits' : grow ? 'Enlarge to fit' : 'Shrink to fit' }
 }
 
 /** Line the eye openings up with the wearer's eyes in one of the ways (one undo step, a toast says what). */

@@ -16,7 +16,7 @@ import { loadStyledPresets } from './presetLoader'
 const draft = { seamAllowance: 6.35, quality: 'draft' } as const
 
 // One load: a preset load gives the markings fresh ids, which show in the fur pieces.
-const RACCOON = loadStyledPresets('toony').find((p) => p.id === 'raccoon')!.design
+const RACCOON = loadStyledPresets('toony', 'classic').find((p) => p.id === 'raccoon')!.design
 
 function raccoon(darts: FoamDart[]): Design {
   const d = structuredClone(RACCOON)

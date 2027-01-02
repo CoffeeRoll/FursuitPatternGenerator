@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, Line, OrbitControls } from '@react-three/drei'
+import { Measure3D } from './Measure3D'
+import { meshBounds } from '../geometry/bounds'
 import {
   BackSide,
   BufferAttribute,
@@ -692,16 +694,20 @@ export default function Viewport({
     const above = Math.max(0, earTop - EAR_ROOM)
     // A beak longer than the longest snouts (a toucan's): look further forward and step back.
     const reach = Math.max(0, beakTip - FACE_REACH)
-    if (!below && !above && !reach) return phoneFraming({ drop: 0, zoom: 1 }, phone)
-    const zoom = 1 + below / 600 + above / 400 + reach / 350
+    // With the ruler: stand back a little, so the rulers round the head are in view too.
+    const ruler = view.ruler && !editingSeams ? 1.25 : 1
+    if (!below && !above && !reach) return phoneFraming({ drop: 0, zoom: ruler }, phone)
+    const zoom = (1 + below / 600 + above / 400 + reach / 350) * ruler
     const ahead = Math.round(reach / 2 / 10) * 10
     return phoneFraming({ drop: Math.round((below - above) / 2 / 20) * 20, zoom: Math.round(zoom * 10) / 10, ahead }, phone)
-  }, [skirt, editingSeams, scene.model.B, earTop, beakTip, phone])
+  }, [skirt, editingSeams, scene.model.B, earTop, beakTip, phone, view.ruler])
   // Click a part of the head to set its colour and pile (not while editing seams or looking out).
   const picking = view.mode === 'fur' && !editingSeams && !ghost && !pov
   const { a: eyeA, b: eyeB, R: eyeR } = scene.eyeSize
   const eyeArt = useMemo(() => ({ R: eyeR, iris: design.params.irisSize * Math.min(eyeA, eyeB) }), [eyeA, eyeB, eyeR, design.params.irisSize])
   const floor = Math.min(ghost ? floorUnderWearer(scene) : -scene.model.B - 40, skirt ? skirt.hemY - 30 : Infinity)
+  // The ruler measures the head itself (and a beak): not the ears, neck or fur.
+  const bounds = useMemo(() => (view.ruler ? meshBounds([scene.head, ...beak.map((b) => b.mesh)]) : null), [view.ruler, scene.head, beak])
   return (
     <Canvas
       shadows
@@ -857,6 +863,7 @@ export default function Viewport({
         {picking && <PiecePicker regions={regions ?? null} />}
         {picking && !realistic && <PickOutline model={scene.model} regions={regions ?? null} overFur={!!fur} />}
         {seamEditor && <SeamEditor model={scene.model} regions={seamEditor.regions} check={seamEditor.check} />}
+        {view.ruler && !pov && bounds && <Measure3D lo={bounds.lo} hi={bounds.hi} />}
       </group>
       {/* A floor to look out at from the wearer's eyes, about where the wearer's feet are. */}
       {pov && <gridHelper args={[12000, 60, '#9aa3b5', '#c3c9d5']} position={[0, eyesAt[1] - 1550, 0]} />}

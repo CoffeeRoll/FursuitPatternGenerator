@@ -43,6 +43,8 @@ export interface BaseDef {
    * it wants to differ from the classic Toony preset. Unused while the base is not the Toony base.
    */
   toony: Partial<Record<string, Partial<HeadParams>>>
+  /** Its own defaults for shared sliders (see `BaseSpec.sharedDefaults`). */
+  sharedDefaults: Partial<HeadParams>
 }
 
 /** Sliders that features outside the head model move (lining up the eyes with the wearer's). */
@@ -82,6 +84,12 @@ export interface BaseSpec {
   mainSliders?: BaseDef['mainSliders']
   roles?: BaseRoles
   toony?: BaseDef['toony']
+  /**
+   * Defaults of its own for shared sliders (eye height, ...): where this base's face sits
+   * differently from the classic head's. A Toony preset's value of such a slider keeps its
+   * difference from the classic default (see `toonyPresetParams`).
+   */
+  sharedDefaults?: Partial<HeadParams>
   build: BaseDef['build']
 }
 
@@ -97,7 +105,14 @@ export function defineBase(spec: BaseSpec): BaseDef {
   for (const d of spec.shapeDefs) {
     if (shared.has(d.key)) throw new Error(`Base ${spec.id}: ${d.key} is a shared slider`)
   }
-  const paramDefs = [...SHARED_PARAM_DEFS, ...spec.shapeDefs]
+  const sharedDefs = SHARED_PARAM_DEFS.map((d) => {
+    const v = spec.sharedDefaults?.[d.key]
+    return v === undefined ? d : { ...d, default: Math.min(d.max, Math.max(d.min, v)) }
+  })
+  for (const k of Object.keys(spec.sharedDefaults ?? {})) {
+    if (!shared.has(k as ParamKey)) throw new Error(`Base ${spec.id}: ${k} in sharedDefaults is not a shared slider`)
+  }
+  const paramDefs = [...sharedDefs, ...spec.shapeDefs]
   // A role or main slider the base lacks would quietly do nothing (or move a hidden classic value).
   const keys = new Set(paramDefs.map((d) => d.key))
   const roles = spec.roles ?? CLASSIC_ROLES
@@ -116,5 +131,6 @@ export function defineBase(spec: BaseSpec): BaseDef {
     mainSliders: spec.mainSliders ?? {},
     roles,
     toony: spec.toony ?? {},
+    sharedDefaults: spec.sharedDefaults ?? {},
   }
 }
